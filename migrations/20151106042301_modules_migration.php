@@ -29,8 +29,8 @@ class ModulesMigration extends AbstractMigration
     {
         $tables = $this->table('modules', array('id' => false, 'primary_key' => 'id'));
         $tables->addColumn('id', 'integer', array('limit' => 10, 'signed' => false))
-            ->addColumn('title', 'string', array('limit' => 255))
-            ->addColumn('description', 'string', array('limit' => 255, 'null' => true))
+            ->addColumn('title', 'string', array('limit' => 255, 'comment' => 'Tên modules'))
+            ->addColumn('description', 'string', array('limit' => 255, 'null' => true, 'comment' => 'Mô tả modules'))
             ->addColumn('status', 'boolean', array('default' => 1))
             ->addColumn('created_at', 'timestamp')
             ->addColumn('updated_at', 'timestamp', array('null' => true))
