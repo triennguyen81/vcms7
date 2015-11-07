@@ -28,13 +28,19 @@ class ModulesMigration extends AbstractMigration
     public function change()
     {
         $tables = $this->table('modules', array('id' => false, 'primary_key' => 'id'));
-        $tables->addColumn('id', 'integer', array('limit' => 10, 'signed' => false))
-            ->addColumn('title', 'string', array('limit' => 255, 'comment' => 'Tên modules'))
+        $tables->addColumn('id', 'integer', array('identity' => true, 'limit' => 10, 'signed' => false))
+            ->addColumn('title', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Tên modules'))
+            ->addColumn('class', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Class modules'))
             ->addColumn('description', 'string', array('limit' => 255, 'null' => true, 'comment' => 'Mô tả modules'))
-            ->addColumn('status', 'boolean', array('default' => 1))
+            ->addColumn('is_admin', 'boolean', array('default' => 0, 'comment' => 'Xét modules Admin'))
+            ->addColumn('is_public', 'boolean', array('default' => 0, 'comment' => 'Xét modules Public'))
+            ->addColumn('parent', 'boolean', array('null' => true, 'comment' => 'Modules cha'))
+            ->addColumn('is_parent', 'boolean', array('default' => 0, 'comment' => 'Xét modules cha'))
+            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Trạng thái languages'))
             ->addColumn('created_at', 'timestamp')
             ->addColumn('updated_at', 'timestamp', array('null' => true))
             ->addIndex(array('title'), array('unique' => true))
+            ->addIndex(array('class'), array('unique' => true))
             ->save();
     }
 }
