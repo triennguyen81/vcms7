@@ -34,9 +34,9 @@ class SettingsMigration extends AbstractMigration
             ->addColumn('description', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'Mô tả settings'))
             ->addColumn('type', 'string', array('limit' => 255, 'comment' => 'Loại settings (admin | public)'))
             ->addColumn('module', 'string', array('limit' => 255, 'comment' => 'Tên module'))
-            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng settings'))
-            ->addColumn('created_at', 'timestamp')
-            ->addColumn('updated_at', 'timestamp', array('null' => true))
+            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng settings (Ẩn | Hiện)'))
+            ->addColumn('created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
+            ->addColumn('updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
             ->addIndex(array('key', 'type', 'module'), array('unique' => true))
             ->save();
     }

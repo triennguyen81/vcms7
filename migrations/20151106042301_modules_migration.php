@@ -36,9 +36,9 @@ class ModulesMigration extends AbstractMigration
             ->addColumn('is_public', 'boolean', array('default' => 0, 'comment' => 'Xét modules Public'))
             ->addColumn('parent', 'boolean', array('null' => true, 'comment' => 'Modules cha'))
             ->addColumn('is_parent', 'boolean', array('default' => 0, 'comment' => 'Xét modules cha'))
-            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Trạng thái languages'))
-            ->addColumn('created_at', 'timestamp')
-            ->addColumn('updated_at', 'timestamp', array('null' => true))
+            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Trạng thái languages (Ẩn | Hiện)'))
+            ->addColumn('created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
+            ->addColumn('updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
             ->addIndex(array('title'), array('unique' => true))
             ->addIndex(array('class'), array('unique' => true))
             ->save();

@@ -33,9 +33,9 @@ class LanguageItemsMigration extends AbstractMigration
             ->addColumn('string', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Chuỗi lang_items'))
             ->addColumn('type', 'string', array('limit' => 255, 'comment' => 'Loại lang_items (admin | public)'))
             ->addColumn('module', 'string', array('limit' => 255, 'comment' => 'Tên module'))
-            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng lang_items'))
-            ->addColumn('created_at', 'timestamp')
-            ->addColumn('updated_at', 'timestamp', array('null' => true))
+            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng lang_items (Ẩn | Hiện)'))
+            ->addColumn('created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
+            ->addColumn('updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
             ->addIndex(array('key', 'type', 'module'))
             ->save();
     }

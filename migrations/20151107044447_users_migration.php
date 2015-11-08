@@ -48,10 +48,10 @@ class UsersMigration extends AbstractMigration
             ->addColumn('google_plus', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'Google Plus'))
             ->addColumn('linkedin', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'Linkedin'))
             ->addColumn('pinterest', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'Pinterest'))
-            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng users'))
-            ->addColumn('deleted_at', 'timestamp')
-            ->addColumn('created_at', 'timestamp')
-            ->addColumn('updated_at', 'timestamp', array('null' => true))
+            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng users (Ẩn | Hiện)'))
+            ->addColumn('deleted_at', 'timestamp', array('null' => true, 'comment' => 'Thời gian xóa'))
+            ->addColumn('created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
+            ->addColumn('updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
             ->addIndex(array('email'), array('unique' => true))
             ->save();
     }
