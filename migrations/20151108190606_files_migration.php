@@ -28,7 +28,7 @@ class FilesMigration extends AbstractMigration
     public function change()
     {
         $tables = $this->table('files', array('id' => false, 'primary_key' => 'id'));
-        $tables->addColumn('id', 'integer', array('identity' => true, 'limit' => 10, 'signed' => false))
+        $tables->addColumn('id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('of_id', 'integer', array('limit' => 10, 'signed' => false, 'comment' => 'Id object'))
             ->addColumn('of_type', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Tên class'))
             ->addColumn('category', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Loại files'))
@@ -41,7 +41,7 @@ class FilesMigration extends AbstractMigration
             ->addColumn('alt', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'Alt files'))
             ->addColumn('lang', 'string', array('limit' => 2, 'null' => false, 'comment' => 'Mã language'))
             ->addColumn('order', 'integer', array('limit' => 10, 'comment' => 'Thứ tự files'))
-            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng files (Ẩn | Hiện)'))
+            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng files (Bật | Tắt)'))
             ->addColumn('deleted_at', 'timestamp', array('null' => true, 'comment' => 'Thời gian xóa'))
             ->addColumn('created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))

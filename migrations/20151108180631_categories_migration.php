@@ -28,7 +28,7 @@ class CategoriesMigration extends AbstractMigration
     public function change()
     {
         $tables = $this->table('categories', array('id' => false, 'primary_key' => 'id'));
-        $tables->addColumn('id', 'integer', array('identity' => true, 'limit' => 10, 'signed' => false))
+        $tables->addColumn('id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('parent_id', 'integer', array('limit' => 10, 'signed' => false))
             ->addColumn('left', 'integer', array('limit' => 10, 'signed' => false))
             ->addColumn('right', 'integer', array('limit' => 10, 'signed' => false))
@@ -47,7 +47,7 @@ class CategoriesMigration extends AbstractMigration
             ->addColumn('image_alt', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'Alt Hình ảnh'))
             ->addColumn('lang', 'string', array('limit' => 2, 'null' => false, 'comment' => 'Mã language'))
             ->addColumn('order', 'integer', array('limit' => 10, 'comment' => 'Thứ tự categories'))
-            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng categories (Ẩn | Hiện)'))
+            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng categories (Bật | Tắt)'))
             ->addColumn('deleted_at', 'timestamp', array('null' => true, 'comment' => 'Thời gian xóa'))
             ->addColumn('created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))

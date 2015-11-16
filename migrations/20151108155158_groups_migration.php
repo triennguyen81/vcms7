@@ -28,10 +28,10 @@ class GroupsMigration extends AbstractMigration
     public function change()
     {
         $tables = $this->table('groups', array('id' => false, 'primary_key' => 'id'));
-        $tables->addColumn('id', 'integer', array('identity' => true, 'limit' => 10, 'signed' => false))
+        $tables->addColumn('id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('title', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Tên groups'))
             ->addColumn('description', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'Mô tả groups'))
-            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng groups (Ẩn | Hiện)'))
+            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng groups (Bật | Tắt)'))
             ->addColumn('deleted_at', 'timestamp', array('null' => true, 'comment' => 'Thời gian xóa'))
             ->addColumn('created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))

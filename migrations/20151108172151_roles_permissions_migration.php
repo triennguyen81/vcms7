@@ -28,7 +28,7 @@ class RolesPermissionsMigration extends AbstractMigration
     public function change()
     {
         $tables = $this->table('roles_permissions', array('id' => false, 'primary_key' => 'id'));
-        $tables->addColumn('id', 'integer', array('identity' => true, 'limit' => 10, 'signed' => false))
+        $tables->addColumn('id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('role_id', 'integer', array('limit' => 10, 'signed' => false, 'comment' => 'Role Id'))
             ->addColumn('permission_id', 'integer', array('limit' => 10, 'signed' => false, 'comment' => 'Permission Id'))
             ->addColumn('created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
