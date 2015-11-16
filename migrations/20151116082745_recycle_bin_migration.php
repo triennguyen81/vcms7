@@ -28,7 +28,7 @@ class RecycleBinMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_recycle_bin', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_recycle_bin', array('id' => false, 'primary_key' => 'recycle_bin_id'));
         $tables->addColumn('recycle_bin_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('recycle_bin_module_class', 'string', array('limit' => 32, 'null' => false, 'comment' => 'Class module'))
             ->addColumn('recycle_bin_item_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'null' => false, 'comment' => 'Item Id'))

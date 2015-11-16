@@ -28,7 +28,7 @@ class FilesMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vscms_files', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vscms_files', array('id' => false, 'primary_key' => 'files_id'));
         $tables->addColumn('files_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('files_file_type_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id file type'))
             ->addColumn('files_file_name', 'string', array('limit' => 128, 'null' => false, 'comment' => 'Tên files'))

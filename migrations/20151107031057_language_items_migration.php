@@ -28,7 +28,7 @@ class LanguageItemsMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_lang_items', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_lang_items', array('id' => false, 'primary_key' => 'lang_items_id'));
         $tables->addColumn('lang_items_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('lang_items_lang_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id language'))
             ->addColumn('lang_items_key', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Tên lang_items'))

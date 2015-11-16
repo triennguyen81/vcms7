@@ -28,7 +28,7 @@ class AdminGroupsMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_admin_groups', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_admin_groups', array('id' => false, 'primary_key' => 'admin_groups_id'));
         $tables->addColumn('admin_groups_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('admin_groups_admin_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id admin'))
             ->addColumn('admin_groups_groups_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id groups'))

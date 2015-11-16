@@ -1,5 +1,6 @@
 <?php
 
+use Phinx\Db\Adapter\MysqlAdapter;
 use Phinx\Migration\AbstractMigration;
 
 class AdminMenusMigration extends AbstractMigration
@@ -27,8 +28,8 @@ class AdminMenusMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_admin_menus', array('id' => false, 'primary_key' => 'id'));
-        $tables->addColumn('admin_menus_id', 'integer', array('identity' => true, 'limit' => \Phinx\Db\Adapter\MysqlAdapter\MysqlAdapter::INT_REGULAR, 'signed' => false))
+        $tables = $this->table('vcms_admin_menus', array('id' => false, 'primary_key' => 'admin_menus_id'));
+        $tables->addColumn('admin_menus_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('admin_menus_parent_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id cha'))
             ->addColumn('admin_menus_path', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Tên admin_menus'))
             ->addColumn('admin_menus_icon', 'string', array('limit' => 32, 'null' => false, 'comment' => 'Icon admin_menus'))

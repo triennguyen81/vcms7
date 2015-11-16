@@ -28,7 +28,7 @@ class MenusMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_menus', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_menus', array('id' => false, 'primary_key' => 'menus_id'));
         $tables->addColumn('menus_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('menus_parent_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id cha'))
             ->addColumn('menus_left', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Menu trái'))

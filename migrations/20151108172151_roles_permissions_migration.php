@@ -28,7 +28,7 @@ class RolesPermissionsMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_roles_permissions', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_roles_permissions', array('id' => false, 'primary_key' => 'roles_permissions_id'));
         $tables->addColumn('roles_permissions_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('roles_permissions_role_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id Role'))
             ->addColumn('roles_permissions_permission_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id Permission'))

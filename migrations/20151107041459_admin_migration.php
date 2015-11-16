@@ -27,7 +27,7 @@ class AdminMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_admin', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_admin', array('id' => false, 'primary_key' => 'admin_id'));
         $tables->addColumn('admin_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('admin_email', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Email admin'))
             ->addColumn('admin_password', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Mật khẩu admin'))

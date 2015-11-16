@@ -28,7 +28,7 @@ class RolesMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_roles', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_roles', array('id' => false, 'primary_key' => 'roles_id'));
         $tables->addColumn('roles_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('roles_title', 'string', array('limit' => 64, 'null' => false, 'comment' => 'Tên roles'))
             ->addColumn('roles_description', 'string', array('limit' => 128, 'null' => true, 'comment' => 'Mô tả roles'))

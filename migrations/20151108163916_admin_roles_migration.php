@@ -28,7 +28,7 @@ class AdminRolesMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_admin_roles', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_admin_roles', array('id' => false, 'primary_key' => 'admin_roles_id'));
         $tables->addColumn('admin_roles_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('admin_roles_admin_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id admin'))
             ->addColumn('admin_roles_roles_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id roles'))

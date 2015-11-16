@@ -28,7 +28,7 @@ class SettingsMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_settings', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_settings', array('id' => false, 'primary_key' => 'settings_id'));
         $tables->addColumn('settings_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('settings_setting_groups_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Setting Groups Id'))
             ->addColumn('settings_module_class', 'string', array('limit' => 255, 'comment' => 'Tên module'))

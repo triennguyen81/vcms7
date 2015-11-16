@@ -28,7 +28,7 @@ class GroupsMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_groups', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_groups', array('id' => false, 'primary_key' => 'groups_id'));
         $tables->addColumn('groups_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('groups_title', 'string', array('limit' => 32, 'null' => false, 'comment' => 'Tên groups'))
             ->addColumn('groups_description', 'string', array('limit' => 128, 'null' => true, 'comment' => 'Mô tả groups'))

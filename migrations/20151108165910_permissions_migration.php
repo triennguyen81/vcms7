@@ -28,7 +28,7 @@ class PermissionsMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_permissions', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_permissions', array('id' => false, 'primary_key' => 'permissions_id'));
         $tables->addColumn('permissions_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('permissions_title', 'string', array('limit' => 32, 'null' => false, 'comment' => 'Tên permissions'))
             ->addColumn('permissions_description', 'string', array('limit' => 128, 'null' => true, 'comment' => 'Mô tả permissions'))

@@ -28,7 +28,7 @@ class GroupsRolesMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_groups_roles', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_groups_roles', array('id' => false, 'primary_key' => 'groups_roles_id'));
         $tables->addColumn('groups_roles_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('groups_roles_groups_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id groups'))
             ->addColumn('groups_roles_roles_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id roles'))

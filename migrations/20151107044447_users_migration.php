@@ -28,7 +28,7 @@ class UsersMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_users', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_users', array('id' => false, 'primary_key' => 'users_id'));
         $tables->addColumn('users_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('users_email', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Email users'))
             ->addColumn('users_password', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Mật khẩu users'))

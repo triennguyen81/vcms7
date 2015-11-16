@@ -28,7 +28,7 @@ class ModulesMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_modules', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_modules', array('id' => false, 'primary_key' => 'modules_id'));
         $tables->addColumn('modules_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('modules_class', 'string', array('limit' => 32, 'null' => false, 'comment' => 'Tên Class modules'))
             ->addColumn('modules_parent_class', 'string', array('limit' => 32, 'null' => true, 'comment' => 'Modules cha'))
@@ -39,7 +39,7 @@ class ModulesMigration extends AbstractMigration
             ->addColumn('modules_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('modules_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
             ->addIndex(array('modules_class'), array('unique' => true))
-            ->addIndex(array('modules_parent_class')))
+            ->addIndex(array('modules_parent_class'))
             ->save();
     }
 }

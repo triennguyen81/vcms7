@@ -28,7 +28,7 @@ class WidgetsMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_widgets', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_widgets', array('id' => false, 'primary_key' => 'widgets_id'));
         $tables->addColumn('widgets_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('widgets_title', 'string', array('limit' => 64, 'null' => false, 'comment' => 'Tên widgets'))
             ->addColumn('widgets_key', 'string', array('limit' => 64, 'null' => true, 'comment' => 'Khóa widgets'))

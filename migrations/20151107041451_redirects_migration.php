@@ -28,7 +28,7 @@ class RedirectsMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_redirects', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_redirects', array('id' => false, 'primary_key' => 'redirects_id'));
         $tables->addColumn('redirects_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('redirects_lang_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id language'))
             ->addColumn('redirects_old_url', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'URL cũ'))

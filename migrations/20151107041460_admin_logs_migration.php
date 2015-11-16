@@ -28,7 +28,7 @@ class AdminLogsMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_admin_logs', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_admin_logs', array('id' => false, 'primary_key' => 'admin_logs_id'));
         $tables->addColumn('admin_logs_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('admin_logs_admin_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Admin Id'))
             ->addColumn('admin_logs_method', 'string', array('limit' => 10, 'null' => true, 'comment' => 'Phương thức request'))

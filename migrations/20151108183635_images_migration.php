@@ -28,7 +28,7 @@ class ImagesMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_images', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_images', array('id' => false, 'primary_key' => 'images_id'));
         $tables->addColumn('images_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('images_file_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id file'))
             ->addColumn('images_title', 'string', array('limit' => base64_decode(data), 'null' => false, 'comment' => 'Tên images'))

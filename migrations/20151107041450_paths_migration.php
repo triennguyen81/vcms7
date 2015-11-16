@@ -28,7 +28,7 @@ class PathsMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_paths', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_paths', array('id' => false, 'primary_key' => 'paths_id'));
         $tables->addColumn('paths_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('paths_lang_id', 'string', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id language'))
             ->addColumn('paths_alias_url', 'string', array('limit' => 1024, 'null' => false, 'comment' => 'URL ảo'))

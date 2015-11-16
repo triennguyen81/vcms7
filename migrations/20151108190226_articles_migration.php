@@ -27,7 +27,7 @@ class ArticlesMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_articles', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_articles', array('id' => false, 'primary_key' => 'articles_id'));
         $tables->addColumn('articles_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('articles_category_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id category'))
             ->addColumn('articles_image_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id image'))

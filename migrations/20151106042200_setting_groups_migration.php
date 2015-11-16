@@ -28,7 +28,7 @@ class SettingGroupsMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_setting_groups', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_setting_groups', array('id' => false, 'primary_key' => 'setting_groups_id'));
         $tables->addColumn('setting_groups_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('setting_groups_parent_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id cha'))
             ->addColumn('setting_groups_key', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Khóa setting_groups'))

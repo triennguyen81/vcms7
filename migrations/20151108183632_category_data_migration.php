@@ -28,7 +28,7 @@ class CategoryDataMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_category_data', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_category_data', array('id' => false, 'primary_key' => 'category_data_id'));
         $tables->addColumn('category_data_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('category_data_category_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id cha'))
             ->addColumn('category_data_content', 'text', array('null' => true, 'comment' => 'Nội dung category_data'))
