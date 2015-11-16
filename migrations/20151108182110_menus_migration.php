@@ -1,5 +1,6 @@
 <?php
 
+use Phinx\Db\Adapter\MysqlAdapter;
 use Phinx\Migration\AbstractMigration;
 
 class MenusMigration extends AbstractMigration
@@ -27,35 +28,21 @@ class MenusMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('menus', array('id' => false, 'primary_key' => 'id'));
-        $tables->addColumn('id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
-            ->addColumn('parent_id', 'integer', array('limit' => 10, 'signed' => false))
-            ->addColumn('left', 'integer', array('limit' => 10, 'signed' => false))
-            ->addColumn('right', 'integer', array('limit' => 10, 'signed' => false))
-            ->addColumn('depth', 'integer', array('limit' => 10, 'signed' => false))
-            ->addColumn('user_id', 'integer', array('limit' => 10, 'signed' => false))
-            ->addColumn('key', 'string', array('limit' => 1024, 'null' => false, 'comment' => 'Khóa menus'))
-            ->addColumn('special', 'boolean', array('default' => 0, 'comment' => 'Loại menus đặc biệt'))
-            ->addColumn('url', 'string', array('limit' => 1024, 'null' => false, 'comment' => 'Link menus'))
-            ->addColumn('open', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Cách mở (New | Same)'))
-            ->addColumn('has_sub', 'boolean', array('default' => 0, 'comment' => 'Có menu con'))
-            ->addColumn('title', 'string', array('limit' => 128, 'null' => false, 'comment' => 'Tên menus'))
-            ->addColumn('heading', 'string', array('limit' => 1024, 'null' => false, 'comment' => 'Heading menus'))
-            ->addColumn('intro', 'text', array('null' => true, 'comment' => 'Intro menus'))
-            ->addColumn('title_tag', 'string', array('limit' => 128, 'null' => true, 'comment' => 'Tag tiêu đề menus'))
-            ->addColumn('keyword', 'text', array('null' => true, 'comment' => 'Từ khóa menus'))
-            ->addColumn('description', 'text', array('null' => true, 'comment' => 'Mô tả menus'))
-            ->addColumn('icon', 'string', array('limit' => 1024, 'null' => false, 'comment' => 'Icon menus'))
-            ->addColumn('image', 'text', array('null' => true, 'comment' => 'Hình ảnh menus'))
-            ->addColumn('image_title', 'string', array('limit' => 128, 'null' => true, 'comment' => 'Tiêu đề hình ảnh'))
-            ->addColumn('image_description', 'text', array('null' => true, 'comment' => 'Mô tả hình ảnh'))
-            ->addColumn('image_alt', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'Alt Hình ảnh'))
-            ->addColumn('lang', 'string', array('limit' => 2, 'null' => false, 'comment' => 'Mã language'))
-            ->addColumn('order', 'integer', array('limit' => 10, 'comment' => 'Thứ tự menus'))
-            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng menus (Bật | Tắt)'))
-            ->addColumn('created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
-            ->addColumn('updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
-            ->addIndex(array('parent_id', 'left', 'right', 'depth', 'user_id', 'key'))
+        $tables = $this->table('vcms_menus', array('id' => false, 'primary_key' => 'id'));
+        $tables->addColumn('menus_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
+            ->addColumn('menus_parent_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id cha'))
+            ->addColumn('menus_left', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Menu trái'))
+            ->addColumn('menus_right', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Menu phải'))
+            ->addColumn('menus_key', 'string', array('limit' => 32, 'null' => false, 'comment' => 'Khóa menus'))
+            ->addColumn('menus_object_type', 'string', array('limit' => 32, 'null' => true, 'comment' => 'Loại đối tượng'))
+            ->addColumn('menus_item_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'null' => false, 'comment' => 'Item Id'))
+            ->addColumn('menus_display_level', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'null' => false, 'comment' => 'Display level'))
+            ->addColumn('menus_url', 'string', array('limit' => 1024, 'null' => false, 'comment' => 'Link menus'))
+            ->addColumn('menus_target', 'integer', array('limit' => MysqlAdapter::INT_TINY, 'null' => false, 'comment' => 'Cách mở (1: New | 2: Same)'))
+            ->addColumn('menus_status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng menus (Bật | Tắt)'))
+            ->addColumn('menus_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
+            ->addColumn('menus_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
+            ->addIndex(array('menus_parent_id', 'menus_left', 'menus_right', 'menus_key'))
             ->save();
     }
 }

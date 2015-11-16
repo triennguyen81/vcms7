@@ -32,7 +32,7 @@ class SettingsMigration extends AbstractMigration
         $tables->addColumn('settings_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('settings_setting_groups_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Setting Groups Id'))
             ->addColumn('settings_module_class', 'string', array('limit' => 255, 'comment' => 'Tên module'))
-            ->addColumn('settings_type', 'string', array('limit' => 255, 'comment' => 'Loại settings (0: admin | 1:both | 2: public)'))
+            ->addColumn('settings_type', 'integer', array('limit' => MysqlAdapter::INT_TINY, 'limit' => 255, 'comment' => 'Loại settings (0: admin | 1:both | 2: public)'))
             ->addColumn('settings_key', 'string', array('limit' => 64, 'comment' => 'Tên settings'))
             ->addColumn('settings_value', 'text', array('null' => true, 'comment' => 'Giá trị settings'))
             ->addColumn('settings_description', 'string', array('limit' => 255, 'null' => true, 'comment' => 'Mô tả settings'))

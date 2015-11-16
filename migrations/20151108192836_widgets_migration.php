@@ -1,5 +1,6 @@
 <?php
 
+use Phinx\Db\Adapter\MysqlAdapter;
 use Phinx\Migration\AbstractMigration;
 
 class WidgetsMigration extends AbstractMigration
@@ -27,16 +28,16 @@ class WidgetsMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('widgets', array('id' => false, 'primary_key' => 'id'));
-        $tables->addColumn('id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
-            ->addColumn('title', 'string', array('limit' => 64, 'null' => false, 'comment' => 'Tên widgets'))
-            ->addColumn('type', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'Loại widgets'))
-            ->addColumn('module', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'Module widgets'))
-            ->addColumn('order', 'integer', array('limit' => 10, 'comment' => 'Thứ tự widgets'))
-            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng widgets (Bật | Tắt)'))
-            ->addColumn('created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
-            ->addColumn('updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
-            ->addIndex(array('title'), array('unique' => true))
+        $tables = $this->table('vcms_widgets', array('id' => false, 'primary_key' => 'id'));
+        $tables->addColumn('widgets_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
+            ->addColumn('widgets_title', 'string', array('limit' => 64, 'null' => false, 'comment' => 'Tên widgets'))
+            ->addColumn('widgets_key', 'string', array('limit' => 64, 'null' => true, 'comment' => 'Khóa widgets'))
+            ->addColumn('widgets_description', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'Mô tả widgets'))
+            ->addColumn('widgets_order', 'integer', array('limit' => 10, 'comment' => 'Thứ tự widgets'))
+            ->addColumn('widgets_status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng widgets (Bật | Tắt)'))
+            ->addColumn('widgets_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
+            ->addColumn('widgets_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
+            ->addIndex(array('widgets_title'), array('unique' => true))
             ->save();
     }
 }

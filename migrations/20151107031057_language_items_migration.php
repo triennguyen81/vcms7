@@ -38,7 +38,7 @@ class LanguageItemsMigration extends AbstractMigration
             ->addColumn('lang_items_group', 'string', array('limit' => 32, 'null' => true, 'comment' => 'Nhóm module'))
             ->addColumn('lang_items_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('lang_items_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
-            ->addIndex(array('lang_items_key', 'lang_items_type', 'lang_items_module_class', 'lang_items_group'))
+            ->addIndex(array('lang_items_key', 'lang_items_type', 'lang_items_module_class', 'lang_items_group', 'lang_items_lang_id'))
             ->addForeignKey('lang_items_lang_id', 'vcms_languages', 'id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
             ->save();
     }
