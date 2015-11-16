@@ -42,7 +42,6 @@ class FilesMigration extends AbstractMigration
             ->addColumn('lang', 'string', array('limit' => 2, 'null' => false, 'comment' => 'Mã language'))
             ->addColumn('order', 'integer', array('limit' => 10, 'comment' => 'Thứ tự files'))
             ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng files (Bật | Tắt)'))
-            ->addColumn('deleted_at', 'timestamp', array('null' => true, 'comment' => 'Thời gian xóa'))
             ->addColumn('created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
             ->addIndex(array('of_id', 'of_type'))

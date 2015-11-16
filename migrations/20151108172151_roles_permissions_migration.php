@@ -1,5 +1,6 @@
 <?php
 
+use Phinx\Db\Adapter\MysqlAdapter;
 use Phinx\Migration\AbstractMigration;
 
 class RolesPermissionsMigration extends AbstractMigration
@@ -27,14 +28,15 @@ class RolesPermissionsMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('roles_permissions', array('id' => false, 'primary_key' => 'id'));
-        $tables->addColumn('id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
-            ->addColumn('role_id', 'integer', array('limit' => 10, 'signed' => false, 'comment' => 'Role Id'))
-            ->addColumn('permission_id', 'integer', array('limit' => 10, 'signed' => false, 'comment' => 'Permission Id'))
-            ->addColumn('created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
-            ->addColumn('updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
-            ->addForeignKey('role_id', 'roles', 'id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
-            ->addForeignKey('permission_id', 'permissions', 'id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
+        $tables = $this->table('vcms_roles_permissions', array('id' => false, 'primary_key' => 'id'));
+        $tables->addColumn('roles_permissions_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
+            ->addColumn('roles_permissions_role_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Role Id'))
+            ->addColumn('roles_permissions_permission_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Permission Id'))
+            ->addColumn('roles_permissions_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
+            ->addColumn('roles_permissions_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
+            ->addForeignKey('roles_permissions_role_id', 'vcms_roles', 'id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
+            ->addForeignKey('roles_permissions_permission_id', 'vcms_permissions', 'id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
+            ->addIndex(array('roles_permissions_role_id', 'roles_permissions_permission_id'), array('unique' => true))
             ->save();
     }
 }

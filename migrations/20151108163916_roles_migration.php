@@ -1,5 +1,6 @@
 <?php
 
+use Phinx\Db\Adapter\MysqlAdapter;
 use Phinx\Migration\AbstractMigration;
 
 class RolesMigration extends AbstractMigration
@@ -27,15 +28,14 @@ class RolesMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('roles', array('id' => false, 'primary_key' => 'id'));
-        $tables->addColumn('id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
-            ->addColumn('title', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Tên roles'))
-            ->addColumn('description', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'Mô tả roles'))
-            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng roles (Bật | Tắt)'))
-            ->addColumn('deleted_at', 'timestamp', array('null' => true, 'comment' => 'Thời gian xóa'))
-            ->addColumn('created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
-            ->addColumn('updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
-            ->addIndex(array('title'), array('unique' => true))
+        $tables = $this->table('vcms_roles', array('id' => false, 'primary_key' => 'id'));
+        $tables->addColumn('roles_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
+            ->addColumn('roles_title', 'string', array('limit' => 64, 'null' => false, 'comment' => 'Tên roles'))
+            ->addColumn('roles_description', 'string', array('limit' => 128, 'null' => true, 'comment' => 'Mô tả roles'))
+            ->addColumn('roles_status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng roles (Bật | Tắt)'))
+            ->addColumn('roles_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
+            ->addColumn('roles_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
+            ->addIndex(array('roles_title'), array('unique' => true))
             ->save();
     }
 }

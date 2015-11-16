@@ -1,5 +1,6 @@
 <?php
 
+use Phinx\Db\Adapter\MysqlAdapter;
 use Phinx\Migration\AbstractMigration;
 
 class SettingsMigration extends AbstractMigration
@@ -29,7 +30,7 @@ class SettingsMigration extends AbstractMigration
     {
         $tables = $this->table('vcms_settings', array('id' => false, 'primary_key' => 'id'));
         $tables->addColumn('settings_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
-            ->addColumn('settings_setting_groups_id', 'integer', array('limit' => 10, 'signed' => false, 'comment' => 'Setting Groups Id'))
+            ->addColumn('settings_setting_groups_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Setting Groups Id'))
             ->addColumn('settings_module_class', 'string', array('limit' => 255, 'comment' => 'Tên module'))
             ->addColumn('settings_type', 'string', array('limit' => 255, 'comment' => 'Loại settings (0: admin | 1:both | 2: public)'))
             ->addColumn('settings_key', 'string', array('limit' => 64, 'comment' => 'Tên settings'))
@@ -38,6 +39,7 @@ class SettingsMigration extends AbstractMigration
             ->addColumn('settings_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('settings_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
             ->addIndex(array('settings_key', 'settings_type', 'settings_module_class'), array('unique' => true))
+            ->addForeignKey('settings_setting_groups_id', 'vcms_settings', 'id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
             ->save();
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use Phinx\Db\Adapter\MysqlAdapter;
 use Phinx\Migration\AbstractMigration;
 
 class PermissionsMigration extends AbstractMigration
@@ -27,15 +28,15 @@ class PermissionsMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('permissions', array('id' => false, 'primary_key' => 'id'));
-        $tables->addColumn('id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
-            ->addColumn('title', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Tên permissions'))
-            ->addColumn('description', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'Mô tả permissions'))
-            ->addColumn('status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng permissions (Bật | Tắt)'))
-            ->addColumn('deleted_at', 'timestamp', array('null' => true, 'comment' => 'Thời gian xóa'))
-            ->addColumn('created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
-            ->addColumn('updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
-            ->addIndex(array('title'), array('unique' => true))
+        $tables = $this->table('vcms_permissions', array('id' => false, 'primary_key' => 'id'));
+        $tables->addColumn('permissions_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
+            ->addColumn('permissions_title', 'string', array('limit' => 32, 'null' => false, 'comment' => 'Tên permissions'))
+            ->addColumn('permissions_description', 'string', array('limit' => 128, 'null' => true, 'comment' => 'Mô tả permissions'))
+            ->addColumn('permissions_path', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'Mô tả permissions'))
+            ->addColumn('permissions_status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng permissions (Bật | Tắt)'))
+            ->addColumn('permissions_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
+            ->addColumn('permissions_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
+            ->addIndex(array('permissions_title'), array('unique' => true))
             ->save();
     }
 }

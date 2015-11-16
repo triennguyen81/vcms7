@@ -30,7 +30,7 @@ class LanguageItemsMigration extends AbstractMigration
     {
         $tables = $this->table('vcms_lang_items', array('id' => false, 'primary_key' => 'id'));
         $tables->addColumn('lang_items_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
-            ->addColumn('lang_items_lang_id', 'integer', array('limit' => 10, 'signed' => false, 'comment' => 'Id language'))
+            ->addColumn('lang_items_lang_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id language'))
             ->addColumn('lang_items_key', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Tên lang_items'))
             ->addColumn('lang_items_value', 'text', array('null' => true, 'comment' => 'Giá trị lang_items'))
             ->addColumn('lang_items_type', 'integer', array('limit' => MysqlAdapter::INT_TINY, 'comment' => 'Loại lang_items (0: admin | 1:both | 2: public)'))
@@ -39,6 +39,7 @@ class LanguageItemsMigration extends AbstractMigration
             ->addColumn('lang_items_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('lang_items_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
             ->addIndex(array('lang_items_key', 'lang_items_type', 'lang_items_module_class', 'lang_items_group'))
+            ->addForeignKey('lang_items_lang_id', 'vcms_languages', 'id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
             ->save();
     }
 }
