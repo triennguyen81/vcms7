@@ -37,7 +37,7 @@ class AdminMenusMigration extends AbstractMigration
             ->addColumn('admin_menus_status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng admin_menus (Bật | Tắt)'))
             ->addColumn('admin_menus_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('admin_menus_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
-            ->addIndex(array('admin_menus_title'), array('unique' => true))
+            ->addIndex(array('admin_menus_path'))
             ->save();
     }
 }

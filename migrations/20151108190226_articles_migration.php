@@ -1,5 +1,6 @@
 <?php
 
+use Phinx\Db\Adapter\MysqlAdapter;
 use Phinx\Migration\AbstractMigration;
 
 class ArticlesMigration extends AbstractMigration
@@ -29,7 +30,7 @@ class ArticlesMigration extends AbstractMigration
     {
         $tables = $this->table('vcms_articles', array('id' => false, 'primary_key' => 'articles_id'));
         $tables->addColumn('articles_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
-            ->addColumn('articles_category_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id category'))
+            ->addColumn('articles_categories_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id category'))
             ->addColumn('articles_image_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id image'))
             ->addColumn('articles_title', 'string', array('limit' => 128, 'null' => false, 'comment' => 'Tên articles'))
             ->addColumn('articles_slug', 'string', array('limit' => 128, 'null' => false, 'comment' => 'Slug articles'))
@@ -47,8 +48,8 @@ class ArticlesMigration extends AbstractMigration
             ->addColumn('articles_status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng articles (Bật | Tắt)'))
             ->addColumn('articles_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('articles_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
-            ->addIndex(array('articles_category_id'))
-            ->addForeignKey('articles_category_id', 'vcms_categories', 'id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
+            ->addIndex(array('articles_categories_id'))
+            ->addForeignKey('articles_categories_id', 'vcms_categories', 'categories_id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
             ->save();
     }
 }

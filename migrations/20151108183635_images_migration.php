@@ -30,8 +30,8 @@ class ImagesMigration extends AbstractMigration
     {
         $tables = $this->table('vcms_images', array('id' => false, 'primary_key' => 'images_id'));
         $tables->addColumn('images_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
-            ->addColumn('images_file_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id file'))
-            ->addColumn('images_title', 'string', array('limit' => base64_decode(data), 'null' => false, 'comment' => 'Tên images'))
+            ->addColumn('images_files_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id file'))
+            ->addColumn('images_title', 'string', array('limit' => 64, 'null' => false, 'comment' => 'Tên images'))
             ->addColumn('images_description', 'string', array('limit' => 128, 'null' => true, 'comment' => 'Mô tả images'))
             ->addColumn('images_width', 'integer', array('limit' => MysqlAdapter::INT_TINY, 'null' => true, 'comment' => 'Chiều rộng images'))
             ->addColumn('images_height', 'integer', array('limit' => MysqlAdapter::INT_TINY, 'null' => true, 'comment' => 'Chiều cao images'))
@@ -39,8 +39,8 @@ class ImagesMigration extends AbstractMigration
             ->addColumn('images_alt', 'string', array('limit' => 128, 'null' => true, 'comment' => 'Mô tả images'))
             ->addColumn('images_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('images_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
-            ->addIndex(array('images_file_id', 'images_title'))
-            ->addForeignKey('images_file_id', 'vscms_files', 'id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
+            ->addIndex(array('images_files_id', 'images_title'))
+            ->addForeignKey('images_files_id', 'vscms_files', 'files_id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
             ->save();
     }
 }

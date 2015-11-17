@@ -30,7 +30,7 @@ class RedirectsMigration extends AbstractMigration
     {
         $tables = $this->table('vcms_redirects', array('id' => false, 'primary_key' => 'redirects_id'));
         $tables->addColumn('redirects_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
-            ->addColumn('redirects_lang_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id language'))
+            ->addColumn('redirects_languages_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id language'))
             ->addColumn('redirects_old_url', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'URL cũ'))
             ->addColumn('redirects_new_url', 'string', array('limit' => 1024, 'null' => true, 'comment' => 'URL mới'))
             ->addColumn('redirects_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))

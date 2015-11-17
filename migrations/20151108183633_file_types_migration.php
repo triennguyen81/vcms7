@@ -28,9 +28,9 @@ class FileTypesMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_file_types', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_file_types', array('id' => false, 'primary_key' => 'file_types_id'));
         $tables->addColumn('file_types_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
-            ->addColumn('file_types_name', 'string', array('limit' => 64, 'null' => false, 'comment' => 'Tên file_types'))
+            ->addColumn('file_types_name', 'string', array('limit' => 32, 'null' => false, 'comment' => 'Tên file_types'))
             ->addColumn('file_types_description', 'string', array('limit' => 128, 'null' => true, 'comment' => 'Mô tả file_types'))
             ->addColumn('file_types_extension', 'string', array('limit' => 64, 'null' => true, 'comment' => 'Mở rộng file_types'))
             ->addColumn('file_types_mimetype', 'string', array('limit' => 64, 'null' => true, 'comment' => 'Mimetype file_types'))

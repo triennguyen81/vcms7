@@ -1,5 +1,5 @@
 <?php
-
+use Phinx\Db\Adapter\MysqlAdapter;
 use Phinx\Migration\AbstractMigration;
 
 class AdminMigration extends AbstractMigration
@@ -29,10 +29,10 @@ class AdminMigration extends AbstractMigration
     {
         $tables = $this->table('vcms_admin', array('id' => false, 'primary_key' => 'admin_id'));
         $tables->addColumn('admin_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
-            ->addColumn('admin_email', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Email admin'))
+            ->addColumn('admin_email', 'string', array('limit' => 128, 'null' => false, 'comment' => 'Email admin'))
             ->addColumn('admin_password', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Mật khẩu admin'))
-            ->addColumn('admin_first_name', 'string', array('limit' => 255, 'null' => true, 'comment' => 'Tên admin'))
-            ->addColumn('admin_last_name', 'string', array('limit' => 255, 'null' => true, 'comment' => 'Họ admin'))
+            ->addColumn('admin_first_name', 'string', array('limit' => 32, 'null' => true, 'comment' => 'Tên admin'))
+            ->addColumn('admin_last_name', 'string', array('limit' => 32, 'null' => true, 'comment' => 'Họ admin'))
             ->addColumn('admin_last_login', 'datetime', array('null' => true, 'comment' => 'Lần đăng nhập cuối'))
             ->addColumn('admin_wrong_times', 'integer', array('limit' => MysqlAdapter::INT_TINY, 'signed' => false))
             ->addColumn('admin_blocked_time', 'timestamp', array('null' => true, 'comment' => 'Thời gian khóa'))

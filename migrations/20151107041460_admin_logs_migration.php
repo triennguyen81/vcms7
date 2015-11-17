@@ -44,7 +44,7 @@ class AdminLogsMigration extends AbstractMigration
             ->addColumn('admin_logs_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('admin_logs_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
             ->addIndex(array('admin_logs_url'))
-            ->addForeignKey('admin_logs_admin_id', 'vcms_admin', 'id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
+            ->addForeignKey('admin_logs_admin_id', 'vcms_admin', 'admin_id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
             ->save();
     }
 }

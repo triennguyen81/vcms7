@@ -30,12 +30,12 @@ class PathsMigration extends AbstractMigration
     {
         $tables = $this->table('vcms_paths', array('id' => false, 'primary_key' => 'paths_id'));
         $tables->addColumn('paths_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
-            ->addColumn('paths_lang_id', 'string', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id language'))
+            ->addColumn('paths_languages_id', 'string', array('limit' => MysqlAdapter::INT_TINY, 'signed' => false, 'comment' => 'Id language'))
             ->addColumn('paths_alias_url', 'string', array('limit' => 1024, 'null' => false, 'comment' => 'URL ảo'))
             ->addColumn('paths_real_url', 'string', array('limit' => 1024, 'null' => false, 'comment' => 'URL thật'))
             ->addColumn('paths_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('paths_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
-            ->addIndex(array('paths_lang_id', 'paths_alias_url', 'paths_real_url'))
+            ->addIndex(array('paths_languages_id', 'paths_alias_url', 'paths_real_url'))
             ->save();
     }
 }

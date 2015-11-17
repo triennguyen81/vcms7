@@ -28,7 +28,7 @@ class CategoriesMigration extends AbstractMigration
      */
     public function change()
     {
-        $tables = $this->table('vcms_categories', array('id' => false, 'primary_key' => 'id'));
+        $tables = $this->table('vcms_categories', array('id' => false, 'primary_key' => 'categories_id'));
         $tables->addColumn('categories_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('categories_parent_id', 'integer', array('limit' => 10, 'signed' => false))
             ->addColumn('categories_left', 'integer', array('limit' => 10, 'signed' => false))

@@ -34,8 +34,8 @@ class AdminGroupsMigration extends AbstractMigration
             ->addColumn('admin_groups_groups_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id groups'))
             ->addColumn('admin_groups_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('admin_groups_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
-            ->addForeignKey('admin_groups_admin_id', 'vcms_admin', 'id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
-            ->addForeignKey('admin_groups_groups_id', 'vcms_groups', 'id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
+            ->addForeignKey('admin_groups_admin_id', 'vcms_admin', 'admin_id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
+            ->addForeignKey('admin_groups_groups_id', 'vcms_groups', 'groups_id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
             ->addIndex(array('admin_groups_admin_id', 'admin_groups_groups_id'), array('unique' => true))
             ->save();
     }

@@ -34,8 +34,8 @@ class AdminRolesMigration extends AbstractMigration
             ->addColumn('admin_roles_roles_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id roles'))
             ->addColumn('admin_roles_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('admin_roles_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
-            ->addForeignKey('admin_roles_admin_id', 'vcms_admin', 'id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
-            ->addForeignKey('admin_roles_roles_id', 'vcms_roles', 'id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
+            ->addForeignKey('admin_roles_admin_id', 'vcms_admin', 'admin_id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
+            ->addForeignKey('admin_roles_roles_id', 'vcms_roles', 'roles_id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
             ->addIndex(array('admin_roles_admin_id', 'admin_roles_roles_id'), array('unique' => true))
             ->save();
     }
