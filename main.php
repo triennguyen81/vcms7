@@ -37,6 +37,16 @@ spl_autoload_register(function ($className) {
 
 });
 $debug = new VSDebug();
-$db    = new VSDatabase();
-$db::getInstance('localhost', 'root', '', 'vscms7');
+$db    = new VSDatabase('localhost', 'root', '', 'vcms');
+$db->connect();
+
+/*$db     = new Mysqlidb('localhost', 'root', '', 'vcms');
+$prefix = 'DB_PREFIX';
+$db->setPrefix($prefix);
+ *///d(MysqliDb::getInstance());exit;
 $admin = new VSAdminController();
+$model = new VSAdminModel();
+$arr   = $model::ArrayBuilder()->get();
+foreach ($arr as $key => $value) {
+    d($value);
+}

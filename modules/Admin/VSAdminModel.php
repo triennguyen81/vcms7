@@ -3,10 +3,15 @@
  * @Name VSAdminModel
  */
 
-class VSAdminModel
+require_once MYSQL_OBJECT_PATH;
+
+class VSAdminModel extends dbObject
 {
-    public function __construct()
-    {
-        //$this->model = ;
-    }
+    protected $dbTable    = 'vcms_admin';
+    protected $primaryKey = 'admin_id';
+    protected $dbFields   = array(
+        'admin_id'       => array('int', 'required'),
+        'admin_email'    => array('text', 'required'),
+        'admin_password' => array('text', 'required'),
+    );
 }

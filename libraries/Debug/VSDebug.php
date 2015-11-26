@@ -4,6 +4,7 @@
  */
 
 include NETTE_TRACY_PATH;
+include KINT_PATH;
 use Tracy\Debugger;
 
 class VSDebug
