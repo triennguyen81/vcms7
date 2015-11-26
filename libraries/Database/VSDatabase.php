@@ -1,13 +1,26 @@
 <?php
 /**
- * @Class VSDatabase
+ * @Name VSDatabase
  */
-include VS_VENDOR_PATH . DS . 'MysqliDb' . DS . 'MysqliDb.php';
-include VS_VENDOR_PATH . DS . 'MysqliDb' . DS . 'dbObject.php';
-class VSDatabase extends MysqliDb
+
+require_once MYSQL_PATH;
+require_once MYSQL_OBJECT_PATH;
+
+class VSDatabase
 {
-    public function __construct()
+    private static $instance;
+
+    public static function getInstance($host = null, $username = null, $password = null, $db = null, $port = 3306, $charset = 'utf8')
     {
 
+        if (!isset(self::$instance)) {
+            self::$instance = new Mysqlidb($host, $username, $password, $db, $port, $charset);
+        }
+
+        return self::$instance;
+    }
+
+    public function __construct()
+    {
     }
 }

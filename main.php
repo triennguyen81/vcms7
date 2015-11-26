@@ -19,12 +19,24 @@ if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
 }
 // Cai dat autoload file thu vien
 spl_autoload_register(function ($className) {
+    $load = false;
+    //Kiem tra de load class module
     $arr = array('Controller', 'Model', 'View');
     foreach ($arr as $key => $value) {
-        if (strpos($className, $value) !== false) {
-
+        if (empty($load) && strpos($className, $value) !== false) {
+            $length = strlen(substr($className, -strlen($value)));
+            $moduleName = substr($className, 2, -$length);
+            include VS_MODULES_PATH . DS . $moduleName . DS . $className . '.php';
+            $load = true;
         }
     }
-    include VS_LIBS_PATH . DS . substr($className, 2) . DS . $className . '.php';
+    //Kiem tra de load class thu vien
+    if (empty($load)) {
+        include VS_LIBS_PATH . DS . substr($className, 2) . DS . $className . '.php';
+    }
+
 });
-$db = new VSDatabase();
+$debug = new VSDebug();
+$db    = new VSDatabase();
+$db::getInstance('localhost', 'root', '', 'vscms7');
+$admin = new VSAdminController();
