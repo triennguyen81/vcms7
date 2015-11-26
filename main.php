@@ -19,6 +19,12 @@ if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
 }
 // Cai dat autoload file thu vien
 spl_autoload_register(function ($className) {
+    $arr = array('Controller', 'Model', 'View');
+    foreach ($arr as $key => $value) {
+        if (strpos($className, $value) !== false) {
+
+        }
+    }
     include VS_LIBS_PATH . DS . substr($className, 2) . DS . $className . '.php';
 });
 $db = new VSDatabase();
