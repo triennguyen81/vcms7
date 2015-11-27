@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="robots" content="noindex">
+
+	<title>File 20151107044447_users_migration.php | VCMS</title>
+
+	<link rel="stylesheet" href="resources/style.css?331665766">
+
+</head>
+
+<body>
+<div id="left">
+	<div id="menu">
+		<a href="index.html" title="Overview"><span>Overview</span></a>
+
+
+		<div id="groups">
+		</div>
+
+
+
+		<div id="elements">
+			<h3>Classes</h3>
+			<ul>
+				<li><a href="class-AdminGroupsMigration.html">AdminGroupsMigration</a></li>
+				<li><a href="class-AdminLogsMigration.html">AdminLogsMigration</a></li>
+				<li><a href="class-AdminMenusMigration.html">AdminMenusMigration</a></li>
+				<li><a href="class-AdminMigration.html">AdminMigration</a></li>
+				<li><a href="class-AdminRolesMigration.html">AdminRolesMigration</a></li>
+				<li><a href="class-ArticlesMigration.html">ArticlesMigration</a></li>
+				<li><a href="class-CategoriesMigration.html">CategoriesMigration</a></li>
+				<li><a href="class-CategoryDataMigration.html">CategoryDataMigration</a></li>
+				<li><a href="class-FilesMigration.html">FilesMigration</a></li>
+				<li><a href="class-FileTypesMigration.html">FileTypesMigration</a></li>
+				<li><a href="class-GroupsMigration.html">GroupsMigration</a></li>
+				<li><a href="class-GroupsRolesMigration.html">GroupsRolesMigration</a></li>
+				<li><a href="class-ImagesMigration.html">ImagesMigration</a></li>
+				<li><a href="class-LanguageItemsMigration.html">LanguageItemsMigration</a></li>
+				<li><a href="class-LanguagesMigration.html">LanguagesMigration</a></li>
+				<li><a href="class-MenusMigration.html">MenusMigration</a></li>
+				<li><a href="class-ModulesMigration.html">ModulesMigration</a></li>
+				<li><a href="class-PathsMigration.html">PathsMigration</a></li>
+				<li><a href="class-PermissionsMigration.html">PermissionsMigration</a></li>
+				<li><a href="class-RecycleBinMigration.html">RecycleBinMigration</a></li>
+				<li><a href="class-RedirectsMigration.html">RedirectsMigration</a></li>
+				<li><a href="class-RolesMigration.html">RolesMigration</a></li>
+				<li><a href="class-RolesPermissionsMigration.html">RolesPermissionsMigration</a></li>
+				<li><a href="class-SettingGroupsMigration.html">SettingGroupsMigration</a></li>
+				<li><a href="class-SettingsMigration.html">SettingsMigration</a></li>
+				<li class="active"><a href="class-UsersMigration.html">UsersMigration</a></li>
+				<li><a href="class-VSAdminController.html">VSAdminController</a></li>
+				<li><a href="class-VSAdminModel.html">VSAdminModel</a></li>
+				<li><a href="class-VSDatabase.html">VSDatabase</a></li>
+				<li><a href="class-VSDebug.html">VSDebug</a></li>
+				<li><a href="class-WidgetItemsMigration.html">WidgetItemsMigration</a></li>
+				<li><a href="class-WidgetsMigration.html">WidgetsMigration</a></li>
+			</ul>
+
+
+
+
+
+		</div>
+	</div>
+</div>
+
+<div id="splitter"></div>
+
+<div id="right">
+<div id="rightInner">
+	<form id="search">
+		<input type="hidden" name="cx" value="">
+		<input type="hidden" name="ie" value="UTF-8">
+		<input type="text" name="q" class="text" placeholder="Search">
+	</form>
+
+	<div id="navigation">
+		<ul>
+			<li>
+				<a href="index.html" title="Overview"><span>Overview</span></a>
+			</li>
+			<li>
+				<a href="class-UsersMigration.html" title="Summary of UsersMigration"><span>Class</span></a>
+			</li>
+		</ul>
+		<ul>
+			<li>
+				<a href="tree.html" title="Tree view of classes, interfaces, traits and exceptions"><span>Tree</span></a>
+			</li>
+		</ul>
+		<ul>
+		</ul>
+	</div>
+
+<pre><code><span id="1" class="l"><a class="l" href="#1"> 1: </a><span class="xlang">&lt;?php</span>
+</span><span id="2" class="l"><a class="l" href="#2"> 2: </a>
+</span><span id="3" class="l"><a class="l" href="#3"> 3: </a><span class="php-keyword1">use</span> Phinx\Db\Adapter\MysqlAdapter;
+</span><span id="4" class="l"><a class="l" href="#4"> 4: </a><span class="php-keyword1">use</span> Phinx\Migration\AbstractMigration;
+</span><span id="5" class="l"><a class="l" href="#5"> 5: </a>
+</span><span id="6" class="l"><a class="l" href="#6"> 6: </a><span class="php-keyword1">class</span> <a id="UsersMigration" href="#UsersMigration">UsersMigration</a> <span class="php-keyword1">extends</span> AbstractMigration
+</span><span id="7" class="l"><a class="l" href="#7"> 7: </a>{
+</span><span id="8" class="l"><a class="l" href="#8"> 8: </a>    <span class="php-comment">/**
+</span></span><span id="9" class="l"><a class="l" href="#9"> 9: </a><span class="php-comment">     * Change Method.
+</span></span><span id="10" class="l"><a class="l" href="#10">10: </a><span class="php-comment">     *
+</span></span><span id="11" class="l"><a class="l" href="#11">11: </a><span class="php-comment">     * Write your reversible migrations using this method.
+</span></span><span id="12" class="l"><a class="l" href="#12">12: </a><span class="php-comment">     *
+</span></span><span id="13" class="l"><a class="l" href="#13">13: </a><span class="php-comment">     * More information on writing migrations is available here:
+</span></span><span id="14" class="l"><a class="l" href="#14">14: </a><span class="php-comment">     * http://docs.phinx.org/en/latest/migrations.html#the-abstractmigration-class
+</span></span><span id="15" class="l"><a class="l" href="#15">15: </a><span class="php-comment">     *
+</span></span><span id="16" class="l"><a class="l" href="#16">16: </a><span class="php-comment">     * The following commands can be used in this method and Phinx will
+</span></span><span id="17" class="l"><a class="l" href="#17">17: </a><span class="php-comment">     * automatically reverse them when rolling back:
+</span></span><span id="18" class="l"><a class="l" href="#18">18: </a><span class="php-comment">     *
+</span></span><span id="19" class="l"><a class="l" href="#19">19: </a><span class="php-comment">     *    createTable
+</span></span><span id="20" class="l"><a class="l" href="#20">20: </a><span class="php-comment">     *    renameTable
+</span></span><span id="21" class="l"><a class="l" href="#21">21: </a><span class="php-comment">     *    addColumn
+</span></span><span id="22" class="l"><a class="l" href="#22">22: </a><span class="php-comment">     *    renameColumn
+</span></span><span id="23" class="l"><a class="l" href="#23">23: </a><span class="php-comment">     *    addIndex
+</span></span><span id="24" class="l"><a class="l" href="#24">24: </a><span class="php-comment">     *    addForeignKey
+</span></span><span id="25" class="l"><a class="l" href="#25">25: </a><span class="php-comment">     *
+</span></span><span id="26" class="l"><a class="l" href="#26">26: </a><span class="php-comment">     * Remember to call &quot;create()&quot; or &quot;update()&quot; and NOT &quot;save()&quot; when working
+</span></span><span id="27" class="l"><a class="l" href="#27">27: </a><span class="php-comment">     * with the Table class.
+</span></span><span id="28" class="l"><a class="l" href="#28">28: </a><span class="php-comment">     */</span>
+</span><span id="29" class="l"><a class="l" href="#29">29: </a>    <span class="php-keyword1">public</span> <span class="php-keyword1">function</span> <a id="_change" href="#_change">change</a>()
+</span><span id="30" class="l"><a class="l" href="#30">30: </a>    {
+</span><span id="31" class="l"><a class="l" href="#31">31: </a>        <span class="php-var">$tables</span> = <span class="php-var">$this</span>-&gt;table(<span class="php-quote">'vcms_users'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'id'</span> =&gt; <span class="php-keyword1">false</span>, <span class="php-quote">'primary_key'</span> =&gt; <span class="php-quote">'users_id'</span>));
+</span><span id="32" class="l"><a class="l" href="#32">32: </a>        <span class="php-var">$tables</span>-&gt;addColumn(<span class="php-quote">'users_id'</span>, <span class="php-quote">'integer'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'identity'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'limit'</span> =&gt; MysqlAdapter::INT_REGULAR, <span class="php-quote">'signed'</span> =&gt; <span class="php-keyword1">false</span>))
+</span><span id="33" class="l"><a class="l" href="#33">33: </a>            -&gt;addColumn(<span class="php-quote">'users_email'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">255</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">false</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Email users'</span>))
+</span><span id="34" class="l"><a class="l" href="#34">34: </a>            -&gt;addColumn(<span class="php-quote">'users_password'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">255</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">false</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Mật khẩu users'</span>))
+</span><span id="35" class="l"><a class="l" href="#35">35: </a>            -&gt;addColumn(<span class="php-quote">'users_first_name'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">255</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Tên users'</span>))
+</span><span id="36" class="l"><a class="l" href="#36">36: </a>            -&gt;addColumn(<span class="php-quote">'users_last_name'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">255</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Họ users'</span>))
+</span><span id="37" class="l"><a class="l" href="#37">37: </a>            -&gt;addColumn(<span class="php-quote">'users_last_login'</span>, <span class="php-quote">'datetime'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Lần đăng nhập cuối'</span>))
+</span><span id="38" class="l"><a class="l" href="#38">38: </a>            -&gt;addColumn(<span class="php-quote">'users_address'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">1024</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Địa chỉ'</span>))
+</span><span id="39" class="l"><a class="l" href="#39">39: </a>            -&gt;addColumn(<span class="php-quote">'users_street'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">1024</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Đường'</span>))
+</span><span id="40" class="l"><a class="l" href="#40">40: </a>            -&gt;addColumn(<span class="php-quote">'users_city'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">1024</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Thành phố'</span>))
+</span><span id="41" class="l"><a class="l" href="#41">41: </a>            -&gt;addColumn(<span class="php-quote">'users_district'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">1024</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Quận'</span>))
+</span><span id="42" class="l"><a class="l" href="#42">42: </a>            -&gt;addColumn(<span class="php-quote">'users_state'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">1024</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Bang'</span>))
+</span><span id="43" class="l"><a class="l" href="#43">43: </a>            -&gt;addColumn(<span class="php-quote">'users_country'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">1024</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Quốc gia'</span>))
+</span><span id="44" class="l"><a class="l" href="#44">44: </a>            -&gt;addColumn(<span class="php-quote">'users_phone'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">1024</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Điện thoại'</span>))
+</span><span id="45" class="l"><a class="l" href="#45">45: </a>            -&gt;addColumn(<span class="php-quote">'users_mobile'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">1024</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Di động'</span>))
+</span><span id="46" class="l"><a class="l" href="#46">46: </a>            -&gt;addColumn(<span class="php-quote">'users_website'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">1024</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Website'</span>))
+</span><span id="47" class="l"><a class="l" href="#47">47: </a>            -&gt;addColumn(<span class="php-quote">'users_facebook'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">1024</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Facebook'</span>))
+</span><span id="48" class="l"><a class="l" href="#48">48: </a>            -&gt;addColumn(<span class="php-quote">'users_twitter'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">1024</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Twitter'</span>))
+</span><span id="49" class="l"><a class="l" href="#49">49: </a>            -&gt;addColumn(<span class="php-quote">'users_google_plus'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">1024</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Google Plus'</span>))
+</span><span id="50" class="l"><a class="l" href="#50">50: </a>            -&gt;addColumn(<span class="php-quote">'users_linkedin'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">1024</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Linkedin'</span>))
+</span><span id="51" class="l"><a class="l" href="#51">51: </a>            -&gt;addColumn(<span class="php-quote">'users_pinterest'</span>, <span class="php-quote">'string'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'limit'</span> =&gt; <span class="php-num">1024</span>, <span class="php-quote">'null'</span> =&gt; <span class="php-keyword1">true</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Pinterest'</span>))
+</span><span id="52" class="l"><a class="l" href="#52">52: </a>            -&gt;addColumn(<span class="php-quote">'users_status'</span>, <span class="php-quote">'boolean'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'default'</span> =&gt; <span class="php-num">1</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Tình trạng users (Bật | Tắt)'</span>))
+</span><span id="53" class="l"><a class="l" href="#53">53: </a>            -&gt;addColumn(<span class="php-quote">'users_created_at'</span>, <span class="php-quote">'timestamp'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'default'</span> =&gt; <span class="php-quote">'CURRENT_TIMESTAMP'</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Thời gian tạo'</span>))
+</span><span id="54" class="l"><a class="l" href="#54">54: </a>            -&gt;addColumn(<span class="php-quote">'users_updated_at'</span>, <span class="php-quote">'timestamp'</span>, <span class="php-keyword1">array</span>(<span class="php-quote">'default'</span> =&gt; <span class="php-quote">'CURRENT_TIMESTAMP'</span>, <span class="php-quote">'update'</span> =&gt; <span class="php-quote">'CURRENT_TIMESTAMP'</span>, <span class="php-quote">'comment'</span> =&gt; <span class="php-quote">'Thời gian cập nhật'</span>))
+</span><span id="55" class="l"><a class="l" href="#55">55: </a>            -&gt;addIndex(<span class="php-keyword1">array</span>(<span class="php-quote">'users_email'</span>), <span class="php-keyword1">array</span>(<span class="php-quote">'unique'</span> =&gt; <span class="php-keyword1">true</span>))
+</span><span id="56" class="l"><a class="l" href="#56">56: </a>            -&gt;save();
+</span><span id="57" class="l"><a class="l" href="#57">57: </a>    }
+</span><span id="58" class="l"><a class="l" href="#58">58: </a>}
+</span><span id="59" class="l"><a class="l" href="#59">59: </a></span></code></pre>
+
+	<div id="footer">
+		VCMS API documentation generated by <a href="http://apigen.org">ApiGen</a>
+	</div>
+</div>
+</div>
+<script src="resources/combined.js?721046668"></script>
+<script src="elementlist.js?83173845"></script>
+</body>
+</html>

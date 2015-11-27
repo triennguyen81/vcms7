@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="robots" content="noindex">
+
+	<title>File Debug/VSDebug.php | VCMS</title>
+
+	<link rel="stylesheet" href="resources/style.css?331665766">
+
+</head>
+
+<body>
+<div id="left">
+	<div id="menu">
+		<a href="index.html" title="Overview"><span>Overview</span></a>
+
+
+		<div id="groups">
+		</div>
+
+
+
+		<div id="elements">
+			<h3>Classes</h3>
+			<ul>
+				<li><a href="class-AdminGroupsMigration.html">AdminGroupsMigration</a></li>
+				<li><a href="class-AdminLogsMigration.html">AdminLogsMigration</a></li>
+				<li><a href="class-AdminMenusMigration.html">AdminMenusMigration</a></li>
+				<li><a href="class-AdminMigration.html">AdminMigration</a></li>
+				<li><a href="class-AdminRolesMigration.html">AdminRolesMigration</a></li>
+				<li><a href="class-ArticlesMigration.html">ArticlesMigration</a></li>
+				<li><a href="class-CategoriesMigration.html">CategoriesMigration</a></li>
+				<li><a href="class-CategoryDataMigration.html">CategoryDataMigration</a></li>
+				<li><a href="class-FilesMigration.html">FilesMigration</a></li>
+				<li><a href="class-FileTypesMigration.html">FileTypesMigration</a></li>
+				<li><a href="class-GroupsMigration.html">GroupsMigration</a></li>
+				<li><a href="class-GroupsRolesMigration.html">GroupsRolesMigration</a></li>
+				<li><a href="class-ImagesMigration.html">ImagesMigration</a></li>
+				<li><a href="class-LanguageItemsMigration.html">LanguageItemsMigration</a></li>
+				<li><a href="class-LanguagesMigration.html">LanguagesMigration</a></li>
+				<li><a href="class-MenusMigration.html">MenusMigration</a></li>
+				<li><a href="class-ModulesMigration.html">ModulesMigration</a></li>
+				<li><a href="class-PathsMigration.html">PathsMigration</a></li>
+				<li><a href="class-PermissionsMigration.html">PermissionsMigration</a></li>
+				<li><a href="class-RecycleBinMigration.html">RecycleBinMigration</a></li>
+				<li><a href="class-RedirectsMigration.html">RedirectsMigration</a></li>
+				<li><a href="class-RolesMigration.html">RolesMigration</a></li>
+				<li><a href="class-RolesPermissionsMigration.html">RolesPermissionsMigration</a></li>
+				<li><a href="class-SettingGroupsMigration.html">SettingGroupsMigration</a></li>
+				<li><a href="class-SettingsMigration.html">SettingsMigration</a></li>
+				<li><a href="class-UsersMigration.html">UsersMigration</a></li>
+				<li><a href="class-VSAdminController.html">VSAdminController</a></li>
+				<li><a href="class-VSAdminModel.html">VSAdminModel</a></li>
+				<li><a href="class-VSDatabase.html">VSDatabase</a></li>
+				<li class="active"><a href="class-VSDebug.html">VSDebug</a></li>
+				<li><a href="class-WidgetItemsMigration.html">WidgetItemsMigration</a></li>
+				<li><a href="class-WidgetsMigration.html">WidgetsMigration</a></li>
+			</ul>
+
+
+
+
+
+		</div>
+	</div>
+</div>
+
+<div id="splitter"></div>
+
+<div id="right">
+<div id="rightInner">
+	<form id="search">
+		<input type="hidden" name="cx" value="">
+		<input type="hidden" name="ie" value="UTF-8">
+		<input type="text" name="q" class="text" placeholder="Search">
+	</form>
+
+	<div id="navigation">
+		<ul>
+			<li>
+				<a href="index.html" title="Overview"><span>Overview</span></a>
+			</li>
+			<li>
+				<a href="class-VSDebug.html" title="Summary of VSDebug"><span>Class</span></a>
+			</li>
+		</ul>
+		<ul>
+			<li>
+				<a href="tree.html" title="Tree view of classes, interfaces, traits and exceptions"><span>Tree</span></a>
+			</li>
+		</ul>
+		<ul>
+		</ul>
+	</div>
+
+<pre><code><span id="1" class="l"><a class="l" href="#1"> 1: </a><span class="xlang">&lt;?php</span>
+</span><span id="2" class="l"><a class="l" href="#2"> 2: </a><span class="php-comment">/**
+</span></span><span id="3" class="l"><a class="l" href="#3"> 3: </a><span class="php-comment"> * @Name VSDebug
+</span></span><span id="4" class="l"><a class="l" href="#4"> 4: </a><span class="php-comment"> */</span>
+</span><span id="5" class="l"><a class="l" href="#5"> 5: </a>
+</span><span id="6" class="l"><a class="l" href="#6"> 6: </a><span class="php-keyword1">include</span> NETTE_TRACY_PATH;
+</span><span id="7" class="l"><a class="l" href="#7"> 7: </a><span class="php-keyword1">include</span> KINT_PATH;
+</span><span id="8" class="l"><a class="l" href="#8"> 8: </a><span class="php-keyword1">use</span> Tracy\Debugger;
+</span><span id="9" class="l"><a class="l" href="#9"> 9: </a>
+</span><span id="10" class="l"><a class="l" href="#10">10: </a><span class="php-keyword1">class</span> <a id="VSDebug" href="#VSDebug">VSDebug</a>
+</span><span id="11" class="l"><a class="l" href="#11">11: </a>{
+</span><span id="12" class="l"><a class="l" href="#12">12: </a>    <span class="php-keyword1">public</span> <span class="php-keyword1">function</span> <a id="___construct" href="#___construct">__construct</a>()
+</span><span id="13" class="l"><a class="l" href="#13">13: </a>    {
+</span><span id="14" class="l"><a class="l" href="#14">14: </a>        Debugger::enable(Debugger::DETECT, VS_LOGS_PATH);
+</span><span id="15" class="l"><a class="l" href="#15">15: </a>    }
+</span><span id="16" class="l"><a class="l" href="#16">16: </a>}
+</span><span id="17" class="l"><a class="l" href="#17">17: </a></span></code></pre>
+
+	<div id="footer">
+		VCMS API documentation generated by <a href="http://apigen.org">ApiGen</a>
+	</div>
+</div>
+</div>
+<script src="resources/combined.js?721046668"></script>
+<script src="elementlist.js?83173845"></script>
+</body>
+</html>

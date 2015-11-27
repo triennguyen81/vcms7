@@ -1,0 +1,43 @@
+source:
+	- ./config
+	- ./libraries
+	- ./migrations
+	- ./modules
+	
+destination: ./docs/api
+extensions:
+	- php
+	
+exclude:
+	- ./vendor
+	- ./.git
+	- ./docs
+	
+charset:
+	- UTF-8
+	
+main: vcms
+title: VCMS
+baseUrl: http://www.vietsol.net
+templateTheme: default
+groups: auto
+autocomplete:
+	- classes
+	- constants
+	- functions
+	- methods
+	- properties
+	- classconstants
+	
+accessLevels:
+	- public
+	- protected
+	- private
+	
+internal: false
+php: true
+sourceCode: true
+tree: true
+deprecated: false
+todo: false
+download: false
