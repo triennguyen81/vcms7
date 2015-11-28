@@ -13,8 +13,12 @@ define('VS_LIBS_PATH', VS_ROOT_PATH . DS . 'libraries');
 define('VS_MODULES_PATH', VS_ROOT_PATH . DS . 'modules');
 //Thu muc chua cac file log
 define('VS_LOGS_PATH', VS_ROOT_PATH . DS . 'logs');
+//File cau hinh database
+define('VS_CONFIG_DB_FILE', VS_CONFIG_PATH . DS . 'database.ini');
 // Vui long khong thay doi gia tri nay
 define('VS_REST_URL', 'http://rest.vietsol.net/');
+//File thu vien cau hinh
+define('CONFIG_LITE_PATH', VS_VENDOR_PATH . DS . 'Config_Lite' . DS . 'Config' . DS . 'Lite.php');
 //File thu vien debug nette/tracy
 define('NETTE_TRACY_PATH', VS_VENDOR_PATH . DS . 'tracy' . DS . 'src' . DS . 'tracy.php');
 //File thu vien debug kint

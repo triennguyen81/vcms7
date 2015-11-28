@@ -36,17 +36,13 @@ spl_autoload_register(function ($className) {
     }
 
 });
-$debug = new VSDebug();
-$db    = new VSDatabase('localhost', 'root', '', 'vcms');
+$debug  = new VSDebug();
+$config = new VSConfig(VS_CONFIG_DB_FILE);
+$db     = new VSDatabase($config->get('host'), $config->get('username'), $config->get('password'), $config->get('database'));
 $db->connect();
-
-/*$db     = new Mysqlidb('localhost', 'root', '', 'vcms');
-$prefix = 'DB_PREFIX';
-$db->setPrefix($prefix);
- *///d(MysqliDb::getInstance());exit;
 $admin = new VSAdminController();
 $model = new VSAdminModel();
 $arr   = $model::ArrayBuilder()->get();
 foreach ($arr as $key => $value) {
-    d($value);
+    s($value);
 }
