@@ -16,8 +16,22 @@
 
 
 		<div id="groups">
+				<h3>Namespaces</h3>
+			<ul>
+				<li class="active">
+					<a href="namespace-None.html">
+						None					</a>
+
+						</li>
+				<li>
+					<a href="namespace-PHP.html">
+						PHP					</a>
+
+						</li>
+			</ul>
 		</div>
 
+		<hr>
 
 
 		<div id="elements">
@@ -51,8 +65,10 @@
 				<li><a href="class-UsersMigration.html">UsersMigration</a></li>
 				<li><a href="class-VSAdminController.html">VSAdminController</a></li>
 				<li><a href="class-VSAdminModel.html">VSAdminModel</a></li>
+				<li><a href="class-VSConfig.html">VSConfig</a></li>
 				<li class="active"><a href="class-VSDatabase.html">VSDatabase</a></li>
 				<li><a href="class-VSDebug.html">VSDebug</a></li>
+				<li><a href="class-VSModel.html">VSModel</a></li>
 				<li><a href="class-WidgetItemsMigration.html">WidgetItemsMigration</a></li>
 				<li><a href="class-WidgetsMigration.html">WidgetsMigration</a></li>
 			</ul>
@@ -79,6 +95,9 @@
 		<ul>
 			<li>
 				<a href="index.html" title="Overview"><span>Overview</span></a>
+			</li>
+			<li>
+				<a href="namespace-None.html" title="Summary of None"><span>Namespace</span></a>
 			</li>
 			<li class="active">
 <span>Class</span>			</li>
@@ -128,11 +147,3181 @@ MysqliDb
 		
 		
 
-		<b>Located at</b> <a href="source-class-VSDatabase.html#9-11" title="Go to source code">Database/VSDatabase.php</a><br>
+		<b>Located at</b> <a href="source-class-VSDatabase.html#8-1111" title="Go to source code">Database/VSDatabase.php</a><br>
 	</div>
 
 
 
+	<table class="summary methods" id="methods">
+	<caption>Methods summary</caption>
+	<tr data-order="__construct" id="___construct">
+
+		<td class="attributes"><code>
+			 public 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#___construct">#</a>
+		<code><a href="source-class-VSDatabase.html#188-199" title="Go to source code">__construct</a>( <span>string <var>$host</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$username</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$password</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$db</var> = <span class="php-keyword1">null</span></span>, <span>integer <var>$port</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$charset</var> = <span class="php-quote">'utf8'</span></span> )</code>
+
+		<div class="description short">
+			
+
+		</div>
+
+		<div class="description detailed hidden">
+			
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$host</var></dt>
+					<dd>
+</dd>
+					<dt><var>$username</var></dt>
+					<dd>
+</dd>
+					<dt><var>$password</var></dt>
+					<dd>
+</dd>
+					<dt><var>$db</var></dt>
+					<dd>
+</dd>
+					<dt><var>$port</var></dt>
+					<dd>
+</dd>
+					<dt><var>$charset</var></dt>
+					<dd>
+</dd>
+				</dl></div>
+
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="connect" id="_connect">
+
+		<td class="attributes"><code>
+			 public 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_connect">#</a>
+		<code><a href="source-class-VSDatabase.html#201-210" title="Go to source code">connect</a>( )</code>
+
+		<div class="description short">
+			<p>A method to connect to the database</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>A method to connect to the database</p>
+
+
+
+
+
+				<h4>Throws</h4>
+				<div class="list">
+					<code><a href="class-Exception.html">Exception</a></code>
+				</div>
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="mysqli" id="_mysqli">
+
+		<td class="attributes"><code>
+			 public 
+
+			<code><a href="class-mysqli.html">mysqli</a></code>
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_mysqli">#</a>
+		<code><a href="source-class-VSDatabase.html#212-220" title="Go to source code">mysqli</a>( )</code>
+
+		<div class="description short">
+			<p>A method to get mysqli object or create it in case needed</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>A method to get mysqli object or create it in case needed</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code><code><a href="class-mysqli.html">mysqli</a></code></code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="getInstance" id="_getInstance">
+
+		<td class="attributes"><code>
+			 public static
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_getInstance">#</a>
+		<code><a href="source-class-VSDatabase.html#222-234" title="Go to source code">getInstance</a>( )</code>
+
+		<div class="description short">
+			<p>A method of returning the static instance to allow access to the
+instantiated object from within another class.
+Inheriting this class would require reloading connection info.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>A method of returning the static instance to allow access to the
+instantiated object from within another class.
+Inheriting this class would require reloading connection info.</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code><br>Returns the current instance.
+
+				</div>
+
+
+				<h4>Uses</h4>
+				<div class="list">
+						<code>mixed</code><br>= MySqliDb::getInstance();<br>
+				</div>
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="reset" id="_reset">
+
+		<td class="attributes"><code>
+			 protected 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_reset">#</a>
+		<code><a href="source-class-VSDatabase.html#236-244" title="Go to source code">reset</a>( )</code>
+
+		<div class="description short">
+			<p>Reset states after an execution</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Reset states after an execution</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code><br>Returns the current instance.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="jsonBuilder" id="_jsonBuilder">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_jsonBuilder">#</a>
+		<code><a href="source-class-VSDatabase.html#246-254" title="Go to source code">jsonBuilder</a>( )</code>
+
+		<div class="description short">
+			<p>Helper function to create dbObject with JSON return type</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Helper function to create dbObject with JSON return type</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="arrayBuilder" id="_arrayBuilder">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_arrayBuilder">#</a>
+		<code><a href="source-class-VSDatabase.html#256-265" title="Go to source code">arrayBuilder</a>( )</code>
+
+		<div class="description short">
+			<p>Helper function to create dbObject with array return type
+Added for consistency as thats default output type</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Helper function to create dbObject with array return type
+Added for consistency as thats default output type</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="objectBuilder" id="_objectBuilder">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_objectBuilder">#</a>
+		<code><a href="source-class-VSDatabase.html#267-275" title="Go to source code">objectBuilder</a>( )</code>
+
+		<div class="description short">
+			<p>Helper function to create dbObject with object return type.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Helper function to create dbObject with object return type.</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="setPrefix" id="_setPrefix">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_setPrefix">#</a>
+		<code><a href="source-class-VSDatabase.html#277-287" title="Go to source code">setPrefix</a>( <span>string <var>$prefix</var> = <span class="php-quote">''</span></span> )</code>
+
+		<div class="description short">
+			<p>Method to set a prefix</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Method to set a prefix</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$prefix</var></dt>
+					<dd>Contains a tableprefix
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="rawQuery" id="_rawQuery">
+
+		<td class="attributes"><code>
+			 public 
+
+			array
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_rawQuery">#</a>
+		<code><a href="source-class-VSDatabase.html#289-300" title="Go to source code">rawQuery</a>( <span>string <var>$query</var></span>, <span>array <var>$bindParams</var> = <span class="php-keyword1">null</span></span> )</code>
+
+		<div class="description short">
+			<p>Execute raw SQL query.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Execute raw SQL query.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$query</var></dt>
+					<dd>User-provided query to execute.
+</dd>
+					<dt><var>$bindParams</var></dt>
+					<dd>Variables array to bind to the SQL statement.
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array</code><br>Contains the returned rows from the query.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="rawQueryOne" id="_rawQueryOne">
+
+		<td class="attributes"><code>
+			 public 
+
+			array|null
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_rawQueryOne">#</a>
+		<code><a href="source-class-VSDatabase.html#302-315" title="Go to source code">rawQueryOne</a>( <span>string <var>$query</var></span>, <span>array <var>$bindParams</var> = <span class="php-keyword1">null</span></span> )</code>
+
+		<div class="description short">
+			<p>Helper function to execute raw SQL query and return only 1 row of results.
+Note that function do not add 'limit 1' to the query by itself
+Same idea as getOne()</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Helper function to execute raw SQL query and return only 1 row of results.
+Note that function do not add 'limit 1' to the query by itself
+Same idea as getOne()</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$query</var></dt>
+					<dd>User-provided query to execute.
+</dd>
+					<dt><var>$bindParams</var></dt>
+					<dd>Variables array to bind to the SQL statement.
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array|null</code><br>Contains the returned row from the query.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="rawQueryValue" id="_rawQueryValue">
+
+		<td class="attributes"><code>
+			 public 
+
+			mixed
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_rawQueryValue">#</a>
+		<code><a href="source-class-VSDatabase.html#317-330" title="Go to source code">rawQueryValue</a>( <span>string <var>$query</var></span>, <span>array <var>$bindParams</var> = <span class="php-keyword1">null</span></span> )</code>
+
+		<div class="description short">
+			<p>Helper function to execute raw SQL query and return only 1 column of results.
+If 'limit 1' will be found, then string will be returned instead of array
+Same idea as getValue()</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Helper function to execute raw SQL query and return only 1 column of results.
+If 'limit 1' will be found, then string will be returned instead of array
+Same idea as getValue()</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$query</var></dt>
+					<dd>User-provided query to execute.
+</dd>
+					<dt><var>$bindParams</var></dt>
+					<dd>Variables array to bind to the SQL statement.
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>mixed</code><br>Contains the returned rows from the query.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="query" id="_query">
+
+		<td class="attributes"><code>
+			 public 
+
+			array
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_query">#</a>
+		<code><a href="source-class-VSDatabase.html#332-343" title="Go to source code">query</a>( <span>string <var>$query</var></span>, <span>integer|array <var>$numRows</var> = <span class="php-keyword1">null</span></span> )</code>
+
+		<div class="description short">
+			<p>A method to perform select query</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>A method to perform select query</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$query</var></dt>
+					<dd>Contains a user-provided select query.
+</dd>
+					<dt><var>$numRows</var></dt>
+					<dd>Array to define SQL limit in format Array ($count, $offset)
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array</code><br>Contains the returned rows from the query.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="setQueryOption" id="_setQueryOption">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_setQueryOption">#</a>
+		<code><a href="source-class-VSDatabase.html#345-358" title="Go to source code">setQueryOption</a>( <span>string|array <var>$options</var></span> )</code>
+
+		<div class="description short">
+			<p>This method allows you to specify multiple (method chaining optional) options for SQL queries.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>This method allows you to specify multiple (method chaining optional) options for SQL queries.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$options</var></dt>
+					<dd>The optons name of the query.
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+				<h4>Throws</h4>
+				<div class="list">
+					<code><a href="class-Exception.html">Exception</a></code>
+				</div>
+
+				<h4>Uses</h4>
+				<div class="list">
+						$MySqliDb->setQueryOption('name');
+<br>
+				</div>
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="withTotalCount" id="_withTotalCount">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_withTotalCount">#</a>
+		<code><a href="source-class-VSDatabase.html#360-368" title="Go to source code">withTotalCount</a>( )</code>
+
+		<div class="description short">
+			<p>Function to enable SQL_CALC_FOUND_ROWS in the get queries</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Function to enable SQL_CALC_FOUND_ROWS in the get queries</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="get" id="_get">
+
+		<td class="attributes"><code>
+			 public 
+
+			array
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_get">#</a>
+		<code><a href="source-class-VSDatabase.html#370-383" title="Go to source code">get</a>( <span>string <var>$tableName</var></span>, <span>integer|array <var>$numRows</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$columns</var> = <span class="php-quote">'*'</span></span> )</code>
+
+		<div class="description short">
+			<p>A convenient SELECT * function.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>A convenient SELECT * function.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$tableName</var></dt>
+					<dd>The name of the database table to work with.
+</dd>
+					<dt><var>$numRows</var></dt>
+					<dd>&lt;p&gt;Array to define SQL limit in format Array ($count, $offset)
+                              or only $count&lt;/p&gt;
+</dd>
+					<dt><var>$columns</var></dt>
+					<dd>Desired columns
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array</code><br>Contains the returned rows from the select query.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="getOne" id="_getOne">
+
+		<td class="attributes"><code>
+			 public 
+
+			array
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_getOne">#</a>
+		<code><a href="source-class-VSDatabase.html#385-396" title="Go to source code">getOne</a>( <span>string <var>$tableName</var></span>, <span>string <var>$columns</var> = <span class="php-quote">'*'</span></span> )</code>
+
+		<div class="description short">
+			<p>A convenient SELECT * function to get one record.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>A convenient SELECT * function to get one record.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$tableName</var></dt>
+					<dd>The name of the database table to work with.
+</dd>
+					<dt><var>$columns</var></dt>
+					<dd>Desired columns
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array</code><br>Contains the returned rows from the select query.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="getValue" id="_getValue">
+
+		<td class="attributes"><code>
+			 public 
+
+			mixed
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_getValue">#</a>
+		<code><a href="source-class-VSDatabase.html#398-410" title="Go to source code">getValue</a>( <span>string <var>$tableName</var></span>, <span>string <var>$column</var></span>, <span>integer <var>$limit</var> = <span class="php-num">1</span></span> )</code>
+
+		<div class="description short">
+			<p>A convenient SELECT COLUMN function to get a single column value from one row</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>A convenient SELECT COLUMN function to get a single column value from one row</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$tableName</var></dt>
+					<dd>The name of the database table to work with.
+</dd>
+					<dt><var>$column</var></dt>
+					<dd>The desired column
+</dd>
+					<dt><var>$limit</var></dt>
+					<dd>Limit of rows to select. Use null for unlimited..1 by default
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>mixed</code><br>Contains the value of a returned column / array of values
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="insert" id="_insert">
+
+		<td class="attributes"><code>
+			 public 
+
+			boolean
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_insert">#</a>
+		<code><a href="source-class-VSDatabase.html#412-423" title="Go to source code">insert</a>( <span>string <var>$tableName</var></span>, <span>array <var>$insertData</var></span> )</code>
+
+		<div class="description short">
+			<p>Insert method to add new row</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Insert method to add new row</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$tableName</var></dt>
+					<dd>The name of the table.
+</dd>
+					<dt><var>$insertData</var></dt>
+					<dd>Data containing information for inserting into the DB.
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>boolean</code><br>Boolean indicating whether the insert query was completed succesfully.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="replace" id="_replace">
+
+		<td class="attributes"><code>
+			 public 
+
+			boolean
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_replace">#</a>
+		<code><a href="source-class-VSDatabase.html#425-436" title="Go to source code">replace</a>( <span>string <var>$tableName</var></span>, <span>array <var>$insertData</var></span> )</code>
+
+		<div class="description short">
+			<p>Replace method to add new row</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Replace method to add new row</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$tableName</var></dt>
+					<dd>The name of the table.
+</dd>
+					<dt><var>$insertData</var></dt>
+					<dd>Data containing information for inserting into the DB.
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>boolean</code><br>Boolean indicating whether the insert query was completed succesfully.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="has" id="_has">
+
+		<td class="attributes"><code>
+			 public 
+
+			array
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_has">#</a>
+		<code><a href="source-class-VSDatabase.html#438-449" title="Go to source code">has</a>( <span>string <var>$tableName</var></span> )</code>
+
+		<div class="description short">
+			<p>A convenient function that returns TRUE if exists at least an element that
+satisfy the where condition specified calling the "where" method before this one.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>A convenient function that returns TRUE if exists at least an element that
+satisfy the where condition specified calling the "where" method before this one.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$tableName</var></dt>
+					<dd>The name of the database table to work with.
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array</code><br>Contains the returned rows from the select query.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="update" id="_update">
+
+		<td class="attributes"><code>
+			 public 
+
+			boolean
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_update">#</a>
+		<code><a href="source-class-VSDatabase.html#451-462" title="Go to source code">update</a>( <span>string <var>$tableName</var></span>, <span>array <var>$tableData</var></span> )</code>
+
+		<div class="description short">
+			<p>Update query. Be sure to first call the "where" method.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Update query. Be sure to first call the "where" method.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$tableName</var></dt>
+					<dd>The name of the database table to work with.
+</dd>
+					<dt><var>$tableData</var></dt>
+					<dd>Array of data to update the desired row.
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>boolean</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="delete" id="_delete">
+
+		<td class="attributes"><code>
+			 public 
+
+			boolean
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_delete">#</a>
+		<code><a href="source-class-VSDatabase.html#464-476" title="Go to source code">delete</a>( <span>string <var>$tableName</var></span>, <span>integer|array <var>$numRows</var> = <span class="php-keyword1">null</span></span> )</code>
+
+		<div class="description short">
+			<p>Delete query. Call the "where" method first.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Delete query. Call the "where" method first.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$tableName</var></dt>
+					<dd>The name of the database table to work with.
+</dd>
+					<dt><var>$numRows</var></dt>
+					<dd>&lt;p&gt;Array to define SQL limit in format Array ($count, $offset)
+                              or only $count&lt;/p&gt;
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>boolean</code><br>Indicates success. 0 or 1.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="where" id="_where">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_where">#</a>
+		<code><a href="source-class-VSDatabase.html#478-493" title="Go to source code">where</a>( <span>string <var>$whereProp</var></span>, <span>mixed <var>$whereValue</var> = <span class="php-quote">'DBNULL'</span></span>, <span>string <var>$operator</var> = <span class="php-quote">'='</span></span>, <span>string <var>$cond</var> = <span class="php-quote">'AND'</span></span> )</code>
+
+		<div class="description short">
+			<p>This method allows you to specify multiple (method chaining optional) AND WHERE statements for SQL queries.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>This method allows you to specify multiple (method chaining optional) AND WHERE statements for SQL queries.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$whereProp</var></dt>
+					<dd>The name of the database field.
+</dd>
+					<dt><var>$whereValue</var></dt>
+					<dd>The value of the database field.
+</dd>
+					<dt><var>$operator</var></dt>
+					<dd>Comparison operator. Default is =
+</dd>
+					<dt><var>$cond</var></dt>
+					<dd>Condition of where statement (OR, AND)
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+
+				<h4>Uses</h4>
+				<div class="list">
+						$MySqliDb->where('id', 7)->where('title', 'MyTitle');
+<br>
+				</div>
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="onDuplicate" id="_onDuplicate">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_onDuplicate">#</a>
+		<code><a href="source-class-VSDatabase.html#495-507" title="Go to source code">onDuplicate</a>( <span>array <var>$updateColumns</var></span>, <span>string <var>$lastInsertId</var> = <span class="php-keyword1">null</span></span> )</code>
+
+		<div class="description short">
+			<p>This function store update column's name and column name of the
+autoincrement column</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>This function store update column's name and column name of the
+autoincrement column</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$updateColumns</var></dt>
+					<dd>Variable with values
+</dd>
+					<dt><var>$lastInsertId</var></dt>
+					<dd>Variable value
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="orWhere" id="_orWhere">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_orWhere">#</a>
+		<code><a href="source-class-VSDatabase.html#509-523" title="Go to source code">orWhere</a>( <span>string <var>$whereProp</var></span>, <span>mixed <var>$whereValue</var> = <span class="php-quote">'DBNULL'</span></span>, <span>string <var>$operator</var> = <span class="php-quote">'='</span></span> )</code>
+
+		<div class="description short">
+			<p>This method allows you to specify multiple (method chaining optional) OR WHERE statements for SQL queries.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>This method allows you to specify multiple (method chaining optional) OR WHERE statements for SQL queries.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$whereProp</var></dt>
+					<dd>The name of the database field.
+</dd>
+					<dt><var>$whereValue</var></dt>
+					<dd>The value of the database field.
+</dd>
+					<dt><var>$operator</var></dt>
+					<dd>Comparison operator. Default is =
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+
+				<h4>Uses</h4>
+				<div class="list">
+						$MySqliDb->orWhere('id', 7)->orWhere('title', 'MyTitle');
+<br>
+				</div>
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="having" id="_having">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_having">#</a>
+		<code><a href="source-class-VSDatabase.html#526-540" title="Go to source code">having</a>( <span>string <var>$havingProp</var></span>, <span>mixed <var>$havingValue</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$operator</var> = <span class="php-keyword1">null</span></span> )</code>
+
+		<div class="description short">
+			<p>This method allows you to specify multiple (method chaining optional) AND HAVING statements for SQL queries.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>This method allows you to specify multiple (method chaining optional) AND HAVING statements for SQL queries.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$havingProp</var></dt>
+					<dd>The name of the database field.
+</dd>
+					<dt><var>$havingValue</var></dt>
+					<dd>The value of the database field.
+</dd>
+					<dt><var>$operator</var></dt>
+					<dd>Comparison operator. Default is =
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+
+				<h4>Uses</h4>
+				<div class="list">
+						$MySqliDb->having('SUM(tags) > 10')
+<br>
+				</div>
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="orHaving" id="_orHaving">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_orHaving">#</a>
+		<code><a href="source-class-VSDatabase.html#542-556" title="Go to source code">orHaving</a>( <span>string <var>$havingProp</var></span>, <span>mixed <var>$havingValue</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$operator</var> = <span class="php-keyword1">null</span></span> )</code>
+
+		<div class="description short">
+			<p>This method allows you to specify multiple (method chaining optional) OR HAVING statements for SQL queries.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>This method allows you to specify multiple (method chaining optional) OR HAVING statements for SQL queries.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$havingProp</var></dt>
+					<dd>The name of the database field.
+</dd>
+					<dt><var>$havingValue</var></dt>
+					<dd>The value of the database field.
+</dd>
+					<dt><var>$operator</var></dt>
+					<dd>Comparison operator. Default is =
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+
+				<h4>Uses</h4>
+				<div class="list">
+						$MySqliDb->orHaving('SUM(tags) > 10')
+<br>
+				</div>
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="join" id="_join">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_join">#</a>
+		<code><a href="source-class-VSDatabase.html#558-573" title="Go to source code">join</a>( <span>string <var>$joinTable</var></span>, <span>string <var>$joinCondition</var></span>, <span>string <var>$joinType</var> = <span class="php-quote">''</span></span> )</code>
+
+		<div class="description short">
+			<p>This method allows you to concatenate joins for the final SQL statement.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>This method allows you to concatenate joins for the final SQL statement.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$joinTable</var></dt>
+					<dd>The name of the table.
+</dd>
+					<dt><var>$joinCondition</var></dt>
+					<dd>the condition.
+</dd>
+					<dt><var>$joinType</var></dt>
+					<dd>'LEFT', 'INNER' etc.
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+				<h4>Throws</h4>
+				<div class="list">
+					<code><a href="class-Exception.html">Exception</a></code>
+				</div>
+
+				<h4>Uses</h4>
+				<div class="list">
+						$MySqliDb->join('table1', 'field1 &lt;> field2', 'LEFT')
+<br>
+				</div>
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="orderBy" id="_orderBy">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_orderBy">#</a>
+		<code><a href="source-class-VSDatabase.html#575-590" title="Go to source code">orderBy</a>( <span>string <var>$orderByField</var></span>, <span>string <var>$orderbyDirection</var> = <span class="php-quote">&quot;DESC&quot;</span></span>, <span>array <var>$customFields</var> = <span class="php-keyword1">null</span></span> )</code>
+
+		<div class="description short">
+			<p>This method allows you to specify multiple (method chaining optional) ORDER BY statements for SQL queries.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>This method allows you to specify multiple (method chaining optional) ORDER BY statements for SQL queries.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$orderByField</var></dt>
+					<dd>The name of the database field.
+</dd>
+					<dt><var>$orderbyDirection</var></dt>
+					<dd>Order direction.
+</dd>
+					<dt><var>$customFields</var></dt>
+					<dd>Fieldset for ORDER BY FIELD() ordering
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+				<h4>Throws</h4>
+				<div class="list">
+					<code><a href="class-Exception.html">Exception</a></code>
+				</div>
+
+				<h4>Uses</h4>
+				<div class="list">
+						$MySqliDb->orderBy('id', 'desc')->orderBy('name', 'desc');
+<br>
+				</div>
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="groupBy" id="_groupBy">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_groupBy">#</a>
+		<code><a href="source-class-VSDatabase.html#592-604" title="Go to source code">groupBy</a>( <span>string <var>$groupByField</var></span> )</code>
+
+		<div class="description short">
+			<p>This method allows you to specify multiple (method chaining optional) GROUP BY statements for SQL queries.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>This method allows you to specify multiple (method chaining optional) GROUP BY statements for SQL queries.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$groupByField</var></dt>
+					<dd>The name of the database field.
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+
+				<h4>Uses</h4>
+				<div class="list">
+						$MySqliDb->groupBy('name');
+<br>
+				</div>
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="getInsertId" id="_getInsertId">
+
+		<td class="attributes"><code>
+			 public 
+
+			integer
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_getInsertId">#</a>
+		<code><a href="source-class-VSDatabase.html#606-614" title="Go to source code">getInsertId</a>( )</code>
+
+		<div class="description short">
+			<p>This methods returns the ID of the last inserted item</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>This methods returns the ID of the last inserted item</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>integer</code><br>The last inserted item ID.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="escape" id="_escape">
+
+		<td class="attributes"><code>
+			 public 
+
+			string
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_escape">#</a>
+		<code><a href="source-class-VSDatabase.html#616-626" title="Go to source code">escape</a>( <span>string <var>$str</var></span> )</code>
+
+		<div class="description short">
+			<p>Escape harmful characters which might affect a query.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Escape harmful characters which might affect a query.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$str</var></dt>
+					<dd>The string to escape.
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>string</code><br>The escaped string.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="ping" id="_ping">
+
+		<td class="attributes"><code>
+			 public 
+
+			boolean
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_ping">#</a>
+		<code><a href="source-class-VSDatabase.html#628-639" title="Go to source code">ping</a>( )</code>
+
+		<div class="description short">
+			<p>Method to call mysqli->ping() to keep unused connections open on
+long-running scripts, or to reconnect timed out connections (if php.ini has
+global mysqli.reconnect set to true). Can't do this directly using object
+since _mysqli is protected.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Method to call mysqli->ping() to keep unused connections open on
+long-running scripts, or to reconnect timed out connections (if php.ini has
+global mysqli.reconnect set to true). Can't do this directly using object
+since _mysqli is protected.</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>boolean</code><br>True if connection is up
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_determineType" id="__determineType">
+
+		<td class="attributes"><code>
+			 protected 
+
+			string
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__determineType">#</a>
+		<code><a href="source-class-VSDatabase.html#641-654" title="Go to source code">_determineType</a>( <span>mixed <var>$item</var></span> )</code>
+
+		<div class="description short">
+			<p>This method is needed for prepared statements. They require
+the data type of the field to be bound with "i" s", etc.
+This function takes the input, determines what type it is,
+and then updates the param_type.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>This method is needed for prepared statements. They require
+the data type of the field to be bound with "i" s", etc.
+This function takes the input, determines what type it is,
+and then updates the param_type.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$item</var></dt>
+					<dd>Input to determine the type.
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>string</code><br>The joined parameter types.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_bindParam" id="__bindParam">
+
+		<td class="attributes"><code>
+			 protected 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__bindParam">#</a>
+		<code><a href="source-class-VSDatabase.html#656-664" title="Go to source code">_bindParam</a>( <span>string <var>$value</var></span> )</code>
+
+		<div class="description short">
+			<p>Helper function to add variables into bind parameters array</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Helper function to add variables into bind parameters array</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$value</var></dt>
+					<dd>value
+</dd>
+				</dl></div>
+
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_bindParams" id="__bindParams">
+
+		<td class="attributes"><code>
+			 protected 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__bindParams">#</a>
+		<code><a href="source-class-VSDatabase.html#666-674" title="Go to source code">_bindParams</a>( <span>array <var>$values</var></span> )</code>
+
+		<div class="description short">
+			<p>Helper function to add variables into bind parameters array in bulk</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Helper function to add variables into bind parameters array in bulk</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$values</var></dt>
+					<dd>Variable with values
+</dd>
+				</dl></div>
+
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_buildPair" id="__buildPair">
+
+		<td class="attributes"><code>
+			 protected 
+
+			string
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__buildPair">#</a>
+		<code><a href="source-class-VSDatabase.html#676-689" title="Go to source code">_buildPair</a>( <span>string <var>$operator</var></span>, <span>mixed <var>$value</var></span> )</code>
+
+		<div class="description short">
+			<p>Helper function to add variables into bind parameters array and will return
+its SQL part of the query according to operator in ' $operator ?' or
+' $operator ($subquery) ' formats</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Helper function to add variables into bind parameters array and will return
+its SQL part of the query according to operator in ' $operator ?' or
+' $operator ($subquery) ' formats</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$operator</var></dt>
+					<dd>
+</dd>
+					<dt><var>$value</var></dt>
+					<dd>Variable with values
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>string</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_buildInsert" id="__buildInsert">
+
+		<td class="attributes"><code>
+			 private 
+
+			boolean
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__buildInsert">#</a>
+		<code><a href="source-class-VSDatabase.html#691-703" title="Go to source code">_buildInsert</a>( <span>string <var>$tableName</var></span>, <span>array <var>$insertData</var></span>, <span>string <var>$operation</var></span> )</code>
+
+		<div class="description short">
+			<p>Internal function to build and execute INSERT/REPLACE calls</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Internal function to build and execute INSERT/REPLACE calls</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$tableName</var></dt>
+					<dd>The name of the table.
+</dd>
+					<dt><var>$insertData</var></dt>
+					<dd>Data containing information for inserting into the DB.
+</dd>
+					<dt><var>$operation</var></dt>
+					<dd>Type of operation (INSERT, REPLACE)
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>boolean</code><br>Boolean indicating whether the insert query was completed succesfully.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_buildQuery" id="__buildQuery">
+
+		<td class="attributes"><code>
+			 protected 
+
+			<code><a href="class-mysqli_stmt.html">mysqli_stmt</a></code>
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__buildQuery">#</a>
+		<code><a href="source-class-VSDatabase.html#705-719" title="Go to source code">_buildQuery</a>( <span>integer|array <var>$numRows</var> = <span class="php-keyword1">null</span></span>, <span>array <var>$tableData</var> = <span class="php-keyword1">null</span></span> )</code>
+
+		<div class="description short">
+			<p>Abstraction method that will compile the WHERE statement,
+any passed update data, and the desired rows.
+It then builds the SQL query.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Abstraction method that will compile the WHERE statement,
+any passed update data, and the desired rows.
+It then builds the SQL query.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$numRows</var></dt>
+					<dd>&lt;p&gt;Array to define SQL limit in format Array ($count, $offset)
+                              or only $count&lt;/p&gt;
+</dd>
+					<dt><var>$tableData</var></dt>
+					<dd>Should contain an array of data for updating the database.
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code><code><a href="class-mysqli_stmt.html">mysqli_stmt</a></code></code><br>Returns the $stmt object.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_dynamicBindResults" id="__dynamicBindResults">
+
+		<td class="attributes"><code>
+			 protected 
+
+			array
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__dynamicBindResults">#</a>
+		<code><a href="source-class-VSDatabase.html#721-732" title="Go to source code">_dynamicBindResults</a>( <span><code><a href="class-mysqli_stmt.html">mysqli_stmt</a></code> <var>$stmt</var></span> )</code>
+
+		<div class="description short">
+			<p>This helper method takes care of prepared statements' "bind_result method
+, when the number of variables to pass is unknown.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>This helper method takes care of prepared statements' "bind_result method
+, when the number of variables to pass is unknown.</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$stmt</var></dt>
+					<dd>Equal to the prepared statement object.
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array</code><br>The results of the SQL fetch.
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_buildJoin" id="__buildJoin">
+
+		<td class="attributes"><code>
+			 protected 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__buildJoin">#</a>
+		<code><a href="source-class-VSDatabase.html#734-742" title="Go to source code">_buildJoin</a>( )</code>
+
+		<div class="description short">
+			<p>Abstraction method that will build an JOIN part of the query</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Abstraction method that will build an JOIN part of the query</p>
+
+
+
+
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_buildDataPairs" id="__buildDataPairs">
+
+		<td class="attributes"><code>
+			 public 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__buildDataPairs">#</a>
+		<code><a href="source-class-VSDatabase.html#744-756" title="Go to source code">_buildDataPairs</a>( <span>array <var>$tableData</var></span>, <span>array <var>$tableColumns</var></span>, <span>boolean <var>$isInsert</var></span> )</code>
+
+		<div class="description short">
+			<p>Insert/Update query helper</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Insert/Update query helper</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$tableData</var></dt>
+					<dd>
+</dd>
+					<dt><var>$tableColumns</var></dt>
+					<dd>
+</dd>
+					<dt><var>$isInsert</var></dt>
+					<dd>INSERT operation flag
+</dd>
+				</dl></div>
+
+
+				<h4>Throws</h4>
+				<div class="list">
+					<code><a href="class-Exception.html">Exception</a></code>
+				</div>
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_buildOnDuplicate" id="__buildOnDuplicate">
+
+		<td class="attributes"><code>
+			 protected 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__buildOnDuplicate">#</a>
+		<code><a href="source-class-VSDatabase.html#758-766" title="Go to source code">_buildOnDuplicate</a>( <span>array <var>$tableData</var></span> )</code>
+
+		<div class="description short">
+			<p>Helper function to add variables into the query statement</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Helper function to add variables into the query statement</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$tableData</var></dt>
+					<dd>Variable with values
+</dd>
+				</dl></div>
+
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_buildInsertQuery" id="__buildInsertQuery">
+
+		<td class="attributes"><code>
+			 protected 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__buildInsertQuery">#</a>
+		<code><a href="source-class-VSDatabase.html#768-776" title="Go to source code">_buildInsertQuery</a>( <span>array <var>$tableData</var></span> )</code>
+
+		<div class="description short">
+			<p>Abstraction method that will build an INSERT or UPDATE part of the query</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Abstraction method that will build an INSERT or UPDATE part of the query</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$tableData</var></dt>
+					<dd>
+</dd>
+				</dl></div>
+
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_buildCondition" id="__buildCondition">
+
+		<td class="attributes"><code>
+			 protected 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__buildCondition">#</a>
+		<code><a href="source-class-VSDatabase.html#778-787" title="Go to source code">_buildCondition</a>( <span>string <var>$operator</var></span>, <span>array <var>&amp; $conditions</var></span> )</code>
+
+		<div class="description short">
+			<p>Abstraction method that will build the part of the WHERE conditions</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Abstraction method that will build the part of the WHERE conditions</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$operator</var></dt>
+					<dd>
+</dd>
+					<dt><var>$conditions</var></dt>
+					<dd>
+</dd>
+				</dl></div>
+
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_buildGroupBy" id="__buildGroupBy">
+
+		<td class="attributes"><code>
+			 protected 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__buildGroupBy">#</a>
+		<code><a href="source-class-VSDatabase.html#789-797" title="Go to source code">_buildGroupBy</a>( )</code>
+
+		<div class="description short">
+			<p>Abstraction method that will build the GROUP BY part of the WHERE statement</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Abstraction method that will build the GROUP BY part of the WHERE statement</p>
+
+
+
+
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_buildOrderBy" id="__buildOrderBy">
+
+		<td class="attributes"><code>
+			 protected 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__buildOrderBy">#</a>
+		<code><a href="source-class-VSDatabase.html#799-807" title="Go to source code">_buildOrderBy</a>( )</code>
+
+		<div class="description short">
+			<p>Abstraction method that will build the LIMIT part of the WHERE statement</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Abstraction method that will build the LIMIT part of the WHERE statement</p>
+
+
+
+
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_buildLimit" id="__buildLimit">
+
+		<td class="attributes"><code>
+			 protected 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__buildLimit">#</a>
+		<code><a href="source-class-VSDatabase.html#809-820" title="Go to source code">_buildLimit</a>( <span>integer|array <var>$numRows</var></span> )</code>
+
+		<div class="description short">
+			<p>Abstraction method that will build the LIMIT part of the WHERE statement</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Abstraction method that will build the LIMIT part of the WHERE statement</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$numRows</var></dt>
+					<dd>&lt;p&gt;Array to define SQL limit in format Array ($count, $offset)
+                              or only $count&lt;/p&gt;
+</dd>
+				</dl></div>
+
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_prepareQuery" id="__prepareQuery">
+
+		<td class="attributes"><code>
+			 protected 
+
+			<code><a href="class-mysqli_stmt.html">mysqli_stmt</a></code>
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__prepareQuery">#</a>
+		<code><a href="source-class-VSDatabase.html#822-831" title="Go to source code">_prepareQuery</a>( )</code>
+
+		<div class="description short">
+			<p>Method attempts to prepare the SQL query
+and throws an error if there was a problem.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Method attempts to prepare the SQL query
+and throws an error if there was a problem.</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code><code><a href="class-mysqli_stmt.html">mysqli_stmt</a></code></code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="__destruct" id="___destruct">
+
+		<td class="attributes"><code>
+			 public 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#___destruct">#</a>
+		<code><a href="source-class-VSDatabase.html#833-841" title="Go to source code">__destruct</a>( )</code>
+
+		<div class="description short">
+			<p>Close connection</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Close connection</p>
+
+
+
+
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="refValues" id="_refValues">
+
+		<td class="attributes"><code>
+			 protected 
+
+			array
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_refValues">#</a>
+		<code><a href="source-class-VSDatabase.html#843-853" title="Go to source code">refValues</a>( <span>array <var>&amp; $arr</var></span> )</code>
+
+		<div class="description short">
+			<p>Referenced data array is required by mysqli since PHP 5.3+</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Referenced data array is required by mysqli since PHP 5.3+</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$arr</var></dt>
+					<dd>
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="replacePlaceHolders" id="_replacePlaceHolders">
+
+		<td class="attributes"><code>
+			 protected 
+
+			string
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_replacePlaceHolders">#</a>
+		<code><a href="source-class-VSDatabase.html#855-866" title="Go to source code">replacePlaceHolders</a>( <span>string <var>$str</var></span>, <span>array <var>$vals</var></span> )</code>
+
+		<div class="description short">
+			<p>Function to replace ? with variables from bind variable</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Function to replace ? with variables from bind variable</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$str</var></dt>
+					<dd>
+</dd>
+					<dt><var>$vals</var></dt>
+					<dd>
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>string</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="getLastQuery" id="_getLastQuery">
+
+		<td class="attributes"><code>
+			 public 
+
+			string
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_getLastQuery">#</a>
+		<code><a href="source-class-VSDatabase.html#868-876" title="Go to source code">getLastQuery</a>( )</code>
+
+		<div class="description short">
+			<p>Method returns last executed query</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Method returns last executed query</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>string</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="getLastError" id="_getLastError">
+
+		<td class="attributes"><code>
+			 public 
+
+			string
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_getLastError">#</a>
+		<code><a href="source-class-VSDatabase.html#878-886" title="Go to source code">getLastError</a>( )</code>
+
+		<div class="description short">
+			<p>Method returns mysql error</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Method returns mysql error</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>string</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="getSubQuery" id="_getSubQuery">
+
+		<td class="attributes"><code>
+			 public 
+
+			array
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_getSubQuery">#</a>
+		<code><a href="source-class-VSDatabase.html#888-897" title="Go to source code">getSubQuery</a>( )</code>
+
+		<div class="description short">
+			<p>Mostly internal method to get query and its params out of subquery object
+after get() and getAll()</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Mostly internal method to get query and its params out of subquery object
+after get() and getAll()</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="interval" id="_interval">
+
+		<td class="attributes"><code>
+			 public 
+
+			string
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_interval">#</a>
+		<code><a href="source-class-VSDatabase.html#901-915" title="Go to source code">interval</a>( <span>string <var>$diff</var></span>, <span>string <var>$func</var> = <span class="php-quote">&quot;NOW()&quot;</span></span> )</code>
+
+		<div class="description short">
+			<p>Method returns generated interval function as a string</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Method returns generated interval function as a string</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$diff</var></dt>
+					<dd>&lt;p&gt;interval in the formats:
+       "1", "-1d" or "- 1 day" -- For interval - 1 day
+       Supported intervals [s]econd, [m]inute, [h]hour, [d]day, [M]onth, [Y]ear
+       Default null;&lt;/p&gt;
+</dd>
+					<dt><var>$func</var></dt>
+					<dd>Initial date
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>string</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="now" id="_now">
+
+		<td class="attributes"><code>
+			 public 
+
+			array
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_now">#</a>
+		<code><a href="source-class-VSDatabase.html#917-931" title="Go to source code">now</a>( <span>string <var>$diff</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$func</var> = <span class="php-quote">&quot;NOW()&quot;</span></span> )</code>
+
+		<div class="description short">
+			<p>Method returns generated interval function as an insert/update function</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Method returns generated interval function as an insert/update function</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$diff</var></dt>
+					<dd>&lt;p&gt;interval in the formats:
+       "1", "-1d" or "- 1 day" -- For interval - 1 day
+       Supported intervals [s]econd, [m]inute, [h]hour, [d]day, [M]onth, [Y]ear
+       Default null;&lt;/p&gt;
+</dd>
+					<dt><var>$func</var></dt>
+					<dd>Initial date
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="inc" id="_inc">
+
+		<td class="attributes"><code>
+			 public 
+
+			array
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_inc">#</a>
+		<code><a href="source-class-VSDatabase.html#933-944" title="Go to source code">inc</a>( <span>integer <var>$num</var> = <span class="php-num">1</span></span> )</code>
+
+		<div class="description short">
+			<p>Method generates incremental function call</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Method generates incremental function call</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$num</var></dt>
+					<dd>increment by int or float. 1 by default
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array</code>
+				</div>
+
+				<h4>Throws</h4>
+				<div class="list">
+					<code><a href="class-Exception.html">Exception</a></code>
+				</div>
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="dec" id="_dec">
+
+		<td class="attributes"><code>
+			 public 
+
+			array
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_dec">#</a>
+		<code><a href="source-class-VSDatabase.html#946-956" title="Go to source code">dec</a>( <span>integer <var>$num</var> = <span class="php-num">1</span></span> )</code>
+
+		<div class="description short">
+			<p>Method generates decrimental function call</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Method generates decrimental function call</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$num</var></dt>
+					<dd>increment by int or float. 1 by default
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="not" id="_not">
+
+		<td class="attributes"><code>
+			 public 
+
+			array
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_not">#</a>
+		<code><a href="source-class-VSDatabase.html#958-968" title="Go to source code">not</a>( <span>string <var>$col</var> = <span class="php-keyword1">null</span></span> )</code>
+
+		<div class="description short">
+			<p>Method generates change boolean function call</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Method generates change boolean function call</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$col</var></dt>
+					<dd>column name. null by default
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="func" id="_func">
+
+		<td class="attributes"><code>
+			 public 
+
+			array
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_func">#</a>
+		<code><a href="source-class-VSDatabase.html#970-981" title="Go to source code">func</a>( <span>string <var>$expr</var></span>, <span>array <var>$bindParams</var> = <span class="php-keyword1">null</span></span> )</code>
+
+		<div class="description short">
+			<p>Method generates user defined function call</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Method generates user defined function call</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$expr</var></dt>
+					<dd>user function body
+</dd>
+					<dt><var>$bindParams</var></dt>
+					<dd>
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="subQuery" id="_subQuery">
+
+		<td class="attributes"><code>
+			 public static
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_subQuery">#</a>
+		<code><a href="source-class-VSDatabase.html#983-993" title="Go to source code">subQuery</a>( <span>string <var>$subQueryAlias</var> = <span class="php-quote">&quot;&quot;</span></span> )</code>
+
+		<div class="description short">
+			<p>Method creates new mysqlidb object for a subquery generation</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Method creates new mysqlidb object for a subquery generation</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$subQueryAlias</var></dt>
+					<dd>
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="copy" id="_copy">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_copy">#</a>
+		<code><a href="source-class-VSDatabase.html#995-1003" title="Go to source code">copy</a>( )</code>
+
+		<div class="description short">
+			<p>Method returns a copy of a mysqlidb subquery object</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Method returns a copy of a mysqlidb subquery object</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code><br>new mysqlidb object
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="startTransaction" id="_startTransaction">
+
+		<td class="attributes"><code>
+			 public 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_startTransaction">#</a>
+		<code><a href="source-class-VSDatabase.html#1005-1014" title="Go to source code">startTransaction</a>( )</code>
+
+		<div class="description short">
+			<p>Begin a transaction</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Begin a transaction</p>
+
+
+
+
+
+
+				<h4>Uses</h4>
+				<div class="list">
+						mysqli->autocommit(false)
+<br>
+						register_shutdown_function(array($this, "_transaction_shutdown_check"))
+<br>
+				</div>
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="commit" id="_commit">
+
+		<td class="attributes"><code>
+			 public 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_commit">#</a>
+		<code><a href="source-class-VSDatabase.html#1016-1025" title="Go to source code">commit</a>( )</code>
+
+		<div class="description short">
+			<p>Transaction commit</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Transaction commit</p>
+
+
+
+
+
+
+				<h4>Uses</h4>
+				<div class="list">
+						mysqli->commit();
+<br>
+						mysqli->autocommit(true);
+<br>
+				</div>
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="rollback" id="_rollback">
+
+		<td class="attributes"><code>
+			 public 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_rollback">#</a>
+		<code><a href="source-class-VSDatabase.html#1027-1036" title="Go to source code">rollback</a>( )</code>
+
+		<div class="description short">
+			<p>Transaction rollback function</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Transaction rollback function</p>
+
+
+
+
+
+
+				<h4>Uses</h4>
+				<div class="list">
+						mysqli->rollback();
+<br>
+						mysqli->autocommit(true);
+<br>
+				</div>
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_transaction_status_check" id="__transaction_status_check">
+
+		<td class="attributes"><code>
+			 public 
+
+			
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__transaction_status_check">#</a>
+		<code><a href="source-class-VSDatabase.html#1038-1047" title="Go to source code">_transaction_status_check</a>( )</code>
+
+		<div class="description short">
+			<p>Shutdown handler to rollback uncommited operations in order to keep
+atomic operations sane.</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Shutdown handler to rollback uncommited operations in order to keep
+atomic operations sane.</p>
+
+
+
+
+
+
+				<h4>Uses</h4>
+				<div class="list">
+						mysqli->rollback();
+<br>
+				</div>
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="setTrace" id="_setTrace">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_setTrace">#</a>
+		<code><a href="source-class-VSDatabase.html#1049-1060" title="Go to source code">setTrace</a>( <span>boolean <var>$enabled</var></span>, <span>string <var>$stripPrefix</var> = <span class="php-keyword1">null</span></span> )</code>
+
+		<div class="description short">
+			<p>Query exection time tracking switch</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Query exection time tracking switch</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$enabled</var></dt>
+					<dd>Enable execution time tracking
+</dd>
+					<dt><var>$stripPrefix</var></dt>
+					<dd>Prefix to strip from the path in exec log
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="_traceGetCaller" id="__traceGetCaller">
+
+		<td class="attributes"><code>
+			 private 
+
+			string
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#__traceGetCaller">#</a>
+		<code><a href="source-class-VSDatabase.html#1062-1070" title="Go to source code">_traceGetCaller</a>( )</code>
+
+		<div class="description short">
+			<p>Get where and what function was called for query stored in MysqliDB->trace</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Get where and what function was called for query stored in MysqliDB->trace</p>
+
+
+
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>string</code><br>with information
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="tableExists" id="_tableExists">
+
+		<td class="attributes"><code>
+			 public 
+
+			boolean
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_tableExists">#</a>
+		<code><a href="source-class-VSDatabase.html#1072-1082" title="Go to source code">tableExists</a>( <span>array <var>$tables</var></span> )</code>
+
+		<div class="description short">
+			<p>Method to check if needed table is created</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Method to check if needed table is created</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$tables</var></dt>
+					<dd>Table name or an Array of table names to check
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>boolean</code><br>True if table exists
+
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="map" id="_map">
+
+		<td class="attributes"><code>
+			 public 
+
+			MysqliDb
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_map">#</a>
+		<code><a href="source-class-VSDatabase.html#1084-1096" title="Go to source code">map</a>( <span>string <var>$idField</var></span> )</code>
+
+		<div class="description short">
+			<p>Return result as an associative array with $idField field value used as a record key</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Return result as an associative array with $idField field value used as a record key</p>
+
+<p>Array Returns an array($k => $v) if get(.."param1, param2"), array ($k => array ($v, $v)) otherwise</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$idField</var></dt>
+					<dd>field name to use for a mapped element key
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>MysqliDb</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	<tr data-order="paginate" id="_paginate">
+
+		<td class="attributes"><code>
+			 public 
+
+			array
+			
+			</code>
+		</td>
+
+		<td class="name"><div>
+		<a class="anchor" href="#_paginate">#</a>
+		<code><a href="source-class-VSDatabase.html#1098-1110" title="Go to source code">paginate</a>( <span>string <var>$table</var></span>, <span>integer <var>$page</var></span>, <span>array|string <var>$fields</var> = <span class="php-keyword1">null</span></span> )</code>
+
+		<div class="description short">
+			<p>Pagination wraper to get()</p>
+
+		</div>
+
+		<div class="description detailed hidden">
+			<p>Pagination wraper to get()</p>
+
+
+
+				<h4>Parameters</h4>
+				<div class="list"><dl>
+					<dt><var>$table</var></dt>
+					<dd>The name of the database table to work with
+</dd>
+					<dt><var>$page</var></dt>
+					<dd>Page number
+</dd>
+					<dt><var>$fields</var></dt>
+					<dd>Array or coma separated list of fields to fetch
+</dd>
+				</dl></div>
+
+				<h4>Returns</h4>
+				<div class="list">
+					<code>array</code>
+				</div>
+
+
+
+
+		</div>
+		</div></td>
+	</tr>
+	</table>
 
 
 
@@ -145,6 +3334,987 @@ MysqliDb
 
 
 
+	<table class="summary properties" id="properties">
+	<caption>Properties summary</caption>
+	<tr data-order="_instance" id="$_instance">
+		<td class="attributes"><code>
+			protected static 
+			MysqliDb
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#10-14" title="Go to source code"><var>$_instance</var></a>
+
+			<div class="description short">
+				<p>Static instance of self</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Static instance of self</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_instance" class="anchor">#</a>
+				<code></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="prefix" id="$prefix">
+		<td class="attributes"><code>
+			public static 
+			string
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#16-20" title="Go to source code"><var>$prefix</var></a>
+
+			<div class="description short">
+				<p>Table prefix</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Table prefix</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$prefix" class="anchor">#</a>
+				<code><span class="php-quote">''</span></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_mysqli" id="$_mysqli">
+		<td class="attributes"><code>
+			protected  
+			<code><a href="class-mysqli.html">mysqli</a></code>
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#22-26" title="Go to source code"><var>$_mysqli</var></a>
+
+			<div class="description short">
+				<p>MySQLi instance</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>MySQLi instance</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_mysqli" class="anchor">#</a>
+				<code></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_query" id="$_query">
+		<td class="attributes"><code>
+			protected  
+			string
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#28-32" title="Go to source code"><var>$_query</var></a>
+
+			<div class="description short">
+				<p>The SQL query to be prepared and executed</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>The SQL query to be prepared and executed</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_query" class="anchor">#</a>
+				<code></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_lastQuery" id="$_lastQuery">
+		<td class="attributes"><code>
+			protected  
+			string
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#34-38" title="Go to source code"><var>$_lastQuery</var></a>
+
+			<div class="description short">
+				<p>The previously executed SQL query</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>The previously executed SQL query</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_lastQuery" class="anchor">#</a>
+				<code></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_queryOptions" id="$_queryOptions">
+		<td class="attributes"><code>
+			protected  
+			string
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#40-44" title="Go to source code"><var>$_queryOptions</var></a>
+
+			<div class="description short">
+				<p>The SQL query options required after SELECT, INSERT, UPDATE or DELETE</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>The SQL query options required after SELECT, INSERT, UPDATE or DELETE</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_queryOptions" class="anchor">#</a>
+				<code><span class="php-keyword1">array</span>()</code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_join" id="$_join">
+		<td class="attributes"><code>
+			protected  
+			array
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#46-50" title="Go to source code"><var>$_join</var></a>
+
+			<div class="description short">
+				<p>An array that holds where joins</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>An array that holds where joins</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_join" class="anchor">#</a>
+				<code><span class="php-keyword1">array</span>()</code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_where" id="$_where">
+		<td class="attributes"><code>
+			protected  
+			array
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#52-56" title="Go to source code"><var>$_where</var></a>
+
+			<div class="description short">
+				<p>An array that holds where conditions</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>An array that holds where conditions</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_where" class="anchor">#</a>
+				<code><span class="php-keyword1">array</span>()</code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_having" id="$_having">
+		<td class="attributes"><code>
+			protected  
+			array
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#58-62" title="Go to source code"><var>$_having</var></a>
+
+			<div class="description short">
+				<p>An array that holds having conditions</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>An array that holds having conditions</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_having" class="anchor">#</a>
+				<code><span class="php-keyword1">array</span>()</code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_orderBy" id="$_orderBy">
+		<td class="attributes"><code>
+			protected  
+			array
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#64-68" title="Go to source code"><var>$_orderBy</var></a>
+
+			<div class="description short">
+				<p>Dynamic type list for order by condition value</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Dynamic type list for order by condition value</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_orderBy" class="anchor">#</a>
+				<code><span class="php-keyword1">array</span>()</code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_groupBy" id="$_groupBy">
+		<td class="attributes"><code>
+			protected  
+			array
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#70-74" title="Go to source code"><var>$_groupBy</var></a>
+
+			<div class="description short">
+				<p>Dynamic type list for group by condition value</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Dynamic type list for group by condition value</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_groupBy" class="anchor">#</a>
+				<code><span class="php-keyword1">array</span>()</code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_bindParams" id="$_bindParams">
+		<td class="attributes"><code>
+			protected  
+			array
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#76-80" title="Go to source code"><var>$_bindParams</var></a>
+
+			<div class="description short">
+				<p>Dynamic array that holds a combination of where condition/table data value types and parameter references</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Dynamic array that holds a combination of where condition/table data value types and parameter references</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_bindParams" class="anchor">#</a>
+				<code><span class="php-keyword1">array</span>(<span class="php-quote">''</span>)</code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="count" id="$count">
+		<td class="attributes"><code>
+			public  
+			string
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#82-86" title="Go to source code"><var>$count</var></a>
+
+			<div class="description short">
+				<p>Variable which holds an amount of returned rows during get/getOne/select queries</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Variable which holds an amount of returned rows during get/getOne/select queries</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$count" class="anchor">#</a>
+				<code><span class="php-num">0</span></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="totalCount" id="$totalCount">
+		<td class="attributes"><code>
+			public  
+			string
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#88-92" title="Go to source code"><var>$totalCount</var></a>
+
+			<div class="description short">
+				<p>Variable which holds an amount of returned rows during get/getOne/select queries with withTotalCount()</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Variable which holds an amount of returned rows during get/getOne/select queries with withTotalCount()</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$totalCount" class="anchor">#</a>
+				<code><span class="php-num">0</span></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_stmtError" id="$_stmtError">
+		<td class="attributes"><code>
+			protected  
+			string
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#94-98" title="Go to source code"><var>$_stmtError</var></a>
+
+			<div class="description short">
+				<p>Variable which holds last statement error</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Variable which holds last statement error</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_stmtError" class="anchor">#</a>
+				<code></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="host" id="$host">
+		<td class="attributes"><code>
+			protected  
+			string
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#100-104" title="Go to source code"><var>$host</var></a>
+
+			<div class="description short">
+				<p>Database credentials</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Database credentials</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$host" class="anchor">#</a>
+				<code></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="username" id="$username">
+		<td class="attributes"><code>
+			protected  
+			mixed
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#105" title="Go to source code"><var>$username</var></a>
+
+			<div class="description short">
+				
+
+			</div>
+
+			<div class="description detailed hidden">
+				
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$username" class="anchor">#</a>
+				<code></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="password" id="$password">
+		<td class="attributes"><code>
+			protected  
+			mixed
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#106" title="Go to source code"><var>$password</var></a>
+
+			<div class="description short">
+				
+
+			</div>
+
+			<div class="description detailed hidden">
+				
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$password" class="anchor">#</a>
+				<code></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="db" id="$db">
+		<td class="attributes"><code>
+			protected  
+			mixed
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#107" title="Go to source code"><var>$db</var></a>
+
+			<div class="description short">
+				
+
+			</div>
+
+			<div class="description detailed hidden">
+				
+
+
+					<h4>Used by</h4>
+					<div class="list">
+							<code><code><a href="class-VSDatabase.html#_getInstance">VSDatabase::getInstance()</a></code></code><br>= MySqliDb::getInstance();<br>
+					</div>
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$db" class="anchor">#</a>
+				<code></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="port" id="$port">
+		<td class="attributes"><code>
+			protected  
+			mixed
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#108" title="Go to source code"><var>$port</var></a>
+
+			<div class="description short">
+				
+
+			</div>
+
+			<div class="description detailed hidden">
+				
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$port" class="anchor">#</a>
+				<code></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="charset" id="$charset">
+		<td class="attributes"><code>
+			protected  
+			mixed
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#109" title="Go to source code"><var>$charset</var></a>
+
+			<div class="description short">
+				
+
+			</div>
+
+			<div class="description detailed hidden">
+				
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$charset" class="anchor">#</a>
+				<code></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="isSubQuery" id="$isSubQuery">
+		<td class="attributes"><code>
+			protected  
+			boolean
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#111-115" title="Go to source code"><var>$isSubQuery</var></a>
+
+			<div class="description short">
+				<p>Is Subquery object</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Is Subquery object</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$isSubQuery" class="anchor">#</a>
+				<code><span class="php-keyword1">false</span></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_lastInsertId" id="$_lastInsertId">
+		<td class="attributes"><code>
+			protected  
+			integer
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#117-121" title="Go to source code"><var>$_lastInsertId</var></a>
+
+			<div class="description short">
+				<p>Name of the auto increment column</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Name of the auto increment column</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_lastInsertId" class="anchor">#</a>
+				<code><span class="php-keyword1">null</span></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_updateColumns" id="$_updateColumns">
+		<td class="attributes"><code>
+			protected  
+			array
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#123-127" title="Go to source code"><var>$_updateColumns</var></a>
+
+			<div class="description short">
+				<p>Column names for update when using onDuplicate method</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Column names for update when using onDuplicate method</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_updateColumns" class="anchor">#</a>
+				<code><span class="php-keyword1">null</span></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="returnType" id="$returnType">
+		<td class="attributes"><code>
+			public  
+			string
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#129-134" title="Go to source code"><var>$returnType</var></a>
+
+			<div class="description short">
+				<p>Return type: 'array' to return results as array, 'object' as object
+'json' as json string</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Return type: 'array' to return results as array, 'object' as object
+'json' as json string</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$returnType" class="anchor">#</a>
+				<code><span class="php-quote">'array'</span></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_nestJoin" id="$_nestJoin">
+		<td class="attributes"><code>
+			protected  
+			boolean
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#136-140" title="Go to source code"><var>$_nestJoin</var></a>
+
+			<div class="description short">
+				<p>Should join() results be nested by table</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Should join() results be nested by table</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_nestJoin" class="anchor">#</a>
+				<code><span class="php-keyword1">false</span></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_tableName" id="$_tableName">
+		<td class="attributes"><code>
+			private  
+			string
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#142-146" title="Go to source code"><var>$_tableName</var></a>
+
+			<div class="description short">
+				<p>Table name (with prefix, if used)</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Table name (with prefix, if used)</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_tableName" class="anchor">#</a>
+				<code><span class="php-quote">''</span></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_forUpdate" id="$_forUpdate">
+		<td class="attributes"><code>
+			protected  
+			boolean
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#148-152" title="Go to source code"><var>$_forUpdate</var></a>
+
+			<div class="description short">
+				<p>FOR UPDATE flag</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>FOR UPDATE flag</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_forUpdate" class="anchor">#</a>
+				<code><span class="php-keyword1">false</span></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_lockInShareMode" id="$_lockInShareMode">
+		<td class="attributes"><code>
+			protected  
+			boolean
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#154-158" title="Go to source code"><var>$_lockInShareMode</var></a>
+
+			<div class="description short">
+				<p>LOCK IN SHARE MODE flag</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>LOCK IN SHARE MODE flag</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_lockInShareMode" class="anchor">#</a>
+				<code><span class="php-keyword1">false</span></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="_mapKey" id="$_mapKey">
+		<td class="attributes"><code>
+			protected  
+			string
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#160-164" title="Go to source code"><var>$_mapKey</var></a>
+
+			<div class="description short">
+				<p>Key field for Map()'ed result array</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Key field for Map()'ed result array</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$_mapKey" class="anchor">#</a>
+				<code><span class="php-keyword1">null</span></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="traceStartQ" id="$traceStartQ">
+		<td class="attributes"><code>
+			protected  
+			mixed
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#166-169" title="Go to source code"><var>$traceStartQ</var></a>
+
+			<div class="description short">
+				<p>Variables for query execution tracing</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Variables for query execution tracing</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$traceStartQ" class="anchor">#</a>
+				<code></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="traceEnabled" id="$traceEnabled">
+		<td class="attributes"><code>
+			protected  
+			mixed
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#170" title="Go to source code"><var>$traceEnabled</var></a>
+
+			<div class="description short">
+				
+
+			</div>
+
+			<div class="description detailed hidden">
+				
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$traceEnabled" class="anchor">#</a>
+				<code></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="traceStripPrefix" id="$traceStripPrefix">
+		<td class="attributes"><code>
+			protected  
+			mixed
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#171" title="Go to source code"><var>$traceStripPrefix</var></a>
+
+			<div class="description short">
+				
+
+			</div>
+
+			<div class="description detailed hidden">
+				
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$traceStripPrefix" class="anchor">#</a>
+				<code></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="trace" id="$trace">
+		<td class="attributes"><code>
+			public  
+			array
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#172" title="Go to source code"><var>$trace</var></a>
+
+			<div class="description short">
+				
+
+			</div>
+
+			<div class="description detailed hidden">
+				
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$trace" class="anchor">#</a>
+				<code><span class="php-keyword1">array</span>()</code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="pageLimit" id="$pageLimit">
+		<td class="attributes"><code>
+			public  
+			integer
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#175-180" title="Go to source code"><var>$pageLimit</var></a>
+
+			<div class="description short">
+				<p>Per page limit for pagination</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Per page limit for pagination</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$pageLimit" class="anchor">#</a>
+				<code><span class="php-num">20</span></code>
+			</div>
+		</td>
+	</tr>
+	<tr data-order="totalPages" id="$totalPages">
+		<td class="attributes"><code>
+			public  
+			integer
+		</code></td>
+
+		<td class="name">
+				<a href="source-class-VSDatabase.html#181-186" title="Go to source code"><var>$totalPages</var></a>
+
+			<div class="description short">
+				<p>Variable that holds total pages count of last paginate() query</p>
+
+			</div>
+
+			<div class="description detailed hidden">
+				<p>Variable that holds total pages count of last paginate() query</p>
+
+
+			</div>
+		</td>
+		<td class="value">
+			<div>
+				<a href="#$totalPages" class="anchor">#</a>
+				<code><span class="php-num">0</span></code>
+			</div>
+		</td>
+	</tr>
+	</table>
 
 
 
@@ -159,6 +4329,6 @@ MysqliDb
 </div>
 </div>
 <script src="resources/combined.js?721046668"></script>
-<script src="elementlist.js?83173845"></script>
+<script src="elementlist.js?2350154829"></script>
 </body>
 </html>

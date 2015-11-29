@@ -16,8 +16,22 @@
 
 
 		<div id="groups">
+				<h3>Namespaces</h3>
+			<ul>
+				<li class="active">
+					<a href="namespace-None.html">
+						None					</a>
+
+						</li>
+				<li>
+					<a href="namespace-PHP.html">
+						PHP					</a>
+
+						</li>
+			</ul>
 		</div>
 
+		<hr>
 
 
 		<div id="elements">
@@ -51,8 +65,10 @@
 				<li><a href="class-UsersMigration.html">UsersMigration</a></li>
 				<li><a href="class-VSAdminController.html">VSAdminController</a></li>
 				<li class="active"><a href="class-VSAdminModel.html">VSAdminModel</a></li>
+				<li><a href="class-VSConfig.html">VSConfig</a></li>
 				<li><a href="class-VSDatabase.html">VSDatabase</a></li>
 				<li><a href="class-VSDebug.html">VSDebug</a></li>
+				<li><a href="class-VSModel.html">VSModel</a></li>
 				<li><a href="class-WidgetItemsMigration.html">WidgetItemsMigration</a></li>
 				<li><a href="class-WidgetsMigration.html">WidgetsMigration</a></li>
 			</ul>
@@ -79,6 +95,9 @@
 		<ul>
 			<li>
 				<a href="index.html" title="Overview"><span>Overview</span></a>
+			</li>
+			<li>
+				<a href="namespace-None.html" title="Summary of None"><span>Namespace</span></a>
 			</li>
 			<li class="active">
 <span>Class</span>			</li>
@@ -109,6 +128,13 @@ dbObject
 		</dd>
 		<dd style="padding-left:30px">
 			<img src="resources/inherit.png" alt="Extended by">
+			<a href="class-VSModel.html"><span>VSModel</span></a>
+			
+			
+			
+		</dd>
+		<dd style="padding-left:60px">
+			<img src="resources/inherit.png" alt="Extended by">
 <b><span>VSAdminModel</span></b>			
 			
 			
@@ -134,6 +160,45 @@ dbObject
 
 
 
+	<table class="summary inherited">
+	<caption>Methods inherited from <a href="class-VSModel.html#methods">VSModel</a></caption>
+	<tr>
+		<td><code>
+			<a href="class-VSModel.html#_ArrayBuilder">ArrayBuilder()</a>, 
+			<a href="class-VSModel.html#_JsonBuilder">JsonBuilder()</a>, 
+			<a href="class-VSModel.html#_ObjectBuilder">ObjectBuilder()</a>, 
+			<a href="class-VSModel.html#___call">__call()</a>, 
+			<a href="class-VSModel.html#___callStatic">__callStatic()</a>, 
+			<a href="class-VSModel.html#___construct">__construct()</a>, 
+			<a href="class-VSModel.html#___get">__get()</a>, 
+			<a href="class-VSModel.html#___isset">__isset()</a>, 
+			<a href="class-VSModel.html#___set">__set()</a>, 
+			<a href="class-VSModel.html#___toString">__toString()</a>, 
+			<a href="class-VSModel.html#___unset">__unset()</a>, 
+			<a href="class-VSModel.html#_autoload">autoload()</a>, 
+			<a href="class-VSModel.html#_byId">byId()</a>, 
+			<a href="class-VSModel.html#_count">count()</a>, 
+			<a href="class-VSModel.html#_dbObjectAutoload">dbObjectAutoload()</a>, 
+			<a href="class-VSModel.html#_delete">delete()</a>, 
+			<a href="class-VSModel.html#_get">get()</a>, 
+			<a href="class-VSModel.html#_getOne">getOne()</a>, 
+			<a href="class-VSModel.html#_insert">insert()</a>, 
+			<a href="class-VSModel.html#_join">join()</a>, 
+			<a href="class-VSModel.html#_paginate">paginate()</a>, 
+			<a href="class-VSModel.html#_prepareData">prepareData()</a>, 
+			<a href="class-VSModel.html#_processAllWith">processAllWith()</a>, 
+			<a href="class-VSModel.html#_processArrays">processArrays()</a>, 
+			<a href="class-VSModel.html#_processHasOneWith">processHasOneWith()</a>, 
+			<a href="class-VSModel.html#_save">save()</a>, 
+			<a href="class-VSModel.html#_table">table()</a>, 
+			<a href="class-VSModel.html#_toArray">toArray()</a>, 
+			<a href="class-VSModel.html#_toJson">toJson()</a>, 
+			<a href="class-VSModel.html#_update">update()</a>, 
+			<a href="class-VSModel.html#_validate">validate()</a>, 
+			<a href="class-VSModel.html#_with">with()</a>
+		</code></td>
+	</tr>
+	</table>
 
 
 
@@ -150,19 +215,19 @@ dbObject
 	<tr data-order="dbTable" id="$dbTable">
 		<td class="attributes"><code>
 			protected  
-			string
+			stating
 		</code></td>
 
 		<td class="name">
 				<a href="source-class-VSAdminModel.html#10" title="Go to source code"><var>$dbTable</var></a>
 
 			<div class="description short">
-				
+				<p>Table name for an object. Class name will be used by default</p>
 
 			</div>
 
 			<div class="description detailed hidden">
-				
+				<p>Table name for an object. Class name will be used by default</p>
 
 
 			</div>
@@ -177,19 +242,19 @@ dbObject
 	<tr data-order="primaryKey" id="$primaryKey">
 		<td class="attributes"><code>
 			protected  
-			string
+			stating
 		</code></td>
 
 		<td class="name">
 				<a href="source-class-VSAdminModel.html#11" title="Go to source code"><var>$primaryKey</var></a>
 
 			<div class="description short">
-				
+				<p>Primary key for an object. 'id' is a default value.</p>
 
 			</div>
 
 			<div class="description detailed hidden">
-				
+				<p>Primary key for an object. 'id' is a default value.</p>
 
 
 			</div>
@@ -234,6 +299,20 @@ dbObject
 	</tr>
 	</table>
 
+	<table class="summary inherited">
+	<caption>Properties inherited from <a href="class-VSModel.html#properties">VSModel</a></caption>
+	<tr>
+		<td><code>
+			<a href="class-VSModel.html#$data"><var>$data</var></a>, 
+			<a href="class-VSModel.html#$errors"><var>$errors</var></a>, 
+			<a href="class-VSModel.html#$isNew"><var>$isNew</var></a>, 
+			<a href="class-VSModel.html#$modelPath"><var>$modelPath</var></a>, 
+			<a href="class-VSModel.html#$pageLimit"><var>$pageLimit</var></a>, 
+			<a href="class-VSModel.html#$returnType"><var>$returnType</var></a>, 
+			<a href="class-VSModel.html#$totalPages"><var>$totalPages</var></a>
+		</code></td>
+	</tr>
+	</table>
 
 
 
@@ -247,6 +326,6 @@ dbObject
 </div>
 </div>
 <script src="resources/combined.js?721046668"></script>
-<script src="elementlist.js?83173845"></script>
+<script src="elementlist.js?2350154829"></script>
 </body>
 </html>
