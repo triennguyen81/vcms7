@@ -17,9 +17,23 @@ if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
     Header('Location: index.php');
     exit();
 }
-// Cai dat autoload file thu vien
+// Autoload cac file class
 spl_autoload_register(function ($className) {
     $load = false;
+    //Kiem tra de load class thu vien
+    if (empty($load)) {
+        $path = array(
+            VS_LIBS_PATH . DS . substr($className, 2) . DS . $className . '.php',
+            VS_CORE_PATH . DS . $className . '.php',
+        );
+        foreach ($path as $value) {
+            if (file_exists($value)) {
+                include $value;
+                $load = true;
+                return;
+            }
+        }
+    }
     //Kiem tra de load class module
     $arr = array('Controller', 'Model', 'View');
     foreach ($arr as $key => $value) {
@@ -30,19 +44,16 @@ spl_autoload_register(function ($className) {
             $load = true;
         }
     }
-    //Kiem tra de load class thu vien
-    if (empty($load)) {
-        include VS_LIBS_PATH . DS . substr($className, 2) . DS . $className . '.php';
-    }
-
 });
 $debug  = new VSDebug();
 $config = new VSConfig(VS_CONFIG_DB_FILE);
 $db     = new VSDatabase($config->get('host'), $config->get('username'), $config->get('password'), $config->get('database'));
 $db->connect();
-$admin = new VSAdminController();
-$model = new VSAdminModel();
-$arr   = $model::ArrayBuilder()->get();
+$model           = new VSModel();
+$adminController = new VSAdminController();
+$adminModel      = new VSAdminModel();
+$arr             = $adminModel::ArrayBuilder()->get();
 foreach ($arr as $key => $value) {
     s($value);
 }
+$route = new VSRoute();

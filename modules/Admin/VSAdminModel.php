@@ -5,7 +5,7 @@
 
 require_once MYSQL_OBJECT_PATH;
 
-class VSAdminModel extends dbObject
+class VSAdminModel extends VSModel
 {
     protected $dbTable    = 'vcms_admin';
     protected $primaryKey = 'admin_id';

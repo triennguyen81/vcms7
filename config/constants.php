@@ -9,6 +9,8 @@ define('DB_PREFIX', 'vcms_');
 define('VS_VENDOR_PATH', VS_ROOT_PATH . DS . 'vendor');
 //Thu muc chua cac file thu vien cua VCMS
 define('VS_LIBS_PATH', VS_ROOT_PATH . DS . 'libraries');
+//Thu muc chua cac file core
+define('VS_CORE_PATH', VS_ROOT_PATH . DS . 'core');
 //Thu muc chua cac file module
 define('VS_MODULES_PATH', VS_ROOT_PATH . DS . 'modules');
 //Thu muc chua cac file log
