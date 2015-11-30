@@ -1,6 +1,6 @@
 <?php
 /**
- * @Name VSAdminModel
+ * Class VSAdminModel
  */
 
 require_once MYSQL_OBJECT_PATH;

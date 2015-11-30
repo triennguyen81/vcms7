@@ -1,6 +1,6 @@
 <?php
 /**
- * @Name VSName VSAdminController
+ * Class VSAdminController
  */
 
 class VSAdminController

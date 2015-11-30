@@ -1,6 +1,6 @@
 <?php
 /**
- * @Name VSRoute
+ * Class VSRoute
  */
 
 class VSRoute

@@ -1,6 +1,6 @@
 <?php
 /**
- * @Name VSConfig
+ * VSConfig Class
  */
 include CONFIG_LITE_PATH;
 

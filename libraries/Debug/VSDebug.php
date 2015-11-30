@@ -1,6 +1,6 @@
 <?php
 /**
- * @Name VSDebug
+ * Class VSDebug
  */
 
 include NETTE_TRACY_PATH;

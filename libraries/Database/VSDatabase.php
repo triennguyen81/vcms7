@@ -1,6 +1,6 @@
 <?php
 /**
- * @Name VSDatabase
+ * Class VSDatabase
  */
 
 require_once MYSQL_PATH;
