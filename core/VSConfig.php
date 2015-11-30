@@ -3,24 +3,25 @@
  * Class VSConfig
  */
 
+include CONFIG_LITE_PATH;
+
+error_reporting(E_ALL ^ E_STRICT);
+
 class VSConfig
 {
-    // this is public to allow better Unit Testing
-    public static $config;
+    private static $instance;
+
+    public static function getInstance()
+    {
+        if (!isset(self::$instance)) {
+            self::$instance = new ConfigLite(VS_CONFIG_DB_FILE);
+        }
+
+        return self::$instance;
+    }
 
     public static function get($key)
     {
-        if (!self::$config) {
-
-            $config_file = '../application/config/config.' . VSEnvironment::get() . '.php';
-
-            if (!file_exists($config_file)) {
-                return false;
-            }
-
-            self::$config = require $config_file;
-        }
-
-        return self::$config[$key];
+        return self::getInstance()->get(null, $key);
     }
 }

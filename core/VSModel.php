@@ -218,7 +218,7 @@ class VSModel extends dbObject
      */
     protected function getOne($fields = null)
     {
-        return parent::byId($fields);
+        return parent::getOne($fields);
     }
 
     /**

@@ -45,10 +45,8 @@ spl_autoload_register(function ($className) {
         }
     }
 });
-$debug  = new VSDebug();
-$config = new VSConfig(VS_CONFIG_DB_FILE);
-$db     = new VSDatabase($config->get('host'), $config->get('username'), $config->get('password'), $config->get('database'));
-$db->connect();
+$debug           = new VSDebug();
+$db              = new VSDatabase(VSConfig::get('host'), VSConfig::get('username'), VSConfig::get('password'), VSConfig::get('database'));
 $model           = new VSModel();
 $adminController = new VSAdminController();
 $adminModel      = new VSAdminModel();

@@ -196,6 +196,7 @@ class VSDatabase extends MysqliDb
     public function __construct($host = null, $username = null, $password = null, $db = null, $port = null, $charset = 'utf8')
     {
         parent::__construct($host, $username, $password, $db, $port, $charset);
+        parent::connect();
     }
 
     /**
