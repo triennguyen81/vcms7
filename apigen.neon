@@ -3,6 +3,7 @@ source:
 	- ./libraries
 	- ./migrations
 	- ./modules
+	- ./core
 	
 destination: ./docs/api
 extensions:

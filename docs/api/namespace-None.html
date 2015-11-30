@@ -65,10 +65,24 @@
 				<li><a href="class-UsersMigration.html">UsersMigration</a></li>
 				<li><a href="class-VSAdminController.html">VSAdminController</a></li>
 				<li><a href="class-VSAdminModel.html">VSAdminModel</a></li>
+				<li><a href="class-VSApplication.html">VSApplication</a></li>
+				<li><a href="class-VSAuth.html">VSAuth</a></li>
 				<li><a href="class-VSConfig.html">VSConfig</a></li>
+				<li><a href="class-VSController.html">VSController</a></li>
+				<li><a href="class-VSCsrf.html">VSCsrf</a></li>
 				<li><a href="class-VSDatabase.html">VSDatabase</a></li>
 				<li><a href="class-VSDebug.html">VSDebug</a></li>
+				<li><a href="class-VSEncryption.html">VSEncryption</a></li>
+				<li><a href="class-VSEnvironment.html">VSEnvironment</a></li>
+				<li><a href="class-VSFilter.html">VSFilter</a></li>
+				<li><a href="class-VSMail.html">VSMail</a></li>
 				<li><a href="class-VSModel.html">VSModel</a></li>
+				<li><a href="class-VSRedirect.html">VSRedirect</a></li>
+				<li><a href="class-VSRequest.html">VSRequest</a></li>
+				<li><a href="class-VSRoute.html">VSRoute</a></li>
+				<li><a href="class-VSSession.html">VSSession</a></li>
+				<li><a href="class-VSText.html">VSText</a></li>
+				<li><a href="class-VSView.html">VSView</a></li>
 				<li><a href="class-WidgetItemsMigration.html">WidgetItemsMigration</a></li>
 				<li><a href="class-WidgetsMigration.html">WidgetsMigration</a></li>
 			</ul>
@@ -249,7 +263,7 @@
 </tr>
 <tr>
 	<td class="name"><a href="class-VSAdminController.html">VSAdminController</a></td>
-	<td>
+	<td>Class VSAdminController
 </td>
 </tr>
 <tr>
@@ -258,8 +272,36 @@
 </td>
 </tr>
 <tr>
+	<td class="name"><a href="class-VSApplication.html">VSApplication</a></td>
+	<td><p>Class VSApplication
+The heart of the application</p>
+</td>
+</tr>
+<tr>
+	<td class="name"><a href="class-VSAuth.html">VSAuth</a></td>
+	<td><p>Class VSAuth
+Checks if user is logged in, if not then sends the user to "yourdomain.com/login".
+VSAuth::checkAuthentication() can be used in the constructor of a controller (to make the
+entire controller only visible for logged-in users) or inside a controller-method to make only this part of the
+application available for logged-in users.</p>
+</td>
+</tr>
+<tr>
 	<td class="name"><a href="class-VSConfig.html">VSConfig</a></td>
 	<td>
+</td>
+</tr>
+<tr>
+	<td class="name"><a href="class-VSController.html">VSController</a></td>
+	<td><p>This is the "base controller class". All other "real" controllers extend this class.
+Whenever a controller is created, we also
+1. initialize a session
+2. check if the user is not logged in anymore (session timeout) but has a cookie</p>
+</td>
+</tr>
+<tr>
+	<td class="name"><a href="class-VSCsrf.html">VSCsrf</a></td>
+	<td>Instructions:
 </td>
 </tr>
 <tr>
@@ -273,8 +315,62 @@
 </td>
 </tr>
 <tr>
+	<td class="name"><a href="class-VSEncryption.html">VSEncryption</a></td>
+	<td>Encryption and Decryption Class
+</td>
+</tr>
+<tr>
+	<td class="name"><a href="class-VSEnvironment.html">VSEnvironment</a></td>
+	<td>Class VSEnvironment
+</td>
+</tr>
+<tr>
+	<td class="name"><a href="class-VSFilter.html">VSFilter</a></td>
+	<td>Class VSFilter
+</td>
+</tr>
+<tr>
+	<td class="name"><a href="class-VSMail.html">VSMail</a></td>
+	<td>Class VSMail
+</td>
+</tr>
+<tr>
 	<td class="name"><a href="class-VSModel.html">VSModel</a></td>
 	<td>
+</td>
+</tr>
+<tr>
+	<td class="name"><a href="class-VSRedirect.html">VSRedirect</a></td>
+	<td>Class VSRedirect
+</td>
+</tr>
+<tr>
+	<td class="name"><a href="class-VSRequest.html">VSRequest</a></td>
+	<td><p>This is under development. Expect changes!
+Class VSRequest
+Abstracts the access to $_GET, $_POST and $_COOKIE, preventing direct access to these super-globals.
+This makes PHP code quality analyzer tools very happy.</p>
+</td>
+</tr>
+<tr>
+	<td class="name"><a href="class-VSRoute.html">VSRoute</a></td>
+	<td>Class VSRoute
+</td>
+</tr>
+<tr>
+	<td class="name"><a href="class-VSSession.html">VSSession</a></td>
+	<td>VSSession class
+</td>
+</tr>
+<tr>
+	<td class="name"><a href="class-VSText.html">VSText</a></td>
+	<td>
+</td>
+</tr>
+<tr>
+	<td class="name"><a href="class-VSView.html">VSView</a></td>
+	<td><p>Class VSView
+The part that handles all the output</p>
 </td>
 </tr>
 <tr>
@@ -301,6 +397,6 @@
 </div>
 </div>
 <script src="resources/combined.js?721046668"></script>
-<script src="elementlist.js?2350154829"></script>
+<script src="elementlist.js?531264561"></script>
 </body>
 </html>

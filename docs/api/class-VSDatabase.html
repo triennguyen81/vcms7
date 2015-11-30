@@ -65,10 +65,24 @@
 				<li><a href="class-UsersMigration.html">UsersMigration</a></li>
 				<li><a href="class-VSAdminController.html">VSAdminController</a></li>
 				<li><a href="class-VSAdminModel.html">VSAdminModel</a></li>
+				<li><a href="class-VSApplication.html">VSApplication</a></li>
+				<li><a href="class-VSAuth.html">VSAuth</a></li>
 				<li><a href="class-VSConfig.html">VSConfig</a></li>
+				<li><a href="class-VSController.html">VSController</a></li>
+				<li><a href="class-VSCsrf.html">VSCsrf</a></li>
 				<li class="active"><a href="class-VSDatabase.html">VSDatabase</a></li>
 				<li><a href="class-VSDebug.html">VSDebug</a></li>
+				<li><a href="class-VSEncryption.html">VSEncryption</a></li>
+				<li><a href="class-VSEnvironment.html">VSEnvironment</a></li>
+				<li><a href="class-VSFilter.html">VSFilter</a></li>
+				<li><a href="class-VSMail.html">VSMail</a></li>
 				<li><a href="class-VSModel.html">VSModel</a></li>
+				<li><a href="class-VSRedirect.html">VSRedirect</a></li>
+				<li><a href="class-VSRequest.html">VSRequest</a></li>
+				<li><a href="class-VSRoute.html">VSRoute</a></li>
+				<li><a href="class-VSSession.html">VSSession</a></li>
+				<li><a href="class-VSText.html">VSText</a></li>
+				<li><a href="class-VSView.html">VSView</a></li>
 				<li><a href="class-WidgetItemsMigration.html">WidgetItemsMigration</a></li>
 				<li><a href="class-WidgetsMigration.html">WidgetsMigration</a></li>
 			</ul>
@@ -147,7 +161,7 @@ MysqliDb
 		
 		
 
-		<b>Located at</b> <a href="source-class-VSDatabase.html#8-1111" title="Go to source code">Database/VSDatabase.php</a><br>
+		<b>Located at</b> <a href="source-class-VSDatabase.html#8-1112" title="Go to source code">VSDatabase.php</a><br>
 	</div>
 
 
@@ -166,7 +180,7 @@ MysqliDb
 
 		<td class="name"><div>
 		<a class="anchor" href="#___construct">#</a>
-		<code><a href="source-class-VSDatabase.html#188-199" title="Go to source code">__construct</a>( <span>string <var>$host</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$username</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$password</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$db</var> = <span class="php-keyword1">null</span></span>, <span>integer <var>$port</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$charset</var> = <span class="php-quote">'utf8'</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#188-200" title="Go to source code">__construct</a>( <span>string <var>$host</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$username</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$password</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$db</var> = <span class="php-keyword1">null</span></span>, <span>integer <var>$port</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$charset</var> = <span class="php-quote">'utf8'</span></span> )</code>
 
 		<div class="description short">
 			
@@ -219,7 +233,7 @@ MysqliDb
 
 		<td class="name"><div>
 		<a class="anchor" href="#_connect">#</a>
-		<code><a href="source-class-VSDatabase.html#201-210" title="Go to source code">connect</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#202-211" title="Go to source code">connect</a>( )</code>
 
 		<div class="description short">
 			<p>A method to connect to the database</p>
@@ -255,7 +269,7 @@ MysqliDb
 
 		<td class="name"><div>
 		<a class="anchor" href="#_mysqli">#</a>
-		<code><a href="source-class-VSDatabase.html#212-220" title="Go to source code">mysqli</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#213-221" title="Go to source code">mysqli</a>( )</code>
 
 		<div class="description short">
 			<p>A method to get mysqli object or create it in case needed</p>
@@ -291,7 +305,7 @@ MysqliDb
 
 		<td class="name"><div>
 		<a class="anchor" href="#_getInstance">#</a>
-		<code><a href="source-class-VSDatabase.html#222-234" title="Go to source code">getInstance</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#223-235" title="Go to source code">getInstance</a>( )</code>
 
 		<div class="description short">
 			<p>A method of returning the static instance to allow access to the
@@ -336,7 +350,7 @@ Inheriting this class would require reloading connection info.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_reset">#</a>
-		<code><a href="source-class-VSDatabase.html#236-244" title="Go to source code">reset</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#237-245" title="Go to source code">reset</a>( )</code>
 
 		<div class="description short">
 			<p>Reset states after an execution</p>
@@ -373,7 +387,7 @@ Inheriting this class would require reloading connection info.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_jsonBuilder">#</a>
-		<code><a href="source-class-VSDatabase.html#246-254" title="Go to source code">jsonBuilder</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#247-255" title="Go to source code">jsonBuilder</a>( )</code>
 
 		<div class="description short">
 			<p>Helper function to create dbObject with JSON return type</p>
@@ -409,7 +423,7 @@ Inheriting this class would require reloading connection info.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_arrayBuilder">#</a>
-		<code><a href="source-class-VSDatabase.html#256-265" title="Go to source code">arrayBuilder</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#257-266" title="Go to source code">arrayBuilder</a>( )</code>
 
 		<div class="description short">
 			<p>Helper function to create dbObject with array return type
@@ -447,7 +461,7 @@ Added for consistency as thats default output type</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_objectBuilder">#</a>
-		<code><a href="source-class-VSDatabase.html#267-275" title="Go to source code">objectBuilder</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#268-276" title="Go to source code">objectBuilder</a>( )</code>
 
 		<div class="description short">
 			<p>Helper function to create dbObject with object return type.</p>
@@ -483,7 +497,7 @@ Added for consistency as thats default output type</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_setPrefix">#</a>
-		<code><a href="source-class-VSDatabase.html#277-287" title="Go to source code">setPrefix</a>( <span>string <var>$prefix</var> = <span class="php-quote">''</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#278-288" title="Go to source code">setPrefix</a>( <span>string <var>$prefix</var> = <span class="php-quote">''</span></span> )</code>
 
 		<div class="description short">
 			<p>Method to set a prefix</p>
@@ -525,7 +539,7 @@ Added for consistency as thats default output type</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_rawQuery">#</a>
-		<code><a href="source-class-VSDatabase.html#289-300" title="Go to source code">rawQuery</a>( <span>string <var>$query</var></span>, <span>array <var>$bindParams</var> = <span class="php-keyword1">null</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#290-301" title="Go to source code">rawQuery</a>( <span>string <var>$query</var></span>, <span>array <var>$bindParams</var> = <span class="php-keyword1">null</span></span> )</code>
 
 		<div class="description short">
 			<p>Execute raw SQL query.</p>
@@ -571,7 +585,7 @@ Added for consistency as thats default output type</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_rawQueryOne">#</a>
-		<code><a href="source-class-VSDatabase.html#302-315" title="Go to source code">rawQueryOne</a>( <span>string <var>$query</var></span>, <span>array <var>$bindParams</var> = <span class="php-keyword1">null</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#303-316" title="Go to source code">rawQueryOne</a>( <span>string <var>$query</var></span>, <span>array <var>$bindParams</var> = <span class="php-keyword1">null</span></span> )</code>
 
 		<div class="description short">
 			<p>Helper function to execute raw SQL query and return only 1 row of results.
@@ -621,7 +635,7 @@ Same idea as getOne()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_rawQueryValue">#</a>
-		<code><a href="source-class-VSDatabase.html#317-330" title="Go to source code">rawQueryValue</a>( <span>string <var>$query</var></span>, <span>array <var>$bindParams</var> = <span class="php-keyword1">null</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#318-331" title="Go to source code">rawQueryValue</a>( <span>string <var>$query</var></span>, <span>array <var>$bindParams</var> = <span class="php-keyword1">null</span></span> )</code>
 
 		<div class="description short">
 			<p>Helper function to execute raw SQL query and return only 1 column of results.
@@ -671,7 +685,7 @@ Same idea as getValue()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_query">#</a>
-		<code><a href="source-class-VSDatabase.html#332-343" title="Go to source code">query</a>( <span>string <var>$query</var></span>, <span>integer|array <var>$numRows</var> = <span class="php-keyword1">null</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#333-344" title="Go to source code">query</a>( <span>string <var>$query</var></span>, <span>integer|array <var>$numRows</var> = <span class="php-keyword1">null</span></span> )</code>
 
 		<div class="description short">
 			<p>A method to perform select query</p>
@@ -717,7 +731,7 @@ Same idea as getValue()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_setQueryOption">#</a>
-		<code><a href="source-class-VSDatabase.html#345-358" title="Go to source code">setQueryOption</a>( <span>string|array <var>$options</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#346-359" title="Go to source code">setQueryOption</a>( <span>string|array <var>$options</var></span> )</code>
 
 		<div class="description short">
 			<p>This method allows you to specify multiple (method chaining optional) options for SQL queries.</p>
@@ -768,7 +782,7 @@ Same idea as getValue()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_withTotalCount">#</a>
-		<code><a href="source-class-VSDatabase.html#360-368" title="Go to source code">withTotalCount</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#361-369" title="Go to source code">withTotalCount</a>( )</code>
 
 		<div class="description short">
 			<p>Function to enable SQL_CALC_FOUND_ROWS in the get queries</p>
@@ -804,7 +818,7 @@ Same idea as getValue()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_get">#</a>
-		<code><a href="source-class-VSDatabase.html#370-383" title="Go to source code">get</a>( <span>string <var>$tableName</var></span>, <span>integer|array <var>$numRows</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$columns</var> = <span class="php-quote">'*'</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#371-384" title="Go to source code">get</a>( <span>string <var>$tableName</var></span>, <span>integer|array <var>$numRows</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$columns</var> = <span class="php-quote">'*'</span></span> )</code>
 
 		<div class="description short">
 			<p>A convenient SELECT * function.</p>
@@ -854,7 +868,7 @@ Same idea as getValue()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_getOne">#</a>
-		<code><a href="source-class-VSDatabase.html#385-396" title="Go to source code">getOne</a>( <span>string <var>$tableName</var></span>, <span>string <var>$columns</var> = <span class="php-quote">'*'</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#386-397" title="Go to source code">getOne</a>( <span>string <var>$tableName</var></span>, <span>string <var>$columns</var> = <span class="php-quote">'*'</span></span> )</code>
 
 		<div class="description short">
 			<p>A convenient SELECT * function to get one record.</p>
@@ -900,7 +914,7 @@ Same idea as getValue()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_getValue">#</a>
-		<code><a href="source-class-VSDatabase.html#398-410" title="Go to source code">getValue</a>( <span>string <var>$tableName</var></span>, <span>string <var>$column</var></span>, <span>integer <var>$limit</var> = <span class="php-num">1</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#399-411" title="Go to source code">getValue</a>( <span>string <var>$tableName</var></span>, <span>string <var>$column</var></span>, <span>integer <var>$limit</var> = <span class="php-num">1</span></span> )</code>
 
 		<div class="description short">
 			<p>A convenient SELECT COLUMN function to get a single column value from one row</p>
@@ -949,7 +963,7 @@ Same idea as getValue()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_insert">#</a>
-		<code><a href="source-class-VSDatabase.html#412-423" title="Go to source code">insert</a>( <span>string <var>$tableName</var></span>, <span>array <var>$insertData</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#413-424" title="Go to source code">insert</a>( <span>string <var>$tableName</var></span>, <span>array <var>$insertData</var></span> )</code>
 
 		<div class="description short">
 			<p>Insert method to add new row</p>
@@ -995,7 +1009,7 @@ Same idea as getValue()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_replace">#</a>
-		<code><a href="source-class-VSDatabase.html#425-436" title="Go to source code">replace</a>( <span>string <var>$tableName</var></span>, <span>array <var>$insertData</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#426-437" title="Go to source code">replace</a>( <span>string <var>$tableName</var></span>, <span>array <var>$insertData</var></span> )</code>
 
 		<div class="description short">
 			<p>Replace method to add new row</p>
@@ -1041,7 +1055,7 @@ Same idea as getValue()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_has">#</a>
-		<code><a href="source-class-VSDatabase.html#438-449" title="Go to source code">has</a>( <span>string <var>$tableName</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#439-450" title="Go to source code">has</a>( <span>string <var>$tableName</var></span> )</code>
 
 		<div class="description short">
 			<p>A convenient function that returns TRUE if exists at least an element that
@@ -1086,7 +1100,7 @@ satisfy the where condition specified calling the "where" method before this one
 
 		<td class="name"><div>
 		<a class="anchor" href="#_update">#</a>
-		<code><a href="source-class-VSDatabase.html#451-462" title="Go to source code">update</a>( <span>string <var>$tableName</var></span>, <span>array <var>$tableData</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#452-463" title="Go to source code">update</a>( <span>string <var>$tableName</var></span>, <span>array <var>$tableData</var></span> )</code>
 
 		<div class="description short">
 			<p>Update query. Be sure to first call the "where" method.</p>
@@ -1131,7 +1145,7 @@ satisfy the where condition specified calling the "where" method before this one
 
 		<td class="name"><div>
 		<a class="anchor" href="#_delete">#</a>
-		<code><a href="source-class-VSDatabase.html#464-476" title="Go to source code">delete</a>( <span>string <var>$tableName</var></span>, <span>integer|array <var>$numRows</var> = <span class="php-keyword1">null</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#465-477" title="Go to source code">delete</a>( <span>string <var>$tableName</var></span>, <span>integer|array <var>$numRows</var> = <span class="php-keyword1">null</span></span> )</code>
 
 		<div class="description short">
 			<p>Delete query. Call the "where" method first.</p>
@@ -1178,7 +1192,7 @@ satisfy the where condition specified calling the "where" method before this one
 
 		<td class="name"><div>
 		<a class="anchor" href="#_where">#</a>
-		<code><a href="source-class-VSDatabase.html#478-493" title="Go to source code">where</a>( <span>string <var>$whereProp</var></span>, <span>mixed <var>$whereValue</var> = <span class="php-quote">'DBNULL'</span></span>, <span>string <var>$operator</var> = <span class="php-quote">'='</span></span>, <span>string <var>$cond</var> = <span class="php-quote">'AND'</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#479-494" title="Go to source code">where</a>( <span>string <var>$whereProp</var></span>, <span>mixed <var>$whereValue</var> = <span class="php-quote">'DBNULL'</span></span>, <span>string <var>$operator</var> = <span class="php-quote">'='</span></span>, <span>string <var>$cond</var> = <span class="php-quote">'AND'</span></span> )</code>
 
 		<div class="description short">
 			<p>This method allows you to specify multiple (method chaining optional) AND WHERE statements for SQL queries.</p>
@@ -1234,7 +1248,7 @@ satisfy the where condition specified calling the "where" method before this one
 
 		<td class="name"><div>
 		<a class="anchor" href="#_onDuplicate">#</a>
-		<code><a href="source-class-VSDatabase.html#495-507" title="Go to source code">onDuplicate</a>( <span>array <var>$updateColumns</var></span>, <span>string <var>$lastInsertId</var> = <span class="php-keyword1">null</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#496-508" title="Go to source code">onDuplicate</a>( <span>array <var>$updateColumns</var></span>, <span>string <var>$lastInsertId</var> = <span class="php-keyword1">null</span></span> )</code>
 
 		<div class="description short">
 			<p>This function store update column's name and column name of the
@@ -1281,7 +1295,7 @@ autoincrement column</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_orWhere">#</a>
-		<code><a href="source-class-VSDatabase.html#509-523" title="Go to source code">orWhere</a>( <span>string <var>$whereProp</var></span>, <span>mixed <var>$whereValue</var> = <span class="php-quote">'DBNULL'</span></span>, <span>string <var>$operator</var> = <span class="php-quote">'='</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#510-524" title="Go to source code">orWhere</a>( <span>string <var>$whereProp</var></span>, <span>mixed <var>$whereValue</var> = <span class="php-quote">'DBNULL'</span></span>, <span>string <var>$operator</var> = <span class="php-quote">'='</span></span> )</code>
 
 		<div class="description short">
 			<p>This method allows you to specify multiple (method chaining optional) OR WHERE statements for SQL queries.</p>
@@ -1334,7 +1348,7 @@ autoincrement column</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_having">#</a>
-		<code><a href="source-class-VSDatabase.html#526-540" title="Go to source code">having</a>( <span>string <var>$havingProp</var></span>, <span>mixed <var>$havingValue</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$operator</var> = <span class="php-keyword1">null</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#527-541" title="Go to source code">having</a>( <span>string <var>$havingProp</var></span>, <span>mixed <var>$havingValue</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$operator</var> = <span class="php-keyword1">null</span></span> )</code>
 
 		<div class="description short">
 			<p>This method allows you to specify multiple (method chaining optional) AND HAVING statements for SQL queries.</p>
@@ -1387,7 +1401,7 @@ autoincrement column</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_orHaving">#</a>
-		<code><a href="source-class-VSDatabase.html#542-556" title="Go to source code">orHaving</a>( <span>string <var>$havingProp</var></span>, <span>mixed <var>$havingValue</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$operator</var> = <span class="php-keyword1">null</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#543-557" title="Go to source code">orHaving</a>( <span>string <var>$havingProp</var></span>, <span>mixed <var>$havingValue</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$operator</var> = <span class="php-keyword1">null</span></span> )</code>
 
 		<div class="description short">
 			<p>This method allows you to specify multiple (method chaining optional) OR HAVING statements for SQL queries.</p>
@@ -1440,7 +1454,7 @@ autoincrement column</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_join">#</a>
-		<code><a href="source-class-VSDatabase.html#558-573" title="Go to source code">join</a>( <span>string <var>$joinTable</var></span>, <span>string <var>$joinCondition</var></span>, <span>string <var>$joinType</var> = <span class="php-quote">''</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#559-574" title="Go to source code">join</a>( <span>string <var>$joinTable</var></span>, <span>string <var>$joinCondition</var></span>, <span>string <var>$joinType</var> = <span class="php-quote">''</span></span> )</code>
 
 		<div class="description short">
 			<p>This method allows you to concatenate joins for the final SQL statement.</p>
@@ -1497,7 +1511,7 @@ autoincrement column</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_orderBy">#</a>
-		<code><a href="source-class-VSDatabase.html#575-590" title="Go to source code">orderBy</a>( <span>string <var>$orderByField</var></span>, <span>string <var>$orderbyDirection</var> = <span class="php-quote">&quot;DESC&quot;</span></span>, <span>array <var>$customFields</var> = <span class="php-keyword1">null</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#576-591" title="Go to source code">orderBy</a>( <span>string <var>$orderByField</var></span>, <span>string <var>$orderbyDirection</var> = <span class="php-quote">&quot;DESC&quot;</span></span>, <span>array <var>$customFields</var> = <span class="php-keyword1">null</span></span> )</code>
 
 		<div class="description short">
 			<p>This method allows you to specify multiple (method chaining optional) ORDER BY statements for SQL queries.</p>
@@ -1554,7 +1568,7 @@ autoincrement column</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_groupBy">#</a>
-		<code><a href="source-class-VSDatabase.html#592-604" title="Go to source code">groupBy</a>( <span>string <var>$groupByField</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#593-605" title="Go to source code">groupBy</a>( <span>string <var>$groupByField</var></span> )</code>
 
 		<div class="description short">
 			<p>This method allows you to specify multiple (method chaining optional) GROUP BY statements for SQL queries.</p>
@@ -1601,7 +1615,7 @@ autoincrement column</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_getInsertId">#</a>
-		<code><a href="source-class-VSDatabase.html#606-614" title="Go to source code">getInsertId</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#607-615" title="Go to source code">getInsertId</a>( )</code>
 
 		<div class="description short">
 			<p>This methods returns the ID of the last inserted item</p>
@@ -1638,7 +1652,7 @@ autoincrement column</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_escape">#</a>
-		<code><a href="source-class-VSDatabase.html#616-626" title="Go to source code">escape</a>( <span>string <var>$str</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#617-627" title="Go to source code">escape</a>( <span>string <var>$str</var></span> )</code>
 
 		<div class="description short">
 			<p>Escape harmful characters which might affect a query.</p>
@@ -1681,7 +1695,7 @@ autoincrement column</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_ping">#</a>
-		<code><a href="source-class-VSDatabase.html#628-639" title="Go to source code">ping</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#629-640" title="Go to source code">ping</a>( )</code>
 
 		<div class="description short">
 			<p>Method to call mysqli->ping() to keep unused connections open on
@@ -1724,7 +1738,7 @@ since _mysqli is protected.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__determineType">#</a>
-		<code><a href="source-class-VSDatabase.html#641-654" title="Go to source code">_determineType</a>( <span>mixed <var>$item</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#642-655" title="Go to source code">_determineType</a>( <span>mixed <var>$item</var></span> )</code>
 
 		<div class="description short">
 			<p>This method is needed for prepared statements. They require
@@ -1773,7 +1787,7 @@ and then updates the param_type.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__bindParam">#</a>
-		<code><a href="source-class-VSDatabase.html#656-664" title="Go to source code">_bindParam</a>( <span>string <var>$value</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#657-665" title="Go to source code">_bindParam</a>( <span>string <var>$value</var></span> )</code>
 
 		<div class="description short">
 			<p>Helper function to add variables into bind parameters array</p>
@@ -1811,7 +1825,7 @@ and then updates the param_type.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__bindParams">#</a>
-		<code><a href="source-class-VSDatabase.html#666-674" title="Go to source code">_bindParams</a>( <span>array <var>$values</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#667-675" title="Go to source code">_bindParams</a>( <span>array <var>$values</var></span> )</code>
 
 		<div class="description short">
 			<p>Helper function to add variables into bind parameters array in bulk</p>
@@ -1849,7 +1863,7 @@ and then updates the param_type.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__buildPair">#</a>
-		<code><a href="source-class-VSDatabase.html#676-689" title="Go to source code">_buildPair</a>( <span>string <var>$operator</var></span>, <span>mixed <var>$value</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#677-690" title="Go to source code">_buildPair</a>( <span>string <var>$operator</var></span>, <span>mixed <var>$value</var></span> )</code>
 
 		<div class="description short">
 			<p>Helper function to add variables into bind parameters array and will return
@@ -1898,7 +1912,7 @@ its SQL part of the query according to operator in ' $operator ?' or
 
 		<td class="name"><div>
 		<a class="anchor" href="#__buildInsert">#</a>
-		<code><a href="source-class-VSDatabase.html#691-703" title="Go to source code">_buildInsert</a>( <span>string <var>$tableName</var></span>, <span>array <var>$insertData</var></span>, <span>string <var>$operation</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#692-704" title="Go to source code">_buildInsert</a>( <span>string <var>$tableName</var></span>, <span>array <var>$insertData</var></span>, <span>string <var>$operation</var></span> )</code>
 
 		<div class="description short">
 			<p>Internal function to build and execute INSERT/REPLACE calls</p>
@@ -1947,7 +1961,7 @@ its SQL part of the query according to operator in ' $operator ?' or
 
 		<td class="name"><div>
 		<a class="anchor" href="#__buildQuery">#</a>
-		<code><a href="source-class-VSDatabase.html#705-719" title="Go to source code">_buildQuery</a>( <span>integer|array <var>$numRows</var> = <span class="php-keyword1">null</span></span>, <span>array <var>$tableData</var> = <span class="php-keyword1">null</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#706-720" title="Go to source code">_buildQuery</a>( <span>integer|array <var>$numRows</var> = <span class="php-keyword1">null</span></span>, <span>array <var>$tableData</var> = <span class="php-keyword1">null</span></span> )</code>
 
 		<div class="description short">
 			<p>Abstraction method that will compile the WHERE statement,
@@ -1998,7 +2012,7 @@ It then builds the SQL query.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__dynamicBindResults">#</a>
-		<code><a href="source-class-VSDatabase.html#721-732" title="Go to source code">_dynamicBindResults</a>( <span><code><a href="class-mysqli_stmt.html">mysqli_stmt</a></code> <var>$stmt</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#722-733" title="Go to source code">_dynamicBindResults</a>( <span><code><a href="class-mysqli_stmt.html">mysqli_stmt</a></code> <var>$stmt</var></span> )</code>
 
 		<div class="description short">
 			<p>This helper method takes care of prepared statements' "bind_result method
@@ -2043,7 +2057,7 @@ It then builds the SQL query.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__buildJoin">#</a>
-		<code><a href="source-class-VSDatabase.html#734-742" title="Go to source code">_buildJoin</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#735-743" title="Go to source code">_buildJoin</a>( )</code>
 
 		<div class="description short">
 			<p>Abstraction method that will build an JOIN part of the query</p>
@@ -2075,7 +2089,7 @@ It then builds the SQL query.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__buildDataPairs">#</a>
-		<code><a href="source-class-VSDatabase.html#744-756" title="Go to source code">_buildDataPairs</a>( <span>array <var>$tableData</var></span>, <span>array <var>$tableColumns</var></span>, <span>boolean <var>$isInsert</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#745-757" title="Go to source code">_buildDataPairs</a>( <span>array <var>$tableData</var></span>, <span>array <var>$tableColumns</var></span>, <span>boolean <var>$isInsert</var></span> )</code>
 
 		<div class="description short">
 			<p>Insert/Update query helper</p>
@@ -2123,7 +2137,7 @@ It then builds the SQL query.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__buildOnDuplicate">#</a>
-		<code><a href="source-class-VSDatabase.html#758-766" title="Go to source code">_buildOnDuplicate</a>( <span>array <var>$tableData</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#759-767" title="Go to source code">_buildOnDuplicate</a>( <span>array <var>$tableData</var></span> )</code>
 
 		<div class="description short">
 			<p>Helper function to add variables into the query statement</p>
@@ -2161,7 +2175,7 @@ It then builds the SQL query.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__buildInsertQuery">#</a>
-		<code><a href="source-class-VSDatabase.html#768-776" title="Go to source code">_buildInsertQuery</a>( <span>array <var>$tableData</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#769-777" title="Go to source code">_buildInsertQuery</a>( <span>array <var>$tableData</var></span> )</code>
 
 		<div class="description short">
 			<p>Abstraction method that will build an INSERT or UPDATE part of the query</p>
@@ -2199,7 +2213,7 @@ It then builds the SQL query.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__buildCondition">#</a>
-		<code><a href="source-class-VSDatabase.html#778-787" title="Go to source code">_buildCondition</a>( <span>string <var>$operator</var></span>, <span>array <var>&amp; $conditions</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#779-788" title="Go to source code">_buildCondition</a>( <span>string <var>$operator</var></span>, <span>array <var>&amp; $conditions</var></span> )</code>
 
 		<div class="description short">
 			<p>Abstraction method that will build the part of the WHERE conditions</p>
@@ -2240,7 +2254,7 @@ It then builds the SQL query.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__buildGroupBy">#</a>
-		<code><a href="source-class-VSDatabase.html#789-797" title="Go to source code">_buildGroupBy</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#790-798" title="Go to source code">_buildGroupBy</a>( )</code>
 
 		<div class="description short">
 			<p>Abstraction method that will build the GROUP BY part of the WHERE statement</p>
@@ -2272,7 +2286,7 @@ It then builds the SQL query.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__buildOrderBy">#</a>
-		<code><a href="source-class-VSDatabase.html#799-807" title="Go to source code">_buildOrderBy</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#800-808" title="Go to source code">_buildOrderBy</a>( )</code>
 
 		<div class="description short">
 			<p>Abstraction method that will build the LIMIT part of the WHERE statement</p>
@@ -2304,7 +2318,7 @@ It then builds the SQL query.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__buildLimit">#</a>
-		<code><a href="source-class-VSDatabase.html#809-820" title="Go to source code">_buildLimit</a>( <span>integer|array <var>$numRows</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#810-821" title="Go to source code">_buildLimit</a>( <span>integer|array <var>$numRows</var></span> )</code>
 
 		<div class="description short">
 			<p>Abstraction method that will build the LIMIT part of the WHERE statement</p>
@@ -2343,7 +2357,7 @@ It then builds the SQL query.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__prepareQuery">#</a>
-		<code><a href="source-class-VSDatabase.html#822-831" title="Go to source code">_prepareQuery</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#823-832" title="Go to source code">_prepareQuery</a>( )</code>
 
 		<div class="description short">
 			<p>Method attempts to prepare the SQL query
@@ -2381,7 +2395,7 @@ and throws an error if there was a problem.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#___destruct">#</a>
-		<code><a href="source-class-VSDatabase.html#833-841" title="Go to source code">__destruct</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#834-842" title="Go to source code">__destruct</a>( )</code>
 
 		<div class="description short">
 			<p>Close connection</p>
@@ -2413,7 +2427,7 @@ and throws an error if there was a problem.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_refValues">#</a>
-		<code><a href="source-class-VSDatabase.html#843-853" title="Go to source code">refValues</a>( <span>array <var>&amp; $arr</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#844-854" title="Go to source code">refValues</a>( <span>array <var>&amp; $arr</var></span> )</code>
 
 		<div class="description short">
 			<p>Referenced data array is required by mysqli since PHP 5.3+</p>
@@ -2455,7 +2469,7 @@ and throws an error if there was a problem.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_replacePlaceHolders">#</a>
-		<code><a href="source-class-VSDatabase.html#855-866" title="Go to source code">replacePlaceHolders</a>( <span>string <var>$str</var></span>, <span>array <var>$vals</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#856-867" title="Go to source code">replacePlaceHolders</a>( <span>string <var>$str</var></span>, <span>array <var>$vals</var></span> )</code>
 
 		<div class="description short">
 			<p>Function to replace ? with variables from bind variable</p>
@@ -2500,7 +2514,7 @@ and throws an error if there was a problem.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_getLastQuery">#</a>
-		<code><a href="source-class-VSDatabase.html#868-876" title="Go to source code">getLastQuery</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#869-877" title="Go to source code">getLastQuery</a>( )</code>
 
 		<div class="description short">
 			<p>Method returns last executed query</p>
@@ -2536,7 +2550,7 @@ and throws an error if there was a problem.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_getLastError">#</a>
-		<code><a href="source-class-VSDatabase.html#878-886" title="Go to source code">getLastError</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#879-887" title="Go to source code">getLastError</a>( )</code>
 
 		<div class="description short">
 			<p>Method returns mysql error</p>
@@ -2572,7 +2586,7 @@ and throws an error if there was a problem.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_getSubQuery">#</a>
-		<code><a href="source-class-VSDatabase.html#888-897" title="Go to source code">getSubQuery</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#889-898" title="Go to source code">getSubQuery</a>( )</code>
 
 		<div class="description short">
 			<p>Mostly internal method to get query and its params out of subquery object
@@ -2610,7 +2624,7 @@ after get() and getAll()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_interval">#</a>
-		<code><a href="source-class-VSDatabase.html#901-915" title="Go to source code">interval</a>( <span>string <var>$diff</var></span>, <span>string <var>$func</var> = <span class="php-quote">&quot;NOW()&quot;</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#902-916" title="Go to source code">interval</a>( <span>string <var>$diff</var></span>, <span>string <var>$func</var> = <span class="php-quote">&quot;NOW()&quot;</span></span> )</code>
 
 		<div class="description short">
 			<p>Method returns generated interval function as a string</p>
@@ -2658,7 +2672,7 @@ after get() and getAll()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_now">#</a>
-		<code><a href="source-class-VSDatabase.html#917-931" title="Go to source code">now</a>( <span>string <var>$diff</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$func</var> = <span class="php-quote">&quot;NOW()&quot;</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#918-932" title="Go to source code">now</a>( <span>string <var>$diff</var> = <span class="php-keyword1">null</span></span>, <span>string <var>$func</var> = <span class="php-quote">&quot;NOW()&quot;</span></span> )</code>
 
 		<div class="description short">
 			<p>Method returns generated interval function as an insert/update function</p>
@@ -2706,7 +2720,7 @@ after get() and getAll()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_inc">#</a>
-		<code><a href="source-class-VSDatabase.html#933-944" title="Go to source code">inc</a>( <span>integer <var>$num</var> = <span class="php-num">1</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#934-945" title="Go to source code">inc</a>( <span>integer <var>$num</var> = <span class="php-num">1</span></span> )</code>
 
 		<div class="description short">
 			<p>Method generates incremental function call</p>
@@ -2752,7 +2766,7 @@ after get() and getAll()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_dec">#</a>
-		<code><a href="source-class-VSDatabase.html#946-956" title="Go to source code">dec</a>( <span>integer <var>$num</var> = <span class="php-num">1</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#947-957" title="Go to source code">dec</a>( <span>integer <var>$num</var> = <span class="php-num">1</span></span> )</code>
 
 		<div class="description short">
 			<p>Method generates decrimental function call</p>
@@ -2794,7 +2808,7 @@ after get() and getAll()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_not">#</a>
-		<code><a href="source-class-VSDatabase.html#958-968" title="Go to source code">not</a>( <span>string <var>$col</var> = <span class="php-keyword1">null</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#959-969" title="Go to source code">not</a>( <span>string <var>$col</var> = <span class="php-keyword1">null</span></span> )</code>
 
 		<div class="description short">
 			<p>Method generates change boolean function call</p>
@@ -2836,7 +2850,7 @@ after get() and getAll()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_func">#</a>
-		<code><a href="source-class-VSDatabase.html#970-981" title="Go to source code">func</a>( <span>string <var>$expr</var></span>, <span>array <var>$bindParams</var> = <span class="php-keyword1">null</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#971-982" title="Go to source code">func</a>( <span>string <var>$expr</var></span>, <span>array <var>$bindParams</var> = <span class="php-keyword1">null</span></span> )</code>
 
 		<div class="description short">
 			<p>Method generates user defined function call</p>
@@ -2881,7 +2895,7 @@ after get() and getAll()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_subQuery">#</a>
-		<code><a href="source-class-VSDatabase.html#983-993" title="Go to source code">subQuery</a>( <span>string <var>$subQueryAlias</var> = <span class="php-quote">&quot;&quot;</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#984-994" title="Go to source code">subQuery</a>( <span>string <var>$subQueryAlias</var> = <span class="php-quote">&quot;&quot;</span></span> )</code>
 
 		<div class="description short">
 			<p>Method creates new mysqlidb object for a subquery generation</p>
@@ -2923,7 +2937,7 @@ after get() and getAll()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_copy">#</a>
-		<code><a href="source-class-VSDatabase.html#995-1003" title="Go to source code">copy</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#996-1004" title="Go to source code">copy</a>( )</code>
 
 		<div class="description short">
 			<p>Method returns a copy of a mysqlidb subquery object</p>
@@ -2960,7 +2974,7 @@ after get() and getAll()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_startTransaction">#</a>
-		<code><a href="source-class-VSDatabase.html#1005-1014" title="Go to source code">startTransaction</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#1006-1015" title="Go to source code">startTransaction</a>( )</code>
 
 		<div class="description short">
 			<p>Begin a transaction</p>
@@ -2999,7 +3013,7 @@ after get() and getAll()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_commit">#</a>
-		<code><a href="source-class-VSDatabase.html#1016-1025" title="Go to source code">commit</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#1017-1026" title="Go to source code">commit</a>( )</code>
 
 		<div class="description short">
 			<p>Transaction commit</p>
@@ -3038,7 +3052,7 @@ after get() and getAll()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_rollback">#</a>
-		<code><a href="source-class-VSDatabase.html#1027-1036" title="Go to source code">rollback</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#1028-1037" title="Go to source code">rollback</a>( )</code>
 
 		<div class="description short">
 			<p>Transaction rollback function</p>
@@ -3077,7 +3091,7 @@ after get() and getAll()</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__transaction_status_check">#</a>
-		<code><a href="source-class-VSDatabase.html#1038-1047" title="Go to source code">_transaction_status_check</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#1039-1048" title="Go to source code">_transaction_status_check</a>( )</code>
 
 		<div class="description short">
 			<p>Shutdown handler to rollback uncommited operations in order to keep
@@ -3116,7 +3130,7 @@ atomic operations sane.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_setTrace">#</a>
-		<code><a href="source-class-VSDatabase.html#1049-1060" title="Go to source code">setTrace</a>( <span>boolean <var>$enabled</var></span>, <span>string <var>$stripPrefix</var> = <span class="php-keyword1">null</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#1050-1061" title="Go to source code">setTrace</a>( <span>boolean <var>$enabled</var></span>, <span>string <var>$stripPrefix</var> = <span class="php-keyword1">null</span></span> )</code>
 
 		<div class="description short">
 			<p>Query exection time tracking switch</p>
@@ -3161,7 +3175,7 @@ atomic operations sane.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#__traceGetCaller">#</a>
-		<code><a href="source-class-VSDatabase.html#1062-1070" title="Go to source code">_traceGetCaller</a>( )</code>
+		<code><a href="source-class-VSDatabase.html#1063-1071" title="Go to source code">_traceGetCaller</a>( )</code>
 
 		<div class="description short">
 			<p>Get where and what function was called for query stored in MysqliDB->trace</p>
@@ -3198,7 +3212,7 @@ atomic operations sane.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_tableExists">#</a>
-		<code><a href="source-class-VSDatabase.html#1072-1082" title="Go to source code">tableExists</a>( <span>array <var>$tables</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#1073-1083" title="Go to source code">tableExists</a>( <span>array <var>$tables</var></span> )</code>
 
 		<div class="description short">
 			<p>Method to check if needed table is created</p>
@@ -3241,7 +3255,7 @@ atomic operations sane.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_map">#</a>
-		<code><a href="source-class-VSDatabase.html#1084-1096" title="Go to source code">map</a>( <span>string <var>$idField</var></span> )</code>
+		<code><a href="source-class-VSDatabase.html#1085-1097" title="Go to source code">map</a>( <span>string <var>$idField</var></span> )</code>
 
 		<div class="description short">
 			<p>Return result as an associative array with $idField field value used as a record key</p>
@@ -3285,7 +3299,7 @@ atomic operations sane.</p>
 
 		<td class="name"><div>
 		<a class="anchor" href="#_paginate">#</a>
-		<code><a href="source-class-VSDatabase.html#1098-1110" title="Go to source code">paginate</a>( <span>string <var>$table</var></span>, <span>integer <var>$page</var></span>, <span>array|string <var>$fields</var> = <span class="php-keyword1">null</span></span> )</code>
+		<code><a href="source-class-VSDatabase.html#1099-1111" title="Go to source code">paginate</a>( <span>string <var>$table</var></span>, <span>integer <var>$page</var></span>, <span>array|string <var>$fields</var> = <span class="php-keyword1">null</span></span> )</code>
 
 		<div class="description short">
 			<p>Pagination wraper to get()</p>
@@ -4329,6 +4343,6 @@ atomic operations sane.</p>
 </div>
 </div>
 <script src="resources/combined.js?721046668"></script>
-<script src="elementlist.js?2350154829"></script>
+<script src="elementlist.js?531264561"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 	<meta charset="utf-8">
 	<meta name="robots" content="noindex">
 
-	<title>File Config/VSConfig.php | VCMS</title>
+	<title>File VSConfig.php | VCMS</title>
 
 	<link rel="stylesheet" href="resources/style.css?331665766">
 
@@ -66,10 +66,24 @@
 				<li><a href="class-UsersMigration.html">UsersMigration</a></li>
 				<li><a href="class-VSAdminController.html">VSAdminController</a></li>
 				<li><a href="class-VSAdminModel.html">VSAdminModel</a></li>
+				<li><a href="class-VSApplication.html">VSApplication</a></li>
+				<li><a href="class-VSAuth.html">VSAuth</a></li>
 				<li class="active"><a href="class-VSConfig.html">VSConfig</a></li>
+				<li><a href="class-VSController.html">VSController</a></li>
+				<li><a href="class-VSCsrf.html">VSCsrf</a></li>
 				<li><a href="class-VSDatabase.html">VSDatabase</a></li>
 				<li><a href="class-VSDebug.html">VSDebug</a></li>
+				<li><a href="class-VSEncryption.html">VSEncryption</a></li>
+				<li><a href="class-VSEnvironment.html">VSEnvironment</a></li>
+				<li><a href="class-VSFilter.html">VSFilter</a></li>
+				<li><a href="class-VSMail.html">VSMail</a></li>
 				<li><a href="class-VSModel.html">VSModel</a></li>
+				<li><a href="class-VSRedirect.html">VSRedirect</a></li>
+				<li><a href="class-VSRequest.html">VSRequest</a></li>
+				<li><a href="class-VSRoute.html">VSRoute</a></li>
+				<li><a href="class-VSSession.html">VSSession</a></li>
+				<li><a href="class-VSText.html">VSText</a></li>
+				<li><a href="class-VSView.html">VSView</a></li>
 				<li><a href="class-WidgetItemsMigration.html">WidgetItemsMigration</a></li>
 				<li><a href="class-WidgetsMigration.html">WidgetsMigration</a></li>
 			</ul>
@@ -115,20 +129,32 @@
 
 <pre><code><span id="1" class="l"><a class="l" href="#1"> 1: </a><span class="xlang">&lt;?php</span>
 </span><span id="2" class="l"><a class="l" href="#2"> 2: </a><span class="php-comment">/**
-</span></span><span id="3" class="l"><a class="l" href="#3"> 3: </a><span class="php-comment"> * @Name VSConfig
+</span></span><span id="3" class="l"><a class="l" href="#3"> 3: </a><span class="php-comment"> * Class VSConfig
 </span></span><span id="4" class="l"><a class="l" href="#4"> 4: </a><span class="php-comment"> */</span>
-</span><span id="5" class="l"><a class="l" href="#5"> 5: </a><span class="php-keyword1">include</span> CONFIG_LITE_PATH;
-</span><span id="6" class="l"><a class="l" href="#6"> 6: </a>
-</span><span id="7" class="l"><a class="l" href="#7"> 7: </a><span class="php-keyword2">error_reporting</span>(E_ALL ^ E_STRICT);
-</span><span id="8" class="l"><a class="l" href="#8"> 8: </a>
-</span><span id="9" class="l"><a class="l" href="#9"> 9: </a><span class="php-keyword1">class</span> <a id="VSConfig" href="#VSConfig">VSConfig</a> <span class="php-keyword1">extends</span> ConfigLite
-</span><span id="10" class="l"><a class="l" href="#10">10: </a>{
-</span><span id="11" class="l"><a class="l" href="#11">11: </a>    <span class="php-keyword1">public</span> <span class="php-keyword1">function</span> <a id="_get" href="#_get">get</a>(<span class="php-var">$key</span>)
-</span><span id="12" class="l"><a class="l" href="#12">12: </a>    {
-</span><span id="13" class="l"><a class="l" href="#13">13: </a>        <span class="php-keyword1">return</span> parent::get(<span class="php-keyword1">null</span>, <span class="php-var">$key</span>);
-</span><span id="14" class="l"><a class="l" href="#14">14: </a>    }
-</span><span id="15" class="l"><a class="l" href="#15">15: </a>}
-</span><span id="16" class="l"><a class="l" href="#16">16: </a></span></code></pre>
+</span><span id="5" class="l"><a class="l" href="#5"> 5: </a>
+</span><span id="6" class="l"><a class="l" href="#6"> 6: </a><span class="php-keyword1">include</span> CONFIG_LITE_PATH;
+</span><span id="7" class="l"><a class="l" href="#7"> 7: </a>
+</span><span id="8" class="l"><a class="l" href="#8"> 8: </a><span class="php-keyword2">error_reporting</span>(E_ALL ^ E_STRICT);
+</span><span id="9" class="l"><a class="l" href="#9"> 9: </a>
+</span><span id="10" class="l"><a class="l" href="#10">10: </a><span class="php-keyword1">class</span> <a id="VSConfig" href="#VSConfig">VSConfig</a>
+</span><span id="11" class="l"><a class="l" href="#11">11: </a>{
+</span><span id="12" class="l"><a class="l" href="#12">12: </a>    <span class="php-keyword1">private</span> <span class="php-keyword1">static</span> <span class="php-var"><a id="$instance" href="#$instance">$instance</a></span>;
+</span><span id="13" class="l"><a class="l" href="#13">13: </a>
+</span><span id="14" class="l"><a class="l" href="#14">14: </a>    <span class="php-keyword1">public</span> <span class="php-keyword1">static</span> <span class="php-keyword1">function</span> <a id="_getInstance" href="#_getInstance">getInstance</a>()
+</span><span id="15" class="l"><a class="l" href="#15">15: </a>    {
+</span><span id="16" class="l"><a class="l" href="#16">16: </a>        <span class="php-keyword1">if</span> (!<span class="php-keyword1">isset</span>(self::<span class="php-var">$instance</span>)) {
+</span><span id="17" class="l"><a class="l" href="#17">17: </a>            self::<span class="php-var">$instance</span> = <span class="php-keyword1">new</span> ConfigLite(VS_CONFIG_DB_FILE);
+</span><span id="18" class="l"><a class="l" href="#18">18: </a>        }
+</span><span id="19" class="l"><a class="l" href="#19">19: </a>
+</span><span id="20" class="l"><a class="l" href="#20">20: </a>        <span class="php-keyword1">return</span> self::<span class="php-var">$instance</span>;
+</span><span id="21" class="l"><a class="l" href="#21">21: </a>    }
+</span><span id="22" class="l"><a class="l" href="#22">22: </a>
+</span><span id="23" class="l"><a class="l" href="#23">23: </a>    <span class="php-keyword1">public</span> <span class="php-keyword1">static</span> <span class="php-keyword1">function</span> <a id="_get" href="#_get">get</a>(<span class="php-var">$key</span>)
+</span><span id="24" class="l"><a class="l" href="#24">24: </a>    {
+</span><span id="25" class="l"><a class="l" href="#25">25: </a>        <span class="php-keyword1">return</span> self::getInstance()-&gt;get(<span class="php-keyword1">null</span>, <span class="php-var">$key</span>);
+</span><span id="26" class="l"><a class="l" href="#26">26: </a>    }
+</span><span id="27" class="l"><a class="l" href="#27">27: </a>}
+</span><span id="28" class="l"><a class="l" href="#28">28: </a></span></code></pre>
 
 	<div id="footer">
 		VCMS API documentation generated by <a href="http://apigen.org">ApiGen</a>
@@ -136,6 +162,6 @@
 </div>
 </div>
 <script src="resources/combined.js?721046668"></script>
-<script src="elementlist.js?2350154829"></script>
+<script src="elementlist.js?531264561"></script>
 </body>
 </html>
