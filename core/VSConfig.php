@@ -14,14 +14,19 @@ class VSConfig
     public static function getInstance()
     {
         if (!isset(self::$instance)) {
-            self::$instance = new ConfigLite(VS_CONFIG_DB_FILE);
+            self::$instance = new self();
         }
 
         return self::$instance;
     }
 
-    public static function get($key)
+    public static function __callStatic($method, $args)
     {
-        return self::getInstance()->get(null, $key);
+        if (substr($method, 0, 3) == 'get') {
+            $property       = strtolower(substr($method, 3));
+            self::$instance = new ConfigLite(VS_CONFIG_PATH . DS . strtolower($property) . '.ini');
+            return self::$instance->get(null, $args[0]);
+        }
     }
+
 }
