@@ -3,8 +3,10 @@
  * File constants, cau hinh
  */
 
+//Tien to VietSol
+define('VS', 'VS');
 //Tien to Database
-define('DB_PREFIX', 'vcms_');
+define('TABLE_PREFIX', 'vcms_');
 //Thu muc chua cac file thu vien cua vendor
 define('VS_VENDOR_PATH', VS_ROOT_PATH . DS . 'vendor');
 //Thu muc chua cac file thu vien cua VCMS
@@ -15,8 +17,6 @@ define('VS_CORE_PATH', VS_ROOT_PATH . DS . 'core');
 define('VS_MODULES_PATH', VS_ROOT_PATH . DS . 'modules');
 //Thu muc chua cac file log
 define('VS_LOGS_PATH', VS_ROOT_PATH . DS . 'logs');
-//File cau hinh database
-define('VS_CONFIG_DB_FILE', VS_CONFIG_PATH . DS . 'database.ini');
 // Vui long khong thay doi gia tri nay
 define('VS_REST_URL', 'http://rest.vietsol.net/');
 //File thu vien cau hinh

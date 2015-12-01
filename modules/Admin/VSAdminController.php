@@ -12,4 +12,11 @@ class VSAdminController extends VSController
         $this->model = new VSAdminModel();
     }
 
+    public function index()
+    {
+        $arr = $this->model->get();
+        foreach ($arr as $key => $value) {
+            s($value);
+        }
+    }
 }

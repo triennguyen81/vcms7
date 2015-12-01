@@ -45,14 +45,7 @@ spl_autoload_register(function ($className) {
         }
     }
 });
-$debug           = new VSDebug();
-$db              = new VSDatabase(VSConfig::getDatabase('host'), VSConfig::getDatabase('username'), VSConfig::getDatabase('password'), VSConfig::getDatabase('database'));
-$model           = new VSModel();
-$controller      = new VSController();
-$adminController = new VSAdminController();
-$adminModel      = new VSAdminModel();
-$arr             = $adminModel::ArrayBuilder()->get();
-foreach ($arr as $key => $value) {
-    s($value);
-}
-$route = new VSRoute();
+$debug      = new VSDebug();
+$db         = new VSDatabase(VSConfig::getDatabase('host'), VSConfig::getDatabase('username'), VSConfig::getDatabase('password'), VSConfig::getDatabase('database'));
+$model      = new VSModel();
+$controller = new VSController();
