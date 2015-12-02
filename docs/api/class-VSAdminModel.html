@@ -63,6 +63,7 @@
 				<li><a href="class-SettingGroupsMigration.html">SettingGroupsMigration</a></li>
 				<li><a href="class-SettingsMigration.html">SettingsMigration</a></li>
 				<li><a href="class-UsersMigration.html">UsersMigration</a></li>
+				<li><a href="class-VSAdmin.html">VSAdmin</a></li>
 				<li><a href="class-VSAdminController.html">VSAdminController</a></li>
 				<li class="active"><a href="class-VSAdminModel.html">VSAdminModel</a></li>
 				<li><a href="class-VSApplication.html">VSApplication</a></li>
@@ -74,12 +75,13 @@
 				<li><a href="class-VSDebug.html">VSDebug</a></li>
 				<li><a href="class-VSEncryption.html">VSEncryption</a></li>
 				<li><a href="class-VSEnvironment.html">VSEnvironment</a></li>
+				<li><a href="class-VSErrorController.html">VSErrorController</a></li>
 				<li><a href="class-VSFilter.html">VSFilter</a></li>
 				<li><a href="class-VSMail.html">VSMail</a></li>
 				<li><a href="class-VSModel.html">VSModel</a></li>
 				<li><a href="class-VSRedirect.html">VSRedirect</a></li>
 				<li><a href="class-VSRequest.html">VSRequest</a></li>
-				<li><a href="class-VSRoute.html">VSRoute</a></li>
+				<li><a href="class-VSRouter.html">VSRouter</a></li>
 				<li><a href="class-VSSession.html">VSSession</a></li>
 				<li><a href="class-VSText.html">VSText</a></li>
 				<li><a href="class-VSView.html">VSView</a></li>
@@ -89,6 +91,10 @@
 
 
 
+			<h3>Exceptions</h3>
+			<ul>
+				<li><a href="class-RouterException.html">RouterException</a></li>
+			</ul>
 
 
 		</div>
@@ -130,24 +136,18 @@
 
 
 	<div class="description">
-	
+	<p>Class VSAdminModel</p>
 
 	</div>
 
 	<dl class="tree">
 		<dd style="padding-left:0px">
-dbObject
-			
-			
-		</dd>
-		<dd style="padding-left:30px">
-			<img src="resources/inherit.png" alt="Extended by">
 			<a href="class-VSModel.html"><span>VSModel</span></a>
 			
 			
 			
 		</dd>
-		<dd style="padding-left:60px">
+		<dd style="padding-left:30px">
 			<img src="resources/inherit.png" alt="Extended by">
 <b><span>VSAdminModel</span></b>			
 			
@@ -168,7 +168,7 @@ dbObject
 		
 		
 
-		<b>Located at</b> <a href="source-class-VSAdminModel.html#8-17" title="Go to source code">Admin/VSAdminModel.php</a><br>
+		<b>Located at</b> <a href="source-class-VSAdminModel.html#3-10" title="Go to source code">Admin/VSAdminModel.php</a><br>
 	</div>
 
 
@@ -178,38 +178,22 @@ dbObject
 	<caption>Methods inherited from <a href="class-VSModel.html#methods">VSModel</a></caption>
 	<tr>
 		<td><code>
-			<a href="class-VSModel.html#_ArrayBuilder">ArrayBuilder()</a>, 
-			<a href="class-VSModel.html#_JsonBuilder">JsonBuilder()</a>, 
-			<a href="class-VSModel.html#_ObjectBuilder">ObjectBuilder()</a>, 
-			<a href="class-VSModel.html#___call">__call()</a>, 
-			<a href="class-VSModel.html#___callStatic">__callStatic()</a>, 
 			<a href="class-VSModel.html#___construct">__construct()</a>, 
 			<a href="class-VSModel.html#___get">__get()</a>, 
-			<a href="class-VSModel.html#___isset">__isset()</a>, 
 			<a href="class-VSModel.html#___set">__set()</a>, 
-			<a href="class-VSModel.html#___toString">__toString()</a>, 
-			<a href="class-VSModel.html#___unset">__unset()</a>, 
-			<a href="class-VSModel.html#_autoload">autoload()</a>, 
-			<a href="class-VSModel.html#_byId">byId()</a>, 
+			<a href="class-VSModel.html#_all">all()</a>, 
+			<a href="class-VSModel.html#_avg">avg()</a>, 
 			<a href="class-VSModel.html#_count">count()</a>, 
-			<a href="class-VSModel.html#_dbObjectAutoload">dbObjectAutoload()</a>, 
+			<a href="class-VSModel.html#_create">create()</a>, 
 			<a href="class-VSModel.html#_delete">delete()</a>, 
-			<a href="class-VSModel.html#_get">get()</a>, 
-			<a href="class-VSModel.html#_getOne">getOne()</a>, 
-			<a href="class-VSModel.html#_insert">insert()</a>, 
-			<a href="class-VSModel.html#_join">join()</a>, 
-			<a href="class-VSModel.html#_paginate">paginate()</a>, 
-			<a href="class-VSModel.html#_prepareData">prepareData()</a>, 
-			<a href="class-VSModel.html#_processAllWith">processAllWith()</a>, 
-			<a href="class-VSModel.html#_processArrays">processArrays()</a>, 
-			<a href="class-VSModel.html#_processHasOneWith">processHasOneWith()</a>, 
+			<a href="class-VSModel.html#_find">find()</a>, 
+			<a href="class-VSModel.html#_getAllLastInsertId">getAllLastInsertId()</a>, 
+			<a href="class-VSModel.html#_getLastInsertId">getLastInsertId()</a>, 
+			<a href="class-VSModel.html#_getLastRowId">getLastRowId()</a>, 
+			<a href="class-VSModel.html#_max">max()</a>, 
+			<a href="class-VSModel.html#_min">min()</a>, 
 			<a href="class-VSModel.html#_save">save()</a>, 
-			<a href="class-VSModel.html#_table">table()</a>, 
-			<a href="class-VSModel.html#_toArray">toArray()</a>, 
-			<a href="class-VSModel.html#_toJson">toJson()</a>, 
-			<a href="class-VSModel.html#_update">update()</a>, 
-			<a href="class-VSModel.html#_validate">validate()</a>, 
-			<a href="class-VSModel.html#_with">with()</a>
+			<a href="class-VSModel.html#_sum">sum()</a>
 		</code></td>
 	</tr>
 	</table>
@@ -226,49 +210,49 @@ dbObject
 
 	<table class="summary properties" id="properties">
 	<caption>Properties summary</caption>
-	<tr data-order="dbTable" id="$dbTable">
+	<tr data-order="table" id="$table">
 		<td class="attributes"><code>
 			protected  
-			stating
+			mixed
 		</code></td>
 
 		<td class="name">
-				<a href="source-class-VSAdminModel.html#10" title="Go to source code"><var>$dbTable</var></a>
+				<a href="source-class-VSAdminModel.html#8" title="Go to source code"><var>$table</var></a>
 
 			<div class="description short">
-				<p>Table name for an object. Class name will be used by default</p>
+				
 
 			</div>
 
 			<div class="description detailed hidden">
-				<p>Table name for an object. Class name will be used by default</p>
+				
 
 
 			</div>
 		</td>
 		<td class="value">
 			<div>
-				<a href="#$dbTable" class="anchor">#</a>
-				<code><span class="php-quote">'vcms_admin'</span></code>
+				<a href="#$table" class="anchor">#</a>
+				<code>TABLE_PREFIX . <span class="php-quote">'admin'</span></code>
 			</div>
 		</td>
 	</tr>
 	<tr data-order="primaryKey" id="$primaryKey">
 		<td class="attributes"><code>
 			protected  
-			stating
+			string
 		</code></td>
 
 		<td class="name">
-				<a href="source-class-VSAdminModel.html#11" title="Go to source code"><var>$primaryKey</var></a>
+				<a href="source-class-VSAdminModel.html#9" title="Go to source code"><var>$primaryKey</var></a>
 
 			<div class="description short">
-				<p>Primary key for an object. 'id' is a default value.</p>
+				
 
 			</div>
 
 			<div class="description detailed hidden">
-				<p>Primary key for an object. 'id' is a default value.</p>
+				
 
 
 			</div>
@@ -280,50 +264,13 @@ dbObject
 			</div>
 		</td>
 	</tr>
-	<tr data-order="dbFields" id="$dbFields">
-		<td class="attributes"><code>
-			protected  
-			array
-		</code></td>
-
-		<td class="name">
-				<a href="source-class-VSAdminModel.html#12-16" title="Go to source code"><var>$dbFields</var></a>
-
-			<div class="description short">
-				
-
-			</div>
-
-			<div class="description detailed hidden">
-				
-
-
-			</div>
-		</td>
-		<td class="value">
-			<div>
-				<a href="#$dbFields" class="anchor">#</a>
-				<code><span class="php-keyword1">array</span>(
-    <span class="php-quote">'admin_id'</span>       =&gt; <span class="php-keyword1">array</span>(<span class="php-quote">'int'</span>, <span class="php-quote">'required'</span>),
-    <span class="php-quote">'admin_email'</span>    =&gt; <span class="php-keyword1">array</span>(<span class="php-quote">'text'</span>, <span class="php-quote">'required'</span>),
-    <span class="php-quote">'admin_password'</span> =&gt; <span class="php-keyword1">array</span>(<span class="php-quote">'text'</span>, <span class="php-quote">'required'</span>),
-)</code>
-			</div>
-		</td>
-	</tr>
 	</table>
 
 	<table class="summary inherited">
 	<caption>Properties inherited from <a href="class-VSModel.html#properties">VSModel</a></caption>
 	<tr>
 		<td><code>
-			<a href="class-VSModel.html#$data"><var>$data</var></a>, 
-			<a href="class-VSModel.html#$errors"><var>$errors</var></a>, 
-			<a href="class-VSModel.html#$isNew"><var>$isNew</var></a>, 
-			<a href="class-VSModel.html#$modelPath"><var>$modelPath</var></a>, 
-			<a href="class-VSModel.html#$pageLimit"><var>$pageLimit</var></a>, 
-			<a href="class-VSModel.html#$returnType"><var>$returnType</var></a>, 
-			<a href="class-VSModel.html#$totalPages"><var>$totalPages</var></a>
+			<a href="class-VSModel.html#$variables"><var>$variables</var></a>
 		</code></td>
 	</tr>
 	</table>
@@ -340,6 +287,6 @@ dbObject
 </div>
 </div>
 <script src="resources/combined.js?721046668"></script>
-<script src="elementlist.js?531264561"></script>
+<script src="elementlist.js?3081896958"></script>
 </body>
 </html>

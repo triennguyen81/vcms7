@@ -2,8 +2,9 @@
 <html>
 <head>
 	<meta charset="utf-8">
+	<meta name="robots" content="noindex">
 
-	<title>Class VSRoute | VCMS</title>
+	<title>File Error/VSErrorController.php | VCMS</title>
 
 	<link rel="stylesheet" href="resources/style.css?331665766">
 
@@ -63,6 +64,7 @@
 				<li><a href="class-SettingGroupsMigration.html">SettingGroupsMigration</a></li>
 				<li><a href="class-SettingsMigration.html">SettingsMigration</a></li>
 				<li><a href="class-UsersMigration.html">UsersMigration</a></li>
+				<li><a href="class-VSAdmin.html">VSAdmin</a></li>
 				<li><a href="class-VSAdminController.html">VSAdminController</a></li>
 				<li><a href="class-VSAdminModel.html">VSAdminModel</a></li>
 				<li><a href="class-VSApplication.html">VSApplication</a></li>
@@ -74,12 +76,13 @@
 				<li><a href="class-VSDebug.html">VSDebug</a></li>
 				<li><a href="class-VSEncryption.html">VSEncryption</a></li>
 				<li><a href="class-VSEnvironment.html">VSEnvironment</a></li>
+				<li class="active"><a href="class-VSErrorController.html">VSErrorController</a></li>
 				<li><a href="class-VSFilter.html">VSFilter</a></li>
 				<li><a href="class-VSMail.html">VSMail</a></li>
 				<li><a href="class-VSModel.html">VSModel</a></li>
 				<li><a href="class-VSRedirect.html">VSRedirect</a></li>
 				<li><a href="class-VSRequest.html">VSRequest</a></li>
-				<li class="active"><a href="class-VSRoute.html">VSRoute</a></li>
+				<li><a href="class-VSRouter.html">VSRouter</a></li>
 				<li><a href="class-VSSession.html">VSSession</a></li>
 				<li><a href="class-VSText.html">VSText</a></li>
 				<li><a href="class-VSView.html">VSView</a></li>
@@ -89,6 +92,10 @@
 
 
 
+			<h3>Exceptions</h3>
+			<ul>
+				<li><a href="class-RouterException.html">RouterException</a></li>
+			</ul>
 
 
 		</div>
@@ -113,8 +120,9 @@
 			<li>
 				<a href="namespace-None.html" title="Summary of None"><span>Namespace</span></a>
 			</li>
-			<li class="active">
-<span>Class</span>			</li>
+			<li>
+				<a href="class-VSErrorController.html" title="Summary of VSErrorController"><span>Class</span></a>
+			</li>
 		</ul>
 		<ul>
 			<li>
@@ -125,246 +133,35 @@
 		</ul>
 	</div>
 
-<div id="content" class="class">
-	<h1>Class VSRoute</h1>
-
-
-	<div class="description">
-	<p>Class VSRoute</p>
-
-	</div>
-
-
-
-
-
-
-
-
-
-	<div class="info">
-		
-		
-		
-		
-
-		<b>Located at</b> <a href="source-class-VSRoute.html#3-42" title="Go to source code">VSRoute.php</a><br>
-	</div>
-
-
-
-	<table class="summary methods" id="methods">
-	<caption>Methods summary</caption>
-	<tr data-order="__construct" id="___construct">
-
-		<td class="attributes"><code>
-			 public 
-
-			
-			
-			</code>
-		</td>
-
-		<td class="name"><div>
-		<a class="anchor" href="#___construct">#</a>
-		<code><a href="source-class-VSRoute.html#10-13" title="Go to source code">__construct</a>( )</code>
-
-		<div class="description short">
-			
-
-		</div>
-
-		<div class="description detailed hidden">
-			
-
-
-
-
-
-
-
-
-		</div>
-		</div></td>
-	</tr>
-	<tr data-order="getParams" id="_getParams">
-
-		<td class="attributes"><code>
-			 public 
-
-			
-			
-			</code>
-		</td>
-
-		<td class="name"><div>
-		<a class="anchor" href="#_getParams">#</a>
-		<code><a href="source-class-VSRoute.html#15-18" title="Go to source code">getParams</a>( )</code>
-
-		<div class="description short">
-			
-
-		</div>
-
-		<div class="description detailed hidden">
-			
-
-
-
-
-
-
-
-
-		</div>
-		</div></td>
-	</tr>
-	<tr data-order="getController" id="_getController">
-
-		<td class="attributes"><code>
-			 public 
-
-			
-			
-			</code>
-		</td>
-
-		<td class="name"><div>
-		<a class="anchor" href="#_getController">#</a>
-		<code><a href="source-class-VSRoute.html#20-23" title="Go to source code">getController</a>( )</code>
-
-		<div class="description short">
-			
-
-		</div>
-
-		<div class="description detailed hidden">
-			
-
-
-
-
-
-
-
-
-		</div>
-		</div></td>
-	</tr>
-	<tr data-order="getAction" id="_getAction">
-
-		<td class="attributes"><code>
-			 public 
-
-			
-			
-			</code>
-		</td>
-
-		<td class="name"><div>
-		<a class="anchor" href="#_getAction">#</a>
-		<code><a href="source-class-VSRoute.html#25-28" title="Go to source code">getAction</a>( )</code>
-
-		<div class="description short">
-			
-
-		</div>
-
-		<div class="description detailed hidden">
-			
-
-
-
-
-
-
-
-
-		</div>
-		</div></td>
-	</tr>
-	<tr data-order="proccessRequestURI" id="_proccessRequestURI">
-
-		<td class="attributes"><code>
-			 private 
-
-			
-			
-			</code>
-		</td>
-
-		<td class="name"><div>
-		<a class="anchor" href="#_proccessRequestURI">#</a>
-		<code><a href="source-class-VSRoute.html#30-41" title="Go to source code">proccessRequestURI</a>( )</code>
-
-		<div class="description short">
-			
-
-		</div>
-
-		<div class="description detailed hidden">
-			
-
-
-
-
-
-
-
-
-		</div>
-		</div></td>
-	</tr>
-	</table>
-
-
-
-
-
-
-
-
-
-
-
-
-	<table class="summary properties" id="properties">
-	<caption>Properties summary</caption>
-	<tr data-order="params" id="$params">
-		<td class="attributes"><code>
-			private  
-			mixed
-		</code></td>
-
-		<td class="name">
-				<a href="source-class-VSRoute.html#8" title="Go to source code"><var>$params</var></a>
-
-			<div class="description short">
-				
-
-			</div>
-
-			<div class="description detailed hidden">
-				
-
-
-			</div>
-		</td>
-		<td class="value">
-			<div>
-				<a href="#$params" class="anchor">#</a>
-				<code></code>
-			</div>
-		</td>
-	</tr>
-	</table>
-
-
-
-
-
-
-</div>
+<pre><code><span id="1" class="l"><a class="l" href="#1"> 1: </a><span class="xlang">&lt;?php</span>
+</span><span id="2" class="l"><a class="l" href="#2"> 2: </a>
+</span><span id="3" class="l"><a class="l" href="#3"> 3: </a><span class="php-comment">/**
+</span></span><span id="4" class="l"><a class="l" href="#4"> 4: </a><span class="php-comment"> * Class Error
+</span></span><span id="5" class="l"><a class="l" href="#5"> 5: </a><span class="php-comment"> * This controller simply contains some methods that can be used to give proper feedback in certain error scenarios,
+</span></span><span id="6" class="l"><a class="l" href="#6"> 6: </a><span class="php-comment"> * like a proper 404 response with an additional HTML page behind when something does not exist.
+</span></span><span id="7" class="l"><a class="l" href="#7"> 7: </a><span class="php-comment"> */</span>
+</span><span id="8" class="l"><a class="l" href="#8"> 8: </a><span class="php-keyword1">class</span> <a id="VSErrorController" href="#VSErrorController">VSErrorController</a> <span class="php-keyword1">extends</span> VSController
+</span><span id="9" class="l"><a class="l" href="#9"> 9: </a>{
+</span><span id="10" class="l"><a class="l" href="#10">10: </a>    <span class="php-comment">/**
+</span></span><span id="11" class="l"><a class="l" href="#11">11: </a><span class="php-comment">     * Construct this object by extending the basic Controller class
+</span></span><span id="12" class="l"><a class="l" href="#12">12: </a><span class="php-comment">     */</span>
+</span><span id="13" class="l"><a class="l" href="#13">13: </a>    <span class="php-keyword1">public</span> <span class="php-keyword1">function</span> <a id="___construct" href="#___construct">__construct</a>()
+</span><span id="14" class="l"><a class="l" href="#14">14: </a>    {
+</span><span id="15" class="l"><a class="l" href="#15">15: </a>        parent::__construct();
+</span><span id="16" class="l"><a class="l" href="#16">16: </a>    }
+</span><span id="17" class="l"><a class="l" href="#17">17: </a>
+</span><span id="18" class="l"><a class="l" href="#18">18: </a>    <span class="php-comment">/**
+</span></span><span id="19" class="l"><a class="l" href="#19">19: </a><span class="php-comment">     * Use this when something is not found. Gives back a proper 404 header response plus a normal page (where you could
+</span></span><span id="20" class="l"><a class="l" href="#20">20: </a><span class="php-comment">     * show a well-designed error message or something more useful for your users).
+</span></span><span id="21" class="l"><a class="l" href="#21">21: </a><span class="php-comment">     * You can see this in action in action in /core/Application.php -&gt; __construct
+</span></span><span id="22" class="l"><a class="l" href="#22">22: </a><span class="php-comment">     */</span>
+</span><span id="23" class="l"><a class="l" href="#23">23: </a>    <span class="php-keyword1">public</span> <span class="php-keyword1">function</span> <a id="_error404" href="#_error404">error404</a>()
+</span><span id="24" class="l"><a class="l" href="#24">24: </a>    {
+</span><span id="25" class="l"><a class="l" href="#25">25: </a>        <span class="php-keyword2">header</span>(<span class="php-quote">'HTTP/1.0 404 Not Found'</span>, <span class="php-keyword1">true</span>, <span class="php-num">404</span>);
+</span><span id="26" class="l"><a class="l" href="#26">26: </a>        <span class="php-var">$this</span>-&gt;View-&gt;render(<span class="php-quote">'error/404'</span>);
+</span><span id="27" class="l"><a class="l" href="#27">27: </a>    }
+</span><span id="28" class="l"><a class="l" href="#28">28: </a>}
+</span><span id="29" class="l"><a class="l" href="#29">29: </a></span></code></pre>
 
 	<div id="footer">
 		VCMS API documentation generated by <a href="http://apigen.org">ApiGen</a>
@@ -372,6 +169,6 @@
 </div>
 </div>
 <script src="resources/combined.js?721046668"></script>
-<script src="elementlist.js?531264561"></script>
+<script src="elementlist.js?3081896958"></script>
 </body>
 </html>

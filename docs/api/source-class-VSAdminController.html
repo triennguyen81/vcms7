@@ -64,6 +64,7 @@
 				<li><a href="class-SettingGroupsMigration.html">SettingGroupsMigration</a></li>
 				<li><a href="class-SettingsMigration.html">SettingsMigration</a></li>
 				<li><a href="class-UsersMigration.html">UsersMigration</a></li>
+				<li><a href="class-VSAdmin.html">VSAdmin</a></li>
 				<li class="active"><a href="class-VSAdminController.html">VSAdminController</a></li>
 				<li><a href="class-VSAdminModel.html">VSAdminModel</a></li>
 				<li><a href="class-VSApplication.html">VSApplication</a></li>
@@ -75,12 +76,13 @@
 				<li><a href="class-VSDebug.html">VSDebug</a></li>
 				<li><a href="class-VSEncryption.html">VSEncryption</a></li>
 				<li><a href="class-VSEnvironment.html">VSEnvironment</a></li>
+				<li><a href="class-VSErrorController.html">VSErrorController</a></li>
 				<li><a href="class-VSFilter.html">VSFilter</a></li>
 				<li><a href="class-VSMail.html">VSMail</a></li>
 				<li><a href="class-VSModel.html">VSModel</a></li>
 				<li><a href="class-VSRedirect.html">VSRedirect</a></li>
 				<li><a href="class-VSRequest.html">VSRequest</a></li>
-				<li><a href="class-VSRoute.html">VSRoute</a></li>
+				<li><a href="class-VSRouter.html">VSRouter</a></li>
 				<li><a href="class-VSSession.html">VSSession</a></li>
 				<li><a href="class-VSText.html">VSText</a></li>
 				<li><a href="class-VSView.html">VSView</a></li>
@@ -90,6 +92,10 @@
 
 
 
+			<h3>Exceptions</h3>
+			<ul>
+				<li><a href="class-RouterException.html">RouterException</a></li>
+			</ul>
 
 
 		</div>
@@ -132,14 +138,36 @@
 </span></span><span id="3" class="l"><a class="l" href="#3"> 3: </a><span class="php-comment"> * Class VSAdminController
 </span></span><span id="4" class="l"><a class="l" href="#4"> 4: </a><span class="php-comment"> */</span>
 </span><span id="5" class="l"><a class="l" href="#5"> 5: </a>
-</span><span id="6" class="l"><a class="l" href="#6"> 6: </a><span class="php-keyword1">class</span> <a id="VSAdminController" href="#VSAdminController">VSAdminController</a>
+</span><span id="6" class="l"><a class="l" href="#6"> 6: </a><span class="php-keyword1">class</span> <a id="VSAdminController" href="#VSAdminController">VSAdminController</a> <span class="php-keyword1">extends</span> VSController
 </span><span id="7" class="l"><a class="l" href="#7"> 7: </a>{
-</span><span id="8" class="l"><a class="l" href="#8"> 8: </a>    <span class="php-keyword1">public</span> <span class="php-keyword1">function</span> <a id="___construct" href="#___construct">__construct</a>()
-</span><span id="9" class="l"><a class="l" href="#9"> 9: </a>    {
-</span><span id="10" class="l"><a class="l" href="#10">10: </a>        <span class="php-var">$this</span>-&gt;model = <span class="php-keyword1">new</span> VSAdminModel();
-</span><span id="11" class="l"><a class="l" href="#11">11: </a>    }
-</span><span id="12" class="l"><a class="l" href="#12">12: </a>}
-</span><span id="13" class="l"><a class="l" href="#13">13: </a></span></code></pre>
+</span><span id="8" class="l"><a class="l" href="#8"> 8: </a>    <span class="php-keyword1">public</span> <span class="php-var"><a id="$model" href="#$model">$model</a></span>;
+</span><span id="9" class="l"><a class="l" href="#9"> 9: </a>
+</span><span id="10" class="l"><a class="l" href="#10">10: </a>    <span class="php-keyword1">public</span> <span class="php-keyword1">function</span> <a id="___construct" href="#___construct">__construct</a>()
+</span><span id="11" class="l"><a class="l" href="#11">11: </a>    {
+</span><span id="12" class="l"><a class="l" href="#12">12: </a>        <span class="php-var">$this</span>-&gt;model = <span class="php-keyword1">new</span> VSAdminModel();
+</span><span id="13" class="l"><a class="l" href="#13">13: </a>    }
+</span><span id="14" class="l"><a class="l" href="#14">14: </a>
+</span><span id="15" class="l"><a class="l" href="#15">15: </a>    <span class="php-keyword1">public</span> <span class="php-keyword1">function</span> <a id="_index" href="#_index">index</a>()
+</span><span id="16" class="l"><a class="l" href="#16">16: </a>    {
+</span><span id="17" class="l"><a class="l" href="#17">17: </a>        <span class="php-var">$arr</span> = <span class="php-var">$this</span>-&gt;model-&gt;all();
+</span><span id="18" class="l"><a class="l" href="#18">18: </a>        <span class="php-keyword1">foreach</span> (<span class="php-var">$arr</span> <span class="php-keyword1">as</span> <span class="php-var">$key</span> =&gt; <span class="php-var">$value</span>) {
+</span><span id="19" class="l"><a class="l" href="#19">19: </a>            s(<span class="php-var">$value</span>);
+</span><span id="20" class="l"><a class="l" href="#20">20: </a>        }
+</span><span id="21" class="l"><a class="l" href="#21">21: </a>
+</span><span id="22" class="l"><a class="l" href="#22">22: </a>        <span class="php-var">$arr</span> = <span class="php-var">$this</span>-&gt;model-&gt;find(<span class="php-num">1</span>);
+</span><span id="23" class="l"><a class="l" href="#23">23: </a>        <span class="php-keyword1">foreach</span> (<span class="php-var">$arr</span> <span class="php-keyword1">as</span> <span class="php-var">$key</span> =&gt; <span class="php-var">$value</span>) {
+</span><span id="24" class="l"><a class="l" href="#24">24: </a>            s(<span class="php-var">$value</span>);
+</span><span id="25" class="l"><a class="l" href="#25">25: </a>        }
+</span><span id="26" class="l"><a class="l" href="#26">26: </a>        <span class="php-var">$id</span> = <span class="php-var">$this</span>-&gt;model-&gt;<span class="php-keyword2">delete</span>(<span class="php-var">$this</span>-&gt;model-&gt;getLastRowId());
+</span><span id="27" class="l"><a class="l" href="#27">27: </a>
+</span><span id="28" class="l"><a class="l" href="#28">28: </a>        <span class="php-var">$this</span>-&gt;model-&gt;admin_email = <span class="php-quote">'test@vietsol.net'</span>;
+</span><span id="29" class="l"><a class="l" href="#29">29: </a>        <span class="php-var">$id</span>                       = <span class="php-var">$this</span>-&gt;model-&gt;create();
+</span><span id="30" class="l"><a class="l" href="#30">30: </a>
+</span><span id="31" class="l"><a class="l" href="#31">31: </a>        <span class="php-var">$this</span>-&gt;model-&gt;admin_email = <span class="php-quote">'test123@vietsol.net'</span>;
+</span><span id="32" class="l"><a class="l" href="#32">32: </a>        <span class="php-var">$this</span>-&gt;model-&gt;save(<span class="php-var">$id</span>);
+</span><span id="33" class="l"><a class="l" href="#33">33: </a>    }
+</span><span id="34" class="l"><a class="l" href="#34">34: </a>}
+</span><span id="35" class="l"><a class="l" href="#35">35: </a></span></code></pre>
 
 	<div id="footer">
 		VCMS API documentation generated by <a href="http://apigen.org">ApiGen</a>
@@ -147,6 +175,6 @@
 </div>
 </div>
 <script src="resources/combined.js?721046668"></script>
-<script src="elementlist.js?531264561"></script>
+<script src="elementlist.js?3081896958"></script>
 </body>
 </html>
