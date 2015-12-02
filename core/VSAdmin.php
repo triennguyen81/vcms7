@@ -53,8 +53,9 @@ class VSAdmin
      */
     private function splitUrl()
     {
+        //s($_SERVER);exit;
         // split URL
-        $url = trim($_SERVER['PATH_INFO'], '/');
+        $url = trim($_SERVER['QUERY_STRING'], '/');
         $url = filter_var($url, FILTER_SANITIZE_URL);
         $url = explode('/', $url);
 
