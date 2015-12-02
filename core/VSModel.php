@@ -1,405 +1,198 @@
 <?php
 /**
- * Class VSAdminModel
+ * Class VSModel
  */
+require_once MYSQL_PDO_PATH;
 
-require_once MYSQL_OBJECT_PATH;
-
-class VSModel extends dbObject
+class VSModel
 {
-    /**
-     * Working instance of MysqliDb created earlier
-     *
-     * @var MysqliDb
-     */
     private $db;
-    /**
-     * Models path
-     *
-     * @var modelPath
-     */
-    protected static $modelPath;
-    /**
-     * An array that holds object data
-     *
-     * @var array
-     */
-    public $data;
-    /**
-     * Flag to define is object is new or loaded from database
-     *
-     * @var boolean
-     */
-    public $isNew = true;
-    /**
-     * Return type: 'Array' to return results as array, 'Object' as object
-     * 'Json' as json string
-     *
-     * @var string
-     */
-    public $returnType = 'Object';
-    /**
-     * An array that holds has* objects which should be loaded togeather with main
-     * object togeather with main object
-     *
-     * @var string
-     */
-    private $_with = array();
-    /**
-     * Per page limit for pagination
-     *
-     * @var int
-     */
-    public static $pageLimit = 20;
-    /**
-     * Variable that holds total pages count of last paginate() query
-     *
-     * @var int
-     */
-    public static $totalPages = 0;
-    /**
-     * An array that holds insert/update/select errors
-     *
-     * @var array
-     */
-    public $errors = null;
-    /**
-     * Primary key for an object. 'id' is a default value.
-     *
-     * @var stating
-     */
-    protected $primaryKey = 'id';
-    /**
-     * Table name for an object. Class name will be used by default
-     *
-     * @var stating
-     */
-    protected $dbTable;
+    protected $table;
+    protected $primaryKey;
+    protected $variables;
 
-    /**
-     * @param array $data Data to preload on object creation
-     */
-    public function __construct()
+    public function __construct($data = array())
     {
-        return parent::__construct();
+        $vs       = new VSDatabase();
+        $this->db = $vs->getConnection();
+
+        $this->variables = $data;
     }
 
-    /**
-     * Magic setter function
-     *
-     * @return mixed
-     */
     public function __set($name, $value)
     {
-        return parent::__set($name, $value);
+        if (strtolower($name) === $this->primaryKey) {
+            $this->variables[$this->primaryKey] = $value;
+        } else {
+            $this->variables[$name] = $value;
+        }
     }
 
-    /**
-     * Magic getter function
-     *
-     * @param $name Variable name
-     *
-     * @return mixed
-     */
     public function __get($name)
     {
-        return parent::__get($name);
-    }
+        if (is_array($this->variables)) {
+            if (array_key_exists($name, $this->variables)) {
+                return $this->variables[$name];
+            }
+        }
 
-    public function __isset($name)
-    {
-        return parent::__isset($name);
-    }
-
-    public function __unset($name)
-    {
-        return parent::__unset($name);
+        $trace = debug_backtrace();
+        trigger_error(
+            'Undefined property via __get(): ' . $name .
+            ' in ' . $trace[0]['file'] .
+            ' on line ' . $trace[0]['line'],
+            E_USER_NOTICE);
+        return null;
     }
 
     /**
-     * Helper function to create dbObject with Json return type
+     * Get Last Insert id by Insert query
      *
-     * @return dbObject
+     * @return integer
      */
-    public function JsonBuilder()
+    public function getLastRowId()
     {
-        return parent::JsonBuilder();
+        $results = $this->db->pdoQuery("SELECT MAX(" . $this->primaryKey . ") as max" . " FROM " . $this->table)->results();
+        return !empty($results[0]['max']) ? (int) $results[0]['max'] : '';
     }
 
     /**
-     * Helper function to create dbObject with Array return type
+     * Get Last Insert id by Insert query
      *
-     * @return dbObject
+     * @return integer
      */
-    public function ArrayBuilder()
+    public function getLastInsertId()
     {
-        return parent::ArrayBuilder();
+        return $this->db->getLastInsertId();
     }
 
     /**
-     * Helper function to create dbObject with Object return type.
-     * Added for consistency. Works same way as new $objname ()
+     * Get all last insert id by insert batch query
      *
-     * @return dbObject
-     */
-    public function ObjectBuilder()
-    {
-        return parent::ObjectBuilder();
-    }
-
-    /**
-     * Helper function to create a virtual table class
-     *
-     * @param string tableName Table name
-     * @return dbObject
-     */
-    public static function table($tableName)
-    {
-        return parent::table($tableName);
-    }
-
-    /**
-     * @return mixed insert id or false in case of failure
-     */
-    public function insert()
-    {
-        return parent::insert();
-    }
-
-    /**
-     * @param array $data Optional update data to apply to the object
-     */
-    public function update($data = null)
-    {
-        return parent::update($data);
-    }
-
-    /**
-     * Save or Update object
-     *
-     * @return mixed insert id or false in case of failure
-     */
-    public function save($data = null)
-    {
-        return parent::save($data);
-    }
-
-    /**
-     * Delete method. Works only if object primaryKey is defined
-     *
-     * @return boolean Indicates success. 0 or 1.
-     */
-    public function delete()
-    {
-        return parent::delete();
-    }
-
-    /**
-     * Get object by primary key.
-     *
-     * @access public
-     * @param $id Primary Key
-     * @param array|string $fields Array or coma separated list of fields to fetch
-     *
-     * @return dbObject|array
-     */
-    protected function byId($id, $fields = null)
-    {
-        return parent::byId($id, $fields);
-    }
-
-    /**
-     * Convinient function to fetch one object. Mostly will be togeather with where()
-     *
-     * @access public
-     * @param array|string $fields Array or coma separated list of fields to fetch
-     *
-     * @return dbObject
-     */
-    protected function getOne($fields = null)
-    {
-        return parent::getOne($fields);
-    }
-
-    /**
-     * Fetch all objects
-     *
-     * @access public
-     * @param integer|array $limit Array to define SQL limit in format Array ($count, $offset)
-     *                             or only $count
-     * @param array|string $fields Array or coma separated list of fields to fetch
-     *
-     * @return array Array of dbObjects
-     */
-    protected function get($limit = null, $fields = null)
-    {
-        return parent::get($limit, $fields);
-    }
-
-    /**
-     * Function to set witch hasOne or hasMany objects should be loaded togeather with a main object
-     *
-     * @access public
-     * @param string $objectName Object Name
-     *
-     * @return dbObject
-     */
-    public function with($objectName)
-    {
-        return parent::with($objectName);
-    }
-
-    /**
-     * Function to join object with another object.
-     *
-     * @access public
-     * @param string $objectName Object Name
-     * @param string $key Key for a join from primary object
-     * @param string $joinType SQL join type: LEFT, RIGHT,  INNER, OUTER
-     *
-     * @return dbObject
-     */
-    public function join($objectName, $key = null, $joinType = 'LEFT')
-    {
-        return parent::join($objectName, $key, $joinType);
-    }
-
-    /**
-     * Function to get a total records count
-     *
-     * @return int
-     */
-    protected function count()
-    {
-        return parent::count();
-    }
-
-    /**
-     * Pagination wraper to get()
-     *
-     * @access public
-     * @param int $page Page number
-     * @param array|string $fields Array or coma separated list of fields to fetch
      * @return array
      */
-    public function paginate($page, $fields = null)
+    public function getAllLastInsertId()
     {
-        return parent::paginate($page, $fields);
+        return $this->db->getAllLastInsertId();
     }
 
     /**
-     * Catches calls to undefined methods.
-     *
-     * Provides magic access to private functions of the class and native public mysqlidb functions
-     *
-     * @param string $method
-     * @param mixed $arg
-     *
-     * @return mixed
+     * Save method
+     * @param  integer $id
+     * @return affectedRows
      */
-    public function __call($method, $arg)
+    public function save($id = "0")
     {
-        return parent::__call($method, $arg);
+        $data = $this->variables;
+        unset($data[$this->primaryKey]);
+        $whereConditions = array($this->primaryKey => $id);
+
+        return $this->db->update($this->table, $data, $whereConditions)->affectedRows();
     }
 
     /**
-     * Catches calls to undefined static methods.
-     *
-     * Transparently creating dbObject class to provide smooth API like name::get() name::orderBy()->get()
-     *
-     * @param string $method
-     * @param mixed $arg
-     *
-     * @return mixed
+     * Create method
+     * @return getLastInsertId
      */
-    public static function __callStatic($method, $arg)
+    public function create()
     {
-        return parent::__callStatic($method, $arg);
+        $data = $this->variables;
+        unset($data[$this->primaryKey]);
+        return $this->db->insert($this->table, $data)->getLastInsertId();
     }
 
     /**
-     * Converts object data to an associative array.
-     *
-     * @return array Converted data
+     * Delete method
+     * @param  integer $id
+     * @return affectedRows
      */
-    public function toArray()
+    public function delete($id = "")
     {
-        return parent::toArray();
+        $id              = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
+        $whereConditions = array($this->primaryKey => $id);
+
+        return $this->db->delete($this->table, $whereConditions)->affectedRows();
     }
 
     /**
-     * Converts object data to a JSON string.
-     *
-     * @return string Converted data
+     * Find method
+     * @param  integer $id
+     * @return array
      */
-    public function toJson()
+    public function find($id = "")
     {
-        return parent::toJson();
+        $id              = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
+        $whereConditions = array($this->primaryKey => $id);
+
+        return $this->db->select($this->table, '', $whereConditions, 'LIMIT 1')->results();
     }
 
     /**
-     * Converts object data to a JSON string.
-     *
-     * @return string Converted data
+     * All method
+     * @return array
      */
-    public function __toString()
+    public function all()
     {
-        return parent::__toString();
+        return $this->db->select($this->table)->results();
     }
 
     /**
-     * Function queries hasMany relations if needed and also converts hasOne object names
-     *
-     * @param array $data
+     * Min method
+     * @param  string $field
+     * @return array
      */
-    public function processAllWith(&$data, $shouldReset = true)
+    public function min($field)
     {
-        return parent::processAllWith($data, $shouldReset);
-    }
-
-    /*
-     * Function building hasOne joins for get/getOne method
-     */
-    public function processHasOneWith()
-    {
-        return parent::processHasOneWith();
+        if ($field) {
+            return $this->db->pdoQuery("SELECT MIN(" . $field . ")" . " FROM " . $this->table)->results();
+        }
     }
 
     /**
-     * @param array $data
+     * Max method
+     * @param  string $field
+     * @return array
      */
-    public function processArrays(&$data)
+    public function max($field)
     {
-        return parent::processArrays($data);
+        if ($field) {
+            return $this->db->pdoQuery("SELECT MAX(" . $field . ")" . " FROM " . $this->table)->results();
+        }
     }
 
     /**
-     * @param array $data
+     * AVG method
+     * @param  string $field
+     * @return array
      */
-    public function validate($data)
+    public function avg($field)
     {
-        return parent::validate($data);
+        if ($field) {
+            return $this->db->pdoQuery("SELECT AVG(" . $field . ")" . " FROM " . $this->table)->results();
+        }
     }
 
-    public function prepareData()
-    {
-        return parent::prepareData();
-    }
-
-    public static function dbObjectAutoload($classname)
-    {
-        return parent::dbObjectAutoload($classname);
-    }
-
-    /*
-     * Enable models autoload from a specified path
-     *
-     * Calling autoload() without path will set path to dbObjectPath/models/ directory
-     *
-     * @param string $path
+    /**
+     * Sum method
+     * @param  string $field
+     * @return array
      */
-    public static function autoload($path = null)
+    public function sum($field)
     {
-        return parent::autoload($path);
+        if ($field) {
+            return $this->db->pdoQuery("SELECT SUM(" . $field . ")" . " FROM " . $this->table)->results();
+        }
+    }
+
+    /**
+     * Count method
+     * @param  string $field
+     * @return array
+     */
+    public function count($field)
+    {
+        if ($field) {
+            return $this->db->pdoQuery("SELECT COUNT(" . $field . ")" . " FROM " . $this->table)->results();
+        }
     }
 }

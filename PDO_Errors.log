@@ -1,0 +1,22 @@
+2015-12-02 10:12:38 :: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'test@vietsol.net' for key 'admin_email': 532
+2015-12-02 10:12:05 :: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'test@vietsol.net' for key 'admin_email': 532
+2015-12-02 10:12:09 :: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'test@vietsol.net' for key 'admin_email': 532
+2015-12-02 10:12:56 :: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'test123@vietsol.net' for key 'admin_email': 704
+2015-12-02 10:12:01 :: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'test@vietsol.net' for key 'admin_email': 532
+2015-12-02 10:12:04 :: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'test@vietsol.net' for key 'admin_email': 532
+2015-12-02 10:12:14 :: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'test@vietsol.net' for key 'admin_email': 532
+2015-12-02 10:12:15 :: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'test@vietsol.net' for key 'admin_email': 532
+2015-12-02 10:12:58 :: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'test@vietsol.net' for key 'admin_email': 532
+2015-12-02 10:12:07 :: SQLSTATE[HY093]: Invalid parameter number: no parameters were bound: 758
+2015-12-02 10:12:01 :: SQLSTATE[HY093]: Invalid parameter number: no parameters were bound: 758
+2015-12-02 10:12:02 :: SQLSTATE[HY093]: Invalid parameter number: no parameters were bound: 758
+2015-12-02 10:12:52 :: SQLSTATE[HY093]: Invalid parameter number: no parameters were bound: 758
+2015-12-02 10:12:06 :: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ') as max FROM vcms_admin' at line 1: 352
+2015-12-02 10:12:18 :: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ') as max FROM vcms_admin' at line 1: 352
+2015-12-02 10:12:37 :: SQLSTATE[HY093]: Invalid parameter number: no parameters were bound: 758
+2015-12-02 10:12:42 :: SQLSTATE[HY093]: Invalid parameter number: no parameters were bound: 758
+2015-12-02 10:12:40 :: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'test@vietsol.net' for key 'admin_email': 532
+2015-12-02 10:12:46 :: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'test123@vietsol.net' for key 'admin_email': 704
+2015-12-02 10:12:47 :: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'test123@vietsol.net' for key 'admin_email': 704
+2015-12-02 10:12:48 :: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'test123@vietsol.net' for key 'admin_email': 704
+2015-12-02 10:12:53 :: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'test123@vietsol.net' for key 'admin_email': 704
