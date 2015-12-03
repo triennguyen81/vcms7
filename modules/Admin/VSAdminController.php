@@ -23,7 +23,7 @@ class VSAdminController extends VSController
         foreach ($arr as $key => $value) {
             s($value);
         }
-        $id = $this->model->delete($this->model->getLastRowId());
+        $this->model->delete($this->model->getLastRowId());
 
         $this->model->admin_email = 'test@vietsol.net';
         $id                       = $this->model->create();

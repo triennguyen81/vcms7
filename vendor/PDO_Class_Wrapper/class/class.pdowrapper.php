@@ -50,7 +50,8 @@
 require_once 'class.pdohelper.php';
 
 /** Class Start **/
-class PdoWrapper extends PDO {
+class PdoWrapper extends PDO
+{
     /**
      * PHP Statement Handler
      *
@@ -145,13 +146,13 @@ class PdoWrapper extends PDO {
      *
      * @var string
      */
-    const ERROR_LOG_FILE = 'PDO_Errors.log';
+    const ERROR_LOG_FILE = VS_LOGS_PATH . DS . 'PDO_Errors.log';
     /**
      * PDO SQL log File
      *
      * @var string
      */
-    const SQL_LOG_FILE = 'PDO_Sql.log';
+    const SQL_LOG_FILE = VS_LOGS_PATH . DS . 'PDO_Sql.log';
     /**
      * PDO Config/Settings
      *
@@ -163,7 +164,7 @@ class PdoWrapper extends PDO {
      *
      * @var array
      */
-    private $aValidOperation = array( 'SELECT', 'INSERT', 'UPDATE', 'DELETE' );
+    private $aValidOperation = array('SELECT', 'INSERT', 'UPDATE', 'DELETE');
     /**
      * PDO Object
      *
@@ -177,54 +178,55 @@ class PdoWrapper extends PDO {
      *
      * @throws Exception
      */
-    public function __construct( $dsn = array() ) {
+    public function __construct($dsn = array())
+    {
         // if isset $dsn and it is array
-        if ( is_array( $dsn ) && count($dsn) > 0 ) {
+        if (is_array($dsn) && count($dsn) > 0) {
             // check valid array key name
-            if(!isset($dsn['host']) || !isset($dsn['dbname']) || !isset($dsn['username']) || !isset($dsn['password'])){
+            if (!isset($dsn['host']) || !isset($dsn['dbname']) || !isset($dsn['username']) || !isset($dsn['password'])) {
                 die("Dude!! You haven't pass valid db config array key.");
             }
             $this->db_info = $dsn;
-        }else{
-            if(count($this->db_info) > 0){
+        } else {
+            if (count($this->db_info) > 0) {
                 $dsn = $this->db_info;
                 // check valid array key name
-                if(!isset($dsn['host']) || !isset($dsn['dbname']) || !isset($dsn['username']) || !isset($dsn['password'])){
+                if (!isset($dsn['host']) || !isset($dsn['dbname']) || !isset($dsn['username']) || !isset($dsn['password'])) {
                     die("Dude!! You haven't set valid db config array key.");
                 }
-            }else{
+            } else {
                 die("Dude!! You haven't set valid db config array.");
             }
         }
         // Okay, everything is clear. now connect
         // spilt array key in php variable
-        extract( $this->db_info );
+        extract($this->db_info);
         // try catch block start
         try {
             // use native pdo class and connect
-            parent::__construct( "mysql:host=$host; dbname=$dbname", $username, $password, array(
-                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8"
-            ) );
+            parent::__construct("mysql:host=$host; dbname=$dbname", $username, $password, array(
+                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8",
+            ));
             // set pdo error mode silent
-            $this->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_SILENT );
+            $this->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_SILENT);
             /** If you want to Show Class exceptions on Screen, Uncomment below code **/
-            $this->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
+            $this->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             /** Use this setting to force PDO to either always emulate prepared statements (if TRUE),
             or to try to use native prepared statements (if FALSE). **/
-            $this->setAttribute( PDO::ATTR_EMULATE_PREPARES, true );
+            $this->setAttribute(PDO::ATTR_EMULATE_PREPARES, true);
             // set default pdo fetch mode as fetch assoc
-            $this->setAttribute( PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC );
-        }
-        catch ( PDOException $e ) {
+            $this->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
             // get pdo error and pass on error method
-            die("ERROR in establish connection: ".$e->getMessage());
+            die("ERROR in establish connection: " . $e->getMessage());
         }
 
     }
     /**
      * Unset The Class Object PDO
      */
-    public function __destruct() {
+    public function __destruct()
+    {
         self::$oPDO = null;
     }
     /**
@@ -234,11 +236,12 @@ class PdoWrapper extends PDO {
      *
      * @return object $oPDO
      */
-    public static function getPDO( $dsn = array() ) {
+    public static function getPDO($dsn = array())
+    {
         // if not set self pdo object property or pdo set as null
-        if ( !isset( self::$oPDO ) || ( self::$oPDO !== null ) ) {
+        if (!isset(self::$oPDO) || (self::$oPDO !== null)) {
             // set class pdo property with new connection
-            self::$oPDO = new self( $dsn );
+            self::$oPDO = new self($dsn);
         }
         // return class property object
         return self::$oPDO;
@@ -246,21 +249,24 @@ class PdoWrapper extends PDO {
     /**
      * Start PDO Transaction
      */
-    public function start() {
+    public function start()
+    {
         /*** begin the transaction ***/
         $this->beginTransaction();
     }
     /**
      * Start PDO Commit
      */
-    public function end() {
+    public function end()
+    {
         /*** commit the transaction ***/
         $this->commit();
     }
     /**
      * Start PDO Rollback
      */
-    public function back() {
+    public function back()
+    {
         /*** roll back the transaction if we fail ***/
         $this->rollback();
     }
@@ -271,7 +277,8 @@ class PdoWrapper extends PDO {
      *
      * @return array:boolean
      */
-    public function result( $iRow = 0 ) {
+    public function result($iRow = 0)
+    {
         return isset($this->aResults[$iRow]) ? $this->aResults[$iRow] : false;
     }
     /**
@@ -279,7 +286,8 @@ class PdoWrapper extends PDO {
      *
      * @return number:boolean
      */
-    public function affectedRows() {
+    public function affectedRows()
+    {
         return is_numeric($this->iAffectedRows) ? $this->iAffectedRows : false;
     }
     /**
@@ -287,7 +295,8 @@ class PdoWrapper extends PDO {
      *
      * @return number
      */
-    public function getLastInsertId() {
+    public function getLastInsertId()
+    {
         return $this->iLastId;
     }
     /**
@@ -295,7 +304,8 @@ class PdoWrapper extends PDO {
      *
      * @return array
      */
-    public function getAllLastInsertId() {
+    public function getAllLastInsertId()
+    {
         return $this->iAllLastId;
     }
     /**
@@ -303,7 +313,8 @@ class PdoWrapper extends PDO {
      *
      * @return PDOHelper
      */
-    public function helper() {
+    public function helper()
+    {
         return new PDOHelper();
     }
     /**
@@ -314,98 +325,97 @@ class PdoWrapper extends PDO {
      *
      * @return PdoWrapper|multi type:|number
      */
-    public function pdoQuery( $sSql = '', $aBindWhereParam = array() ) {
+    public function pdoQuery($sSql = '', $aBindWhereParam = array())
+    {
         // clean query from white space
-        $sSql         = trim( $sSql );
+        $sSql = trim($sSql);
         // get operation type
-        $operation    = explode( ' ', $sSql );
+        $operation = explode(' ', $sSql);
         // make first word in uppercase
-        $operation[0] = strtoupper( $operation[0] );
+        $operation[0] = strtoupper($operation[0]);
         // check valid sql operation statement
-        if ( !in_array( $operation[0], $this->aValidOperation ) ) {
-            self::error( 'invalid operation called in query. use only ' . implode( ', ', $this->aValidOperation ) );
+        if (!in_array($operation[0], $this->aValidOperation)) {
+            self::error('invalid operation called in query. use only ' . implode(', ', $this->aValidOperation));
         }
         // sql query pass with no bind param
-        if ( !empty( $sSql ) && count( $aBindWhereParam ) <= 0 ) {
+        if (!empty($sSql) && count($aBindWhereParam) <= 0) {
             // set class property with pass value
-            $this->sSql  = $sSql;
+            $this->sSql = $sSql;
             // set class statement handler
-            $this->_oSTH = $this->prepare( $this->sSql );
+            $this->_oSTH = $this->prepare($this->sSql);
             // try catch block start
             try {
                 // execute pdo statement
-                if ( $this->_oSTH->execute() ) {
+                if ($this->_oSTH->execute()) {
                     // get affected rows and set it to class property
                     $this->iAffectedRows = $this->_oSTH->rowCount();
                     // set pdo result array with class property
-                    $this->aResults      = $this->_oSTH->fetchAll();
+                    $this->aResults = $this->_oSTH->fetchAll();
                     // close pdo cursor
                     $this->_oSTH->closeCursor();
                     // return pdo result
                     return $this;
                 } else {
                     // if not run pdo statement sed error
-                    self::error( $this->_oSTH->errorInfo() );
+                    self::error($this->_oSTH->errorInfo());
                 }
-            }
-            catch ( PDOException $e ) {
-                self::error( $e->getMessage() . ': ' . __LINE__ );
+            } catch (PDOException $e) {
+                self::error($e->getMessage() . ': ' . __LINE__);
             } // end try catch block
-        } // if query pass with bind param 
-        else if ( !empty( $sSql ) && count( $aBindWhereParam ) > 0 ) {
+        } // if query pass with bind param
+        else if (!empty($sSql) && count($aBindWhereParam) > 0) {
             // set class property with pass query
-            $this->sSql   = $sSql;
+            $this->sSql = $sSql;
             // set class where array
             $this->aData = $aBindWhereParam;
             // set class pdo statement handler
-            $this->_oSTH  = $this->prepare( $this->sSql );
+            $this->_oSTH = $this->prepare($this->sSql);
             // start binding fields
             // bind pdo param
-            $this->_bindPdoParam( $aBindWhereParam );
+            $this->_bindPdoParam($aBindWhereParam);
             // use try catch block to get pdo error
             try {
                 // run pdo statement with bind param
-                if ( $this->_oSTH->execute() ) {
+                if ($this->_oSTH->execute()) {
                     // check operation type
-                    switch ( $operation[0] ):
-                        case 'SELECT':
-                            // get affected rows by select statement
-                            $this->iAffectedRows = $this->_oSTH->rowCount();
-                            // get pdo result array
-                            $this->aResults      = $this->_oSTH->fetchAll();
-                            // return PDO instance
-                            return $this;
-                            break;
-                        case 'INSERT':
-                            // return last insert id
-                            $this->iLastId = $this->lastInsertId();
-                            // return PDO instance
-                            return $this;
-                            break;
-                        case 'UPDATE':
-                            // get affected rows
-                            $this->iAffectedRows = $this->_oSTH->rowCount();
-                            // return PDO instance
-                            return $this;
-                            break;
-                        case 'DELETE':
-                            // get affected rows
-                            $this->iAffectedRows = $this->_oSTH->rowCount();
-                            // return PDO instance
-                            return $this;
-                            break;
+                    switch ($operation[0]):
+                case 'SELECT':
+                    // get affected rows by select statement
+                    $this->iAffectedRows = $this->_oSTH->rowCount();
+                    // get pdo result array
+                    $this->aResults = $this->_oSTH->fetchAll();
+                    // return PDO instance
+                    return $this;
+                    break;
+                case 'INSERT':
+                    // return last insert id
+                    $this->iLastId = $this->lastInsertId();
+                    // return PDO instance
+                    return $this;
+                    break;
+                case 'UPDATE':
+                    // get affected rows
+                    $this->iAffectedRows = $this->_oSTH->rowCount();
+                    // return PDO instance
+                    return $this;
+                    break;
+                case 'DELETE':
+                    // get affected rows
+                    $this->iAffectedRows = $this->_oSTH->rowCount();
+                    // return PDO instance
+                    return $this;
+                    break;
                     endswitch;
                     // close pdo cursor
                     $this->_oSTH->closeCursor();
                 } else {
-                    self::error( $this->_oSTH->errorInfo() );
+                        self::error($this->_oSTH->errorInfo());
                 }
-            }
-            catch ( PDOException $e ) {
-                self::error( $e->getMessage() . ': ' . __LINE__ );
+            } catch (PDOException $e) {
+                self::error($e->getMessage() . ': ' . __LINE__);
             } // end try catch block to get pdo error
         } else {
-            self::error( 'Query is empty..' );
+            self::error('Query is empty..');
         }
     }
     /**
@@ -418,31 +428,35 @@ class PdoWrapper extends PDO {
      *
      * @return multi type: array/error
      */
-    public function select( $sTable = '', $aColumn = array(), $aWhere = array(), $sOther = '' ) {
+    public function select($sTable = '', $aColumn = array(), $aWhere = array(), $sOther = '')
+    {
         // handle column array data
-        if(!is_array($aColumn))$aColumn = array();
+        if (!is_array($aColumn)) {
+            $aColumn = array();
+        }
+
         // get field if pass otherwise use *
-        $sField = count( $aColumn ) > 0 ? implode( ', ', $aColumn ) : '*';
+        $sField = count($aColumn) > 0 ? implode(', ', $aColumn) : '*';
         // check if table name not empty
-        if ( !empty( $sTable ) ) {
+        if (!empty($sTable)) {
             // if more then 0 array found in where array
-            if ( count( $aWhere ) > 0 && is_array( $aWhere ) ) {
+            if (count($aWhere) > 0 && is_array($aWhere)) {
                 // set class where array
                 $this->aData = $aWhere;
                 // parse where array and get in temp var with key name and val
-                if(strstr(key($aWhere), ' ')){
+                if (strstr(key($aWhere), ' ')) {
                     $tmp = $this->customWhere($this->aData);
                     // get where syntax with namespace
                     $sWhere = $tmp['where'];
-                }else{
-                    foreach ( $aWhere as $k => $v ) {
+                } else {
+                    foreach ($aWhere as $k => $v) {
                         $tmp[] = "$k = :s_$k";
                     }
                     // join temp array with AND condition
-                    $sWhere = implode( ' AND ', $tmp );
+                    $sWhere = implode(' AND ', $tmp);
                 }
                 // unset temp var
-                unset( $tmp );
+                unset($tmp);
                 // set class sql property
                 $this->sSql = "SELECT $sField FROM `$sTable` WHERE $sWhere $sOther;";
             } else {
@@ -450,36 +464,35 @@ class PdoWrapper extends PDO {
                 $this->sSql = "SELECT $sField FROM `$sTable` $sOther;";
             }
             // pdo prepare statement with sql query
-            $this->_oSTH = $this->prepare( $this->sSql );
+            $this->_oSTH = $this->prepare($this->sSql);
             // if where condition has valid array number
-            if ( count( $aWhere ) > 0 && is_array( $aWhere ) ) {
-               // bind pdo param
-               $this->_bindPdoNameSpace( $aWhere );
+            if (count($aWhere) > 0 && is_array($aWhere)) {
+                // bind pdo param
+                $this->_bindPdoNameSpace($aWhere);
             } // if end here
             // use try catch block to get pdo error
             try {
                 // check if pdo execute
-                if ( $this->_oSTH->execute() ) {
+                if ($this->_oSTH->execute()) {
                     // set class property with affected rows
                     $this->iAffectedRows = $this->_oSTH->rowCount();
                     // set class property with sql result
-                    $this->aResults      = $this->_oSTH->fetchAll();
+                    $this->aResults = $this->_oSTH->fetchAll();
                     // close pdo
                     $this->_oSTH->closeCursor();
                     // return self object
                     return $this;
                 } else {
                     // catch pdo error
-                    self::error( $this->_oSTH->errorInfo() );
+                    self::error($this->_oSTH->errorInfo());
                 }
-            }
-            catch ( PDOException $e ) {
+            } catch (PDOException $e) {
                 // get pdo error and pass on error method
-                self::error( $e->getMessage() . ': ' . __LINE__ );
+                self::error($e->getMessage() . ': ' . __LINE__);
             } // end try catch block to get pdo error
-        } // if table name empty 
+        } // if table name empty
         else {
-            self::error( 'Table name not found..' );
+            self::error('Table name not found..');
         }
     }
     /**
@@ -490,33 +503,34 @@ class PdoWrapper extends PDO {
      *
      * @return number last insert ID
      */
-    public function insert( $sTable, $aData = array() ) {
+    public function insert($sTable, $aData = array())
+    {
         // check if table name not empty
-        if ( !empty( $sTable ) ) {
+        if (!empty($sTable)) {
             // and array data not empty
-            if ( count( $aData ) > 0 && is_array( $aData ) ) {
+            if (count($aData) > 0 && is_array($aData)) {
                 // get array insert data in temp array
-                foreach ( $aData as $f => $v ) {
+                foreach ($aData as $f => $v) {
                     $tmp[] = ":s_$f";
                 }
                 // make name space param for pdo insert statement
-                $sNameSpaceParam = implode( ',', $tmp );
+                $sNameSpaceParam = implode(',', $tmp);
                 // unset temp var
-                unset( $tmp );
+                unset($tmp);
                 // get insert fields name
-                $sFields     = implode( ',', array_keys( $aData ) );
+                $sFields = implode(',', array_keys($aData));
                 // set pdo insert statement in class property
-                $this->sSql  = "INSERT INTO `$sTable` ($sFields) VALUES ($sNameSpaceParam);";
+                $this->sSql = "INSERT INTO `$sTable` ($sFields) VALUES ($sNameSpaceParam);";
                 // pdo prepare statement
-                $this->_oSTH = $this->prepare( $this->sSql );
+                $this->_oSTH = $this->prepare($this->sSql);
                 // set class where property with array data
                 $this->aData = $aData;
                 // bind pdo param
-                $this->_bindPdoNameSpace( $aData );
+                $this->_bindPdoNameSpace($aData);
                 // use try catch block to get pdo error
                 try {
                     // execute pdo statement
-                    if ( $this->_oSTH->execute() ) {
+                    if ($this->_oSTH->execute()) {
                         // set class property with last insert id
                         $this->iLastId = $this->lastInsertId();
                         // close pdo
@@ -524,18 +538,17 @@ class PdoWrapper extends PDO {
                         // return this object
                         return $this;
                     } else {
-                        self::error( $this->_oSTH->errorInfo() );
+                        self::error($this->_oSTH->errorInfo());
                     }
-                }
-                catch ( PDOException $e ) {
+                } catch (PDOException $e) {
                     // get pdo error and pass on error method
-                    self::error( $e->getMessage() . ': ' . __LINE__ );
+                    self::error($e->getMessage() . ': ' . __LINE__);
                 }
             } else {
-                self::error( 'Data not in valid format..' );
+                self::error('Data not in valid format..');
             }
         } else {
-            self::error( 'Table name not found..' );
+            self::error('Table name not found..');
         }
     }
     /**
@@ -547,48 +560,48 @@ class PdoWrapper extends PDO {
      *
      * @return number last insert ID
      */
-    public function insertBatch( $sTable, $aData = array(), $safeModeInsert = true ) {
+    public function insertBatch($sTable, $aData = array(), $safeModeInsert = true)
+    {
         // PDO transactions start
         $this->start();
         // check if table name not empty
-        if ( !empty( $sTable ) ) {
+        if (!empty($sTable)) {
             // and array data not empty
-            if ( count( $aData ) > 0 && is_array( $aData ) ) {
+            if (count($aData) > 0 && is_array($aData)) {
                 // get array insert data in temp array
-                foreach ( $aData[0] as $f => $v ) {
+                foreach ($aData[0] as $f => $v) {
                     $tmp[] = ":s_$f";
                 }
                 // make name space param for pdo insert statement
-                $sNameSpaceParam = implode( ', ', $tmp );
+                $sNameSpaceParam = implode(', ', $tmp);
                 // unset temp var
-                unset( $tmp );
+                unset($tmp);
                 // get insert fields name
-                $sFields = implode( ', ', array_keys( $aData[0] ) );
+                $sFields = implode(', ', array_keys($aData[0]));
                 // handle safe mode. If it is set as false means user not using bind param in pdo
-                if ( !$safeModeInsert ) {
+                if (!$safeModeInsert) {
                     // set pdo insert statement in class property
                     $this->sSql = "INSERT INTO `$sTable` ($sFields) VALUES ";
-                    foreach ( $aData as $key => $value ) {
-                        $this->sSql .= '(' . "'" . implode( "', '", array_values( $value ) ) . "'" . '), ';
+                    foreach ($aData as $key => $value) {
+                        $this->sSql .= '(' . "'" . implode("', '", array_values($value)) . "'" . '), ';
                     }
-                    $this->sSql  = rtrim( $this->sSql, ', ' );
+                    $this->sSql = rtrim($this->sSql, ', ');
                     // return this object
                     // return $this;
                     // pdo prepare statement
-                    $this->_oSTH = $this->prepare( $this->sSql );
+                    $this->_oSTH = $this->prepare($this->sSql);
                     // start try catch block
                     try {
                         // execute pdo statement
-                        if ( $this->_oSTH->execute() ) {
+                        if ($this->_oSTH->execute()) {
                             // store all last insert id in array
                             $this->iAllLastId[] = $this->lastInsertId();
                         } else {
-                            self::error( $this->_oSTH->errorInfo() );
+                            self::error($this->_oSTH->errorInfo());
                         }
-                    }
-                    catch ( PDOException $e ) {
+                    } catch (PDOException $e) {
                         // get pdo error and pass on error method
-                        self::error( $e->getMessage() . ': ' . __LINE__ );
+                        self::error($e->getMessage() . ': ' . __LINE__);
                         // PDO Rollback
                         $this->back();
                     } // end try catch block
@@ -601,31 +614,30 @@ class PdoWrapper extends PDO {
                 }
                 // end here safe mode
                 // set pdo insert statement in class property
-                $this->sSql  = "INSERT INTO `$sTable` ($sFields) VALUES ($sNameSpaceParam);";
+                $this->sSql = "INSERT INTO `$sTable` ($sFields) VALUES ($sNameSpaceParam);";
                 // pdo prepare statement
-                $this->_oSTH = $this->prepare( $this->sSql );
+                $this->_oSTH = $this->prepare($this->sSql);
                 // set class property with array
                 $this->aData = $aData;
                 // set batch insert flag true
                 $this->batch = true;
                 // parse batch array data
-                foreach ( $aData as $key => $value ) {
+                foreach ($aData as $key => $value) {
                     // bind pdo param
-                    $this->_bindPdoNameSpace( $value );
+                    $this->_bindPdoNameSpace($value);
                     try {
                         // execute pdo statement
-                        if ( $this->_oSTH->execute() ) {
+                        if ($this->_oSTH->execute()) {
                             // set class property with last insert id as array
                             $this->iAllLastId[] = $this->lastInsertId();
                         } else {
-                            self::error( $this->_oSTH->errorInfo() );
+                            self::error($this->_oSTH->errorInfo());
                             // on error PDO Rollback
                             $this->back();
                         }
-                    }
-                    catch ( PDOException $e ) {
+                    } catch (PDOException $e) {
                         // get pdo error and pass on error method
-                        self::error( $e->getMessage() . ': ' . __LINE__ );
+                        self::error($e->getMessage() . ': ' . __LINE__);
                         // on error PDO Rollback
                         $this->back();
                     }
@@ -637,10 +649,10 @@ class PdoWrapper extends PDO {
                 // return this object
                 return $this;
             } else {
-                self::error( 'Data not in valid format..' );
+                self::error('Data not in valid format..');
             }
         } else {
-            self::error( 'Table name not found..' );
+            self::error('Table name not found..');
         }
     }
     /**
@@ -654,41 +666,42 @@ class PdoWrapper extends PDO {
      *
      * @return number
      */
-    public function update( $sTable = '', $aData = array(), $aWhere = array(), $sOther = '' ) {
+    public function update($sTable = '', $aData = array(), $aWhere = array(), $sOther = '')
+    {
         // if table name is empty
-        if ( !empty( $sTable ) ) {
+        if (!empty($sTable)) {
             // check if array data and where array is more then 0
-            if ( count( $aData ) > 0 && count( $aWhere ) > 0 ) {
+            if (count($aData) > 0 && count($aWhere) > 0) {
                 // parse array data and make a temp array
-                foreach ( $aData as $k => $v ) {
+                foreach ($aData as $k => $v) {
                     $tmp[] = "$k = :s_$k";
                 }
                 // join temp array value with ,
-                $sFields = implode( ', ', $tmp );
+                $sFields = implode(', ', $tmp);
                 // delete temp array from memory
-                unset( $tmp );
+                unset($tmp);
                 // parse where array and store in temp array
-                foreach ( $aWhere as $k => $v ) {
+                foreach ($aWhere as $k => $v) {
                     $tmp[] = "$k = :s_$k";
                 }
-                $this->aData = $aData;
+                $this->aData  = $aData;
                 $this->aWhere = $aWhere;
                 // join where array value with AND operator and create where condition
-                $sWhere = implode( ' AND ', $tmp );
+                $sWhere = implode(' AND ', $tmp);
                 // unset temp array
-                unset( $tmp );
-                // make sql query to update 
-                $this->sSql  = "UPDATE `$sTable` SET $sFields WHERE $sWhere $sOther;";
+                unset($tmp);
+                // make sql query to update
+                $this->sSql = "UPDATE `$sTable` SET $sFields WHERE $sWhere $sOther;";
                 // on PDO prepare statement
-                $this->_oSTH = $this->prepare( $this->sSql );
+                $this->_oSTH = $this->prepare($this->sSql);
                 // bind pdo param for update statement
-                $this->_bindPdoNameSpace( $aData );
+                $this->_bindPdoNameSpace($aData);
                 // bind pdo param for where clause
-                $this->_bindPdoNameSpace( $aWhere );
+                $this->_bindPdoNameSpace($aWhere);
                 // try catch block start
                 try {
                     // if PDO run
-                    if ( $this->_oSTH->execute() ) {
+                    if ($this->_oSTH->execute()) {
                         // get affected rows
                         $this->iAffectedRows = $this->_oSTH->rowCount();
                         // close PDO
@@ -696,18 +709,17 @@ class PdoWrapper extends PDO {
                         // return self object
                         return $this;
                     } else {
-                        self::error( $this->_oSTH->errorInfo() );
+                        self::error($this->_oSTH->errorInfo());
                     }
-                }
-                catch ( PDOException $e ) {
+                } catch (PDOException $e) {
                     // get pdo error and pass on error method
-                    self::error( $e->getMessage() . ': ' . __LINE__ );
+                    self::error($e->getMessage() . ': ' . __LINE__);
                 } // try catch block end
             } else {
-                self::error( 'update statement not in valid format..' );
+                self::error('update statement not in valid format..');
             }
         } else {
-            self::error( 'Table name not found..' );
+            self::error('Table name not found..');
         }
     }
     /**
@@ -719,30 +731,31 @@ class PdoWrapper extends PDO {
      *
      * @return object PDO object
      */
-    public function delete( $sTable, $aWhere = array(), $sOther = '' ) {
+    public function delete($sTable, $aWhere = array(), $sOther = '')
+    {
         // if table name not pass
-        if ( !empty( $sTable ) ) {
+        if (!empty($sTable)) {
             // check where condition array length
-            if ( count( $aWhere ) > 0 && is_array( $aWhere ) ) {
+            if (count($aWhere) > 0 && is_array($aWhere)) {
                 // make an temp array from where array data
-                foreach ( $aWhere as $k => $v ) {
+                foreach ($aWhere as $k => $v) {
                     $tmp[] = "$k = :s_$k";
                 }
                 // join array values with AND Operator
-                $sWhere = implode( ' AND ', $tmp );
+                $sWhere = implode(' AND ', $tmp);
                 // delete temp array
-                unset( $tmp );
+                unset($tmp);
                 // set DELETE PDO Statement
-                $this->sSql  = "DELETE FROM `$sTable` WHERE $sWhere $sOther;";
+                $this->sSql = "DELETE FROM `$sTable` WHERE $sWhere $sOther;";
                 // Call PDo Prepare Statement
-                $this->_oSTH = $this->prepare( $this->sSql );
+                $this->_oSTH = $this->prepare($this->sSql);
                 // bind delete where param
-                $this->_bindPdoNameSpace( $aWhere );
+                $this->_bindPdoNameSpace($aWhere);
                 // set array data
                 $this->aData = $aWhere;
-                // Use try Catch 
+                // Use try Catch
                 try {
-                    if ( $this->_oSTH->execute() ) {
+                    if ($this->_oSTH->execute()) {
                         // get affected rows
                         $this->iAffectedRows = $this->_oSTH->rowCount();
                         // close pdo
@@ -750,18 +763,17 @@ class PdoWrapper extends PDO {
                         // return this object
                         return $this;
                     } else {
-                        self::error( $this->_oSTH->errorInfo() );
+                        self::error($this->_oSTH->errorInfo());
                     }
-                }
-                catch ( PDOException $e ) {
+                } catch (PDOException $e) {
                     // get pdo error and pass on error method
-                    self::error( $e->getMessage() . ': ' . __LINE__ );
+                    self::error($e->getMessage() . ': ' . __LINE__);
                 } // end try catch here
             } else {
-                self::error( 'Not a valid where condition..' );
+                self::error('Not a valid where condition..');
             }
         } else {
-            self::error( 'Table name not found..' );
+            self::error('Table name not found..');
         }
     }
     /**
@@ -771,23 +783,24 @@ class PdoWrapper extends PDO {
      *
      * @return mixed
      */
-    public function results( $type = 'array' ) {
-        switch ( $type ) {
+    public function results($type = 'array')
+    {
+        switch ($type) {
             case 'array':
                 // return array data
                 return $this->aResults;
                 break;
             case 'xml':
                 //send the xml header to the browser
-                header( "Content-Type:text/xml" );
+                header("Content-Type:text/xml");
                 // return xml content
-                return $this->helper()->arrayToXml( $this->aResults );
+                return $this->helper()->arrayToXml($this->aResults);
                 break;
             case 'json':
                 // set header as json
-                header( 'Content-type: application/json; charset="utf-8"' );
+                header('Content-type: application/json; charset="utf-8"');
                 // return json encoded data
-                return json_encode( $this->aResults );
+                return json_encode($this->aResults);
                 break;
         }
     }
@@ -798,20 +811,21 @@ class PdoWrapper extends PDO {
      * @param string $where
      * @return number
      */
-    public function count( $sTable = '', $sWhere = '' ) {
+    public function count($sTable = '', $sWhere = '')
+    {
         // if table name not pass
-        if ( !empty( $sTable ) ) {
-            if(empty($sWhere)){
+        if (!empty($sTable)) {
+            if (empty($sWhere)) {
                 // create count query
-                $this->sSql  = "SELECT COUNT(*) AS NUMROWS FROM `$sTable`;";
-            }else{
+                $this->sSql = "SELECT COUNT(*) AS NUMROWS FROM `$sTable`;";
+            } else {
                 // create count query
-                $this->sSql  = "SELECT COUNT(*) AS NUMROWS FROM `$sTable` WHERE $sWhere;";
+                $this->sSql = "SELECT COUNT(*) AS NUMROWS FROM `$sTable` WHERE $sWhere;";
             }
             // pdo prepare statement
-            $this->_oSTH = $this->prepare( $this->sSql );
+            $this->_oSTH = $this->prepare($this->sSql);
             try {
-                if ( $this->_oSTH->execute() ) {
+                if ($this->_oSTH->execute()) {
                     // fetch array result
                     $this->aResults = $this->_oSTH->fetch();
                     // close pdo
@@ -819,15 +833,14 @@ class PdoWrapper extends PDO {
                     // return number of count
                     return $this->aResults['NUMROWS'];
                 } else {
-                    self::error( $this->_oSTH->errorInfo() );
+                    self::error($this->_oSTH->errorInfo());
                 }
-            }
-            catch ( PDOException $e ) {
+            } catch (PDOException $e) {
                 // get pdo error and pass on error method
-                self::error( $e->getMessage() . ': ' . __LINE__ );
+                self::error($e->getMessage() . ': ' . __LINE__);
             }
         } else {
-            self::error( 'Table name not found..' );
+            self::error('Table name not found..');
         }
     }
     /**
@@ -836,29 +849,29 @@ class PdoWrapper extends PDO {
      * @param string $sTable
      * @return bool
      */
-    public function truncate($sTable =''){
+    public function truncate($sTable = '')
+    {
         // if table name not pass
-        if ( !empty( $sTable ) ) {
+        if (!empty($sTable)) {
             // create count query
-            $this->sSql  = "TRUNCATE TABLE `$sTable`;";
+            $this->sSql = "TRUNCATE TABLE `$sTable`;";
             // pdo prepare statement
-            $this->_oSTH = $this->prepare( $this->sSql );
+            $this->_oSTH = $this->prepare($this->sSql);
             try {
-                if ( $this->_oSTH->execute() ) {
+                if ($this->_oSTH->execute()) {
                     // close pdo
                     $this->_oSTH->closeCursor();
                     // return number of count
                     return true;
                 } else {
-                    self::error( $this->_oSTH->errorInfo() );
+                    self::error($this->_oSTH->errorInfo());
                 }
-            }
-            catch ( PDOException $e ) {
+            } catch (PDOException $e) {
                 // get pdo error and pass on error method
-                self::error( $e->getMessage() . ': ' . __LINE__ );
+                self::error($e->getMessage() . ': ' . __LINE__);
             }
         } else {
-            self::error( 'Table name not found..' );
+            self::error('Table name not found..');
         }
     }
 
@@ -868,29 +881,29 @@ class PdoWrapper extends PDO {
      * @param string $sTable
      * @return bool
      */
-    public function drop($sTable =''){
+    public function drop($sTable = '')
+    {
         // if table name not pass
-        if ( !empty( $sTable ) ) {
+        if (!empty($sTable)) {
             // create count query
-            $this->sSql  = "DROP TABLE `$sTable`;";
+            $this->sSql = "DROP TABLE `$sTable`;";
             // pdo prepare statement
-            $this->_oSTH = $this->prepare( $this->sSql );
+            $this->_oSTH = $this->prepare($this->sSql);
             try {
-                if ( $this->_oSTH->execute() ) {
+                if ($this->_oSTH->execute()) {
                     // close pdo
                     $this->_oSTH->closeCursor();
                     // return number of count
                     return true;
                 } else {
-                    self::error( $this->_oSTH->errorInfo() );
+                    self::error($this->_oSTH->errorInfo());
                 }
-            }
-            catch ( PDOException $e ) {
+            } catch (PDOException $e) {
                 // get pdo error and pass on error method
-                self::error( $e->getMessage() . ': ' . __LINE__ );
+                self::error($e->getMessage() . ': ' . __LINE__);
             }
         } else {
-            self::error( 'Table name not found..' );
+            self::error('Table name not found..');
         }
     }
     /**
@@ -900,154 +913,160 @@ class PdoWrapper extends PDO {
      *
      * @return array Field Type and Field Name
      */
-    public function describe( $sTable = '' ) {
-        $this->sSql = $sSql  = "DESC $sTable;";
-        $this->_oSTH = $this->prepare( $sSql );
+    public function describe($sTable = '')
+    {
+        $this->sSql  = $sSql  = "DESC $sTable;";
+        $this->_oSTH = $this->prepare($sSql);
         $this->_oSTH->execute();
         $aColList = $this->_oSTH->fetchAll();
-        foreach ( $aColList as $key ) {
+        foreach ($aColList as $key) {
             $aField[] = $key['Field'];
             $aType[]  = $key['Type'];
         }
-        return array_combine( $aField, $aType );
+        return array_combine($aField, $aType);
     }
 
     /**
      * @param array $array_data
      * @return array
      */
-    public function customWhere ($array_data = array()){
+    public function customWhere($array_data = array())
+    {
         $syntax = '';
         foreach ($array_data as $key => $value) {
             $key = trim($key);
-            if(strstr($key, ' ')){
-                $array = explode(' ',$key);
-                if(count($array)=='2'){
-                    $random = '';//"_".rand(1,100);
-                    $field = $array[0];
-                    $operator  = $array[1];
-                    $tmp[] = "$field $operator :s_$field"."$random";
-                    $syntax .= " $field $operator :s_$field"."$random ";
-                }elseif(count($array)=='3'){
-                    $random = '';//"_".rand(1,100);
+            if (strstr($key, ' ')) {
+                $array = explode(' ', $key);
+                if (count($array) == '2') {
+                    $random   = ''; //"_".rand(1,100);
+                    $field    = $array[0];
+                    $operator = $array[1];
+                    $tmp[]    = "$field $operator :s_$field" . "$random";
+                    $syntax .= " $field $operator :s_$field" . "$random ";
+                } elseif (count($array) == '3') {
+                    $random    = ''; //"_".rand(1,100);
                     $condition = $array[0];
-                    $field = $array[1];
-                    $operator = $array[2];
-                    $tmp[] = "$condition $field $operator :s_$field"."$random";
-                    $syntax .= " $condition $field $operator :s_$field"."$random ";
+                    $field     = $array[1];
+                    $operator  = $array[2];
+                    $tmp[]     = "$condition $field $operator :s_$field" . "$random";
+                    $syntax .= " $condition $field $operator :s_$field" . "$random ";
                 }
             }
         }
         return array(
             'where' => $syntax,
-            'bind' => implode(' ',$tmp)
+            'bind'  => implode(' ', $tmp),
         );
     }
     /**
      * PDO Bind Param with :namespace
      * @param array $array
      */
-    private function _bindPdoNameSpace( $array = array() ) {
-        if(strstr(key($array), ' ')){
+    private function _bindPdoNameSpace($array = array())
+    {
+        if (strstr(key($array), ' ')) {
             // bind array data in pdo
-            foreach ( $array as $f => $v ) {
+            foreach ($array as $f => $v) {
                 // get table column from array key
                 $field = $this->getFieldFromArrayKey($f);
                 // check pass data type for appropriate field
-                switch ( gettype( $array[$f] ) ):
-                    // is string found then pdo param as string
-                    case 'string':
-                        $this->_oSTH->bindParam( ":s" . "_" . "$field", $array[$f], PDO::PARAM_STR );
-                        break;
-                    // if int found then pdo param set as int
-                    case 'integer':
-                        $this->_oSTH->bindParam( ":s" . "_" . "$field", $array[$f], PDO::PARAM_INT );
-                        break;
-                    // if boolean found then set pdo param as boolean
-                    case 'boolean':
-                        $this->_oSTH->bindParam( ":s" . "_" . "$field", $array[$f], PDO::PARAM_BOOL );
-                        break;
+                switch (gettype($array[$f])):
+            // is string found then pdo param as string
+            case 'string':
+                $this->_oSTH->bindParam(":s" . "_" . "$field", $array[$f], PDO::PARAM_STR);
+                break;
+            // if int found then pdo param set as int
+            case 'integer':
+                $this->_oSTH->bindParam(":s" . "_" . "$field", $array[$f], PDO::PARAM_INT);
+                break;
+            // if boolean found then set pdo param as boolean
+            case 'boolean':
+                $this->_oSTH->bindParam(":s" . "_" . "$field", $array[$f], PDO::PARAM_BOOL);
+                break;
                 endswitch;
             } // end for each here
-        }else{
-        // bind array data in pdo
-        foreach ( $array as $f => $v ) {
-            // check pass data type for appropriate field
-            switch ( gettype( $array[$f] ) ):
+        } else {
+                // bind array data in pdo
+                foreach ($array as $f => $v) {
+                    // check pass data type for appropriate field
+                    switch (gettype($array[$f])):
                 // is string found then pdo param as string
                 case 'string':
-                    $this->_oSTH->bindParam( ":s" . "_" . "$f", $array[$f], PDO::PARAM_STR );
+                    $this->_oSTH->bindParam(":s" . "_" . "$f", $array[$f], PDO::PARAM_STR);
                     break;
                 // if int found then pdo param set as int
                 case 'integer':
-                    $this->_oSTH->bindParam( ":s" . "_" . "$f", $array[$f], PDO::PARAM_INT );
+                    $this->_oSTH->bindParam(":s" . "_" . "$f", $array[$f], PDO::PARAM_INT);
                     break;
                 // if boolean found then set pdo param as boolean
                 case 'boolean':
-                    $this->_oSTH->bindParam( ":s" . "_" . "$f", $array[$f], PDO::PARAM_BOOL );
+                    $this->_oSTH->bindParam(":s" . "_" . "$f", $array[$f], PDO::PARAM_BOOL);
                     break;
-            endswitch;
-        } // end for each here
+                    endswitch;
+                } // end for each here
         }
     }
     /**
      * Bind PDO Param without :namespace
      * @param array $array
      */
-    private function _bindPdoParam( $array = array() ) {
-        // bind array data in pdo
-        foreach ( $array as $f => $v ) {
-            // check pass data type for appropriate field
-            switch ( gettype( $array[$f] ) ):
-                // is string found then pdo param as string
-                case 'string':
-                    $this->_oSTH->bindParam( $f + 1, $array[$f], PDO::PARAM_STR );
-                    break;
-                // if int found then pdo param set as int
-                case 'integer':
-                    $this->_oSTH->bindParam( $f + 1, $array[$f], PDO::PARAM_INT );
-                    break;
-                // if boolean found then set pdo param as boolean
-                case 'boolean':
-                    $this->_oSTH->bindParam( $f + 1, $array[$f], PDO::PARAM_BOOL );
-                    break;
-            endswitch;
-        } // end for each here
+    private function _bindPdoParam($array = array())
+    {
+            // bind array data in pdo
+            foreach ($array as $f => $v) {
+                // check pass data type for appropriate field
+                switch (gettype($array[$f])):
+            // is string found then pdo param as string
+            case 'string':
+                $this->_oSTH->bindParam($f + 1, $array[$f], PDO::PARAM_STR);
+                break;
+            // if int found then pdo param set as int
+            case 'integer':
+                $this->_oSTH->bindParam($f + 1, $array[$f], PDO::PARAM_INT);
+                break;
+            // if boolean found then set pdo param as boolean
+            case 'boolean':
+                $this->_oSTH->bindParam($f + 1, $array[$f], PDO::PARAM_BOOL);
+                break;
+                endswitch;
+            } // end for each here
     }
     /**
      * Catch Error in txt file
      *
      * @param mixed $msg
      */
-    public function error( $msg ) {
-        // log set as true
-        if ( $this->log ) {
-            // show executed query with error
-            $this->showQuery();
-            // die code
-            $this->helper()->errorBox($msg);
-        } else {
-            // show error message in log file
-            file_put_contents( self::ERROR_LOG_FILE, date( 'Y-m-d h:m:s' ) . ' :: ' . $msg . "\n", FILE_APPEND );
-            // die with user message
-            $this->helper()->error();
-        }
+    public function error($msg)
+    {
+            // log set as true
+            if ($this->log) {
+                // show executed query with error
+                $this->showQuery();
+                // die code
+                $this->helper()->errorBox($msg);
+            } else {
+                // show error message in log file
+                file_put_contents(self::ERROR_LOG_FILE, date('Y-m-d h:m:s') . ' :: ' . $msg . "\n", FILE_APPEND);
+                // die with user message
+                $this->helper()->error();
+            }
     }
     /**
      * Show executed query on call
      * @param boolean $logfile set true if wanna log all query in file
      * @return PdoWrapper
      */
-    public function showQuery($logfile=false) {
-        if(!$logfile){
+    public function showQuery($logfile = false)
+    {
+        if (!$logfile) {
             echo "<div style='color:#990099; border:1px solid #777; padding:2px; background-color: #E5E5E5;'>";
             echo " Executed Query -> <span style='color:#008000;'> ";
-            echo $this->helper()->formatSQL( $this->interpolateQuery() );
+            echo $this->helper()->formatSQL($this->interpolateQuery());
             echo "</span></div>";
             return $this;
-        }else{
+        } else {
             // show error message in log file
-            file_put_contents( self::SQL_LOG_FILE, date( 'Y-m-d h:m:s' ) . ' :: ' . $this->interpolateQuery() . "\n", FILE_APPEND );
+            file_put_contents(self::SQL_LOG_FILE, date('Y-m-d h:m:s') . ' :: ' . $this->interpolateQuery() . "\n", FILE_APPEND);
             return $this;
         }
     }
@@ -1057,100 +1076,101 @@ class PdoWrapper extends PDO {
      *
      * @return mixed
      */
-    protected function interpolateQuery() {
+    protected function interpolateQuery()
+    {
         $sql = $this->_oSTH->queryString;
         // handle insert batch data
-       if(!$this->batch){
-        $params = ( ( is_array( $this->aData ) ) && ( count( $this->aData ) > 0 ) ) ? $this->aData : $this->sSql;
-        if ( is_array( $params ) ) {
-            # build a regular expression for each parameter
-            foreach ( $params as $key => $value ) {
-                if(strstr($key, ' ')){
-                    $real_key = $this->getFieldFromArrayKey($key);
-                    // update param value with quotes, if string value
-                    $params[$key] = is_string( $value ) ? '"' . $value . '"' : $value;
-                    // make replace array
-                    $keys[]       = is_string( $real_key ) ? '/:s_' . $real_key . '/' : '/[?]/';
-                }else{
-                    // update param value with quotes, if string value
-                    $params[$key] = is_string( $value ) ? '"' . $value . '"' : $value;
-                    // make replace array
-                    $keys[]       = is_string( $key ) ? '/:s_' . $key . '/' : '/[?]/';
-                }
-            }
-            $sql = preg_replace( $keys, $params, $sql, 1, $count );
-
-            if(strstr($sql,':s_')){
-                foreach ( $this->aWhere as $key => $value ) {
-                    if(strstr($key, ' ')){
+        if (!$this->batch) {
+            $params = ((is_array($this->aData)) && (count($this->aData) > 0)) ? $this->aData : $this->sSql;
+            if (is_array($params)) {
+                # build a regular expression for each parameter
+                foreach ($params as $key => $value) {
+                    if (strstr($key, ' ')) {
                         $real_key = $this->getFieldFromArrayKey($key);
                         // update param value with quotes, if string value
-                        $params[$key] = is_string( $value ) ? '"' . $value . '"' : $value;
+                        $params[$key] = is_string($value) ? '"' . $value . '"' : $value;
                         // make replace array
-                        $keys[]       = is_string( $real_key ) ? '/:s_' . $real_key . '/' : '/[?]/';
-                    }else{
+                        $keys[] = is_string($real_key) ? '/:s_' . $real_key . '/' : '/[?]/';
+                    } else {
                         // update param value with quotes, if string value
-                        $params[$key] = is_string( $value ) ? '"' . $value . '"' : $value;
+                        $params[$key] = is_string($value) ? '"' . $value . '"' : $value;
                         // make replace array
-                        $keys[]       = is_string( $key ) ? '/:s_' . $key . '/' : '/[?]/';
+                        $keys[] = is_string($key) ? '/:s_' . $key . '/' : '/[?]/';
                     }
                 }
-                $sql = preg_replace( $keys, $params, $sql, 1, $count );
+                $sql = preg_replace($keys, $params, $sql, 1, $count);
+
+                if (strstr($sql, ':s_')) {
+                    foreach ($this->aWhere as $key => $value) {
+                        if (strstr($key, ' ')) {
+                            $real_key = $this->getFieldFromArrayKey($key);
+                            // update param value with quotes, if string value
+                            $params[$key] = is_string($value) ? '"' . $value . '"' : $value;
+                            // make replace array
+                            $keys[] = is_string($real_key) ? '/:s_' . $real_key . '/' : '/[?]/';
+                        } else {
+                            // update param value with quotes, if string value
+                            $params[$key] = is_string($value) ? '"' . $value . '"' : $value;
+                            // make replace array
+                            $keys[] = is_string($key) ? '/:s_' . $key . '/' : '/[?]/';
+                        }
+                    }
+                    $sql = preg_replace($keys, $params, $sql, 1, $count);
+                }
+                return $sql;
+                #trigger_error('replaced '.$count.' keys');
+            } else {
+                return $params;
             }
-            return $sql;
-            #trigger_error('replaced '.$count.' keys');
         } else {
-            return $params;
+            $params_batch = ((is_array($this->aData)) && (count($this->aData) > 0)) ? $this->aData : $this->sSql;
+            $batch_query  = '';
+            if (is_array($params_batch)) {
+                # build a regular expression for each parameter
+                foreach ($params_batch as $keys => $params) {
+                    echo $params;
+                    foreach ($params as $key => $value) {
+                        if (strstr($key, ' ')) {
+                            $real_key = $this->getFieldFromArrayKey($key);
+                            // update param value with quotes, if string value
+                            $params[$key] = is_string($value) ? '"' . $value . '"' : $value;
+                            // make replace array
+                            $array_keys[] = is_string($real_key) ? '/:s_' . $real_key . '/' : '/[?]/';
+                        } else {
+                            // update param value with quotes, if string value
+                            $params[$key] = is_string($value) ? '"' . $value . '"' : $value;
+                            // make replace array
+                            $array_keys[] = is_string($key) ? '/:s_' . $key . '/' : '/[?]/';
+                        }
+                    }
+                    $batch_query .= "<br />" . preg_replace($array_keys, $params, $sql, 1, $count);
+                }
+                return $batch_query;
+                #trigger_error('replaced '.$count.' keys');
+            } else {
+                return $params_batch;
+            }
         }
-       }else{
-           $params_batch = ( ( is_array( $this->aData ) ) && ( count( $this->aData ) > 0 ) ) ? $this->aData : $this->sSql;
-           $batch_query = '';
-           if ( is_array( $params_batch ) ) {
-               # build a regular expression for each parameter
-               foreach ($params_batch as $keys => $params){
-                   echo $params;
-                   foreach ( $params as $key => $value ) {
-                       if(strstr($key, ' ')){
-                           $real_key = $this->getFieldFromArrayKey($key);
-                           // update param value with quotes, if string value
-                           $params[$key] = is_string( $value ) ? '"' . $value . '"' : $value;
-                           // make replace array
-                           $array_keys[]       = is_string( $real_key ) ? '/:s_' . $real_key . '/' : '/[?]/';
-                       }else{
-                           // update param value with quotes, if string value
-                           $params[$key] = is_string( $value ) ? '"' . $value . '"' : $value;
-                           // make replace array
-                           $array_keys[]       = is_string( $key ) ? '/:s_' . $key . '/' : '/[?]/';
-                       }
-                   }
-                   $batch_query .= "<br />".preg_replace( $array_keys, $params, $sql, 1, $count );
-               }
-               return $batch_query;
-               #trigger_error('replaced '.$count.' keys');
-           } else {
-               return $params_batch;
-           }
-       }
     }
     /**
      * Return real table column from array key
      * @param array $array_key
      * @return mixed
      */
-    public function getFieldFromArrayKey($array_key=array()){
+    public function getFieldFromArrayKey($array_key = array())
+    {
         // get table column from array key
-        $key_array = explode(' ',$array_key);
+        $key_array = explode(' ', $array_key);
         // check no of chunk
-        return (count($key_array)=='2') ? $key_array[0] : ((count($key_array)> 2) ? $key_array[1] : $key_array[0]);
+        return (count($key_array) == '2') ? $key_array[0] : ((count($key_array) > 2) ? $key_array[1] : $key_array[0]);
     }
     /**
      * Set PDO Error Mode to get an error log file or true to show error on screen
      *
      * @param bool $mode
      */
-    public function setErrorLog( $mode = false ) {
+    public function setErrorLog($mode = false)
+    {
         $this->log = $mode;
     }
-}
-/** Class End **/
-?>
+}; /** Class End **/

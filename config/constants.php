@@ -26,8 +26,6 @@ define('NETTE_TRACY_PATH', VS_VENDOR_PATH . DS . 'tracy' . DS . 'src' . DS . 'tr
 //File thu vien debug kint
 define('KINT_PATH', VS_VENDOR_PATH . DS . 'kint' . DS . 'Kint.class.php');
 //File thu vien database
-define('MYSQL_PATH', VS_VENDOR_PATH . DS . 'MysqliDb' . DS . 'MysqliDb.php');
-define('MYSQL_OBJECT_PATH', VS_VENDOR_PATH . DS . 'MysqliDb' . DS . 'dbObject.php');
 define('MYSQL_PDO_PATH', VS_VENDOR_PATH . DS . 'PDO_Class_Wrapper' . DS . 'class' . DS . 'class.pdowrapper.php');
 //File thu vien FCRUD
 define('FRUD_PATH', VS_VENDOR_PATH . DS . 'fcrud' . DS . 'fcrud' . DS . 'fcrud-class.php');
