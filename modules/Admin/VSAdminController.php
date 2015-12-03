@@ -28,7 +28,7 @@ class VSAdminController extends VSController
         $this->model->admin_email = 'test@vietsol.net';
         $id                       = $this->model->create();
 
-        $this->model->admin_email = 'test123@vietsol.net';
+        $this->model->admin_email = 'testabc@vietsol.net';
         $this->model->save($id);
     }
 }
