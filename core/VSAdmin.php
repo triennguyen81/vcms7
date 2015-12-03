@@ -32,7 +32,7 @@ class VSAdmin
         $this->controller = new $this->controller_name();
 
         // check for method: does such a method exist in the controller ?
-        //echo $this->action_name;exit;
+        echo $this->action_name;exit;
         if (method_exists($this->controller, $this->action_name)) {
             if (!empty($this->parameters)) {
                 // call the method and pass arguments to it
@@ -53,9 +53,9 @@ class VSAdmin
      */
     private function splitUrl()
     {
-        //s($_SERVER);exit;
+        s($_SERVER['PATH_INFO']);exit;
         // split URL
-        $url = trim($_SERVER['QUERY_STRING'], '/');
+        $url = trim($_SERVER['REQUEST_URI'], '/');
         $url = filter_var($url, FILTER_SANITIZE_URL);
         $url = explode('/', $url);
 

@@ -30,7 +30,8 @@ class VSController
             header('location: ' . VSConfig::get('URL') . 'login/loginWithCookie');
         }
 
-        // create a view object to be able to use it inside a controller, like $this->View->render();
+        $this->model = new VSModel();
+        // create a view object to be able to use it inside a controller, like $this->view->render();
         $this->view = new VSView();
     }
 }
