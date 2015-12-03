@@ -2,7 +2,6 @@
 /**
  * Class VSModel
  */
-require_once MYSQL_PDO_PATH;
 
 class VSModel
 {

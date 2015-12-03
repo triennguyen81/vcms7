@@ -3,7 +3,7 @@
  * Class VSDatabase
  */
 
-require_once MYSQL_PDO_PATH;
+require_once DB_DRIVER_PATH;
 
 class VSDatabase
 {

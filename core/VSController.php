@@ -8,8 +8,10 @@
  */
 class VSController
 {
+    public $model;
+
     /** @var View View The view object */
-    public $View;
+    public $view;
 
     /**
      * Construct the (base) controller. This happens when a real controller is constructed, like in
@@ -29,6 +31,6 @@ class VSController
         }
 
         // create a view object to be able to use it inside a controller, like $this->View->render();
-        $this->View = new VSView();
+        $this->view = new VSView();
     }
 }
