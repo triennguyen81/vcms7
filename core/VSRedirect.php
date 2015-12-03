@@ -12,7 +12,7 @@ class VSRedirect
      */
     public static function home()
     {
-        header("location: " . VSConfig::get('URL'));
+        header("location: " . VSUri::protocol() . VSUri::base());
     }
 
     /**
@@ -22,6 +22,10 @@ class VSRedirect
      */
     public static function to($path)
     {
-        header("location: " . VSConfig::get('URL') . $path);
+        if (strpos($path, VSUri::protocol(), 0)) {
+            header("location: " . $path);
+        } else {
+            header("location: " . VSUri::protocol() . VSUri::base() . $path);
+        }
     }
 }

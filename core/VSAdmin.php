@@ -26,13 +26,18 @@ class VSAdmin
         // create array with URL parts in $url
         $this->splitUrl();
 
+        $default_controller = substr($_SERVER['REQUEST_URI'], -strlen(VSConfig::getAdmin('default_controller')));
+        $base_uri           = substr($_SERVER['REQUEST_URI'], 0, strlen($_SERVER['REQUEST_URI']) - strlen($default_controller));
+        if ($default_controller == VSConfig::getAdmin('default_controller')) {
+            VSRedirect::to($base_uri . $default_controller . PHP_EXT);
+        }
+
         // creates controller and action names (from URL input)
         $this->createControllerAndActionNames();
 
         $this->controller = new $this->controller_name();
 
         // check for method: does such a method exist in the controller ?
-        echo $this->action_name;exit;
         if (method_exists($this->controller, $this->action_name)) {
             if (!empty($this->parameters)) {
                 // call the method and pass arguments to it
@@ -53,21 +58,12 @@ class VSAdmin
      */
     private function splitUrl()
     {
-        s($_SERVER['PATH_INFO']);exit;
-        // split URL
-        $url = trim($_SERVER['REQUEST_URI'], '/');
-        $url = filter_var($url, FILTER_SANITIZE_URL);
-        $url = explode('/', $url);
-
         // put URL parts into according properties
-        $this->controller_name = isset($url[0]) ? $url[0] : null;
-        $this->action_name     = isset($url[1]) ? $url[1] : null;
-
-        // remove controller name and action name from the split URL
-        unset($url[0], $url[1]);
+        $this->controller_name = !empty(VSUri::segment(1)) ? VSUri::segment(1) : null;
+        $this->action_name     = !empty(VSUri::segment(2)) ? VSUri::segment(2) : null;
 
         // rebase array keys and store the URL parameters
-        $this->parameters = array_values($url);
+        //$this->parameters = array_values($url);
     }
 
     /**

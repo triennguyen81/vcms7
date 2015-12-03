@@ -3,7 +3,7 @@
  * @Project VCMS
  * @CreatedDate 2015-11
  */
-//Xac dinh VCMS
+//Define CMS
 define('VS_VCMS', true);
-//Nap file main
+//Load main file
 require 'main.php';

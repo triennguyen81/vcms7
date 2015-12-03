@@ -22,7 +22,7 @@ class VSView
         }
 
         require VSConfig::get('PATH_VIEW') . '_templates/header.php';
-        require VSConfig::get('PATH_VIEW') . $filename . '.php';
+        require VSConfig::get('PATH_VIEW') . $filename . PHP_EXT;
         require VSConfig::get('PATH_VIEW') . '_templates/footer.php';
     }
 
@@ -49,7 +49,7 @@ class VSView
         require VSConfig::get('PATH_VIEW') . '_templates/header.php';
 
         foreach ($filenames as $filename) {
-            require VSConfig::get('PATH_VIEW') . $filename . '.php';
+            require VSConfig::get('PATH_VIEW') . $filename . PHP_EXT;
         }
 
         require VSConfig::get('PATH_VIEW') . '_templates/footer.php';
@@ -68,7 +68,7 @@ class VSView
             }
         }
 
-        require VSConfig::get('PATH_VIEW') . $filename . '.php';
+        require VSConfig::get('PATH_VIEW') . $filename . PHP_EXT;
     }
 
     /**

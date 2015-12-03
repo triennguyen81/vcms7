@@ -4,23 +4,23 @@
  * @CreatedDate 2015-11
  */
 
-// Xac dinh thu muc goc cua site
+//Define root path folder
 define('VS_ROOT_PATH', pathinfo(str_replace(DIRECTORY_SEPARATOR, '/', __file__), PATHINFO_DIRNAME));
-//Bien DIRECTORY_SEPARATOR
+//Define DIRECTORY_SEPARATOR constant
 define('DS', DIRECTORY_SEPARATOR);
-//Ten thu muc luu cau hinh
+//Define Config path folder
 define('VS_CONFIG_PATH', VS_ROOT_PATH . DS . 'config');
-// Ket noi voi cac file constants, config
+//Load constants, config file
 require VS_CONFIG_PATH . DS . 'constants.php';
-//Kiem tra
+//Check
 if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
-    Header('Location: index.php');
+    Header('Location: index' . PHP_EXT);
     exit();
 }
-// Autoload cac file class
+//Autoload files class
 spl_autoload_register(function ($className) {
     $load = false;
-    //Kiem tra de load class thu vien
+    //Check to load library class
     if (empty($load)) {
         $path = array(
             VS_LIBS_PATH . DS . substr($className, 2) . DS . $className . '.php',
@@ -34,7 +34,7 @@ spl_autoload_register(function ($className) {
             }
         }
     }
-    //Kiem tra de load class module
+    //Check to load module class
     $arr = array('Controller', 'Model', 'View');
     foreach ($arr as $key => $value) {
         if (empty($load) && strpos($className, $value) !== false) {
@@ -46,6 +46,3 @@ spl_autoload_register(function ($className) {
     }
 });
 $debug = new VSDebug();
-/*$model      = new VSModel();
-$controller = new VSController();
- */
