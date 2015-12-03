@@ -8,7 +8,7 @@ require_once MYSQL_PDO_PATH;
 class VSDatabase
 {
     private static $instance;
-    public $database;
+    private $database;
 
     public function __construct()
     {
