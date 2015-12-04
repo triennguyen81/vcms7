@@ -23,8 +23,8 @@ spl_autoload_register(function ($className) {
     //Check to load library class
     if (empty($load)) {
         $path = array(
-            VS_LIBS_PATH . substr($className, 2) . DS . $className . '.php',
-            VS_CORE_PATH . $className . '.php',
+            VS_LIBS_PATH . DS . substr($className, 2) . DS . $className . PHP_EXT,
+            VS_CORE_PATH . DS . $className . PHP_EXT,
         );
         foreach ($path as $value) {
             if (file_exists($value)) {
@@ -40,7 +40,7 @@ spl_autoload_register(function ($className) {
         if (empty($load) && strpos($className, $value) !== false) {
             $length = strlen(substr($className, -strlen($value)));
             $moduleName = substr($className, 2, -$length);
-            include VS_MODULES_PATH . $moduleName . DS . $className . '.php';
+            include VS_MODULES_PATH . DS . $moduleName . DS . $className . PHP_EXT;
             $load = true;
         }
     }
