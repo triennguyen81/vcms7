@@ -4,14 +4,14 @@
  * @CreatedDate 2015-11
  */
 
-//Define root path folder
-define('VS_ROOT_PATH', pathinfo(str_replace(DIRECTORY_SEPARATOR, '/', __file__), PATHINFO_DIRNAME));
 //Define DIRECTORY_SEPARATOR constant
 define('DS', DIRECTORY_SEPARATOR);
+//Define root path folder
+define('VS_ROOT_PATH', dirname(__FILE__) . DS);
 //Define Config path folder
-define('VS_CONFIG_PATH', VS_ROOT_PATH . DS . 'config');
+define('VS_CONFIG_PATH', VS_ROOT_PATH . 'config' . DS);
 //Load constants, config file
-require VS_CONFIG_PATH . DS . 'constants.php';
+require VS_CONFIG_PATH . 'constants.php';
 //Check
 if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
     Header('Location: index' . PHP_EXT);
@@ -23,8 +23,8 @@ spl_autoload_register(function ($className) {
     //Check to load library class
     if (empty($load)) {
         $path = array(
-            VS_LIBS_PATH . DS . substr($className, 2) . DS . $className . '.php',
-            VS_CORE_PATH . DS . $className . '.php',
+            VS_LIBS_PATH . substr($className, 2) . DS . $className . '.php',
+            VS_CORE_PATH . $className . '.php',
         );
         foreach ($path as $value) {
             if (file_exists($value)) {
@@ -40,9 +40,9 @@ spl_autoload_register(function ($className) {
         if (empty($load) && strpos($className, $value) !== false) {
             $length = strlen(substr($className, -strlen($value)));
             $moduleName = substr($className, 2, -$length);
-            include VS_MODULES_PATH . DS . $moduleName . DS . $className . '.php';
+            include VS_MODULES_PATH . $moduleName . DS . $className . '.php';
             $load = true;
         }
     }
 });
-$debug = new VSDebug();
+$vsDebug = new VSDebug();
