@@ -4,14 +4,14 @@
  * @CreatedDate 2015-11
  */
 
-//Define root path folder
-define('VS_ROOT_PATH', pathinfo(str_replace(DIRECTORY_SEPARATOR, '/', __file__), PATHINFO_DIRNAME));
 //Define DIRECTORY_SEPARATOR constant
 define('DS', DIRECTORY_SEPARATOR);
+//Define root path folder
+define('VS_ROOT_PATH', dirname(__FILE__) . DS);
 //Define Config path folder
-define('VS_CONFIG_PATH', VS_ROOT_PATH . DS . 'config');
+define('VS_CONFIG_PATH', VS_ROOT_PATH . 'config' . DS);
 //Load constants, config file
-require VS_CONFIG_PATH . DS . 'constants.php';
+require VS_CONFIG_PATH . 'constants.php';
 //Check
 if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
     Header('Location: index' . PHP_EXT);
@@ -45,4 +45,4 @@ spl_autoload_register(function ($className) {
         }
     }
 });
-$debug = new VSDebug();
+$vsDebug = new VSDebug();

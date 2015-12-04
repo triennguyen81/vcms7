@@ -8,4 +8,4 @@
 define('VS_ADMIN', true);
 //Nap file main
 require 'main.php';
-new VSAdmin();
+$vsAdmin = new VSAdmin();
