@@ -14,7 +14,7 @@ define('VS_ROOT_PATH', dirname(__FILE__) . DS);
 define('VS_CONFIG_PATH', VS_ROOT_PATH . 'config' . DS);
 
 //Load constants, config file
-require VS_CONFIG_PATH . 'constants' . PHP_EXT;
+require VS_CONFIG_PATH . 'constants.php';
 
 //Prevent access direct to this file
 if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
