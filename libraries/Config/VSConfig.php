@@ -3,7 +3,7 @@
  * Class VSConfig
  */
 
-include CONFIG_LITE_PATH;
+include CONFIG_LIBS_PATH;
 
 error_reporting(E_ALL ^ E_STRICT);
 

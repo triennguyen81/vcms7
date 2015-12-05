@@ -22,11 +22,11 @@ define('VS_LOGS_PATH', VS_ROOT_PATH . 'logs' . DS);
 //Please do not change this value
 define('VS_REST_URL', 'http://rest.vietsol.net/');
 //Config library file
-define('CONFIG_LITE_PATH', VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_EXT);
-//Nette/tracy library file
-define('NETTE_TRACY_PATH', VS_VENDOR_PATH . 'tracy' . DS . 'src' . DS . 'tracy' . PHP_EXT);
-//Kint library file
-define('KINT_PATH', VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT);
+define('CONFIG_LIBS_PATH', VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_EXT);
+//Debug library file
+define('DEBUG_LIBS_PATH', VS_VENDOR_PATH . 'tracy' . DS . 'src' . DS . 'tracy' . PHP_EXT);
+//Vardump library file
+define('VARDUMP_LIBS_PATH', VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT);
 //Database driver library file
 define('DB_DRIVER_PATH', VS_VENDOR_PATH . 'PDO_Class_Wrapper' . DS . 'class' . DS . 'class.pdowrapper' . PHP_EXT);
 //FCRUD library file

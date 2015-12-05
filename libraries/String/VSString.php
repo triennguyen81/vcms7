@@ -1,6 +1,6 @@
 <?php
 
-class VSText
+class VSString
 {
     private static $texts;
 
