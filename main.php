@@ -6,17 +6,22 @@
 
 //Define DIRECTORY_SEPARATOR constant
 define('DS', DIRECTORY_SEPARATOR);
+
 //Define root path folder
 define('VS_ROOT_PATH', dirname(__FILE__) . DS);
+
 //Define Config path folder
 define('VS_CONFIG_PATH', VS_ROOT_PATH . 'config' . DS);
+
 //Load constants, config file
 require VS_CONFIG_PATH . 'constants.php';
-//Check
+
+//Prevent access direct to this file
 if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
     Header('Location: index' . PHP_EXT);
     exit();
 }
+
 //Autoload files class
 spl_autoload_register(function ($className) {
     $noVS = substr($className, 2, strlen($className));
@@ -46,4 +51,5 @@ spl_autoload_register(function ($className) {
         }
     }
 });
+
 $vsDebug = new VSDebug();
