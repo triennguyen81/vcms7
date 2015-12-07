@@ -11,6 +11,6 @@ class VSDebug
 {
     public function __construct()
     {
-        Debugger::enable(Debugger::DETECT, VS_LOGS_PATH);
+        Debugger::enable(Debugger::PRODUCTION, VS_LOGS_PATH);
     }
 }
