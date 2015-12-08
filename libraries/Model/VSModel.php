@@ -45,6 +45,35 @@ class VSModel
     }
 
     /**
+     * Query method
+     * @param  string $strSql
+     * @param  array  $arrayBindWhereParam
+     * @return array
+     */
+    public function query($strSql, $arrayBindWhereParam = array())
+    {
+        return $this->db->pdoQuery($strSql, $arrayBindWhereParam)->results();
+    }
+
+    /**
+     * All method
+     * @return array
+     */
+    public function all()
+    {
+        return $this->db->select($this->table)->results();
+    }
+
+    /**
+     * Get method
+     * @return array
+     */
+    public function get($arrayColumn = array(), $whereConditions = array(), $sqlOther = '')
+    {
+        return $this->db->select($this->table, $arrayColumn, $whereConditions, $sqlOther)->results();
+    }
+
+    /**
      * Get Last Insert id by Insert query
      *
      * @return integer
@@ -76,68 +105,12 @@ class VSModel
     }
 
     /**
-     * Save method
-     * @param  integer $id
-     * @return affectedRows
-     */
-    public function save($id = "0")
-    {
-        $data = $this->variables;
-        unset($data[$this->primaryKey]);
-        $whereConditions = array($this->primaryKey => $id);
-
-        return $this->db->update($this->table, $data, $whereConditions)->affectedRows();
-    }
-
-    /**
-     * Create method
-     * @return getLastInsertId
-     */
-    public function create()
-    {
-        $data = $this->variables;
-        unset($data[$this->primaryKey]);
-        return $this->db->insert($this->table, $data)->getLastInsertId();
-    }
-
-    /**
-     * Delete method
-     * @param  integer $id
-     * @return affectedRows
-     */
-    public function delete($id = "")
-    {
-        $id              = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
-        $whereConditions = array($this->primaryKey => $id);
-
-        return $this->db->delete($this->table, $whereConditions)->affectedRows();
-    }
-
-    /**
-     * All method
-     * @return array
-     */
-    public function all()
-    {
-        return $this->db->select($this->table)->results();
-    }
-
-    /**
-     * Get method
-     * @return array
-     */
-    public function get($arrayColumn = array(), $arrayWhere = array(), $strOther = '')
-    {
-        return $this->db->select($this->table, $arrayColumn, $arrayWhere, $strOther)->results();
-    }
-
-    /**
      * First method
      * @return array
      */
-    public function first()
+    public function first($arrayColumn = array(), $whereConditions = array())
     {
-        return $this->db->select($this->table, '', '', 'ORDER BY ' . $this->primaryKey . ' DESC LIMIT 1')->result();
+        return $this->db->select($this->table, $arrayColumn, $whereConditions, 'ORDER BY ' . $this->primaryKey . ' DESC LIMIT 1')->result();
     }
 
     /**
@@ -212,4 +185,65 @@ class VSModel
             return $this->db->pdoQuery("SELECT COUNT(" . $field . ")" . " FROM " . $this->table)->results();
         }
     }
+
+    /**
+     * Insert method
+     * @param  array $data
+     * @return integer
+     */
+    public function insert($data)
+    {
+        return $this->db->insert($this->table, $data)->getLastInsertId();
+    }
+
+    /**
+     * Create method
+     * @return getLastInsertId
+     */
+    public function create()
+    {
+        $data = $this->variables;
+        unset($data[$this->primaryKey]);
+        return $this->db->insert($this->table, $data)->getLastInsertId();
+    }
+
+    /**
+     * Update method
+     * @param  array $data
+     * @param  array  $whereConditions
+     * @param  string $sqlOther
+     * @return array
+     */
+    public function update($data, $whereConditions = array(), $sqlOther = '')
+    {
+        return $this->db->update($this->table, $data, $whereConditions, $sqlOther)->affectedRows();
+    }
+
+    /**
+     * Save method
+     * @param  integer $id
+     * @return affectedRows
+     */
+    public function save($id = "0")
+    {
+        $data = $this->variables;
+        unset($data[$this->primaryKey]);
+        $whereConditions = array($this->primaryKey => $id);
+
+        return $this->db->update($this->table, $data, $whereConditions)->affectedRows();
+    }
+
+    /**
+     * Delete method
+     * @param  integer $id
+     * @return affectedRows
+     */
+    public function delete($id = "")
+    {
+        $id              = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
+        $whereConditions = array($this->primaryKey => $id);
+
+        return $this->db->delete($this->table, $whereConditions)->affectedRows();
+    }
+
 }

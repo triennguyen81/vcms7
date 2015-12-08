@@ -51,5 +51,8 @@ spl_autoload_register(function ($className) {
         }
     }
 });
-
+//Debug
 $vsDebug = new VSDebug();
+//Setting
+$vsSettingModel = new VSSettingModel();
+$vsSettingModel->init();

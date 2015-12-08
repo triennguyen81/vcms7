@@ -14,6 +14,9 @@ class VSAdminController extends VSController
 
     public function index()
     {
+        $vsSettingModel = new VSSettingModel();
+        $vsSettingModel->set('MAX_UPLOAD_IMG', 10);
+
         $arr = $this->model->all();
         foreach ($arr as $key => $value) {
             d($value);
@@ -22,7 +25,8 @@ class VSAdminController extends VSController
         $arr = $this->model->find(1);
         d($arr);
         $arr = $this->model->first();
-        s($arr);
+        d($arr);
+
         $this->model->delete($this->model->getLastRowId());
 
         $this->model->admin_email = 'test@vietsol.net';

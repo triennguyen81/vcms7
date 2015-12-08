@@ -2,6 +2,10 @@
 /**
  * Class VSUri
  */
+
+require_once UTILITIES_LIBS_PATH;
+use utilphp\util as util;
+
 class VSUri
 {
     private static $segment  = array();
@@ -36,6 +40,15 @@ class VSUri
     public static function current()
     {
         return $_SERVER['REQUEST_URI'];
+    }
+
+    /**
+     * currentUrl function
+     * @return string
+     */
+    public static function currentUrl()
+    {
+        util::get_current_url();
     }
 
     /**
