@@ -114,6 +114,33 @@ class VSModel
     }
 
     /**
+     * All method
+     * @return array
+     */
+    public function all()
+    {
+        return $this->db->select($this->table)->results();
+    }
+
+    /**
+     * Get method
+     * @return array
+     */
+    public function get($arrayColumn = array(), $arrayWhere = array(), $strOther = '')
+    {
+        return $this->db->select($this->table, $arrayColumn, $arrayWhere, $strOther)->results();
+    }
+
+    /**
+     * First method
+     * @return array
+     */
+    public function first()
+    {
+        return $this->db->select($this->table, '', '', 'ORDER BY ' . $this->primaryKey . ' DESC LIMIT 1')->result();
+    }
+
+    /**
      * Find method
      * @param  integer $id
      * @return array
@@ -124,15 +151,6 @@ class VSModel
         $whereConditions = array($this->primaryKey => $id);
 
         return $this->db->select($this->table, '', $whereConditions, 'LIMIT 1')->results();
-    }
-
-    /**
-     * All method
-     * @return array
-     */
-    public function all()
-    {
-        return $this->db->select($this->table)->results();
     }
 
     /**

@@ -35,6 +35,8 @@ define('STRING_LIBS_PATH', VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'Stati
 define('DATETIME_LIBS_PATH', VS_VENDOR_PATH . 'Carbon' . DS . 'src' . DS . 'Carbon' . DS . 'Carbon' . PHP_EXT);
 //Validate library file
 define('VALIDATE_LIBS_PATH', VS_VENDOR_PATH . 'GUMP' . DS . 'gump.class' . PHP_EXT);
+//Utilities library file
+define('UTILITIES_LIBS_PATH', VS_VENDOR_PATH . 'utilphp' . DS . 'src' . DS . 'utilphp' . DS . 'util' . PHP_EXT);
 //FCRUD library file
 define('FRUD_LIBS_PATH', VS_VENDOR_PATH . 'fcrud' . DS . 'fcrud' . DS . 'fcrud-class' . PHP_EXT);
 //Error log

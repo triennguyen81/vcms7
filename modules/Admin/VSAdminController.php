@@ -20,9 +20,9 @@ class VSAdminController extends VSController
         }
 
         $arr = $this->model->find(1);
-        foreach ($arr as $key => $value) {
-            s($value);
-        }
+        d($arr);
+        $arr = $this->model->first();
+        s($arr);
         $this->model->delete($this->model->getLastRowId());
 
         $this->model->admin_email = 'test@vietsol.net';
