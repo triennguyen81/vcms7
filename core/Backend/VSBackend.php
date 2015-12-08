@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Class VSAdmin
+ * Class VSBackend
  * The heart of the application
  */
-class VSAdmin
+class VSBackend
 {
     /** @var mixed Instance of the controller */
     private $controller;

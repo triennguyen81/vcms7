@@ -22,15 +22,21 @@ define('VS_LOGS_PATH', VS_ROOT_PATH . 'logs' . DS);
 //Please do not change this value
 define('VS_REST_URL', 'http://rest.vietsol.net/');
 //Config library file
-define('CONFIG_LITE_PATH', VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_EXT);
-//Nette/tracy library file
-define('NETTE_TRACY_PATH', VS_VENDOR_PATH . 'tracy' . DS . 'src' . DS . 'tracy' . PHP_EXT);
-//Kint library file
-define('KINT_PATH', VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT);
+define('CONFIG_LIBS_PATH', VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_EXT);
+//Debug library file
+define('DEBUG_LIBS_PATH', VS_VENDOR_PATH . 'tracy' . DS . 'src' . DS . 'tracy' . PHP_EXT);
+//Vardump library file
+define('VARDUMP_LIBS_PATH', VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT);
 //Database driver library file
 define('DB_DRIVER_PATH', VS_VENDOR_PATH . 'PDO_Class_Wrapper' . DS . 'class' . DS . 'class.pdowrapper' . PHP_EXT);
+//String library file
+define('STRING_LIBS_PATH', VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'StaticStringy' . PHP_EXT);
+//Datetime library file
+define('DATETIME_LIBS_PATH', VS_VENDOR_PATH . 'Carbon' . DS . 'src' . DS . 'Carbon' . DS . 'Carbon' . PHP_EXT);
+//Validate library file
+define('VALIDATE_LIBS_PATH', VS_VENDOR_PATH . 'GUMP' . DS . 'gump.class' . PHP_EXT);
 //FCRUD library file
-define('FRUD_PATH', VS_VENDOR_PATH . 'fcrud' . DS . 'fcrud' . DS . 'fcrud-class' . PHP_EXT);
+define('FRUD_LIBS_PATH', VS_VENDOR_PATH . 'fcrud' . DS . 'fcrud' . DS . 'fcrud-class' . PHP_EXT);
 //Error log
 /*
  * E_ALL - All errors and warnings (doesn't include E_STRICT) E_ERROR - fatal run-time errors E_WARNING - run-time warnings (non-fatal errors) E_PARSE - compile-time parse errors E_NOTICE - run-time notices (these are warnings which often result from a bug in your code, but it's possible that it was intentional (e.g., using an uninitialized variable and relying on the fact it's automatically initialized to an empty string) E_STRICT            - run-time notices, enable to have PHP suggest changes to your code which will ensure the best interoperability and forward compatibility of your code E_CORE_ERROR - fatal errors that occur during PHP's initial startup E_CORE_WARNING - warnings (non-fatal errors) that occur during PHP's initial startup E_COMPILE_ERROR - fatal compile-time errors E_COMPILE_WARNING - compile-time warnings (non-fatal errors) E_USER_ERROR - user-generated error message E_USER_WARNING - user-generated warning message E_USER_NOTICE - user-generated notice message Examples: -

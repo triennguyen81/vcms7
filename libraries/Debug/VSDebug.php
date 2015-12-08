@@ -3,14 +3,14 @@
  * Class VSDebug
  */
 
-include NETTE_TRACY_PATH;
-include KINT_PATH;
+include DEBUG_LIBS_PATH;
+include VARDUMP_LIBS_PATH;
 use Tracy\Debugger;
 
 class VSDebug
 {
     public function __construct()
     {
-        Debugger::enable(Debugger::DETECT, VS_LOGS_PATH);
+        Debugger::enable(Debugger::PRODUCTION, VS_LOGS_PATH);
     }
 }
