@@ -24,7 +24,7 @@ class VSConfig
     {
         if (substr($method, 0, 3) == 'get') {
             $property       = strtolower(substr($method, 3));
-            self::$instance = new ConfigLite(VS_CONFIG_PATH . DS . strtolower($property) . '.ini');
+            self::$instance = new ConfigLite(VS_CONFIG_PATH . DS . strtolower($property) . INI_EXT);
             try {
                 return self::$instance->get((!empty($args[1]) ? $args[1] : null), $args[0]);
             } catch (Exception $e) {
@@ -33,7 +33,7 @@ class VSConfig
         }
         if (substr($method, 0, 3) == 'set') {
             $property       = strtolower(substr($method, 3));
-            self::$instance = new ConfigLite(VS_CONFIG_PATH . DS . strtolower($property) . '.ini');
+            self::$instance = new ConfigLite(VS_CONFIG_PATH . DS . strtolower($property) . INI_EXT);
             self::$instance->set((!empty($args[2]) ? $args[2] : null), $args[0], $args[1]);
             try {
                 self::$instance->save();

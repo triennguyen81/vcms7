@@ -159,7 +159,7 @@
 </span><span id="24" class="l"><a class="l" href="#24">24: </a>    {
 </span><span id="25" class="l"><a class="l" href="#25">25: </a>        <span class="php-keyword1">if</span> (<span class="php-keyword2">substr</span>(<span class="php-var">$method</span>, <span class="php-num">0</span>, <span class="php-num">3</span>) == <span class="php-quote">'get'</span>) {
 </span><span id="26" class="l"><a class="l" href="#26">26: </a>            <span class="php-var">$property</span>       = <span class="php-keyword2">strtolower</span>(<span class="php-keyword2">substr</span>(<span class="php-var">$method</span>, <span class="php-num">3</span>));
-</span><span id="27" class="l"><a class="l" href="#27">27: </a>            self::<span class="php-var">$instance</span> = <span class="php-keyword1">new</span> ConfigLite(VS_CONFIG_PATH . DS . <span class="php-keyword2">strtolower</span>(<span class="php-var">$property</span>) . <span class="php-quote">'.ini'</span>);
+</span><span id="27" class="l"><a class="l" href="#27">27: </a>            self::<span class="php-var">$instance</span> = <span class="php-keyword1">new</span> ConfigLite(VS_CONFIG_PATH . DS . <span class="php-keyword2">strtolower</span>(<span class="php-var">$property</span>) . <span class="php-quote">INI_EXT</span>);
 </span><span id="28" class="l"><a class="l" href="#28">28: </a>            <span class="php-keyword1">return</span> self::<span class="php-var">$instance</span>-&gt;get(<span class="php-keyword1">null</span>, <span class="php-var">$args</span>[<span class="php-num">0</span>]);
 </span><span id="29" class="l"><a class="l" href="#29">29: </a>        }
 </span><span id="30" class="l"><a class="l" href="#30">30: </a>    }
