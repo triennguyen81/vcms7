@@ -16,6 +16,7 @@ class VSAdminController extends VSController
     {
         $vsSettingModel = new VSSettingModel();
         $vsSettingModel->set('MAX_UPLOAD_IMG', 10);
+        s($vsSettingModel->get('MAX_UPLOAD_IMG'));
 
         $arr = $this->model->all();
         foreach ($arr as $key => $value) {

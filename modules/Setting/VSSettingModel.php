@@ -7,13 +7,13 @@ error_reporting(E_ALL ^ E_STRICT);
 
 class VSSettingModel extends VSModel
 {
-    private $db;
     protected $table      = TABLE_PREFIX . 'settings';
     protected $primaryKey = 'settings_id';
 
     public function __construct()
     {
         parent::__construct();
+        $this->settingGroup = new VSSettingGroupModel();
     }
 
     public function init()
@@ -32,20 +32,34 @@ class VSSettingModel extends VSModel
 
     public function get($key, $value = '', $group = '')
     {
-        $result = VSConfig::getSetting($key, $group);
-        if (empty($result) && !empty($value)) {
-            VSConfig::setSetting($key, $value, $group);
+        if (empty($group)) {
+            //Setting
+            $setting = self::first(array('settings_setting_groups_id', 'settings_value'), array('settings_key' => $key));
+            //Setting Group
+            $setgrp = $this->settingGroup->first(array('setting_groups_key'), array('setting_groups_id' => $setting['settings_setting_groups_id']));
+            $group  = $setgrp['setting_groups_key'];
         }
-        return $result;
+        $data = VSConfig::getSetting($key, $group);
+        if (empty($data)) {
+            $data = $setting['settings_value'];
+            if (!empty($value) && !empty($group)) {
+                VSConfig::setSetting($key, $value, $group);
+            }
+        }
+        return $data;
     }
 
     public function set($key, $value, $group = '')
     {
-        $result = self::first(array('settings_id'), array('settings_key' => $key));
-        self::update(array('settings_value' => $value), array('settings_id' => $result['settings_id']));
-
+        //Setting
+        $setting = self::first(array('settings_id', 'settings_setting_groups_id'), array('settings_key' => $key));
+        self::update(array('settings_value' => $value), array('settings_id' => $setting['settings_id']));
+        //Setting Group
+        $setgrp = $this->settingGroup->first(array('setting_groups_key'), array('setting_groups_id' => $setting['settings_setting_groups_id']));
+        //Config Setting
+        $group  = $setgrp['setting_groups_key'];
         $result = VSConfig::getSetting($key, $group);
-        if ($value != $result) {
+        if ($value != $result && !empty($group)) {
             VSConfig::setSetting($key, $value, $group);
         }
     }
