@@ -21,6 +21,8 @@ define('VS_CORE_PATH', VS_ROOT_PATH . 'core' . DS);
 define('VS_MODULES_PATH', VS_ROOT_PATH . 'modules' . DS);
 //Log path constant
 define('VS_LOGS_PATH', VS_ROOT_PATH . 'logs' . DS);
+//Language path constant
+define('VS_LANG_PATH', VS_ROOT_PATH . 'languages' . DS);
 //Please do not change this value
 define('VS_REST_URL', 'http://rest.vietsol.net/');
 //Config library file

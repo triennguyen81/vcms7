@@ -1,6 +1,6 @@
 <?php
 /**
- * Class File
+ * Class VSFile
  */
 class VSFile
 {

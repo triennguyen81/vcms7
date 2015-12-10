@@ -19,9 +19,9 @@ class VSSettingModel extends VSModel
     public function init()
     {
         $sql = "";
-        $sql .= "SELECT * ";
-        $sql .= "FROM `vcms_settings` AS `set` ";
-        $sql .= "INNER JOIN `vcms_setting_groups` AS `setgp` ON (`set`.`settings_setting_groups_id` = `setgp`.`setting_groups_id`) ";
+        $sql .= "SELECT `settings_key`, `settings_value`, `setting_groups_key` ";
+        $sql .= "FROM `" . TABLE_PREFIX . "settings` AS `set` ";
+        $sql .= "INNER JOIN `" . TABLE_PREFIX . "setting_groups` AS `setgp` ON (`set`.`settings_setting_groups_id` = `setgp`.`setting_groups_id`) ";
         $sql .= "ORDER BY `setgp`.`setting_groups_id`";
 
         $results = self::query($sql);

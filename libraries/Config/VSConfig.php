@@ -43,4 +43,26 @@ class VSConfig
         }
     }
 
+    public static function lang($languages_code, $lang_items_type, $lang_items_group, $lang_items_key, $lang_items_value)
+    {
+        $type = '';
+        switch ($lang_items_type) {
+            case 0:
+                $type = 'admin';
+                break;
+            case 2:
+                $type = 'public';
+            default:
+                $type = 'both';
+                break;
+        }
+        $filePath       = ucfirst($languages_code . '_' . $type . '_' . $lang_items_group);
+        self::$instance = new ConfigLite($filePath);
+        self::$instance->set($lang_items_group, $lang_items_key, $lang_items_value);
+        try {
+            self::$instance->save();
+        } catch (Exception $e) {
+            return null;
+        }
+    }
 }
