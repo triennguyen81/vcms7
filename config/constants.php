@@ -8,7 +8,7 @@ define('VS', 'VS');
 //PHP extension constant
 define('PHP_EXT', '.php');
 //Ini extension constant
-define('INI_EXT', INI_EXT);
+define('INI_EXT', '.ini');
 //Table prefix
 define('TABLE_PREFIX', 'vcms_');
 //Vendor path constant
