@@ -46,8 +46,17 @@ spl_autoload_register(function ($className) {
         if (empty($load) && strpos($className, $value) !== false) {
             $length = strlen(substr($className, -strlen($value)));
             $moduleName = substr($className, 2, -$length);
-            include VS_MODULES_PATH . $moduleName . DS . $className . PHP_EXT;
-            $load = true;
+            $path = array(
+                VS_CORE_PATH . $moduleName . DS . $className . PHP_EXT,
+                VS_MODULES_PATH . $moduleName . DS . $className . PHP_EXT,
+            );
+            foreach ($path as $value) {
+                if (file_exists($value)) {
+                    include $value;
+                    $load = true;
+                    return;
+                }
+            }
         }
     }
 });
@@ -59,3 +68,7 @@ $vsSettingModel->init();
 //Lang
 $vsLangItemModel = new VSLangItemModel();
 $vsLangItemModel->init();
+//Path
+$vsPathModel = new VSPathModel();
+//Module
+$vsModuleModel = new VSModuleModel();
