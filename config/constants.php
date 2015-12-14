@@ -33,6 +33,8 @@ define('DEBUG_LIBS_PATH', VS_VENDOR_PATH . 'tracy' . DS . 'src' . DS . 'tracy' .
 define('VARDUMP_LIBS_PATH', VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT);
 //Database driver library file
 define('DB_DRIVER_PATH', VS_VENDOR_PATH . 'PDO_Class_Wrapper' . DS . 'class' . DS . 'class.pdowrapper' . PHP_EXT);
+//ORM driver library file
+define('ORM_DRIVER_PATH', VS_VENDOR_PATH . 'PDOx' . DS . 'src' . DS . 'pdox.class' . PHP_EXT);
 //String library file
 define('STRING_LIBS_PATH', VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'StaticStringy' . PHP_EXT);
 //Datetime library file

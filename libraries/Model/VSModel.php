@@ -70,9 +70,9 @@ class VSModel
      * Get method
      * @return array
      */
-    public function get($arrayColumn = array(), $whereConditions = array(), $sqlOther = '')
+    public function get($columns = array(), $where = array(), $sqlOther = '')
     {
-        return $this->db->select($this->table, $arrayColumn, $whereConditions, $sqlOther)->results();
+        return $this->db->select($this->table, $columns, $where, $sqlOther)->results();
     }
 
     /**
@@ -110,9 +110,9 @@ class VSModel
      * First method
      * @return array
      */
-    public function first($arrayColumn = array(), $whereConditions = array())
+    public function first($columns = array(), $where = array())
     {
-        return $this->db->select($this->table, $arrayColumn, $whereConditions, 'ORDER BY ' . $this->primaryKey . ' DESC LIMIT 1')->result();
+        return $this->db->select($this->table, $columns, $where, 'ORDER BY ' . $this->primaryKey . ' DESC LIMIT 1')->result();
     }
 
     /**
@@ -122,10 +122,10 @@ class VSModel
      */
     public function find($id = "")
     {
-        $id              = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
-        $whereConditions = array($this->primaryKey => $id);
+        $id    = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
+        $where = array($this->primaryKey => $id);
 
-        return $this->db->select($this->table, '', $whereConditions, 'LIMIT 1')->results();
+        return $this->db->select($this->table, '', $where, 'LIMIT 1')->results();
     }
 
     /**
@@ -212,13 +212,13 @@ class VSModel
     /**
      * Update method
      * @param  array $data
-     * @param  array  $whereConditions
+     * @param  array  $where
      * @param  string $sqlOther
      * @return array
      */
-    public function update($data, $whereConditions = array(), $sqlOther = '')
+    public function update($data, $where = array(), $sqlOther = '')
     {
-        return $this->db->update($this->table, $data, $whereConditions, $sqlOther)->affectedRows();
+        return $this->db->update($this->table, $data, $where, $sqlOther)->affectedRows();
     }
 
     /**
@@ -230,9 +230,9 @@ class VSModel
     {
         $data = $this->variables;
         unset($data[$this->primaryKey]);
-        $whereConditions = array($this->primaryKey => $id);
+        $where = array($this->primaryKey => $id);
 
-        return $this->db->update($this->table, $data, $whereConditions)->affectedRows();
+        return $this->db->update($this->table, $data, $where)->affectedRows();
     }
 
     /**
@@ -242,10 +242,10 @@ class VSModel
      */
     public function delete($id = "")
     {
-        $id              = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
-        $whereConditions = array($this->primaryKey => $id);
+        $id    = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
+        $where = array($this->primaryKey => $id);
 
-        return $this->db->delete($this->table, $whereConditions)->affectedRows();
+        return $this->db->delete($this->table, $where)->affectedRows();
     }
 
 }

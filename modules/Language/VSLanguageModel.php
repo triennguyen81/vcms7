@@ -10,5 +10,6 @@ class VSLanguageModel extends VSModel
 
     public function __construct()
     {
+        parent::__construct();
     }
 }

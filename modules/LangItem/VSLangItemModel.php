@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSLangModel
+ * Class VSLangItemModel
  */
 
-class VSLangModel extends VSModel
+class VSLangItemModel extends VSModel
 {
     protected $table      = TABLE_PREFIX . 'lang_items';
     protected $primaryKey = 'lang_items_id';
@@ -18,8 +18,8 @@ class VSLangModel extends VSModel
     {
         $sql = "";
         $sql .= "SELECT * ";
-        $sql .= "FROM `vcms_lang_items` AS `lait` ";
-        $sql .= "INNER JOIN `vcms_languages` AS `la` ON (`lait`.`lang_items_languages_id` = `la`.`languages_id`)";
+        $sql .= "FROM `" . TABLE_PREFIX . "lang_items` AS `lait` ";
+        $sql .= "INNER JOIN `" . TABLE_PREFIX . "languages` AS `la` ON (`lait`.`lang_items_languages_id` = `la`.`languages_id`)";
 
         $results = self::query($sql);
         foreach ($results as $key => $value) {

@@ -41,6 +41,8 @@ class VSConfig
                 return null;
             }
         }
+        self::$instance = null;
+
     }
 
     public static function lang($languages_code, $lang_items_type, $lang_items_group, $lang_items_key, $lang_items_value)
@@ -56,7 +58,7 @@ class VSConfig
                 $type = 'both';
                 break;
         }
-        $filePath       = ucfirst($languages_code . '_' . $type . '_' . $lang_items_group);
+        $filePath       = ucfirst(VS_LANG_PATH . strtolower($languages_code) . '_' . $type . '_' . $lang_items_group . INI_EXT);
         self::$instance = new ConfigLite($filePath);
         self::$instance->set($lang_items_group, $lang_items_key, $lang_items_value);
         try {
@@ -64,5 +66,6 @@ class VSConfig
         } catch (Exception $e) {
             return null;
         }
+        self::$instance = null;
     }
 }

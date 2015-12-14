@@ -56,3 +56,6 @@ $vsDebug = new VSDebug();
 //Setting
 $vsSettingModel = new VSSettingModel();
 $vsSettingModel->init();
+//Lang
+$vsLangItemModel = new VSLangItemModel();
+$vsLangItemModel->init();
