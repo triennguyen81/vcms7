@@ -38,7 +38,5 @@ class SettingGroupsMigration extends AbstractMigration
             ->addIndex(array('setting_groups_key'), array('unique' => true))
             ->addIndex(array('setting_groups_parent_id'))
             ->save();
-        $this->execute('INSERT INTO vcms_setting_groups (setting_groups_key,setting_groups_name) VALUES ("SITE","Site settings")');
-
     }
 }

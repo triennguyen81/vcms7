@@ -14,6 +14,14 @@ class GroupSeeder extends AbstractSeed
      */
     public function run()
     {
+        $data = array(
+            array(
+                'groups_title' => 'Admin',
+                'groups_title' => 'User',
+            ),
+        );
 
+        $table = $this->table('vcms_groups');
+        $table->insert($data)->save();
     }
 }

@@ -14,6 +14,13 @@ class AdminSeeder extends AbstractSeed
      */
     public function run()
     {
+        $data = array(
+            array(
+                'admin_email' => 'admin@vietsol.net',
+            ),
+        );
 
+        $table = $this->table('vcms_admin');
+        $table->insert($data)->save();
     }
 }

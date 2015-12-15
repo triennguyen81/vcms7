@@ -41,12 +41,5 @@ class LanguageItemsMigration extends AbstractMigration
             ->addIndex(array('lang_items_languages_id', 'lang_items_module_class', 'lang_items_group', 'lang_items_type', 'lang_items_key'), array('unique' => true))
             ->addForeignKey('lang_items_languages_id', 'vcms_languages', 'languages_id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
             ->save();
-        $this->execute('INSERT INTO vcms_lang_items (lang_items_languages_id, lang_items_module_class, lang_items_group, lang_items_type, lang_items_key, lang_items_value) VALUES (1, "", "app",1,"name","VCMS")');
-        $this->execute('INSERT INTO vcms_lang_items (lang_items_languages_id, lang_items_module_class, lang_items_group, lang_items_type, lang_items_key, lang_items_value) VALUES (2, "", "app",1,"name","VCMS")');
-        $this->execute('INSERT INTO vcms_lang_items (lang_items_languages_id, lang_items_module_class, lang_items_group, lang_items_type, lang_items_key, lang_items_value) VALUES (1, "", "app",1,"admin_panel","Trang Quản trị")');
-        $this->execute('INSERT INTO vcms_lang_items (lang_items_languages_id, lang_items_module_class, lang_items_group, lang_items_type, lang_items_key, lang_items_value) VALUES (2, "", "app",1,"admin_panel","Admin Panel")');
-        $this->execute('INSERT INTO vcms_lang_items (lang_items_languages_id, lang_items_module_class, lang_items_group, lang_items_type, lang_items_key, lang_items_value) VALUES (1, "", "site",1,"home","Trang chủ")');
-        $this->execute('INSERT INTO vcms_lang_items (lang_items_languages_id, lang_items_module_class, lang_items_group, lang_items_type, lang_items_key, lang_items_value) VALUES (2, "", "site",1,"home","Home")');
-
     }
 }

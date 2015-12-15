@@ -41,6 +41,5 @@ class AdminMigration extends AbstractMigration
             ->addColumn('admin_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
             ->addIndex(array('admin_email'), array('unique' => true))
             ->save();
-        $this->execute('INSERT INTO vcms_admin (admin_email) VALUES ("admin@vietsol.net")');
     }
 }

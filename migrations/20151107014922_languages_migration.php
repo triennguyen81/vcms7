@@ -38,10 +38,5 @@ class LanguagesMigration extends AbstractMigration
             ->addColumn('languages_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
             ->addIndex(array('languages_code'), array('unique' => true))
             ->save();
-        $this->execute('INSERT INTO vcms_languages (languages_code, languages_name, languages_native) VALUES ("vi", "Vietnamese", "Tiếng Việt")');
-        $this->execute('INSERT INTO vcms_languages (languages_code, languages_name, languages_native) VALUES ("en", "English", "English")');
-        $this->execute('INSERT INTO vcms_languages (languages_code, languages_name, languages_native) VALUES ("ja", "Japanese", "日本語")');
-        $this->execute('INSERT INTO vcms_languages (languages_code, languages_name, languages_native) VALUES ("ko", "Korean", "한국어")');
-        $this->execute('INSERT INTO vcms_languages (languages_code, languages_name, languages_native) VALUES ("zh", "Chinese", "简体中文")');
     }
 }

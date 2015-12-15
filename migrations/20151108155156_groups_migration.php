@@ -37,7 +37,5 @@ class GroupsMigration extends AbstractMigration
             ->addColumn('groups_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
             ->addIndex(array('groups_title'), array('unique' => true))
             ->save();
-        $this->execute('INSERT INTO vcms_groups (groups_title) VALUES ("admin")');
-        $this->execute('INSERT INTO vcms_groups (groups_title) VALUES ("user")');
     }
 }
