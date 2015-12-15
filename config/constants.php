@@ -18,7 +18,9 @@ define('VS_LIBS_PATH', VS_ROOT_PATH . 'libraries' . DS);
 //Module path constant
 define('VS_MODULES_PATH', VS_ROOT_PATH . 'modules' . DS);
 //Core path constant
-define('VS_CORE_PATH', VS_ROOT_PATH . 'core' . DS);
+define('VS_CORE_PATH', VS_MODULES_PATH . 'cores' . DS);
+//Extend path constant
+define('VS_EXTEND_PATH', VS_MODULES_PATH . 'extends' . DS);
 //Log path constant
 define('VS_LOGS_PATH', VS_ROOT_PATH . 'logs' . DS);
 //Language path constant
