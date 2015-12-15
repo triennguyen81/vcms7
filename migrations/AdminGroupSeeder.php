@@ -2,7 +2,7 @@
 
 use Phinx\Seed\AbstractSeed;
 
-class GroupAdminSeeder extends AbstractSeed
+class AdminGroupSeeder extends AbstractSeed
 {
     /**
      * Run Method.

@@ -47,8 +47,8 @@ spl_autoload_register(function ($className) {
             $length = strlen(substr($className, -strlen($value)));
             $moduleName = substr($className, 2, -$length);
             $path = array(
-                VS_CORE_PATH . $moduleName . DS . $className . PHP_EXT,
-                VS_MODULES_PATH . $moduleName . DS . $className . PHP_EXT,
+                VS_MODULES_PATH . 'cores' . DS . $moduleName . DS . $className . PHP_EXT,
+                VS_MODULES_PATH . 'extends' . DS . $moduleName . DS . $className . PHP_EXT,
             );
             foreach ($path as $value) {
                 if (file_exists($value)) {

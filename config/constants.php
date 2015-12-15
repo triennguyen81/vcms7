@@ -15,10 +15,10 @@ define('TABLE_PREFIX', 'vcms_');
 define('VS_VENDOR_PATH', VS_ROOT_PATH . 'vendor' . DS);
 //CMS path constant
 define('VS_LIBS_PATH', VS_ROOT_PATH . 'libraries' . DS);
-//Core path constant
-define('VS_CORE_PATH', VS_ROOT_PATH . 'core' . DS);
 //Module path constant
 define('VS_MODULES_PATH', VS_ROOT_PATH . 'modules' . DS);
+//Core path constant
+define('VS_CORE_PATH', VS_ROOT_PATH . 'core' . DS);
 //Log path constant
 define('VS_LOGS_PATH', VS_ROOT_PATH . 'logs' . DS);
 //Language path constant
