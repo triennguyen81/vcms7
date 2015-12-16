@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Class VSBackend
+ * Class VSBackendController
  * The heart of the application
  */
-class VSBackend
+class VSBackendController extends VSController
 {
     /** @var mixed Instance of the controller */
     private $controller;
@@ -23,6 +23,8 @@ class VSBackend
      */
     public function __construct()
     {
+        parent::__construct();
+
         // create array with URL parts in $url
         $this->splitUrl();
 
