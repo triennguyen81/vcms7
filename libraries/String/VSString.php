@@ -12,6 +12,18 @@ class VSString
     {
     }
 
+    public static function getModuleName($controlName = '')
+    {
+        $arr = array('Controller', 'Model');
+        foreach ($arr as $key => $value) {
+            if (strpos($controlName, $value) !== false) {
+                $length     = strlen(substr($controlName, -strlen($value)));
+                $moduleName = substr($controlName, 2, -$length);
+                return $moduleName;
+            }
+        }
+    }
+
     public static function matchUrls($str = '')
     {
         $result = Match::getUrls($str);

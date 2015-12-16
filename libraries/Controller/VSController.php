@@ -9,10 +9,7 @@
 class VSController
 {
     public $model;
-
-    /** @var View View The view object */
     public $view;
-
     public static $loadPath = '';
 
     /**
@@ -25,8 +22,7 @@ class VSController
         VSSession::init();
 
         $this->model = new VSModel();
-        // create a view object to be able to use it inside a controller, like $this->view->render();
-        $this->view = new VSView();
+        $this->view  = new VSView();
     }
 
     public static function setPath($path)
@@ -50,34 +46,25 @@ class VSController
         return $path;
     }
 
-    public static function loadWithPath($controlName = '', $funcName = 'index', $path)
+    public static function loadWithPath($className = '', $funcName = 'index', $path)
     {
         self::setPath($path);
 
-        self::load($controlName, $funcName);
+        self::load($className, $funcName);
 
         self::resetPath();
     }
 
-    public static function load($controlName = '', $funcName = 'index')
+    public static function load($className = '', $funcName = 'index')
     {
-        $arr = array('Controller');
-        foreach ($arr as $key => $value) {
-            if (strpos($controlName, $value) !== false) {
-                $length     = strlen(substr($controlName, -strlen($value)));
-                $moduleName = substr($controlName, 2, -$length);
-                $path       = array(
-                    VS_CORE_PATH . $moduleName . DS . $controlName . PHP_EXT,
-                    VS_EXTEND_PATH . $moduleName . DS . $controlName . PHP_EXT,
-                );
-                foreach ($path as $value) {
-                    if (file_exists($value)) {
-                        include $value;
-                        $load = new $controlName();
-                        if (method_exists($load, $funcName)) {
-                            $load->$funcName();
-                        }
-                    }
+        $moduleName = VSString::getModuleName($className);
+        $paths      = VSArray::getModulePaths($moduleName, $className);
+        foreach ($paths as $value) {
+            if (file_exists($value)) {
+                include $value;
+                $load = new $className();
+                if (method_exists($load, $funcName)) {
+                    $load->$funcName();
                 }
             }
         }

@@ -263,39 +263,39 @@ class VSView
         self::resetPath();
     }
 
-    public static function make($viewName = '', $viewData = array())
+    public static function make($object, $viewName = '', $viewData = array())
     {
-        if (preg_match('/\./i', $viewName)) {
-            $viewName = str_replace('.', '/', $viewName);
-        }
-
-        // $path = VIEWS_PATH . $viewName . '.php';
-        $path = self::getPath() . $viewName . '.php';
-
-        if (!file_exists($path)) {
-
-            Log::warning("View $viewName not exists!");
-        }
-
-        if (!$loadCache = self::loadCache($path)) {
-            $total_data = count($viewData);
-
-            if ($total_data > 0) {
-                extract($viewData);
+        $className  = get_class($object);
+        $moduleName = VSString::getModuleName($className);
+        $paths      = VSArray::getViewPaths($moduleName, $viewName);
+        foreach ($paths as $value) {
+            if (file_exists($value)) {
+                include $value;
+                return;
             }
-
-            extract(System::$listVar['global']);
-
-            if (isset(System::$listVar[$viewName])) {
-                extract(System::$listVar[$viewName]);
-            }
-
-            include $path;
-
-            self::saveCache($path);
-        } else {
-            echo $loadCache;
         }
+
+        /*$path = self::getPath() . $viewName . '.php';
+
+    if (!file_exists($path)) {
+
+    VSLog::warning("View $viewName not exists!");
+    }
+
+    if (!$loadCache = self::loadCache($path)) {
+
+    extract(VSSystem::$listVar['global']);
+
+    if (isset(VSSystem::$listVar[$viewName])) {
+    extract(VSSystem::$listVar[$viewName]);
+    }
+
+    include $path;
+
+    self::saveCache($path);
+    } else {
+    echo $loadCache;
+    }*/
     }
 
     public static function loadCache($path)

@@ -278,25 +278,16 @@ class VSModel
         self::resetPath();
     }
 
-    public static function load($controlName = '', $funcName = 'index')
+    public static function load($className = '', $funcName = 'index')
     {
-        $arr = array('Model');
-        foreach ($arr as $key => $value) {
-            if (strpos($controlName, $value) !== false) {
-                $length     = strlen(substr($controlName, -strlen($value)));
-                $moduleName = substr($controlName, 2, -$length);
-                $path       = array(
-                    VS_CORE_PATH . $moduleName . DS . $controlName . PHP_EXT,
-                    VS_EXTEND_PATH . $moduleName . DS . $controlName . PHP_EXT,
-                );
-                foreach ($path as $value) {
-                    if (file_exists($value)) {
-                        include $value;
-                        $load = new $controlName();
-                        if (method_exists($load, $funcName)) {
-                            $load->$funcName();
-                        }
-                    }
+        $moduleName = VSString::getModuleName($className);
+        $paths      = VSArray::getViewPaths($moduleName, $className);
+        foreach ($paths as $value) {
+            if (file_exists($value)) {
+                include $value;
+                $load = new $className();
+                if (method_exists($load, $funcName)) {
+                    $load->$funcName();
                 }
             }
         }
