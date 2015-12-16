@@ -76,12 +76,12 @@ class VSBackendController extends VSController
     {
         // check for controller: no controller given ? then make controller = default controller (from config)
         if (!$this->controller_name) {
-            $this->controller_name = VSConfig::getAdmin('default_controller');
+            $this->controller_name = VSConfig::getSite('default_admin_controller');
         }
 
         // check for action: no action given ? then make action = default action (from config)
         if (!$this->action_name or (strlen($this->action_name) == 0)) {
-            $this->action_name = VSConfig::getAdmin('default_action');
+            $this->action_name = VSConfig::getSite('default_admin_action');
         }
 
         // rename controller name to real controller class/file name ("index" to "IndexController")

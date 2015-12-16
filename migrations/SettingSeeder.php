@@ -68,13 +68,6 @@ class SettingSeeder extends AbstractSeed
                 'settings_setting_groups_id' => 1,
                 'settings_module_class'      => '',
                 'settings_type'              => 1,
-                'settings_key'               => 'FB_URL',
-                'settings_value'             => 'https://www.facebook.com/',
-            ),
-            array(
-                'settings_setting_groups_id' => 1,
-                'settings_module_class'      => '',
-                'settings_type'              => 1,
                 'settings_key'               => 'TWITTER_URL',
                 'settings_value'             => 'https://twitter.com/',
             ),

@@ -17,7 +17,6 @@ class GroupSeeder extends AbstractSeed
         $data = array(
             array(
                 'groups_title' => 'Admin',
-                'groups_title' => 'User',
             ),
         );
 

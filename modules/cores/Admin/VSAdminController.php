@@ -12,6 +12,8 @@ class VSAdminController extends VSBackendController
         parent::__construct();
 
         $this->model = new VSAdminModel();
+
+        $this->index();
     }
 
     public function index()
