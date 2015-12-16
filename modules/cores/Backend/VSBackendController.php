@@ -26,33 +26,33 @@ class VSBackendController extends VSController
         parent::__construct();
 
         // create array with URL parts in $url
-        $this->splitUrl();
+        /*$this->splitUrl();
 
-        $default_controller = substr($_SERVER['REQUEST_URI'], -strlen(VSConfig::getAdmin('default_controller')));
-        $base_uri           = substr($_SERVER['REQUEST_URI'], 0, strlen($_SERVER['REQUEST_URI']) - strlen($default_controller));
-        if ($default_controller == VSConfig::getAdmin('default_controller')) {
-            VSRedirect::to($base_uri . $default_controller . PHP_EXT);
-        }
+    $default_controller = substr($_SERVER['REQUEST_URI'], -strlen(VSConfig::getAdmin('default_controller')));
+    $base_uri           = substr($_SERVER['REQUEST_URI'], 0, strlen($_SERVER['REQUEST_URI']) - strlen($default_controller));
+    if ($default_controller == VSConfig::getAdmin('default_controller')) {
+    VSRedirect::to($base_uri . $default_controller . PHP_EXT);
+    }
 
-        // creates controller and action names (from URL input)
-        $this->createControllerAndActionNames();
+    // creates controller and action names (from URL input)
+    $this->createControllerAndActionNames();
 
-        $this->controller = new $this->controller_name();
+    $this->controller = new $this->controller_name();
 
-        // check for method: does such a method exist in the controller ?
-        if (method_exists($this->controller, $this->action_name)) {
-            if (!empty($this->parameters)) {
-                // call the method and pass arguments to it
-                call_user_func_array(array($this->controller, $this->action_name), $this->parameters);
-            } else {
-                // if no parameters are given, just call the method without parameters, like $this->index->index();
-                $this->controller->{$this->action_name}();
-            }
-        } else {
-            // load 404 error page
-            $this->controller = new VSErrorController();
-            $this->controller->error404();
-        }
+    // check for method: does such a method exist in the controller ?
+    if (method_exists($this->controller, $this->action_name)) {
+    if (!empty($this->parameters)) {
+    // call the method and pass arguments to it
+    call_user_func_array(array($this->controller, $this->action_name), $this->parameters);
+    } else {
+    // if no parameters are given, just call the method without parameters, like $this->index->index();
+    $this->controller->{$this->action_name}();
+    }
+    } else {
+    // load 404 error page
+    $this->controller = new VSErrorController();
+    $this->controller->error404();
+    }*/
     }
 
     /**
