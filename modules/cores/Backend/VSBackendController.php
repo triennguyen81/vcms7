@@ -133,9 +133,6 @@ class VSBackendController extends VSController
 
         /*if ($match = VSUri::match('^\/?admin\/forgotpass')) {
         $controlName = 'forgotpass';
-        }
-        if ($match = VSUri::match('^\/?admin\/register')) {
-        $controlName = 'register';
         }*/
 
         //}
