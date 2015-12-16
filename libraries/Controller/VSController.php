@@ -24,14 +24,6 @@ class VSController
         // always initialize a session
         VSSession::init();
 
-        // check session concurrency
-        VSAuth::checkSessionConcurrency();
-
-        // user is not logged in but has remember-me-cookie ? then try to login with cookie ("remember me" feature)
-        if (!VSSession::userIsLoggedIn() and VSRequest::cookie('remember_me')) {
-            header('location: ' . VSConfig::get('URL') . 'login/loginWithCookie');
-        }
-
         $this->model = new VSModel();
         // create a view object to be able to use it inside a controller, like $this->view->render();
         $this->view = new VSView();
@@ -69,48 +61,25 @@ class VSController
 
     public static function load($controlName = '', $funcName = 'index')
     {
-        // $funcOfController = '';
-
-        if (preg_match('/(\w+)\@(\w+)/i', $controlName, $matchesName)) {
-            $controlName = $matchesName[1];
-
-            // $funcOfController = $matchesName[2];
-
-            $funcName = $matchesName[2];
+        $arr = array('Controller');
+        foreach ($arr as $key => $value) {
+            if (strpos($controlName, $value) !== false) {
+                $length     = strlen(substr($controlName, -strlen($value)));
+                $moduleName = substr($controlName, 2, -$length);
+                $path       = array(
+                    VS_CORE_PATH . $moduleName . DS . $controlName . PHP_EXT,
+                    VS_EXTEND_PATH . $moduleName . DS . $controlName . PHP_EXT,
+                );
+                foreach ($path as $value) {
+                    if (file_exists($value)) {
+                        include $value;
+                        $load = new $controlName();
+                        if (method_exists($load, $funcName)) {
+                            $load->$funcName();
+                        }
+                    }
+                }
+            }
         }
-
-        // $path = CONTROLLERS_PATH . $controlName . '.php';
-        $path = self::getPath() . $controlName . '.php';
-
-        if (!file_exists($path)) {
-            Response::headerCode(404);
-
-            Log::warning('Controller <b>' . $controlName . '</b> not exists.');
-
-        }
-
-        include $path;
-
-        if (preg_match('/.*?\/(\w+)$/i', $controlName, $matches)) {
-            $controlName = $matches[1];
-        }
-
-        $load = new $controlName();
-
-        if (!isset($funcName[0])) {
-            $funcName = 'index';
-        }
-
-        $funcName = ($funcName == 'index') ? $funcName : 'get' . ucfirst($funcName);
-
-        if (!method_exists($load, $funcName)) {
-            Response::headerCode(404);
-
-            Log::warning('Function <b>' . $funcName . '</b> not exists inside controller <b>' . $controlName . '</b> .');
-
-        }
-
-        $load->$funcName();
-
     }
 }

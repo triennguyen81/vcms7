@@ -6,85 +6,147 @@
  */
 class VSBackendController extends VSController
 {
-    /** @var mixed Instance of the controller */
-    private $controller;
-
-    /** @var array URL parameters, will be passed to used controller-method */
-    private $parameters = array();
-
-    /** @var string Just the name of the controller, useful for checks inside the view ("where am I ?") */
-    private $controller_name;
-
-    /** @var string Just the name of the controller's method, useful for checks inside the view ("where am I ?") */
-    private $action_name;
-
-    /**
-     * Start the application, analyze URL elements, call according controller/method or relocate to fallback location
-     */
     public function __construct()
     {
         parent::__construct();
-
-        // create array with URL parts in $url
-        /*$this->splitUrl();
-
-    $default_controller = substr($_SERVER['REQUEST_URI'], -strlen(VSConfig::getAdmin('default_controller')));
-    $base_uri           = substr($_SERVER['REQUEST_URI'], 0, strlen($_SERVER['REQUEST_URI']) - strlen($default_controller));
-    if ($default_controller == VSConfig::getAdmin('default_controller')) {
-    VSRedirect::to($base_uri . $default_controller . PHP_EXT);
     }
 
-    // creates controller and action names (from URL input)
-    $this->createControllerAndActionNames();
-
-    $this->controller = new $this->controller_name();
-
-    // check for method: does such a method exist in the controller ?
-    if (method_exists($this->controller, $this->action_name)) {
-    if (!empty($this->parameters)) {
-    // call the method and pass arguments to it
-    call_user_func_array(array($this->controller, $this->action_name), $this->parameters);
-    } else {
-    // if no parameters are given, just call the method without parameters, like $this->index->index();
-    $this->controller->{$this->action_name}();
-    }
-    } else {
-    // load 404 error page
-    $this->controller = new VSErrorController();
-    $this->controller->error404();
-    }*/
-    }
-
-    /**
-     * Get and split the URL
-     */
-    private function splitUrl()
+    public function index()
     {
-        // put URL parts into according properties
-        $this->controller_name = !empty(VSUri::segment(1)) ? VSUri::segment(1) : null;
-        $this->action_name     = !empty(VSUri::segment(2)) ? VSUri::segment(2) : null;
 
-        // rebase array keys and store the URL parameters
-        //$this->parameters = array_values($url);
-    }
+        $controlName = 'VSAdminController';
 
-    /**
-     * Checks if controller and action names are given. If not, default values are put into the properties.
-     * Also renames controller to usable name.
-     */
-    private function createControllerAndActionNames()
-    {
-        // check for controller: no controller given ? then make controller = default controller (from config)
-        if (!$this->controller_name) {
-            $this->controller_name = VSConfig::getSite('default_admin_controller');
+        /*CustomPlugins::load('before_admincp_start');
+        Domain::checkAdminCP();*/
+
+        /*if (Cookie::has('userid')) {
+        $groupid = Users::getCookieGroupId();
+
+        if ((int) $groupid > 0) {
+        $valid = UserGroups::getPermission(Users::getCookieGroupId(), 'can_view_admincp');
+
+        if ($valid != 'yes') {
+        Alert::make('You not have permission to view this page');
+        }
         }
 
-        // check for action: no action given ? then make action = default action (from config)
-        if (!$this->action_name or (strlen($this->action_name) == 0)) {
-            $this->action_name = VSConfig::getSite('default_admin_action');
+        // Auto load global data
+
+        $loadPath = ROOT_PATH . 'bootstrap/css/global/';
+
+        if (is_dir($loadPath)) {
+        $loadData = Dir::listFiles($loadPath . 'admincp/');
+
+        if (isset($loadData[0])) {
+        $total = count($loadData);
+
+        $result = array();
+
+        $li = '';
+
+        // print_r($loadData);die();
+
+        if ((int) $total > 0) {
+        for ($i = 0; $i < $total; $i++) {
+
+        if (!preg_match('/.*?\.css/i', $loadData[$i])) {
+        continue;
         }
 
-        // rename controller name to real controller class/file name ("index" to "IndexController")
-        $this->controller_name = VS . ucwords($this->controller_name) . 'Controller';
+        $li .= '<script src="' . ROOT_URL . 'bootstrap/css/global/admincp/' . $loadData[$i] . '"></script>';
+        }
+
+        System::defineGlobalVar('cssGlobal', serialize($li));
+        }
+
+        }
+        }
+
+        // Auto load global data
+
+        // Auto load global data
+
+        $loadPath = ROOT_PATH . 'bootstrap/js/global/';
+
+        if (is_dir($loadPath)) {
+        $loadData = Dir::listFiles($loadPath . 'admincp/');
+
+        if (isset($loadData[0])) {
+        $total = count($loadData);
+
+        $result = array();
+
+        $li = '';
+
+        // print_r($loadData);die();
+
+        if ((int) $total > 0) {
+        for ($i = 0; $i < $total; $i++) {
+
+        if (!preg_match('/.*?\.js/i', $loadData[$i])) {
+        continue;
+        }
+
+        $li .= '<script src="' . ROOT_URL . 'bootstrap/js/global/admincp/' . $loadData[$i] . '"></script>';
+        }
+
+        System::defineGlobalVar('jsGlobal', serialize($li));
+        }
+
+        }
+        }
+
+        // Auto load global data
+
+        $uriStr = System::getUri();
+
+        $pageName = 'dashboard';
+
+        if (preg_match('/admincp\/(\w+)/i', $uriStr, $match)) {
+        $pageName = $match[1];
+        }
+
+        $controlName = 'admincp/control' . ucfirst($pageName);
+
+        $default_adminpage_method = trim(System::getSetting('default_adminpage_method', 'none'));
+
+        if ($default_adminpage_method == 'url') {
+        $default_adminpage = trim(System::getSetting('default_adminpage_url', 'admincp/'));
+
+        if ($default_adminpage != 'admincp/' && System::getUri() == 'admincp/') {
+        $beginUri = 'admincp';
+
+        if ($default_adminpage[0] != '/') {
+        $beginUri .= '/';
+        }
+
+        System::setUri($beginUri . $default_adminpage);
+        }
+        }
+
+        if ($match = Uri::match('^\/?admincp\/(\w+)')) {
+        $controlName = 'admincp/control' . ucfirst($match[1]);
+
+        }
+        } else {*/
+        $controlName = 'VSAdminLoginController';
+
+        /*if ($match = VSUri::match('^\/?admin\/forgotpass')) {
+        $controlName = 'forgotpass';
+        }
+        if ($match = VSUri::match('^\/?admin\/register')) {
+        $controlName = 'register';
+        }*/
+
+        //}
+
+        /*$codeHead = Plugins::load('admincp_header');
+        $codeHead = is_array($codeHead) ? '' : $codeHead;
+        $codeFooter = Plugins::load('admincp_footer');
+        $codeFooter = is_array($codeFooter) ? '' : $codeFooter;
+        System::defineGlobalVar('admincp_header', $codeHead);
+        System::defineGlobalVar('admincp_footer', $codeFooter);*/
+
+        VSController::load($controlName);
     }
 }

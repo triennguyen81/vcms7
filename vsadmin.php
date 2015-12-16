@@ -8,5 +8,5 @@
 define('VS_ADMIN', true);
 //Load file main
 require 'main.php';
-//Admin
-$vsAdmin = new VSAdminController();
+//Backend
+VSController::load('VSBackendController');

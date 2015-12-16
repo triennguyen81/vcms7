@@ -133,7 +133,7 @@ class VSUri
 
     public static function get()
     {
-        $uri = System::getUri();
+        $uri = VSSystem::getUri();
 
         return $uri;
     }
@@ -147,7 +147,7 @@ class VSUri
 
     public static function getNext($uriName)
     {
-        $uri = System::getUri();
+        $uri = VSSystem::getUri();
 
         if (!isset($uri[1])) {
             return false;
@@ -174,7 +174,7 @@ class VSUri
     }
     public static function has($uriName)
     {
-        $uri = System::getUri();
+        $uri = VSSystem::getUri();
 
         if (!isset($uri[1])) {
             return false;
@@ -189,7 +189,7 @@ class VSUri
 
     public static function match($uriName)
     {
-        $uri = System::getUri();
+        $uri = VSSystem::getUri();
 
         if (!isset($uri[1])) {
             return false;
@@ -203,7 +203,7 @@ class VSUri
     }
     public static function matchOnly($uriName)
     {
-        $uri = System::getUri();
+        $uri = VSSystem::getUri();
 
         if (!isset($uri[1])) {
             return false;
@@ -217,7 +217,7 @@ class VSUri
     }
     public static function allow($uriName)
     {
-        $uri = System::getUri();
+        $uri = VSSystem::getUri();
 
         if (!isset($uri[1])) {
             return false;

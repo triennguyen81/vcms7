@@ -53,7 +53,7 @@ class VSTheme
 
     public static function checkThemeConfig()
     {
-        $themePath = System::getThemePath();
+        $themePath = VSSystem::getThemePath();
 
         if (!file_exists($themePath . 'config.php')) {
             return false;
@@ -90,7 +90,7 @@ class VSTheme
 
     public static function checkThemePrefix()
     {
-        $themeName = System::getThemeName();
+        $themeName = VSSystem::getThemeName();
 
         $filePath = ROOT_PATH . 'application/caches/theme/' . $themeName . '.cache';
 
@@ -148,7 +148,7 @@ class VSTheme
                     return false;
                 }
 
-                System::setTheme($theme, 'yes');
+                VSSystem::setTheme($theme, 'yes');
 
                 Cookie::make('changed_domain', $theDomain, 1440 * 7);
             }
@@ -290,7 +290,7 @@ class VSTheme
             throw new Exception("This theme not valid.");
         }
 
-        $oldthemeName = System::getThemeName();
+        $oldthemeName = VSSystem::getThemeName();
 
         if (class_exists('CustomPlugins')) {
             CustomPlugins::removeByPath($oldthemeName);
@@ -355,13 +355,13 @@ class VSTheme
 
     public static function getDefault()
     {
-        $path = ROOT_PATH . 'contents/themes/' . System::getThemeName() . '/';
+        $path = ROOT_PATH . 'contents/themes/' . VSSystem::getThemeName() . '/';
 
         $resultData = array();
 
         $resultData = file($path . 'info.txt');
 
-        $resultData['name'] = System::getThemeName();
+        $resultData['name'] = VSSystem::getThemeName();
 
         return $resultData;
     }
@@ -410,7 +410,7 @@ class VSTheme
 
     public static function loadShortCode()
     {
-        $path = System::getThemePath() . 'shortcode.php';
+        $path = VSSystem::getThemePath() . 'shortcode.php';
 
         if (!file_exists($path)) {
             return false;
@@ -432,7 +432,7 @@ class VSTheme
 
     public static function controller($pageName, $func = 'index', $otherPath = '')
     {
-        $themePath = System::getThemePath() . 'controller/';
+        $themePath = VSSystem::getThemePath() . 'controller/';
 
         if (isset($otherPath[1])) {
             $themePath = $otherPath;
@@ -443,7 +443,7 @@ class VSTheme
 
     public static function model($pageName, $otherPath = '')
     {
-        $themePath = System::getThemePath() . 'model/';
+        $themePath = VSSystem::getThemePath() . 'model/';
 
         if (isset($otherPath[1])) {
             $themePath = $otherPath;
@@ -454,7 +454,7 @@ class VSTheme
 
     public static function view($pageName, $inputData = array(), $otherPath = '')
     {
-        $themePath = System::getThemePath() . 'view/';
+        $themePath = VSSystem::getThemePath() . 'view/';
 
         if (isset($otherPath[1])) {
             $themePath = $otherPath;

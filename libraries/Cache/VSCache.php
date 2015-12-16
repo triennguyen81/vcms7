@@ -44,7 +44,7 @@ class VSCache
 
     public static function savePage($addPath = '', $extension = '.template')
     {
-        $keyName = System::getUri();
+        $keyName = VSSystem::getUri();
 
         $keyName = isset($keyName[1]) ? $keyName : 'defaultHome';
 
@@ -81,7 +81,7 @@ class VSCache
             return false;
         }
 
-        $keyName = System::getUri();
+        $keyName = VSSystem::getUri();
 
         $keyName = isset($keyName[1]) ? $keyName : 'defaultHome';
 

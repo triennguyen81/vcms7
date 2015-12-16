@@ -123,7 +123,7 @@ class VSRoute
 
                 $routeName = str_replace('/', '\/', $routeName);
 
-                $uri = System::getUri();
+                $uri = VSSystem::getUri();
 
                 if (preg_match('/^' . $routeName . '/i', $uri)) {
 
@@ -197,7 +197,7 @@ class VSRoute
 
     public static function get($routeName = '', $controllerName)
     {
-        $uri = System::getUri();
+        $uri = VSSystem::getUri();
 
         $varObject = '';
 

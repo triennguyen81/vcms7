@@ -25,7 +25,7 @@ class VSRender
     public static function dateFormat($inputDate)
     {
         // $formatStr=GlobalCMS::$setting['default_dateformat'];
-        $formatStr = System::getDateFormat();
+        $formatStr = VSSystem::getDateFormat();
 
         // echo $formatStr;die();
 

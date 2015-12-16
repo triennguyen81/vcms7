@@ -63,12 +63,10 @@ spl_autoload_register(function ($className) {
 //Debug
 $vsDebug = new VSDebug();
 //Setting
-$vsSettingModel = new VSSettingModel();
-$vsSettingModel->init();
+VSModel::load('VSSettingModel', 'init');
 //Lang
-$vsLangItemModel = new VSLangItemModel();
-$vsLangItemModel->init();
+VSModel::load('VSLangItemModel', 'init');
 //Path
-$vsPathModel = new VSPathModel();
+VSModel::load('VSPathModel');
 //Module
-$vsModuleModel = new VSModuleModel();
+VSModel::load('VSModuleModel');

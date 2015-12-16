@@ -11,6 +11,7 @@ class VSModel
     protected $table;
     protected $primaryKey;
     protected $variables;
+    public static $loadPath = '';
 
     public function __construct($data = array())
     {
@@ -248,4 +249,56 @@ class VSModel
         return $this->db->delete($this->table, $where)->affectedRows();
     }
 
+    public static function setPath($path)
+    {
+        $path = !isset($path[2]) ? MODELS_PATH : $path;
+
+        self::$loadPath = $path;
+    }
+
+    public static function resetPath()
+    {
+        self::$loadPath = MODELS_PATH;
+    }
+
+    public static function getPath()
+    {
+        $path = !isset(self::$loadPath[2]) ? MODELS_PATH : self::$loadPath;
+
+        self::$loadPath = $path;
+
+        return $path;
+    }
+    public static function loadWithPath($modelName = '', $path)
+    {
+        self::setPath($path);
+
+        self::load($modelName);
+
+        self::resetPath();
+    }
+
+    public static function load($controlName = '', $funcName = 'index')
+    {
+        $arr = array('Model');
+        foreach ($arr as $key => $value) {
+            if (strpos($controlName, $value) !== false) {
+                $length     = strlen(substr($controlName, -strlen($value)));
+                $moduleName = substr($controlName, 2, -$length);
+                $path       = array(
+                    VS_CORE_PATH . $moduleName . DS . $controlName . PHP_EXT,
+                    VS_EXTEND_PATH . $moduleName . DS . $controlName . PHP_EXT,
+                );
+                foreach ($path as $value) {
+                    if (file_exists($value)) {
+                        include $value;
+                        $load = new $controlName();
+                        if (method_exists($load, $funcName)) {
+                            $load->$funcName();
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

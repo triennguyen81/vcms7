@@ -21,27 +21,27 @@ class VSUrl
 
     public static function category($inputData)
     {
-        $url = System::getUrl() . 'category/' . trim($inputData['friendly_url']);
+        $url = VSSystem::getUrl() . 'category/' . trim($inputData['friendly_url']);
 
         return $url;
     }
 
     public static function tag($inputData)
     {
-        $url = System::getUrl() . 'tag/' . trim($inputData['title']);
+        $url = VSSystem::getUrl() . 'tag/' . trim($inputData['title']);
 
         return $url;
     }
 
     public static function post($inputData)
     {
-        $url = System::getUrl() . 'post/' . trim($inputData['friendly_url']) . '.html';
+        $url = VSSystem::getUrl() . 'post/' . trim($inputData['friendly_url']) . '.html';
 
         return $url;
     }
     public static function page($inputData)
     {
-        $url = System::getUrl() . 'page/' . trim($inputData['friendly_url']) . '.html';
+        $url = VSSystem::getUrl() . 'page/' . trim($inputData['friendly_url']) . '.html';
 
         return $url;
     }
