@@ -417,7 +417,7 @@ class ConfigLite implements ArrayAccess, IteratorAggregate, Countable, Serializa
             return $default;
         }
         throw new Config_Lite_Exception_UnexpectedValue(
-            'key not found, no default value given.'
+            'key not found, no default value given.' . $sec . $key . $default
         );
     }
 

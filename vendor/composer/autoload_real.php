@@ -40,11 +40,20 @@ class ComposerAutoloaderInitd35faae60384ca129efa553052749ea2
 
         $loader->register(true);
 
+        $includeFiles = require __DIR__ . '/autoload_files.php';
+        foreach ($includeFiles as $fileIdentifier => $file) {
+            composerRequired35faae60384ca129efa553052749ea2($fileIdentifier, $file);
+        }
+
         return $loader;
     }
 }
 
-function composerRequired35faae60384ca129efa553052749ea2($file)
+function composerRequired35faae60384ca129efa553052749ea2($fileIdentifier, $file)
 {
-    require $file;
+    if (empty($GLOBALS['__composer_autoload_files'][$fileIdentifier])) {
+        require $file;
+
+        $GLOBALS['__composer_autoload_files'][$fileIdentifier] = true;
+    }
 }

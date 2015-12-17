@@ -3,12 +3,15 @@
  * Class VSModel
  */
 
+error_reporting(E_ALL ^ E_STRICT);
+
 class VSModel
 {
     private $db;
     protected $table;
     protected $primaryKey;
     protected $variables;
+    public static $loadPath = '';
 
     public function __construct($data = array())
     {
@@ -45,6 +48,35 @@ class VSModel
     }
 
     /**
+     * Query method
+     * @param  string $strSql
+     * @param  array  $arrayBindWhereParam
+     * @return array
+     */
+    public function query($strSql, $arrayBindWhereParam = array())
+    {
+        return $this->db->pdoQuery($strSql, $arrayBindWhereParam)->results();
+    }
+
+    /**
+     * All method
+     * @return array
+     */
+    public function all()
+    {
+        return $this->db->select($this->table)->results();
+    }
+
+    /**
+     * Get method
+     * @return array
+     */
+    public function get($columns = array(), $where = array(), $sqlOther = '')
+    {
+        return $this->db->select($this->table, $columns, $where, $sqlOther)->results();
+    }
+
+    /**
      * Get Last Insert id by Insert query
      *
      * @return integer
@@ -76,41 +108,12 @@ class VSModel
     }
 
     /**
-     * Save method
-     * @param  integer $id
-     * @return affectedRows
+     * First method
+     * @return array
      */
-    public function save($id = "0")
+    public function first($columns = array(), $where = array())
     {
-        $data = $this->variables;
-        unset($data[$this->primaryKey]);
-        $whereConditions = array($this->primaryKey => $id);
-
-        return $this->db->update($this->table, $data, $whereConditions)->affectedRows();
-    }
-
-    /**
-     * Create method
-     * @return getLastInsertId
-     */
-    public function create()
-    {
-        $data = $this->variables;
-        unset($data[$this->primaryKey]);
-        return $this->db->insert($this->table, $data)->getLastInsertId();
-    }
-
-    /**
-     * Delete method
-     * @param  integer $id
-     * @return affectedRows
-     */
-    public function delete($id = "")
-    {
-        $id              = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
-        $whereConditions = array($this->primaryKey => $id);
-
-        return $this->db->delete($this->table, $whereConditions)->affectedRows();
+        return $this->db->select($this->table, $columns, $where, 'ORDER BY ' . $this->primaryKey . ' DESC LIMIT 1')->result();
     }
 
     /**
@@ -120,19 +123,10 @@ class VSModel
      */
     public function find($id = "")
     {
-        $id              = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
-        $whereConditions = array($this->primaryKey => $id);
+        $id    = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
+        $where = array($this->primaryKey => $id);
 
-        return $this->db->select($this->table, '', $whereConditions, 'LIMIT 1')->results();
-    }
-
-    /**
-     * All method
-     * @return array
-     */
-    public function all()
-    {
-        return $this->db->select($this->table)->results();
+        return $this->db->select($this->table, '', $where, 'LIMIT 1')->results();
     }
 
     /**
@@ -192,6 +186,110 @@ class VSModel
     {
         if ($field) {
             return $this->db->pdoQuery("SELECT COUNT(" . $field . ")" . " FROM " . $this->table)->results();
+        }
+    }
+
+    /**
+     * Insert method
+     * @param  array $data
+     * @return integer
+     */
+    public function insert($data)
+    {
+        return $this->db->insert($this->table, $data)->getLastInsertId();
+    }
+
+    /**
+     * Create method
+     * @return getLastInsertId
+     */
+    public function create()
+    {
+        $data = $this->variables;
+        unset($data[$this->primaryKey]);
+        return $this->db->insert($this->table, $data)->getLastInsertId();
+    }
+
+    /**
+     * Update method
+     * @param  array $data
+     * @param  array  $where
+     * @param  string $sqlOther
+     * @return array
+     */
+    public function update($data, $where = array(), $sqlOther = '')
+    {
+        return $this->db->update($this->table, $data, $where, $sqlOther)->affectedRows();
+    }
+
+    /**
+     * Save method
+     * @param  integer $id
+     * @return affectedRows
+     */
+    public function save($id = "0")
+    {
+        $data = $this->variables;
+        unset($data[$this->primaryKey]);
+        $where = array($this->primaryKey => $id);
+
+        return $this->db->update($this->table, $data, $where)->affectedRows();
+    }
+
+    /**
+     * Delete method
+     * @param  integer $id
+     * @return affectedRows
+     */
+    public function delete($id = "")
+    {
+        $id    = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
+        $where = array($this->primaryKey => $id);
+
+        return $this->db->delete($this->table, $where)->affectedRows();
+    }
+
+    public static function setPath($path)
+    {
+        $path = !isset($path[2]) ? MODELS_PATH : $path;
+
+        self::$loadPath = $path;
+    }
+
+    public static function resetPath()
+    {
+        self::$loadPath = MODELS_PATH;
+    }
+
+    public static function getPath()
+    {
+        $path = !isset(self::$loadPath[2]) ? MODELS_PATH : self::$loadPath;
+
+        self::$loadPath = $path;
+
+        return $path;
+    }
+    public static function loadWithPath($modelName = '', $path)
+    {
+        self::setPath($path);
+
+        self::load($modelName);
+
+        self::resetPath();
+    }
+
+    public static function load($className = '', $funcName = 'index')
+    {
+        $moduleName = VSString::getModuleName($className);
+        $paths      = VSArray::getViewPaths($moduleName, $className);
+        foreach ($paths as $value) {
+            if (file_exists($value)) {
+                include $value;
+                $load = new $className();
+                if (method_exists($load, $funcName)) {
+                    $load->$funcName();
+                }
+            }
         }
     }
 }

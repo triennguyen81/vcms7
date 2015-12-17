@@ -41,19 +41,5 @@ class SettingsMigration extends AbstractMigration
             ->addIndex(array('settings_module_class', 'settings_type', 'settings_key'), array('unique' => true))
             ->addForeignKey('settings_setting_groups_id', 'vcms_setting_groups', 'setting_groups_id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
             ->save();
-        $this->execute('INSERT INTO vcms_settings (settings_setting_groups_id,settings_module_class,settings_type,settings_key,settings_value) VALUES (1,"",1,"MAX_UPLOAD_IMG","8")');
-        $this->execute('INSERT INTO vcms_settings (settings_setting_groups_id,settings_module_class,settings_type,settings_key,settings_value) VALUES (1,"",1,"MAX_IMG_SIZE","2000")');
-        $this->execute('INSERT INTO vcms_settings (settings_setting_groups_id,settings_module_class,settings_type,settings_key,settings_value) VALUES (1,"",1,"LANG_ADMIN","vi")');
-        $this->execute('INSERT INTO vcms_settings (settings_setting_groups_id,settings_module_class,settings_type,settings_key,settings_value) VALUES (1,"",1,"LANG_PUBLIC","vi")');
-        $this->execute('INSERT INTO vcms_settings (settings_setting_groups_id,settings_module_class,settings_type,settings_key,settings_value) VALUES (1,"",1,"GOOGLE_ANALYTICS","")');
-        $this->execute('INSERT INTO vcms_settings (settings_setting_groups_id,settings_module_class,settings_type,settings_key,settings_value) VALUES (1,"",1,"GOOGLE_SITE_VERIFICATION","")');
-        $this->execute('INSERT INTO vcms_settings (settings_setting_groups_id,settings_module_class,settings_type,settings_key,settings_value) VALUES (1,"",1,"FB_URL","https://www.facebook.com/")');
-        $this->execute('INSERT INTO vcms_settings (settings_setting_groups_id,settings_module_class,settings_type,settings_key,settings_value) VALUES (1,"",1,"TWITTER_URL","https://twitter.com/")');
-        $this->execute('INSERT INTO vcms_settings (settings_setting_groups_id,settings_module_class,settings_type,settings_key,settings_value) VALUES (1,"",1,"GPLUS_URL","https://plus.google.com/")');
-        $this->execute('INSERT INTO vcms_settings (settings_setting_groups_id,settings_module_class,settings_type,settings_key,settings_value) VALUES (1,"",1,"YOUTUBE_URL","https://www.youtube.com/")');
-        $this->execute('INSERT INTO vcms_settings (settings_setting_groups_id,settings_module_class,settings_type,settings_key,settings_value) VALUES (1,"",1,"IN_URL","http://www.linkedin.com/")');
-        $this->execute('INSERT INTO vcms_settings (settings_setting_groups_id,settings_module_class,settings_type,settings_key,settings_value) VALUES (1,"",1,"H1","Chào mừng quý khách đã ghé thăm website của chúng tôi !")');
-        $this->execute('INSERT INTO vcms_settings (settings_setting_groups_id,settings_module_class,settings_type,settings_key,settings_value) VALUES (1,"",1,"OFFLINE_CONTENT","")');
-
     }
 }

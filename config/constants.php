@@ -7,18 +7,24 @@
 define('VS', 'VS');
 //PHP extension constant
 define('PHP_EXT', '.php');
+//Ini extension constant
+define('INI_EXT', '.ini');
 //Table prefix
 define('TABLE_PREFIX', 'vcms_');
 //Vendor path constant
 define('VS_VENDOR_PATH', VS_ROOT_PATH . 'vendor' . DS);
 //CMS path constant
 define('VS_LIBS_PATH', VS_ROOT_PATH . 'libraries' . DS);
-//Core path constant
-define('VS_CORE_PATH', VS_ROOT_PATH . 'core' . DS);
 //Module path constant
 define('VS_MODULES_PATH', VS_ROOT_PATH . 'modules' . DS);
+//Core path constant
+define('VS_CORE_PATH', VS_MODULES_PATH . 'cores' . DS);
+//Extend path constant
+define('VS_EXTEND_PATH', VS_MODULES_PATH . 'extends' . DS);
 //Log path constant
 define('VS_LOGS_PATH', VS_ROOT_PATH . 'logs' . DS);
+//Language path constant
+define('VS_LANG_PATH', VS_ROOT_PATH . 'languages' . DS);
 //Please do not change this value
 define('VS_REST_URL', 'http://rest.vietsol.net/');
 //Config library file
@@ -29,12 +35,16 @@ define('DEBUG_LIBS_PATH', VS_VENDOR_PATH . 'tracy' . DS . 'src' . DS . 'tracy' .
 define('VARDUMP_LIBS_PATH', VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT);
 //Database driver library file
 define('DB_DRIVER_PATH', VS_VENDOR_PATH . 'PDO_Class_Wrapper' . DS . 'class' . DS . 'class.pdowrapper' . PHP_EXT);
+//ORM driver library file
+define('ORM_DRIVER_PATH', VS_VENDOR_PATH . 'PDOx' . DS . 'src' . DS . 'pdox.class' . PHP_EXT);
 //String library file
 define('STRING_LIBS_PATH', VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'StaticStringy' . PHP_EXT);
 //Datetime library file
 define('DATETIME_LIBS_PATH', VS_VENDOR_PATH . 'Carbon' . DS . 'src' . DS . 'Carbon' . DS . 'Carbon' . PHP_EXT);
 //Validate library file
 define('VALIDATE_LIBS_PATH', VS_VENDOR_PATH . 'GUMP' . DS . 'gump.class' . PHP_EXT);
+//Utilities library file
+define('UTILITIES_LIBS_PATH', VS_VENDOR_PATH . 'utilphp' . DS . 'src' . DS . 'utilphp' . DS . 'util' . PHP_EXT);
 //FCRUD library file
 define('FRUD_LIBS_PATH', VS_VENDOR_PATH . 'fcrud' . DS . 'fcrud' . DS . 'fcrud-class' . PHP_EXT);
 //Error log
