@@ -12,20 +12,20 @@ class VSArray
     {
     }
 
-    public function getModulePaths($moduleName, $controlName)
+    public static function getModulePaths($moduleName, $controlName = '')
     {
         $paths = array(
-            VS_CORE_PATH . $moduleName . DS . $controlName . PHP_EXT,
-            VS_EXTEND_PATH . $moduleName . DS . $controlName . PHP_EXT,
+            VS_CORE_PATH . $moduleName . DS . (!empty($controlName) ? $controlName . PHP_EXT : ''),
+            VS_EXTEND_PATH . $moduleName . DS . (!empty($controlName) ? $controlName . PHP_EXT : ''),
         );
         return $paths;
     }
 
-    public function getViewPaths($moduleName, $viewName)
+    public static function getViewPaths($moduleName, $viewName = '')
     {
         $paths = array(
-            VS_CORE_PATH . $moduleName . DS . 'views' . DS . $viewName . PHP_EXT,
-            VS_EXTEND_PATH . $moduleName . DS . 'views' . DS . $viewName . PHP_EXT,
+            VS_CORE_PATH . $moduleName . DS . 'views' . DS . (!empty($viewName) ? $viewName . PHP_EXT : ''),
+            VS_EXTEND_PATH . $moduleName . DS . 'views' . DS . (!empty($viewName) ? $viewName . PHP_EXT : ''),
         );
         return $paths;
     }

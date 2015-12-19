@@ -35,6 +35,9 @@ spl_autoload_register(function ($className) {
         foreach ($path as $value) {
             if (file_exists($value)) {
                 include $value;
+                if (method_exists($className, 'init')) {
+                    $className::init();
+                }
                 $load = true;
                 return;
             }

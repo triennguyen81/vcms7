@@ -111,9 +111,7 @@ class VSAdminLoginController extends VSController
         VSSystem::setTitle('Admin Panel');
 
         //VSView::make('headNonSB');
-
-        VSView::make($this, 'login', $postData);
-
+        $this->view->make($this, 'login', $postData);
         //VSView::make('footerNonSB');
     }
 }
