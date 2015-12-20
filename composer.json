@@ -1,5 +1,5 @@
 {
-    "require": {
+    "require-dev": {
         "robmorgan/phinx": "*",
         "fzaninotto/faker": "^1.5"
     }
