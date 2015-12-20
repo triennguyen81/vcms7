@@ -1,7 +1,7 @@
 <?php
 
-/* login.php */
-class __TwigTemplate_836ef5f646bcfe124b86f79916c951e6731115d60c6971419f455e1ad574a107 extends Twig_Template
+/* login.tpl */
+class __TwigTemplate_f9b6c251cbfe31e226c88e420b0d9e2d8d2bf4b9007a018e90c41fc6a232c1e9 extends Twig_Template
 {
     public function __construct(Twig_Environment $env)
     {
@@ -87,7 +87,7 @@ class __TwigTemplate_836ef5f646bcfe124b86f79916c951e6731115d60c6971419f455e1ad57
 
     public function getTemplateName()
     {
-        return "login.php";
+        return "login.tpl";
     }
 
     public function getDebugInfo()

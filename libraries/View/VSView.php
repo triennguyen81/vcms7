@@ -286,12 +286,11 @@ class VSView
                 } catch (Exception $e) {
                 }
                 // load template
-                $template = self::$twig->loadTemplate($viewName . PHP_EXT);
+                $template = self::$twig->loadTemplate($viewName . VIEW_EXT);
                 // set template variables
                 // render template
                 echo $template->render($viewData);
-
-                return;
+                exit;
             }
         }
         /*$path = self::getPath() . $viewName . '.php';
