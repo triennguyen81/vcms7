@@ -266,4 +266,11 @@ class VSDatabase
         return self::$db->delete($table, $where)->affectedRows();
     }
 
+    /**
+     * Log Query method
+     */
+    public function logQuery()
+    {
+        return $this->db->showQuery();
+    }
 }
