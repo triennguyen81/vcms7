@@ -36,7 +36,7 @@ define('VS_THEME_PATH', VS_ROOT_PATH . 'themes' . DS);
 //Admin theme path constant
 define('VS_ADMIN_THEME_PATH', VS_THEME_PATH . 'admin' . DS);
 //Vendor theme path constant
-define('VS_VENDOR_THEME_PATH', VS_THEME_PATH . 'admin' . DS . 'vendor' . DS);
+define('VS_VENDOR_THEME_PATH', VS_THEME_PATH . 'vendor' . DS);
 //Please do not change this value
 define('VS_REST_URL', 'http://rest.vietsol.net/');
 //Config library file

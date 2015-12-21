@@ -129,7 +129,7 @@ class VSBackendController extends VSController
 
         }
         } else {*/
-        $controlName = 'VSAdminController';
+        $controlName = 'VSAdminLoginController';
 
         /*if ($match = VSUri::match('^\/?admin\/forgotpass')) {
         $controlName = 'forgotpass';
