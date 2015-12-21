@@ -3,6 +3,7 @@
  * Class VSUri
  */
 
+require_once URI_LIBS_PATH;
 require_once UTILITIES_LIBS_PATH;
 use utilphp\util as util;
 

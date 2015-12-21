@@ -9,6 +9,8 @@ define('VS', 'VS');
 define('PHP_EXT', '.php');
 //Ini extension constant
 define('INI_EXT', '.ini');
+//View extension constant
+define('VIEW_EXT', '.tpl');
 //Table prefix
 define('TABLE_PREFIX', 'vcms_');
 //Vendor path constant
@@ -25,6 +27,14 @@ define('VS_EXTEND_PATH', VS_MODULES_PATH . 'extends' . DS);
 define('VS_LOGS_PATH', VS_ROOT_PATH . 'logs' . DS);
 //Language path constant
 define('VS_LANG_PATH', VS_ROOT_PATH . 'languages' . DS);
+//Cache path constant
+define('VS_CACHE_PATH', VS_ROOT_PATH . 'cache' . DS);
+//View Cache path constant
+define('VS_VIEWS_CACHE_PATH', VS_CACHE_PATH . 'views' . DS);
+//Theme path constant
+define('VS_THEME_PATH', VS_ROOT_PATH . 'themes' . DS);
+//Admin theme path constant
+define('VS_ADMIN_THEME_PATH', VS_THEME_PATH . 'admin' . DS);
 //Please do not change this value
 define('VS_REST_URL', 'http://rest.vietsol.net/');
 //Config library file
@@ -45,6 +55,10 @@ define('DATETIME_LIBS_PATH', VS_VENDOR_PATH . 'Carbon' . DS . 'src' . DS . 'Carb
 define('VALIDATE_LIBS_PATH', VS_VENDOR_PATH . 'GUMP' . DS . 'gump.class' . PHP_EXT);
 //Utilities library file
 define('UTILITIES_LIBS_PATH', VS_VENDOR_PATH . 'utilphp' . DS . 'src' . DS . 'utilphp' . DS . 'util' . PHP_EXT);
+//Template engine library file
+define('TEMPLATE_ENGINE_LIBS_PATH', VS_VENDOR_PATH . 'Twig' . DS . 'lib' . DS . 'Twig' . DS . 'Autoloader' . PHP_EXT);
+//Uri library file
+define('URI_LIBS_PATH', VS_VENDOR_PATH . 'src' . DS . 'lib' . DS . 'Twig' . DS . 'Autoloader' . PHP_EXT);
 //FCRUD library file
 define('FRUD_LIBS_PATH', VS_VENDOR_PATH . 'fcrud' . DS . 'fcrud' . DS . 'fcrud-class' . PHP_EXT);
 //Error log

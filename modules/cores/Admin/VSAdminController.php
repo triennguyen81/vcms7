@@ -18,9 +18,9 @@ class VSAdminController extends VSBackendController
 
     public function index()
     {
-        $vsSettingModel = new VSSettingModel();
+        /*$vsSettingModel = new VSSettingModel();
         $vsSettingModel->set('MAX_UPLOAD_IMG', 10);
-        s($vsSettingModel->get('MAX_UPLOAD_IMG'));
+        s($vsSettingModel->get('MAX_UPLOAD_IMG'));*/
 
         $arr = $this->model->all();
         foreach ($arr as $key => $value) {
@@ -30,7 +30,7 @@ class VSAdminController extends VSBackendController
         $arr = $this->model->find(1);
         d($arr);
         $arr = $this->model->first();
-        d($arr);
+        s($arr);
 
         $this->model->delete($this->model->getLastRowId());
 

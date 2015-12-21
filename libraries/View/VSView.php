@@ -4,11 +4,20 @@
  * Class VSView
  * The part that handles all the output
  */
+
+require_once TEMPLATE_ENGINE_LIBS_PATH;
+
 class VSView
 {
+    public static $loader;
+    public static $twig;
     public static $loadPath = '';
-
     public static $hasCache = 'no';
+
+    public static function init()
+    {
+        Twig_Autoloader::register();
+    }
 
     /**
      * simply includes (=shows) the view. this is done from the controller. In the controller, you usually say
@@ -108,7 +117,7 @@ class VSView
      *
      * @return bool Shows if the controller is used or not
      */
-    public static function checkForActiveController($filename, $navigation_controller)
+    public function checkForActiveController($filename, $navigation_controller)
     {
         $split_filename    = explode("/", $filename);
         $active_controller = $split_filename[0];
@@ -129,7 +138,7 @@ class VSView
      *
      * @return bool Shows if the action/method is used or not
      */
-    public static function checkForActiveAction($filename, $navigation_action)
+    public function checkForActiveAction($filename, $navigation_action)
     {
         $split_filename = explode("/", $filename);
         $active_action  = $split_filename[1];
@@ -150,7 +159,7 @@ class VSView
      *
      * @return bool
      */
-    public static function checkForActiveControllerAndAction($filename, $navigation_controller_and_action)
+    public function checkForActiveControllerAndAction($filename, $navigation_controller_and_action)
     {
         $split_filename    = explode("/", $filename);
         $active_controller = $split_filename[0];
@@ -179,29 +188,29 @@ class VSView
         return htmlentities($str, ENT_QUOTES, 'UTF-8');
     }
 
-    public static function onCache()
+    public function onCache()
     {
         self::$hasCache = 'yes';
     }
 
-    public static function offCache()
+    public function offCache()
     {
         self::$hasCache = 'no';
     }
 
-    public static function setPath($path)
+    public function setPath($path)
     {
         $path = !isset($path[2]) ? VIEWS_PATH : $path;
 
         self::$loadPath = $path;
     }
 
-    public static function resetPath()
+    public function resetPath()
     {
         self::$loadPath = VIEWS_PATH;
     }
 
-    public static function getPath()
+    public function getPath()
     {
         $path = !isset(self::$loadPath[2]) ? VIEWS_PATH : self::$loadPath;
 
@@ -210,7 +219,7 @@ class VSView
         return $path;
     }
 
-    public static function makeWithPath($viewName = '', $viewData = array(), $path)
+    public function makeWithPath($viewName = '', $viewData = array(), $path)
     {
         self::setPath($path);
 
@@ -219,7 +228,7 @@ class VSView
         self::resetPath();
     }
 
-    public static function parseWithPath($viewName = '', $viewData = array(), $path, $timeLive = 10)
+    public function parseWithPath($viewName = '', $viewData = array(), $path, $timeLive = 10)
     {
         self::setPath($path);
 
@@ -228,7 +237,7 @@ class VSView
         self::resetPath();
     }
 
-    public static function parse($viewName = '', $viewData = array(), $timeLive = 10)
+    public function parse($viewName = '', $viewData = array(), $timeLive = 10)
     {
 
         $path = self::getPath() . $viewName . '.php';
@@ -263,18 +272,27 @@ class VSView
         self::resetPath();
     }
 
-    public static function make($object, $viewName = '', $viewData = array())
+    public function make($object, $viewName = '', $viewData = array())
     {
-        $className  = get_class($object);
-        $moduleName = VSString::getModuleName($className);
-        $paths      = VSArray::getViewPaths($moduleName, $viewName);
-        foreach ($paths as $value) {
+        $className   = get_class($object);
+        $moduleName  = VSString::getModuleName($className);
+        $paths       = VSArray::getViewPaths($moduleName, $viewName);
+        $folderPaths = VSArray::getViewPaths($moduleName);
+        foreach ($paths as $key => $value) {
             if (file_exists($value)) {
-                include $value;
-                return;
+                try {
+                    self::$loader = new Twig_Loader_Filesystem($folderPaths[$key]);
+                    self::$twig   = new Twig_Environment(self::$loader, array('cache' => VS_ADMIN_THEME_PATH));
+                } catch (Exception $e) {
+                }
+                // load template
+                $template = self::$twig->loadTemplate($viewName . VIEW_EXT);
+                // set template variables
+                // render template
+                echo $template->render($viewData);
+                exit;
             }
         }
-
         /*$path = self::getPath() . $viewName . '.php';
 
     if (!file_exists($path)) {
@@ -298,7 +316,7 @@ class VSView
     }*/
     }
 
-    public static function loadCache($path)
+    public function loadCache($path)
     {
         if (self::$hasCache == 'yes') {
             $md5Data = md5($path);
@@ -311,7 +329,7 @@ class VSView
         return false;
     }
 
-    public static function saveCache($path)
+    public function saveCache($path)
     {
         if (self::$hasCache == 'yes') {
             $viewsData = ob_get_contents();
@@ -324,7 +342,7 @@ class VSView
         }
     }
 
-    public static function load($viewName = '', $viewData = array())
+    public function load($viewName = '', $viewData = array())
     {
         self::make($viewName, $viewData);
     }
