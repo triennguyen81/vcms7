@@ -15,8 +15,7 @@ class VSModel
 
     public function __construct($data = array())
     {
-        $vs       = new VSDatabase();
-        $this->db = $vs->getConnection();
+        $this->db = new VSDatabase();
 
         $this->variables = $data;
     }
@@ -49,47 +48,49 @@ class VSModel
 
     /**
      * Query method
-     * @param  string $strSql
-     * @param  array  $arrayBindWhereParam
+     * @param  string $sql
+     * @param  array  $arrayBindWhere
      * @return array
      */
-    public function query($strSql, $arrayBindWhereParam = array())
+    public function query($sql, $arrayBindWhere = array())
     {
-        return $this->db->pdoQuery($strSql, $arrayBindWhereParam)->results();
+        return $this->db->query($sql, $arrayBindWhere);
     }
 
     /**
      * All method
+     * @param  string $table
      * @return array
      */
     public function all()
     {
-        return $this->db->select($this->table)->results();
+        return $this->db->all($this->table);
     }
 
     /**
      * Get method
+     * @param  array  $columns
+     * @param  array  $where
+     * @param  string $sql
      * @return array
      */
-    public function get($columns = array(), $where = array(), $sqlOther = '')
+    public function get($columns = array(), $where = array(), $sql = '')
     {
-        return $this->db->select($this->table, $columns, $where, $sqlOther)->results();
+        return $this->db->get($this->table, $columns, $where, $sql);
     }
 
     /**
      * Get Last Insert id by Insert query
-     *
+     * @param  string $primaryKey
      * @return integer
      */
     public function getLastRowId()
     {
-        $results = $this->db->pdoQuery("SELECT MAX(" . $this->primaryKey . ") as max" . " FROM " . $this->table)->results();
-        return !empty($results[0]['max']) ? (int) $results[0]['max'] : '';
+        return $this->db->getLastRowId($this->table, $this->primaryKey);
     }
 
     /**
      * Get Last Insert id by Insert query
-     *
      * @return integer
      */
     public function getLastInsertId()
@@ -99,7 +100,6 @@ class VSModel
 
     /**
      * Get all last insert id by insert batch query
-     *
      * @return array
      */
     public function getAllLastInsertId()
@@ -109,11 +109,13 @@ class VSModel
 
     /**
      * First method
+     * @param  array  $columns
+     * @param  array  $where
      * @return array
      */
     public function first($columns = array(), $where = array())
     {
-        return $this->db->select($this->table, $columns, $where, 'ORDER BY ' . $this->primaryKey . ' DESC LIMIT 1')->result();
+        return $this->db->first($this->table, $this->primaryKey, $columns, $where);
     }
 
     /**
@@ -121,12 +123,11 @@ class VSModel
      * @param  integer $id
      * @return array
      */
-    public function find($id = "")
+    public function find($id = 0)
     {
-        $id    = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
-        $where = array($this->primaryKey => $id);
+        $id = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
 
-        return $this->db->select($this->table, '', $where, 'LIMIT 1')->results();
+        return $this->db->find($this->table, $this->primaryKey, $id);
     }
 
     /**
@@ -136,9 +137,7 @@ class VSModel
      */
     public function min($field)
     {
-        if ($field) {
-            return $this->db->pdoQuery("SELECT MIN(" . $field . ")" . " FROM " . $this->table)->results();
-        }
+        return $this->db->min($this->table, $field);
     }
 
     /**
@@ -148,9 +147,7 @@ class VSModel
      */
     public function max($field)
     {
-        if ($field) {
-            return $this->db->pdoQuery("SELECT MAX(" . $field . ")" . " FROM " . $this->table)->results();
-        }
+        return $this->db->max($this->table, $field);
     }
 
     /**
@@ -160,9 +157,7 @@ class VSModel
      */
     public function avg($field)
     {
-        if ($field) {
-            return $this->db->pdoQuery("SELECT AVG(" . $field . ")" . " FROM " . $this->table)->results();
-        }
+        return $this->db->avg($this->table, $field);
     }
 
     /**
@@ -172,9 +167,7 @@ class VSModel
      */
     public function sum($field)
     {
-        if ($field) {
-            return $this->db->pdoQuery("SELECT SUM(" . $field . ")" . " FROM " . $this->table)->results();
-        }
+        return $this->db->sum($this->table, $field);
     }
 
     /**
@@ -184,9 +177,7 @@ class VSModel
      */
     public function count($field)
     {
-        if ($field) {
-            return $this->db->pdoQuery("SELECT COUNT(" . $field . ")" . " FROM " . $this->table)->results();
-        }
+        return $this->db->count($this->table, $field);
     }
 
     /**
@@ -194,59 +185,57 @@ class VSModel
      * @param  array $data
      * @return integer
      */
-    public function insert($data)
+    public function insert($table, $data = array())
     {
-        return $this->db->insert($this->table, $data)->getLastInsertId();
-    }
-
-    /**
-     * Create method
-     * @return getLastInsertId
-     */
-    public function create()
-    {
-        $data = $this->variables;
-        unset($data[$this->primaryKey]);
-        return $this->db->insert($this->table, $data)->getLastInsertId();
+        return $this->db->insert($this->table, $data);
     }
 
     /**
      * Update method
      * @param  array $data
      * @param  array  $where
-     * @param  string $sqlOther
-     * @return array
+     * @param  string $sql
+     * @return integer
      */
-    public function update($data, $where = array(), $sqlOther = '')
+    public function update($table, $data = array(), $where = array(), $sql = '')
     {
-        return $this->db->update($this->table, $data, $where, $sqlOther)->affectedRows();
+        return $this->db->update($this->table, $data, $where, $sql);
+    }
+
+    /**
+     * Create method
+     * @param  array  $data
+     * @return integer
+     */
+    public function create()
+    {
+        return $this->db->create($this->table, $this->variables, $this->primaryKey);
     }
 
     /**
      * Save method
+     * @param  array   $data
      * @param  integer $id
-     * @return affectedRows
+     * @param  array   $where
+     * @return integer
      */
-    public function save($id = "0")
+    public function save($id = 0)
     {
-        $data = $this->variables;
-        unset($data[$this->primaryKey]);
-        $where = array($this->primaryKey => $id);
+        $id = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
 
-        return $this->db->update($this->table, $data, $where)->affectedRows();
+        return $this->db->save($this->table, $this->variables, $this->primaryKey, $id);
     }
 
     /**
      * Delete method
      * @param  integer $id
-     * @return affectedRows
+     * @return integer
      */
-    public function delete($id = "")
+    public function delete($id = 0)
     {
-        $id    = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
-        $where = array($this->primaryKey => $id);
+        $id = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
 
-        return $this->db->delete($this->table, $where)->affectedRows();
+        return $this->db->delete($this->table, $this->primaryKey, $id);
     }
 
     public static function setPath($path)

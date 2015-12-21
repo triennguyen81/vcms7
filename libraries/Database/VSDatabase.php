@@ -8,10 +8,11 @@ require_once DB_DRIVER_PATH;
 class VSDatabase
 {
     private static $instance;
-    private $database;
+    private $db;
 
     public function __construct()
     {
+        $this->db = $this->getConnection();
     }
 
     /**
@@ -33,12 +34,237 @@ class VSDatabase
      */
     public function getConnection()
     {
-        if (!$this->database) {
+        if (!$this->db) {
             // database connection setings
-            $dbConfig       = array("host" => VSConfig::getDatabase('host'), "dbname" => VSConfig::getDatabase('database'), "username" => VSConfig::getDatabase('username'), "password" => VSConfig::getDatabase('password'));
-            $this->database = new PdoWrapper($dbConfig);
+            $dbConfig = array("host" => VSConfig::getDatabase('host'), "dbname" => VSConfig::getDatabase('database'), "username" => VSConfig::getDatabase('username'), "password" => VSConfig::getDatabase('password'));
+            $this->db = new PdoWrapper($dbConfig);
             //d($this->database);exit;
         }
-        return $this->database;
+        return $this->db;
     }
+
+    /**
+     * Query method
+     * @param  string $sql
+     * @param  array  $arrayBindWhere
+     * @return array
+     */
+    public function query($sql, $arrayBindWhere = array())
+    {
+        return $this->db->pdoQuery($sql, $arrayBindWhere)->results();
+    }
+
+    /**
+     * All method
+     * @param  string $table
+     * @return array
+     */
+    public function all($table)
+    {
+        return $this->db->select($table)->results();
+    }
+
+    /**
+     * Get method
+     * @param  string $table
+     * @param  array  $columns
+     * @param  array  $where
+     * @param  string $sql
+     * @return array
+     */
+    public function get($table, $columns = array(), $where = array(), $sql = '')
+    {
+        return $this->db->select($table, $columns, $where, $sql)->results();
+    }
+
+    /**
+     * Get Last Insert id by Insert query
+     * @param  string $table
+     * @param  string $primaryKey
+     * @return integer
+     */
+    public function getLastRowId($table, $primaryKey)
+    {
+        $results = $this->db->pdoQuery("SELECT MAX(" . $primaryKey . ") as max" . " FROM " . $table)->results();
+        return !empty($results[0]['max']) ? (int) $results[0]['max'] : '';
+    }
+
+    /**
+     * Get Last Insert id by Insert query
+     * @return integer
+     */
+    public function getLastInsertId()
+    {
+        return $this->db->getLastInsertId();
+    }
+
+    /**
+     * Get all last insert id by insert batch query
+     * @return array
+     */
+    public function getAllLastInsertId()
+    {
+        return $this->db->getAllLastInsertId();
+    }
+
+    /**
+     * First method
+     * @param  string $table
+     * @param  string $primaryKey
+     * @param  array  $columns
+     * @param  array  $where
+     * @return array
+     */
+    public function first($table, $primaryKey, $columns = array(), $where = array())
+    {
+        return $this->db->select($table, $columns, $where, 'ORDER BY ' . $primaryKey . ' DESC LIMIT 1')->result();
+    }
+
+    /**
+     * Find method
+     * @param  string $table
+     * @param  string $primaryKey
+     * @param  integer $id
+     * @return array
+     */
+    public function find($table, $primaryKey, $id = 0)
+    {
+        $where = array($primaryKey => $id);
+
+        return $this->db->select($table, '', $where, 'LIMIT 1')->results();
+    }
+
+    /**
+     * Min method
+     * @param  string $table
+     * @param  string $field
+     * @return array
+     */
+    public function min($table, $field)
+    {
+        if ($field) {
+            return $this->db->pdoQuery("SELECT MIN(" . $field . ")" . " FROM " . $table)->results();
+        }
+    }
+
+    /**
+     * Max method
+     * @param  string $table
+     * @param  string $field
+     * @return array
+     */
+    public function max($table, $field)
+    {
+        if ($field) {
+            return $this->db->pdoQuery("SELECT MAX(" . $field . ")" . " FROM " . $table)->results();
+        }
+    }
+
+    /**
+     * AVG method
+     * @param  string $table
+     * @param  string $field
+     * @return array
+     */
+    public function avg($table, $field)
+    {
+        if ($field) {
+            return $this->db->pdoQuery("SELECT AVG(" . $field . ")" . " FROM " . $table)->results();
+        }
+    }
+
+    /**
+     * Sum method
+     * @param  string $table
+     * @param  string $field
+     * @return array
+     */
+    public function sum($table, $field)
+    {
+        if ($field) {
+            return $this->db->pdoQuery("SELECT SUM(" . $field . ")" . " FROM " . $table)->results();
+        }
+    }
+
+    /**
+     * Count method
+     * @param  string $table
+     * @param  string $field
+     * @return array
+     */
+    public function count($table, $field)
+    {
+        if ($field) {
+            return $this->db->pdoQuery("SELECT COUNT(" . $field . ")" . " FROM " . $table)->results();
+        }
+    }
+
+    /**
+     * Insert method
+     * @param  string $table
+     * @param  array $data
+     * @return integer
+     */
+    public function insert($table, $data = array())
+    {
+        return $this->db->insert($table, $data)->getLastInsertId();
+    }
+
+    /**
+     * Update method
+     * @param  string $table
+     * @param  array $data
+     * @param  array  $where
+     * @param  string $sql
+     * @return integer
+     */
+    public function update($table, $data = array(), $where = array(), $sql = '')
+    {
+        return $this->db->update($table, $data, $where, $sql)->affectedRows();
+    }
+
+    /**
+     * Create method
+     * @param  string $table
+     * @param  array  $data
+     * @param  string $primaryKey
+     * @return integer
+     */
+    public function create($table, $data = array(), $primaryKey)
+    {
+        unset($data[$primaryKey]);
+        return $this->db->insert($table, $data)->getLastInsertId();
+    }
+
+    /**
+     * Save method
+     * @param  string  $table
+     * @param  array   $data
+     * @param  integer  $primaryKey
+     * @param  integer $id
+     * @param  array   $where
+     * @return integer
+     */
+    public function save($table, $data = array(), $primaryKey, $id = 0)
+    {
+        unset($data[$primaryKey]);
+        $where = array($primaryKey => $id);
+
+        return $this->db->update($table, $data, $where)->affectedRows();
+    }
+
+    /**
+     * Delete method
+     * @param  string $table
+     * @param  integer $primaryKey
+     * @param  integer $id
+     * @return integer
+     */
+    public function delete($table, $primaryKey, $id = 0)
+    {
+        $where = array($primaryKey => $id);
+
+        return $this->db->delete($table, $where)->affectedRows();
+    }
+
 }
