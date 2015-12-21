@@ -6,6 +6,7 @@
  * 1. initialize a session
  * 2. check if the user is not logged in anymore (session timeout) but has a cookie
  */
+
 class VSController
 {
     public $model;
@@ -65,6 +66,7 @@ class VSController
                 $load = new $className();
                 if (method_exists($load, $funcName)) {
                     $load->$funcName();
+                    return;
                 }
             }
         }

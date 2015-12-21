@@ -19,6 +19,13 @@ class SettingSeeder extends AbstractSeed
                 'settings_setting_groups_id' => 1,
                 'settings_module_class'      => '',
                 'settings_type'              => 1,
+                'settings_key'               => 'BASE_URL',
+                'settings_value'             => 'http://localhost/vietsol/vcms/',
+            ),
+            array(
+                'settings_setting_groups_id' => 1,
+                'settings_module_class'      => '',
+                'settings_type'              => 1,
                 'settings_key'               => 'MAX_UPLOAD_IMG',
                 'settings_value'             => '8',
             ),

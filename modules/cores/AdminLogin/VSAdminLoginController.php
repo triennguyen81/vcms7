@@ -18,8 +18,6 @@ class VSAdminLoginController extends VSController
     {
         $postData = array('alert' => '');
 
-        VSModel::load('admincp/login');
-
         // if(VSSession::has('userid'))
         // {
         //     VSRedirect::to(VSSystem::getAdminUrl());
@@ -110,8 +108,6 @@ class VSAdminLoginController extends VSController
 
         VSSystem::setTitle('Admin Panel');
 
-        //VSView::make('headNonSB');
-        $this->view->make($this, 'login', $postData);
-        //VSView::make('footerNonSB');
+        $this->view->make($postData);
     }
 }

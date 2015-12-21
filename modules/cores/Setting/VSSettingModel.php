@@ -2,7 +2,6 @@
 /**
  * Class VSSettingModel
  */
-
 error_reporting(E_ALL ^ E_STRICT);
 
 class VSSettingModel extends VSModel
@@ -18,6 +17,8 @@ class VSSettingModel extends VSModel
 
     public function init()
     {
+        $view = new VSView();
+
         $sql = "";
         $sql .= "SELECT `settings_key`, `settings_value`, `setting_groups_key` ";
         $sql .= "FROM `" . TABLE_PREFIX . "settings` AS `set` ";
@@ -27,6 +28,7 @@ class VSSettingModel extends VSModel
         $results = self::query($sql);
         foreach ($results as $key => $value) {
             VSConfig::setSetting($value['settings_key'], $value['settings_value'], $value['setting_groups_key']);
+            $view->setGlobal($value['settings_key'], $value['setting_groups_key']);
         }
     }
 

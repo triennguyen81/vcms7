@@ -21,15 +21,6 @@ class VSArray
         return $paths;
     }
 
-    public static function getViewPaths($moduleName, $viewName = '')
-    {
-        $paths = array(
-            VS_CORE_PATH . $moduleName . DS . (!empty($viewName) ? $viewName . VIEW_EXT : ''),
-            VS_EXTEND_PATH . $moduleName . DS . (!empty($viewName) ? $viewName . VIEW_EXT : ''),
-        );
-        return $paths;
-    }
-
     /**
      * Flatten a multi-dimensional array into a one dimensional array.
      *
