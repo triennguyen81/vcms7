@@ -17,4 +17,9 @@ class VSDebug
             Debugger::enable(Debugger::PRODUCTION, VS_LOGS_PATH);
         }
     }
+
+    public function varDump($var)
+    {
+        d($var);
+    }
 }
