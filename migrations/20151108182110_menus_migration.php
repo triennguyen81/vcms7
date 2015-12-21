@@ -37,6 +37,7 @@ class MenusMigration extends AbstractMigration
             ->addColumn('menus_object_type', 'string', array('limit' => 32, 'null' => true, 'comment' => 'Loại đối tượng'))
             ->addColumn('menus_item_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'null' => false, 'comment' => 'Item Id'))
             ->addColumn('menus_display_level', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'null' => false, 'comment' => 'Display level'))
+            ->addColumn('menus_title', 'string', array('limit' => 128, 'null' => false, 'comment' => 'Tiêu đề menus'))
             ->addColumn('menus_url', 'string', array('limit' => 1024, 'null' => false, 'comment' => 'Link menus'))
             ->addColumn('menus_target', 'integer', array('limit' => MysqlAdapter::INT_TINY, 'null' => false, 'comment' => 'Cách mở (1: New | 2: Same)'))
             ->addColumn('menus_status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng menus (Bật | Tắt)'))

@@ -1,9 +1,10 @@
 source:
 	- ./config
 	- ./libraries
+	- ./languages
 	- ./migrations
 	- ./modules
-	- ./core
+	- ./themes
 	
 destination: ./docs/api
 extensions:

@@ -1,0 +1,236 @@
+- table prefix: vcms_
+- field prefix: tableName_
+- settings
+    - module -> module_class: 32
+    - type (0: admin | 1:both | 2: public), tinyint: 1
+    - remove: status
+    - add: group_id
+    - key: 64, value: text, description: 255
+    - get($key, $value, $type = 0, $module_class = '', $group_key = '')
+        - check exists, if not then insert to settings
+        - $type = admin || public via environtment
+        - if $module_class == '', get segment 2
+        - if $group_key == '', insert parent_id = 0
+            else insert 2 times
+    - getLang($key, $value, $type = 0, $module_class = '', $group_key = '')
+- setting_groups
+    - id, parent_id, key: 32, name: 64
+- modules
+    - remove: title, description, is_parent
+    - change: parent -> parent_class
+    - add: version
+    - class: 32
+- languages
+    - id: tinyint unsigned
+    - code: 8
+    - name, native: 64
+- lang_items
+    - add: lang_id
+    - string -> value: text
+    - type (0: admin | 1:both | 2: public), tinyint: 1
+    - module -> module_class: 32
+    - group: 32
+- seo -> paths
+    - remove: title -> description, order -> deleted_at
+    - lang -> lang_id
+    - http://php.net/manual/en/function.strtr.php
+    - alias
+        - alias_url: ruou-vang-my
+        - real_url: product/cate-1
+        - old_alias_url: ruou-vang/ruou-vang-my | ruou-vang/ruou-vang-ngoai
+- redirects
+    - id, old_url: 1024, new_url: 1024, lang_id
+- admin
+    - add: wrong_times, blocked_time
+    - Bật / Tắt
+- admin_logs
+    - id, admin_id
+    `method` VARCHAR(10) NOT NULL COLLATE 'utf8_unicode_ci',
+    `url` VARCHAR(1000) NOT NULL COLLATE 'utf8_unicode_ci',
+    `request_body` TEXT NULL COLLATE 'utf8_unicode_ci',
+    `request_data` TEXT NULL COLLATE 'utf8_unicode_ci',
+    `referer` TEXT NULL COLLATE 'utf8_unicode_ci',
+    `agent` VARCHAR(1000) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+    `cookie` VARCHAR(1000) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+    `ip_address` VARCHAR(64) NULL DEFAULT NULL COLLATE 'utf8_unicode_ci',
+    `response_time` FLOAT(8,2) UNSIGNED NOT NULL,
+    `memory_usage` BIGINT(20) NOT NULL,
+- Công cụ dọn rác hệ thống & quét file bảo mật
+- Recycle_bin
+    - id, module_class, item_id, title, query, deleted_at, created_at,updated_at
+- Autosave: auto insert
+- groups -> admin_groups
+    - remove superuser
+    - chức năng
+- permissions
+    - id, title, description, path
+    - path: admin/module/action/...
+        - action: tạo (create/store), cập nhật (edit/update)
+- roles
+    - vai trò, nhóm quyền
+    - id, title, description
+- roles_permissions
+    - id, role_id, permission_id
+    - unique(role_id, permission_id)
+    - tùy theo settings
+        - disallow (có là chặn -> mở quyền):
+        - allow (không có là chặn -> phân quyền):
+- groups_roles
+    - id, group_id, role_id
+    - unique (group_id, role_id)
+- admin_roles
+    - id, admin_id, role_id
+    - unique (admin_id, role_id)
+- admin_groups
+    - id, admin_id, group_id
+    - unique (admin_id, group_id)
+- Example: PKT: 10 người - 2 design
+                - 8 lập trình -> 3 support
+    => Group: NVKT
+    => Roles: NVKT
+    => Roles: Support
+- Developer account có quyền super nhưng account khác
+- Menus
+    - Remove: depth, user_id, lang, order, has_sub, title -> deleted_at
+    - Record: Root > lang_id (vi,en,ko,ja,zh) > position (top,main,left,right,footer)
+    - open -> target: tinyint: 1
+    - Add: item_id, object_type (module_class,...), display_level
+- Menu_data n-n files
+- Admin_menus
+    - id, parent_id, path (nối), icon
+- custom_fields (later)
+    - id, field_name, field_key, description, data_type
+- Categories
+    - In cây
+        - In tất cả con: left lớn hơn và right nhỏ hơn
+        - Lấy cha: lấy left nhỏ hơn và right lớn hơn, từ dưới lên
+        - Lấy ông nội: lấy cha của cha
+    - Remove: depth, order, lang
+    - lang -> lang_id, intro: 1024
+    - Add: module_class
+    - Record: Root > lang_id (1,2,3,4,5) > ...
+- Category_data
+    - id, category_id, content, image -> image_alt
+- Widgets
+    - type -> key, description
+    - Remove: module, deleted_at
+- Widget_Items
+    - id, widget_id, module_class, key, title, settings
+- file_types
+    - id, name, description, extension, mimetype
+- files
+    - id, file_type_id, file_name, title, description, created_at
+    - year/month/day
+- images
+    - id, file_id, width, height, thumb, title, description, alt
+- articles
+    - remove: heading
+    - image -> image_id
+    - add: category_id
+/////////////////////////////////////////////////////////////////////////////
+- admin
+    - wrong_times: tinyint(1)
+    - first last name: 32
+- themes
+    - id, key (~folder), name, description, default
+/////////////////////////////////////////////////////////////////////////////
+cache
+    IMG
+    Theme
+libraries
+    Session
+    Image
+    DB
+    MVC
+        Controllers
+        Views
+        Models
+    Widge
+core    Core module ->  MCV, Modules
+vendor  Third party
+modules
+    Product
+    User
+    New
+    Contact
+uploads
+themes
+    Admin   LTE
+    Public  Default
+languages
+    vi-en_$type_$group_key
+/////////////////////////////////////////////////////////////////////////////
+- admin.php | index.php
+    - Resource checking
+    - constant.php
+        - http://www.hackingwithphp.com/3/11/0/constants
+            - Constants are like variables except that once they are defined they cannot be undefined or changed
+        - ..._PATH
+            - DIRECTORY_SEPARATOR
+    - Define environment variables
+    - main.php
+        - Load config
+        - Require common libraries
+        - Debug
+        - Connect database
+    - vsindex | vsadmin
+        - Check Redirects (vsindex.php)
+        - Load Settings (both)
+        - Check Paths
+            - Admin: admin.php?vs=module/action/parammeters&param=...
+        - Check Permission
+        - Load Languages
+        - Load Themes
+            - Twig (http://twig.sensiolabs.org/)
+        - Load Modules
+/////////////////////////////////////////////////////////////////////////////
+- Libraries
+    - Template engine: Twig
+    - Database driver: Medoo (http://medoo.in)
+    - Pagination
+    - Images: timthumb
+    - Files
+    - Email
+    - URL
+    - Session
+    - Cookie
+    - Cache
+    - Date/Time
+    - Localisation
+    - String
+        - Slugify
+    - Valiation
+    - Filter
+        - HTML Purifier
+    - Log
+    - Debug
+    - HTML Editor (tinymce.com)
+        - File manager (responsivefilemanager.com)
+    - Form builder
+        - FCRUD (http://www.fcrud.com/examples.php)
+        - Former (https://github.com/formers/former)
+    - Ajax
+        - jQuery Form Plugin (http://jquery.malsup.com/form/)
+/////////////////////////////////////////////////////////////////////////////
+- Mã nguồn viết tiếng anh, comment thì tùy ý
+- Tên file tiếng anh
+- Tên hàm, tên biến, thuộc tính theo camelCase
+- Thuộc tính và hàm
+    - private thì gạch dưới ở đầu
+    - protected thì 2 gạch dưới ở đầu
+- Mỗi hàm và class đều có comment
+- Tên tham số trùng tên thuộc tính trong class
+- Hạn chế sử dụng function, query database trong vòng lặp
+- Hạn chế sử dụng phân nhánh quá sâu (if else)
+- Mỗi hàm không quá 20 dòng lệnh (mỗi dấu chấm phẩy xem như 1 dòng)
+- Tên folder mô tả cấu trúc folder
+    - Libraries
+        - Mỗi libraries là 1 folder con chứa nhiều file
+        - Tên folder, file viết hoa kí tự đầu
+        - Tên file theo cấu trúc 'VSClassName.php'
+        - Tên class trùng với tên file
+    - Vendor
+        - Theo cấu trúc composer
+        - Không sử dụng trực tiếp hàm vendor mà phải viết vào libraries
+- Tham khảo thêm PSR
+- Biến global bắt đầu chữ 'vs' (vd: $vsDebug)
