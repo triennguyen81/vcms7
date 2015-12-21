@@ -15,8 +15,7 @@ class VSModel
 
     public function __construct($data = array())
     {
-        $this->db = new VSDatabase();
-
+        $this->db        = new VSDatabase();
         $this->variables = $data;
     }
 

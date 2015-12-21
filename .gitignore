@@ -1,2 +1,3 @@
 /*.lock
+/cache/views/*
 /logs/*.log

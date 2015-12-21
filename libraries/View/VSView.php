@@ -282,7 +282,9 @@ class VSView
             if (file_exists($value)) {
                 try {
                     self::$loader = new Twig_Loader_Filesystem($folderPaths[$key]);
-                    self::$twig   = new Twig_Environment(self::$loader, array('cache' => VS_ADMIN_THEME_PATH));
+                    //self::$twig   = new Twig_Environment(self::$loader, array('cache' => VS_VIEWS_CACHE_PATH));
+                    self::$twig = new Twig_Environment(self::$loader);
+                    self::$twig->addGlobal('VS_VENDOR_URL', VSConfig::getSite('base_url') . 'themes' . DS . 'vendor' . DS);
                 } catch (Exception $e) {
                 }
                 // load template
