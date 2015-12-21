@@ -8,11 +8,11 @@ require_once DB_DRIVER_PATH;
 class VSDatabase
 {
     private static $instance;
-    private $db;
+    private static $db;
 
     public function __construct()
     {
-        $this->db = $this->getConnection();
+        self::getConnection();
     }
 
     /**
@@ -32,15 +32,14 @@ class VSDatabase
      * getConnection
      * @return PdoWrapper
      */
-    public function getConnection()
+    public static function getConnection()
     {
-        if (!$this->db) {
+        if (!self::$db) {
             // database connection setings
             $dbConfig = array("host" => VSConfig::getDatabase('host'), "dbname" => VSConfig::getDatabase('database'), "username" => VSConfig::getDatabase('username'), "password" => VSConfig::getDatabase('password'));
-            $this->db = new PdoWrapper($dbConfig);
-            //d($this->database);exit;
+            self::$db = new PdoWrapper($dbConfig);
         }
-        return $this->db;
+        return self::$db;
     }
 
     /**
@@ -51,7 +50,7 @@ class VSDatabase
      */
     public function query($sql, $arrayBindWhere = array())
     {
-        return $this->db->pdoQuery($sql, $arrayBindWhere)->results();
+        return self::$db->pdoQuery($sql, $arrayBindWhere)->results();
     }
 
     /**
@@ -61,7 +60,7 @@ class VSDatabase
      */
     public function all($table)
     {
-        return $this->db->select($table)->results();
+        return self::$db->select($table)->results();
     }
 
     /**
@@ -74,7 +73,7 @@ class VSDatabase
      */
     public function get($table, $columns = array(), $where = array(), $sql = '')
     {
-        return $this->db->select($table, $columns, $where, $sql)->results();
+        return self::$db->select($table, $columns, $where, $sql)->results();
     }
 
     /**
@@ -85,7 +84,7 @@ class VSDatabase
      */
     public function getLastRowId($table, $primaryKey)
     {
-        $results = $this->db->pdoQuery("SELECT MAX(" . $primaryKey . ") as max" . " FROM " . $table)->results();
+        $results = self::$db->pdoQuery("SELECT MAX(" . $primaryKey . ") as max" . " FROM " . $table)->results();
         return !empty($results[0]['max']) ? (int) $results[0]['max'] : '';
     }
 
@@ -95,7 +94,7 @@ class VSDatabase
      */
     public function getLastInsertId()
     {
-        return $this->db->getLastInsertId();
+        return self::$db->getLastInsertId();
     }
 
     /**
@@ -104,7 +103,7 @@ class VSDatabase
      */
     public function getAllLastInsertId()
     {
-        return $this->db->getAllLastInsertId();
+        return self::$db->getAllLastInsertId();
     }
 
     /**
@@ -117,7 +116,7 @@ class VSDatabase
      */
     public function first($table, $primaryKey, $columns = array(), $where = array())
     {
-        return $this->db->select($table, $columns, $where, 'ORDER BY ' . $primaryKey . ' DESC LIMIT 1')->result();
+        return self::$db->select($table, $columns, $where, 'ORDER BY ' . $primaryKey . ' DESC LIMIT 1')->result();
     }
 
     /**
@@ -131,7 +130,7 @@ class VSDatabase
     {
         $where = array($primaryKey => $id);
 
-        return $this->db->select($table, '', $where, 'LIMIT 1')->results();
+        return self::$db->select($table, '', $where, 'LIMIT 1')->results();
     }
 
     /**
@@ -143,7 +142,7 @@ class VSDatabase
     public function min($table, $field)
     {
         if ($field) {
-            return $this->db->pdoQuery("SELECT MIN(" . $field . ")" . " FROM " . $table)->results();
+            return self::$db->pdoQuery("SELECT MIN(" . $field . ")" . " FROM " . $table)->results();
         }
     }
 
@@ -156,7 +155,7 @@ class VSDatabase
     public function max($table, $field)
     {
         if ($field) {
-            return $this->db->pdoQuery("SELECT MAX(" . $field . ")" . " FROM " . $table)->results();
+            return self::$db->pdoQuery("SELECT MAX(" . $field . ")" . " FROM " . $table)->results();
         }
     }
 
@@ -169,7 +168,7 @@ class VSDatabase
     public function avg($table, $field)
     {
         if ($field) {
-            return $this->db->pdoQuery("SELECT AVG(" . $field . ")" . " FROM " . $table)->results();
+            return self::$db->pdoQuery("SELECT AVG(" . $field . ")" . " FROM " . $table)->results();
         }
     }
 
@@ -182,7 +181,7 @@ class VSDatabase
     public function sum($table, $field)
     {
         if ($field) {
-            return $this->db->pdoQuery("SELECT SUM(" . $field . ")" . " FROM " . $table)->results();
+            return self::$db->pdoQuery("SELECT SUM(" . $field . ")" . " FROM " . $table)->results();
         }
     }
 
@@ -195,7 +194,7 @@ class VSDatabase
     public function count($table, $field)
     {
         if ($field) {
-            return $this->db->pdoQuery("SELECT COUNT(" . $field . ")" . " FROM " . $table)->results();
+            return self::$db->pdoQuery("SELECT COUNT(" . $field . ")" . " FROM " . $table)->results();
         }
     }
 
@@ -207,7 +206,7 @@ class VSDatabase
      */
     public function insert($table, $data = array())
     {
-        return $this->db->insert($table, $data)->getLastInsertId();
+        return self::$db->insert($table, $data)->getLastInsertId();
     }
 
     /**
@@ -220,7 +219,7 @@ class VSDatabase
      */
     public function update($table, $data = array(), $where = array(), $sql = '')
     {
-        return $this->db->update($table, $data, $where, $sql)->affectedRows();
+        return self::$db->update($table, $data, $where, $sql)->affectedRows();
     }
 
     /**
@@ -233,7 +232,7 @@ class VSDatabase
     public function create($table, $data = array(), $primaryKey)
     {
         unset($data[$primaryKey]);
-        return $this->db->insert($table, $data)->getLastInsertId();
+        return self::$db->insert($table, $data)->getLastInsertId();
     }
 
     /**
@@ -250,7 +249,7 @@ class VSDatabase
         unset($data[$primaryKey]);
         $where = array($primaryKey => $id);
 
-        return $this->db->update($table, $data, $where)->affectedRows();
+        return self::$db->update($table, $data, $where)->affectedRows();
     }
 
     /**
@@ -264,7 +263,7 @@ class VSDatabase
     {
         $where = array($primaryKey => $id);
 
-        return $this->db->delete($table, $where)->affectedRows();
+        return self::$db->delete($table, $where)->affectedRows();
     }
 
 }
