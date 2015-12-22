@@ -12,13 +12,13 @@ class VSString
     {
     }
 
-    public static function getModuleName($controlName = '')
+    public static function getModuleName($className = '')
     {
         $arr = array('Controller', 'Model');
         foreach ($arr as $key => $value) {
-            if (strpos($controlName, $value) !== false) {
-                $length     = strlen(substr($controlName, -strlen($value)));
-                $moduleName = substr($controlName, 2, -$length);
+            if (strpos($className, $value) !== false) {
+                $length     = strlen(substr($className, -strlen($value)));
+                $moduleName = substr($className, 2, -$length);
                 return $moduleName;
             }
         }
