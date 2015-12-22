@@ -72,9 +72,10 @@ class VSController
                 $load = new $className();
                 if (method_exists($load, $funcName)) {
                     $load->$funcName();
-                    return;
                 }
+                return $load;
             }
         }
+        return null;
     }
 }
