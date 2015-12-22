@@ -24,6 +24,18 @@ if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
 
 //Autoload files class
 spl_autoload_register(function ($className) {
+    $exists = false;
+    $cn = strtolower($className);
+    foreach (get_declared_classes() as $c) {
+        if ($cn === strtolower($c)) {
+            $exists = true;
+            break;
+        }
+    }
+    if ($exists) {
+        return;
+    }
+
     $noVS = substr($className, 2, strlen($className));
     $load = false;
     //Check to load library class

@@ -14,8 +14,6 @@ class VSBackendController extends VSController
     public function index()
     {
 
-        $controlName = 'VSAdminController';
-
         /*CustomPlugins::load('before_admincp_start');
         Domain::checkAdminCP();*/
 
@@ -129,7 +127,7 @@ class VSBackendController extends VSController
 
         }
         } else {*/
-        $controlName = 'VSAdminLoginController';
+        $controlName = 'VSAdminController';
 
         /*if ($match = VSUri::match('^\/?admin\/forgotpass')) {
         $controlName = 'forgotpass';

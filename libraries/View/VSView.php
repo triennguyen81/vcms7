@@ -14,9 +14,37 @@ class VSView
     public static $loadPath = '';
     public static $hasCache = 'no';
 
-    public static function init()
+    public function __construct()
     {
-        Twig_Autoloader::register();
+        if (!self::$loader && !self::$twig) {
+            Twig_Autoloader::register();
+            try {
+                self::$loader = new Twig_Loader_Filesystem(VS_ADMIN_THEME_PATH);
+                self::$twig   = new Twig_Environment(self::$loader, array('cache' => VS_VIEWS_CACHE_PATH));
+                self::$twig   = new Twig_Environment(self::$loader);
+            } catch (Exception $e) {
+            }
+        }
+        // set template variables
+        self::$twig->addGlobal('VS_VENDOR_URL', VSConfig::getSetting('BASE_URL') . 'themes' . DS . 'vendor' . DS);
+    }
+
+    public function make($viewData = array())
+    {
+        $trace      = debug_backtrace();
+        $className  = $trace[1]['class'];
+        $viewName   = $trace[1]['function'];
+        $moduleName = VSString::getModuleName($className);
+        // load template
+        $template = self::$twig->loadTemplate($moduleName . DS . $viewName . VIEW_EXT);
+        // render template
+        echo $template->render($viewData);
+        exit;
+    }
+
+    public function setGlobal($key, $group)
+    {
+        self::$twig->addGlobal($key, VSConfig::getSetting($key, $group));
     }
 
     /**
@@ -272,52 +300,6 @@ class VSView
         self::resetPath();
     }
 
-    public function make($object, $viewName = '', $viewData = array())
-    {
-        $className   = get_class($object);
-        $moduleName  = VSString::getModuleName($className);
-        $paths       = VSArray::getViewPaths($moduleName, $viewName);
-        $folderPaths = VSArray::getViewPaths($moduleName);
-        foreach ($paths as $key => $value) {
-            if (file_exists($value)) {
-                try {
-                    self::$loader = new Twig_Loader_Filesystem($folderPaths[$key]);
-                    //self::$twig   = new Twig_Environment(self::$loader, array('cache' => VS_VIEWS_CACHE_PATH));
-                    self::$twig = new Twig_Environment(self::$loader);
-                    self::$twig->addGlobal('VS_VENDOR_URL', VSConfig::getSite('base_url') . 'themes' . DS . 'vendor' . DS);
-                } catch (Exception $e) {
-                }
-                // load template
-                $template = self::$twig->loadTemplate($viewName . VIEW_EXT);
-                // set template variables
-                // render template
-                echo $template->render($viewData);
-                exit;
-            }
-        }
-        /*$path = self::getPath() . $viewName . '.php';
-
-    if (!file_exists($path)) {
-
-    VSLog::warning("View $viewName not exists!");
-    }
-
-    if (!$loadCache = self::loadCache($path)) {
-
-    extract(VSSystem::$listVar['global']);
-
-    if (isset(VSSystem::$listVar[$viewName])) {
-    extract(VSSystem::$listVar[$viewName]);
-    }
-
-    include $path;
-
-    self::saveCache($path);
-    } else {
-    echo $loadCache;
-    }*/
-    }
-
     public function loadCache($path)
     {
         if (self::$hasCache == 'yes') {
@@ -343,10 +325,4 @@ class VSView
             Cache::saveKey($md5Data, $viewsData);
         }
     }
-
-    public function load($viewName = '', $viewData = array())
-    {
-        self::make($viewName, $viewData);
-    }
-
 }

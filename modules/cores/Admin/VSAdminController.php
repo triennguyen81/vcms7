@@ -5,15 +5,9 @@
 
 class VSAdminController extends VSBackendController
 {
-    public $model;
-
     public function __construct()
     {
         parent::__construct();
-
-        $this->model = new VSAdminModel();
-
-        $this->index();
     }
 
     public function index()
@@ -39,5 +33,6 @@ class VSAdminController extends VSBackendController
 
         $this->model->admin_email = 'testabc@vietsol.net';
         $this->model->save($id);
+        $this->view->make(array());
     }
 }

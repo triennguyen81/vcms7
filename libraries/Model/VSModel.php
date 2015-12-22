@@ -2,7 +2,6 @@
 /**
  * Class VSModel
  */
-
 error_reporting(E_ALL ^ E_STRICT);
 
 class VSModel
@@ -269,7 +268,7 @@ class VSModel
     public static function load($className = '', $funcName = 'index')
     {
         $moduleName = VSString::getModuleName($className);
-        $paths      = VSArray::getViewPaths($moduleName, $className);
+        $paths      = VSArray::getModulePaths($moduleName, $className);
         foreach ($paths as $value) {
             if (file_exists($value)) {
                 include $value;
@@ -277,7 +276,9 @@ class VSModel
                 if (method_exists($load, $funcName)) {
                     $load->$funcName();
                 }
+                return $load;
             }
         }
+        return null;
     }
 }

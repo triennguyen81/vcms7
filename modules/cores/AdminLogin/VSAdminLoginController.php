@@ -10,15 +10,12 @@ class VSAdminLoginController extends VSController
     public function __construct()
     {
         parent::__construct();
-        $this->model = new VSAdminModel();
-        $this->index();
+        $this->admin_model = new VSAdminModel();
     }
 
     public function index()
     {
         $postData = array('alert' => '');
-
-        VSModel::load('admincp/login');
 
         // if(VSSession::has('userid'))
         // {
@@ -110,8 +107,6 @@ class VSAdminLoginController extends VSController
 
         VSSystem::setTitle('Admin Panel');
 
-        //VSView::make('headNonSB');
-        $this->view->make($this, 'login', $postData);
-        //VSView::make('footerNonSB');
+        $this->view->make($postData);
     }
 }
