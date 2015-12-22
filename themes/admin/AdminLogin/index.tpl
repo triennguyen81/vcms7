@@ -32,7 +32,7 @@
         </div>
         <!-- /.login-logo -->
         <div class="login-box-body">
-            <form action="{{ VS_VENDOR_URL }}AdminLTE/index2.html" method="post">
+            <form action="{{ BASE_URL }}{{ BASE_ADMIN }}{{ BASE_MODULE }}" method="post">
                 <div class="form-group has-feedback">
                     <input type="email" class="form-control" placeholder="Email" autofocus>
                     <span class="glyphicon glyphicon-envelope form-control-feedback"></span>
