@@ -35,6 +35,8 @@ class VSView
         $className  = $trace[1]['class'];
         $viewName   = $trace[1]['function'];
         $moduleName = VSString::getModuleName($className);
+        self::$twig->addGlobal('BASE_MODULE', '?vs=' . $moduleName);
+
         // load template
         $template = self::$twig->loadTemplate($moduleName . DS . $viewName . VIEW_EXT);
         // render template

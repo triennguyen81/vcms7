@@ -37,20 +37,29 @@ spl_autoload_register(function ($className) {
     }
 
     $noVS = substr($className, 2, strlen($className));
-    $load = false;
+    $pieces = preg_split('/(?=[A-Z])/', $noVS);
+    $noVS = !empty($pieces[2]) ? $pieces[2] : $pieces[1];
+    /*if ($className == 'VSBackendController') {
+    var_dump($noVS);exit;
+    }*/
+    $loaded = false;
     //Check to load library class
-    if (empty($load)) {
+    if (empty($loaded)) {
         $path = array(
-            VS_LIBS_PATH . substr($className, 2) . DS . $className . PHP_EXT,
+            VS_LIBS_PATH . $noVS . DS . $className . PHP_EXT,
             VS_CORE_PATH . $noVS . DS . $className . PHP_EXT,
         );
         foreach ($path as $value) {
             if (file_exists($value)) {
                 include $value;
+                $load = new $className();
                 if (method_exists($className, 'init')) {
                     $className::init();
                 }
-                $load = true;
+                if (method_exists($className, 'index')) {
+                    $load->index();
+                }
+                $loaded = true;
                 return;
             }
         }
@@ -58,7 +67,7 @@ spl_autoload_register(function ($className) {
     //Check to load module class
     $arr = array('Controller', 'Model', 'View');
     foreach ($arr as $key => $value) {
-        if (empty($load) && strpos($className, $value) !== false) {
+        if (empty($loaded) && strpos($className, $value) !== false) {
             $length = strlen(substr($className, -strlen($value)));
             $moduleName = substr($className, 2, -$length);
             $path = array(
@@ -68,7 +77,7 @@ spl_autoload_register(function ($className) {
             foreach ($path as $value) {
                 if (file_exists($value)) {
                     include $value;
-                    $load = true;
+                    $loaded = true;
                     return;
                 }
             }

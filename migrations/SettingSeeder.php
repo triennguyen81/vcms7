@@ -26,6 +26,13 @@ class SettingSeeder extends AbstractSeed
                 'settings_setting_groups_id' => 1,
                 'settings_module_class'      => '',
                 'settings_type'              => 1,
+                'settings_key'               => 'BASE_ADMIN',
+                'settings_value'             => 'vsadmin.php',
+            ),
+            array(
+                'settings_setting_groups_id' => 1,
+                'settings_module_class'      => '',
+                'settings_type'              => 1,
                 'settings_key'               => 'CMS',
                 'settings_value'             => 'VSCMS 6.1',
             ),

@@ -10,8 +10,7 @@
 class VSRequest
 {
     private static $requestData = array();
-
-    private static $isParse = 'no';
+    private static $isParse     = 'no';
 
     public static function isImage($keyName)
     {
