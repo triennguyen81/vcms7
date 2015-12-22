@@ -40,27 +40,6 @@ class VSView
         // render template
         echo $template->render($viewData);
         exit;
-        /*$path = self::getPath() . $viewName . '.php';
-
-    if (!file_exists($path)) {
-
-    VSLog::warning("View $viewName not exists!");
-    }
-
-    if (!$loadCache = self::loadCache($path)) {
-
-    extract(VSSystem::$listVar['global']);
-
-    if (isset(VSSystem::$listVar[$viewName])) {
-    extract(VSSystem::$listVar[$viewName]);
-    }
-
-    include $path;
-
-    self::saveCache($path);
-    } else {
-    echo $loadCache;
-    }*/
     }
 
     public function setGlobal($key, $group)
