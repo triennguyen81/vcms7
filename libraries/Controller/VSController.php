@@ -22,8 +22,14 @@ class VSController
         // always initialize a session
         VSSession::init();
 
-        $this->model = new VSModel();
-        $this->view  = new VSView();
+        $trace       = debug_backtrace();
+        $className   = $trace[2]['class'];
+        $viewName    = $trace[2]['function'];
+        $moduleName  = VSString::getModuleName($className);
+        $modelName   = VS . $moduleName . 'Model';
+        $this->model = VSModel::load($modelName);
+
+        $this->view = new VSView();
     }
 
     public static function setPath($path)

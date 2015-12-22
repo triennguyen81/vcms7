@@ -10,8 +10,7 @@ class VSAdminLoginController extends VSController
     public function __construct()
     {
         parent::__construct();
-        $this->model = new VSAdminModel();
-        $this->index();
+        $this->admin_model = new VSAdminModel();
     }
 
     public function index()
