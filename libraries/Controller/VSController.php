@@ -1,10 +1,6 @@
 <?php
-
 /**
- * This is the "base controller class". All other "real" controllers extend this class.
- * Whenever a controller is created, we also
- * 1. initialize a session
- * 2. check if the user is not logged in anymore (session timeout) but has a cookie
+ * Class VSController
  */
 
 class VSController
@@ -22,9 +18,10 @@ class VSController
         // always initialize a session
         VSSession::init();
 
-        $trace       = debug_backtrace();
-        $className   = $trace[2]['class'];
-        $viewName    = $trace[2]['function'];
+        $trace = debug_backtrace();
+        //s($trace);
+        $className   = !empty($trace[1]['class']) ? $trace[1]['class'] : '';
+        $viewName    = !empty($trace[1]['function']) ? $trace[1]['function'] : '';
         $moduleName  = VSString::getModuleName($className);
         $modelName   = VS . $moduleName . 'Model';
         $this->model = VSModel::load($modelName);

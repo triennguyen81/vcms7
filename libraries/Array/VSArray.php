@@ -12,11 +12,45 @@ class VSArray
     {
     }
 
-    public static function getModulePaths($moduleName, $controlName = '')
+    public static function getLibraryNames($className)
+    {
+        $libraryName  = substr($className, 2, strlen($className));
+        $libraryNames = array($libraryName);
+        $arr          = preg_split('/(?=[A-Z])/', $libraryName);
+        foreach ($arr as $key => $value) {
+            if (!empty($value)) {
+                $libraryNames[] = $value;
+            }
+        }
+        return $libraryNames;
+    }
+
+    public static function getModuleNames($className)
+    {
+        $moduleName  = VSString::getModuleName($className);
+        $moduleNames = array($moduleName);
+        $arr         = preg_split('/(?=[A-Z])/', $moduleName);
+        foreach ($arr as $key => $value) {
+            if (!empty($value)) {
+                $moduleNames[] = $value;
+            }
+        }
+        return $moduleNames;
+    }
+
+    public static function getLibraryPaths($libraryName, $className = '')
     {
         $paths = array(
-            VS_CORE_PATH . $moduleName . DS . (!empty($controlName) ? $controlName . PHP_EXT : ''),
-            VS_EXTEND_PATH . $moduleName . DS . (!empty($controlName) ? $controlName . PHP_EXT : ''),
+            VS_LIBS_PATH . $libraryName . DS . $className . PHP_EXT,
+        );
+        return $paths;
+    }
+
+    public static function getModulePaths($moduleName, $className = '')
+    {
+        $paths = array(
+            VS_CORE_PATH . $moduleName . DS . (!empty($className) ? $className . PHP_EXT : ''),
+            VS_EXTEND_PATH . $moduleName . DS . (!empty($className) ? $className . PHP_EXT : ''),
         );
         return $paths;
     }

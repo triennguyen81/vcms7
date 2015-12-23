@@ -2,11 +2,10 @@
 /**
  * Class VSSettingModel
  */
-error_reporting(E_ALL ^ E_STRICT);
 
 class VSSettingModel extends VSModel
 {
-    protected $table      = TABLE_PREFIX . 'settings';
+    protected $tableName  = TABLE_PREFIX . 'settings';
     protected $primaryKey = 'settings_id';
 
     public function __construct()

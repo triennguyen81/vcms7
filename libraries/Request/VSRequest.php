@@ -1,369 +1,859 @@
 <?php
-
 /**
- * This is under development. Expect changes!
  * Class VSRequest
- * Abstracts the access to $_GET, $_POST and $_COOKIE, preventing direct access to these super-globals.
- * This makes PHP code quality analyzer tools very happy.
- * @see http://php.net/manual/en/reserved.variables.request.php
  */
+
 class VSRequest
 {
-    private static $requestData = array();
+    /**
+     * The key that indicates an 'overridden' request method.
+     * Typically used to support methods over a REST API. e.g. PUT.
+     *
+     * @var string
+     */
+    const OVERRIDE = 'HTTP_X_HTTP_METHOD_OVERRIDE';
 
-    private static $isParse = 'no';
+    /**
+     * An array of trusted proxy IP addresses.
+     *
+     * @var array
+     */
+    protected static $proxies = array();
 
-    public static function isImage($keyName)
+    /**
+     * An array of URI resolvers.
+     *
+     * @var array
+     */
+    protected static $resolvers = array();
+
+    /**
+     * All input data for the request. Used as a cache.
+     *
+     * @var array
+     */
+    protected static $input = array();
+
+    /**
+     * An array of media type formats.
+     *
+     * @var array
+     */
+    protected static $formats = array(
+        'html' => array('text/html', 'application/xhtml+xml'),
+        'txt'  => array('text/plain'),
+        'js'   => array('application/javascript',
+            'application/x-javascript', 'text/javascript'),
+        'css'  => array('text/css'),
+        'json' => array('application/json', 'application/x-json'),
+        'xml'  => array('text/xml', 'application/xml',
+            'application/x-xml'),
+        'rdf'  => array('application/rdf+xml'),
+        'atom' => array('application/atom+xml'),
+        'rss'  => array('application/rss+xml'),
+    );
+
+    /**
+     * Get the value of an item in a superglobal array.
+     *
+     * @param  array  $array   The superglobal array.
+     * @param  string $key     The array key.
+     * @param  string $default The default value.
+     * @return string
+     */
+    protected static function lookup($array, $key, $default)
     {
-        if (preg_match('/(\w+)\.(\d+)/i', $keyName, $match)) {
-            if (isset($_FILES[$match[1]][$match[2]]) && preg_match('/.*?\.\w+$/i', $_FILES[$match[1]][$match[2]]['name'])) {
-                return true;
-            }
-        } else {
-            if (isset($_FILES[$keyName]) && preg_match('/.*?\.\w+$/i', $_FILES[$keyName]['name'])) {
-                return true;
-            }
+        if ($key === null) {
+            return $array;
         }
 
-        return false;
+        return isset($array[$key]) ? $array[$key] : $default;
     }
 
-    public static function hasFile($keyName)
+    /**
+     * Return a single array containing all input data (i.e. GET,
+     * POST, PUT and DELETE).
+     *
+     * @return array
+     */
+    protected static function submitted()
     {
-        if (preg_match('/(\w+)\.(\d+)/i', $keyName, $match)) {
-            return true;
-        } elseif (preg_match('/(\w+)/i', $keyName, $match)) {
-            return true;
+        if (static::$input !== null) {
+            return static::$input;
         }
 
-        return false;
+        parse_str(static::body(), $input);
+        return static::$input = (array) $_GET + (array) $_POST + $input;
     }
 
-    public static function parseGetData()
+    /**
+     * Check if the request method has been overriden.
+     *
+     * @return bool
+     */
+    protected static function overridden()
     {
-
-        if (self::$isParse == 'yes') {
-            return true;
-        }
-
-        $uri = trim($_SERVER['REQUEST_URI']);
-
-        if (preg_match('/\?(.*?)$/i', $uri, $match)) {
-            self::$isParse = 'yes';
-
-            $listData = array();
-
-            parse_str($match[1], $listData);
-
-            self::$requestData = $listData;
-
-            $total = count($listData);
-
-            $listKey = array_keys($listData);
-
-            for ($i = 0; $i < $total; $i++) {
-
-                $key = $listKey[$i];
-
-                $_GET[$key] = $listData[$key];
-
-                $_REQUEST[$key] = $listData[$key];
-
-            }
-        }
-
+        return isset($_POST[static::OVERRIDE]) ||
+        isset($_SERVER[static::OVERRIDE]);
     }
 
-    public static function post($keyName = '')
+    /**
+     * Get the raw body of a request.
+     *
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function body($default = null)
     {
-        if (!isset($_POST[$keyName])) {
-            return false;
-        }
-
-        return $_POST[$keyName];
+        return file_get_contents('php://input') ?: $default;
     }
 
-    public static function get($reqName = '', $reqValue = false)
+    /**
+     * Get the value of an item in the $_GET array.
+     *
+     * <code>
+     *   // Get the username variable from the $_GET array.
+     *   $username = Request::get('username');
+     *
+     *   // Return a default value if the requested item is undefined.
+     *   $username = Request::get('username', 'Fred Nurk');
+     *
+     *   // Return all input data from the $_GET array.
+     *   $input = Request::get();
+     * </code>
+     *
+     * @param  string $key     The array key.
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function get($key = null, $default = null)
     {
-        self::parseGetData();
-
-        $result = '';
-
-        if (!preg_match('/(\w+)\.(\w+)/i', $reqName, $matchesName)) {
-            $result = isset($_REQUEST[$reqName]) ? $_REQUEST[$reqName] : $reqValue;
-
-        } else {
-            $reqName = $matchesName[1];
-            $postion = $matchesName[2];
-
-            $result = isset($_REQUEST[$reqName][$postion]) ? $_REQUEST[$reqName][$postion] : $reqValue;
-        }
-
-        return $result;
-
+        return static::lookup($_GET, $key, $default);
     }
 
-    public static function forget($reqName = '', $reqValue = '')
+    /**
+     * Get the value of an item in the $_POST array.
+     *
+     * @param  string $key     The array key.
+     * @param  string $default The default value.
+     * @return string          NULL if key undefined.
+     */
+    public static function post($key = null, $default = null)
     {
-        $result = '';
-
-        if (!preg_match('/(\w+)\.(\w+)/i', $reqName, $matchesName)) {
-            unset($_REQUEST[$reqName]);
-
-        } else {
-            $reqName = $matchesName[1];
-            $postion = $matchesName[2];
-
-            unset($_REQUEST[$reqName][$postion]);
-        }
-
-        return $result;
-
+        return static::lookup($_POST, $key, $default);
     }
 
-    public static function getPost($reqName = '', $reqValue = '')
+    /**
+     * Get the value of an item that was submitted via the PUT or
+     * DELETE methods.
+     *
+     * @param  string $key     The array key.
+     * @param  string $default The default value.
+     * @return string
+     */
+    protected static function stream($key, $default)
     {
-        if (!isset($reqName[1])) {
-            return $_POST;
+        if (Request::overridden()) {
+            return static::lookup($_POST, $key, $default);
         }
 
-        $result = '';
-
-        if (!preg_match('/(\w+)\.(\w+)/i', $reqName, $matchesName)) {
-            $result = isset($_POST[$reqName]) ? $_POST[$reqName] : $reqValue;
-
-        } else {
-            $reqName = $matchesName[1];
-            $postion = $matchesName[2];
-
-            $result = isset($_POST[$reqName][$postion]) ? $_POST[$reqName][$postion] : $reqValue;
-        }
-
-        return $result;
-
+        parse_str(file_get_contents('php://input'), $input);
+        return static::lookup($input, $key, $default);
     }
 
-    public static function isPost($reqKey)
+    /**
+     * Get the value of an item that was submitted via the PUT
+     * method (either spoofed or via REST).
+     *
+     * @param  string $key     The array key.
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function put($key = null, $default = null)
     {
-        if (!isset($reqKey[0])) {
-            return false;
-        }
-
-        if (!isset($_POST[$reqKey])) {
-            return false;
-        }
-
-        return true;
-    }
-    public static function isGet($reqKey)
-    {
-        if (!isset($reqKey[0])) {
-            return false;
-        }
-
-        if (!isset($_GET[$reqKey])) {
-            return false;
-        }
-
-        return true;
-    }
-    public static function isFile($reqKey)
-    {
-        if (!isset($reqKey[0])) {
-            return false;
-        }
-
-        if (!isset($_FILES[$reqKey]['tmp_name'])) {
-            return false;
-        }
-
-        return true;
+        return static::method() === 'PUT' ?
+        static::stream($key, $default) : $default;
     }
 
-    public static function make($reqName = '', $reqValue = '')
+    /**
+     * Get the value of an item that was submitted via the DELETE
+     * method (either spoofed or via REST).
+     *
+     * @param  string $key     The array key.
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function delete($key = null, $default = null)
     {
-        if (!preg_match('/(\w+)\.(\w+)/i', $reqName, $matchesName)) {
-
-            $_REQUEST[$reqName] = $reqValue;
-
-        } else {
-            $reqName = $matchesName[1];
-            $postion = $matchesName[2];
-
-            $_REQUEST[$reqName][$postion] = $reqValue;
-        }
+        return static::method() === 'DELETE' ?
+        static::stream($key, $default) : $default;
     }
 
-    public static function hasElement($reqName = '')
+    /**
+     * Get the value of an item in the $_FILES array.
+     *
+     * @param  string $key     The array key.
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function files($key = null, $default = null)
     {
-        if (!preg_match('/(\w+)\.(\w+)/i', $reqName, $matchesName)) {
-            if (!isset($_REQUEST[$reqName])) {
+        return static::lookup($_FILES, $key, $default);
+    }
+
+    /**
+     * Get the value of an item in the $_SESSION array.
+     *
+     * @param  string $key     The array key.
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function session($key = null, $default = null)
+    {
+        return static::lookup($_SESSION, $key, $default);
+    }
+
+    /**
+     * Get the value of an item in the $_COOKIE array.
+     *
+     * @param  string $key     The array key.
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function cookie($key = null, $default = null)
+    {
+        return static::lookup($_COOKIE, $key, $default);
+    }
+
+    /**
+     * Get the value of an item in the $_ENV array.
+     *
+     * @param  string $key     The array key.
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function env($key = null, $default = null)
+    {
+        return static::lookup($_ENV, $key, $default);
+    }
+
+    /**
+     * Get the value of an item in the $_SERVER array.
+     *
+     * @param  string $key     The array key.
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function server($key = null, $default = null)
+    {
+        return static::lookup($_SERVER, $key, $default);
+    }
+
+    /**
+     * Get the value of an item from the input data submitted
+     * via GET, POST, PUT or DELETE.
+     *
+     * @param  string $key     The array key.
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function input($key = null, $default = null)
+    {
+        return static::lookup(static::submitted(), $key, $default);
+    }
+
+    /**
+     * Get the value of an item from the input data submitted
+     * via GET, POST, PUT, DELETE or FILES.
+     *
+     * @param  string $key     The array key.
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function all($key = null, $default = null)
+    {
+        return array_merge(static::input(), static::files());
+    }
+
+    /**
+     * Get a subset of items from the input data.
+     *
+     * <code>
+     *   // Only get the email variable from the input data.
+     *   $email = Request::only('email');
+     *
+     *   // Only get the username and email from the input data.
+     *   $input = Request::only(array('username', 'email'));
+     * </code>
+     *
+     * @param  array $keys The keys to select from the input.
+     * @return array
+     */
+    public static function only($keys)
+    {
+        return array_intersect_key(
+            static::input(), array_flip((array) $keys)
+        );
+    }
+
+    /**
+     * Get all input data except for a specified item or array
+     * of items.
+     *
+     * <code>
+     *   // Get all input data except for username.
+     *   $input = Request::except('username');
+     *
+     *   // Get all input data except for username and email.
+     *   $input = Request::except(array('username', 'email'));
+     * </code>
+     *
+     * @param  array $keys The keys to ignore from the input.
+     * @return array
+     */
+    public static function except($keys)
+    {
+        return array_diff_key(
+            static::input(), array_flip((array) $keys)
+        );
+    }
+
+    /**
+     * Check if the input data contains an item, or all of the
+     * specified array of items.
+     *
+     * Will return FALSE if any of the input items is an empty string.
+     *
+     * <code>
+     *   // Has `id` been submitted?
+     *   if (Request::has('id')) { echo 'The `id` exists.'; }
+     *
+     *   // Have `id` and `name` both been submitted?
+     *   if (Request::has(array('id', 'name'))) { // do stuff }
+     * </code>
+     *
+     * @param  mixed $keys The input data key, or an array of keys.
+     * @return bool
+     */
+    public static function has($keys)
+    {
+        foreach ((array) $keys as $key) {
+            if (trim(static::input($key)) == '') {
                 return false;
             }
 
-            return true;
-        } else {
-            $reqName = $matchesName[1];
-            $postion = $matchesName[2];
-
-            if (!isset($_REQUEST[$reqName][$postion])) {
-                return false;
-            }
-            return true;
         }
+
+        return true;
     }
 
-    public static function has($reqName = '')
+    /**
+     * Get the protocol of the request. e.g. HTTP/1.1
+     *
+     * Defaults to HTTP/1.1.
+     *
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function protocol($default = 'HTTP/1.1')
     {
-        self::parseGetData();
+        return static::server('SERVER_PROTOCOL', $default);
+    }
 
-        if (!is_array($reqName)) {
-            $result = self::hasElement($reqName);
+    /**
+     * Get the request scheme. i.e. http or https.
+     *
+     * If the method is called with TRUE, the scheme will returned
+     * with a :// suffix.
+     *
+     * @param  bool   $decorated Add :// suffix.
+     * @return string
+     */
+    public static function scheme($decorated = false)
+    {
+        $scheme = static::secure() ? 'https' : 'http';
+        return $decorated ? "$scheme://" : $scheme;
+    }
 
-            return $result;
-        } else {
-            $total = count($reqName);
-
-            for ($i = 0; $i < $total; $i++) {
-
-                $result = self::hasElement($reqName[$i]);
-
-                if (!$result) {
-                    return false;
-                }
-            }
-
+    /**
+     * Check if the request was made over HTTPS.
+     *
+     * @return bool
+     */
+    public static function secure()
+    {
+        if (strtoupper(static::server('HTTPS')) == 'ON') {
             return true;
         }
 
-    }
-
-    public static function all()
-    {
-        if (isset($_REQUEST['load'])) {
-            unset($_REQUEST['load']);
+        if (!static::entrusted()) {
+            return false;
         }
 
-        return $_REQUEST;
+        return (strtoupper(static::server('SSL_HTTPS')) == 'ON' ||
+            strtoupper(static::server('X_FORWARDED_PROTO')) == 'HTTPS');
     }
 
-    public static function only($reqName = '')
+    /**
+     * Get the request method. e.g. GET, POST.
+     *
+     * This method can be overridden to support non-browser request
+     * methods. e.g. PUT, DELETE.
+     *
+     * @return string
+     */
+    public static function method()
     {
-        if (isset($_REQUEST['load'])) {
-            unset($_REQUEST['load']);
+        $method = static::overridden() ?
+        (isset($_POST[static::OVERRIDE]) ?
+            $_POST[static::OVERRIDE] : $_SERVER[static::OVERRIDE]) :
+        $_SERVER['REQUEST_METHOD'];
+        return strtoupper($method);
+    }
+
+    /**
+     * Check if the request method is safe. i.e. GET or HEAD.
+     *
+     * @return bool
+     */
+    public static function safe()
+    {
+        return in_array(static::method(), array('GET', 'HEAD'));
+    }
+
+    /**
+     * Check if the request is an AJAX request.
+     *
+     * @return bool
+     */
+    public static function ajax()
+    {
+        return isset($_SERVER['HTTP_X_REQUESTED_WITH']) ?
+        strtoupper($_SERVER['HTTP_X_REQUESTED_WITH'])
+        == 'XMLHTTPREQUEST' : false;
+    }
+
+    /**
+     * Get the address of the request's referrer.
+     *
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function referrer($default = null)
+    {
+        return static::server('HTTP_REFERRER', $default);
+    }
+
+    /**
+     * Override the list of default URI resolvers.
+     *
+     * Elements of the resolvers array are keys in the $_SERVER array
+     * with optional 'modifier' functions to tweak the returned value.
+     *
+     * @param  array $resolvers Priority ordered list of URI resolvers.
+     * @return array
+     */
+    public static function resolvers($resolvers = array())
+    {
+        if ($resolvers || empty(static::$resolvers)) {
+            static::$resolvers = $resolvers +
+            array(
+                'PATH_INFO',
+                'REQUEST_URI' => function ($uri) {
+                    return parse_url($uri, PHP_URL_PATH);
+                },
+                'PHP_SELF',
+                'REDIRECT_URL',
+            );
         }
 
-        if (is_array($reqName)) {
-            $totalName = count($reqName);
-            $totalReq  = count($_REQUEST);
+        return static::$resolvers;
+    }
 
-            if ($totalName > 0 && $totalReq > 0) {
+    /**
+     * Get the requested URL. e.g. http://a.com/bar?q=foo
+     *
+     * @return string
+     */
+    public static function url()
+    {
+        return static::scheme(true) . static::host()
+        . static::port(true) . static::uri() . static::query(true);
+    }
 
-                $data = array();
-
-                foreach ($reqName as $value) {
-
-                    if (isset($_REQUEST[$value])) {
-                        $data[$value] = $_REQUEST[$value];
+    /**
+     * Get the request URI. e.g. /blog/item/10
+     *
+     * Excludes query strings.
+     *
+     * @return string
+     */
+    public static function uri()
+    {
+        foreach (static::resolvers() as $key => $resolver) {
+            $key = is_numeric($key) ? $resolver : $key;
+            if (isset($_SERVER[$key])) {
+                if (is_callable($resolver)) {
+                    $uri = $resolver($_SERVER[$key]);
+                    if ($uri !== false) {
+                        return $uri;
                     }
 
+                } else {
+                    return $_SERVER[$key];
                 }
+            }
+        }
+    }
 
-                return $data;
+    /**
+     * Get the request query string. e.g. q=search&foo=bar
+     *
+     * By default, the question mark is excluded. To include the
+     * question mark, call the method with TRUE.
+     *
+     * @param  bool   $decorated Add ? prefix.
+     * @return string
+     */
+    public static function query($decorated = false)
+    {
+        if (count((array) $_GET)) {
+            $query = http_build_query($_GET);
+            return $decorated ? "?$query" : $query;
+        }
+    }
 
+    /**
+     * Get the URI segments of the request.
+     *
+     * @param  array $default The default value.
+     * @return array
+     */
+    public static function segments($default = array())
+    {
+        return explode('/', trim(static::uri() ?: $default, '/'));
+    }
+
+    /**
+     * Get a specific URI segment of the request.
+     *
+     * Use a negative index to retrieve segments in reverse order.
+     *
+     * @param  int    $index   A one-based segment index.
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function segment($index, $default = null)
+    {
+        $segments = static::segments();
+
+        if ($index < 0) {
+            $index *= -1;
+            $segments = array_reverse($segments);
+        }
+
+        return static::lookup($segments, $index - 1, $default);
+    }
+
+    /**
+     * Get an ordered array of values from an HTTP accept header.
+     *
+     * @param  string $terms An HTTP accept header.
+     * @param  string $regex A regex for parsing the header.
+     * @return array
+     */
+    protected static function parse($terms, $regex)
+    {
+        $result = array();
+
+        foreach (array_reverse(explode(',', $terms)) as $part) {
+            if (preg_match("/{$regex}/", $part, $m)) {
+                $quality            = isset($m['quality']) ? $m['quality'] : 1;
+                $result[$m['term']] = $quality;
+            }
+        }
+
+        arsort($result);
+        return array_keys($result);
+    }
+
+    /**
+     * Associate a format with a media type.
+     *
+     * @param  string $format The format.
+     * @param  string $type   The media type.
+     * @return void
+     */
+    public static function format($format, $types)
+    {
+        static::$formats[$format] = is_array($types) ?
+        $types : array($types);
+    }
+
+    /**
+     * Get the language preferred by the client.
+     *
+     * Defaults to 'en'.
+     *
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function language($default = null)
+    {
+        return static::lookup(static::languages(), 0, $default);
+    }
+
+    /**
+     * Get an ordered array of the languages preferred by the client.
+     *
+     * @return array
+     */
+    public static function languages()
+    {
+        return static::parse(
+            static::server('HTTP_ACCEPT_LANGUAGE', 'en'),
+            '(?P<term>[\w\-]+)+(?:;q=(?P<quality>[0-9]+\.[0-9]+))?'
+        );
+    }
+
+    /**
+     * Format a media type.
+     *
+     * @param  string $default The media type.
+     * @param  bool   $strict  Return the raw media type.
+     * @return string
+     */
+    protected static function media($type, $strict = false)
+    {
+        if ($strict) {
+            return $type;
+        }
+
+        $type = preg_split('/\s*;\s*/', $type)[0];
+        foreach (static::$formats as $format => $types) {
+            if (in_array($type, (array) $types)) {
+                return $format;
             }
 
         }
 
-        if (isset($_REQUEST[$reqName])) {
-            return $_REQUEST[$reqName];
-        }
-
+        return $type;
     }
 
-    public static function except($reqName = array())
+    /**
+     * Get the media type of the body of a request.
+     *
+     * Defaults to 'application/x-www-form-urlencoded'.
+     *
+     * @param  string $default The default value.
+     * @param  bool   $strict  Return the raw media type.
+     * @return string
+     */
+    public static function type($default = null, $strict = false)
     {
-        if (isset($_REQUEST['load'])) {
-            unset($_REQUEST['load']);
-        }
+        $type = static::server('HTTP_CONTENT_TYPE',
+            $default ?: 'application/x-www-form-urlencoded');
+        return static::media($type, $strict);
+    }
 
-        $totalName = count($reqName);
+    /**
+     * Get the media type preferred by the client.
+     *
+     * Defaults to 'html'.
+     *
+     * @param  string $default The default value.
+     * @param  bool   $strict  Return the raw media type.
+     * @return string
+     */
+    public static function accept($default = null, $strict = false)
+    {
+        $type = static::lookup(static::accepts(), 0, $default);
+        return static::media($type, $strict);
+    }
 
-        for ($i = 0; $i < $totalName; $i++) {
-            $keyName = $reqName[$i];
+    /**
+     * Get an ordered array of the media types preferred by the client.
+     *
+     * @return array
+     */
+    public static function accepts()
+    {
+        return static::parse(
+            static::server('HTTP_ACCEPT', 'text/html'),
+            '(?P<term>[\w\-\+\/\*]+)+(?:;q=(?P<quality>[0-9]+\.[0-9]+))?'
+        );
+    }
 
-            if (!preg_match('/(\w+)\.(\w+)/i', $keyName, $matchesName)) {
-                if (isset($_REQUEST[$keyName])) {
-                    unset($_REQUEST[$keyName]);
-                }
-            } else {
-                $keyName = $matchesName[1];
-                $postion = $matchesName[2];
+    /**
+     * Get the media type preferred by the client.
+     *
+     * Defaults to 'utf-8'.
+     *
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function charset($default = null)
+    {
+        return static::lookup(static::charsets(), 0, $default);
+    }
 
-                // print_r($_REQUEST[$keyName][$postion]);die();
+    /**
+     * Get an ordered array of charsets preferred by the client.
+     *
+     * @return array
+     */
+    public static function charsets()
+    {
+        return static::parse(
+            static::server('HTTP_ACCEPT_CHARSET', 'utf-8'),
+            '(?P<term>[\w\-\*]+)+(?:;q=(?P<quality>[0-9]+\.[0-9]+))?'
+        );
+    }
 
-                if (isset($_REQUEST[$keyName][$postion])) {
+    /**
+     * Get the user agent. e.g. Mozilla/5.0 (Macintosh; ...)
+     *
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function agent($default = null)
+    {
+        return static::server('HTTP_USER_AGENT', $default);
+    }
 
-                    unset($_REQUEST[$keyName][$postion]);
+    /**
+     * Set one or more trusted proxy servers.
+     *
+     * By default, all proxy servers are trusted. Use this method
+     * to only trust a limited set of proxy servers when requesting
+     * the client IP address.
+     *
+     * This method is not cumulative.
+     *
+     * @param  mixed $proxies The IP address of a trusted proxy,
+     *         or an array of trusted proxies.
+     * @return void
+     */
+    public static function proxies($proxies)
+    {
+        static::$proxies = (array) $proxies;
+    }
+
+    /**
+     * Check if all proxy servers are trusted, or if this request has
+     * been specifically sent via a trusted proxy server.
+     *
+     * @return bool
+     */
+    public static function entrusted()
+    {
+        return (empty(static::$proxies) || isset($_SERVER['REMOTE_ADDR'])
+            && in_array($_SERVER['REMOTE_ADDR'], static::$proxies));
+    }
+
+    /**
+     * Resolve the name of the web server.
+     *
+     * The resolution order is the 'host' header of the request,
+     * then the 'server name' directive, then the server IP address.
+     *
+     * The port number, if present, is stripped.
+     *
+     * @param  string $default The default value.
+     * @return string
+     */
+    public static function host($default = null)
+    {
+        $keys = array('HTTP_HOST', 'SERVER_NAME', 'SERVER_ADDR');
+
+        if (static::entrusted() &&
+            $host = static::server('X_FORWARDED_HOST')) {
+            $host = explode(',', $host);
+            $host = trim($host[count($host) - 1]);
+        } else {
+            foreach ($keys as $key) {
+                if (isset($_SERVER[$key])) {
+                    $host = $_SERVER[$key];
+                    break;
                 }
             }
         }
 
-        return $_REQUEST;
-
+        return isset($host) ?
+        preg_replace('/:\d+$/', '', $host) : $default;
     }
 
     /**
-     * Gets/returns the value of a specific key of the POST super-global.
-     * When using just VSRequest::post('x') it will return the raw and untouched $_POST['x'], when using it like
-     * VSRequest::post('x', true) then it will return a trimmed and stripped $_POST['x'] !
+     * Get the client IP address.
      *
-     * @param mixed $key key
-     * @param bool $clean marker for optional cleaning of the var
-     * @return mixed the key's value or nothing
-     */
-    /*public static function post($key, $clean = false)
-    {
-    if (isset($_POST[$key])) {
-    // we use the Ternary Operator here which saves the if/else block
-    // @see http://davidwalsh.name/php-shorthand-if-else-ternary-operators
-    return ($clean) ? trim(strip_tags($_POST[$key])) : $_POST[$key];
-    }
-    }*/
-
-    /**
-     * Returns the state of a checkbox.
+     * By default, HTTP_CLIENT_IP is trusted. Call the method
+     * with FALSE if you do not trust this header.
      *
-     * @param mixed $key key
-     * @return mixed state of the checkbox
+     * If HTTP_CLIENT_IP is invalid or excluded, either a valid
+     * IP address obtained via a trusted proxy server or REMOTE_ADDR
+     * will be returned.
+     *
+     * Ignores invalid, private, and reserved IP addresses.
+     *
+     * Returns 0.0.0.0 if a valid IP address cannot be obtained.
+     *
+     * @param  bool $trusted Trust an IP address set by the client
+     *         via HTTP_CLIENT_IP.
+     * @return string
      */
-    public static function postCheckbox($key)
+    public static function ip($trusted = true)
     {
-        return isset($_POST[$key]) ? 1 : null;
-    }
+        $keys = array(
+            'HTTP_X_FORWARDED_FOR', 'HTTP_X_FORWARDED',
+            'HTTP_FORWARDED_FOR', 'HTTP_FORWARDED',
+        );
 
-    /**
-     * gets/returns the value of a specific key of the GET super-global
-     * @param mixed $key key
-     * @return mixed the key's value or nothing
-     */
-    /*public static function get($key)
-    {
-    if (isset($_GET[$key])) {
-    return $_GET[$key];
-    }
-    }*/
+        $ips = array();
 
-    /**
-     * gets/returns the value of a specific key of the COOKIE super-global
-     * @param mixed $key key
-     * @return mixed the key's value or nothing
-     */
-    public static function cookie($key)
-    {
-        if (isset($_COOKIE[$key])) {
-            return $_COOKIE[$key];
+        if ($trusted && isset($_SERVER['HTTP_CLIENT_IP'])) {
+            $ips[] = $_SERVER['HTTP_CLIENT_IP'];
         }
+
+        foreach ($keys as $key) {
+            if (isset($_SERVER[$key])) {
+                if (static::entrusted()) {
+                    $parts = explode(',', $_SERVER[$key]);
+                    $ips[] = trim($parts[count($parts) - 1]);
+                }
+            }
+        }
+
+        foreach ($ips as $ip) {
+            if (filter_var($ip, FILTER_VALIDATE_IP,
+                FILTER_FLAG_IPV4 || FILTER_FLAG_IPV6 ||
+                FILTER_FLAG_NO_PRIV_RANGE || FILTER_FLAG_NO_RES_RANGE)) {
+                return $ip;
+            }
+        }
+
+        return static::server('REMOTE_ADDR', '0.0.0.0');
     }
 
+    /**
+     * Get the port number of the request. e.g. 80
+     *
+     * If the method is called with TRUE, the port number will
+     * be omitted if 80 or 443, and otherwise prefixed with a colon.
+     *
+     * Defaults to port 80 if SERVER_PORT is not defined.
+     *
+     * @param  bool   $decorated Prefix with :.
+     * @return string
+     */
+    public static function port($decorated = false)
+    {
+        $port = static::entrusted() ?
+        static::server('X_FORWARDED_PORT') : null;
+
+        $port = $port ?: static::server('SERVER_PORT');
+
+        return $decorated ? (
+            in_array($port, array(80, 443)) ? '' : ":$port"
+        ) : $port;
+    }
 }

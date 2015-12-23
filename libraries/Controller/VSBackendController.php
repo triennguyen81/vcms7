@@ -129,19 +129,6 @@ class VSBackendController extends VSController
         } else {*/
         $controlName = 'VSAdminController';
 
-        /*if ($match = VSUri::match('^\/?admin\/forgotpass')) {
-        $controlName = 'forgotpass';
-        }*/
-
-        //}
-
-        /*$codeHead = Plugins::load('admincp_header');
-        $codeHead = is_array($codeHead) ? '' : $codeHead;
-        $codeFooter = Plugins::load('admincp_footer');
-        $codeFooter = is_array($codeFooter) ? '' : $codeFooter;
-        System::defineGlobalVar('admincp_header', $codeHead);
-        System::defineGlobalVar('admincp_footer', $codeFooter);*/
-
-        VSController::load($controlName);
+        VSController::load($controlName, 'login');
     }
 }

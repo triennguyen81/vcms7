@@ -36,40 +36,65 @@ spl_autoload_register(function ($className) {
         return;
     }
 
-    $noVS = substr($className, 2, strlen($className));
-    $load = false;
+    /*if ($className == 'VSBackendController') {
+    var_dump($libraryName2);exit;
+    }*/
+    $loaded = false;
     //Check to load library class
-    if (empty($load)) {
-        $path = array(
-            VS_LIBS_PATH . substr($className, 2) . DS . $className . PHP_EXT,
-            VS_CORE_PATH . $noVS . DS . $className . PHP_EXT,
-        );
-        foreach ($path as $value) {
-            if (file_exists($value)) {
-                include $value;
-                if (method_exists($className, 'init')) {
-                    $className::init();
-                }
-                $load = true;
-                return;
+    if (empty($loaded)) {
+        $libraryName = substr($className, 2, strlen($className));
+        $libraryNames = array($libraryName);
+        $arr = preg_split('/(?=[A-Z])/', $libraryName);
+        foreach ($arr as $key => $value) {
+            if (!empty($value)) {
+                $libraryNames[] = $value;
             }
         }
+        foreach ($libraryNames as $key => $libraryName) {
+            $paths = array(
+                VS_LIBS_PATH . $libraryName . DS . $className . PHP_EXT,
+            );
+            foreach ($paths as $value) {
+                if (file_exists($value)) {
+                    include $value;
+                    $load = new $className();
+                    if (method_exists($className, 'init')) {
+                        $className::init();
+                    }
+                    if (method_exists($className, 'index')) {
+                        $load->index();
+                    }
+                    $loaded = true;
+                    return;
+                }
+            }
+        }
+
     }
     //Check to load module class
     $arr = array('Controller', 'Model', 'View');
     foreach ($arr as $key => $value) {
-        if (empty($load) && strpos($className, $value) !== false) {
+        if (empty($loaded) && strpos($className, $value) !== false) {
             $length = strlen(substr($className, -strlen($value)));
             $moduleName = substr($className, 2, -$length);
-            $path = array(
-                VS_CORE_PATH . $moduleName . DS . $className . PHP_EXT,
-                VS_EXTEND_PATH . $moduleName . DS . $className . PHP_EXT,
-            );
-            foreach ($path as $value) {
-                if (file_exists($value)) {
-                    include $value;
-                    $load = true;
-                    return;
+            $moduleNames = array($moduleName);
+            $arr = preg_split('/(?=[A-Z])/', $moduleName);
+            foreach ($arr as $key => $value) {
+                if (!empty($value)) {
+                    $moduleNames[] = $value;
+                }
+            }
+            foreach ($moduleNames as $key => $moduleName) {
+                $paths = array(
+                    VS_CORE_PATH . $moduleName . DS . (!empty($className) ? $className . PHP_EXT : ''),
+                    VS_EXTEND_PATH . $moduleName . DS . (!empty($className) ? $className . PHP_EXT : ''),
+                );
+                foreach ($paths as $value) {
+                    if (file_exists($value)) {
+                        include $value;
+                        $loaded = true;
+                        return;
+                    }
                 }
             }
         }

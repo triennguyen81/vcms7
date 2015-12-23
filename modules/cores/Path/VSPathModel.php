@@ -5,7 +5,7 @@
 
 class VSPathModel extends VSModel
 {
-    protected $table      = TABLE_PREFIX . 'paths';
+    protected $tableName  = TABLE_PREFIX . 'paths';
     protected $primaryKey = 'paths_id';
 
     public function __construct()
