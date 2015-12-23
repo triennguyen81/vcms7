@@ -8,7 +8,7 @@ class VSBinaryTreeItem {
     private $parentId;
     private $left;
     private $right;
-    private $displayLevel;
+    //private $displayLevel;
     private $children;
     private $data;
 
@@ -18,7 +18,7 @@ class VSBinaryTreeItem {
         $this->setParentId();
         $this->setLeft();
         $this->setRight();
-        $this->setDisplayLevel();
+        //$this->setDisplayLevel();
         $this->setChildren();
         $this->setData();
     }
@@ -49,13 +49,13 @@ class VSBinaryTreeItem {
         $this->right = intval($right);
     }
 
-    public function setDisplayLevel($displayLevel = 1) {
+    public function setDisplayLevel($displayLevel = 0) {
         $this->displayLevel = intval($displayLevel);
     }
 
-    public function setChildren($children=array()) {
-        $this->children = $children;
-    }
+    // public function setChildren($children=array()) {
+    //     $this->children = $children;
+    // }
 
     public function setData($data = array()) {
         $this->data = $data;
@@ -77,9 +77,9 @@ class VSBinaryTreeItem {
         return $this->right;
     }
 
-    public function getDisplayLevel() {
-        return $this->displayLevel;
-    }
+    // public function getDisplayLevel() {
+    //     return $this->displayLevel;
+    // }
 
     public function getChildren() {
         return $this->children;
