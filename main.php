@@ -102,6 +102,7 @@ spl_autoload_register(function ($className) {
 });
 //Debug
 $vsDebug = new VSDebug();
+VSDebug::log('hi');
 //Setting
 VSModel::load('VSSettingModel', 'init');
 //Lang

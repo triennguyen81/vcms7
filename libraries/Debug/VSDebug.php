@@ -22,4 +22,9 @@ class VSDebug
     {
         d($var);
     }
+
+    public static function log($string)
+    {
+        Debugger::log($string);
+    }
 }

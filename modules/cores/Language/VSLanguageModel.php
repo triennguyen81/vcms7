@@ -5,7 +5,7 @@
 
 class VSLanguageModel extends VSModel
 {
-    protected $table      = TABLE_PREFIX . 'languages';
+    protected $tableName  = TABLE_PREFIX . 'languages';
     protected $primaryKey = 'languages_id';
 
     public function __construct()
