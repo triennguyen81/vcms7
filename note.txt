@@ -216,8 +216,8 @@ languages
 - Tên file tiếng anh
 - Tên hàm, tên biến, thuộc tính theo camelCase
 - Thuộc tính và hàm
-    - private thì gạch dưới ở đầu
-    - protected thì 2 gạch dưới ở đầu
+    - protected thì gạch dưới ở đầu
+    - private thì 2 gạch dưới ở đầu
 - Mỗi hàm và class đều có comment
 - Tên tham số trùng tên thuộc tính trong class
 - Hạn chế sử dụng function, query database trong vòng lặp
