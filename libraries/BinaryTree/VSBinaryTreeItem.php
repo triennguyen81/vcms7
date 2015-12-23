@@ -8,7 +8,7 @@ class VSBinaryTreeItem {
     private $parentId;
     private $left;
     private $right;
-    //private $displayLevel;
+    private $displayLevel;
     private $children;
     private $data;
 

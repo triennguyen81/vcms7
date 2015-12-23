@@ -5,6 +5,10 @@
  require_once VS_LIBS_PATH."BinaryTree/VSBinaryTreeItem.php";
 
  class VSBinaryTree extends VSModel {
+     protected $tableName      = TABLE_PREFIX;
+     protected $primaryKey = '';
+     protected $currentLang = 'vi'; // just for testing can delete later
+     protected $tree = array();
     //  protected $_tableName      = TABLE_PREFIX;
      protected $_primaryKey = '';
      protected $_keyField   = '';
