@@ -4,6 +4,7 @@
  */
 
 class VSBinaryTreeItem {
+    private $id;
     private $parentId;
     private $left;
     private $right;
@@ -13,12 +14,27 @@ class VSBinaryTreeItem {
 
     public function __construct()  {
         // Initialize as root item
+        $this->setId();
         $this->setParentId();
         $this->setLeft();
         $this->setRight();
         $this->setDisplayLevel();
         $this->setChildren();
         $this->setData();
+    }
+
+    public function buildPureTree($id=0, $parentId=0, $left=1, $right=2, $displayLevel=1) {
+        $this->setId($id);
+        $this->setParentId($parentId);
+        $this->setLeft($left);
+        $this->setRight($right);
+        $this->setDisplayLevel($displayLevel);
+
+        return self;
+    }
+
+    public function setId($id=0) {
+        $this->id = intval($id);
     }
 
     public function setParentId($parentId = 0) {
@@ -43,6 +59,10 @@ class VSBinaryTreeItem {
 
     public function setData($data = array()) {
         $this->data = $data;
+    }
+
+    public function getId() {
+        return $this->id;
     }
 
     public function getParentId() {
