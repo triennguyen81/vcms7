@@ -7,7 +7,7 @@ error_reporting(E_ALL ^ E_STRICT);
 class VSModel
 {
     private $db;
-    protected $table;
+    protected $tableName;
     protected $primaryKey;
     protected $variables;
     public static $loadPath = '';
@@ -57,12 +57,12 @@ class VSModel
 
     /**
      * All method
-     * @param  string $table
+     * @param  string $tableName
      * @return array
      */
     public function all()
     {
-        return $this->db->all($this->table);
+        return $this->db->all($this->tableName);
     }
 
     /**
@@ -74,7 +74,7 @@ class VSModel
      */
     public function get($columns = array(), $where = array(), $sql = '')
     {
-        return $this->db->get($this->table, $columns, $where, $sql);
+        return $this->db->get($this->tableName, $columns, $where, $sql);
     }
 
     /**
@@ -84,7 +84,7 @@ class VSModel
      */
     public function getLastRowId()
     {
-        return $this->db->getLastRowId($this->table, $this->primaryKey);
+        return $this->db->getLastRowId($this->tableName, $this->primaryKey);
     }
 
     /**
@@ -113,7 +113,7 @@ class VSModel
      */
     public function first($columns = array(), $where = array())
     {
-        return $this->db->first($this->table, $this->primaryKey, $columns, $where);
+        return $this->db->first($this->tableName, $this->primaryKey, $columns, $where);
     }
 
     /**
@@ -125,7 +125,7 @@ class VSModel
     {
         $id = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
 
-        return $this->db->find($this->table, $this->primaryKey, $id);
+        return $this->db->find($this->tableName, $this->primaryKey, $id);
     }
 
     /**
@@ -135,7 +135,7 @@ class VSModel
      */
     public function min($field)
     {
-        return $this->db->min($this->table, $field);
+        return $this->db->min($this->tableName, $field);
     }
 
     /**
@@ -145,7 +145,7 @@ class VSModel
      */
     public function max($field)
     {
-        return $this->db->max($this->table, $field);
+        return $this->db->max($this->tableName, $field);
     }
 
     /**
@@ -155,7 +155,7 @@ class VSModel
      */
     public function avg($field)
     {
-        return $this->db->avg($this->table, $field);
+        return $this->db->avg($this->tableName, $field);
     }
 
     /**
@@ -165,7 +165,7 @@ class VSModel
      */
     public function sum($field)
     {
-        return $this->db->sum($this->table, $field);
+        return $this->db->sum($this->tableName, $field);
     }
 
     /**
@@ -175,7 +175,7 @@ class VSModel
      */
     public function count($field)
     {
-        return $this->db->count($this->table, $field);
+        return $this->db->count($this->tableName, $field);
     }
 
     /**
@@ -183,9 +183,9 @@ class VSModel
      * @param  array $data
      * @return integer
      */
-    public function insert($table, $data = array())
+    public function insert($tableName, $data = array())
     {
-        return $this->db->insert($this->table, $data);
+        return $this->db->insert($this->tableName, $data);
     }
 
     /**
@@ -195,9 +195,9 @@ class VSModel
      * @param  string $sql
      * @return integer
      */
-    public function update($table, $data = array(), $where = array(), $sql = '')
+    public function update($tableName, $data = array(), $where = array(), $sql = '')
     {
-        return $this->db->update($this->table, $data, $where, $sql);
+        return $this->db->update($this->tableName, $data, $where, $sql);
     }
 
     /**
@@ -207,7 +207,7 @@ class VSModel
      */
     public function create()
     {
-        return $this->db->create($this->table, $this->variables, $this->primaryKey);
+        return $this->db->create($this->tableName, $this->variables, $this->primaryKey);
     }
 
     /**
@@ -221,7 +221,7 @@ class VSModel
     {
         $id = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
 
-        return $this->db->save($this->table, $this->variables, $this->primaryKey, $id);
+        return $this->db->save($this->tableName, $this->variables, $this->primaryKey, $id);
     }
 
     /**
@@ -233,7 +233,7 @@ class VSModel
     {
         $id = (empty($this->variables[$this->primaryKey])) ? $id : $this->variables[$this->primaryKey];
 
-        return $this->db->delete($this->table, $this->primaryKey, $id);
+        return $this->db->delete($this->tableName, $this->primaryKey, $id);
     }
 
     public static function setPath($path)

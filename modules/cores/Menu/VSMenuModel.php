@@ -5,18 +5,20 @@
 
 class VSMenuModel extends VSBinaryTree
 {
-    protected $table      = TABLE_PREFIX . 'menus';
-    protected $primaryKey = 'menus_id';
+    protected $tableName   = TABLE_PREFIX . 'menus';
+    protected $primaryKey  = 'menus_id';
     protected $currentLang = 'vi'; // just for testing can delete later
     protected $menuTree;
 
-    function __construct() {
+    public function __construct()
+    {
         parent::__construct();
     }
 
     /**
      * Get all children menus of language menu as root
      */
+<<<<<<< HEAD
     public function getAllMenus() {
         // Getting root menu
         $rootMenu = $this->getRootMenu();
@@ -62,9 +64,15 @@ class VSMenuModel extends VSBinaryTree
                             );
 
         return VSBinaryTree::setRootItem($rootItem);
+=======
+    public function getAllMenus()
+    {
+        return;
+>>>>>>> 9c34c198bf52d3bd96dc08ccbf9884b0470a67a3
     }
 
-    public function createMenu($parentId=0, $menuData=array()) {
+    public function createMenu($parentId = 0, $menuData = array())
+    {
         return $this->insert($this->table, $menuData);
     }
 
