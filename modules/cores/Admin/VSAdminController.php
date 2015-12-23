@@ -3,7 +3,7 @@
  * Class VSAdminController
  */
 
-class VSAdminController extends VSBackendController
+class VSAdminController extends VSController
 {
     public function __construct()
     {
@@ -44,7 +44,6 @@ class VSAdminController extends VSBackendController
         // {
         //     VSRedirect::to(VSSystem::getAdminUrl());
         // }
-
         if (VSRequest::has('btnLogin')) {
             try {
 
@@ -128,8 +127,6 @@ class VSAdminController extends VSBackendController
 
         }
 
-        VSSystem::setTitle('Admin Panel');
-
-        $this->view->make($postData);
+        $this->view->make(array());
     }
 }

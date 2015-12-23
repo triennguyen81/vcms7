@@ -23,7 +23,7 @@ class VSController
         $className   = !empty($trace[1]['class']) ? $trace[1]['class'] : '';
         $viewName    = !empty($trace[1]['function']) ? $trace[1]['function'] : '';
         $moduleName  = VSString::getModuleName($className);
-        $modelName   = VS . $moduleName . 'Model';
+        $modelName   = VS . $moduleName . MODEL;
         $this->model = VSModel::load($modelName);
 
         $this->view = new VSView();
