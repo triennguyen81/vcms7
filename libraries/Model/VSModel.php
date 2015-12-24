@@ -279,7 +279,7 @@ class VSModel
         foreach ($paths as $value) {
             if (file_exists($value)) {
                 include_once $value;
-                $GLOBALS[$object] = new $className();
+                $GLOBALS[$object] = new VSLoad($className, $value);
                 if (method_exists($className, $funcName)) {
                     $GLOBALS[$object]->$funcName();
                 }
