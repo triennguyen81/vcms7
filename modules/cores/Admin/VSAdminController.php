@@ -15,6 +15,7 @@ class VSAdminController extends VSBackendController
         /*$vsSettingModel = new VSSettingModel();
         $vsSettingModel->set('MAX_UPLOAD_IMG', 10);
         s($vsSettingModel->get('MAX_UPLOAD_IMG'));*/
+        s($vsSettingModel);exit;
 
         $arr = $this->model->all();
         foreach ($arr as $key => $value) {
@@ -38,6 +39,98 @@ class VSAdminController extends VSBackendController
 
     public function login()
     {
+<<<<<<< .mine
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+=======
         $postData = array('alert' => '');
 
         // if(VSSession::has('userid'))
@@ -128,8 +221,14 @@ class VSAdminController extends VSBackendController
 
         }
 
+>>>>>>> .theirs
         VSSystem::setTitle('Admin Panel');
 
         $this->view->make($postData);
+    }
+
+    public function postLogin()
+    {
+        $this->index();
     }
 }

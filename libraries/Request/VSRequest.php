@@ -54,6 +54,35 @@ class VSRequest
     );
 
     /**
+     * GetControllerName
+     * @return string
+     */
+    public static function getControllerName()
+    {
+        $vs = self::get('vs');
+        if (!empty($vs)) {
+            $controllerName = VS . $vs . CONTROLLER;
+            //echo $controllerName;exit;
+            return $controllerName;
+        }
+        return null;
+    }
+
+    /**
+     * GetActionName
+     * @return string
+     */
+    public static function getActionName()
+    {
+        $actionName = self::get('act');
+        if (self::method() == POST) {
+            $actionName = 'post' . ucfirst($actionName);
+        }
+        //echo $actionName;exit;
+        return $actionName;
+    }
+
+    /**
      * Get the value of an item in a superglobal array.
      *
      * @param  array  $array   The superglobal array.

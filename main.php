@@ -30,21 +30,8 @@ if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
 
 //Autoload files class
 spl_autoload_register(function ($className) {
-    $exists = false;
-    $cn = strtolower($className);
-    foreach (get_declared_classes() as $c) {
-        if ($cn === strtolower($c)) {
-            $exists = true;
-            break;
-        }
-    }
-    if ($exists) {
-        return;
-    }
-
-    /*if ($className == 'VSBackendController') {
-    var_dump($libraryName2);exit;
-    }*/
+    $object = 'vs' . substr($className, 2, strlen($className));
+    global $$object;
     $loaded = false;
     //Check to load library class
     if (empty($loaded)) {
@@ -78,7 +65,7 @@ spl_autoload_register(function ($className) {
 
     }
     //Check to load module class
-    $arr = array('Controller', 'Model', 'View');
+    $arr = array('Model');
     foreach ($arr as $key => $value) {
         if (empty($loaded) && strpos($className, $value) !== false) {
             $length = strlen(substr($className, -strlen($value)));
@@ -98,6 +85,7 @@ spl_autoload_register(function ($className) {
                 foreach ($paths as $value) {
                     if (file_exists($value)) {
                         include $value;
+                        $$object = new $className();
                         $loaded = true;
                         return;
                     }

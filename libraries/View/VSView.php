@@ -31,14 +31,15 @@ class VSView
 
     public function make($viewData = array())
     {
-        $trace      = debug_backtrace();
-        $className  = $trace[1]['class'];
-        $viewName   = $trace[1]['function'];
-        $moduleName = VSString::getModuleName($className);
+        $trace        = debug_backtrace();
+        $className    = $trace[1]['class'];
+        $functionName = $trace[1]['function'];
+        $moduleName   = VSString::getModuleName($className);
         self::$twig->addGlobal('BASE_MODULE', '?vs=' . $moduleName);
+        self::$twig->addGlobal('BASE_ACTION', '&act=' . $functionName);
 
         // load template
-        $template = self::$twig->loadTemplate($moduleName . DS . $viewName . VIEW_EXT);
+        $template = self::$twig->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);
         // render template
         echo $template->render($viewData);
         exit;

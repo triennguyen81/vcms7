@@ -267,16 +267,21 @@ class VSModel
 
     public static function load($className = '', $funcName = 'index')
     {
+        if (empty($className)) {
+            return;
+        }
+        $object = 'vs' . substr($className, 2, strlen($className));
+        global $$object;
         $moduleName = VSString::getModuleName($className);
         $paths      = VSArray::getModulePaths($moduleName, $className);
         foreach ($paths as $value) {
             if (file_exists($value)) {
                 include $value;
-                $load = new $className();
-                if (method_exists($load, $funcName)) {
-                    $load->$funcName();
+                $$object = new $className();
+                if (method_exists($$object, $funcName)) {
+                    $$object->$funcName();
                 }
-                return $load;
+                return $$object;
             }
         }
         return null;

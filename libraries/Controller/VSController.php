@@ -19,7 +19,7 @@ class VSController
         VSSession::init();
 
         $trace = debug_backtrace();
-        //s($trace);
+        //s($trace);exit;
         $className   = !empty($trace[1]['class']) ? $trace[1]['class'] : '';
         $viewName    = !empty($trace[1]['function']) ? $trace[1]['function'] : '';
         $moduleName  = VSString::getModuleName($className);
@@ -61,16 +61,28 @@ class VSController
 
     public static function load($className = '', $funcName = 'index')
     {
+        if (empty($className)) {
+            return;
+        }
+        $object = 'vs' . substr($className, 2, strlen($className));
+        global $$object;
+        if (empty(VSHelper::existClass($className))) {
+            if (method_exists($className, $funcName) && !empty($$object)) {
+                $$object->$funcName();
+                return;
+            }
+        }
         $moduleName = VSString::getModuleName($className);
         $paths      = VSArray::getModulePaths($moduleName, $className);
         foreach ($paths as $value) {
             if (file_exists($value)) {
+                //s($className);exit;
                 include $value;
-                $load = new $className();
-                if (method_exists($load, $funcName)) {
-                    $load->$funcName();
+                $$object = new $className();
+                if (method_exists($$object, $funcName)) {
+                    $$object->$funcName();
                 }
-                return $load;
+                return $$object;
             }
         }
         return null;

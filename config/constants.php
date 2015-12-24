@@ -13,6 +13,10 @@ define('INI_EXT', '.ini');
 define('VIEW_EXT', '.tpl');
 //Table prefix
 define('TABLE_PREFIX', 'vcms_');
+//Get constant
+define('GET', 'GET');
+//Post constant
+define('POST', 'POST');
 //Vendor path constant
 define('VS_VENDOR_PATH', VS_ROOT_PATH . 'vendor' . DS);
 //CMS path constant

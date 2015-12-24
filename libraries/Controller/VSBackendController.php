@@ -13,6 +13,20 @@ class VSBackendController extends VSController
 
     public function index()
     {
+<<<<<<< .mine
+        $controllerName = VSRequest::getControllerName();
+        $actionName     = VSRequest::getActionName();
+        if (empty($controllerName) && empty($actionName)) {
+            $controllerName = 'VSAdminController';
+            $actionName     = 'login';
+
+
+
+
+
+
+
+=======
 
         /*CustomPlugins::load('before_admincp_start');
         Domain::checkAdminCP();*/
@@ -25,7 +39,114 @@ class VSBackendController extends VSController
 
         if ($valid != 'yes') {
         Alert::make('You not have permission to view this page');
+>>>>>>> .theirs
         }
+<<<<<<< .mine
+        VSController::load($controllerName, $actionName);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+=======
         }
 
         // Auto load global data
@@ -130,5 +251,6 @@ class VSBackendController extends VSController
         $controlName = 'VSMenuController';
 
         VSController::load($controlName, 'index');
+>>>>>>> .theirs
     }
 }
