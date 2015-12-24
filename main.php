@@ -4,6 +4,12 @@
  * @CreatedDate 2015-11
  */
 
+if (version_compare(PHP_VERSION, '5.5.0', '<')) {
+    echo 'Host đang sử dụng phiên bản PHP không tương thích, vui lòng nâng cấp lên phiên bản PHP từ 5.5 trở lên.</br>';
+    echo 'Please update php verion 5.5 or later.';
+    exit;
+}
+
 //Define DIRECTORY_SEPARATOR constant
 define('DS', DIRECTORY_SEPARATOR);
 
@@ -25,7 +31,6 @@ if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
 //Autoload files class
 spl_autoload_register(function ($className) {
     $object = 'vs' . substr($className, 2, strlen($className));
-    global $$object;
     $loaded = false;
     //Check to load library class
     if (empty($loaded)) {
@@ -79,7 +84,7 @@ spl_autoload_register(function ($className) {
                 foreach ($paths as $value) {
                     if (file_exists($value)) {
                         include $value;
-                        $$object = new $className();
+                        $GLOBALS[$object] = new $className();
                         $loaded = true;
                         return;
                     }
