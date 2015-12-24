@@ -3,7 +3,7 @@
  * Class VSAdminController
  */
 
-class VSAdminController extends VSController
+class VSAdminController extends VSBackendController
 {
     public function __construct()
     {
@@ -128,5 +128,12 @@ class VSAdminController extends VSController
         }
 
         $this->view->make(array());
+    }
+
+    public function postLogin()
+    {
+        $controllerName = 'VSAdminController';
+        $actionName     = '';
+        VSController::load($controllerName, $actionName);
     }
 }

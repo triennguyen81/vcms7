@@ -13,13 +13,12 @@ class VSBackendController extends VSController
 
     public function index()
     {
-        $controlName = 'VSAdminController';
-        $vs          = VSRequest::get('vs');
-        if (!empty($vs)) {
-            //echo $vs;exit;
-            VSController::load(VS . $vs . CONTROLLER);
-            exit;
+        $controllerName = VSRequest::getControllerName();
+        $actionName     = VSRequest::getActionName();
+        if (empty($controllerName) && $actionName) {
+            $controllerName = 'VSAdminController';
+            $actionName     = 'login';
         }
-        VSController::load($controlName, 'login');
+        VSController::load($controllerName, $actionName);
     }
 }

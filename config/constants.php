@@ -19,6 +19,10 @@ define('CONTROLLER', 'Controller');
 define('MODEL', 'Model');
 //View constant
 define('VIEW', 'View');
+//Get constant
+define('GET', 'GET');
+//Post constant
+define('POST', 'POST');
 //Vendor path constant
 define('VS_VENDOR_PATH', VS_ROOT_PATH . 'vendor' . DS);
 //CMS path constant
