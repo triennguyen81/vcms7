@@ -64,11 +64,10 @@ class VSController
         if (empty($className)) {
             return;
         }
-        $object = 'vs' . substr($className, 2, strlen($className));
-        global $object;
+        $object = VSString::getObjectName($className);
         if (empty(VSHelper::existClass($className))) {
-            if (method_exists($className, $functionName) && !empty($$object)) {
-                $$object->$functionName();
+            if (method_exists($className, $functionName) && !empty($GLOBALS[$object])) {
+                $GLOBALS[$object]->$functionName();
                 return;
             }
         }
@@ -77,7 +76,7 @@ class VSController
         foreach ($paths as $value) {
             if (file_exists($value)) {
                 //s($className);
-                include $value;
+                include_once $value;
                 $GLOBALS[$object] = new $className();
                 if (method_exists($className, $functionName)) {
                     //s($functionName);

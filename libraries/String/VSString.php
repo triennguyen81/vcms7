@@ -12,9 +12,14 @@ class VSString
     {
     }
 
+    /**
+     * GetModuleName
+     * @param  string $className
+     * @return string
+     */
     public static function getModuleName($className = '')
     {
-        $arr = array('Controller', 'Model');
+        $arr = array(CONTROLLER, MODEL, VIEW);
         foreach ($arr as $key => $value) {
             if (strpos($className, $value) !== false) {
                 $length     = strlen(substr($className, -strlen($value)));
@@ -22,6 +27,17 @@ class VSString
                 return $moduleName;
             }
         }
+    }
+
+    /**
+     * GetObjectName
+     * @param  string $className
+     * @return string
+     */
+    public static function getObjectName($className = '')
+    {
+        $object = 'vs' . substr($className, 2, strlen($className));
+        return $object;
     }
 
     public static function matchUrls($str = '')

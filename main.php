@@ -28,6 +28,12 @@ if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
     exit();
 }
 
+//Debug
+require_once DEBUG_LIBS_PATH;
+require_once VARDUMP_LIBS_PATH;
+use Tracy\Debugger as VSDebug;
+VSDebug::enable(VSDebug::DETECT, VS_LOGS_PATH);
+
 //Autoload files class
 spl_autoload_register(function ($className) {
     $object = 'vs' . substr($className, 2, strlen($className));
@@ -93,8 +99,6 @@ spl_autoload_register(function ($className) {
         }
     }
 });
-//Debug
-$vsDebug = new VSDebug();
 //Setting
 VSModel::load('VSSettingModel', 'init');
 //Lang
