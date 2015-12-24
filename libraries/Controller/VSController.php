@@ -77,7 +77,7 @@ class VSController
             if (file_exists($value)) {
                 //s($className);
                 include_once $value;
-                $GLOBALS[$object] = new $className();
+                $GLOBALS[$object] = new VSLoad($className, $value);
                 if (method_exists($className, $functionName)) {
                     //s($functionName);
                     $GLOBALS[$object]->$functionName();
