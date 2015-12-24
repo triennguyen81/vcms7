@@ -15,7 +15,7 @@ class VSBackendController extends VSController
     {
         $controllerName = VSRequest::getControllerName();
         $actionName     = VSRequest::getActionName();
-        if (empty($controllerName) && $actionName) {
+        if (empty($controllerName) && empty($actionName)) {
             $controllerName = 'VSAdminController';
             $actionName     = 'login';
         }
