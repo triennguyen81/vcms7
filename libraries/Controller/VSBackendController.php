@@ -127,8 +127,8 @@ class VSBackendController extends VSController
 
         }
         } else {*/
-        $controlName = 'VSAdminController';
+        $controlName = 'VSMenuController';
 
-        VSController::load($controlName, 'login');
+        VSController::load($controlName, 'index');
     }
 }
