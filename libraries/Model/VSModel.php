@@ -270,18 +270,17 @@ class VSModel
         if (empty($className)) {
             return;
         }
-        $object = 'vs' . substr($className, 2, strlen($className));
-        global $$object;
+        $object     = 'vs' . substr($className, 2, strlen($className));
         $moduleName = VSString::getModuleName($className);
         $paths      = VSArray::getModulePaths($moduleName, $className);
         foreach ($paths as $value) {
             if (file_exists($value)) {
                 include $value;
-                $$object = new $className();
-                if (method_exists($$object, $funcName)) {
-                    $$object->$funcName();
+                $GLOBALS[$object] = new $className();
+                if (method_exists($className, $funcName)) {
+                    $GLOBALS[$object]->$funcName();
                 }
-                return $$object;
+                return $GLOBALS[$object];
             }
         }
         return null;

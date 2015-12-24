@@ -26,7 +26,9 @@ class VSView
             }
         }
         // set template variables
-        self::$twig->addGlobal('VS_VENDOR_URL', VSConfig::getSetting('BASE_URL') . 'themes' . DS . 'vendor' . DS);
+        self::$twig->addGlobal('VS_VENDOR_URL', BASE_URL . 'themes' . DS . 'vendor' . DS);
+        self::$twig->addGlobal('BASE_URL', BASE_URL);
+        self::$twig->addGlobal('BASE_ADMIN', BASE_ADMIN);
     }
 
     public function make($viewData = array())

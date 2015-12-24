@@ -18,13 +18,13 @@ class VSController
         // always initialize a session
         VSSession::init();
 
-        $trace = debug_backtrace();
-        //s($trace);exit;
+        /*$trace = debug_backtrace();
+        //var_dump($trace);exit;
         $className   = !empty($trace[1]['class']) ? $trace[1]['class'] : '';
         $viewName    = !empty($trace[1]['function']) ? $trace[1]['function'] : '';
         $moduleName  = VSString::getModuleName($className);
-        $modelName   = VS . $moduleName . 'Model';
-        $this->model = VSModel::load($modelName);
+        $modelName   = VS . $moduleName . MODEL;
+        $this->model = VSModel::load($modelName);*/
 
         $this->view = new VSView();
     }
@@ -50,25 +50,25 @@ class VSController
         return $path;
     }
 
-    public static function loadWithPath($className = '', $funcName = 'index', $path)
+    public static function loadWithPath($className = '', $functionName = 'index', $path)
     {
         self::setPath($path);
 
-        self::load($className, $funcName);
+        self::load($className, $functionName);
 
         self::resetPath();
     }
 
-    public static function load($className = '', $funcName = 'index')
+    public static function load($className = '', $functionName = 'index')
     {
         if (empty($className)) {
             return;
         }
         $object = 'vs' . substr($className, 2, strlen($className));
-        global $$object;
+        global $object;
         if (empty(VSHelper::existClass($className))) {
-            if (method_exists($className, $funcName) && !empty($$object)) {
-                $$object->$funcName();
+            if (method_exists($className, $functionName) && !empty($$object)) {
+                $$object->$functionName();
                 return;
             }
         }
@@ -76,13 +76,14 @@ class VSController
         $paths      = VSArray::getModulePaths($moduleName, $className);
         foreach ($paths as $value) {
             if (file_exists($value)) {
-                //s($className);exit;
+                //s($className);
                 include $value;
-                $$object = new $className();
-                if (method_exists($$object, $funcName)) {
-                    $$object->$funcName();
+                $GLOBALS[$object] = new $className();
+                if (method_exists($className, $functionName)) {
+                    //s($functionName);
+                    $GLOBALS[$object]->$functionName();
                 }
-                return $$object;
+                return $object;
             }
         }
         return null;
