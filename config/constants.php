@@ -13,12 +13,6 @@ define('INI_EXT', '.ini');
 define('VIEW_EXT', '.tpl');
 //Table prefix
 define('TABLE_PREFIX', 'vcms_');
-//Controller constant
-define('CONTROLLER', 'Controller');
-//Model constant
-define('MODEL', 'Model');
-//View constant
-define('VIEW', 'View');
 //Get constant
 define('GET', 'GET');
 //Post constant

@@ -17,7 +17,7 @@ class VSMenuController extends VSBackendController
         public function index()
         {
             $menuList = $this->model->getAllMenus();
-            print "<pre>";var_dump($menuList);exit();
+            //print "<pre>";var_dump($menuList);exit();
             $this->view->make(array());
         }
 
