@@ -10,6 +10,9 @@ if (version_compare(PHP_VERSION, '5.5.0', '<')) {
     exit;
 }
 
+//Load library var dump
+include VARDUMP_LIBS_PATH;
+
 //Define DIRECTORY_SEPARATOR constant
 define('DS', DIRECTORY_SEPARATOR);
 
