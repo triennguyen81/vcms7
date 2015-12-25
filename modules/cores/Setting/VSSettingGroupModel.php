@@ -5,8 +5,8 @@
 
 class VSSettingGroupModel extends VSModel
 {
-    protected $tableName  = TABLE_PREFIX . 'setting_groups';
-    protected $primaryKey = 'setting_groups_id';
+    protected $_tableName  = TABLE_PREFIX . 'setting_groups';
+    protected $_primaryKey = 'setting_groups_id';
 
     public function __construct()
     {

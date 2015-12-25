@@ -5,8 +5,8 @@
 
 class VSLangItemModel extends VSModel
 {
-    protected $tableName  = TABLE_PREFIX . 'lang_items';
-    protected $primaryKey = 'lang_items_id';
+    protected $_tableName  = TABLE_PREFIX . 'lang_items';
+    protected $_primaryKey = 'lang_items_id';
 
     public function __construct()
     {

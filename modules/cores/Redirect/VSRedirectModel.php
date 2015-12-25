@@ -5,8 +5,8 @@
 
 class VSRedirectModel extends VSModel
 {
-    protected $tableName  = TABLE_PREFIX . 'redirects';
-    protected $primaryKey = 'redirects_id';
+    protected $_tableName  = TABLE_PREFIX . 'redirects';
+    protected $_primaryKey = 'redirects_id';
 
     public function __construct()
     {

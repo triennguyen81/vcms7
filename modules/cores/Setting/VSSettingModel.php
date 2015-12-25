@@ -5,8 +5,8 @@
 
 class VSSettingModel extends VSModel
 {
-    protected $tableName  = TABLE_PREFIX . 'settings';
-    protected $primaryKey = 'settings_id';
+    protected $_tableName  = TABLE_PREFIX . 'settings';
+    protected $_primaryKey = 'settings_id';
 
     public function __construct()
     {
