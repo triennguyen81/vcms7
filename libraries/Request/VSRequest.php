@@ -61,7 +61,7 @@ class VSRequest
     {
         $vs = self::get('vs');
         if (!empty($vs)) {
-            $controllerName = VS . $vs . CONTROLLER;
+            $controllerName = VS . BACKEND . $vs . CONTROLLER;
             //echo $controllerName;exit;
             return $controllerName;
         }
@@ -76,7 +76,7 @@ class VSRequest
     {
         $vs = self::get('vs');
         if (!empty($vs)) {
-            $modelName = VS . $vs . MODEL;
+            $modelName = VS . BACKEND . $vs . MODEL;
             //echo $modelName;exit;
             return $modelName;
         }

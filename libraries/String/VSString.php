@@ -22,9 +22,17 @@ class VSString
         $arr = array(CONTROLLER, MODEL, VIEW);
         foreach ($arr as $key => $value) {
             if (strpos($className, $value) !== false) {
-                $length     = strlen(substr($className, -strlen($value)));
-                $moduleName = substr($className, 2, -$length);
-                return $moduleName;
+                $length      = strlen(substr($className, -strlen($value)));
+                $moduleName  = substr($className, 2, -$length);
+                $split       = preg_split('/(?=[A-Z])/', $moduleName);
+                $moduleNames = array();
+                foreach ($split as $key => $value) {
+                    if (!empty($value)) {
+                        $moduleNames[] = $value;
+                    }
+                }
+                $len = count($moduleNames) - 1;
+                return !empty($moduleNames[$len]) ? $moduleNames[$len] : $moduleName;
             }
         }
     }

@@ -265,7 +265,7 @@ class VSModel
         self::resetPath();
     }
 
-    public static function load($className = '', $funcName = 'index')
+    public static function load($className = '', $functionName = 'index')
     {
         if (empty($className)) {
             return;
@@ -280,8 +280,8 @@ class VSModel
             if (file_exists($value)) {
                 include_once $value;
                 $GLOBALS[$object] = new VSLoad($className, $value);
-                if (method_exists($className, $funcName)) {
-                    $GLOBALS[$object]->$funcName();
+                if (method_exists($className, $functionName)) {
+                    $GLOBALS[$object]->$functionName();
                 }
                 return $GLOBALS[$object];
             }

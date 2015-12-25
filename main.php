@@ -48,7 +48,7 @@ spl_autoload_register(function ($className) {
             );
             foreach ($paths as $value) {
                 if (file_exists($value)) {
-                    include $value;
+                    include_once $value;
                     $load = new $className();
                     if (method_exists($className, 'init')) {
                         $className::init();
@@ -83,7 +83,7 @@ spl_autoload_register(function ($className) {
                 );
                 foreach ($paths as $value) {
                     if (file_exists($value)) {
-                        include $value;
+                        include_once $value;
                         $GLOBALS[$object] = new $className();
                         $loaded = true;
                         return;

@@ -234,3 +234,15 @@ languages
         - Không sử dụng trực tiếp hàm vendor mà phải viết vào libraries
 - Tham khảo thêm PSR
 - Biến global bắt đầu chữ 'vs' (vd: $vsDebug)
+/////////////////////////////////////////////////////////////////////////////
+tui nghĩ như vầy, nếu chúng ta đã xây dung theo mô hình MVC thì có thể nào ngăn chặn việc các coder sau này viết code không đúng theo mô hình quy định
+ví dụ như họ sử dung View bên ngoài Controller chẳng hạn
+tui có 1 giải pháp như sau
+tui sẽ viết them vào hàm __construct() của VSView nhận vào 1 tham số là objectUseView => đối tượng sử dung View
+trong hàm đó chúng ta sẽ kiểm tra đối tượng này có phải là thuộc class (hoặc kế thừa) VSController không
+nếu nó ko đáp ứng tiêu chí này thì chúng ta thông báo lỗi và exit
+làm như vậy sẽ tránh được vấn đề các coder phát triển sau này phá vỡ cấu trúc ban đầu mà chúng ta quy định
+tương tự mình cũng có thể làm vậy với Model và VSDatabase
+bắt buộc phải khởi tạo VSDatabase trong Model
+bắt buộc khởi tạo VSModel trong VSController
+chặn mấy cái này thì về sau bọn nó sẽ ko thể khai báo lung tung được

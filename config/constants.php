@@ -19,6 +19,10 @@ define('CONTROLLER', 'Controller');
 define('MODEL', 'Model');
 //View constant
 define('VIEW', 'View');
+//Public constant
+define('PUBLIC', 'Public');
+//Backend constant
+define('BACKEND', 'Backend');
 //Get constant
 define('GET', 'GET');
 //Post constant

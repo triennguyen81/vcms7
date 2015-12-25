@@ -27,7 +27,7 @@ class VSLoad
      * at the time of instantiation
      * @param $this->__class_name string
      */
-    public function __construct($__class_name, $__class_path = null)
+    public function __construct($__class_name = null, $__class_path = null)
     {
         if (empty($__class_name) && empty($__class_path)) {
             return false;
