@@ -10,9 +10,6 @@ if (version_compare(PHP_VERSION, '5.5.0', '<')) {
     exit;
 }
 
-//Load library var dump
-include VARDUMP_LIBS_PATH;
-
 //Define DIRECTORY_SEPARATOR constant
 define('DS', DIRECTORY_SEPARATOR);
 
@@ -24,6 +21,9 @@ define('VS_CONFIG_PATH', VS_ROOT_PATH . 'config' . DS);
 
 //Load constants, config file
 require VS_CONFIG_PATH . 'constants.php';
+
+//Load library var dump
+include_once VARDUMP_LIBS_PATH;
 
 //Prevent access direct to this file
 if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {

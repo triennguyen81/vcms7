@@ -73,7 +73,6 @@ class VSController
         }
         $moduleName = VSString::getModuleName($className);
         $paths      = VSArray::getModulePaths($moduleName, $className);
-        VSDebug::log('VSDebug: ' . $moduleName);
         foreach ($paths as $value) {
             if (file_exists($value)) {
                 //s($className);
