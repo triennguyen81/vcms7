@@ -31,7 +31,6 @@ if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
 //Autoload files class
 spl_autoload_register(function ($className) {
     $object = 'vs' . substr($className, 2, strlen($className));
-    global $$object;
     $loaded = false;
     //Check to load library class
     if (empty($loaded)) {
@@ -85,7 +84,7 @@ spl_autoload_register(function ($className) {
                 foreach ($paths as $value) {
                     if (file_exists($value)) {
                         include $value;
-                        $$object = new $className();
+                        $GLOBALS[$object] = new $className();
                         $loaded = true;
                         return;
                     }

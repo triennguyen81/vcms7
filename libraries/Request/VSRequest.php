@@ -69,6 +69,21 @@ class VSRequest
     }
 
     /**
+     * GetModelName
+     * @return string
+     */
+    public static function getModelName()
+    {
+        $vs = self::get('vs');
+        if (!empty($vs)) {
+            $modelName = VS . $vs . MODEL;
+            //echo $modelName;exit;
+            return $modelName;
+        }
+        return null;
+    }
+
+    /**
      * GetActionName
      * @return string
      */

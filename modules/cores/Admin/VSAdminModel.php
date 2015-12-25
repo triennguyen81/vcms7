@@ -5,6 +5,6 @@
 
 class VSAdminModel extends VSModel
 {
-    protected $tableName  = TABLE_PREFIX . 'admin';
-    protected $primaryKey = 'admin_id';
+    protected $_tableName  = TABLE_PREFIX . 'admin';
+    protected $_primaryKey = 'admin_id';
 }
