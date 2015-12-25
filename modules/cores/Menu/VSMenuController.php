@@ -18,7 +18,7 @@ class VSMenuController extends VSBackendController
         {
             $menuList = $this->model->getAllMenus();
             //print "<pre>";var_dump($menuList);exit();
-            $this->view->make(array());
+            $this->view->make($menuList);
         }
 
         public function createForm() {
