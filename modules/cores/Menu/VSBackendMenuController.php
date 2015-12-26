@@ -3,7 +3,7 @@
  * Class VSAdminLoginController
  */
 
-class VSMenuController extends VSBackendController
+class VSBackendMenuController extends VSBackendController
 {
         public $model;
 
