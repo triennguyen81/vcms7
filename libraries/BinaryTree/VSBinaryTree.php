@@ -40,7 +40,8 @@
         $treeItemsData = $this->get(array(),array(
             $this->_fieldPrefix."left" => ">".$root->getLeft(),
             $this->_fieldPrefix."right"=> "<".$root->getRight()
-    ));
+        ));
+
         foreach($treeItemData[0] as $key=>$value) {
                 $treeItem = $this->_makeTreeItem($value);
                 $this->_tree[$treeItem->getId()] = $treeItem;
@@ -153,12 +154,12 @@
 
          // Parent is super root? Then this one should be language node
          if($parentItem->getParentId()==0) {
-                $treeItemData[$this->_keyField] = "@".$this->currentLang;
+                $treeItemData[$this->_keyField] = "@".$this->_currentLang;
          }
 
-         $updateLeftQuery = "UPDATE `".$this->tableName."` SET `".
+         $updateLeftQuery = "UPDATE `".$this->_tableName."` SET `".
                          $this->_fieldPrefix."left`=`".$this->_fieldPrefix."left`+2";
-         $updateRightQuery = "UPDATE `".$this->tableName."` SET `".
+         $updateRightQuery = "UPDATE `".$this->_tableName."` SET `".
                          $this->_fieldPrefix."right`=`".$this->_fieldPrefix."right`+2";
 
          $this->query($updateLeftQuery,array($this->_fieldPrefix."left" => ">".$parentRight));

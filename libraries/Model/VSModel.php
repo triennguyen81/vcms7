@@ -183,7 +183,7 @@ class VSModel
      * @param  array $data
      * @return integer
      */
-    public function insert($_tableName, $data = array())
+    public function insert($data = array())
     {
         return $this->__db->insert($this->_tableName, $data);
     }
