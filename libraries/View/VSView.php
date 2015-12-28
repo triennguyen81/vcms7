@@ -53,7 +53,11 @@ class VSView
             die('The View should access from the Controller');
         }
         $functionName = $trace[1]['function'];
-        $moduleName   = VSString::getModuleName($className);
+        $removes      = array('get', 'post');
+        foreach ($removes as $key => $value) {
+            $functionName = str_replace($value, "", $functionName);
+        }
+        $moduleName = VSString::getModuleName($className);
         self::$__twig->addGlobal('BASE_MODULE', '?vs=' . $moduleName);
         self::$__twig->addGlobal('BASE_ACTION', '&act=' . $functionName);
 

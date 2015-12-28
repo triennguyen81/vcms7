@@ -47,6 +47,15 @@ class VSBackendAdminController extends VSBackendController
 
     public function postLogin()
     {
+        $valid = $this->validate->run($_POST, array(
+            'email'    => 'required|valid_email',
+            'password' => 'required|max_len,100|min_len,6',
+        ));
+        if ($valid === false) {
+            //s($valid);exit;
+            $this->view->make(array('errors' => $this->validate->getErrors()));
+            exit;
+        }
         $this->index();
     }
 }

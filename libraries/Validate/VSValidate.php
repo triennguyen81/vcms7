@@ -7,10 +7,40 @@ require_once VALIDATE_LIBS_PATH;
 
 class VSValidate
 {
-    private $validator;
+    private static $__instance = null;
+    private static $__validator;
+
+    /**
+     * getInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (!isset(self::$__instance)) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
 
     public function __construct()
     {
-        $validator = new GUMP();
+        self::$__validator = new GUMP();
+    }
+
+    public static function run($data, $rules)
+    {
+        $data = self::$__validator->sanitize($data);
+
+        self::$__validator->validation_rules($rules);
+
+        $validated = self::$__validator->run($data);
+
+        return $validated;
+    }
+
+    public static function getErrors()
+    {
+        return self::$__validator->get_errors_array();
     }
 }

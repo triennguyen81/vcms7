@@ -8,6 +8,7 @@ class VSController
     private static $__instance = null;
     public $model;
     public $view;
+    public $validate;
     public static $loadPath = '';
 
     /**
@@ -29,7 +30,8 @@ class VSController
      */
     public function __construct()
     {
-        $this->view = VSView::getInstance();
+        $this->view     = VSView::getInstance();
+        $this->validate = VSValidate::getInstance();
     }
 
     public static function setPath($path)

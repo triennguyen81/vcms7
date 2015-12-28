@@ -30,6 +30,13 @@
         <div class="login-logo">
             Admin
         </div>
+        {% if errors %}
+        <div class="callout callout-danger">
+            {% for error in errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
         <!-- /.login-logo -->
         <div class="login-box-body">
             <form action="{{ BASE_URL }}{{ BASE_ADMIN }}{{ BASE_MODULE }}{{ BASE_ACTION | raw }}" method="post">
