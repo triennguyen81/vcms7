@@ -90,12 +90,11 @@
         if(empty($superRootData)) {
             $superRootId = $this->_appendChild();
             $superRoot = $this->_tree[$superRootId];
-            unset($this->_tree[$superRootId]);
+            unset($this->_tree[$superRootId]); // Super root should not be in tree array
             return $superRoot;
         }
 
         $superRoot = $this->_makeTreeItem(current($superRootData));
-        $this->_tree[$superRoot->getId()] = $superRoot;
 
         return $superRoot;
     }
@@ -204,33 +203,141 @@
       * @param $index int - new child position between his siblings (0 is first). Negative indexes are allowed (-1 is the position before the last sibling).
       */
      protected function _moveNodeAtIndex($nodeId = 0, $parentId = 0, $index = 0) {
-         // Get node
-         $node = $this->_getNode($nodeId);
-         if(!$node) return;
+         $pushingDistance = 10;
 
-         // Get new parent
-         $parentNode = $this->_getNode($parentId);
-         if(!$parentNode) return;
+         // Get node size
+         $nodeSize = $this->_getSize($nodeId);
+         if(!$nodeSize) { // size = 0, mean node does not exist
+             VSDebug::log("VSBinaryTree::_moveNodeAtIndex() - Node with specified id does not exist: "__LINE__);
+             return;
+         }
+         // Get new parent node size
+         $parentSize = $this->_getSize($parentId);
+         if(!$parentSize) { // size = 0, mean node does not exist
+             VSDebug::log("VSBinaryTree::_moveNodeAtIndex() - New parent with specified id to move to does not exist: ".__LINE__);
+             return;
+         }
+
+         // Getting node
+         $node = $this->_getNode($nodeId);
+         $parentNode = $this->getNode($parentId);
+
+         // First take all branch from node want to move out of tree
+         // Getting super root to know the
+         $treeSize = $this->_getSize();
+         $pushingNumber = ($treeSize*2)+$pushingDistance;
+         // Start moving out
+         // Update left & right of all nodes in branch
+         $updateQuery = "UPDATE ".$this->_tableName." SET ".
+                        $this->_fieldPrefix."left=".$this->_fieldPrefix."left+".$pushingNumber.",".
+                        $this->_fieldPrefix."right=".$this->_fieldPrefix."right+".$pushingNumber." ".
+                        "WHERE ".$this->_fieldPrefix."left >= ? ".
+                        "AND ".$this->_fieldPrefix."right <= ?";
+         $this->query($updateQuery,array($node->getLeft(),$node->getRight()));
 
          // Check and adjust index
-         // First count number of children
-         $numberOfChildren = $this->count($this->_fieldPrefix.'parent_id='.$parentId);
-         $childAtIndexId = $this->_getChildAtIndex($parentId,$index);
-         if(!$childAtIndexId) return;
-
-         $childAtIndex = $this->_tree[$childAtIndexId];
-         
+         // First count new parent's number of children
+         $numberOfChildren = $parentSize-1; // New parent size exclude parent
+         // If index is negative number and outside of range
+         if($index < 0 && abs($index) >= $numberOfChildren) $index = 0;
          // Revert the index if it's negative number
          if($index < 0) $index = $numberOfChildren+$index-1;
          // Make sure index won't be bigger than volume
          if($index > $numberOfChildren)  $index = $numberOfChildren;
 
-         // Determine the new left after moving
-         $newLeft = $childAtIndex->getLeft();
-         if($index == $numberOfChildren) $newLeft = $childAtIndex->getRight()+1;
+         // Moving to right/down
+         if($node->getLeft() < $parentNode->getLeft()) {
+             // Determine the new left after moving
+             $newLeft = 1;
+             // New parent has no children
+             if($numberOfChildren == 0) $newLeft = $parentNode->getLeft()-$nodeSize+1;
+             else { // New parent got children
+                 $childAtIndexId = $this->_getChildAtIndex($parentId,$index);
+                 $childAtIndex = $this->_tree[$childAtIndexId];
 
+                 if($index == $numberOfChildren) $newLeft = $childAtIndex->getRight()-$nodeSize+1;
+                 else
+                     $newLeft = $childAtIndex->getLeft()-$nodeSize;
+             }
+             // Start updating all neccessary left & right
+             // Update left & right of neccessary nodes
+             $updateNumber = $nodeSize*2;
+             $operator = "-";
+             $whereLeft = "WHERE ".$this->_fieldPrefix."left < ? AND ".$this->_fieldPrefix."left > ?"; // < new left and > node left
+             $whereRight = "WHERE ".$THIS->_fieldPrefix."right < ? AND ".$THIS->_fieldPrefix."right > ?"; // < new left and > node left
+
+             $updateLeftQuery = "UPDATE ".$this->_tableName." SET ".
+                             $this->_fieldPrefix."left=".$this->_fieldPrefix."left".$operator.$updateNumber." ".$whereLeft;
+             $updateRightQuery = "UPDATE ".$this->_tableName." SET ".
+                             $this->_fieldPrefix."right=".$this->_fieldPrefix."right".$operator.$updateNumber." ".$whereRight;
+
+             $this->query($updateLeftQuery,array($newLeft, $node->getLeft()));
+             $this->query($updateRightQuery,array($newLeft, $node->getLeft()));
+         }
+         // Moving left/up
+         else {
+             // Determine the new left after moving
+             $newLeft = 1;
+             // New parent has no children
+             if($numberOfChildren == 0) $newLeft = $parentNode->getLeft()+1;
+             else { // New parent got children
+                 $childAtIndexId = $this->_getChildAtIndex($parentId,$index);
+                 $childAtIndex = $this->_tree[$childAtIndexId];
+
+                 if($index == $numberOfChildren) $newLeft = $childAtIndex->getRight()+1;
+                 else
+                     $newLeft = $childAtIndex->getLeft();
+             }
+
+             // Start updating all neccessary left & right
+             // Update left & right of neccessary nodes
+             $updateNumber = $nodeSize*2;
+             $operator = "+";
+             $whereLeft = "WHERE ".$this->_fieldPrefix."left >= ?"; // >= new left
+             $whereRight = "WHERE ".$this->_fieldPrefix."right >= ?"; // >= new left
+
+             $updateLeftQuery = "UPDATE ".$this->_tableName." SET ".
+                             $this->_fieldPrefix."left=".$this->_fieldPrefix."left".$operator.$updateNumber." ".$whereLeft;
+             $updateRightQuery = "UPDATE ".$this->_tableName." SET ".
+                             $this->_fieldPrefix."right=".$this->_fieldPrefix."right".$operator.$updateNumber." ".$whereRight;
+
+             $this->query($updateLeftQuery,array($newLeft));
+             $this->query($updateRightQuery,array($newLeft));
+         }
+
+         // Starting push back the node branch
+         $pushingBackNumber = $treeSize*2+$node->getLeft());
+         $pushingBackNumber =
 
      }
+
+     /**
+      * Retrieve the number of nodes of the subtree starting at $nodeId (or at tree root if $nodeId is NULL).
+      * @param $nodeId (int or NULL) – id of the node to count from (or NULL to count from root)
+      * @return int - the number of nodes in subtree
+      */
+      protected function _getSize($nodeId = NULL) {
+            // If no node Id is given
+            // Get size of super root
+            if(is_null($nodeId))
+                $node = $this->__getSuperRoot();
+
+            // Get size of specified node
+            if(isset($this->_tree[$nodeId]))
+                $node = $this->_tree[$nodeId];
+
+            // Still no node?
+            if(gettype($node)!='VSBinaryTreeItem') {
+                $nodeId = $this->_getNode($nodeId);
+                $node = $this->_tree[$nodeId];
+                if(!$node) {
+                    VSDebug::log("VSBinaryTree:_getSize() - no node existed with specified id: ".__LINE__);
+                    return 0;
+                }
+            }
+
+            return ($node->getRight()-$node->getLeft()+1)/2;
+      }
 
      /**
       * Get an binary tree item by id.
@@ -262,10 +369,12 @@
      protected function _getChildAtIndex($parentId=0, $index=0) {
          // Check and adjust index
          // First count number of children
-         $numberOfChildren = $this->count($this->_fieldPrefix.'parent_id='.$parentId);
-         if(!$numberOfChildren) return; // No child to get
+         $numberOfChildren = $this->_getSize($parentId)-1; // Size of parent exclude parent
+         if($numberOfChildren <= 0) return; // No child to get
 
          // Adjust the index
+         // If index is negative number and outside of parent size
+         if($index < 0 && abs($index) >= ($numberOfChildren-1)) $index = 0;
          // Revert the index if it's negative number
          if($index < 0) $index = $numberOfChildren+$index-1;
          // Make sure index won't be bigger than volume
