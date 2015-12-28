@@ -2,77 +2,89 @@
 /**
  * Class VSMenuModel
  */
+require_once VS_CORE_PATH."Menu/VSMenuItem.php";
 
 class VSMenuModel extends VSBinaryTree
 {
-    protected $tableName = TABLE_PREFIX."menus";
-    protected $currentLang = 'vi'; // just for testing can delete later
-    protected $menuTree;
+    protected $_tableName = TABLE_PREFIX."menus";
+    protected $_menuTree;
 
     public function __construct()
     {
+        parent::__construct();
         self::_setPrimaryKey("menus_id");
         self::_setKeyField("menus_key");
         self::_setFieldPrefix("menus_");
     }
 
-    /**
-     * Get root menu by current language
-     */
-    public function getRootMenu() {
-        return $this->getRoot();
-    }
-
-    /**
-     * Get root menu by current language
-     */
-    private function getSuperRootMenu() {
-
-}
-
     public function getAllMenus()
     {
-        return $this->_getAll();
-    }
-
-    public function createMenu($parentId = 0, $menuData = array())
-    {
-        return $this->insert($this->table, $menuData);
+        return $this->_menuTree = $this->_getAll();
     }
 
     /**
-     * Create root menu, this one should be used once in VCMS.
-     * So this one must be private and use inside this model.
-     * @param $parentMenu BinaryTree object
+     * Add new menu item to database
+     * @param $menuItem MenuItem object
+     * @return $menuItemId int
      */
-    private function createRootMenu($parentMenu) {
-        $rootMenu = VSBinaryTree::createRoot();
 
-        // Insert Language Menu to Database/
-        $rootMenuData = array(
-                            'menus_parent_id'        => $parentId,
-                            'menus_left'             => $rootMenu->getLeft(),
-                            'menus_right'            => $rootMenu->getRight(),
-                            'menus_display_level'    => $rootMenu->getDisplayLevel(),
-                            'menus_key'              => $this->currentLang,
-                            'menus_object_type'      => 'rootmenu',
-                            'menus_item_id'          => 0,
-                            'menus_title'            => $this->currentLang,
-                            'menus_url'              => $this->currentLang,
-                            'menus_target'           => '',
-                            'menus_status'           => 1,
-                            'menus_created_at'       => time(),
-                            'menus_updated_at'       => time()
-                        );
+    public function addMenu($menuItem) {
+        if(get_class($menuItem) != "VSMenuItem") {
+            VSDebug::log("Invalid parameter for VSMenuModel::addMenu(). Parameter must be VSMenuItem object.");
+            return;
+        }
 
-        return $this->createMenu($superRootMenu->getParentId(), $rootMenuData);
+        $menuItemId = $this->_appendChild($menuItem->getParentId(),$menuItem->getMappingData());
+
+        return $menuItemId;
     }
 
     /**
-     * Create root menu, this one should be used once in VCMS.
-     * So this one must be private and use inside this model.
+     * Add new menu item to database
+     * @param $menuItem MenuItem object
+     * @return $menuItemId int
      */
-    private function createSuperRootMenu() {
 
+    public function editMenu($menuItem) {
+        if(get_class($menuItem) != "VSMenuItem") {
+            VSDebug::log("Invalid parameter for VSMenuModel::editMenu(). Parameter must be VSMenuItem object.");
+            return;
+        }
+
+        if(!$menuItem->getId()) {
+            VSDebug::log("Call VSMenuModel::editMenu but Menu object have no ID.");
+            return;
+        }
+        echo $this->_getChildAtIndex(2,-1);
+        echo $this->_getChildAtIndex(2,1);exit();
+        // $this->_updateNode($menuItem->getId(),$menuItem->getMappingData());
+        return true;
+    }
+
+    /**
+     * Make tree item as BinaryTreeItem object
+     * @param $data Data pull from database
+     * @return BinaryTreeItem object
+     */
+    public function makeMenuItem($data=array()) {
+        // Binary item part
+        $menuItem = new VSMenuItem();
+        $menuItem->setId($data['menus_id']);
+        $menuItem->setParentId($data['menus_parent_id']);
+        $menuItem->setLeft($data['menus_left']);
+        $menuItem->setRight($data['menus_right']);
+        $menuItem->setData($data);
+        // Menu item part
+        $menuItem->setKey($data['menus_key']);
+        $menuItem->setObjectType($data['menus_object_type']);
+        $menuItem->setItemId($data['menus_item_id']);
+        $menuItem->setTitle($data['menus_title']);
+        $menuItem->setUrl($data['menus_url']);
+        $menuItem->setTarget($data['menus_target']);
+        $menuItem->setStatus($data['menus_status']);
+        $menuItem->setCreatedAt($data['menus_created_at']);
+        $menuItem->setUpdatedAt($data['menus_updated_at']);
+
+        return $menuItem;
     }
 }

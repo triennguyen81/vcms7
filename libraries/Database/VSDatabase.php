@@ -188,14 +188,15 @@ class VSDatabase
     /**
      * Count method
      * @param  string $table
-     * @param  string $field
+     * @param  string $where
      * @return array
      */
-    public function count($table, $field)
+    public function count($table='', $where='')
     {
-        if ($field) {
-            return self::$db->pdoQuery("SELECT COUNT(" . $field . ")" . " FROM " . $table)->results();
-        }
+        //if ($field) {
+        //    return self::$db->pdoQuery("SELECT COUNT(" . $field . ")" . " FROM " . $table)->results();
+        //}
+        return self::$db->count($table,$where);
     }
 
     /**
