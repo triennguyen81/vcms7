@@ -12,7 +12,7 @@ class VSController
 
     /**
      * getInstance
-     * @return $instance
+     * @return $__instance
      */
     public static function getInstance()
     {
@@ -29,15 +29,7 @@ class VSController
      */
     public function __construct()
     {
-        /*
-        //Lang
-        VSModel::getInstance()->load($this, 'VSLangItemModel', 'init');
-        //Path
-        VSModel::getInstance()->load($this, 'VSPathModel');
-        //Module
-        VSModel::getInstance()->load($this, 'VSModuleModel');*/
-
-        $this->view = new VSView();
+        $this->view = VSView::getInstance();
     }
 
     public static function setPath($path)

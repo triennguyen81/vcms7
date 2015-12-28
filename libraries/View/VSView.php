@@ -9,26 +9,40 @@ require_once TEMPLATE_ENGINE_LIBS_PATH;
 
 class VSView
 {
-    public static $loader;
-    public static $twig;
+    private static $__instance = null;
+    public static $__loader;
+    public static $__twig;
     public static $loadPath = '';
     public static $hasCache = 'no';
 
+    /**
+     * getInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (!isset(self::$__instance)) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
     public function __construct()
     {
-        if (!self::$loader && !self::$twig) {
+        if (!self::$__loader && !self::$__twig) {
             Twig_Autoloader::register();
             try {
-                self::$loader = new Twig_Loader_Filesystem(VS_ADMIN_THEME_PATH);
-                self::$twig   = new Twig_Environment(self::$loader, array('cache' => VS_VIEWS_CACHE_PATH));
-                self::$twig   = new Twig_Environment(self::$loader);
+                self::$__loader = new Twig_Loader_Filesystem(VS_ADMIN_THEME_PATH);
+                self::$__twig   = new Twig_Environment(self::$__loader, array('cache' => VS_VIEWS_CACHE_PATH));
+                self::$__twig   = new Twig_Environment(self::$__loader);
             } catch (Exception $e) {
             }
         }
         // set template variables
-        self::$twig->addGlobal('VS_VENDOR_URL', BASE_URL . 'themes' . DS . 'vendor' . DS);
-        self::$twig->addGlobal('BASE_URL', BASE_URL);
-        self::$twig->addGlobal('BASE_ADMIN', BASE_ADMIN);
+        self::$__twig->addGlobal('VS_VENDOR_URL', BASE_URL . 'themes' . DS . 'vendor' . DS);
+        self::$__twig->addGlobal('BASE_URL', BASE_URL);
+        self::$__twig->addGlobal('BASE_ADMIN', BASE_ADMIN);
     }
 
     public function make($viewData = array())
@@ -40,11 +54,11 @@ class VSView
         }
         $functionName = $trace[1]['function'];
         $moduleName   = VSString::getModuleName($className);
-        self::$twig->addGlobal('BASE_MODULE', '?vs=' . $moduleName);
-        self::$twig->addGlobal('BASE_ACTION', '&act=' . $functionName);
+        self::$__twig->addGlobal('BASE_MODULE', '?vs=' . $moduleName);
+        self::$__twig->addGlobal('BASE_ACTION', '&act=' . $functionName);
 
         // load template
-        $template = self::$twig->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);
+        $template = self::$__twig->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);
         // render template
         echo $template->render($viewData);
         exit;
@@ -52,7 +66,7 @@ class VSView
 
     public function setGlobal($key, $group)
     {
-        self::$twig->addGlobal($key, VSConfig::getSetting($key, $group));
+        self::$__twig->addGlobal($key, VSConfig::getSetting($key, $group));
     }
 
     /**
