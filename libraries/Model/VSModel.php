@@ -285,7 +285,7 @@ class VSModel
             return;
         }
         $calledClass = get_class($object);
-        if (empty($calledClass) || strpos($calledClass, CONTROLLER) === false) {
+        if (empty($calledClass) || (strpos($calledClass, CONTROLLER) === false && strpos($calledClass, MODEL) === false)) {
             die('The Model should access from the Controller');
         }
         $object = VSString::getObjectName($className);

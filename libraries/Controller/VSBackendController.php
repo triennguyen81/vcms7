@@ -28,6 +28,11 @@ class VSBackendController extends VSController
 
     public function index()
     {
+        VSController::getInstance()->load('VSBackendSettingController');
+        VSController::getInstance()->load('VSBackendLangItemController');
+        VSController::getInstance()->load('VSBackendPathController');
+        VSController::getInstance()->load('VSBackendModuleController');
+
         $controllerName = VSRequest::getControllerName();
         $actionName     = VSRequest::getActionName();
         if (empty($controllerName) && empty($actionName)) {

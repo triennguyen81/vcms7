@@ -29,9 +29,7 @@ class VSController
      */
     public function __construct()
     {
-        /*//Setting
-        VSModel::getInstance()->load($this, 'VSSettingModel', 'init');
-        VSModel::getInstance()->load($this, 'VSSettingGroupModel');
+        /*
         //Lang
         VSModel::getInstance()->load($this, 'VSLangItemModel', 'init');
         //Path
@@ -78,16 +76,16 @@ class VSController
             return;
         }
         $object = VSString::getObjectName($className);
-        if (empty(VSHelper::existClass($className))) {
-            if (method_exists($className, $functionName) && !empty($GLOBALS[$object])) {
-                $GLOBALS[$object]->$functionName();
-                return;
-            }
+        /*if (empty(VSHelper::existClass($className))) {
+        if (method_exists($className, $functionName) && !empty($GLOBALS[$object])) {
+        $GLOBALS[$object]->$functionName();
         }
+        return $object;
+        }*/
         $moduleName = VSString::getModuleName($className);
         $paths      = VSArray::getModulePaths($moduleName, $className);
         foreach ($paths as $value) {
-            if (file_exists($value)) {
+            if (file_exists($value) && empty($GLOBALS[$object])) {
                 //s($className);
                 include $value;
                 $GLOBALS[$object] = new VSLoad($className, $value);

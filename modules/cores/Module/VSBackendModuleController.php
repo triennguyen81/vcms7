@@ -1,0 +1,29 @@
+<?php
+/**
+ * Class VSBackendModuleController
+ */
+
+class VSBackendModuleController extends VSBackendController
+{
+    private static $__instance = null;
+    public $model;
+
+    /**
+     * getInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (!isset(self::$__instance)) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->model = VSModel::getInstance()->load($this, 'VSModuleModel');
+    }
+}

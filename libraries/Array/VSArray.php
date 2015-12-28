@@ -49,9 +49,12 @@ class VSArray
     public static function getModulePaths($moduleName, $className = '')
     {
         if (is_array($moduleName)) {
+            $paths = array();
             foreach ($moduleName as $key => $value) {
-                $paths = array(
+                $paths[] = array(
                     VS_CORE_PATH . $value . DS . (!empty($className) ? $className . PHP_EXT : ''),
+                );
+                $paths[] = array(
                     VS_EXTEND_PATH . $value . DS . (!empty($className) ? $className . PHP_EXT : ''),
                 );
             }
