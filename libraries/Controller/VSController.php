@@ -5,9 +5,23 @@
 
 class VSController
 {
+    private static $__instance = null;
     public $model;
     public $view;
     public static $loadPath = '';
+
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (!isset(self::$__instance)) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
 
     /**
      * Construct the (base) controller. This happens when a real controller is constructed, like in
@@ -15,16 +29,15 @@ class VSController
      */
     public function __construct()
     {
-        // always initialize a session
-        VSSession::init();
-
-        /*$trace = debug_backtrace();
-        //var_dump($trace);exit;
-        $className   = !empty($trace[1]['class']) ? $trace[1]['class'] : '';
-        $viewName    = !empty($trace[1]['function']) ? $trace[1]['function'] : '';
-        $moduleName  = VSString::getModuleName($className);
-        $modelName   = VS . $moduleName . MODEL;
-        $this->model = VSModel::load($modelName);*/
+        /*//Setting
+        VSModel::getInstance()->load($this, 'VSSettingModel', 'init');
+        VSModel::getInstance()->load($this, 'VSSettingGroupModel');
+        //Lang
+        VSModel::getInstance()->load($this, 'VSLangItemModel', 'init');
+        //Path
+        VSModel::getInstance()->load($this, 'VSPathModel');
+        //Module
+        VSModel::getInstance()->load($this, 'VSModuleModel');*/
 
         $this->view = new VSView();
     }
@@ -59,7 +72,7 @@ class VSController
         self::resetPath();
     }
 
-    public static function load($className = '', $functionName = 'index')
+    public function load($className = '', $functionName = 'index')
     {
         if (empty($className)) {
             return;
@@ -76,7 +89,7 @@ class VSController
         foreach ($paths as $value) {
             if (file_exists($value)) {
                 //s($className);
-                include_once $value;
+                include $value;
                 $GLOBALS[$object] = new VSLoad($className, $value);
                 if (method_exists($className, $functionName)) {
                     //s($functionName);

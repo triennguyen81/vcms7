@@ -33,8 +33,11 @@ class VSView
 
     public function make($viewData = array())
     {
-        $trace        = debug_backtrace();
-        $className    = $trace[1]['class'];
+        $trace     = debug_backtrace();
+        $className = $trace[1]['class'];
+        if (strpos($className, CONTROLLER) === false) {
+            die('The View should access from the Controller');
+        }
         $functionName = $trace[1]['function'];
         $moduleName   = VSString::getModuleName($className);
         self::$twig->addGlobal('BASE_MODULE', '?vs=' . $moduleName);

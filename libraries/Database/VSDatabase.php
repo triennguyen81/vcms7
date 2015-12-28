@@ -7,25 +7,25 @@ require_once DB_DRIVER_PATH;
 
 class VSDatabase
 {
-    private static $instance;
+    private static $__instance;
     private static $db;
 
     public function __construct()
     {
-        self::getConnection();
     }
 
     /**
      * getInstance
-     * @return $instance
+     * @return $__instance
      */
-    public function getInstance()
+    public static function getInstance()
     {
-        if (!isset(self::$instance)) {
-            self::$instance = new self();
+        if (!isset(self::$__instance)) {
+            self::$__instance = new self();
+            self::getConnection();
         }
 
-        return self::$instance;
+        return self::$__instance;
     }
 
     /**

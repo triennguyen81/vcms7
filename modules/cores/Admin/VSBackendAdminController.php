@@ -8,8 +8,10 @@ class VSBackendAdminController extends VSBackendController
     public function __construct()
     {
         parent::__construct();
-        global $vsBackendAdminModel;
-        $this->model = $vsBackendAdminModel;
+
+        VSModel::getInstance()->load($this, 'VSAdminModel');
+
+        $this->model = VSModel::getInstance()->load($this, 'VSBackendAdminModel');
     }
 
     public function index()
