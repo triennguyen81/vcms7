@@ -79,8 +79,11 @@ define('VALIDATE_LIBS_PATH', VS_VENDOR_PATH . 'GUMP' . DS . 'gump.class' . PHP_E
 define('UTILITIES_LIBS_PATH', VS_VENDOR_PATH . 'utilphp' . DS . 'src' . DS . 'utilphp' . DS . 'util' . PHP_EXT);
 //Template engine library file
 define('TEMPLATE_ENGINE_LIBS_PATH', VS_VENDOR_PATH . 'Twig' . DS . 'lib' . DS . 'Twig' . DS . 'Autoloader' . PHP_EXT);
-//Uri library file
-define('URI_LIBS_PATH', VS_VENDOR_PATH . 'src' . DS . 'lib' . DS . 'Twig' . DS . 'Autoloader' . PHP_EXT);
+//Curl library file
+define('CURL_LIBS_PATH', VS_VENDOR_PATH . 'php-curl-class' . DS . 'src' . DS . 'Curl' . DS . 'Curl' . PHP_EXT);
+define('MULTI_CURL_LIBS_PATH', VS_VENDOR_PATH . 'php-curl-class' . DS . 'src' . DS . 'Curl' . DS . 'MultiCurl' . PHP_EXT);
+define('CI_ARRAY_LIBS_PATH', VS_VENDOR_PATH . 'php-curl-class' . DS . 'src' . DS . 'Curl' . DS . 'CaseInsensitiveArray' . PHP_EXT);
+define('REQUEST_LIBS_PATH', VS_VENDOR_PATH . 'Requests' . DS . 'library' . DS . 'Requests' . PHP_EXT);
 //FCRUD library file
 define('FRUD_LIBS_PATH', VS_VENDOR_PATH . 'fcrud' . DS . 'fcrud' . DS . 'fcrud-class' . PHP_EXT);
 //Error log

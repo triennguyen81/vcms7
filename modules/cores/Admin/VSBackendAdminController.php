@@ -47,15 +47,23 @@ class VSBackendAdminController extends VSBackendController
 
     public function postLogin()
     {
-        $valid = $this->validate->run($_POST, array(
+        $valid = $this->validate->run(VSRequest::post(), array(
             'email'    => 'required|valid_email',
             'password' => 'required|max_len,100|min_len,6',
         ));
         if ($valid === false) {
-            //s($valid);exit;
             $this->view->make(array('errors' => $this->validate->getErrors()));
-            exit;
         }
-        $this->index();
+        $data = array(
+            'email'  => VSRequest::post('email'),
+            'pass'   => VSRequest::post('password'),
+            'secure' => sha1(md5(VSRequest::post('password') . 'vs@2014(^!^)')),
+        );
+        $response = VSRequest::doPost($data, 'http://rest.vietsol.net/user/');
+        $result   = json_decode($response->body, true);
+        if (!empty($result['pass']) && !empty($result['secure'])) {
+            $this->index();
+        }
+        $this->login();
     }
 }

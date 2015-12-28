@@ -3,8 +3,13 @@
  * Class VSRequest
  */
 
+require_once REQUEST_LIBS_PATH;
+Requests::register_autoloader();
+
 class VSRequest
 {
+    private static $__instance = null;
+
     /**
      * The key that indicates an 'overridden' request method.
      * Typically used to support methods over a REST API. e.g. PUT.
@@ -52,6 +57,24 @@ class VSRequest
         'atom' => array('application/atom+xml'),
         'rss'  => array('application/rss+xml'),
     );
+
+    /**
+     * getInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (!isset(self::$__instance)) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+
+    }
 
     /**
      * GetControllerName
@@ -899,5 +922,11 @@ class VSRequest
         return $decorated ? (
             in_array($port, array(80, 443)) ? '' : ":$port"
         ) : $port;
+    }
+
+    public static function doPost($data, $url)
+    {
+        $response = Requests::post($url, array(), $data);
+        return $response;
     }
 }
