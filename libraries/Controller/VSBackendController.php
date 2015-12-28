@@ -6,6 +6,21 @@
  */
 class VSBackendController extends VSController
 {
+    private static $__instance = null;
+
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (!isset(self::$__instance)) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
     public function __construct()
     {
         parent::__construct();
@@ -13,8 +28,10 @@ class VSBackendController extends VSController
 
     public function index()
     {
-        $modelName = VSRequest::getModelName();
-        VSModel::load($modelName);
+        VSController::getInstance()->load('VSBackendSettingController');
+        VSController::getInstance()->load('VSBackendLangItemController');
+        VSController::getInstance()->load('VSBackendPathController');
+        VSController::getInstance()->load('VSBackendModuleController');
 
         $controllerName = VSRequest::getControllerName();
         $actionName     = VSRequest::getActionName();
@@ -22,6 +39,6 @@ class VSBackendController extends VSController
             $controllerName = 'VSBackendAdminController';
             $actionName     = 'login';
         }
-        VSController::load($controllerName, $actionName);
+        VSController::getInstance()->load($controllerName, $actionName);
     }
 }

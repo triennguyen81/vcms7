@@ -8,8 +8,10 @@ class VSBackendAdminController extends VSBackendController
     public function __construct()
     {
         parent::__construct();
-        global $vsBackendAdminModel;
-        $this->model = $vsBackendAdminModel;
+
+        VSModel::getInstance()->load($this, 'VSAdminModel');
+
+        $this->model = VSModel::getInstance()->load($this, 'VSBackendAdminModel');
     }
 
     public function index()
@@ -45,6 +47,15 @@ class VSBackendAdminController extends VSBackendController
 
     public function postLogin()
     {
+        $valid = $this->validate->run($_POST, array(
+            'email'    => 'required|valid_email',
+            'password' => 'required|max_len,100|min_len,6',
+        ));
+        if ($valid === false) {
+            //s($valid);exit;
+            $this->view->make(array('errors' => $this->validate->getErrors()));
+            exit;
+        }
         $this->index();
     }
 }

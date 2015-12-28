@@ -22,14 +22,14 @@ define('VS_CONFIG_PATH', VS_ROOT_PATH . 'config' . DS);
 //Load constants, config file
 require VS_CONFIG_PATH . 'constants.php';
 
-//Load library var dump
-include_once VARDUMP_LIBS_PATH;
-
 //Prevent access direct to this file
 if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
     Header('Location: index' . PHP_EXT);
     exit();
 }
+
+//Load library var dump
+include VARDUMP_LIBS_PATH;
 
 //Autoload files class
 spl_autoload_register(function ($className) {
@@ -50,14 +50,18 @@ spl_autoload_register(function ($className) {
                 VS_LIBS_PATH . $libraryName . DS . $className . PHP_EXT,
             );
             foreach ($paths as $value) {
-                if (file_exists($value)) {
-                    include_once $value;
-                    $load = new $className();
+                if (file_exists($value) && empty($GLOBALS[$object])) {
+                    include $value;
+                    $GLOBALS[$object] = new $className();
                     if (method_exists($className, 'init')) {
                         $className::init();
+                        $loaded = true;
+                        return;
                     }
                     if (method_exists($className, 'index')) {
-                        $load->index();
+                        $GLOBALS[$object]->index();
+                        $loaded = true;
+                        return;
                     }
                     $loaded = true;
                     return;
@@ -66,43 +70,6 @@ spl_autoload_register(function ($className) {
         }
 
     }
-    //Check to load module class
-    $arr = array('Model');
-    foreach ($arr as $key => $value) {
-        if (empty($loaded) && strpos($className, $value) !== false) {
-            $length = strlen(substr($className, -strlen($value)));
-            $moduleName = substr($className, 2, -$length);
-            $moduleNames = array($moduleName);
-            $arr = preg_split('/(?=[A-Z])/', $moduleName);
-            foreach ($arr as $key => $value) {
-                if (!empty($value)) {
-                    $moduleNames[] = $value;
-                }
-            }
-            foreach ($moduleNames as $key => $moduleName) {
-                $paths = array(
-                    VS_CORE_PATH . $moduleName . DS . (!empty($className) ? $className . PHP_EXT : ''),
-                    VS_EXTEND_PATH . $moduleName . DS . (!empty($className) ? $className . PHP_EXT : ''),
-                );
-                foreach ($paths as $value) {
-                    if (file_exists($value)) {
-                        include_once $value;
-                        $GLOBALS[$object] = new $className();
-                        $loaded = true;
-                        return;
-                    }
-                }
-            }
-        }
-    }
 });
-//Debug
 $vsDebug = new VSDebug();
-//Setting
-VSModel::load('VSSettingModel', 'init');
-//Lang
-VSModel::load('VSLangItemModel', 'init');
-//Path
-VSModel::load('VSPathModel');
-//Module
-VSModel::load('VSModuleModel');
+VSSession::init();

@@ -6,15 +6,29 @@ error_reporting(E_ALL ^ E_STRICT);
 
 class VSModel
 {
+    private static $__instance = null;
     private $__db;
     protected $_tableName;
     protected $_primaryKey;
     protected $_variables;
     public static $loadPath = '';
 
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (!isset(self::$__instance)) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
     public function __construct($data = array())
     {
-        $this->__db       = new VSDatabase();
+        $this->__db       = VSDatabase::getInstance();
         $this->_variables = $data;
     }
 
@@ -265,20 +279,27 @@ class VSModel
         self::resetPath();
     }
 
-    public static function load($className = '', $functionName = 'index')
+    public function load($object, $className = '', $functionName = 'index')
     {
         if (empty($className)) {
             return;
         }
+        $calledClass = get_class($object);
+        if (empty($calledClass) || (strpos($calledClass, CONTROLLER) === false && strpos($calledClass, MODEL) === false)) {
+            die('The Model should access from the Controller');
+        }
         $object = VSString::getObjectName($className);
-        /*if (empty(VSHelper::existClass($className))) {
-        return;
-        }*/
+        if (empty(VSHelper::existClass($className))) {
+            if (method_exists($className, $functionName) && !empty($GLOBALS[$object])) {
+                $GLOBALS[$object]->$functionName();
+                return;
+            }
+        }
         $moduleName = VSString::getModuleName($className);
         $paths      = VSArray::getModulePaths($moduleName, $className);
         foreach ($paths as $value) {
             if (file_exists($value)) {
-                include_once $value;
+                include $value;
                 $GLOBALS[$object] = new VSLoad($className, $value);
                 if (method_exists($className, $functionName)) {
                     $GLOBALS[$object]->$functionName();
