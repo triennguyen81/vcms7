@@ -170,12 +170,12 @@ class VSModel
 
     /**
      * Count method
-     * @param  string $field
+     * @param  string $where
      * @return array
      */
-    public function count($field)
+    public function count($where)
     {
-        return $this->__db->count($this->_tableName, $field);
+        return $this->__db->count($this->_tableName, $where);
     }
 
     /**
@@ -195,7 +195,7 @@ class VSModel
      * @param  string $sql
      * @return integer
      */
-    public function update($_tableName, $data = array(), $where = array(), $sql = '')
+    public function update($data = array(), $where = array(), $sql = '')
     {
         return $this->__db->update($this->_tableName, $data, $where, $sql);
     }

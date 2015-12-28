@@ -4,11 +4,11 @@
  */
 
 class VSBinaryTreeItem {
-    private $id;
-    private $parentId;
-    private $left;
-    private $right;
-    private $data;
+    protected $_id;
+    protected $_parentId;
+    protected $_left;
+    protected $_right;
+    protected $_data;
 
     public function __construct()  {
         // Initialize as root item
@@ -20,42 +20,42 @@ class VSBinaryTreeItem {
     }
 
     public function setId($id=0) {
-        $this->id = intval($id);
+        $this->_id = intval($id);
     }
 
     public function setParentId($parentId = 0) {
-        $this->parentId = intval($parentId);
+        $this->_parentId = intval($parentId);
     }
 
     public function setLeft($left = 1) {
-        $this->left = intval($left);
+        $this->_left = intval($left);
     }
 
     public function setRight($right = 2) {
-        $this->right = intval($right);
+        $this->_right = intval($right);
     }
 
     public function setData($data = array()) {
-        $this->data = $data;
+        $this->_data = $data;
     }
 
     public function getId() {
-        return $this->id;
+        return $this->_id;
     }
 
     public function getParentId() {
-        return $this->parentId;
+        return $this->_parentId;
     }
 
     public function getLeft() {
-        return $this->left;
+        return $this->_left;
     }
 
     public function getRight() {
-        return $this->right;
+        return $this->_right;
     }
 
     public function getData() {
-        return $this->data;
+        return $this->_data;
     }
 }

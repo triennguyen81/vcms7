@@ -1,5 +1,5 @@
 {% extends 'layout.tpl' %}
-{% block maincontent %}
+{% block body %}
 <section class="content">
     <div class="row">
         <div class="col-md-6">
