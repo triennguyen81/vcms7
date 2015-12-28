@@ -70,35 +70,6 @@ spl_autoload_register(function ($className) {
         }
 
     }
-    //Check to load module class
-    /*$arr = array('Model');
-foreach ($arr as $key => $value) {
-if (empty($loaded) && strpos($className, $value) !== false) {
-$length = strlen(substr($className, -strlen($value)));
-$moduleName = substr($className, 2, -$length);
-$moduleNames = array($moduleName);
-$arr = preg_split('/(?=[A-Z])/', $moduleName);
-foreach ($arr as $key => $value) {
-if (!empty($value)) {
-$moduleNames[] = $value;
-}
-}
-foreach ($moduleNames as $key => $moduleName) {
-$paths = array(
-VS_CORE_PATH . $moduleName . DS . (!empty($className) ? $className . PHP_EXT : ''),
-VS_EXTEND_PATH . $moduleName . DS . (!empty($className) ? $className . PHP_EXT : ''),
-);
-foreach ($paths as $value) {
-if (file_exists($value) && empty($GLOBALS[$object])) {
-include $value;
-$GLOBALS[$object] = new $className();
-$loaded = true;
-return;
-}
-}
-}
-}
-}*/
 });
 $vsDebug = new VSDebug();
 VSSession::init();
