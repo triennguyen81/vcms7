@@ -38,6 +38,21 @@ class VSString
     }
 
     /**
+     * GetModelName
+     * @param  string $className
+     * @return string
+     */
+    public static function getModelName($className = '')
+    {
+        return str_replace(MODEL, CONTROLLER, $className);
+    }
+
+    public static function getControllerName($className = '')
+    {
+        return str_replace(CONTROLLER, MODEL, $className);
+    }
+
+    /**
      * GetObjectName
      * @param  string $className
      * @return string

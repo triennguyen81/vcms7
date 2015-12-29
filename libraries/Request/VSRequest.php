@@ -80,7 +80,7 @@ class VSRequest
      * GetControllerName
      * @return string
      */
-    public static function getControllerName()
+    public function getControllerName()
     {
         $vs = self::get('vs');
         if (!empty($vs)) {
@@ -95,7 +95,7 @@ class VSRequest
      * GetModelName
      * @return string
      */
-    public static function getModelName()
+    public function getModelName()
     {
         $vs = self::get('vs');
         if (!empty($vs)) {
@@ -110,7 +110,7 @@ class VSRequest
      * GetActionName
      * @return string
      */
-    public static function getActionName()
+    public function getActionName()
     {
         $actionName = self::get('act');
         if (self::method() == POST) {

@@ -5,21 +5,29 @@
 
 class VSBackendAdminController extends VSBackendController
 {
+    private static $__instance = null;
+
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (!isset(self::$__instance)) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
     public function __construct()
     {
         parent::__construct();
-
-        VSModel::getInstance()->load($this, 'VSAdminModel');
-
-        $this->model = VSModel::getInstance()->load($this, 'VSBackendAdminModel');
+        $this->model = VSModel::getInstance()->load($this, 'VSAdminModel');
     }
 
     public function index()
     {
-        /*global $vsSettingModel;
-        $vsSettingModel->set('MAX_UPLOAD_IMG', 10);
-        s($vsSettingModel->get('MAX_UPLOAD_IMG'));*/
-
         $arr = $this->model->all();
         foreach ($arr as $key => $value) {
             d($value);

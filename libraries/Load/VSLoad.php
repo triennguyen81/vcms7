@@ -82,7 +82,7 @@ class VSLoad
         VSDebug::log('Loaded: ' . $this->__class_name);
         require_once $this->__class_path;
         $class_name = $this->__class_name;
-        return new $this->__class_name();
+        return new $class_name();
     }
 
     /**
@@ -105,25 +105,25 @@ class VSLoad
      */
     public function __get($name)
     {
-        //VSDebug::log('Getting property: ' . $this->__class_name . '->' . $name);
+        VSDebug::log('Getting property: ' . $this->__class_name . '->' . $name);
         return $this->getInstance()->$name;
     }
 
     public function __set($name, $value)
     {
-        //VSDebug::log('Setting property: ' . $this->__class_name . '->' . $name);
+        VSDebug::log('Setting property: ' . $this->__class_name . '->' . $name);
         $this->getInstance()->$name = $value;
     }
 
     public function __isset($name)
     {
-        //VSDebug::log('Checking isset for property: ' . $this->__class_name . '->' . $name);
+        VSDebug::log('Checking isset for property: ' . $this->__class_name . '->' . $name);
         return isset($this->getInstance()->$name);
     }
 
     public function __unset($name)
     {
-        //VSDebug::log('Unsetting property: ' . $this->__class_name . '->' . $name);
+        VSDebug::log('Unsetting property: ' . $this->__class_name . '->' . $name);
         unset($this->getInstance()->$name);
     }
 }

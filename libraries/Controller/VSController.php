@@ -5,10 +5,11 @@
 
 class VSController
 {
-    private static $__instance = null;
+    private static $__instance = array();
     public $model;
     public $view;
     public $validate;
+    public $request;
     public static $loadPath = '';
 
     /**
@@ -17,11 +18,11 @@ class VSController
      */
     public static function getInstance()
     {
-        if (!isset(self::$__instance)) {
-            self::$__instance = new self();
+        $class = get_called_class();
+        if (empty(self::$__instance[$class])) {
+            self::$__instance[$class] = $this->load($class);
         }
-
-        return self::$__instance;
+        return self::$__instance[$class];
     }
 
     /**
@@ -30,64 +31,35 @@ class VSController
      */
     public function __construct()
     {
+        $this->model    = VSModel::getInstance();
         $this->view     = VSView::getInstance();
         $this->validate = VSValidate::getInstance();
+        $this->request  = VSRequest::getInstance();
     }
 
-    public static function setPath($path)
+    public static function getClassName()
     {
-        $path = !isset($path[2]) ? CONTROLLERS_PATH : $path;
-
-        self::$loadPath = $path;
-    }
-
-    public static function resetPath()
-    {
-        self::$loadPath = CONTROLLERS_PATH;
-    }
-
-    public static function getPath()
-    {
-        $path = !isset(self::$loadPath[2]) ? CONTROLLERS_PATH : self::$loadPath;
-
-        self::$loadPath = $path;
-
-        return $path;
-    }
-
-    public static function loadWithPath($className = '', $functionName = 'index', $path)
-    {
-        self::setPath($path);
-
-        self::load($className, $functionName);
-
-        self::resetPath();
+        return get_called_class();
     }
 
     public function load($className = '', $functionName = 'index')
     {
         if (empty($className)) {
-            return;
+            return null;
         }
-        $object = VSString::getObjectName($className);
-        /*if (empty(VSHelper::existClass($className))) {
-        if (method_exists($className, $functionName) && !empty($GLOBALS[$object])) {
-        $GLOBALS[$object]->$functionName();
-        }
-        return $object;
-        }*/
         $moduleName = VSString::getModuleName($className);
         $paths      = VSArray::getModulePaths($moduleName, $className);
         foreach ($paths as $value) {
-            if (file_exists($value) && empty($GLOBALS[$object])) {
-                //s($className);
-                include $value;
-                $GLOBALS[$object] = new VSLoad($className, $value);
-                if (method_exists($className, $functionName)) {
-                    //s($functionName);
-                    $GLOBALS[$object]->$functionName();
+            if (file_exists($value)) {
+                //s($value);exit;
+                $vs         = new VSLoad($className, $value);
+                $controller = $vs->getInstance();
+                if (method_exists($controller, $functionName)) {
+                    //s($functionName);exit;
+                    $controller->$functionName();
+                    //s($controller);exit;
                 }
-                return $object;
+                return $controller;
             }
         }
         return null;

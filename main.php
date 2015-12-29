@@ -34,41 +34,24 @@ include VARDUMP_LIBS_PATH;
 //Autoload files class
 spl_autoload_register(function ($className) {
     $object = 'vs' . substr($className, 2, strlen($className));
-    $loaded = false;
-    //Check to load library class
-    if (empty($loaded)) {
-        $libraryName = substr($className, 2, strlen($className));
-        $libraryNames = array($libraryName);
-        $arr = preg_split('/(?=[A-Z])/', $libraryName);
-        foreach ($arr as $key => $value) {
-            if (!empty($value)) {
-                $libraryNames[] = $value;
+    $libraryName = substr($className, 2, strlen($className));
+    $libraryNames = array($libraryName);
+    $arr = preg_split('/(?=[A-Z])/', $libraryName);
+    foreach ($arr as $key => $value) {
+        if (!empty($value)) {
+            $libraryNames[] = $value;
+        }
+    }
+    foreach ($libraryNames as $key => $libraryName) {
+        $paths = array(
+            VS_LIBS_PATH . $libraryName . DS . $className . PHP_EXT,
+        );
+        foreach ($paths as $value) {
+            if (file_exists($value)) {
+                include $value;
+                return;
             }
         }
-        foreach ($libraryNames as $key => $libraryName) {
-            $paths = array(
-                VS_LIBS_PATH . $libraryName . DS . $className . PHP_EXT,
-            );
-            foreach ($paths as $value) {
-                if (file_exists($value) && empty($GLOBALS[$object])) {
-                    include $value;
-                    $GLOBALS[$object] = new $className();
-                    if (method_exists($className, 'init')) {
-                        $className::init();
-                        $loaded = true;
-                        return;
-                    }
-                    if (method_exists($className, 'index')) {
-                        $GLOBALS[$object]->index();
-                        $loaded = true;
-                        return;
-                    }
-                    $loaded = true;
-                    return;
-                }
-            }
-        }
-
     }
 });
 $vsDebug = new VSDebug();
