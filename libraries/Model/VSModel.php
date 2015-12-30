@@ -279,32 +279,32 @@ class VSModel
         self::resetPath();
     }
 
-    public function load($object, $className = '', $functionName = 'index')
+    public function load($object = null, $className = '', $functionName = 'index')
     {
         if (empty($className)) {
-            return;
+            $className = VSString::getModelName(get_class($object));
         }
-        $calledClass = get_class($object);
-        if (empty($calledClass) || (strpos($calledClass, CONTROLLER) === false && strpos($calledClass, MODEL) === false)) {
-            die('The Model should access from the Controller');
-        }
-        $object = VSString::getObjectName($className);
-        if (empty(VSHelper::existClass($className))) {
-            if (method_exists($className, $functionName) && !empty($GLOBALS[$object])) {
-                $GLOBALS[$object]->$functionName();
-                return;
+        if (!empty($object)) {
+            $calledClass  = get_class($object);
+            $vsController = VS . CONTROLLER;
+            $vsModel      = VS . MODEL;
+            if (!empty($calledClass) && ($object instanceof $vsController == false) && ($object instanceof $vsModel == false)) {
+                die('The Model should access from the Controller');
             }
         }
         $moduleName = VSString::getModuleName($className);
         $paths      = VSArray::getModulePaths($moduleName, $className);
         foreach ($paths as $value) {
             if (file_exists($value)) {
-                include $value;
-                $GLOBALS[$object] = new VSLoad($className, $value);
-                if (method_exists($className, $functionName)) {
-                    $GLOBALS[$object]->$functionName();
+                //s($value);exit;
+                $vs    = new VSLoad($className, $value);
+                $model = $vs->getInstance();
+                if (method_exists($model, $functionName)) {
+                    //s($functionName);exit;
+                    $model->$functionName();
+                    //s($model);exit;
                 }
-                return $GLOBALS[$object];
+                return $model;
             }
         }
         return null;

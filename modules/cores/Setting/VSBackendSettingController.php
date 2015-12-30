@@ -25,6 +25,12 @@ class VSBackendSettingController extends VSBackendController
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this, 'VSSettingModel', 'init');
+    }
 
+    public function index()
+    {
+        /*global $vsSettingModel;
+    $vsSettingModel->set('MAX_UPLOAD_IMG', 10);
+    s($vsSettingModel->get('MAX_UPLOAD_IMG'));*/
     }
 }

@@ -14,8 +14,10 @@ class VSHelper
     {
         $exists = false;
         $cn     = strtolower($className);
-        foreach (get_declared_classes() as $c) {
+        $arr    = get_declared_classes();
+        foreach ($arr as $c) {
             if ($cn === strtolower($c)) {
+                //s($c);
                 $exists = true;
                 return $exists;
             }

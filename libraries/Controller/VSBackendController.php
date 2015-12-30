@@ -24,21 +24,26 @@ class VSBackendController extends VSController
     public function __construct()
     {
         parent::__construct();
+        $this->view = VSView::getInstance($this);
+        $this->view->addGlobal('BASE_ADMIN', BASE_ADMIN);
     }
 
-    public function index()
+    public function start()
     {
-        VSController::getInstance()->load('VSBackendSettingController');
-        VSController::getInstance()->load('VSBackendLangItemController');
-        VSController::getInstance()->load('VSBackendPathController');
-        VSController::getInstance()->load('VSBackendModuleController');
+        $this->load('VSBackendSettingController');
+        $this->load('VSBackendLangItemController');
+        $this->load('VSBackendPathController');
+        $this->load('VSBackendModuleController');
 
-        $controllerName = VSRequest::getControllerName();
-        $actionName     = VSRequest::getActionName();
+        $controllerName = $this->request->getControllerName();
+        $actionName     = $this->request->getActionName();
         if (empty($controllerName) && empty($actionName)) {
             $controllerName = 'VSBackendAdminController';
             $actionName     = 'login';
         }
-        VSController::getInstance()->load($controllerName, $actionName);
+        if (!empty($controllerName) && !empty($actionName)) {
+            $this->load($controllerName, $actionName);
+        }
+
     }
 }

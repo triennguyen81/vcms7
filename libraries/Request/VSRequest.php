@@ -3,8 +3,13 @@
  * Class VSRequest
  */
 
+require_once REQUEST_LIBS_PATH;
+Requests::register_autoloader();
+
 class VSRequest
 {
+    private static $__instance = null;
+
     /**
      * The key that indicates an 'overridden' request method.
      * Typically used to support methods over a REST API. e.g. PUT.
@@ -54,14 +59,34 @@ class VSRequest
     );
 
     /**
+     * getInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (!isset(self::$__instance)) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+
+    }
+
+    /**
      * GetControllerName
      * @return string
      */
-    public static function getControllerName()
+    public function getControllerName()
     {
         $vs = self::get('vs');
         if (!empty($vs)) {
-            $controllerName = VS . BACKEND . $vs . CONTROLLER;
+            $ex             = explode(DIV, $vs);
+            $moduleName     = !empty($ex[0]) ? $ex[0] : '';
+            $controllerName = VS . BACKEND . $moduleName . CONTROLLER;
             //echo $controllerName;exit;
             return $controllerName;
         }
@@ -72,11 +97,13 @@ class VSRequest
      * GetModelName
      * @return string
      */
-    public static function getModelName()
+    public function getModelName()
     {
         $vs = self::get('vs');
         if (!empty($vs)) {
-            $modelName = VS . BACKEND . $vs . MODEL;
+            $ex         = explode(DIV, $vs);
+            $moduleName = !empty($ex[0]) ? $ex[0] : '';
+            $modelName  = VS . BACKEND . $moduleName . MODEL;
             //echo $modelName;exit;
             return $modelName;
         }
@@ -87,14 +114,19 @@ class VSRequest
      * GetActionName
      * @return string
      */
-    public static function getActionName()
+    public function getActionName()
     {
-        $actionName = self::get('act');
-        if (self::method() == POST) {
-            $actionName = 'post' . ucfirst($actionName);
+        $vs = self::get('vs');
+        if (!empty($vs)) {
+            $ex         = explode(DIV, $vs);
+            $actionName = !empty($ex[1]) ? $ex[1] : '';
+            if (self::method() == POST) {
+                $actionName = 'post' . ucfirst($actionName);
+            }
+            //echo $actionName;exit;
+            return $actionName;
         }
-        //echo $actionName;exit;
-        return $actionName;
+        return null;
     }
 
     /**
@@ -899,5 +931,11 @@ class VSRequest
         return $decorated ? (
             in_array($port, array(80, 443)) ? '' : ":$port"
         ) : $port;
+    }
+
+    public static function doPost($data, $url)
+    {
+        $response = Requests::post($url, array(), $data);
+        return $response;
     }
 }

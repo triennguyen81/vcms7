@@ -19,30 +19,39 @@ class VSView
      * getInstance
      * @return $__instance
      */
-    public static function getInstance()
+    public static function getInstance($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH)
     {
         if (!isset(self::$__instance)) {
-            self::$__instance = new self();
+            self::$__instance = new self($object, $path, $cache);
         }
 
         return self::$__instance;
     }
 
-    public function __construct()
+    public function __construct($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH)
     {
         if (!self::$__loader && !self::$__twig) {
             Twig_Autoloader::register();
             try {
-                self::$__loader = new Twig_Loader_Filesystem(VS_ADMIN_THEME_PATH);
-                self::$__twig   = new Twig_Environment(self::$__loader, array('cache' => VS_VIEWS_CACHE_PATH));
+                self::$__loader = new Twig_Loader_Filesystem($path);
+                self::$__twig   = new Twig_Environment(self::$__loader, array('cache' => $cache));
                 self::$__twig   = new Twig_Environment(self::$__loader);
             } catch (Exception $e) {
             }
         }
         // set template variables
-        self::$__twig->addGlobal('VS_VENDOR_URL', BASE_URL . 'themes' . DS . 'vendor' . DS);
+        self::$__twig->addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes' . DS . 'vendor' . DS);
         self::$__twig->addGlobal('BASE_URL', BASE_URL);
-        self::$__twig->addGlobal('BASE_ADMIN', BASE_ADMIN);
+    }
+
+    public function addGlobal($key, $value)
+    {
+        self::$__twig->addGlobal($key, $value);
+    }
+
+    public function setGlobal($key, $group)
+    {
+        self::$__twig->addGlobal($key, VSConfig::getSetting($key, $group));
     }
 
     public function make($viewData = array())
@@ -58,8 +67,8 @@ class VSView
             $functionName = str_replace($value, "", $functionName);
         }
         $moduleName = VSString::getModuleName($className);
-        self::$__twig->addGlobal('BASE_MODULE', '?vs=' . $moduleName);
-        self::$__twig->addGlobal('BASE_ACTION', '&act=' . $functionName);
+        self::$__twig->addGlobal('BASE_MODULE', '?vs=' . ucfirst($moduleName));
+        self::$__twig->addGlobal('BASE_ACTION', '|' . ucfirst($functionName));
 
         // load template
         $template = self::$__twig->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);
@@ -68,29 +77,14 @@ class VSView
         exit;
     }
 
-    public function setGlobal($key, $group)
+    public function render($viewFile, $viewData = array())
     {
-        self::$__twig->addGlobal($key, VSConfig::getSetting($key, $group));
-    }
-
-    /**
-     * simply includes (=shows) the view. this is done from the controller. In the controller, you usually say
-     * $this->view->render('help/index'); to show (in this example) the view index.php in the folder help.
-     * Usually the Class and the method are the same like the view, but sometimes you need to show different views.
-     * @param string $filename Path of the to-be-rendered view, usually folder/file(.php)
-     * @param array $data Data to be used in the view
-     */
-    public function render($filename, $data = null)
-    {
-        if ($data) {
-            foreach ($data as $key => $value) {
-                $this->{$key} = $value;
-            }
-        }
-
-        require VSConfig::get('PATH_VIEW') . '_templates/header.php';
-        require VSConfig::get('PATH_VIEW') . $filename . PHP_EXT;
-        require VSConfig::get('PATH_VIEW') . '_templates/footer.php';
+        $views = explode("/", $viewFile);
+        // load template
+        $template = self::$__twig->loadTemplate(ucfirst($views[0]) . DS . strtolower($views[1]) . VIEW_EXT);
+        // render template
+        echo $template->render($viewData);
+        exit;
     }
 
     /**

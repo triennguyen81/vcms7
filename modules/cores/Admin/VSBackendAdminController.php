@@ -5,21 +5,29 @@
 
 class VSBackendAdminController extends VSBackendController
 {
+    private static $__instance = null;
+
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (!isset(self::$__instance)) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
     public function __construct()
     {
         parent::__construct();
-
-        VSModel::getInstance()->load($this, 'VSAdminModel');
-
-        $this->model = VSModel::getInstance()->load($this, 'VSBackendAdminModel');
+        $this->model = VSModel::getInstance()->load($this, 'VSAdminModel');
     }
 
     public function index()
     {
-        /*global $vsSettingModel;
-        $vsSettingModel->set('MAX_UPLOAD_IMG', 10);
-        s($vsSettingModel->get('MAX_UPLOAD_IMG'));*/
-
         $arr = $this->model->all();
         foreach ($arr as $key => $value) {
             d($value);
@@ -47,15 +55,23 @@ class VSBackendAdminController extends VSBackendController
 
     public function postLogin()
     {
-        $valid = $this->validate->run($_POST, array(
+        $valid = $this->validate->run($this->request->post(), array(
             'email'    => 'required|valid_email',
             'password' => 'required|max_len,100|min_len,6',
         ));
         if ($valid === false) {
-            //s($valid);exit;
             $this->view->make(array('errors' => $this->validate->getErrors()));
-            exit;
         }
-        $this->index();
+        $data = array(
+            'email'  => $this->request->post('email'),
+            'pass'   => $this->request->post('password'),
+            'secure' => sha1(md5($this->request->post('password') . 'vs@2014(^!^)')),
+        );
+        $response = $this->request->doPost($data, VS_REST_URL . 'user/');
+        $result   = json_decode($response->body, true);
+        if (!empty($result['pass']) && !empty($result['secure'])) {
+            $this->index();
+        }
+        //$this->login();
     }
 }

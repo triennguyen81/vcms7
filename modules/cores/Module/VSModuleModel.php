@@ -12,4 +12,9 @@ class VSModuleModel extends VSModel
     {
         parent::__construct();
     }
+
+    public function index()
+    {
+
+    }
 }
