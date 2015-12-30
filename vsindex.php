@@ -7,5 +7,6 @@
 define('VS_VCMS', true);
 //Load main file
 require 'main.php';
-//Redirect
-$vsRedirect = new VSRedirect();
+//Public
+$vsPublic = new VSPublicController();
+$vsPublic->home();

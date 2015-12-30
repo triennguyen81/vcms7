@@ -24,6 +24,7 @@ class VSBackendController extends VSController
     public function __construct()
     {
         parent::__construct();
+        $this->view = VSView::getInstance($this);
     }
 
     public function start()

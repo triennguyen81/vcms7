@@ -288,7 +288,7 @@ class VSModel
             $calledClass  = get_class($object);
             $vsController = VS . CONTROLLER;
             $vsModel      = VS . MODEL;
-            if (!empty($calledClass) && ($object instanceof VSController == false) && ($object instanceof $vsModel == false)) {
+            if (!empty($calledClass) && ($object instanceof $vsController == false) && ($object instanceof $vsModel == false)) {
                 die('The Model should access from the Controller');
             }
         }

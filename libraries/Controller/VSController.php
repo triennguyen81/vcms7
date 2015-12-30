@@ -31,8 +31,6 @@ class VSController
      */
     public function __construct()
     {
-        $this->model    = VSModel::getInstance();
-        $this->view     = VSView::getInstance();
         $this->validate = VSValidate::getInstance();
         $this->request  = VSRequest::getInstance();
     }
