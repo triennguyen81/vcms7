@@ -11,6 +11,8 @@ define('PHP_EXT', '.php');
 define('INI_EXT', '.ini');
 //View extension constant
 define('VIEW_EXT', '.tpl');
+//Devide constant
+define('DIV', '|');
 //Table prefix
 define('TABLE_PREFIX', 'vcms_');
 //Controller constant

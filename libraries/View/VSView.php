@@ -40,9 +40,13 @@ class VSView
             }
         }
         // set template variables
-        self::$__twig->addGlobal('VS_VENDOR_URL', BASE_URL . 'themes' . DS . 'vendor' . DS);
+        self::$__twig->addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes' . DS . 'vendor' . DS);
         self::$__twig->addGlobal('BASE_URL', BASE_URL);
-        self::$__twig->addGlobal('BASE_ADMIN', BASE_ADMIN);
+    }
+
+    public function addGlobal($key, $value)
+    {
+        self::$__twig->addGlobal($key, $value);
     }
 
     public function setGlobal($key, $group)
@@ -63,8 +67,8 @@ class VSView
             $functionName = str_replace($value, "", $functionName);
         }
         $moduleName = VSString::getModuleName($className);
-        self::$__twig->addGlobal('BASE_MODULE', '?vs=' . $moduleName);
-        self::$__twig->addGlobal('BASE_ACTION', '&act=' . $functionName);
+        self::$__twig->addGlobal('BASE_MODULE', '?vs=' . ucfirst($moduleName));
+        self::$__twig->addGlobal('BASE_ACTION', '|' . ucfirst($functionName));
 
         // load template
         $template = self::$__twig->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);

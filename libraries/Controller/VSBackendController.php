@@ -25,6 +25,7 @@ class VSBackendController extends VSController
     {
         parent::__construct();
         $this->view = VSView::getInstance($this);
+        $this->view->addGlobal('BASE_ADMIN', BASE_ADMIN);
     }
 
     public function start()
