@@ -8,13 +8,14 @@ class VSBackendMenuController extends VSBackendController
         public function __construct()
         {
             parent::__construct();
-            global $vsBackendMenuModel;
-            $this->model = $vsBackendMenuModel;
+            VSModel::getInstance()->load($this, 'VSMenuModel');
+
+            $this->model = VSModel::getInstance()->load($this, 'VSBackendMenuModel');
         }
 
         public function index()
         {
-            $menuList = $this->model->getAllMenus();
+            $menuList = $this->model->getMenuDescendants();
             print "<pre>";var_dump($menuList);exit();
             $this->view->make($menuList);
         }
@@ -23,7 +24,7 @@ class VSBackendMenuController extends VSBackendController
         public function add() {
             // Just test array, this one will be pulled from Create new menu form later
             $menuInputData = array(
-                'menus_parent_id'   => 2,
+                'menus_parent_id'   => 10,
                 'menus_key'         => 'test_key',
                 'menus_object_type' => 'test_object_type',
                 'menus_item_id'     => 0,

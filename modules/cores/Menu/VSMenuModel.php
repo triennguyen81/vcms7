@@ -17,9 +17,9 @@ class VSMenuModel extends VSBinaryTree
         self::_setFieldPrefix("menus_");
     }
 
-    public function getAllMenus()
+    public function getMenuDescendants($menuId=NULL)
     {
-        return $this->_menuTree = $this->_getAll();
+        return $this->_menuTree = $this->closeGaps();
     }
 
     /**

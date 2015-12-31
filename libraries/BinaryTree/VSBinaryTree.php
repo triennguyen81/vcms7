@@ -29,38 +29,256 @@
     }
 
     /**
-     * Get all menus from current language as root node
+     * Find the leaves of subtree.
+     * @param $nodeId (int) - id of a node or NULL to start from the tree root
      * @return structured array of BinaryTreeItem objects
      */
-    protected function _getAll()
+    protected function _getLeaves($nodeId=NULL)
     {
-        // Getting root menu. In VCMS, root considered the language node
-        $root = $this->_getRoot();
+        // Getting root menu if node id is null. In VCMS, root considered the language node
+        if(is_null($nodeId))
+            $nodeId = $this->_getRoot();
+
+        $node = $this->_tree[$nodeId];
+
+        if(!$node) {
+            $node = $this->_getNode($nodeId);
+            if(!$node) {
+                VSDebug("VSBinaryTree::_getLeaves - no node with specified id: ".__LINE__);
+                return;
+            }
+        }
+
         // Now getting all children of root
         $treeItemsData = $this->get(array(),array(
-            $this->_fieldPrefix."left >" => $root->getLeft(),
-            "AND ".$this->_fieldPrefix."right <" => $root->getRight()
+            $this->_fieldPrefix."left >" => $node->getLeft(),
+            "AND ".$this->_fieldPrefix."right <" => $node->getRight(),
+            "AND ".$this->_fieldPrefix."right =".$this->_fieldPrefix."left+1"
             ),
             "ORDER BY ".$this->_fieldPrefix."left"
         );
 
+        $treeIds = array();
         foreach($treeItemsData as $key=>$value) {
                 $treeItem = $this->_makeTreeItem($value);
+                $tree[] = $treeItem->getId();
                 $this->_tree[$treeItem->getId()] = $treeItem;
         }
 
-        return $this->_tree;
+        return $treeIds;
+    }
+
+    /**
+     * Find at what level of the tree each node is.
+     * @param $nodeId (int or NULL) - id of a node or NULL to start from the tree root
+     * @return associative arrays with id => level
+     */
+    protected function _getLevels($nodeId=NULL) {
+        $descendantIds = $this->_getDescendants($nodeId);
+
+        if(!$descendantIds) {
+            VSDebug::log("VSBinaryTree::_getLevels() - no node with specified id: ".__LINE__);
+            return;
+        }
+
+        $currentLevel = 0;
+        $currentNode = $this->_getNode($nodeId);
+        $levels = array($currentNode->getId() => $currentLevel);
+        foreach($descendantIds as $k => $v) {
+            $node = $this->_tree[$v];
+            if($node->getLeft() > $currentNode->getLeft()
+            && $node->getRight() < $currentNode->getRight()) {
+                $currentLevel++;
+            }
+            if($node->getLeft() > $currentNode->getLeft()
+            && $node->getRight() > $currentNode->getRight()
+            && $node->getLeft() > ($currentNode->getRight()+1)) {
+                $leftDiff = $node->getLeft()-$currentNode->getLeft();
+                $rightDiff = $node->getRight()-$currentNode->getRight();
+                $levelDiff = floor($rightDiff/$leftDiff);
+                $currentLevel = $currentLevel-$levelDiff;
+            }
+
+            $levels[$v] = $currentLevel;
+            $currentNode = $node;
+        }
+
+        return $levels;
+    }
+
+    /**
+     * Find all the nodes between tree root and a node.
+     * @param $nodeId (int) - id of node to get path
+     * @param $fields (mixed) – if not NULL, a string with a Baobab tree field name or an array of field names
+     * @param $squash (boolean) – if TRUE the method will return an array with just the values of the first field in $fields (if $fields is empty it will default to “id” )
+     * @return array - ids of all node in path
+     */
+    protected function _getPath($nodeId=0,$fields=NULL,$squash=FALSE) {
+        $node = $this->_getNode($nodeId);
+
+        $itemsInPathData = $this->get(array(),array(
+            $this->_fieldPrefix.'left <=' => $node->getLeft(),
+            'AND '.$this->_fieldPrefix.'right >=' => $node->getRight()
+        ));
+
+        $itemsInPath = array();
+        foreach($itemsInPathData as $k => $v) {
+            $treeItem = $this->_makeTreeItem($v);
+
+            if($squash) {
+                if(is_null($fields)) {
+                    $itemsInPath[] = $treeItem->getId();
+                    continue;
+                }
+                $field = current($fields);
+                $data = $treeItem->getData();
+                $itemsInPath[] = $data[$field];
+                continue;
+            }
+
+            $itemData = array();
+            $itemData['id'] = $treeItem->getId();
+
+            if(is_null($fields)) {
+                $itemData = array_merge($itemData, $treeItem->getData());
+                $itemsInPath[] = $itemData;
+                continue;
+            }
+
+
+            $data = $treeItem->getData();
+            foreach($fields as $key => $value) {
+                $itemData[$value] = $data[$value];
+            }
+            $itemsInPath[] = $itemData;
+        }
+
+        return $itemsInPath;
+    }
+
+    /**
+     * Find the first n node’s children starting from left or right.
+     * @param $parentId (int) - id of parent node
+     * @param $amount (int or NULL) – maximum number of children to retrieve (NULL means all)
+     * @return array - ids of children nodes
+     */
+    protected function _getFirstNChildren($parentId=0, $amount=NULL, $fromLeftToRight=TRUE) {
+        // Check and adjust index
+        // First count number of children
+        $numberOfChildren = $this->_getSize($parentId)-1; // Size of parent exclude parent
+        if($numberOfChildren <= 0) return; // No child to get
+
+        // Get children from tree first
+        $count=0;
+        $childrenIds = array();
+        if(count($this->_tree) > 0)
+            foreach($this->_tree as $k => $v) {
+                if($count > $numberOfChildren) break;
+                if(intval($amount)>0 && $count > $amount) break;
+                if($v->getParentId() == $parentId) {
+                    if($count == $index) $childrenIds[] = $v->getId();
+                    $count++;
+               }
+           }
+
+        if(count($childrenIds) > 0) return $childrenIds;
+
+        $limit = "";
+        if($amount) $limit = "LIMIT 0,".intval($amount);
+
+        $order = "";
+        if(!$fromLeftToRight) $order = "DESC";
+
+        $sOther = "ORDER BY ".$this->_fieldPrefix."left ".$order." ".$limit;
+        $childrenData = $this->get(array(),array($this->_fieldPrefix.'parent_id' => $parentId),$sOther);
+
+        $childrenIds = array();
+        foreach($childrenData as $k => $v) {
+            $node = $this->_makeTreeItem($v);
+            $this->_tree[$node->getId()] = $node;
+            $childrenIds[] = $node->getId();
+        }
+
+        return $childrenIds;
+    }
+
+    /**
+     * Find all node’s children.
+     * @param $parentId (int) - id of parent node to get children.
+     * @return array - ids of all children nodes
+     */
+    protected function _getChildren($parentId=0) {
+        return $this->_getNFirstChildren($parentId);
+    }
+
+    /**
+     * Find the leftmost child of a node.
+     * @param $parentId (int) - id of parent node
+     * @return id of the leftmost child node, or 0 if not found
+     */
+    protected function _getFirstChild($parentId=0) {
+        $arrayId = $this->_getNFirstChildren($parentId,1);
+        return current($arrayId);
+    }
+
+    /**
+     * Find the rightmost child of a node.
+     * @param $parentId (int) - id of parent node
+     * @return id of the rightmost child of a node
+     */
+    protected function _getLastChild($parentId=0) {
+        $arrayId = $this->_getNFirstChildren($parentId,1,FALSE);
+        return current($arrayId);
+    }
+
+    /**
+     * Retrieve all the descendants of a node
+     * @param $nodeId (int or NULL) - id of the node whose descendants we’re searching for, or NULL to start from the tree root.
+     * @return structured array of BinaryTreeItem objects
+     */
+    protected function _getDescendants($nodeId=NULL) {
+        // Getting root menu if node id is null. In VCMS, root considered the language node
+        if(is_null($nodeId))
+            $nodeId = $this->_getRoot();
+
+        $node = $this->_tree[$nodeId];
+
+        if(!$node) {
+            $node = $this->_getNode($nodeId);
+            if(!$node) {
+                VSDebug::log("VSBinaryTree::_getDescendants() - no node with specified id: ".__LINE__);
+                return;
+            }
+        }
+
+        // Now getting all children of root
+        $treeItemsData = $this->get(array(),array(
+            $this->_fieldPrefix."left >" => $node->getLeft(),
+            "AND ".$this->_fieldPrefix."right <" => $node->getRight()
+            ),
+            "ORDER BY ".$this->_fieldPrefix."left"
+        );
+
+        $treeIds = array();
+        foreach($treeItemsData as $key=>$value) {
+                $treeItem = $this->_makeTreeItem($value);
+                $treeIds[] = $treeItem->getId();
+                $this->_tree[$treeItem->getId()] = $treeItem;
+        }
+
+        return $treeIds;
     }
 
     /**
      * Get root item in Binary Tree, considered as language node.
-     * @return BinaryTreeItem object
+     * @return int - id of root
      */
     protected function _getRoot() {
         // Check if root is already added in tree, just get from tree
         if(!empty($this->_tree)) {
             reset($this->_tree); // Make sure pointer at the first element
-            return current($this->_tree);
+            $root = current($this->_tree);
+            return $root->getId();
         }
 
         // Getting root from database
@@ -70,13 +288,33 @@
             // Get super root
             $superRoot = $this->__getSuperRoot();
             $rootId = $this->_appendChild($superRoot->getId());
-            return $this->_tree[$rootId];
+            return $rootId;
         }
 
         $root = $this->_makeTreeItem(current($rootData));
         $this->_tree[$root->getId()] = $root;
 
-        return $this->_tree[$root->getId()];
+        return $root->getId();
+    }
+
+    /**
+     * Get id of node's parent
+     * @param $nodeId (int)
+     * @return (int) - id of the parent, or NULL if node is root
+     */
+    protected function _getParent($nodeId=0) {
+        $node = $this->_getNode($nodeId);
+        if(!$node) {
+            VSDebug::log("VSBinaryTree::_getParent() - Node with specified id does not exist: ".__LINE__);
+            return;
+        }
+        // If node is root?
+        if(strstr($node->getData($this->_keyField),"@")) return;
+
+        $parent = $this->_getNode($node->getParentId);
+        if(strstr($parent->getData($this->_keyField),"@")) return;
+
+        return $parent->getId();
     }
 
     /**
@@ -164,13 +402,13 @@
         // Update left & right of neccessary nodes
         $updateLeftQuery = "UPDATE `".$this->_tableName."` SET `".
                         $this->_fieldPrefix."left`=`".$this->_fieldPrefix."left`+2 ".
-                        "WHERE `".$this->_fieldPrefix."left` > ? AND menus_id <> ".$itemId;
+                        "WHERE `".$this->_fieldPrefix."left` > ? AND ".$this->_primaryKey." <> ?";
         $updateRightQuery = "UPDATE `".$this->_tableName."` SET `".
                         $this->_fieldPrefix."right`=`".$this->_fieldPrefix."right`+2 ".
-                        "WHERE `".$this->_fieldPrefix."right` >= ? AND menus_id <> ".$itemId;
+                        "WHERE `".$this->_fieldPrefix."right` >= ? AND ".$this->_primaryKey." <> ?";
 
-        $this->query($updateLeftQuery,array($parentRight));
-        $this->query($updateRightQuery,array($parentRight));
+        $this->query($updateLeftQuery,array($parentRight,$itemId));
+        $this->query($updateRightQuery,array($parentRight,$itemId));
 
         return $itemId;
      }
@@ -201,6 +439,7 @@
       * @param $nodeId int - Id of node to move.
       * @param $parentId int - Id of new parent node.
       * @param $index int - new child position between his siblings (0 is first). Negative indexes are allowed (-1 is the position before the last sibling).
+      * @return boolean
       */
      protected function _moveNodeAtIndex($nodeId = 0, $parentId = 0, $index = 0) {
          $pushingDistance = 10;
@@ -208,7 +447,7 @@
          // Get node size
          $nodeSize = $this->_getSize($nodeId);
          if(!$nodeSize) { // size = 0, mean node does not exist
-             VSDebug::log("VSBinaryTree::_moveNodeAtIndex() - Node with specified id does not exist: "__LINE__);
+             VSDebug::log("VSBinaryTree::_moveNodeAtIndex() - Node with specified id does not exist: ".__LINE__);
              return;
          }
          // Get new parent node size
@@ -245,70 +484,54 @@
          // Make sure index won't be bigger than volume
          if($index > $numberOfChildren)  $index = $numberOfChildren;
 
+         $newLeft = 1;
+         $nodeSizeShift = 0;
+         $operator = "+";
+         $updateNumber = $nodeSize*2;
          // Moving to right/down
          if($node->getLeft() < $parentNode->getLeft()) {
-             // Determine the new left after moving
-             $newLeft = 1;
-             // New parent has no children
-             if($numberOfChildren == 0) $newLeft = $parentNode->getLeft()-$nodeSize+1;
-             else { // New parent got children
-                 $childAtIndexId = $this->_getChildAtIndex($parentId,$index);
-                 $childAtIndex = $this->_tree[$childAtIndexId];
-
-                 if($index == $numberOfChildren) $newLeft = $childAtIndex->getRight()-$nodeSize+1;
-                 else
-                     $newLeft = $childAtIndex->getLeft()-$nodeSize;
-             }
-             // Start updating all neccessary left & right
-             // Update left & right of neccessary nodes
-             $updateNumber = $nodeSize*2;
+             $nodeSizeShift = $nodeSize*2;
              $operator = "-";
-             $whereLeft = "WHERE ".$this->_fieldPrefix."left < ? AND ".$this->_fieldPrefix."left > ?"; // < new left and > node left
-             $whereRight = "WHERE ".$THIS->_fieldPrefix."right < ? AND ".$THIS->_fieldPrefix."right > ?"; // < new left and > node left
-
-             $updateLeftQuery = "UPDATE ".$this->_tableName." SET ".
-                             $this->_fieldPrefix."left=".$this->_fieldPrefix."left".$operator.$updateNumber." ".$whereLeft;
-             $updateRightQuery = "UPDATE ".$this->_tableName." SET ".
-                             $this->_fieldPrefix."right=".$this->_fieldPrefix."right".$operator.$updateNumber." ".$whereRight;
-
-             $this->query($updateLeftQuery,array($newLeft, $node->getLeft()));
-             $this->query($updateRightQuery,array($newLeft, $node->getLeft()));
          }
-         // Moving left/up
-         else {
-             // Determine the new left after moving
-             $newLeft = 1;
-             // New parent has no children
-             if($numberOfChildren == 0) $newLeft = $parentNode->getLeft()+1;
-             else { // New parent got children
-                 $childAtIndexId = $this->_getChildAtIndex($parentId,$index);
-                 $childAtIndex = $this->_tree[$childAtIndexId];
+         // Determine the new left after moving
+         // New parent has no children
+         if($numberOfChildren == 0) $newLeft = $parentNode->getLeft()-$nodeSizeShift+1;
+         else { // New parent got children
+             $childAtIndexId = $this->_getChildAtIndex($parentId,$index);
+             $childAtIndex = $this->_tree[$childAtIndexId];
 
-                 if($index == $numberOfChildren) $newLeft = $childAtIndex->getRight()+1;
-                 else
-                     $newLeft = $childAtIndex->getLeft();
-             }
-
-             // Start updating all neccessary left & right
-             // Update left & right of neccessary nodes
-             $updateNumber = $nodeSize*2;
-             $operator = "+";
-             $whereLeft = "WHERE ".$this->_fieldPrefix."left >= ?"; // >= new left
-             $whereRight = "WHERE ".$this->_fieldPrefix."right >= ?"; // >= new left
-
-             $updateLeftQuery = "UPDATE ".$this->_tableName." SET ".
-                             $this->_fieldPrefix."left=".$this->_fieldPrefix."left".$operator.$updateNumber." ".$whereLeft;
-             $updateRightQuery = "UPDATE ".$this->_tableName." SET ".
-                             $this->_fieldPrefix."right=".$this->_fieldPrefix."right".$operator.$updateNumber." ".$whereRight;
-
-             $this->query($updateLeftQuery,array($newLeft));
-             $this->query($updateRightQuery,array($newLeft));
+             if($index == $numberOfChildren) $newLeft = $childAtIndex->getRight()-$nodeSizeShift+1;
+             else
+                 $newLeft = $childAtIndex->getLeft()-$nodeSizeShift;
          }
 
-         // Starting push back the node branch
-         $pushingBackNumber = $treeSize*2+$node->getLeft());
-         $pushingBackNumber =
+         $greater = $newLeft;
+         $lesser = $node->getLeft();
+         if($node->getLeft() < $parentNode->getLeft()) {
+             $greater = $node->getLeft();
+             $lesser = $newLeft+$updateNumber;
+         }
+         // Start updating all neccessary left & right
+         // Update left & right of neccessary nodes
+         $updateLeftQuery = "UPDATE ".$this->_tableName." SET ".
+                         $this->_fieldPrefix."left=".$this->_fieldPrefix."left".$operator.$updateNumber." ".
+                         "WHERE ".$this->_fieldPrefix."left >= ? AND ".$this->_fieldPrefix."left < ?"; // < new left and > node left
+         $updateRightQuery = "UPDATE ".$this->_tableName." SET ".
+                         $this->_fieldPrefix."right=".$this->_fieldPrefix."right".$operator.$updateNumber." ".
+                         "WHERE ".$THIS->_fieldPrefix."right >= ? AND ".$THIS->_fieldPrefix."right < ?"; // < new left and > node left
+         $this->query($updateLeftQuery,array($greater,$lesser));
+         $this->query($updateRightQuery,array($greater,$lesser));
 
+         // Start moving branch to new position
+         $pushingBackNumber = $pushingNumber+$newLeft-$node->getLeft();
+         // Update left & right of all nodes in branch
+         $updateQuery = "UPDATE ".$this->_tableName." SET ".
+                        $this->_fieldPrefix."left=".$this->_fieldPrefix."left-".$pushingBackNumber.",".
+                        $this->_fieldPrefix."right=".$this->_fieldPrefix."right-".$pushingBackNumber." ".
+                        "WHERE ".$this->_fieldPrefix."left > ?";
+
+         $this->query($updateQuery,array($treeSize));
+         return true;
      }
 
      /**
@@ -342,8 +565,15 @@
      /**
       * Get an binary tree item by id.
       * @param $itemId (int) - id of item want to get
+      * @return VSBinaryTreeItem object
       */
      protected function _getNode($nodeId=0) {
+         // If nodeId is null, then get root
+         if(is_null($nodeId)) {
+             $rootId = $this->_getRoot();
+             return $this->_tree[$rootId];
+         }
+
          // If this not is already in tree, just get it from here
          if(isset($this->_tree[$nodeId])) return $this->_tree[$nodeId];
 
@@ -353,11 +583,161 @@
 
          $node = $this->_makeTreeItem(current($nodeData));
          // Is this one super root node?
-         if($this->getParentId()==0) return; // does not allow to get super root nodenode
+         if($node->getParentId()==0) return; // does not allow to get super root node
 
          $this->_tree[$nodeId] = $node;
 
          return $node;
+     }
+
+     /**
+      * Delete a node and all of his children.
+      * @param $nodeId (int) - id of node
+      */
+     protected function _deleteNode($nodeId=0) {
+         $node = $this->_getNode($nodeId);
+
+         if(!$node) {
+             VSDebug::log("VSBinaryTree::_deleteNode() - No node with specified id: ".__LINE__);
+             return;
+         }
+
+         if(strstr($node->getData($this->_keyField),"@")) {
+             VSDebug::log("VSBinaryTree::_deleteNode() - The node with specfied id are super root: ".__LINE__);
+             return;
+         }
+
+         $nodeSize = $this->_getSize($node->getId());
+
+         $deleteQuery = "DELETE FROM ".$this->_tableName." WHERE ".
+                         $this->_fieldPrefix."left >= ? AND ".$this->_fieldPrefix."right <= ?";
+         $result = $this->query($deleteQuery,array($node->getLeft(),$node->getRight()));
+         if(!$result) {
+                VSDebug::log("VSBinaryTree::_deleteNode() - Error while deleting: ".__LINE__);
+                return;
+         }
+
+         // Update left & right of neccessary nodes
+         $updateLeftQuery = "UPDATE ".$this->_tableName." SET ".
+                         $this->_fieldPrefix."left=".$this->_fieldPrefix."left-".($nodeSize*2).
+                         " WHERE ".$this->_fieldPrefix."left > ?";
+         $updateRightQuery = "UPDATE ".$this->_tableName." SET ".
+                         $this->_fieldPrefix."right=".$this->_fieldPrefix."right-".($nodeSize*2).
+                         " WHERE `".$this->_fieldPrefix."right >= ?";
+
+         $result = $this->query($updateLeftQuery,array($node->getLeft()));
+         if(!$result) {
+            VSDebug::log("VSBinaryTree::_deleteNode() - Error while deleting: ".__LINE__);
+            return;
+         }
+
+         $result = $this->query($updateRightQuery,array($node->getRight()));
+         if(!$result) {
+            VSDebug::log("VSBinaryTree::_deleteNode() - Error while deleting: ".__LINE__);
+            return;
+         }
+
+         return TRUE;
+     }
+
+     /**
+      * Update right and left values of each node to ensure there are no gaps in the tree.
+      */
+     protected function closeGaps() {
+         $idsNeedToUpdate = array();
+
+         // First count all nodes
+         $superRoot = $this->__getSuperRoot();
+         $superRoot->setLeft(1);
+         $superRoot->setRight(2);
+         $this->_tree[$superRoot->getId()] = $superRoot;
+         $idsNeedToUpdate[$superRoot->getId()] = $superRoot->getId();
+         $levels = array($superRoot->getId() => 0);
+
+         $nodesData = $this->get(array(),array(
+             $this->_primaryKey." <>" => $superRoot->getId()),
+             "ORDER BY ".$this->_fieldPrefix."left");
+
+        // Append all nodes to tree and set their left
+        $currentNode = $superRoot;
+        $currentLevel = 0;
+        foreach($nodesData as $key => $value) {
+            $node = $this->_makeTreeItem($value);
+            $nodeLevel = $levels[$node->getParentId()]+1;
+            $setLeft = $currentNode->getLeft()+($currentLevel-$nodeLevel)*4-1;
+            if($node->getParentId() == $currentNode->getId()
+            && $node->getLeft() != ($currentNode->getLeft()+1)) {
+                $node->setLeft($currentNode->getLeft()+1);
+                $idsNeedToUpdate[$node->getId()] = $node->getId();
+            }
+            elseif($node->getParentId() == $currentNode->getParentId()
+            && $node->getLeft() != ($currentNode->getLeft()+2)) {
+                $node->setLeft($currentNode->getLeft()+2);
+                $idsNeedToUpdate[$node->getId()] = $node->getId();
+            }
+            elseif($node->getParentId() != $currentNode->getId()
+            && $node->getLeft() != $setLeft) {
+                $node->setLeft($setLeft);
+                $idsNeedToUpdate[$node->getId()] = $node->getId();
+            }
+
+            if($node->getParentId() == $currentNode->getId())
+                $currentLevel++;
+            elseif($node->getParentId() != $currentNode->getParentId())
+                $currentLevel = $levels[$node->getParentId()]+1;
+
+            $this->_tree[$node->getId()] = $node;
+            $this->_tree[$currentNode->getId()] = $currentNode;
+            $currentNode = $node;
+            $levels[$node->getId()] = $currentLevel;
+        }
+
+        $numberOfNodes = $this->count();
+        $this->_tree[$superRoot->getId()]->setRight($numberOfNodes*2);
+
+        $nodesData = $this->get(array(),array(
+            $this->_primaryKey." <>" => $superRoot->getId()),
+            "ORDER BY ".$this->_fieldPrefix."right DESC");
+        // Append all nodes to tree and set their left
+        $currentNode = $this->_tree[$superRoot->getId()];
+        $currentLevel = 0;
+        foreach($nodesData as $key => $value) {
+            $node = $this->_makeTreeItem($value);
+            $nodeLevel = $levels[$node->getParentId()]+1;
+            $setRight = $currentNode->getRight()-ceil(($nodeLevel-$currentLevel)/2)*2;
+
+            if($node->getParentId() == $currentNode->getId()
+            && $node->getRight() != ($currentNode->getRight()-1)) { echo "1-";
+                $this->_tree[$node->getId()]->setRight($currentNode->getRight()-1);
+                $idsNeedToUpdate[$node->getId()] = $node->getId();
+            }
+            elseif($node->getParentId() == $currentNode->getParentId()
+            && $node->getRight() != ($currentNode->getRight()-2)) {echo "2-";
+                $this->_tree[$node->getId()]->setRight($currentNode->getRight()-2);
+                $idsNeedToUpdate[$node->getId()] = $node->getId();
+            }
+            elseif($node->getParentId() != $currentNode->getId()
+            && $node->getRight() != $setRight) { echo "3-";
+                $this->_tree[$node->getId()]->setRight($setRight);
+                $idsNeedToUpdate[$node->getId()] = $node->getId();
+            }
+
+            if($node->getParentId() == $currentNode->getId())
+                $currentLevel++;
+            elseif($node->getParentId() != $currentNode->getParentId())
+                $currentLevel = $levels[$node->getParentId()]+1;
+
+            $currentNode = $this->_tree[$node->getId()];
+        }
+
+         // Start updating
+         foreach($idsNeedToUpdate as $k => $v) {echo $v;
+             $this->update(array(
+                     $this->_fieldPrefix."left"     => $this->_tree[$v]->getLeft(),
+                     $this->_fieldPrefix."right"    => $this->_tree[$v]->getRight()
+                 ),
+                 array($this->_primaryKey => $v));
+         }
      }
 
      /**
@@ -391,31 +771,9 @@
                 }
             }
 
-        // End of array but no return? It's absolutely this child is not set to binary tree
-        // Getting it from database
-        // First pull all children of parent from database
-        $treeItemsData = $this->get(
-            array(),
-            array($this->_fieldPrefix.'parent_id' => $parentId),
-            "ORDER BY ".$this->_fieldPrefix.'left'
-        );
+        $nFirstChildren = $this->_getNFirstChildren($parentId,$index+1);
 
-        if(empty($treeItemsData)) {
-            VSDebug::log("VSBinaryTree::_getChildAtIndex() this parent have no children: ".__LINE__);
-            return;
-        }
-
-        $childId = 0;
-        $count = 0;
-        foreach($treeItemsData as $k => $v) {
-            $treeItem = $this->_makeTreeItem($v);
-            $this->_tree[$treeItem->getId()] = $treeItem;
-
-            if($count == $index) $childId = $treeItem->getId();
-            $count++;
-        }
-
-        return $childId;
+        return end($nFirstChildren);
      }
 
      /**

@@ -55,7 +55,9 @@ class VSBinaryTreeItem {
         return $this->_right;
     }
 
-    public function getData() {
+    public function getData($key="") {
+        if($key) return $this->_data[$key];
+
         return $this->_data;
     }
 }
