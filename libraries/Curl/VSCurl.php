@@ -12,7 +12,7 @@ class VSCurl
     private static $__instance = null;
 
     /**
-     * getInstance
+     * GetInstance
      * @return $__instance
      */
     public static function getInstance()

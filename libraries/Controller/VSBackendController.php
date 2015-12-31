@@ -9,7 +9,7 @@ class VSBackendController extends VSController
     private static $__instance = null;
 
     /**
-     * getInstance
+     * GetInstance
      * @return $instance
      */
     public static function getInstance()

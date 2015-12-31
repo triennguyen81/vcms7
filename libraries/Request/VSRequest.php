@@ -59,7 +59,7 @@ class VSRequest
     );
 
     /**
-     * getInstance
+     * GetInstance
      * @return $__instance
      */
     public static function getInstance()

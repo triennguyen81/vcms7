@@ -3,7 +3,7 @@
  * Class VSLangItemModel
  */
 
-class VSLangItemModel extends VSModel
+class VSLangItemModel extends VSBackendModel
 {
     protected $_tableName  = TABLE_PREFIX . 'lang_items';
     protected $_primaryKey = 'lang_items_id';

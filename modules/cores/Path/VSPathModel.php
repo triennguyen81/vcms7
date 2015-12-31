@@ -3,7 +3,7 @@
  * Class VSPathModel
  */
 
-class VSPathModel extends VSModel
+class VSPathModel extends VSBackendModel
 {
     protected $_tableName  = TABLE_PREFIX . 'paths';
     protected $_primaryKey = 'paths_id';

@@ -3,7 +3,7 @@
  * Class VSSettingModel
  */
 
-class VSSettingModel extends VSModel
+class VSSettingModel extends VSBackendModel
 {
     protected $_tableName  = TABLE_PREFIX . 'settings';
     protected $_primaryKey = 'settings_id';
