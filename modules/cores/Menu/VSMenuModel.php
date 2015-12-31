@@ -17,9 +17,24 @@ class VSMenuModel extends VSBinaryTree
         self::_setFieldPrefix("menus_");
     }
 
+    public function getLevels() {
+        return $this->_getLevels();
+    }
+
     public function getMenuDescendants($menuId=NULL)
     {
-        return $this->_menuTree = $this->closeGaps();
+        $menuIds = $this->_getDescendants($menuId);
+        $this->_menuTree = $this->_tree;
+        return $menuIds;
+    }
+
+    public function getTree() {
+        return $this->_menuTree;
+    }
+
+    public function deleteMenu($menuId=0) {
+        echo $this->_getTreeHeight();
+        //$this->_deleteNode($menuId);
     }
 
     /**

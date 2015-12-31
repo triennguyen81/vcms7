@@ -251,6 +251,18 @@
             }
         }
 
+        $treeIds = array();
+        // Getting descendants in tree
+        if(count($this->_tree)) {
+            foreach($this->_tree as $k => $v) {
+                if($v->getLeft() > $node->getLeft()
+                && $v->getRight() < $node->getRight())
+                $treeIds[] = $v->getId();
+            }
+
+            if(count($treeIds)) return $treeIds;
+        }
+
         // Now getting all children of root
         $treeItemsData = $this->get(array(),array(
             $this->_fieldPrefix."left >" => $node->getLeft(),
@@ -259,7 +271,6 @@
             "ORDER BY ".$this->_fieldPrefix."left"
         );
 
-        $treeIds = array();
         foreach($treeItemsData as $key=>$value) {
                 $treeItem = $this->_makeTreeItem($value);
                 $treeIds[] = $treeItem->getId();
@@ -414,25 +425,370 @@
      }
 
      /**
+      * Create a new node and insert it as the next sibling of the node chosen (which can not be root).
+      * @param $nodeId (int) - id of a node in the tree (cannot be root)
+      * @param $data (array or NULL) - mapping fields => values to assign to the new node
+      * @return int - id of new node
+      */
+     protected function _insertAfter($nodeId=0, $data=array()) {
+         $node = $this->_getNode($nodeId);
+
+         if(!$node) {
+             VSDebug::log("VSBinaryTree::_insertAfter() - No node with specified id: ".__LINE__);
+             return;
+         }
+
+         if(strstr($node->getData($this->_keyField),"@")) {
+             VSDebug::log("VSBinaryTree::_insertAfter() - System does not allow insert after a root: ".__LINE__);
+             return;
+         }
+
+         $insertData = $this->__protectFields($data);
+         $insertData[$this->_fieldPrefix.'parent_id'] = $node->getParentId();
+         $insertData[$this->_fieldPrefix.'left'] = $node->getRight()+1;
+         $insertData[$this->_fieldPrefix.'right'] = $node->getRight()+2;
+
+         $itemId = $this->insert($insertData);
+         $treeItemData = $this->get(array(),array($this->_primaryKey => $itemId));
+         $insertedNode = $this->_makeTreeItem(current($treeItemData));
+         $this->_tree[$itemId] = $insertedNode;
+
+         // Update left & right of neccessary nodes
+         $updateLeftQuery = "UPDATE ".$this->_tableName." SET ".
+                         $this->_fieldPrefix."left=".$this->_fieldPrefix."left+2 ".
+                         "WHERE ".$this->_fieldPrefix."left >= ? AND ".$this->_primaryKey." <> ?";
+         $updateRightQuery = "UPDATE ".$this->_tableName." SET ".
+                         $this->_fieldPrefix."right=".$this->_fieldPrefix."right+2 ".
+                         "WHERE ".$this->_fieldPrefix."right >= ? AND ".$this->_primaryKey." <> ?";
+
+         $this->query($updateLeftQuery,array($insertedNode->getLeft(),$itemId));
+         $this->query($updateRightQuery,array($insertedNode->getRight(),$itemId));
+
+         return $itemId;
+     }
+
+     /**
+      * Create a new node and insert it as the previous sibling of the node chosen (which can not be root).
+      * @param $nodeId (int) - id of a node in the tree (cannot be root)
+      * @param $data (array or NULL) - mapping fields => values to assign to the new node
+      * @return int - id of new node
+      */
+     protected function _insertBefore($nodeId=0, $data=array()) {
+         $node = $this->_getNode($nodeId);
+
+         if(!$node) {
+             VSDebug::log("VSBinaryTree::_insertBefore() - No node with specified id: ".__LINE__);
+             return;
+         }
+
+         if(strstr($node->getData($this->_keyField),"@")) {
+             VSDebug::log("VSBinaryTree::_insertBefore() - System does not allow insert before a root: ".__LINE__);
+             return;
+         }
+
+         $insertData = $this->__protectFields($data);
+         $insertData[$this->_fieldPrefix.'parent_id'] = $node->getParentId();
+         $insertData[$this->_fieldPrefix.'left'] = $node->getLeft();
+         $insertData[$this->_fieldPrefix.'right'] = $node->getLeft()+1;
+
+         $itemId = $this->insert($insertData);
+         $treeItemData = $this->get(array(),array($this->_primaryKey => $itemId));
+         $insertedNode = $this->_makeTreeItem(current($treeItemData));
+         $this->_tree[$itemId] = $insertedNode;
+
+         // Update left & right of neccessary nodes
+         $updateLeftQuery = "UPDATE ".$this->_tableName." SET ".
+                         $this->_fieldPrefix."left=".$this->_fieldPrefix."left+2 ".
+                         "WHERE ".$this->_fieldPrefix."left >= ? AND ".$this->_primaryKey." <> ?";
+         $updateRightQuery = "UPDATE ".$this->_tableName." SET ".
+                         $this->_fieldPrefix."right=".$this->_fieldPrefix."right+2 ".
+                         "WHERE ".$this->_fieldPrefix."right >= ? AND ".$this->_primaryKey." <> ?";
+
+         $this->query($updateLeftQuery,array($insertedNode->getLeft(),$itemId));
+         $this->query($updateRightQuery,array($insertedNode->getRight(),$itemId));
+
+         return $itemId;
+     }
+
+     /**
+      * Create a new node and insert it as the nth child of the parent node chosen
+      * @param $parentId (int) - id of a node in the tree
+      * @param $index (int) - new child position between his siblings (0 is first). You cannot insert a child as last sibling. Negative indexes are allowed (-1 is the position before the last sibling).
+      * @param $data (array) - mapping fields => values to assign to the new node
+      * @return int - id of the new node
+      */
+     protected function _insertChildAtIndex($parentId=0, $index=0, $data=array()) {
+         $nodeId = $this->_getChildAtIndex($parentId,$index);
+
+         if(!$nodeId) {
+             VSDebug::log("VSBinaryTree::_insertChildAtIndex() - No node with specified id: ".__LINE__);
+             return;
+         }
+
+         $node = $this->_tree[$nodeId];
+         if(strstr($node->getData($this->_keyField),"@")) {
+             VSDebug::log("VSBinaryTree::_insertChildAtIndex() - System does not allow insert node same level as root: ".__LINE__);
+             return;
+         }
+
+         return $this->_insertBefore($node->getId(),$data);
+     }
+
+     /**
       * Update data associeted to a node.
       * @param $nodeId int
       * @param $nodeData array
       */
      protected function _updateNode($nodeId=0,$nodeData=array()) {
-         if(intval($nodeId) <=0 ) {
-             VSDebug::log("BinaryTree::_updateNode() with invalid id, id value must be greater than 0: ".__LINE__);
+         $node = $this->getNode($nodeId);
+
+         if(!$node) {
+             VSDebug::log("VSBinaryTree::_updateNode() - No node with specified id: ".__LINE__);
              return;
          }
-         // Make sure this function having safe update, data pass to array from outside won't damage the Binary tree
-        //  $protectedFields = array(  $this->_primaryKey,
-        //                             $this->_fieldPrefix.'left',
-        //                             $this->_fieldPrefix.'right'
-        //                         );
-        //  foreach ($protectedFields as $key => $value)
-        //      unset($nodeData[$value]);
-         //
-        //  return $this->update($nodeData,array($this->_primaryKey => $nodeId));
+
+         if(strstr($node->getData($this->_keyField),"@")) {
+             VSDebug::log("VSBinaryTree::_updateNode() - This node is a root, cannot update: ".__LINE__);
+             return;
+         }
+
+         $updateData = $this->__protectFields($nodeData);
+
+         return $this->update($updateData,array($this->_primaryKey => $nodeId));
      }
+
+     /**
+      * Make sure data pass to array from outside won't damage the binary tree
+      * @param $data (array) - data to check and remove fields need to protect
+      * @return array - safe data
+      */
+     private function __protectFields($data = array()) {
+         $protectedFields = array(  $this->_primaryKey,
+                                    $this->_fieldPrefix.'parent_id',
+                                    $this->_fieldPrefix.'left',
+                                    $this->_fieldPrefix.'right'
+                                );
+         foreach ($protectedFields as $k => $v)
+             unset($data[$value]);
+
+        return $data;
+     }
+
+     /**
+      * Retrieve informations about a node.
+      * @param $nodeId (int) - id of node want to get data.
+      * @param $fields (array) - array of fields name
+      * @return array - the informations found
+      */
+     protected function _getNodeData($nodeId=0,$fields=NULL) {
+         $node = $this->getNode($nodeId);
+
+         if(!$node) {
+             VSDebug::log("VSBinaryTree::_updateNode() - No node with specified id: ".__LINE__);
+             return;
+         }
+
+         if(strstr($node->getData($this->_keyField),"@")) {
+             VSDebug::log("VSBinaryTree::_updateNode() - This node is a rood, cannot update: ".__LINE__);
+             return;
+         }
+
+         $nodeData = $node->getData();
+         $returnData = array();
+         foreach($fields as $k => $v) {
+             $returnData[$v] = $nodeData[$v]
+         }
+
+         return $returnData;
+     }
+
+     /**
+      * Move a node and all of his children as right sibling of another node.
+      * @param $nodeId (int) - id of node in the tree
+      * @param $referNodeId (int) - if of node become left sibling of $moveNodeId
+      */
+      protected function _moveAfter($nodeId=0, $referNodeId=0) {
+          $pushingDistance = 10;
+
+          // Get node size
+          $nodeSize = $this->_getSize($nodeId);
+          if(!$nodeSize) { // size = 0, mean node does not exist
+              VSDebug::log("VSBinaryTree::_moveAfter() - Node with specified id does not exist: ".__LINE__);
+              return;
+          }
+          // Get new parent node size
+          $referNode = $this->_getNode($referNodeId);
+          if(!$referNode) { // size = 0, mean node does not exist
+              VSDebug::log("VSBinaryTree::_moveAfter() - Refer node with specified id to move to does not exist: ".__LINE__);
+              return;
+          }
+
+          // Getting node
+          $node = $this->_getNode($nodeId);
+
+          // First take all branch from node want to move out of tree
+          // Getting super root to know the
+          $treeSize = $this->_getSize();
+          $pushingNumber = ($treeSize*2)+$pushingDistance;
+          // Start moving out
+          // Update left & right of all nodes in branch
+          $updateQuery = "UPDATE ".$this->_tableName." SET ".
+                         $this->_fieldPrefix."left=".$this->_fieldPrefix."left+".$pushingNumber.",".
+                         $this->_fieldPrefix."right=".$this->_fieldPrefix."right+".$pushingNumber." ".
+                         "WHERE ".$this->_fieldPrefix."left >= ? ".
+                         "AND ".$this->_fieldPrefix."right <= ?";
+          $result = $this->query($updateQuery,array($node->getLeft(),$node->getRight()));
+
+          if(!$result) {
+              VSDebug::log("VSBinaryTree::_moveAfter() - An error ooccur while trying to pushing node: ".__LINE__);
+              return;
+          }
+
+          $newLeft = $referNode->getRight()+1;
+          $updateNumber = $nodeSize*2;
+          $operator = "+";
+          $greater = $referNode->getRight()+1;
+          $lesser = $node->getRight();
+          // Moving to right/down
+          if($node->getLeft() < $referNode->getLeft()) {
+              $operator = "-";
+              $greater = $node->getLeft();
+              $lesser = $referNode->getRight()+1;
+          }
+          // Start updating all neccessary left & right
+          // Update left & right of neccessary nodes
+          $updateLeftQuery = "UPDATE ".$this->_tableName." SET ".
+                          $this->_fieldPrefix."left=".$this->_fieldPrefix."left".$operator.$updateNumber." ".
+                          "WHERE ".$this->_fieldPrefix."left >= ? AND ".$this->_fieldPrefix."left < ?"; // < new left and > node left
+          $updateRightQuery = "UPDATE ".$this->_tableName." SET ".
+                          $this->_fieldPrefix."right=".$this->_fieldPrefix."right".$operator.$updateNumber." ".
+                          "WHERE ".$THIS->_fieldPrefix."right >= ? AND ".$THIS->_fieldPrefix."right < ?"; // < new left and > node left
+
+          $result = $this->query($updateLeftQuery,array($greater,$lesser));
+          if(!$result) {
+              VSDebug::log("VSBinaryTree::_moveAfter() - An error ooccur while trying shift left: ".__LINE__);
+              return;
+          }
+
+          $result = $this->query($updateRightQuery,array($greater,$lesser));
+          if(!$result) {
+              VSDebug::log("VSBinaryTree::_moveAfter() - An error ooccur while trying to shift right: ".__LINE__);
+              return;
+          }
+
+          // Start moving branch to new position
+          $pushingBackNumber = $pushingNumber+$newLeft-$node->getLeft();
+          $newParentId = $referNode->getParentId();
+
+          // Update left & right of all nodes in branch
+          $updateQuery = "UPDATE ".$this->_tableName." SET ".
+                         $this->_fieldPrefix."left=".$this->_fieldPrefix."left-".$pushingBackNumber.",".
+                         $this->_fieldPrefix."right=".$this->_fieldPrefix."right-".$pushingBackNumber." ".
+                         $this->_fieldPrefix."parent_id=".$newParentId." "
+                         "WHERE ".$this->_fieldPrefix."left > ?";
+
+          $result = $this->query($updateQuery,array($treeSize));
+          if(!$result) {
+              VSDebug::log("VSBinaryTree::_moveAfter() - An error ooccur while trying to pushing back: ".__LINE__);
+              return;
+          }
+
+          return $result;
+      }
+
+      /**
+       * Move a node and all of his children as right sibling of another node.
+       * @param $nodeId (int) - id of node in the tree
+       * @param $referNodeId (int) - if of node become left sibling of $moveNodeId
+       */
+       protected function _moveBefore($nodeId=0, $referNodeId=0) {
+           $pushingDistance = 10;
+
+           // Get node size
+           $nodeSize = $this->_getSize($nodeId);
+           if(!$nodeSize) { // size = 0, mean node does not exist
+               VSDebug::log("VSBinaryTree::_moveBefore() - Node with specified id does not exist: ".__LINE__);
+               return;
+           }
+           // Get new parent node size
+           $referNode = $this->_getNode($referNodeId);
+           if(!$referNode) { // size = 0, mean node does not exist
+               VSDebug::log("VSBinaryTree::_moveBefore() - Refer node with specified id to move to does not exist: ".__LINE__);
+               return;
+           }
+
+           // Getting node
+           $node = $this->_getNode($nodeId);
+
+           // First take all branch from node want to move out of tree
+           // Getting super root to know the
+           $treeSize = $this->_getSize();
+           $pushingNumber = ($treeSize*2)+$pushingDistance;
+           // Start moving out
+           // Update left & right of all nodes in branch
+           $updateQuery = "UPDATE ".$this->_tableName." SET ".
+                          $this->_fieldPrefix."left=".$this->_fieldPrefix."left+".$pushingNumber.",".
+                          $this->_fieldPrefix."right=".$this->_fieldPrefix."right+".$pushingNumber." ".
+                          "WHERE ".$this->_fieldPrefix."left >= ? ".
+                          "AND ".$this->_fieldPrefix."right <= ?";
+           $result = $this->query($updateQuery,array($node->getLeft(),$node->getRight()));
+
+           if(!$result) {
+               VSDebug::log("VSBinaryTree::_moveBefore() - An error ooccur while trying to pushing node: ".__LINE__);
+               return;
+           }
+
+           $newLeft = $referNode->getLeft();
+           $updateNumber = $nodeSize*2;
+           $operator = "+";
+           $greater = $referNode->getLeft();
+           $lesser = $node->getRight();
+           // Moving to right/down
+           if($node->getLeft() < $referNode->getLeft()) {
+               $operator = "-";
+               $greater = $node->getLeft();
+               $lesser = $referNode->getRight()+1;
+           }
+           // Start updating all neccessary left & right
+           // Update left & right of neccessary nodes
+           $updateLeftQuery = "UPDATE ".$this->_tableName." SET ".
+                           $this->_fieldPrefix."left=".$this->_fieldPrefix."left".$operator.$updateNumber." ".
+                           "WHERE ".$this->_fieldPrefix."left >= ? AND ".$this->_fieldPrefix."left < ?"; // < new left and > node left
+           $updateRightQuery = "UPDATE ".$this->_tableName." SET ".
+                           $this->_fieldPrefix."right=".$this->_fieldPrefix."right".$operator.$updateNumber." ".
+                           "WHERE ".$THIS->_fieldPrefix."right >= ? AND ".$THIS->_fieldPrefix."right < ?"; // < new left and > node left
+
+           $result = $this->query($updateLeftQuery,array($greater,$lesser));
+           if(!$result) {
+               VSDebug::log("VSBinaryTree::_moveBefore() - An error ooccur while trying shift left: ".__LINE__);
+               return;
+           }
+
+           $result = $this->query($updateRightQuery,array($greater,$lesser));
+           if(!$result) {
+               VSDebug::log("VSBinaryTree::_moveBefore() - An error ooccur while trying to shift right: ".__LINE__);
+               return;
+           }
+
+           // Start moving branch to new position
+           $pushingBackNumber = $pushingNumber+$newLeft-$node->getLeft();
+           $newParentId = $referNode->getParentId();
+
+           // Update left & right of all nodes in branch
+           $updateQuery = "UPDATE ".$this->_tableName." SET ".
+                          $this->_fieldPrefix."left=".$this->_fieldPrefix."left-".$pushingBackNumber.",".
+                          $this->_fieldPrefix."right=".$this->_fieldPrefix."right-".$pushingBackNumber." ".
+                          $this->_fieldPrefix."parent_id=".$newParentId." "
+                          "WHERE ".$this->_fieldPrefix."left > ?";
+
+           $result = $this->query($updateQuery,array($treeSize));
+           if(!$result) {
+               VSDebug::log("VSBinaryTree::_moveBefore() - An error ooccur while trying to pushing back: ".__LINE__);
+               return;
+           }
+
+           return $result;
+       }
 
      /**
       * Move a node as nth child of another node.
@@ -442,96 +798,20 @@
       * @return boolean
       */
      protected function _moveNodeAtIndex($nodeId = 0, $parentId = 0, $index = 0) {
-         $pushingDistance = 10;
+          // First getting child at specified index
+          $childAtIndex = $this->_getChildAtIndex($parentId,$index);
+          if(!$childAtIndex) {
+              VSDebug::log("VSBinaryTree::_moveNodeAtIndex() - There is no child at specified index: ".__LINE__);
+              return;
+          }
 
-         // Get node size
-         $nodeSize = $this->_getSize($nodeId);
-         if(!$nodeSize) { // size = 0, mean node does not exist
-             VSDebug::log("VSBinaryTree::_moveNodeAtIndex() - Node with specified id does not exist: ".__LINE__);
-             return;
-         }
-         // Get new parent node size
-         $parentSize = $this->_getSize($parentId);
-         if(!$parentSize) { // size = 0, mean node does not exist
-             VSDebug::log("VSBinaryTree::_moveNodeAtIndex() - New parent with specified id to move to does not exist: ".__LINE__);
-             return;
-         }
+          $result = $this->_moveBefore($nodeId,$childAtIndex->getId());
+          if(!$result) {
+               VSDebug::log("VSBinaryTree::_moveNodeAtIndex() - An error occure while moving node: ".__LINE__);
+               return;
+           }
 
-         // Getting node
-         $node = $this->_getNode($nodeId);
-         $parentNode = $this->getNode($parentId);
-
-         // First take all branch from node want to move out of tree
-         // Getting super root to know the
-         $treeSize = $this->_getSize();
-         $pushingNumber = ($treeSize*2)+$pushingDistance;
-         // Start moving out
-         // Update left & right of all nodes in branch
-         $updateQuery = "UPDATE ".$this->_tableName." SET ".
-                        $this->_fieldPrefix."left=".$this->_fieldPrefix."left+".$pushingNumber.",".
-                        $this->_fieldPrefix."right=".$this->_fieldPrefix."right+".$pushingNumber." ".
-                        "WHERE ".$this->_fieldPrefix."left >= ? ".
-                        "AND ".$this->_fieldPrefix."right <= ?";
-         $this->query($updateQuery,array($node->getLeft(),$node->getRight()));
-
-         // Check and adjust index
-         // First count new parent's number of children
-         $numberOfChildren = $parentSize-1; // New parent size exclude parent
-         // If index is negative number and outside of range
-         if($index < 0 && abs($index) >= $numberOfChildren) $index = 0;
-         // Revert the index if it's negative number
-         if($index < 0) $index = $numberOfChildren+$index-1;
-         // Make sure index won't be bigger than volume
-         if($index > $numberOfChildren)  $index = $numberOfChildren;
-
-         $newLeft = 1;
-         $nodeSizeShift = 0;
-         $operator = "+";
-         $updateNumber = $nodeSize*2;
-         // Moving to right/down
-         if($node->getLeft() < $parentNode->getLeft()) {
-             $nodeSizeShift = $nodeSize*2;
-             $operator = "-";
-         }
-         // Determine the new left after moving
-         // New parent has no children
-         if($numberOfChildren == 0) $newLeft = $parentNode->getLeft()-$nodeSizeShift+1;
-         else { // New parent got children
-             $childAtIndexId = $this->_getChildAtIndex($parentId,$index);
-             $childAtIndex = $this->_tree[$childAtIndexId];
-
-             if($index == $numberOfChildren) $newLeft = $childAtIndex->getRight()-$nodeSizeShift+1;
-             else
-                 $newLeft = $childAtIndex->getLeft()-$nodeSizeShift;
-         }
-
-         $greater = $newLeft;
-         $lesser = $node->getLeft();
-         if($node->getLeft() < $parentNode->getLeft()) {
-             $greater = $node->getLeft();
-             $lesser = $newLeft+$updateNumber;
-         }
-         // Start updating all neccessary left & right
-         // Update left & right of neccessary nodes
-         $updateLeftQuery = "UPDATE ".$this->_tableName." SET ".
-                         $this->_fieldPrefix."left=".$this->_fieldPrefix."left".$operator.$updateNumber." ".
-                         "WHERE ".$this->_fieldPrefix."left >= ? AND ".$this->_fieldPrefix."left < ?"; // < new left and > node left
-         $updateRightQuery = "UPDATE ".$this->_tableName." SET ".
-                         $this->_fieldPrefix."right=".$this->_fieldPrefix."right".$operator.$updateNumber." ".
-                         "WHERE ".$THIS->_fieldPrefix."right >= ? AND ".$THIS->_fieldPrefix."right < ?"; // < new left and > node left
-         $this->query($updateLeftQuery,array($greater,$lesser));
-         $this->query($updateRightQuery,array($greater,$lesser));
-
-         // Start moving branch to new position
-         $pushingBackNumber = $pushingNumber+$newLeft-$node->getLeft();
-         // Update left & right of all nodes in branch
-         $updateQuery = "UPDATE ".$this->_tableName." SET ".
-                        $this->_fieldPrefix."left=".$this->_fieldPrefix."left-".$pushingBackNumber.",".
-                        $this->_fieldPrefix."right=".$this->_fieldPrefix."right-".$pushingBackNumber." ".
-                        "WHERE ".$this->_fieldPrefix."left > ?";
-
-         $this->query($updateQuery,array($treeSize));
-         return true;
+          return $result;
      }
 
      /**
@@ -603,7 +883,7 @@
          }
 
          if(strstr($node->getData($this->_keyField),"@")) {
-             VSDebug::log("VSBinaryTree::_deleteNode() - The node with specfied id are super root: ".__LINE__);
+             VSDebug::log("VSBinaryTree::_deleteNode() - The node with specfied id are root: ".__LINE__);
              return;
          }
 
@@ -623,7 +903,7 @@
                          " WHERE ".$this->_fieldPrefix."left > ?";
          $updateRightQuery = "UPDATE ".$this->_tableName." SET ".
                          $this->_fieldPrefix."right=".$this->_fieldPrefix."right-".($nodeSize*2).
-                         " WHERE `".$this->_fieldPrefix."right >= ?";
+                         " WHERE ".$this->_fieldPrefix."right >= ?";
 
          $result = $this->query($updateLeftQuery,array($node->getLeft()));
          if(!$result) {
@@ -643,7 +923,7 @@
      /**
       * Update right and left values of each node to ensure there are no gaps in the tree.
       */
-     protected function closeGaps() {
+     protected function _closeGaps() {
          $idsNeedToUpdate = array();
 
          // First count all nodes
@@ -664,7 +944,7 @@
         foreach($nodesData as $key => $value) {
             $node = $this->_makeTreeItem($value);
             $nodeLevel = $levels[$node->getParentId()]+1;
-            $setLeft = $currentNode->getLeft()+($currentLevel-$nodeLevel)*4-1;
+            $setLeft = $currentNode->getLeft()+($currentLevel-$nodeLevel)+2;
             if($node->getParentId() == $currentNode->getId()
             && $node->getLeft() != ($currentNode->getLeft()+1)) {
                 $node->setLeft($currentNode->getLeft()+1);
@@ -704,20 +984,20 @@
         foreach($nodesData as $key => $value) {
             $node = $this->_makeTreeItem($value);
             $nodeLevel = $levels[$node->getParentId()]+1;
-            $setRight = $currentNode->getRight()-ceil(($nodeLevel-$currentLevel)/2)*2;
+            $setRight = $currentNode->getRight()-($currentLevel-$nodeLevel+2);
 
             if($node->getParentId() == $currentNode->getId()
-            && $node->getRight() != ($currentNode->getRight()-1)) { echo "1-";
+            && $node->getRight() != ($currentNode->getRight()-1)) {
                 $this->_tree[$node->getId()]->setRight($currentNode->getRight()-1);
                 $idsNeedToUpdate[$node->getId()] = $node->getId();
             }
             elseif($node->getParentId() == $currentNode->getParentId()
-            && $node->getRight() != ($currentNode->getRight()-2)) {echo "2-";
+            && $node->getRight() != ($currentNode->getRight()-2)) {
                 $this->_tree[$node->getId()]->setRight($currentNode->getRight()-2);
                 $idsNeedToUpdate[$node->getId()] = $node->getId();
             }
             elseif($node->getParentId() != $currentNode->getId()
-            && $node->getRight() != $setRight) { echo "3-";
+            && $node->getRight() != $setRight) {
                 $this->_tree[$node->getId()]->setRight($setRight);
                 $idsNeedToUpdate[$node->getId()] = $node->getId();
             }
@@ -731,13 +1011,23 @@
         }
 
          // Start updating
-         foreach($idsNeedToUpdate as $k => $v) {echo $v;
+         foreach($idsNeedToUpdate as $k => $v) {
              $this->update(array(
                      $this->_fieldPrefix."left"     => $this->_tree[$v]->getLeft(),
                      $this->_fieldPrefix."right"    => $this->_tree[$v]->getRight()
                  ),
                  array($this->_primaryKey => $v));
          }
+     }
+
+     /**
+      * Calculate the height of the tree
+      * @return int - the height of the tree
+      */
+     protected function _getTreeHeight() {
+         $levels = $this->_getLevels();
+         rsort($levels);
+         return current($levels)+1;
      }
 
      /**
