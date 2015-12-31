@@ -4,7 +4,7 @@
  */
  require_once VS_LIBS_PATH."BinaryTree/VSBinaryTreeItem.php";
 
- class VSBinaryTree extends VSModel {
+ class VSBinaryTree extends VSBackendModel {
     //  protected $_tableName      = TABLE_PREFIX;
      protected $_primaryKey = '';
      protected $_keyField   = '';
