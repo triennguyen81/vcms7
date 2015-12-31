@@ -19,6 +19,14 @@ class VSBinaryTreeItem {
         $this->setData();
     }
 
+    public function init($data = array(), $fieldPrefix = "") {
+        $this->setId($data[$fieldPrefix."id"]);
+        $this->setParentId($data[$fieldPrefix."parent_id"]);
+        $this->setLeft($data[$fieldPrefix."left"]);
+        $this->setRight($data[$fieldPrefix."right"]);
+        $this->setData($data);
+    }
+
     public function setId($id=0) {
         $this->_id = intval($id);
     }

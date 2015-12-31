@@ -27,15 +27,10 @@ class VSBackendMenuController extends VSBackendController
 
         public function index()
         {
-            $menuIds = $this->model->getMenuDescendants();
             $menus = $this->model->getTree();
             $levels = $this->model->getLevels();
-
-            foreach($menus as $k => $v) {
-                echo str_repeat("- ",$levels[$k]);
-                echo "ID: ".$v->getId()." => ".$v->getData('menus_key')."<br />";
-            }
-            //$this->view->make($menus);
+            // echo "<pre>";var_dump($menus);exit();
+            $this->view->make(array('menus' => $menus, 'levels' => $levels));
         }
 
         // Add menu

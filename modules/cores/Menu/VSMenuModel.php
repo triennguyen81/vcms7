@@ -29,6 +29,7 @@ class VSMenuModel extends VSBinaryTree
     }
 
     public function getTree() {
+        $this->_menuTree = $this->_getTree("VSMenuItem");
         return $this->_menuTree;
     }
 

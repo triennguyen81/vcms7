@@ -596,7 +596,7 @@
          $nodeData = $node->getData();
          $returnData = array();
          foreach($fields as $k => $v) {
-             $returnData[$v] = $nodeData[$v]
+             $returnData[$v] = $nodeData[$v];
          }
 
          return $returnData;
@@ -684,7 +684,7 @@
           $updateQuery = "UPDATE ".$this->_tableName." SET ".
                          $this->_fieldPrefix."left=".$this->_fieldPrefix."left-".$pushingBackNumber.",".
                          $this->_fieldPrefix."right=".$this->_fieldPrefix."right-".$pushingBackNumber." ".
-                         $this->_fieldPrefix."parent_id=".$newParentId." "
+                         $this->_fieldPrefix."parent_id=".$newParentId." ".
                          "WHERE ".$this->_fieldPrefix."left > ?";
 
           $result = $this->query($updateQuery,array($treeSize));
@@ -778,7 +778,7 @@
            $updateQuery = "UPDATE ".$this->_tableName." SET ".
                           $this->_fieldPrefix."left=".$this->_fieldPrefix."left-".$pushingBackNumber.",".
                           $this->_fieldPrefix."right=".$this->_fieldPrefix."right-".$pushingBackNumber." ".
-                          $this->_fieldPrefix."parent_id=".$newParentId." "
+                          $this->_fieldPrefix."parent_id=".$newParentId." ".
                           "WHERE ".$this->_fieldPrefix."left > ?";
 
            $result = $this->query($updateQuery,array($treeSize));
@@ -1018,6 +1018,49 @@
                  ),
                  array($this->_primaryKey => $v));
          }
+     }
+
+     /**
+      * Create a tree from the database data. It’s possible to use a default tree or use custom classes/functions (it must extends the class BinaryTreeItem)
+      * @param $className (string) – name of the class holding a node’s information
+      * @return a tree array sorted by left
+      */
+     protected function _getTree($className="VSBinaryTreeItem", $funcName="init") {
+         // Getting root menu if node id is null. In VCMS, root considered the language node
+         $rootId = $this->_getRoot();
+         $root = $this->_tree[$rootId];
+
+         $tree = array();
+         // Getting descendants in tree
+         if(count($this->_tree) > 1) {
+             foreach($this->_tree as $k => $v) {
+                 $item = new $className;
+                 call_user_func(array($item,$funcName),$this->_tree[$k]->getData(),$this->fieldPrefix);
+                 $tree[$k] = $item;
+             }
+
+             if(count($tree)) return $tree;
+         }
+
+         // Now getting all children of root
+         $treeItemsData = $this->get(array(),array(
+             $this->_fieldPrefix."left >" => $root->getLeft(),
+             "AND ".$this->_fieldPrefix."right <" => $root->getRight()
+             ),
+             "ORDER BY ".$this->_fieldPrefix."left"
+         );
+
+         $item = new $className;
+         call_user_func(array($item,$funcName),$root->getData(),$this->_fieldPrefix);
+         $tree[$rootId] = $item;
+
+         foreach($treeItemsData as $k => $v) {
+            $item = new $className;
+            call_user_func(array($item,$funcName),$v,$this->_fieldPrefix);
+            $tree[$v[$this->_fieldPrefix.'id']] = $item;
+         }
+
+         return $tree;
      }
 
      /**
