@@ -15,7 +15,7 @@ class VSORM
     }
 
     /**
-     * getInstance
+     * GetInstance
      * @return $instance
      */
     public function getInstance()

@@ -3,7 +3,7 @@
  * Class VSAdminModel
  */
 
-class VSAdminModel extends VSModel
+class VSAdminModel extends VSPublicModel
 {
     protected $_tableName  = TABLE_PREFIX . 'admin';
     protected $_primaryKey = 'admin_id';

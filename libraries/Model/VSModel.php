@@ -14,7 +14,7 @@ class VSModel
     public static $loadPath = '';
 
     /**
-     * getInstance
+     * GetInstance
      * @return $instance
      */
     public static function getInstance()
@@ -26,10 +26,9 @@ class VSModel
         return self::$__instance;
     }
 
-    public function __construct($data = array())
+    public function __construct($db = null)
     {
-        $this->__db       = VSDatabase::getInstance();
-        $this->_variables = $data;
+        $this->__db = $db;
     }
 
     public function __set($name, $value)

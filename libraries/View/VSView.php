@@ -16,7 +16,7 @@ class VSView
     public static $hasCache = 'no';
 
     /**
-     * getInstance
+     * GetInstance
      * @return $__instance
      */
     public static function getInstance($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH)

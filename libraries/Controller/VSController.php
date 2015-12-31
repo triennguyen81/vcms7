@@ -13,7 +13,7 @@ class VSController
     public static $loadPath = '';
 
     /**
-     * getInstance
+     * GetInstance
      * @return $__instance
      */
     public static function getInstance()

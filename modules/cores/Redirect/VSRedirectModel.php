@@ -3,7 +3,7 @@
  * Class VSRedirectModel
  */
 
-class VSRedirectModel extends VSModel
+class VSRedirectModel extends VSBackendModel
 {
     protected $_tableName  = TABLE_PREFIX . 'redirects';
     protected $_primaryKey = 'redirects_id';

@@ -11,7 +11,7 @@ class VSValidate
     private static $__validator;
 
     /**
-     * getInstance
+     * GetInstance
      * @return $__instance
      */
     public static function getInstance()

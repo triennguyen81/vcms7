@@ -3,7 +3,7 @@
  * Class VSLanguageModel
  */
 
-class VSLanguageModel extends VSModel
+class VSLanguageModel extends VSBackendModel
 {
     protected $_tableName  = TABLE_PREFIX . 'languages';
     protected $_primaryKey = 'languages_id';

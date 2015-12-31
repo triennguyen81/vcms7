@@ -9,7 +9,7 @@ class VSBackendSettingController extends VSBackendController
     public $model;
 
     /**
-     * getInstance
+     * GetInstance
      * @return $__instance
      */
     public static function getInstance()
