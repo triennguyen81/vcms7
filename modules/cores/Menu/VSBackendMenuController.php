@@ -5,19 +5,32 @@
 
 class VSBackendMenuController extends VSBackendController
 {
-        public function __construct()
+    private static $__instance = null;
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (!isset(self::$__instance)) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
         {
             parent::__construct();
-            VSModel::getInstance()->load($this, 'VSMenuModel');
-
-            $this->model = VSModel::getInstance()->load($this, 'VSBackendMenuModel');
+            $this->model = VSModel::getInstance()->load($this, 'VSMenuModel');
         }
 
         public function index()
         {
-            $menuList = $this->model->getMenuDescendants();
-            print "<pre>";var_dump($menuList);exit();
-            $this->view->make($menuList);
+            $menus = $this->model->getTree();
+            $levels = $this->model->getLevels();
+            // echo "<pre>";var_dump($menus);exit();
+            $this->view->make(array('menus' => $menus, 'levels' => $levels));
         }
 
         // Add menu
@@ -52,7 +65,7 @@ class VSBackendMenuController extends VSBackendController
                 'menus_title'       => 'Edit Test',
                 'menus_url'         => 'edit_test_url',
                 'menus_target'      => 'edit_blank',
-                'menus_status'       => true,
+                'menus_status'      => true,
                 'menus_created_at'  => '',
                 'menus_updated_at'  => ''
             );
@@ -64,6 +77,6 @@ class VSBackendMenuController extends VSBackendController
         }
 
         public function delete() {
-
+            $this->model->deleteMenu(2);
         }
 }

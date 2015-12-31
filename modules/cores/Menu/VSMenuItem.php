@@ -22,6 +22,23 @@ class VSMenuItem extends VSBinaryTreeItem {
         parent::__construct();
     }
 
+    public function init($data=array(), $fieldPrefix="menus_") {
+        $this->setId($data[$fieldPrefix."id"]);
+        $this->setParentId($data[$fieldPrefix."parent_id"]);
+        $this->setLeft($data[$fieldPrefix."left"]);
+        $this->setRight($data[$fieldPrefix."right"]);
+        $this->setKey($data[$fieldPrefix."key"]);
+        $this->setObjectType($data[$fieldPrefix."object_type"]);
+        $this->setItemId($data[$fieldPrefix."item_id"]);
+        $this->setDisplayLevel($data[$fieldPrefix."display_level"]);
+        $this->setTitle($data[$fieldPrefix."title"]);
+        $this->setUrl($data[$fieldPrefix."url"]);
+        $this->setTarget($data[$fieldPrefix."target"]);
+        $this->setStatus($data[$fieldPrefix."status"]);
+        $this->setCreatedAt($data[$fieldPrefix."created_at"]);
+        $this->setUpdatedAt($data[$fieldPrefix."updated_at"]);
+    }
+
     public function setKey($key="menu_key") {
         $this->__key = $key;
     }
@@ -111,5 +128,46 @@ class VSMenuItem extends VSBinaryTreeItem {
         if($this->__updatedAt)      $this->__dataMapping['menus_updated_at'] = $this->__updatedAt;
 
         return $this->__dataMapping;
+    }
+
+    public function getKey() {
+        return $this->__key;
+    }
+
+    public function getObjectType() {
+        return $this->__objectType;
+    }
+
+    public function getItemId() {
+        return $this->__itemId;
+    }
+
+    public function getDisplayLevel() {
+        return $this->__displayLevel;
+    }
+
+    public function getTitle($displayLevel=0, $levelShiftChar="- ") {
+        if(strstr($this->__key,"@")) return "Root";
+        return str_repeat($levelShiftChar,$displayLevel).$this->__title;
+    }
+
+    public function getUrl() {
+        return $this->__url;
+    }
+
+    public function getTarget() {
+        return $this->__target;
+    }
+
+    public function getStatus() {
+        return $this->__status;
+    }
+
+    public function getCreatedAt() {
+        $this->__createdAt;
+    }
+
+    public function getUpdatedAt() {
+        $this->__updatedAt;
     }
 }

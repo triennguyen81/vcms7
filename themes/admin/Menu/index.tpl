@@ -15,7 +15,9 @@
                     <div class="form-group">
                         <label>Parent</label>
                         <select class="form-control">
-                            <option>Root</option>
+                            {% for key, menu in menus %}
+                            <option value="{{ menu.getId }}">{{ menu.getTitle(levels[key]) }}</option>
+                            {% endfor %}
                         </select>
                         <p class="help-block">Choose the parent menu.</p>
                     </div>
