@@ -1,0 +1,12 @@
+--TEST--
+"submit_tag" function
+--TEMPLATE--
+{{ submit_tag() }}
+{{ submit_tag('value1') }}
+{{ submit_tag('value2', {name: 'name2'}) }}
+--DATA--
+return array();
+--EXPECT--
+<input type="submit" value="Submit" />
+<input type="submit" value="value1" />
+<input type="submit" name="name2" id="name2" value="value2" />

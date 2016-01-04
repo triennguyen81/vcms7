@@ -1,0 +1,10 @@
+--TEST--
+"html_tag" function
+--TEMPLATE--
+{{ html_tag('br') }}
+{{ html_tag('br', {class: 'break'}) }}
+--DATA--
+return array();
+--EXPECT--
+<br />
+<br class="break" />
