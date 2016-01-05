@@ -3,7 +3,7 @@
  * Class VSBackendSettingController
  */
 
-class VSBackendSettingController extends VSBackendController
+class VSBackendSettingController extends VSControllerBackend
 {
     private static $__instance = null;
     public $model;

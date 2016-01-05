@@ -3,7 +3,7 @@
  * Class VSBackendPathController
  */
 
-class VSBackendPathController extends VSBackendController
+class VSBackendPathController extends VSControllerBackend
 {
     private static $__instance = null;
     public $model;

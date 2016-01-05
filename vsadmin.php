@@ -9,5 +9,5 @@ define('VS_ADMIN', true);
 //Load file main
 require 'main.php';
 //Backend
-$vsBackend = new VSBackendController();
+$vsBackend = new VSControllerBackend();
 $vsBackend->start();

@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Class VSBackendController
+ * Class VSControllerBackend
  * The heart of the application
  */
-class VSBackendController extends VSController
+class VSControllerBackend extends VSController
 {
     private static $__instance = null;
 

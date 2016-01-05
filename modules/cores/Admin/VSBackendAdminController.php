@@ -3,7 +3,7 @@
  * Class VSBackendAdminController
  */
 
-class VSBackendAdminController extends VSBackendController
+class VSBackendAdminController extends VSControllerBackend
 {
     private static $__instance = null;
 
