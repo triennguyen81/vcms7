@@ -69,9 +69,11 @@ class VSAdminBackendController extends VSControllerBackend
         );
         $response = $this->request->doPost($data, VS_REST_URL . 'user/');
         $result   = json_decode($response->body, true);
+        //s($result);exit;
         if (!empty($result['pass']) && !empty($result['secure'])) {
             VSSession::adminLoggedIn();
             VSRedirect::to('Admin' . SLASH . 'Index');
+
         }
     }
 }
