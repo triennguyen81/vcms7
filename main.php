@@ -35,7 +35,7 @@ include VARDUMP_LIBS_PATH;
 spl_autoload_register(function ($className) {
     $object = 'vs' . substr($className, 2, strlen($className));
     $libraryName = substr($className, 2, strlen($className));
-    $libraryNames = array();
+    $libraryNames = array($libraryName);
     $arr = preg_split('/(?=[A-Z])/', $libraryName);
     foreach ($arr as $key => $value) {
         if (!empty($value)) {

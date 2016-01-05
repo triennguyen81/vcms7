@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSAdminLoginController
+ * Class VSMenuBackendController
  */
 
-class VSBackendMenuController extends VSControllerBackend
+class VSMenuBackendController extends VSControllerBackend
 {
     private static $__instance = null;
     /**

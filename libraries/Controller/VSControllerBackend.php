@@ -1,9 +1,8 @@
 <?php
-
 /**
  * Class VSControllerBackend
- * The heart of the application
  */
+
 class VSControllerBackend extends VSController
 {
     private static $__instance = null;
@@ -30,19 +29,19 @@ class VSControllerBackend extends VSController
 
     public function start()
     {
-        $this->load('VSBackendSettingController');
-        $this->load('VSBackendLangItemController');
-        $this->load('VSBackendPathController');
-        $this->load('VSBackendModuleController');
+        $this->load('VSSettingBackendController');
+        $this->load('VSLangItemBackendController');
+        $this->load('VSPathBackendController');
+        $this->load('VSModuleBackendController');
 
         $controllerName = $this->request->getControllerName();
         $actionName     = $this->request->getActionName();
         if ((empty($controllerName) && empty($actionName))) {
-            if (VSSession::adminIsLoggedIn()) {
-                VSRedirect::to('admin');
-            }
-            $controllerName = 'VSBackendAdminController';
+            $controllerName = 'VSAdminBackendController';
             $actionName     = 'login';
+        }
+        if (VSSession::adminIsLoggedIn()) {
+            VSRedirect::to('Admin' . SLASH . 'Index');
         }
         if (!empty($controllerName) && !empty($actionName)) {
             $this->load($controllerName, $actionName);

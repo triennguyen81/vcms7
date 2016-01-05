@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSBackendAdminController
+ * Class VSAdminBackendController
  */
 
-class VSBackendAdminController extends VSControllerBackend
+class VSAdminBackendController extends VSControllerBackend
 {
     private static $__instance = null;
 
@@ -71,7 +71,7 @@ class VSBackendAdminController extends VSControllerBackend
         $result   = json_decode($response->body, true);
         if (!empty($result['pass']) && !empty($result['secure'])) {
             VSSession::adminLoggedIn();
-            $this->index();
+            VSRedirect::to('Admin' . SLASH . 'Index');
         }
     }
 }
