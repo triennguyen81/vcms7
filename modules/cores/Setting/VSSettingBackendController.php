@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSBackendModuleController
+ * Class VSSettingBackendController
  */
 
-class VSBackendModuleController extends VSControllerBackend
+class VSSettingBackendController extends VSControllerBackend
 {
     private static $__instance = null;
     public $model;
@@ -24,6 +24,13 @@ class VSBackendModuleController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this, 'VSModuleModel');
+        $this->model = VSModel::getInstance()->load($this, 'VSSettingModel', 'init');
+    }
+
+    public function index()
+    {
+        /*global $vsSettingModel;
+    $vsSettingModel->set('MAX_UPLOAD_IMG', 10);
+    s($vsSettingModel->get('MAX_UPLOAD_IMG'));*/
     }
 }

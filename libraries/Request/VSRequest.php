@@ -84,9 +84,9 @@ class VSRequest
     {
         $vs = self::get('vs');
         if (!empty($vs)) {
-            $ex             = explode(DIV, $vs);
+            $ex             = explode(SLASH, $vs);
             $moduleName     = !empty($ex[0]) ? $ex[0] : '';
-            $controllerName = VS . BACKEND . $moduleName . CONTROLLER;
+            $controllerName = VS . $moduleName . BACKEND . CONTROLLER;
             //echo $controllerName;exit;
             return $controllerName;
         }
@@ -101,9 +101,9 @@ class VSRequest
     {
         $vs = self::get('vs');
         if (!empty($vs)) {
-            $ex         = explode(DIV, $vs);
+            $ex         = explode(SLASH, $vs);
             $moduleName = !empty($ex[0]) ? $ex[0] : '';
-            $modelName  = VS . BACKEND . $moduleName . MODEL;
+            $modelName  = VS . $moduleName . BACKEND . MODEL;
             //echo $modelName;exit;
             return $modelName;
         }
@@ -118,7 +118,7 @@ class VSRequest
     {
         $vs = self::get('vs');
         if (!empty($vs)) {
-            $ex         = explode(DIV, $vs);
+            $ex         = explode(SLASH, $vs);
             $actionName = !empty($ex[1]) ? $ex[1] : '';
             if (self::method() == POST) {
                 $actionName = 'post' . ucfirst($actionName);

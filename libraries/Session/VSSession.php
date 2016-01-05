@@ -76,13 +76,6 @@ class VSSession
      */
     public static function updateSessionId($userId, $sessionId = null)
     {
-
-        $database = VSDatabaseFactory::getFactory()->getConnection();
-        $sql      = "UPDATE users SET session_id = :session_id WHERE user_id = :user_id";
-
-        $query = $database->prepare($sql);
-        $query->execute(array(':session_id' => $sessionId, ":user_id" => $userId));
-
     }
 
     /**
@@ -105,25 +98,6 @@ class VSSession
      */
     public static function isConcurrentSessionExists()
     {
-
-        $session_id = session_id();
-        $userId     = VSSession::get('user_id');
-
-        if (isset($userId) && isset($session_id)) {
-
-            $database = VSDatabaseFactory::getFactory()->getConnection();
-            $sql      = "SELECT session_id FROM users WHERE user_id = :user_id LIMIT 1";
-
-            $query = $database->prepare($sql);
-            $query->execute(array(":user_id" => $userId));
-
-            $result        = $query->fetch();
-            $userSessionId = !empty($result) ? $result->session_id : null;
-
-            return $session_id !== $userSessionId;
-        }
-
-        return false;
     }
 
     /**

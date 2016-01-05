@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSBackendPathController
+ * Class VSLangItemBackendController
  */
 
-class VSBackendPathController extends VSControllerBackend
+class VSLangItemBackendController extends VSControllerBackend
 {
     private static $__instance = null;
     public $model;
@@ -24,6 +24,6 @@ class VSBackendPathController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this, 'VSPathModel');
+        $this->model = VSModel::getInstance()->load($this, 'VSLangItemModel', 'init');
     }
 }

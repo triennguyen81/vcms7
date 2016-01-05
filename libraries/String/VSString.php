@@ -31,8 +31,12 @@ class VSString
                         $moduleNames[] = $value;
                     }
                 }
-                $len = count($moduleNames) - 1;
-                return !empty($moduleNames[$len]) ? $moduleNames[$len] : $moduleName;
+
+                /*if (strpos($moduleName, 'Admin')) {
+                s($className);exit;
+                }*/
+
+                return !empty($moduleNames[0]) ? $moduleNames[0] : $moduleName;
             }
         }
     }

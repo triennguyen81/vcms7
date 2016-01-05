@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSBackendModel
+ * Class VSModelBackend
  */
 
-class VSBackendModel extends VSModel
+class VSModelBackend extends VSModel
 {
     private static $__instance = null;
     private static $__db;

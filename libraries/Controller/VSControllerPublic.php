@@ -1,16 +1,15 @@
 <?php
 /**
- * Class VSBackendLangItemController
+ * Class VSControllerPublic
  */
 
-class VSBackendLangItemController extends VSControllerBackend
+class VSControllerPublic extends VSController
 {
     private static $__instance = null;
-    public $model;
 
     /**
      * GetInstance
-     * @return $__instance
+     * @return $instance
      */
     public static function getInstance()
     {
@@ -24,6 +23,11 @@ class VSBackendLangItemController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this, 'VSLangItemModel', 'init');
+        $this->view = VSView::getInstance($this, VS_PUBLIC_THEME_PATH);
+    }
+
+    public function home()
+    {
+        $this->view->render('home/index', array());
     }
 }

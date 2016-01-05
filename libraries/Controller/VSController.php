@@ -45,11 +45,14 @@ class VSController
         if (empty($className)) {
             return null;
         }
+        //s($className);exit;
         $moduleName = VSString::getModuleName($className);
         $paths      = VSArray::getModulePaths($moduleName, $className);
         foreach ($paths as $value) {
             if (file_exists($value)) {
+                //if (strpos($value, 'Admin')) {
                 //s($value);exit;
+                //}
                 $vs         = new VSLoad($className, $value);
                 $controller = $vs->getInstance();
                 if (method_exists($controller, $functionName)) {
