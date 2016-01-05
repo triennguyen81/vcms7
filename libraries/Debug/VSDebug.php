@@ -19,8 +19,7 @@ class VSDebug
 
     public static function log($string)
     {
-        if (VSConfig::getDebug('debug')) {
-            Debugger::log($string);
-        }
+        Debugger::fireLog($string);
+        Debugger::log($string);
     }
 }

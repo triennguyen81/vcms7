@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSPublicController
+ * Class VSControllerPublic
  */
 
-class VSPublicController extends VSController
+class VSControllerPublic extends VSController
 {
     private static $__instance = null;
 

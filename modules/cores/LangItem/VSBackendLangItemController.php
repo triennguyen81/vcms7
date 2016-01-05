@@ -3,7 +3,7 @@
  * Class VSBackendLangItemController
  */
 
-class VSBackendLangItemController extends VSBackendController
+class VSBackendLangItemController extends VSControllerBackend
 {
     private static $__instance = null;
     public $model;

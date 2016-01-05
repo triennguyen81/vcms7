@@ -8,13 +8,20 @@
 class VSRedirect
 {
     /**
-     * To the homepage
+     * Home
      */
     public static function home()
     {
-        header("location: " . VSUri::protocol() . VSUri::base());
+        header("location: " . BASE_URL);
     }
 
+    /**
+     * Admin
+     */
+    public static function admin()
+    {
+        header("location: " . BASE_ADMIN);
+    }
     /**
      * To the defined page
      *
@@ -22,10 +29,10 @@ class VSRedirect
      */
     public static function to($path)
     {
-        if (strpos($path, VSUri::protocol(), 0)) {
+        if (strpos($path, VSRequest::scheme(), 0)) {
             header("location: " . $path);
         } else {
-            header("location: " . VSUri::protocol() . VSUri::base() . $path);
+            header("location: " . BASE_URL . BASE_ADMIN . VSString::getModuleURI($path));
         }
     }
 }

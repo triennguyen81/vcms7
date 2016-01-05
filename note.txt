@@ -246,3 +246,5 @@ tương tự mình cũng có thể làm vậy với Model và VSDatabase
 bắt buộc phải khởi tạo VSDatabase trong Model
 bắt buộc khởi tạo VSModel trong VSController
 chặn mấy cái này thì về sau bọn nó sẽ ko thể khai báo lung tung được
+/////////////////////////////////////////////////////////////////////////////
+cuối tiến trình Controler, request báo trạng thái website

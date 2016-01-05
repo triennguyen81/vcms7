@@ -127,6 +127,22 @@ class VSSession
     }
 
     /**
+     * UserLoggedIn
+     */
+    public static function userLoggedIn()
+    {
+        self::set('user_logged_in', true);
+    }
+
+    /**
+     * AdminLoggedIn
+     */
+    public static function adminLoggedIn()
+    {
+        self::set('admin_logged_in', true);
+    }
+
+    /**
      * Checks if the user is logged in or not
      *
      * @return bool user's login status
@@ -134,5 +150,15 @@ class VSSession
     public static function userIsLoggedIn()
     {
         return (self::get('user_logged_in') ? true : false);
+    }
+
+    /**
+     * Checks if the admin is logged in or not
+     *
+     * @return bool admin's login status
+     */
+    public static function adminIsLoggedIn()
+    {
+        return (self::get('admin_logged_in') ? true : false);
     }
 }

@@ -3,7 +3,7 @@
  * Class VSBackendModuleController
  */
 
-class VSBackendModuleController extends VSBackendController
+class VSBackendModuleController extends VSControllerBackend
 {
     private static $__instance = null;
     public $model;

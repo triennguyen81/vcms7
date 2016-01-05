@@ -3,7 +3,7 @@
  * Class VSAdminLoginController
  */
 
-class VSBackendMenuController extends VSBackendController
+class VSBackendMenuController extends VSControllerBackend
 {
     private static $__instance = null;
     /**
@@ -20,63 +20,66 @@ class VSBackendMenuController extends VSBackendController
     }
 
     public function __construct()
-        {
-            parent::__construct();
-            $this->model = VSModel::getInstance()->load($this, 'VSMenuModel');
-        }
+    {
+        parent::__construct();
+        $this->model = VSModel::getInstance()->load($this, 'VSMenuModel');
+    }
 
-        public function index()
-        {
-            $menus = $this->model->getTree();
-            $levels = $this->model->getLevels();
-            // echo "<pre>";var_dump($menus);exit();
-            $this->view->make(array('menus' => $menus, 'levels' => $levels));
-        }
+    public function index()
+    {
+        $menus  = $this->model->getTree();
+        $levels = $this->model->getLevels();
+        // echo "<pre>";var_dump($menus);exit();
+        $this->view->make(array('menus' => $menus, 'levels' => $levels));
+    }
 
-        // Add menu
-        public function add() {
-            // Just test array, this one will be pulled from Create new menu form later
-            $menuInputData = array(
-                'menus_parent_id'   => 10,
-                'menus_key'         => 'test_key',
-                'menus_object_type' => 'test_object_type',
-                'menus_item_id'     => 0,
-                'menus_title'       => 'Test',
-                'menus_url'         => 'test_url',
-                'menus_target'      => 'blank',
-                'menus_status'       => true,
-                'menus_created_at'  => '',
-                'menus_updated_at'  => ''
-            );
+    // Add menu
+    public function add()
+    {
+        // Just test array, this one will be pulled from Create new menu form later
+        $menuInputData = array(
+            'menus_parent_id'   => 10,
+            'menus_key'         => 'test_key',
+            'menus_object_type' => 'test_object_type',
+            'menus_item_id'     => 0,
+            'menus_title'       => 'Test',
+            'menus_url'         => 'test_url',
+            'menus_target'      => 'blank',
+            'menus_status'      => true,
+            'menus_created_at'  => '',
+            'menus_updated_at'  => '',
+        );
 
-            // This one for making sure data of menu item must be valid type
-            $menuItem = $this->model->makeMenuItem($menuInputData);
-            //echo "<pre>";var_dump($menuItem->getMappingData());exit();
-            $this->model->addMenu($menuItem);
-        }
+        // This one for making sure data of menu item must be valid type
+        $menuItem = $this->model->makeMenuItem($menuInputData);
+        //echo "<pre>";var_dump($menuItem->getMappingData());exit();
+        $this->model->addMenu($menuItem);
+    }
 
-        public function edit() {
-            $menuInputData = array(
-                'menus_id'          => 3,
-                'menus_parent_id'   => 2,
-                'menus_key'         => 'edit_test_key',
-                'menus_object_type' => 'edit_test_object_type',
-                'menus_item_id'     => 0,
-                'menus_title'       => 'Edit Test',
-                'menus_url'         => 'edit_test_url',
-                'menus_target'      => 'edit_blank',
-                'menus_status'      => true,
-                'menus_created_at'  => '',
-                'menus_updated_at'  => ''
-            );
+    public function edit()
+    {
+        $menuInputData = array(
+            'menus_id'          => 3,
+            'menus_parent_id'   => 2,
+            'menus_key'         => 'edit_test_key',
+            'menus_object_type' => 'edit_test_object_type',
+            'menus_item_id'     => 0,
+            'menus_title'       => 'Edit Test',
+            'menus_url'         => 'edit_test_url',
+            'menus_target'      => 'edit_blank',
+            'menus_status'      => true,
+            'menus_created_at'  => '',
+            'menus_updated_at'  => '',
+        );
 
-            // This one for making sure data of menu item must be valid type
-            $menuItem = $this->model->makeMenuItem($menuInputData);
-            // // echo "<pre>";var_dump($menuItem);exit();
-            $this->model->editMenu($menuItem);
-        }
+        // This one for making sure data of menu item must be valid type
+        $menuItem = $this->model->makeMenuItem($menuInputData);
+        // // echo "<pre>";var_dump($menuItem);exit();
+        $this->model->editMenu($menuItem);
+    }
 
-        public function delete() {
-            $this->model->deleteMenu(2);
-        }
+    public function delete()
+    {
+        $this->model->deleteMenu(2);
+    }
 }
