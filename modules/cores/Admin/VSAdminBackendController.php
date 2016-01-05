@@ -72,7 +72,7 @@ class VSAdminBackendController extends VSControllerBackend
         //s($result);exit;
         if (!empty($result['pass']) && !empty($result['secure'])) {
             VSSession::adminLoggedIn();
-            VSRedirect::to('Admin' . SLASH . 'Index');
+            VSRedirect::to('admin' . SLASH . 'index');
 
         }
     }
