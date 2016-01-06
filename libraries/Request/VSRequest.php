@@ -129,6 +129,24 @@ class VSRequest
         return null;
     }
 
+/**
+ * isGET
+ * @return boolean
+ */
+    public static function isGET()
+    {
+        return (self::method() == GET) ? true : false;
+    }
+
+    /**
+     * isPOST
+     * @return boolean
+     */
+    public static function isPOST()
+    {
+        return (self::method() == POST) ? true : false;
+    }
+
     /**
      * Get the value of an item in a superglobal array.
      *

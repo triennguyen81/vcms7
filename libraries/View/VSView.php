@@ -68,7 +68,7 @@ class VSView
         }
         $moduleName = VSString::getModuleName($className);
         self::$__twig->addGlobal('BASE_MODULE', VSString::getModuleURI($moduleName));
-        self::$__twig->addGlobal('BASE_ACTION', SLASH . ucfirst($functionName));
+        self::$__twig->addGlobal('BASE_ACTION', SLASH . $functionName);
 
         // load template
         $template = self::$__twig->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);

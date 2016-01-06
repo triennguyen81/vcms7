@@ -36,6 +36,22 @@ class VSAuth
         }
     }
 
+    public static function checkSuperUserAuth($email, $pass)
+    {
+        $data = array(
+            'email'  => $email,
+            'pass'   => $pass,
+            'secure' => sha1(md5($pass . 'vs@2014(^!^)')),
+        );
+        $response = VSRequest::getInstance()->doPost($data, VS_REST_URL . 'user/');
+        $result   = json_decode($response->body, true);
+        //s($result);exit;
+        if (!empty($result['pass']) && !empty($result['secure'])) {
+            return true;
+        }
+        return false;
+    }
+
     /**
      * The admin authentication flow, just check if the user is logged in (by looking into the session) AND has
      * user role type 7 (currently there's only type 1 (normal user), type 2 (premium user) and 7 (admin)).
