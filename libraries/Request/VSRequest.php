@@ -86,7 +86,7 @@ class VSRequest
         if (!empty($vs)) {
             $ex             = explode(SLASH, $vs);
             $moduleName     = !empty($ex[0]) ? $ex[0] : '';
-            $controllerName = VS . $moduleName . BACKEND . CONTROLLER;
+            $controllerName = VS . ucfirst($moduleName) . BACKEND . CONTROLLER;
             //echo $controllerName;exit;
             return $controllerName;
         }
@@ -103,7 +103,7 @@ class VSRequest
         if (!empty($vs)) {
             $ex         = explode(SLASH, $vs);
             $moduleName = !empty($ex[0]) ? $ex[0] : '';
-            $modelName  = VS . $moduleName . BACKEND . MODEL;
+            $modelName  = VS . ucfirst($moduleName) . BACKEND . MODEL;
             //echo $modelName;exit;
             return $modelName;
         }
@@ -129,10 +129,10 @@ class VSRequest
         return null;
     }
 
-/**
- * isGET
- * @return boolean
- */
+    /**
+     * isGET
+     * @return boolean
+     */
     public static function isGET()
     {
         return (self::method() == GET) ? true : false;

@@ -69,4 +69,9 @@ class VSAdminBackendController extends VSControllerBackend
             VSRedirect::to('admin' . SLASH . 'login');
         }
     }
+
+    public function create()
+    {
+        $this->view->make(array());
+    }
 }
