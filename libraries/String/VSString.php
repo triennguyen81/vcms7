@@ -48,7 +48,7 @@ class VSString
      */
     public static function getModuleURI($moduleName = '')
     {
-        return '?vs=' . ucfirst($moduleName);
+        return '?vs=' . strtolower($moduleName);
     }
 
     /**

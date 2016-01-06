@@ -62,16 +62,16 @@ class VSAdminBackendController extends VSControllerBackend
         if ($valid === false) {
             $this->view->make(array('errors' => $this->validate->getErrors()));
         }
-        $data = array(
-            'email'  => $this->request->post('email'),
-            'pass'   => $this->request->post('password'),
-            'secure' => sha1(md5($this->request->post('password') . 'vs@2014(^!^)')),
-        );
-        $response = $this->request->doPost($data, VS_REST_URL . 'user/');
-        $result   = json_decode($response->body, true);
-        if (!empty($result['pass']) && !empty($result['secure'])) {
+        if (VSAuth::checkSuperUserAuth($this->request->post('email'), $this->request->post('password'))) {
             VSSession::adminLoggedIn();
-            VSRedirect::to('Admin' . SLASH . 'Index');
+            VSRedirect::to('admin' . SLASH . 'index');
+        } else {
+            VSRedirect::to('admin' . SLASH . 'login');
         }
+    }
+
+    public function create()
+    {
+        $this->view->make(array());
     }
 }
