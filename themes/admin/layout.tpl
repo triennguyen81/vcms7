@@ -41,13 +41,10 @@
             <!-- Content Header (Page header) -->
             <section class="content-header">
                 <h1>
-                    {% block header %}Fixed Layout{% endblock %}
+                    {% block header %}{% endblock %}
                 </h1>
                 <ol class="breadcrumb">
                     {% block breadcrumb %}
-                    <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
-                    <li><a href="#">Layout</a></li>
-                    <li class="active">Fixed</li>
                     {% endblock %}
                 </ol>
             </section>

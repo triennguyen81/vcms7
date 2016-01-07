@@ -27,7 +27,7 @@
 - lang_items
     - add: lang_id
     - string -> value: text
-    - type (0: admin | 1:both | 2: public), tinyint: 1
+    - type (0: admin | 1:public), tinyint: 1
     - module -> module_class: 32
     - group: 32
 - seo -> paths
@@ -248,3 +248,6 @@ bắt buộc khởi tạo VSModel trong VSController
 chặn mấy cái này thì về sau bọn nó sẽ ko thể khai báo lung tung được
 /////////////////////////////////////////////////////////////////////////////
 cuối tiến trình Controler, request báo trạng thái website
+/////////////////////////////////////////////////////////////////////////////
+lang code > (admin or public) > modules (global & module name)
+languages/vi/admin/products.ini
