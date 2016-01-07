@@ -40,7 +40,7 @@ class VSView
             }
         }
         // set template variables
-        self::$__twig->addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes' . DS . 'vendor' . DS);
+        self::$__twig->addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes/vendor/');
         self::$__twig->addGlobal('BASE_URL', BASE_URL);
     }
 

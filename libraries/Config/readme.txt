@@ -1,0 +1,3 @@
+- VSConfig::getABC($key, $group)
+- VSConfig::setABC($key, $value, $group)
+- ABC: tên file trong folder config
