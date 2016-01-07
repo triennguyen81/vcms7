@@ -8,6 +8,7 @@ class VSController
     private static $__instance = array();
     public $model;
     public $view;
+    public $lang;
     public $validate;
     public $request;
     public static $loadPath = '';
