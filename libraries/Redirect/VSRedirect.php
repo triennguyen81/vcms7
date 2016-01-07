@@ -34,5 +34,6 @@ class VSRedirect
         } else {
             header("location: " . BASE_URL . BASE_ADMIN . VSString::getModuleURI($path));
         }
+        die();
     }
 }
