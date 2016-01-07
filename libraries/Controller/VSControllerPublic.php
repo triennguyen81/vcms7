@@ -23,6 +23,7 @@ class VSControllerPublic extends VSController
     public function __construct()
     {
         parent::__construct();
+        $this->lang = VSLanguagePublic::getInstance();
         $this->view = VSView::getInstance($this, VS_PUBLIC_THEME_PATH);
     }
 
