@@ -28,8 +28,8 @@ class VSConfig
     public static function __callStatic($method, $args)
     {
         // Added by Tony Nguyen
-        $path = VS_CONFIG_PATH . DS . strtolower($property) . INI_EXT;
         $property = strtolower(substr($method, 3));
+        $path = VS_CONFIG_PATH . DS . strtolower($property) . INI_EXT;
 
         if (substr($method, 0, 3) == 'get') {
             //$property = strtolower(substr($method, 3));

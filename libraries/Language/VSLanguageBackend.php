@@ -33,8 +33,8 @@ class VSLanguageBackend extends VSLanguage
                 VSConfig::setSetting("SITE",'LANG_ADMIN',$langCode);
             }
         }
-        $this->setLangCode($langCode);
-        $this->setLangType("admin");
+        $this->_setLangCode($langCode);
+        $this->_setLangType("admin");
         parent::__construct();
     }
 }
