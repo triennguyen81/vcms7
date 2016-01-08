@@ -13,7 +13,7 @@ class VSControllerBackend extends VSController
      */
     public static function getInstance()
     {
-        if (!isset(self::$__instance)) {
+        if (null === self::$__instance)) {
             self::$__instance = new self();
         }
 
@@ -30,10 +30,9 @@ class VSControllerBackend extends VSController
 
     public function start()
     {
-        $this->load('VSSettingBackendController');
-        //$this->load('VSLangItemBackendController');
-        $this->load('VSPathBackendController');
-        $this->load('VSModuleBackendController');
+        //$this->load('VSSettingBackendController');
+        //$this->load('VSPathBackendController');
+        //$this->load('VSModuleBackendController');
 
         $controllerName = $this->request->getControllerName();
         $actionName     = $this->request->getActionName();

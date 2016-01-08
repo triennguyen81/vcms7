@@ -18,7 +18,7 @@ class VSConfig
      */
     public static function getInstance()
     {
-        if (!isset(self::$__instance)) {
+        if (null === self::$__instance)) {
             self::$__instance = new self();
         }
 

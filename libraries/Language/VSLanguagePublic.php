@@ -14,7 +14,7 @@ class VSLanguagePublic extends VSLanguage
      */
     public static function getInstance()
     {
-        if (!isset(self::$__instance)) {
+        if (null === self::$__instance)) {
             self::$__instance = new self();
         }
 
@@ -30,7 +30,7 @@ class VSLanguagePublic extends VSLanguage
             if(!$langCode = VSConfig::getSetting('LANG_PUBLIC'))
             {// Even no language code in config?
                 $langCode = $this->__defaultLangCode;
-                VSConfig::setSetting("SITE",'LANG_PUBLIC',$langCode);
+                VSConfig::setSetting('LANG_PUBLIC',$langCode,'SITE');
             }
         }
         $this->setLangCode($langCode);
