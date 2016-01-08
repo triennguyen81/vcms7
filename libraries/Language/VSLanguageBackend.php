@@ -14,7 +14,7 @@ class VSLanguageBackend extends VSLanguage
      */
     public static function getInstance()
     {
-        if (!isset(self::$__instance)) {
+        if (null === self::$__instance)) {
             self::$__instance = new self();
         }
 
@@ -30,7 +30,7 @@ class VSLanguageBackend extends VSLanguage
             if(!$langCode = VSConfig::getSetting('LANG_ADMIN'))
             {// Even no language code in config?
                 $langCode = $this->__defaultLangCode;
-                VSConfig::setSetting("SITE",'LANG_ADMIN',$langCode);
+                VSConfig::setSetting("LANG_ADMIN",$langCode,'SITE');
             }
         }
         $this->_setLangCode($langCode);
