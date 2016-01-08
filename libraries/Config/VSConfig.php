@@ -10,7 +10,7 @@ error_reporting(E_ALL ^ E_STRICT);
 class VSConfig
 {
     private static $__instance = null;
-    private static $__configs = array();
+    private static $__configs  = array();
 
     /**
      * GetInstance
@@ -28,14 +28,14 @@ class VSConfig
     public static function __callStatic($method, $args)
     {
         // Added by Tony Nguyen
-        $path = VS_CONFIG_PATH . DS . strtolower($property) . INI_EXT;
         $property = strtolower(substr($method, 3));
+        $path     = VS_CONFIG_PATH . DS . strtolower($property) . INI_EXT;
 
         if (substr($method, 0, 3) == 'get') {
             //$property = strtolower(substr($method, 3));
             try {
                 // Added by Tony Nguyen
-                return self::load($property,$path)->get((!empty($args[1]) ? $args[1] : null), $args[0]);
+                return self::load($property, $path)->get((!empty($args[1]) ? $args[1] : null), $args[0]);
                 //self::$__instance = new ConfigLite(VS_CONFIG_PATH . DS . strtolower($property) . INI_EXT);
                 //return self::$__instance->get((!empty($args[1]) ? $args[1] : null), $args[0]);
             } catch (Exception $e) {
@@ -45,8 +45,8 @@ class VSConfig
         if (substr($method, 0, 3) == 'set') {
             //$property = strtolower(substr($method, 3));
             try {
-                self::load($property,$path)->set((!empty($args[2]) ? $args[2] : null), $args[0], $args[1]);
-                self::load($property,$path)->save();
+                self::load($property, $path)->set((!empty($args[2]) ? $args[2] : null), $args[0], $args[1]);
+                self::load($property, $path)->save();
                 // self::$__instance = new ConfigLite(VS_CONFIG_PATH . DS . strtolower($property) . INI_EXT);
                 // self::$__instance->set((!empty($args[2]) ? $args[2] : null), $args[0], $args[1]);
                 // self::$__instance->save();
@@ -58,12 +58,13 @@ class VSConfig
 
     }
 
-    public static function load($key, $path) {
-        if(!isset(self::$__configs[$key])) {
+    public static function load($key, $path)
+    {
+        if (!isset(self::$__configs[$key])) {
             try {
                 self::$__configs[$key] = new ConfigLite($path);
             } catch (Exception $e) {
-                VSDebug::log(__CLASS__."::".__FUNCTION__. " - ".$e->getMessage().": ".__LINE__);
+                VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
                 return null;
             }
         }
@@ -74,17 +75,19 @@ class VSConfig
     public static function setLang($languages_code, $lang_items_type, $lang_items_group, $lang_items_key, $lang_items_value)
     {
         $type = 'admin';
-        if($lang_items_type) $type = 'public';
+        if ($lang_items_type) {
+            $type = 'public';
+        }
 
-        $configKey = $languages_code.$lang_items_type.$lang_items_group;
+        $configKey = $languages_code . $lang_items_type . $lang_items_group;
 
         // Check if the languages code folder exist
         $langFolderPath = VS_LANG_PATH . $type . DS . strtolower($languages_code);
-        if(!VSFile::exists($langFolderPath)) {
+        if (!VSFile::exists($langFolderPath)) {
             VSDir::create($langFolderPath);
         }
 
-        $filePath = $langFolderPath . DS .  $lang_items_group . INI_EXT;
+        $filePath = $langFolderPath . DS . $lang_items_group . INI_EXT;
         try {
             self::load($configKey, $filePath)->setString(null, $lang_items_key, $lang_items_value);
             self::load($configKey, $filePath)->save();
@@ -97,16 +100,19 @@ class VSConfig
         //self::$__instance = null;
     }
 
-    public static function getLang($languages_code, $lang_items_type, $lang_items_group, $lang_items_key) {
+    public static function getLang($languages_code, $lang_items_type, $lang_items_group, $lang_items_key)
+    {
         $type = 'admin';
-        if($lang_items_type) $type = 'public';
+        if ($lang_items_type) {
+            $type = 'public';
+        }
 
-        $configKey = $languages_code."_".$lang_items_type."_".$lang_items_group;
+        $configKey = $languages_code . "_" . $lang_items_type . "_" . $lang_items_group;
 
-        $filePath = VS_LANG_PATH . $type . DS . strtolower($languages_code) . DS .  $lang_items_group . INI_EXT;
+        $filePath = VS_LANG_PATH . $type . DS . strtolower($languages_code) . DS . $lang_items_group . INI_EXT;
 
         try {
-            return self::load($configKey, $filePath)->getString(null,$lang_items_key);
+            return self::load($configKey, $filePath)->getString(null, $lang_items_key);
             //self::$__instance = new ConfigLite($filePath);
             //return self::$__instance->get(null, $lang_items_key);
         } catch (Exception $e) {

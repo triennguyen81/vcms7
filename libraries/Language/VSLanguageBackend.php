@@ -26,15 +26,15 @@ class VSLanguageBackend extends VSLanguage
         // Getting admin language preferences
 
         // No language code from admin? Getting default config
-        if(!$langCode) {
-            if(!$langCode = VSConfig::getSetting('LANG_ADMIN'))
-            {// Even no language code in config?
+        if (!$langCode) {
+            if (!$langCode = VSConfig::getSetting('LANG_ADMIN')) {
+// Even no language code in config?
                 $langCode = $this->__defaultLangCode;
-                VSConfig::setSetting("SITE",'LANG_ADMIN',$langCode);
+                VSConfig::setSetting("SITE", 'LANG_ADMIN', $langCode);
             }
         }
-        $this->setLangCode($langCode);
-        $this->setLangType("admin");
+        $this->_setLangCode($langCode);
+        $this->_setLangType("admin");
         parent::__construct();
     }
 }
