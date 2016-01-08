@@ -7,7 +7,7 @@ require_once DB_DRIVER_PATH;
 
 class VSDatabase
 {
-    private static $__instance;
+    private static $__instance = null;
     private static $__db;
 
     /**
@@ -16,7 +16,7 @@ class VSDatabase
      */
     public static function getInstance($host, $database, $username, $password)
     {
-        if (!isset(self::$__instance)) {
+        if (null === self::$__instance) {
             self::$__instance = new self();
         }
         self::getConnection($host, $database, $username, $password);

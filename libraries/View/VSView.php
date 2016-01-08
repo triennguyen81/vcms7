@@ -21,7 +21,7 @@ class VSView
      */
     public static function getInstance($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH)
     {
-        if (!isset(self::$__instance)) {
+        if (null === self::$__instance) {
             self::$__instance = new self($object, $path, $cache);
         }
 
