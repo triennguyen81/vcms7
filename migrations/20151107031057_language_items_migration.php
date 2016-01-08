@@ -33,7 +33,7 @@ class LanguageItemsMigration extends AbstractMigration
             ->addColumn('lang_items_languages_id', 'integer', array('limit' => MysqlAdapter::INT_TINY, 'signed' => false, 'comment' => 'Id language'))
             ->addColumn('lang_items_module_class', 'string', array('limit' => 32, 'comment' => 'Tên module'))
             ->addColumn('lang_items_group', 'string', array('limit' => 32, 'null' => false, 'comment' => 'Nhóm lang_items'))
-            ->addColumn('lang_items_type', 'integer', array('limit' => MysqlAdapter::INT_TINY, 'default' => 1, 'comment' => 'Loại lang_items (0: admin | 1:both | 2: public)'))
+            ->addColumn('lang_items_type', 'integer', array('limit' => MysqlAdapter::INT_TINY, 'default' => 1, 'comment' => 'Loại lang_items (0: admin | 1: public)'))
             ->addColumn('lang_items_key', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Tên lang_items'))
             ->addColumn('lang_items_value', 'text', array('null' => true, 'comment' => 'Giá trị lang_items'))
             ->addColumn('lang_items_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
