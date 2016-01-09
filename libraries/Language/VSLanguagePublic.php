@@ -35,8 +35,8 @@ class VSLanguagePublic extends VSLanguage
                 $this->_config->setSetting('LANG_PUBLIC',$langCode,'SITE');
             }
         }
-        $this->_setLangCode($langCode);
-        $this->_setLangType("public");
+        $this->setLangCode($langCode);
+        $this->setLangType("public");
         parent::__construct();
     }
 }

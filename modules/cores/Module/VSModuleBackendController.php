@@ -14,7 +14,7 @@ class VSModuleBackendController extends VSControllerBackend
      */
     public static function getInstance()
     {
-        if (null === self::$__instance)) {
+        if (null === self::$__instance) {
             self::$__instance = new self();
         }
 
@@ -25,10 +25,5 @@ class VSModuleBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this, 'VSModuleModel');
-    }
-
-    public function index() {
-        $modules = $this->model->getAll();
-        $this->view->make(array('modules' => $modules));
     }
 }
