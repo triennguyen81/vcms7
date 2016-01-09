@@ -26,6 +26,7 @@ class VSControllerBackend extends VSController
         $this->lang = VSLanguageBackend::getInstance();
         $this->view = VSView::getInstance($this);
         $this->view->addGlobal('BASE_ADMIN', BASE_ADMIN);
+        $this->view->addGlobal('LANG', $this->lang);
     }
 
     public function start()

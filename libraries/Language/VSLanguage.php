@@ -24,6 +24,8 @@ class VSLanguage
         if(!$this->__langCode || !$this->__langType) {
             throw new Exception(__CLASS__." - Languages code & type must be set to init this class: ".__LINE__);
         }
+
+        $this->_config = VSConfig::getInstance();
     }
 
     /**
