@@ -7,6 +7,7 @@ class VSLanguage
 {
     private $__langCode = "";
     private $__langType = "";
+    protected $_config;
     protected $_langItems = array();
 
     protected function _setLangCode($langCode="") {
@@ -38,7 +39,7 @@ class VSLanguage
         }
 
         $langGroup = current(explode("_",$key));
-        if(!$langValue = VSConfig::getLang($this->__langCode, $this->__langType, $langGroup, $key)) {
+        if(!$langValue = $this->_config->getLang($this->__langCode, $this->__langType, $langGroup, $key)) {
             $this->set($key,$defaultValue);
             return $defaultValue;
         }
@@ -55,7 +56,7 @@ class VSLanguage
     public function set($key, $value) {
         $langGroup = current(explode("_",$key));
 
-        if(!VSConfig::setLang($this->__langCode, $this->__langType, $langGroup, $key, $value)) {
+        if(!$this->_config->setLang($this->__langCode, $this->__langType, $langGroup, $key, $value)) {
             VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while setting language item: ".__LINE__);
             return;
         }

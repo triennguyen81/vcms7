@@ -18,44 +18,44 @@ class VSConfig
      */
     public static function getInstance()
     {
-        if (null === self::$__instance)) {
+        if (null === self::$__instance) {
             self::$__instance = new self();
         }
 
         return self::$__instance;
     }
 
+    public function __call($method, $args)
+    {
+        return self::processCall($method, $args);
+    }
+
     public static function __callStatic($method, $args)
     {
+        return self::processCall($method, $args);
+    }
+
+    public static function processCall($method, $args) {
         // Added by Tony Nguyen
         $property = strtolower(substr($method, 3));
         $path = VS_CONFIG_PATH . DS . strtolower($property) . INI_EXT;
 
         if (substr($method, 0, 3) == 'get') {
-            //$property = strtolower(substr($method, 3));
             try {
                 // Added by Tony Nguyen
                 return self::load($property,$path)->get((!empty($args[1]) ? $args[1] : null), $args[0]);
-                //self::$__instance = new ConfigLite(VS_CONFIG_PATH . DS . strtolower($property) . INI_EXT);
-                //return self::$__instance->get((!empty($args[1]) ? $args[1] : null), $args[0]);
             } catch (Exception $e) {
                 return null;
             }
         }
         if (substr($method, 0, 3) == 'set') {
-            //$property = strtolower(substr($method, 3));
             try {
                 self::load($property,$path)->set((!empty($args[2]) ? $args[2] : null), $args[0], $args[1]);
                 self::load($property,$path)->save();
-                // self::$__instance = new ConfigLite(VS_CONFIG_PATH . DS . strtolower($property) . INI_EXT);
-                // self::$__instance->set((!empty($args[2]) ? $args[2] : null), $args[0], $args[1]);
-                // self::$__instance->save();
             } catch (Exception $e) {
                 return null;
             }
         }
-        // self::$__instance = null;
-
     }
 
     public static function load($key, $path) {

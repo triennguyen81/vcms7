@@ -23,14 +23,16 @@ class VSLanguagePublic extends VSLanguage
 
     protected function __construct()
     {
+        $this->_config = VSConfig::getInstance();
+        
         // Getting admin language preferences
 
         // No language code from admin? Getting default config
         if(!$langCode) {
-            if(!$langCode = VSConfig::getSetting('LANG_PUBLIC'))
+            if(!$langCode = $this->_config->getSetting('LANG_PUBLIC'))
             {// Even no language code in config?
                 $langCode = $this->__defaultLangCode;
-                VSConfig::setSetting('LANG_PUBLIC',$langCode,'SITE');
+                $this->_config->setSetting('LANG_PUBLIC',$langCode,'SITE');
             }
         }
         $this->_setLangCode($langCode);

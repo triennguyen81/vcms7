@@ -13,7 +13,7 @@ class VSControllerBackend extends VSController
      */
     public static function getInstance()
     {
-        if (null === self::$__instance)) {
+        if (null === self::$__instance) {
             self::$__instance = new self();
         }
 
