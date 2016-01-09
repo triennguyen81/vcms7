@@ -11,12 +11,12 @@ class VSLanguage
     protected $_langItems = array();
 
     protected function _setLangCode($langCode="") {
-        $this->_langCode = strtolower($langCode);
+        $this->__langCode = strtolower($langCode);
     }
 
     protected function _setLangType($langType="") {
         if(!$langType) $langType = "admin";
-        $this->_langType = $langType;
+        $this->__langType = $langType;
     }
 
     protected function __construct()
