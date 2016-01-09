@@ -26,4 +26,10 @@ class VSModuleBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this, 'VSModuleModel');
     }
+
+    public function index() {
+        $modules = $this->model->getAll();
+        //echo "<pre>";var_dump($modules);exit();
+        $this->view->make(array('modules' => $modules));
+    }
 }

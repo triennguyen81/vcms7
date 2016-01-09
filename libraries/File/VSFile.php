@@ -4,10 +4,10 @@
  */
 class VSFile
 {
-    public static function create($folder, $mode = 0777, $recursive = true)
-    {
-        mkdir($folder, $mode, $recursive);
-    }
+    // public static function create($folder, $mode = 0777, $recursive = true)
+    // {
+    //     mkdir($folder, $mode, $recursive);
+    // }
 
     public static function read($file)
     {
@@ -95,7 +95,7 @@ class VSFile
         $total=count($listFiles);
 
         if(isset($listFiles[0]))
-        for ($i=0; $i < $total; $i++) { 
+        for ($i=0; $i < $total; $i++) {
             $theName=$listFiles[$i];
 
             if(preg_match('/.*?\.(txt|zip|rar|jpg|bmp|png|gif)/i', $theName))
@@ -109,7 +109,7 @@ class VSFile
         {
             Dir::remove($path.'thumbnail');
 
-            mkdir($path.'thumbnail');            
+            mkdir($path.'thumbnail');
         }
 
     }
@@ -172,9 +172,9 @@ class VSFile
         {
             if(isset($resultData[$i][4]))
             {
-                $thisPath=ROOT_PATH.$resultData[$i];    
-                
-                self::unzipModule($thisPath,'yes');            
+                $thisPath=ROOT_PATH.$resultData[$i];
+
+                self::unzipModule($thisPath,'yes');
             }
 
         }
@@ -195,15 +195,15 @@ class VSFile
 
         if(!is_dir($path))
         {
-            Dir::create($path);
+            VSDir::create($path);
         }
 
         if(file_exists($filePath))
         {
             chmod($filePath, 0666);
         }
-        
-        
+
+
         $fp = fopen($filePath, $writeMode);
         fwrite($fp, $fileData);
         fclose($fp);
@@ -217,22 +217,22 @@ class VSFile
         self::create($filePath, $fileData);
     }
 
-    public static function write($filePath = '', $fileData = '')
-    {
-        self::create($filePath, $fileData, 'a');
-    }
+    // public static function write($filePath = '', $fileData = '')
+    // {
+    //     self::create($filePath, $fileData, 'a');
+    // }
 
-    public static function read($filePath = '')
-    {
-
-        if (file_exists($filePath)) {
-            $data = file_get_contents($filePath);
-
-            return $data;
-        }
-
-        return false;
-    }
+    // public static function read($filePath = '')
+    // {
+    //
+    //     if (file_exists($filePath)) {
+    //         $data = file_get_contents($filePath);
+    //
+    //         return $data;
+    //     }
+    //
+    //     return false;
+    // }
 
     public static function readallline($filePath = '')
     {
@@ -366,7 +366,7 @@ class VSFile
         {
             $fileName=basename($filePath);
         }
-        
+
         header('Content-Description: File Transfer');
         header('Content-Type: application/octet-stream');
         header('Content-Disposition: attachment; filename='.$fileName);
@@ -423,7 +423,7 @@ class VSFile
                 if ( $entry == '.' || $entry == '..' ) {
                     continue;
                 }
-                $Entry = $source . '/' . $entry; 
+                $Entry = $source . '/' . $entry;
                 if ( is_dir( $Entry ) ) {
                     self::fullCopy( $Entry, $target . '/' . $entry );
                     continue;
@@ -487,7 +487,7 @@ class VSFile
         return $shortPath;
     }
 
-    
+
     public static function uploadMultiple($keyName='image',$shortPath='uploads/files/')
     {
         $name=$_FILES[$keyName]['name'][0];

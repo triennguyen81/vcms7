@@ -76,10 +76,10 @@ class VSConfig
         $type = 'admin';
         if($lang_items_type) $type = 'public';
 
+        $langFolderPath = VS_LANG_PATH . $type . DS . strtolower($languages_code);
         $configKey = $languages_code.$lang_items_type.$lang_items_group;
 
         // Check if the languages code folder exist
-        $langFolderPath = VS_LANG_PATH . $type . DS . strtolower($languages_code);
         if(!VSFile::exists($langFolderPath)) {
             VSDir::create($langFolderPath);
         }

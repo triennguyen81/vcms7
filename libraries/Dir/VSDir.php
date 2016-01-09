@@ -94,12 +94,12 @@ class VSDir
 
     public static function create($dirPath = '')
     {
-        $filterPath = str_replace(ROOT_PATH, '', $dirPath);
+        $filterPath = str_replace(VS_ROOT_PATH, '', $dirPath);
 
         if (preg_match_all('/([a-zA-Z0-9_\.\-\_]+)/i', $filterPath, $matches)) {
             $total = count($matches[1]);
 
-            $megerPath = ROOT_PATH;
+            $megerPath = VS_ROOT_PATH;
 
             for ($i = 0; $i < $total; $i++) {
                 $megerPath = $megerPath . '/' . $matches[1][$i];
@@ -107,7 +107,7 @@ class VSDir
                 if (!is_dir($megerPath)) {
                     mkdir($megerPath);
 
-                    File::create($megerPath . '/index.html', '');
+                    VSFile::create($megerPath . '/index.html', '');
                 }
 
             }
@@ -115,7 +115,7 @@ class VSDir
         } else {
             mkdir($dirPath);
 
-            File::create($dirPath . '/index.html', '');
+            VSFile::create($dirPath . '/index.html', '');
         }
 
     }
