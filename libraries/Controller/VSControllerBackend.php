@@ -37,22 +37,12 @@ class VSControllerBackend extends VSController {
 
 		$controllerName = $controllerName ? $controllerName : 'VSAdminBackendController';
 		$actionName = $actionName ? $actionName : 'index';
+		//echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
 
-		/*if (empty(VSSession::adminIsLoggedIn())) {
+		if (empty(VSSession::adminIsLoggedIn()) && ($actionName != 'postLogin')) {
 			$controllerName = 'VSAdminBackendController';
 			$actionName = 'login';
-		}*/
-		//echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
-		if (VSRequest::isGET()) {
-			if (($actionName != 'login') && ((empty($controllerName) && empty($actionName)) || empty(VSSession::adminIsLoggedIn()))) {
-				VSRedirect::to('admin' . SLASH . 'login');
-			}
-			if (VSSession::adminIsLoggedIn() && (strpos($controllerName, 'Admin') === false || $actionName == 'login')) {
-				VSRedirect::to('admin' . SLASH . 'index');
-			}
 		}
-		if (!empty($controllerName) && !empty($actionName)) {
-			$this->load($controllerName, $actionName);
-		}
+		$this->load($controllerName, $actionName);
 	}
 }
