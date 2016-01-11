@@ -50,6 +50,18 @@
             </section>
             <!-- Main content -->
             <section class="content">
+                {% if errors %}
+                <div class="callout callout-danger">
+                    {% for error in errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% if success %}
+                <div class="callout callout-info">
+                    <p>{{ success }}</p>
+                </div>
+                {% endif %}
                 <!-- Default box -->
                 <div class="box">
                     <div class="box-header with-border">
