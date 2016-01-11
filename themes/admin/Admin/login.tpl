@@ -39,7 +39,7 @@
         {% endif %}
         <!-- /.login-logo -->
         <div class="login-box-body">
-            <form action="{{ BASE_URL }}{{ BASE_ADMIN }}{{ BASE_MODULE }}{{ BASE_ACTION | raw }}" method="post">
+            <form action="{{ MODULE_URL }}{{ BASE_ACTION | raw }}" method="post">
                 <div class="form-group has-feedback">
                     <input type="email" class="form-control" id="email" name="email" placeholder="Email" autofocus>
                     <span class="glyphicon glyphicon-envelope form-control-feedback"></span>

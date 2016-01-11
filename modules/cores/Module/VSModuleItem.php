@@ -28,11 +28,21 @@ class VSModuleItem {
     }
 
     public function setTitle($title="") {
+        if(!$this->__class) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - Class must be set before setting title: ".__LINE__);
+            return;
+        }
+
         $this->__lang->set('module_'.$this->__class.'_title',$title);
         $this->__title = $title;
     }
 
     public function setDescription($description = "") {
+        if(!$this->__class) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - Class must be set before setting description: ".__LINE__);
+            return;
+        }
+
         $this->__lang->set('module_'.$this->__class.'_description',$description);
         $this->__description = $description;
     }
@@ -94,10 +104,16 @@ class VSModuleItem {
     }
 
     public function getTitle() {
+        if(!$this->__class) {
+            throw new Exception("Getting title of undefined module's class.");
+        }
         return $this->__lang->get('module_'.$this->__class.'_title',"Module ".$this->__class);
     }
 
     public function getDescription() {
+        if(!$this->__class) {
+            throw new Exception("Getting description of undefined module's class.");
+        }
         return $this->__lang->get('module_'.$this->__class.'_description',"Description of ".$this->__class);
     }
 

@@ -61,8 +61,10 @@ class VSView {
 			$functionName = str_replace($value, "", $functionName);
 		}
 		$moduleName = VSString::getModuleName($className);
-		self::$__templateEngine->addGlobal('BASE_MODULE', VSString::getModuleURI($moduleName));
-		self::$__templateEngine->addGlobal('BASE_ACTION', SLASH . $functionName);
+		$baseModule = VSString::getModuleURI($moduleName);
+		self::addGlobal('BASE_MODULE', $baseModule);
+		self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
+		self::addGlobal('BASE_ACTION', $functionName);
 
 		// load template
 		$template = self::$__templateEngine->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);
