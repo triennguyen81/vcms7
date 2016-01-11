@@ -1,0 +1,2 @@
+- $this->view->make($data);
+- $this->view->render('admin/test',$data);

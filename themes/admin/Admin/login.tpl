@@ -28,7 +28,7 @@
 <body class="hold-transition login-page">
     <div class="login-box">
         <div class="login-logo">
-            Admin
+            {{ LANG.get('admin_panel','Trang Quản trị') }}
         </div>
         {% if errors %}
         <div class="callout callout-danger">
