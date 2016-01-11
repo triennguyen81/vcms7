@@ -33,20 +33,20 @@ class VSModuleBackendController extends VSControllerBackend
         $this->view->make(array('modules' => $modules));
     }
 
-    public function disableAdmin() {
-
+    public function disableAdmin() {echo "go here";
+        // $this->model->disableAdmin();
     }
 
     public function enableAdmin() {
-
+        $this->model->enableAdmin();
     }
 
     public function enablePublic() {
-
+        $this->model->enablePublic();
     }
 
     public function disablePublic() {
-
+        $this->model->disablePublic();
     }
 
     public function enable() {
@@ -54,6 +54,6 @@ class VSModuleBackendController extends VSControllerBackend
     }
 
     public function disable() {
-        $this->module->disable();
+        $this->model->disable();
     }
 }

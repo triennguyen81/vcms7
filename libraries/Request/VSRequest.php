@@ -9,7 +9,7 @@ Requests::register_autoloader();
 class VSRequest
 {
     private static $__instance = null;
-
+    private static $__vs = array();
     /**
      * The key that indicates an 'overridden' request method.
      * Typically used to support methods over a REST API. e.g. PUT.
@@ -73,7 +73,17 @@ class VSRequest
 
     public function __construct()
     {
+        self::__setVS();
+    }
 
+    public static function vs($index=0) {
+        if(empty(self::$__vs)) self::__setVS();
+        return self::$__vs[$index];
+    }
+
+    private static function __setVS() {
+        $vsParam = self::get('vs');
+        self::$__vs = explode(SLASH,$vsParam);
     }
 
     /**
@@ -82,10 +92,11 @@ class VSRequest
      */
     public function getControllerName()
     {
-        $vs = self::get('vs');
-        if (!empty($vs)) {
-            $ex             = explode(SLASH, $vs);
-            $moduleName     = !empty($ex[0]) ? $ex[0] : '';
+        //$vs = self::get('vs');
+        if (!empty(self::$__vs)) {
+            //$ex             = explode(SLASH, $vs);
+            //$moduleName     = !empty($ex[0]) ? $ex[0] : '';
+            $moduleName     = self::vs(0)?self::vs(0):'';
             $controllerName = VS . ucfirst($moduleName) . BACKEND . CONTROLLER;
             //echo $controllerName;exit;
             return $controllerName;
@@ -116,10 +127,11 @@ class VSRequest
      */
     public function getActionName()
     {
-        $vs = self::get('vs');
-        if (!empty($vs)) {
-            $ex         = explode(SLASH, $vs);
-            $actionName = !empty($ex[1]) ? $ex[1] : '';
+        // $vs = self::get('vs');
+        if (!empty(self::$__vs)) {
+            //$ex         = explode(SLASH, $vs);
+            //$actionName = !empty($ex[1]) ? $ex[1] : '';
+            $actionName = self::vs(1)?self::vs(1):'';
             if (self::method() == POST) {
                 $actionName = 'post' . ucfirst($actionName);
             }

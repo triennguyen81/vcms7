@@ -9,7 +9,7 @@
                 </div>
                 <div class="box-body">
                     {{ module.getDescription() }}<br />
-                    {% if module.isAdmin() %}<a href="{{BASE_URL}}module/disableadmin/{{ module.getId() }}">{{ LANG.get('module_is_admin','Disable Admin') }}</a>
+                    {% if module.isAdmin() %}<a href="{{ BASE_URL }}{{ BASE_ADMIN }}{{ BASE_MODULE }}/disableadmin/{{ module.getId() }}">{{ LANG.get('module_is_admin','Disable Admin') }}</a>
                     {% else %}<a href="{{BASE_URL}}module/enableadmin/{{ module.getId() }}">{{ LANG.get('module_not_admin','Enable Admin') }}</a>{% endif %} |
                     {% if module.isPublic() %}<a href="{{BASE_URL}}module/disablepublic/{{ module.getId() }}">{{ LANG.get('module_is_public','Disable Public') }}</a>
                     {% else %}<a href="{{BASE_URL}}module/enablepublic/{{ module.getId() }}">{{ LANG.get('module_not_public','Enable Public') }}</a>{% endif %} |

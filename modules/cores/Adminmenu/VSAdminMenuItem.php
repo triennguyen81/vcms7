@@ -5,8 +5,10 @@
 require_once VS_LIBS_PATH."BinaryTree/VSBinaryTreeItem.php";
 
 class VSAdminMenuItem {
+    private $__lang;
     private $__id;
     private $__parentId;
+    private $__title;
     private $__path;
     private $__icon;
     private $__order;
@@ -16,6 +18,8 @@ class VSAdminMenuItem {
     private $__children;
 
     public function __construct()  {
+        if(VS_ADMIN) $this->__lang = VSLanguageBackend::getInstance();
+        else $this->__lang = VSLanguagePublic::getInstance();
     }
 
     public function addChild($child) {
@@ -32,6 +36,20 @@ class VSAdminMenuItem {
 
     public function setParentId($parentId=0) {
         $this->__parentId = intval($parentId);
+    }
+
+    public function setTitle($title="") {
+        if(!$title) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - Title cannot be set to null: ".__LINE__);
+            return;
+        }
+        if(!$this->__id) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - Id must be set before setting title for admin menu: ".__LINE__);
+            return;
+        }
+
+        $this->__lang->set('adminmenu_'.$this->__id.'_title',$title);
+        $this->__title = $title;
     }
 
     public function setPath($path = "") {
