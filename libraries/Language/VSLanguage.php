@@ -7,7 +7,8 @@ class VSLanguage
 {
     private $__langCode = "";
     private $__langType = "";
-    protected $_config;
+    private $__langPath = "";
+    private static $__configs = array();
     protected $_langItems = array();
 
     protected function _setLangCode($langCode="") {
@@ -22,10 +23,10 @@ class VSLanguage
     protected function __construct()
     {
         if(!$this->__langCode || !$this->__langType) {
-            throw new Exception(__CLASS__." - Languages code & type must be set to init this class: ".__LINE__);
+            throw new Exception(__CLASS__." - Languages code & type must be set to extend this class: ".__LINE__);
         }
 
-        $this->_config = VSConfig::getInstance();
+        $this->__langPath = VS_LANG_PATH . $this->__langType . DS . strtolower($this->__langCode) . DS;
     }
 
     /**
@@ -39,9 +40,9 @@ class VSLanguage
             VSDebug::log(__CLASS__."::".__FUNCTION__." - no key specified to get lang item: ".__LINE__);
             return $defaultValue;
         }
-
+        // echo "Getting key: ".$key." from ".get_called_class();
         $langGroup = current(explode("_",$key));
-        if(!$langValue = $this->_config->getLang($this->__langCode, $this->__langType, $langGroup, $key)) {
+        if(!$langValue = $this->__getLang($langGroup, $key)) {
             $this->set($key,$defaultValue);
             return $defaultValue;
         }
@@ -58,11 +59,53 @@ class VSLanguage
     public function set($key, $value) {
         $langGroup = current(explode("_",$key));
 
-        if(!$this->_config->setLang($this->__langCode, $this->__langType, $langGroup, $key, $value)) {
+        if(!$this->__setLang($langGroup, $key, $value)) {
             VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while setting language item: ".__LINE__);
             return;
         }
 
         return true;
+    }
+
+    /**
+     * Load language item from file.
+     * @param $group (string) - language group.
+     * @return ConfigLite object - or null if error.
+     */
+    private function __loadLanguageFile($group) {
+        if(!isset($this->__configs[$group])) {
+            try {
+                // Check if the languages code folder exist
+                if(!VSFile::exists($this->__langPath))
+                    VSDir::create($this->__langPath);
+
+                $filePath = $this->__langPath.$group.INI_EXT;
+                $this->__configs[$group] = new ConfigLite($filePath);
+            } catch (Exception $e) {
+                VSDebug::log(__CLASS__."::".__FUNCTION__. " - ".$e->getMessage().": ".__LINE__);
+                return null;
+            }
+        }
+
+        return $this->__configs[$group];
+    }
+
+    private function __setLang($langGroup, $langKey, $langValue)
+    {
+        try {
+            $this->__loadLanguageFile($langGroup)->setString(null, $langKey, $langValue);
+            $this->__loadLanguageFile($langGroup)->save();
+            return true;
+        } catch (Exception $e) {
+            return null;
+        }
+    }
+
+    private function __getLang($langGroup, $langKey) {
+        try {
+            return $this->__loadLanguageFile($langGroup)->getString(null,$langKey);
+        } catch (Exception $e) {
+            return null;
+        }
     }
 }

@@ -33,12 +33,48 @@ class VSModuleBackendController extends VSControllerBackend
         $this->view->make(array('modules' => $modules));
     }
 
-    public function disableAdmin() {echo "go here";
-        // $this->model->disableAdmin();
+    public function disableAdmin() {
+        $moduleId = $this->request->vs(2);
+        $errors = array();
+
+        if(!$module = $this->model->getModule($moduleId)) {
+            $errors[] = $this->lang->get('module_not_existed',"No module with specified id: ").$moduleId;
+            $this->view->render('module/index',array('errors' => $errors));
+            return;
+        }
+
+        $moduleName = $module->getTitle();
+        if(!$this->model->disableAdmin($moduleId)) {
+            $errors[] = $this->lang->get('module_disable_admin_error',"An error occur while disabling admin function of module: ").$moduleName;
+            $this->view->render('module/index',array('errors' => $errors));
+            return;
+        }
+
+        $success = sprintf($this->lang->get('module_disable_admin_success',"The module [%s] has been disabled"),$moduleName);
+        $modules = $this->model->getAll();
+        $this->view->render('module/index',array('success' => $success,'modules'=>$modules));
     }
 
     public function enableAdmin() {
-        $this->model->enableAdmin();
+        $moduleId = $this->request->vs(2);
+        $errors = array();
+
+        if(!$module = $this->model->getModule($moduleId)) {
+            $errors[] = $this->lang->get('module_not_existed',"No module with specified id: ").$moduleId;
+            $this->view->render('module/index',array('errors' => $errors));
+            return;
+        }
+
+        $moduleName = $module->getTitle();
+        if(!$this->model->enableAdmin($moduleId)) {
+            $errors[] = $this->lang->get('module_enable_admin_error',"An error occur while disabling admin function of module: ").$moduleName;
+            $this->view->render('module/index',array('errors' => $errors));
+            return;
+        }
+
+        $success = sprintf($this->lang->get('module_disable_admin_success',"The module [%s] has been disabled"),$moduleName);
+        $modules = $this->model->getAll();
+        $this->view->render('module/index',array('success' => $success,'modules'=>$modules));
     }
 
     public function enablePublic() {

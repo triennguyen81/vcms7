@@ -76,7 +76,13 @@ class VSRequest
         self::__setVS();
     }
 
-    public static function vs($index=0) {
+    /**
+     * Getting vs paramater from URL.
+     * @param $index (int) - index of partial value of vs parameter exploded by / (slash).
+     * @return string - partial value of vs, full string of vs if $index is null.
+     */
+    public static function vs($index=null) {
+        if(is_null($index)) return self::get('vs');
         if(empty(self::$__vs)) self::__setVS();
         return self::$__vs[$index];
     }
@@ -110,10 +116,11 @@ class VSRequest
      */
     public function getModelName()
     {
-        $vs = self::get('vs');
-        if (!empty($vs)) {
-            $ex         = explode(SLASH, $vs);
-            $moduleName = !empty($ex[0]) ? $ex[0] : '';
+        //$vs = self::get('vs');
+        if (!empty(self::$__vs)) {
+            //$ex         = explode(SLASH, $vs);
+            //$moduleName = !empty($ex[0]) ? $ex[0] : '';
+            $moduleName = self::vs(0)?self::vs(0):'';
             $modelName  = VS . ucfirst($moduleName) . BACKEND . MODEL;
             //echo $modelName;exit;
             return $modelName;

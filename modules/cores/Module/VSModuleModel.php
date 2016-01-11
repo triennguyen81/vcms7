@@ -16,6 +16,24 @@ class VSModuleModel extends VSModelBackend
         parent::__construct();
     }
 
+    public function getModule($moduleId=0) {
+        $moduleId = intval($moduleId);
+        if(!$moduleId) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - No module with specified id: ".__LINE__);
+            return;
+        }
+
+        $moduleData = $this->get(array(),array($this->_primaryKey => $moduleId));
+        if(empty($moduleData)) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - No module with specified id: ".__LINE__);
+            return;
+        }
+
+        $module = $this->_makeModuleItem(current($moduleData));
+        $this->_modules[$module->getId()] = $module;
+
+        return $module;
+    }
 
     public function enable($moduleId=0) {
         return $this->_updateModuleStatus('status',1,$moduleId);
