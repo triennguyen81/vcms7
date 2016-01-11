@@ -11,6 +11,7 @@ class VSModuleItem {
     private $__parentClass;
     private $__isAdmin;
     private $__isPublic;
+    private $__version;
     private $__status;
     private $__createdAt;
     private $__updatedAt;
@@ -44,35 +45,27 @@ class VSModuleItem {
         $this->__parentClass = $class;
     }
 
-    public function setIsAdmin($path = "") {
-        $this->__path = $path;
+    public function setAdmin($isAdmin = false) {
+        $this->__isAdmin = $isAdmin;
     }
 
-    public function setIsPublic($icon = "") {
-        $this->__icon = $icon;
+    public function setPublic($isPublic = false) {
+        $this->__isPublic = $isPublic;
+    }
+
+    public function setVersion($version = "") {
+        $this->__version = $version;
     }
 
     public function setStatus($status = false) {
-        if(!is_bool($status)) {
-            $status = false;
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - Status must be boolean type: ".__LINE__);
-        }
         $this->__status = $status;
     }
 
     public function setCreatedAt($createdAt=0) {
-        if(!$createdAt) {
-            $createdAt = time();
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - Invalid type for CreatedAt: ".__LINE__);
-        }
         $this->__createdAt = $createdAt;
     }
 
     public function setUpdatedAt($updatedAt=0) {
-        if(!$updatedAt) {
-            $updatedAt = time();
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - Invalid type for CreatedAt: ".__LINE__);
-        }
         $this->__updatedAt = $updatedAt;
     }
 
@@ -116,12 +109,16 @@ class VSModuleItem {
         return $this->__parentClass;
     }
 
-    public function getIcon() {
-        return $this->__icon;
+    public function isAdmin() {
+        return $this->__isAdmin;
     }
 
-    public function getOrder() {
-        return $this->__order;
+    public function isPublic() {
+        return $this->__isPublic;
+    }
+
+    public function getVersion() {
+        return $this->__version;
     }
 
     public function getStatus() {

@@ -32,4 +32,28 @@ class VSModuleBackendController extends VSControllerBackend
         //echo "<pre>";var_dump($modules);exit();
         $this->view->make(array('modules' => $modules));
     }
+
+    public function disableAdmin() {
+
+    }
+
+    public function enableAdmin() {
+
+    }
+
+    public function enablePublic() {
+
+    }
+
+    public function disablePublic() {
+
+    }
+
+    public function enable() {
+        $this->model->enable();
+    }
+
+    public function disable() {
+        $this->module->disable();
+    }
 }

@@ -56,13 +56,13 @@ define('VS_CACHE_PATH', VS_ROOT_PATH . 'cache' . DS);
 //View Cache path constant
 define('VS_VIEWS_CACHE_PATH', VS_CACHE_PATH . 'views' . DS);
 //Theme path constant
-define('VS_THEME_PATH', VS_ROOT_PATH . 'themes' . DS);
+define('VS_THEME_PATH', VS_ROOT_PATH . 'themes' . SLASH);
 //Admin theme path constant
-define('VS_ADMIN_THEME_PATH', VS_THEME_PATH . 'admin' . DS);
+define('VS_ADMIN_THEME_PATH', VS_THEME_PATH . 'admin' . SLASH);
 //Public theme path constant
-define('VS_PUBLIC_THEME_PATH', VS_THEME_PATH . 'public' . DS);
+define('VS_PUBLIC_THEME_PATH', VS_THEME_PATH . 'public' . SLASH);
 //Vendor theme path constant
-define('VS_VENDOR_THEME_PATH', VS_THEME_PATH . 'vendor' . DS);
+define('VS_VENDOR_THEME_PATH', VS_THEME_PATH . 'vendor' . SLASH);
 //Please do not change this value
 define('VS_REST_URL', 'http://rest.vietsol.net/');
 //Config library file

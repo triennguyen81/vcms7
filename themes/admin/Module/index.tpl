@@ -5,15 +5,19 @@
         <div class="col-md-6">
             <div class="box box-solid">
                 <div class="box-header width-border">
-                    <h3 class="box-title">{{ module.getTitle() }}</h3>
+                    <h3 class="box-title">{{ module.getTitle() }} - v{{ module.getVersion() }}</h3>
                 </div>
                 <div class="box-body">
-                    <dt>Description</dt>
-                    <dd>{{ module.getDescription() }}</dd>
+                    {{ module.getDescription() }}<br />
+                    {% if module.isAdmin() %}<a href="{{BASE_URL}}module/disableadmin/{{ module.getId() }}">{{ LANG.get('module_is_admin','Disable Admin') }}</a>
+                    {% else %}<a href="{{BASE_URL}}module/enableadmin/{{ module.getId() }}">{{ LANG.get('module_not_admin','Enable Admin') }}</a>{% endif %} |
+                    {% if module.isPublic() %}<a href="{{BASE_URL}}module/disablepublic/{{ module.getId() }}">{{ LANG.get('module_is_public','Disable Public') }}</a>
+                    {% else %}<a href="{{BASE_URL}}module/enablepublic/{{ module.getId() }}">{{ LANG.get('module_not_public','Enable Public') }}</a>{% endif %} |
+                    {% if module.getStatus() %}<a href="{{BASE_URL}}module/disable/{{ module.getId() }}">{{ LANG.get('module_status_endable','Disable Module') }}</a>
+                    {% else %}<a href="{{BASE_URL}}module/enable/{{ module.getId() }}">{{ LANG.get('module_status_disable','Enable Module') }}</a>{% endif %}
                 </div>
             </div>
         </div>
-    {% if not loop.indexindex%2 %}</div>{% endif %}
+    {% if not loop.index%2 or loop.last %}</div>{% endif %}
 {% endfor %}
-
 {% endblock %}
