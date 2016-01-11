@@ -82,8 +82,8 @@ class VSRequest
     }
 
     private static function __setVS() {
-        $vsParam = self::get('vs');
-        self::$__vs = explode(SLASH,$vsParam);
+        if($vsParam = self::get('vs'))
+            self::$__vs = explode(SLASH,$vsParam);
     }
 
     /**
