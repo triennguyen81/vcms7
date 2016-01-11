@@ -57,6 +57,11 @@
                     {% endfor %}
                 </div>
                 {% endif %}
+                {% if success %}
+                <div class="callout callout-info">
+                    <p>{{ success }}</p>
+                </div>
+                {% endif %}
                 <!-- Default box -->
                 <div class="box">
                     <div class="box-header with-border">
