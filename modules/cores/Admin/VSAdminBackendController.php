@@ -67,4 +67,9 @@ class VSAdminBackendController extends VSControllerBackend {
 	public function create() {
 		$this->view->make(array());
 	}
+
+	public static function logout() {
+		VSSession::adminLoggedOut();
+		VSRedirect::to('admin' . SLASH . 'login');
+	}
 }

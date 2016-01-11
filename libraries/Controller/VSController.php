@@ -3,67 +3,64 @@
  * Class VSController
  */
 
-class VSController
-{
-    private static $__instance = array();
-    public $model;
-    public $view;
-    public $lang;
-    public $validate;
-    public $request;
-    public static $loadPath = '';
+class VSController {
+	private static $__instance = array();
+	public $model;
+	public $view;
+	public $session;
+	public $lang;
+	public $validate;
+	public $request;
+	public static $loadPath = '';
 
-    /**
-     * GetInstance
-     * @return $__instance
-     */
-    public static function getInstance()
-    {
-        $class = get_called_class();
-        if (empty(self::$__instance[$class])) {
-            self::$__instance[$class] = $this->load($class);
-        }
-        return self::$__instance[$class];
-    }
+	/**
+	 * GetInstance
+	 * @return $__instance
+	 */
+	public static function getInstance() {
+		$class = get_called_class();
+		if (empty(self::$__instance[$class])) {
+			self::$__instance[$class] = $this->load($class);
+		}
+		return self::$__instance[$class];
+	}
 
-    /**
-     * Construct the (base) controller. This happens when a real controller is constructed, like in
-     * the constructor of IndexController when it says: parent::__construct();
-     */
-    public function __construct()
-    {
-        $this->validate = VSValidate::getInstance();
-        $this->request  = VSRequest::getInstance();
-    }
+	/**
+	 * Construct the (base) controller. This happens when a real controller is constructed, like in
+	 * the constructor of IndexController when it says: parent::__construct();
+	 */
+	public function __construct() {
+		$this->validate = VSValidate::getInstance();
+		$this->request = VSRequest::getInstance();
+		$this->session = VSSession::getInstance();
+	}
 
-    public static function getClassName()
-    {
-        return get_called_class();
-    }
+	public static function getClassName() {
+		return get_called_class();
+	}
 
-    public function load($className = '', $functionName = 'index')
-    {
-        if (empty($className)) {
-            return null;
-        }
-        //s($className);exit;
-        $moduleName = VSString::getModuleName($className);
-        $paths      = VSArray::getModulePaths($moduleName, $className);
-        foreach ($paths as $value) {
-            if (file_exists($value)) {
-                //if (strpos($value, 'Admin')) {
-                //s($value);exit;
-                //}
-                $vs         = new VSLoad($className, $value);
-                $controller = $vs->getInstance();
-                if (method_exists($controller, $functionName)) {
-                    //s($functionName);exit;
-                    $controller->$functionName();
-                    //s($controller);exit;
-                }
-                return $controller;
-            }
-        }
-        return null;
-    }
+	public function load($className = '', $functionName = 'index') {
+		if (empty($className)) {
+			return null;
+		}
+		//s($className);exit;
+		$moduleName = VSString::getModuleName($className);
+		$paths = VSArray::getModulePaths($moduleName, $className);
+		foreach ($paths as $value) {
+			if (file_exists($value)) {
+				//if (strpos($value, 'Admin')) {
+				//s($value);exit;
+				//}
+				$vs = new VSLoad($className, $value);
+				$controller = $vs->getInstance();
+				if (method_exists($controller, $functionName)) {
+					//s($functionName);exit;
+					$controller->$functionName();
+					//s($controller);exit;
+				}
+				return $controller;
+			}
+		}
+		return null;
+	}
 }

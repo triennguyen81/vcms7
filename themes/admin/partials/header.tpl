@@ -29,7 +29,7 @@
                                 <a href="#" class="btn btn-default btn-flat">Tài khoản</a>
                             </div>
                             <div class="pull-right">
-                                <a href="#" class="btn btn-default btn-flat">Thoát</a>
+                                <a href="{{ BASE_URL }}{{ BASE_ADMIN }}{{ BASE_MODULE }}/logout" class="btn btn-default btn-flat">Thoát</a>
                             </div>
                         </li>
                     </ul>
