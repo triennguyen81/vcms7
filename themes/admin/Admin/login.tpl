@@ -31,7 +31,8 @@
             {{ LANG.get('admin_panel','Trang Quản trị') }}
         </div>
         {% if errors %}
-        <div class="callout callout-danger">
+        <div class="alert alert-danger alert-dismissible">
+            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
             {% for error in errors %}
                 <p>{{ error }}</p>
             {% endfor %}

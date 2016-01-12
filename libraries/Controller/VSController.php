@@ -33,6 +33,7 @@ class VSController {
 		$this->validate = VSValidate::getInstance();
 		$this->request = VSRequest::getInstance();
 		$this->session = VSSession::getInstance();
+		$this->session_flash = VSSessionFlash::getInstance();
 	}
 
 	public static function getClassName() {
