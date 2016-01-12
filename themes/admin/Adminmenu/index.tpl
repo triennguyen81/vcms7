@@ -67,9 +67,9 @@
                     <div class="box-body no-padding">
                         <table class="table">
                             <tr>
-                            <th>Title</th>
-                            <th style="width: 40px">Edit</th>
-                            <th style="width: 40px">Delete</th>
+                            <th>{{ LANG.get('adminmenu_title') }}</th>
+                            <th style="width: 40px">{{ LANG.get('adminmenu_edit_action',"Sửa") }}</th>
+                            <th style="width: 40px">{{ LANG.get('adminmenu_delete_action',"Xoá") }}</th>
                         </tr>
                         {% for menu in menus %}<tr>
                             <td><b>{{ menu.getTitle() }}</b></td>

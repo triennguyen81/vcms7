@@ -115,9 +115,7 @@ class VSAdminMenuItem {
         if($this->__path)       $this->__dataMapping['admin_menus_path'] = $this->__path;
         if($this->__icon)       $this->__dataMapping['admin_menus_icon'] = $this->__icon;
         if($this->__order)      $this->__dataMapping['admin_menus_order'] = $this->__order;
-        if($this->__status)     $this->__dataMapping['admin_menus_status'] = $this->__status;
-        if($this->__createdAt)  $this->__dataMapping['admin_menus_created_at'] = $this->__createdAt;
-        if($this->__updatedAt)  $this->__dataMapping['admin_menus_updated_at'] = $this->__updatedAt;
+        $this->__dataMapping['admin_menus_status'] = $this->__status;
 
         return $this->__dataMapping;
     }
