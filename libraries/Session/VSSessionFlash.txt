@@ -1,0 +1,2 @@
+- $this->session_flash->set('success', 'Update data successfull!')
+- $this->session_flash->get('success')
