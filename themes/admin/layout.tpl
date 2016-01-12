@@ -18,6 +18,8 @@
     <!-- AdminLTE Skins. Choose a skin from the css/skins
        folder instead of downloading all of them to reduce the load. -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/dist/css/skins/_all-skins.min.css">
+    <!-- Bootstrap-Iconpicker -->
+    <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/css/bootstrap-iconpicker.min.css"/>
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
     <!--[if lt IE 9]>
@@ -62,6 +64,7 @@
                     <p>{{ success }}</p>
                 </div>
                 {% endif %}
+                {% block maincontent %}
                 <!-- Default box -->
                 <div class="box">
                     <div class="box-header with-border">
@@ -77,6 +80,7 @@
                     <!-- /.box-footer-->
                 </div>
                 <!-- /.box -->
+                {% endblock %}
             </section>
             <!-- /.content -->
         </div>
