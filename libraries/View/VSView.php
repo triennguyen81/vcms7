@@ -62,7 +62,7 @@ class VSView {
 		}
 		$moduleName = VSString::getModuleName($className);
 		$baseModule = VSString::getModuleURI($moduleName);
-		self::addGlobal('MODULE_NAME', strtolower($moduleName));
+		VSSession::set('MODULE_NAME', strtolower($moduleName));
 		self::addGlobal('BASE_MODULE', $baseModule);
 		self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
 		self::addGlobal('BASE_ACTION', $functionName);
