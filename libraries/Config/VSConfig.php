@@ -70,47 +70,4 @@ class VSConfig
 
         return self::$__configs[$key];
     }
-
-    public static function setLang($languages_code, $lang_items_type, $lang_items_group, $lang_items_key, $lang_items_value)
-    {
-        $type = 'admin';
-        if($lang_items_type) $type = 'public';
-
-        $langFolderPath = VS_LANG_PATH . $type . DS . strtolower($languages_code);
-        $configKey = $languages_code.$lang_items_type.$lang_items_group;
-
-        // Check if the languages code folder exist
-        if(!VSFile::exists($langFolderPath)) {
-            VSDir::create($langFolderPath);
-        }
-
-        $filePath = $langFolderPath . DS .  $lang_items_group . INI_EXT;
-        try {
-            self::load($configKey, $filePath)->setString(null, $lang_items_key, $lang_items_value);
-            self::load($configKey, $filePath)->save();
-            //self::$__instance = new ConfigLite($filePath);
-            //self::$__instance->set($lang_items_group, $lang_items_key, $lang_items_value);
-            //self::$__instance->save();
-        } catch (Exception $e) {
-            return null;
-        }
-        //self::$__instance = null;
-    }
-
-    public static function getLang($languages_code, $lang_items_type, $lang_items_group, $lang_items_key) {
-        $type = 'admin';
-        if($lang_items_type) $type = 'public';
-
-        $configKey = $languages_code."_".$lang_items_type."_".$lang_items_group;
-
-        $filePath = VS_LANG_PATH . $type . DS . strtolower($languages_code) . DS .  $lang_items_group . INI_EXT;
-
-        try {
-            return self::load($configKey, $filePath)->getString(null,$lang_items_key);
-            //self::$__instance = new ConfigLite($filePath);
-            //return self::$__instance->get(null, $lang_items_key);
-        } catch (Exception $e) {
-            return null;
-        }
-    }
 }
