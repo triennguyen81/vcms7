@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>Admin | {{ CMS }}</title>
+    <title>Admin | {{ SETTING_CMS }}</title>
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
     <!-- Bootstrap 3.3.5 -->
@@ -62,21 +62,8 @@
                     <p>{{ success }}</p>
                 </div>
                 {% endif %}
-                <!-- Default box -->
-                <div class="box">
-                    <div class="box-header with-border">
-                        <h3 class="box-title">{% block title %}{% endblock %}</h3>
-                    </div>
-                    <div class="box-body">
-                        {% block body %}{% endblock %}
-                    </div>
-                    <!-- /.box-body -->
-                    <div class="box-footer">
-                        {% block footer %}{% endblock %}
-                    </div>
-                    <!-- /.box-footer-->
-                </div>
-                <!-- /.box -->
+
+                {% block body %}{% endblock %}
             </section>
             <!-- /.content -->
         </div>

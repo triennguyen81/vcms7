@@ -46,7 +46,7 @@ class VSView {
 	}
 
 	public function setGlobal($key, $group) {
-		self::$__templateEngine->addGlobal($key, VSConfig::getSetting($key, $group));
+		self::addGlobal('SETTING_' . $key, VSConfig::getSetting($key, $group));
 	}
 
 	public function make($viewData = array()) {
@@ -90,24 +90,6 @@ class VSView {
 	 * @return bool
 	 */
 	public function renderMulti($filenames, $data = null) {
-		if (!is_array($filenames)) {
-			self::render($filenames, $data);
-			return false;
-		}
-
-		if ($data) {
-			foreach ($data as $key => $value) {
-				$this->{$key} = $value;
-			}
-		}
-
-		require VSConfig::get('PATH_VIEW') . '_templates/header.php';
-
-		foreach ($filenames as $filename) {
-			require VSConfig::get('PATH_VIEW') . $filename . PHP_EXT;
-		}
-
-		require VSConfig::get('PATH_VIEW') . '_templates/footer.php';
 	}
 
 	/**
