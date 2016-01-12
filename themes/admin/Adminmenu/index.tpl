@@ -1,48 +1,60 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<!-- Bootstrap-Iconpicker -->
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/css/bootstrap-iconpicker.min.css"/>
+{% endblock %}
+{% block header %}{{ LANG.get('adminmenu_index_header',"Quản lý menu admin") }} {% endblock %}
 {% block body %}
     <div class="row">
         <div class="col-md-6">
             <div class="box box-info">
                 <div class="box-header width-border">
-                    <h3 class="box-title">Create New Menu</h3>
+                    <h3 class="box-title">{% if not edit %}{{ LANG.get('adminmenu_create',"Tạo Menu Mới") }}
+                        {% else %}{{ LANG.get('adminmenu_edit',"Chỉnh Sửa Menu: ") }}{{ menudata.admin_menus_title }}{% endif %}
+                    </h3>
                 </div>
                 <div class="box-body">
-                    <form action="{{ MODULE_URL }}{{ BASE_ACTION | raw }}" method="post">
+                    <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit{% endif %}" method="post">
+                    {% if menudata.admin_menus_id %}<input type="hidden" name="admin_menus_id" value="{{ menudata.admin_menus_id }}" />{% endif %}
                     <div class="form-group">
-                        <label>Title</label>
-                        <input type="text" class="form-control" name="admin_menus_title" />
+                        <label>{{ LANG.get('adminmenu_title',"Tiêu đề") }}</label>
+                        <input type="text" class="form-control" name="admin_menus_title" value="{{ menudata.admin_menus_title }}" />
                     </div>
                     <div class="form-group">
-                        <label>Parent</label>
+                        <label>{{ LANG.get('adminmenu_parent',"Menu cha") }}</label>
                         <select class="form-control" name="admin_menus_parent_id">
-                            <option value="0">Root</option>
+                            <option value="0">{{ LANG.get('adminmenu_root',"Root") }}</option>
                             {% for key, menu in menus %}
-                            <option value="{{ menu.getId }}">{{ menu.getTitle() }}</option>
+                            <option value="{{ menu.getId }}"{% if menu.getId == menudata.admin_menus_parent_id %} selected{% endif %}>{{ menu.getTitle('- ') }}</option>
                             {% endfor %}
                         </select>
-                        <p class="help-block">Choose the parent menu.</p>
+                        <p class="help-block">{{ LANG.get('adminmenu_parent_help',"Chọn menu cha") }}</p>
                     </div>
                     <div class="form-group">
-                        <label>Path</label>
-                        <input type="text" class="form-control" name="admin_menus_path" />
+                        <label>{{ LANG.get('adminmenu_path',"Đường dẫn") }}</label>
+                        <input type="text" class="form-control" name="admin_menus_path" value="{{ menudata.admin_menus_path }}" />
+                        <p class="help-block">{{ LANG.get('adminmenu_path_help',"Nhập vào đường dẫn bắt đầu bằng tên Controller. Ví dụ: Adminmenu/index") }}</p>
                     </div>
                     <div class="form-group">
-                        <label>Icon</label>
+                        <label>{{ LANG.get('adminmenu_icon',"Biểu tượng") }}</label>
 <!-- Button tag -->
-<div role="iconpicker" name="admin_menus_icon" data-iconset="fontawesome" data-rows="2" data-cols="12" data-unselected-class="btn-info"></div>
+<div id="admin_menus_icon" data-icon="{{ menudata.admin_menus_icon }}" role="iconpicker" data-footer="false" name="admin_menus_icon" data-iconset="fontawesome" data-rows="2" data-cols="12" data-unselected-class="btn-info"></div>
                     </div>
                     <div class="row">
-                        <div class="col-xs-2"><label>Order</label>
-                        <input type="text" class="form-control" name="admin_menus_order" /></div>
+                        <div class="col-xs-2"><label>{{ LANG.get('adminmenu_order',"Thứ tự") }}</label>
+                        <input type="text" class="form-control" name="admin_menus_order" value="{{ menudata.admin_menus_order }}" /></div>
                         <div class="col-xs-1">&nbsp;</div>
-                        <div class="col-xs-4"><label>Status</label>
+                        <div class="col-xs-4"><label>{{ LANG.get('adminmenu_status',"Trạng thái") }}</label>
                             <div class="checkbox">
-                              <input type="checkbox" name="admin_menus_status"> Active
+                              <input type="checkbox" name="admin_menus_status"{% if menudata.admin_menus_status %} checked{% endif %}> {{ LANG.get('adminmenu_active',"Kích hoạt") }}
                           </div></div>
                     </div>
                 </div>
                     <div class="box-footer">
-                        <button type="submit" class="btn btn-primary">Add menu</button>
+                        <button type="submit" class="btn btn-primary">
+                            {% if not edit %}{{ LANG.get('adminmenu_add_btn',"Thêm mới") }}
+                            {% else %}{{ LANG.get('adminmenu_edit_btn',"Sửa") }}{% endif %}
+                        </button>
                     </div>
                 </form>
                 </div>
@@ -50,15 +62,40 @@
             <div class="col-md-6">
                 <div class="box box-info">
                     <div class="box-header width-border">
-                        <h3 class="box-title">Current Menu</h3>
+                        <h3 class="box-title">{{ LANG.get('adminmenu_current_list',"Danh Sách Menu") }}</h3>
                     </div>
-                    <div class="box-body">
-                        {% for key, menu in menus %}
-                            {{ menu.getTitle() }}<br />
+                    <div class="box-body no-padding">
+                        <table class="table">
+                            <tr>
+                            <th>Title</th>
+                            <th style="width: 40px">Edit</th>
+                            <th style="width: 40px">Delete</th>
+                        </tr>
+                        {% for menu in menus %}<tr>
+                            <td><b>{{ menu.getTitle() }}</b></td>
+                            <td><a href="{{ MODULE_URL }}edit/{{ menu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                            <td><a href="{{ MODULE_URL }}delete/{{ menu.getId() }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                            </tr>
+                            {% if menu.hasChild() %}
+                                {% for childmenu in menu.getChildren() %}<tr>
+                                    <td><i class="fa fa-angle-double-right">&nbsp;</i> {{ childmenu.getTitle() }}</td>
+                                    <td><a href="{{ MODULE_URL }}edit/{{ childmenu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                                    <td><a href="{{ MODULE_URL }}delete/{{ childmenu.getId() }}"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                                </tr>{% endfor %}
+                            {% endif %}
                         {% endfor %}
                     </div>
                 </div>
             </div>
         </div>
 
+{% endblock %}
+{% block custom_js %}
+<!-- Bootstrap-Iconpicker Iconset for Font Awesome -->
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/iconset/iconset-fontawesome-4.2.0.min.js"></script>
+<!-- Bootstrap-Iconpicker -->
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
+<script type="text/javascript">
+    $('#admin_menus_icon').on('change',function(e) { $('input[name=admin_menus_icon').val(e.icon); });
+</script>
 {% endblock %}

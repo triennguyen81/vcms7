@@ -29,6 +29,19 @@ class VSLanguage
         $this->__langPath = VS_LANG_PATH . $this->__langType . DS . strtolower($this->__langCode) . DS;
     }
 
+    public function remove($key) {
+        $langGroup = current(explode("_",$key));
+        try {
+            $this->__loadLanguageFile($langGroup)->remove(null, $key);
+        }
+        catch(Exception $e) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - ".$e->getMessage().": ".__LINE__);
+            return false;
+        }
+
+        return true;
+    }
+
     /**
      * Get a language string, this function will automatically set value if this language string have not been saved.
      * @param $key (string) - item key, must have language group prefix (Ex: global_).
@@ -42,12 +55,20 @@ class VSLanguage
         }
         // echo "Getting key: ".$key." from ".get_called_class();
         $langGroup = current(explode("_",$key));
-        if(!$langValue = $this->__getLang($langGroup, $key)) {
-            $this->set($key,$defaultValue);
-            return $defaultValue;
+
+        try {
+            $value = $this->__loadLanguageFile($langGroup)->getString(null,$key);
+        } catch (Exception $e) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - ".$e->getMessage().": ".__LINE__);
+            $value = null;
         }
 
-        return $langValue;
+        if(!$value) {
+            $this->set($key,$defaultValue);
+            $value = $defaultValue;
+        }
+
+        return $value;
     }
 
     /**
@@ -59,9 +80,12 @@ class VSLanguage
     public function set($key, $value) {
         $langGroup = current(explode("_",$key));
 
-        if(!$this->__setLang($langGroup, $key, $value)) {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while setting language item: ".__LINE__);
-            return;
+        try {
+            $this->__loadLanguageFile($langGroup)->setString(null, $key, $value);
+            $this->__loadLanguageFile($langGroup)->save();
+        } catch (Exception $e) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - ".$e->getMessage().": ".__LINE__);
+            return null;
         }
 
         return true;
@@ -88,24 +112,5 @@ class VSLanguage
         }
 
         return $this->__configs[$group];
-    }
-
-    private function __setLang($langGroup, $langKey, $langValue)
-    {
-        try {
-            $this->__loadLanguageFile($langGroup)->setString(null, $langKey, $langValue);
-            $this->__loadLanguageFile($langGroup)->save();
-            return true;
-        } catch (Exception $e) {
-            return null;
-        }
-    }
-
-    private function __getLang($langGroup, $langKey) {
-        try {
-            return $this->__loadLanguageFile($langGroup)->getString(null,$langKey);
-        } catch (Exception $e) {
-            return null;
-        }
     }
 }

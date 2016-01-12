@@ -18,8 +18,7 @@
     <!-- AdminLTE Skins. Choose a skin from the css/skins
        folder instead of downloading all of them to reduce the load. -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/dist/css/skins/_all-skins.min.css">
-    <!-- Bootstrap-Iconpicker -->
-    <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/css/bootstrap-iconpicker.min.css"/>
+    {% block custom_css %}{% endblock %}
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
     <!--[if lt IE 9]>
@@ -54,13 +53,13 @@
             <section class="content">
                 {% if errors %}
                 <div class="callout callout-danger">
-                    {% for error in errors %}
-                        <p>{{ error }}</p>
+                    {% for key, error in errors %}
+                        <p>{{ LANG.get(key,error) }}</p>
                     {% endfor %}
                 </div>
                 {% endif %}
                 {% if success %}
-                <div class="callout callout-info">
+                <div class="callout callout-success">
                     <p>{{ success }}</p>
                 </div>
                 {% endif %}
@@ -73,5 +72,6 @@
     </div>
     <!-- ./wrapper -->
     {% include 'partials/footer.tpl' %}
+    {% block custom_js %}{% endblock %}
 </body>
 </html>

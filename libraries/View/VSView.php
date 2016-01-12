@@ -75,6 +75,10 @@ class VSView {
 
 	public function render($viewFile, $viewData = array()) {
 		$views = explode("/", $viewFile);
+
+		$baseModule = VSString::getModuleURI(VSRequest::vs(0));
+		self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
+
 		// load template
 		$template = self::$__templateEngine->loadTemplate(ucfirst($views[0]) . DS . strtolower($views[1]) . VIEW_EXT);
 		// render template

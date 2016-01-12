@@ -219,6 +219,7 @@ class VSDatabase
      */
     public function update($table, $data = array(), $where = array(), $sql = '')
     {
+
         return self::$__db->update($table, $data, $where, $sql)->affectedRows();
     }
 

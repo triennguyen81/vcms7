@@ -39,8 +39,17 @@ class VSValidate
         return $validated;
     }
 
-    public static function getErrors()
+    public static function getErrors($fieldPrefix="",$stripPrefix="")
     {
-        return self::$__validator->get_errors_array();
+        // Added by Tony Nguyen so that error message can use multilingal
+        $errors = self::$__validator->get_errors_array();
+        $errorsResult = array();
+        foreach($errors as $k => $v) {
+            $key = $fieldPrefix.strtolower(str_replace(' ','_',$k)).'_error';
+            $key = str_replace($stripPrefix,"",$key);
+            $errorsResult[$key] = $v;
+        }
+        // d($errorsResult);exit();
+        return $errorsResult;
     }
 }

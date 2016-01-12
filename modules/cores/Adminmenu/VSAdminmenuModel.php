@@ -2,7 +2,7 @@
 /**
  * Class VSMenuModel
  */
-require_once VS_CORE_PATH."Adminmenu/VSAdminMenuItem.php";
+require_once "VSAdminMenuItem.php";
 
 class VSAdminmenuModel extends VSModelBackend
 {
@@ -15,25 +15,109 @@ class VSAdminmenuModel extends VSModelBackend
         parent::__construct();
     }
 
-    public function getAll() {
-        // First get all top level menu
-        $menuData1 = $this->get(array(),array('admin_menus_parent_id' => 0),"ORDER BY admin_menus_order");
-        foreach($menuData1 as $k => $v) {
-            $menuItem = $this->_makeMenuItem($v);
-            $this->_menu[$menuItem->getId()] = $menuItem;
+    public function reset() {
+            $this->_menu = array();
+    }
+
+    public function updateMenu($menuId=0, $data = array()) {
+        $menuItem = $this->getMenu($menuId);
+        if(!$menuItem) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - Menu with specified id does not exist: ".__LINE__);
+            return;
         }
 
-        // Getting all second level menu
-        $menuData2 = $this->get(array(),array('admin_menus_parent_id <>' => 0), "ORDER BY admin_menus_order");
-        foreach($menuData2 as $k => $v) {
+        $menuItem = $this->_makeMenuItem($data);
+        $result = $this->update($menuItem->getMappingData(),array($this->_primaryKey => $menuItem->getId()));
+        if($result === false) return;
+
+        if(!$menuItem->setTitle($data['admin_menus_title'])) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while set menu title: ".__LINE__);
+            return;
+        }
+
+        return true;
+    }
+
+    public function deleteMenu($menuId=0) {
+        $menuItem = $this->getMenu($menuId);
+        if(!$menuItem) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - Menu with specified id does not exist: ".__LINE__);
+            return;
+        }
+
+        // Saving title so that we can set it back if deleting error later
+        $menuTitle = $menuItem->getTitle();
+        if(!$menuItem->removeTitle()) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while removing menu title (#".$menuItem->getId()."): ".__LINE__);
+            return;
+        }
+
+        // Error deleting?
+        if(!$this->delete($menuId)) {
+            // Set back the menu title
+            $menuItem->setTitle($menuTitle);
+            return;
+        }
+
+        unset($this->_menu[$menuItem->getId()]);
+
+        return true;
+    }
+
+    public function getMenu($menuId=0) {
+        $menuId = intval($menuId);
+
+        if(isset($this->_menu[$menuId])) return $this->_menu[$menuId];
+
+        $menuData = $this->get(array(),array($this->_primaryKey => $menuId));
+
+        if(empty($menuData)) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - Menu with specified id does not exist: ".__LINE__);
+            return;
+        }
+
+        $menuItem = $this->_makeMenuItem(current($menuData));
+        $this->_menu[$menuItem->getId()] = $menuItem;
+
+        return $menuItem;
+    }
+
+    public function insertMenu($data = array()) {
+        $menuItem = $this->_makeMenuItem($data);
+        $menuId = $this->insert($menuItem->getMappingData());
+
+        if(!$menuId) return;
+
+        $menuItem->setId($menuId);
+        if(!$menuItem->setTitle($data['admin_menus_title'])) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while set menu title: ".__LINE__);
+            $this->delete($menuId);
+            return;
+        }
+
+        return $menuId;
+    }
+
+    public function getAll($getActive=FALSE) {
+
+        $condition = array();
+        if($getActive) {
+            $condition = array('admin_menus_status' => 1);
+        }
+
+        $menuData = $this->get(array(),$condition,"ORDER BY admin_menus_parent_id, admin_menus_order");
+        foreach($menuData as $k => $v) {
             $menuItem = $this->_makeMenuItem($v);
-            $this->_menu[$menuItem->getParentId()]->addChild($menuItem);
+            if($menuItem->getParentId())
+                $this->_menu[$menuItem->getParentId()]->addChild($menuItem);
+            else
+                $this->_menu[$menuItem->getId()] = $menuItem;
         }
 
         return $this->_menu;
     }
 
-    protected function _makeMenuItem() {
+    protected function _makeMenuItem($data=array()) {
         $menuItem = new VSAdminMenuItem();
         $menuItem->setId($data['admin_menus_id']);
         $menuItem->setParentId($data['admin_menus_parent_id']);

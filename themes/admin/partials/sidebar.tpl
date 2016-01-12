@@ -3,20 +3,19 @@
     <section class="sidebar">
         <!-- sidebar menu: : style can be found in sidebar.less -->
         <ul class="sidebar-menu">
-            <li class="treeview">
-                <a href="{{ MODULE_URL }}index">
-                    <i class="fa fa-folder"></i> <span>Admin</span>
-                </a>
-            </li>
-            <li class="treeview">
-                <a href="#">
-                    <i class="fa fa-folder"></i> <span>Examples</span>
+            {% for menu in MENU %}
+            <li{% if not menu.getPath() %} class="treeview"{% endif %}>
+                <a href="{% if not menu.getPath() %}#{% else %}{{ BASE_URL }}{{ BASE_ADMIN }}?vs={{ menu.getPath() }}{% endif %}">
+                    <i class="fa {{ menu.getIcon() }}"></i> <span>{{ menu.getTitle() }}</span>
                     <i class="fa fa-angle-left pull-right"></i>
                 </a>
-                <ul class="treeview-menu">
-                    <li><a href="#"><i class="fa fa-circle-o"></i> Invoice</a></li>
-                </ul>
+                {% if menu.hasChild() %}<ul class="treeview-menu">
+                {% for childmenu in menu.getChildren() %}
+                <li><a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs={{ childmenu.getPath() }}"><i class="fa {{ childmenu.getIcon() }}"></i> {{ childmenu.getTitle() }}</a></li>
+                {% endfor %}</ul>
+                {% endif %}
             </li>
+            {% endfor %}
         </ul>
     </section>
     <!-- /.sidebar -->

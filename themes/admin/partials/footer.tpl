@@ -10,7 +10,3 @@
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/dist/js/app.min.js"></script>
 <!-- AdminLTE for demo purposes -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/dist/js/demo.js"></script>
-<!-- Bootstrap-Iconpicker Iconset for Font Awesome -->
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/iconset/iconset-fontawesome-4.2.0.min.js"></script>
-<!-- Bootstrap-Iconpicker -->
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
