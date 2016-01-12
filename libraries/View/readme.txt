@@ -1,2 +1,3 @@
 - $this->view->make($data);
 - $this->view->render('admin/test',$data);
+- {{ MODULE_URL }}enableModule

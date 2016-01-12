@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>Admin | {{ CMS }}</title>
+    <title>Admin | {{ SETTING_CMS }}</title>
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
     <!-- Bootstrap 3.3.5 -->
@@ -39,19 +39,19 @@
         {% endif %}
         <!-- /.login-logo -->
         <div class="login-box-body">
-            <form action="{{ MODULE_URL }}{{ BASE_ACTION | raw }}" method="post">
+            <form action="{{ MODULE_URL }}{{ BASE_ACTION }}" method="post">
                 <div class="form-group has-feedback">
-                    <input type="email" class="form-control" id="email" name="email" placeholder="Email" autofocus>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="{{ LANG.get('email','Email') }}" autofocus>
                     <span class="glyphicon glyphicon-envelope form-control-feedback"></span>
                 </div>
                 <div class="form-group has-feedback">
-                    <input type="password" class="form-control" id="password" name="password" placeholder="Mật khẩu">
+                    <input type="password" class="form-control" id="password" name="password" placeholder="{{ LANG.get('password','Mật khẩu') }}">
                     <span class="glyphicon glyphicon-lock form-control-feedback"></span>
                 </div>
                 <div class="row">
                     <!-- /.col -->
                     <div class="col-xs-12">
-                        <button type="submit" class="btn btn-primary btn-block btn-flat">Đăng nhập</button>
+                        <button type="submit" class="btn btn-primary btn-block btn-flat">{{ LANG.get('login','Đăng nhập') }}</button>
                     </div>
                     <!-- /.col -->
                 </div>

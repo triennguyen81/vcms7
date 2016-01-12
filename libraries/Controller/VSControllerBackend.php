@@ -28,9 +28,7 @@ class VSControllerBackend extends VSController {
 	}
 
 	public function start() {
-		$this->load('VSSettingBackendController');
-		//$this->load('VSPathBackendController');
-		//$this->load('VSModuleBackendController');
+		VSModel::getInstance()->load($this, 'VSSettingModel', 'init');
 
 		$controllerName = $this->request->getControllerName();
 		$actionName = $this->request->getActionName();

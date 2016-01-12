@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>Admin | {{ CMS }}</title>
+    <title>Admin | {{ SETTING_CMS }}</title>
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
     <!-- Bootstrap 3.3.5 -->
@@ -18,8 +18,6 @@
     <!-- AdminLTE Skins. Choose a skin from the css/skins
        folder instead of downloading all of them to reduce the load. -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/dist/css/skins/_all-skins.min.css">
-    <!-- Bootstrap-Iconpicker -->
-    <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/css/bootstrap-iconpicker.min.css"/>
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
     <!--[if lt IE 9]>
@@ -64,23 +62,8 @@
                     <p>{{ success }}</p>
                 </div>
                 {% endif %}
-                {% block maincontent %}
-                <!-- Default box -->
-                <div class="box">
-                    <div class="box-header with-border">
-                        <h3 class="box-title">{% block title %}{% endblock %}</h3>
-                    </div>
-                    <div class="box-body">
-                        {% block body %}{% endblock %}
-                    </div>
-                    <!-- /.box-body -->
-                    <div class="box-footer">
-                        {% block footer %}{% endblock %}
-                    </div>
-                    <!-- /.box-footer-->
-                </div>
-                <!-- /.box -->
-                {% endblock %}
+
+                {% block body %}{% endblock %}
             </section>
             <!-- /.content -->
         </div>
