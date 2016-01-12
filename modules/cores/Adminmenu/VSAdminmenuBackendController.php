@@ -31,4 +31,8 @@ class VSAdminmenuBackendController extends VSControllerBackend
 
         $this->view->make(array('menus' => $menus));
     }
+
+    public function postIndex() {
+        echo "<pre>";var_dump($this->request->post());
+    }
 }
