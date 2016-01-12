@@ -1,32 +1,38 @@
 {% extends 'layout.tpl' %}
 {% block body %}
+<div class="col-md-6">
 <!-- Default box -->
 <div class="box">
     <div class="box-header with-border">
-        <h3 class="box-title">Quản trị Admin</h3>
+        <h3 class="box-title">Thêm mới Admin</h3>
     </div>
     <form role="form">
 		<div class="box-body">
 			<div class="form-group">
-				<label for="admin_email">{{ LANG.get('email','Email') }}</label>
+				<label for="admin_email">{{ LANG.get(MODULE_NAME ~ '_email','Email') }}</label>
 				<input type="email" class="form-control" id="admin_email" placeholder="">
 			</div>
 			<div class="form-group">
-				<label for="admin_password">{{ LANG.get('password','Mật khẩu') }}</label>
+				<label for="admin_password">{{ LANG.get(MODULE_NAME ~ '_password','Mật khẩu') }}</label>
 				<input type="password" class="form-control" id="admin_password" placeholder="">
-			</div>
-			<div class="checkbox">
-				<label>
-					<input type="checkbox"> Check me out
-				</label>
 			</div>
 		</div>
 		<!-- /.box-body -->
 		<div class="box-footer">
-			<button type="submit" class="btn btn-primary">Submit</button>
+			<button type="submit" class="btn btn-primary">{{ LANG.get('app_save','Lưu') }}</button>
 		</div>
+		<!-- /.box-footer-->
 	</form>
-    <!-- /.box-footer-->
 </div>
 <!-- /.box -->
+</div>
+<div class="col-md-6">
+<!-- Default box -->
+<div class="box">
+    <div class="box-header with-border">
+        <h3 class="box-title">Danh sách Admin</h3>
+    </div>
+</div>
+<!-- /.box -->
+</div>
 {% endblock %}
