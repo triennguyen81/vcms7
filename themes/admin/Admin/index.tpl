@@ -19,7 +19,7 @@
 		</div>
 		<!-- /.box-body -->
 		<div class="box-footer">
-			<button type="submit" class="btn btn-primary">{{ LANG.get('app_save','Lưu') }}</button>
+			<button type="submit" class="btn btn-primary">{{ LANG.get('save','Lưu') }}</button>
 		</div>
 		<!-- /.box-footer-->
 	</form>

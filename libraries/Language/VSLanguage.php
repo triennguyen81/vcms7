@@ -53,10 +53,11 @@ class VSLanguage {
 			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - no key specified to get lang item: " . __LINE__);
 			return $defaultValue;
 		}
-		if (strpos($key, '_')) {
+		$moduleName = VSSession::get('MODULE_NAME');
+		if (strpos($key, $moduleName . '_')) {
 			$langGroup = current(explode("_", $key));
 		} else {
-			$langGroup = VSSession::get('MODULE_NAME');
+			$langGroup = $moduleName;
 			$key = $langGroup . '_' . $key;
 		}
 
