@@ -98,18 +98,26 @@ class VSAdminmenuModel extends VSModelBackend
         return $menuId;
     }
 
-    public function getAll($getActive=FALSE) {
+    public function getAll($getActive=FALSE,$setActive=FALSE) {
 
         $condition = array();
         if($getActive) {
             $condition = array('admin_menus_status' => 1);
         }
 
+        if($setActive) {
+            $requestPath = VSRequest::getInstance()->vs();
+        }
+
         $menuData = $this->get(array(),$condition,"ORDER BY admin_menus_parent_id, admin_menus_order");
         foreach($menuData as $k => $v) {
             $menuItem = $this->_makeMenuItem($v);
-            if($menuItem->getParentId())
+            if($requestPath == $menuItem->getPath()) $menuItem->setActive();
+            if($menuItem->getParentId()) {
+                if($menuItem->isActive())
+                    $this->_menu[$menuItem->getParentId()]->setActive();
                 $this->_menu[$menuItem->getParentId()]->addChild($menuItem);
+            }
             else
                 $this->_menu[$menuItem->getId()] = $menuItem;
         }
