@@ -52,14 +52,16 @@
             <!-- Main content -->
             <section class="content">
                 {% if errors %}
-                <div class="callout callout-danger">
+                <div class="alert alert-danger alert-dismissible">
+                    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
                     {% for key, error in errors %}
                         <p>{{ LANG.get(key,error) }}</p>
                     {% endfor %}
                 </div>
                 {% endif %}
                 {% if success %}
-                <div class="callout callout-success">
+                <div class="alert alert-success alert-dismissible">
+                    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
                     <p>{{ success }}</p>
                 </div>
                 {% endif %}
