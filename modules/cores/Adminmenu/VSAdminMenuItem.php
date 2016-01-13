@@ -16,10 +16,19 @@ class VSAdminMenuItem {
     private $__createdAt;
     private $__updatedAt;
     private $__children;
+    private $__active = FALSE;
 
     public function __construct()  {
         if(VS_ADMIN) $this->__lang = VSLanguageBackend::getInstance();
         else $this->__lang = VSLanguagePublic::getInstance();
+    }
+
+    public function isActive() {
+        return $this->__active;
+    }
+
+    public function setActive() {
+        $this->__active = TRUE;
     }
 
     public function removeTitle() {
