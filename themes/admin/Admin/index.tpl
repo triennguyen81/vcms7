@@ -1,38 +1,62 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+{% endblock %}
+{% block header %}{{ LANG.get('header',"Quản lý Admin") }}{% endblock %}
 {% block body %}
 <div class="col-md-6">
-<!-- Default box -->
-<div class="box">
-    <div class="box-header with-border">
-        <h3 class="box-title">Thêm mới Admin</h3>
+    <!-- Default box -->
+    <div class="box">
+        <div class="box-header with-border">
+            <h3 class="box-title">Thêm mới Admin</h3>
+        </div>
+        <form role="form">
+            <div class="box-body">
+                <div class="form-group">
+                    <label for="admin_email">{{ LANG.get('email','Email') }}</label>
+                    <input type="email" class="form-control" id="admin_email" placeholder="">
+                </div>
+                <div class="form-group">
+                    <label for="admin_password">{{ LANG.get('password','Mật khẩu') }}</label>
+                    <input type="password" class="form-control" id="admin_password" placeholder="">
+                </div>
+            </div>
+            <!-- /.box-body -->
+            <div class="box-footer">
+                <button type="submit" class="btn btn-primary">{{ LANG.get('save','Lưu') }}</button>
+            </div>
+            <!-- /.box-footer-->
+        </form>
     </div>
-    <form role="form">
-		<div class="box-body">
-			<div class="form-group">
-				<label for="admin_email">{{ LANG.get('email','Email') }}</label>
-				<input type="email" class="form-control" id="admin_email" placeholder="">
-			</div>
-			<div class="form-group">
-				<label for="admin_password">{{ LANG.get('password','Mật khẩu') }}</label>
-				<input type="password" class="form-control" id="admin_password" placeholder="">
-			</div>
-		</div>
-		<!-- /.box-body -->
-		<div class="box-footer">
-			<button type="submit" class="btn btn-primary">{{ LANG.get('save','Lưu') }}</button>
-		</div>
-		<!-- /.box-footer-->
-	</form>
-</div>
-<!-- /.box -->
+    <!-- /.box -->
 </div>
 <div class="col-md-6">
-<!-- Default box -->
-<div class="box">
-    <div class="box-header with-border">
-        <h3 class="box-title">Danh sách Admin</h3>
+    <div class="box">
+        <div class="box-header">
+            <h3 class="box-title">{{ LANG.get('list',"Danh sách Admin") }}</h3>
+        </div>
+        <!-- /.box-header -->
+        <div class="box-body table-responsive no-padding">
+            <table class="table table-hover table-striped">
+                <tr>
+                    <th>ID</th>
+                    <th>Email</th>
+                    <th style="width: 40px">{{ LANG.get('edit',"Sửa") }}</th>
+                    <th style="width: 40px">{{ LANG.get('delete',"Xoá") }}</th>
+                </tr>
+                {% for row in list %}
+                <tr>
+                    <td>{{ row.admin_id }}</td>
+                    <td>test@gmail.com</td>
+                    <td><a href="{{ MODULE_URL }}edit/"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                    <td><a href="{{ MODULE_URL }}delete/"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <!-- /.box-body -->
     </div>
-</div>
-<!-- /.box -->
-</div>
+    <!-- /.box -->
+    </div>
+{% endblock %}
+{% block custom_js %}
 {% endblock %}
