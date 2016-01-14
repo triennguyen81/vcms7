@@ -1,0 +1,8 @@
+{
+    "modules_cores": [
+        "Admin",
+        "Adminmenu",
+        "Setting",
+        "Module"
+    ]
+}

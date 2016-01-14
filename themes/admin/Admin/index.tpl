@@ -1,7 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 {% endblock %}
-{% block header %}{{ LANG.get('header',"Quản lý Admin") }}{% endblock %}
+{% block header %}{{ LANG.get('admin_header',"Quản lý Admin") }}{% endblock %}
 {% block body %}
 <div class="col-md-6">
     <!-- Default box -->
@@ -12,17 +12,17 @@
         <form role="form">
             <div class="box-body">
                 <div class="form-group">
-                    <label for="admin_email">{{ LANG.get('email','Email') }}</label>
+                    <label for="admin_email">{{ LANG.get('admin_email','Email') }}</label>
                     <input type="email" class="form-control" id="admin_email" placeholder="">
                 </div>
                 <div class="form-group">
-                    <label for="admin_password">{{ LANG.get('password','Mật khẩu') }}</label>
+                    <label for="admin_password">{{ LANG.get('admin_password','Mật khẩu') }}</label>
                     <input type="password" class="form-control" id="admin_password" placeholder="">
                 </div>
             </div>
             <!-- /.box-body -->
             <div class="box-footer">
-                <button type="submit" class="btn btn-primary">{{ LANG.get('save','Lưu') }}</button>
+                <button type="submit" class="btn btn-primary">{{ LANG.get('admin_save','Lưu') }}</button>
             </div>
             <!-- /.box-footer-->
         </form>
@@ -32,7 +32,7 @@
 <div class="col-md-6">
     <div class="box">
         <div class="box-header">
-            <h3 class="box-title">{{ LANG.get('list',"Danh sách Admin") }}</h3>
+            <h3 class="box-title">{{ LANG.get('admin_list',"Danh sách Admin") }}</h3>
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
@@ -40,8 +40,8 @@
                 <tr>
                     <th>ID</th>
                     <th>Email</th>
-                    <th style="width: 40px">{{ LANG.get('edit',"Sửa") }}</th>
-                    <th style="width: 40px">{{ LANG.get('delete',"Xoá") }}</th>
+                    <th style="width: 40px">{{ LANG.get('admin_edit',"Sửa") }}</th>
+                    <th style="width: 40px">{{ LANG.get('admin_delete',"Xoá") }}</th>
                 </tr>
                 {% for row in list %}
                 <tr>

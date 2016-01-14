@@ -15,6 +15,7 @@ class VSAdminModelBackend extends VSModelBackend {
 
 	protected function _makeItem($data = array()) {
 		$this->entity->setId($data['admin_id']);
+		$this->entity->setEmail($data['admin_email']);
 
 		return $this->entity;
 	}
@@ -22,7 +23,7 @@ class VSAdminModelBackend extends VSModelBackend {
 	public function getAll() {
 		$results = $this->all();
 		foreach ($results as $key => $value) {
-			$item = $this->_makeItem($value);
+			$item = clone $this->_makeItem($value);
 			$this->_data[$item->getId()] = $item;
 		}
 

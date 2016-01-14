@@ -9,6 +9,8 @@ define('VS', 'VS');
 define('PHP_EXT', '.php');
 //Ini extension constant
 define('INI_EXT', '.ini');
+//Json extension constant
+define('JSON_EXT', '.json');
 //View extension constant
 define('VIEW_EXT', '.tpl');
 //Devide constant
