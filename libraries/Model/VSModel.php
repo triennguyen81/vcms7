@@ -11,6 +11,7 @@ class VSModel {
 	protected $_primaryKey;
 	protected $_variables;
 	public static $loadPath = '';
+	public $entity;
 
 	/**
 	 * GetInstance
@@ -26,6 +27,10 @@ class VSModel {
 
 	public function __construct($db = null) {
 		$this->__db = $db;
+	}
+
+	public function getTableName() {
+			return $this->_tableName;
 	}
 
 	public function __set($name, $value) {
@@ -51,6 +56,27 @@ class VSModel {
 			E_USER_NOTICE);
 		return null;
 	}
+
+	/**
+	 * Start transaction
+	 */
+	public function start() {
+		$this->__db->start();
+	}
+
+	/**
+	 * Commit the transaction
+	 */
+	public function end() {
+		$this->__db->end();
+	}
+
+	/**
+     * Start PDO Rollback
+     */
+	 public function back() {
+		 $this->__db->back();
+	 }
 
 	/**
 	 * Query method

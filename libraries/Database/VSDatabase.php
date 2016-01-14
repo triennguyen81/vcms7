@@ -18,8 +18,8 @@ class VSDatabase
     {
         if (null === self::$__instance) {
             self::$__instance = new self();
+            self::getConnection($host, $database, $username, $password);
         }
-        self::getConnection($host, $database, $username, $password);
         return self::$__instance;
     }
 
@@ -39,6 +39,18 @@ class VSDatabase
         self::$__db = new PdoWrapper($dbConfig);
         //}
         return self::$__db;
+    }
+
+    public static function start() {
+        return self::$__db->start();
+    }
+
+    public static function back() {
+        return self::$__db->back();
+    }
+
+    public static function end() {
+        return self::$__db->end();
     }
 
     /**

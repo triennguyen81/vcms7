@@ -78,7 +78,7 @@ class VSString {
 	 * @return string
 	 */
 	public static function getEntityName($className = '') {
-		return str_replace(ENTITY, CONTROLLER, $className);
+		return str_replace(MODEL, ENTITY, $className);
 	}
 
 	/**

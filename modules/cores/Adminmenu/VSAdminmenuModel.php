@@ -1,8 +1,7 @@
 <?php
 /**
- * Class VSMenuModel
+ * Class VSAdminMenuModel
  */
-require_once "VSAdminMenuItem.php";
 
 class VSAdminmenuModel extends VSModelBackend
 {
@@ -10,13 +9,26 @@ class VSAdminmenuModel extends VSModelBackend
     protected $_primaryKey = "admin_menus_id";
     protected $_menu = array();
 
+    /**
+	 * GetInstance
+	 * @return $__instance
+	 */
+	public static function getInstance() {
+		if (null === self::$__instance) {
+			self::$__instance = new self();
+		}
+
+		return self::$__instance;
+	}
+
     public function __construct()
     {
         parent::__construct();
+        $this->entity = VSEntity::getInstance()->load($this, 'VSAdminmenuEntity');
     }
 
     public function reset() {
-            $this->_menu = array();
+        $this->_menu = array();
     }
 
     public function updateMenu($menuId=0, $data = array()) {
@@ -84,6 +96,9 @@ class VSAdminmenuModel extends VSModelBackend
 
     public function insertMenu($data = array()) {
         $menuItem = $this->_makeMenuItem($data);
+
+        // Start transaction
+        $this->start();
         $menuId = $this->insert($menuItem->getMappingData());
 
         if(!$menuId) return;
@@ -91,10 +106,11 @@ class VSAdminmenuModel extends VSModelBackend
         $menuItem->setId($menuId);
         if(!$menuItem->setTitle($data['admin_menus_title'])) {
             VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while set menu title: ".__LINE__);
-            $this->delete($menuId);
+            $this->back(); // Transaction rollback
             return;
         }
 
+        $this->end(); // Commit transaction
         return $menuId;
     }
 
@@ -112,7 +128,7 @@ class VSAdminmenuModel extends VSModelBackend
 
         $menuData = $this->get(array(),$condition,"ORDER BY admin_menus_parent_id, admin_menus_order");
         foreach($menuData as $k => $v) {
-            $menuItem = $this->_makeMenuItem($v);
+            $menuItem = clone $this->_makeMenuItem($v);
             if($requestPath !== null && $requestPath == $menuItem->getPath()) $menuItem->setActive();
             if($menuItem->getParentId()) {
                 if($menuItem->isActive())
@@ -127,16 +143,15 @@ class VSAdminmenuModel extends VSModelBackend
     }
 
     protected function _makeMenuItem($data=array()) {
-        $menuItem = new VSAdminMenuItem();
-        $menuItem->setId($data['admin_menus_id']);
-        $menuItem->setParentId($data['admin_menus_parent_id']);
-        $menuItem->setPath($data['admin_menus_path']);
-        $menuItem->setIcon($data['admin_menus_icon']);
-        $menuItem->setOrder($data['admin_menus_order']);
-        $menuItem->setStatus($data['admin_menus_status']);
-        $menuItem->setCreatedAt($data['admin_menus_created_at']);
-        $menuItem->setUpdatedAt($data['admin_menus_updated_at']);
+        // $menuItem = new VSAdminMenuEntity();
 
-        return $menuItem;
+        $this->entity->setId($data['admin_menus_id']);
+        $this->entity->setParentId($data['admin_menus_parent_id']);
+        $this->entity->setPath($data['admin_menus_path']);
+        $this->entity->setIcon($data['admin_menus_icon']);
+        $this->entity->setOrder($data['admin_menus_order']);
+        $this->entity->setStatus($data['admin_menus_status']);
+
+        return $this->entity;
     }
 }
