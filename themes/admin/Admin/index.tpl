@@ -45,7 +45,7 @@
                 </tr>
                 {% for row in list %}
                 <tr>
-                    <td>{{ row.admin_id }}</td>
+                    <td>{{ row.getId() }}</td>
                     <td>test@gmail.com</td>
                     <td><a href="{{ MODULE_URL }}edit/"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     <td><a href="{{ MODULE_URL }}delete/"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>

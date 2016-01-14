@@ -6,6 +6,7 @@
 class VSAdminModelBackend extends VSModelBackend {
 	protected $_tableName = TABLE_PREFIX . 'admin';
 	protected $_primaryKey = 'admin_id';
+	protected $_data = array();
 
 	public function __construct() {
 		parent::__construct();
@@ -13,18 +14,19 @@ class VSAdminModelBackend extends VSModelBackend {
 	}
 
 	protected function _makeItem($data = array()) {
-		$result = $this->entity->setId(1);
+		$this->entity->setId($data['admin_id']);
 
-		return $result;
+		return $this->entity;
 	}
 
 	public function getAll() {
 		$results = $this->all();
 		foreach ($results as $key => $value) {
-			$menuItem = $this->_makeItem($value);
+			$item = $this->_makeItem($value);
+			$this->_data[$item->getId()] = $item;
 		}
 
-		return $this->results;
+		return $this->_data;
 	}
 
 }

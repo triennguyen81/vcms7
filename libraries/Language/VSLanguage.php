@@ -53,14 +53,8 @@ class VSLanguage {
 			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - no key specified to get lang item: " . __LINE__);
 			return $defaultValue;
 		}
-		$moduleName = VSSession::get('MODULE_NAME');
-		if (strpos($key, $moduleName . '_')) {
-			$langGroup = current(explode("_", $key));
-		} else {
-			$langGroup = $moduleName;
-			$key = $langGroup . '_' . $key;
-		}
 
+		$langGroup = current(explode("_", $key));
 		try {
 			$value = $this->__loadLanguageFile($langGroup)->getString(null, $key);
 		} catch (Exception $e) {
