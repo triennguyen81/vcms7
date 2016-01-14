@@ -61,7 +61,7 @@ EOT
      *
      * @param InputInterface $input
      * @param OutputInterface $output
-     * @return integer 0 if all migrations are up, or an error code
+     * @return void
      */
     protected function execute(InputInterface $input, OutputInterface $output)
     {
@@ -81,6 +81,6 @@ EOT
         }
 
         // print the status
-        return $this->getManager()->printStatus($environment, $format);
+        $this->getManager()->printStatus($environment, $format);
     }
 }

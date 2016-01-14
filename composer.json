@@ -1,7 +1,6 @@
 {
     "require-dev": {
         "robmorgan/phinx": "*",
-        "fzaninotto/faker": "^1.5",
-        "igorbrites/entity-generator": "dev-master"
+        "fzaninotto/faker": "^1.5"
     }
 }

@@ -20,12 +20,10 @@ class VSAdminBackendController extends VSControllerBackend {
 
 	public function __construct() {
 		parent::__construct();
-		$this->model = VSModel::getInstance()->load($this, 'VSAdminModelBackend');
+		$this->model = VSModel::getInstance()->load($this, 'VSAdminModel');
 	}
 
 	public function index() {
-		$list = $this->model->getAll();
-
 		/*$arr = $this->model->all();
 			foreach ($arr as $key => $value) {
 				d($value);
@@ -43,7 +41,7 @@ class VSAdminBackendController extends VSControllerBackend {
 
 			$this->model->admin_email = 'testabc@vietsol.net';
 		*/
-		$this->view->make(array('list' => $list));
+		$this->view->make(array());
 	}
 
 	public function login() {
@@ -60,7 +58,7 @@ class VSAdminBackendController extends VSControllerBackend {
 		}
 		if (VSAuth::checkRootAuth($this->request->post('email'), $this->request->post('password'))) {
 			VSSession::adminLoggedIn();
-			VSRedirect::to('admin');
+			VSRedirect::to('admin' . SLASH . 'index');
 		} else {
 			VSRedirect::to('admin' . SLASH . 'login');
 		}

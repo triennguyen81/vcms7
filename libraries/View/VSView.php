@@ -78,7 +78,6 @@ class VSView
         $template = self::$__templateEngine->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);
         // render template
         echo $template->render($viewData);
-        exit;
     }
 
     public function render($viewFile, $viewData = array())

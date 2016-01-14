@@ -45,16 +45,14 @@ class StatusTest extends \PHPUnit_Framework_TestCase
         // mock the manager class
         $managerStub = $this->getMock('\Phinx\Migration\Manager', array(), array($this->config, $output));
         $managerStub->expects($this->once())
-                    ->method('printStatus')
-                    ->will($this->returnValue(0));
+                    ->method('printStatus');
 
         $command->setConfig($this->config);
         $command->setManager($managerStub);
 
         $commandTester = new CommandTester($command);
-        $return = $commandTester->execute(array('command' => $command->getName()), array('decorated' => false));
+        $commandTester->execute(array('command' => $command->getName()));
 
-        $this->assertEquals(0, $return);
         $this->assertRegExp('/no environment specified/', $commandTester->getDisplay());
     }
 
@@ -71,15 +69,13 @@ class StatusTest extends \PHPUnit_Framework_TestCase
         // mock the manager class
         $managerStub = $this->getMock('\Phinx\Migration\Manager', array(), array($this->config, $output));
         $managerStub->expects($this->once())
-                    ->method('printStatus')
-                    ->will($this->returnValue(0));
+                    ->method('printStatus');
 
         $command->setConfig($this->config);
         $command->setManager($managerStub);
 
         $commandTester = new CommandTester($command);
-        $return = $commandTester->execute(array('command' => $command->getName(), '--environment' => 'fakeenv'), array('decorated' => false));
-        $this->assertEquals(0, $return);
+        $commandTester->execute(array('command' => $command->getName(), '--environment' => 'fakeenv'));
         $this->assertRegExp('/using environment fakeenv/', $commandTester->getDisplay());
     }
 
@@ -96,15 +92,13 @@ class StatusTest extends \PHPUnit_Framework_TestCase
         // mock the manager class
         $managerStub = $this->getMock('\Phinx\Migration\Manager', array(), array($this->config, $output));
         $managerStub->expects($this->once())
-                    ->method('printStatus')
-                    ->will($this->returnValue(0));
+                    ->method('printStatus');
 
         $command->setConfig($this->config);
         $command->setManager($managerStub);
 
         $commandTester = new CommandTester($command);
-        $return = $commandTester->execute(array('command' => $command->getName(), '--format' => 'json'), array('decorated' => false));
-        $this->assertEquals(0, $return);
+        $commandTester->execute(array('command' => $command->getName(), '--format' => 'json'));
         $this->assertRegExp('/using format json/', $commandTester->getDisplay());
     }
 }

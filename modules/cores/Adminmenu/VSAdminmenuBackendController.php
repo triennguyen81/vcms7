@@ -68,22 +68,11 @@ class VSAdminmenuBackendController extends VSControllerBackend
         $menuData = $this->validate->run($this->request->post(), array(
 			'admin_menus_title' => 'required',
 		));
-        // $menuData['admin_menus_title'] = $menuItem->getTitle();
-        // $menuData['admin_menus_id'] = $menuItem->getId();
+        $menuData['admin_menus_title'] = $menuItem->getTitle();
+        $menuData['admin_menus_id'] = $menuItem->getId();
         if($menuData === false) {
 			$this->view->render('adminmenu/index',array(
                 'errors'    => $this->validate->getErrors('adminmenu_','admin_menus_'),
-                'menudata'  => $menuData,
-                'menus'     => $menus,
-                'edit'      => true
-            ));
-            return;
-        }
-
-        if($menuData['admin_menus_parent_id'] == $menuItem->getId()) {
-            $errorMsg = $this->lang->get('adminmenu_parent_error',"Menu id và parent id không thể trùng nhau");
-            $this->view->render('adminmenu/index',array(
-                'errors'    => array($errorMsg),
                 'menudata'  => $menuData,
                 'menus'     => $menus,
                 'edit'      => true

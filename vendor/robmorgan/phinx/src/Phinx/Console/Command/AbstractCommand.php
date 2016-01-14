@@ -237,6 +237,7 @@ abstract class AbstractCommand extends Command
                 case 'yml':
                 default:
                     $parser = 'yaml';
+                    break;
             }
         }
 
@@ -288,9 +289,9 @@ abstract class AbstractCommand extends Command
             ));
         }
 
-        if (!is_writable($path)) {
+        if (!is_writeable($path)) {
             throw new \InvalidArgumentException(sprintf(
-                'Migration directory "%s" is not writable',
+                'Migration directory "%s" is not writeable',
                 $path
             ));
         }
@@ -311,9 +312,9 @@ abstract class AbstractCommand extends Command
             ));
         }
 
-        if (!is_writable($path)) {
+        if (!is_writeable($path)) {
             throw new \InvalidArgumentException(sprintf(
-                'Seed directory "%s" is not writable',
+                'Seed directory "%s" is not writeable',
                 $path
             ));
         }

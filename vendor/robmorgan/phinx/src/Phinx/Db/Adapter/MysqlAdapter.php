@@ -62,8 +62,6 @@ class MysqlAdapter extends PdoAdapter implements AdapterInterface
     const INT_REGULAR = 4294967295;
     const INT_BIG     = 18446744073709551615;
 
-    const TYPE_YEAR   = 'year';
-
     /**
      * {@inheritdoc}
      */
@@ -341,12 +339,12 @@ class MysqlAdapter extends PdoAdapter implements AdapterInterface
 
             $column = new Column();
             $column->setName($columnInfo['Field'])
-                   ->setNull($columnInfo['Null'] !== 'NO')
+                   ->setNull($columnInfo['Null'] != 'NO')
                    ->setDefault($columnInfo['Default'])
                    ->setType($phinxType['name'])
                    ->setLimit($phinxType['limit']);
 
-            if ($columnInfo['Extra'] === 'auto_increment') {
+            if ($columnInfo['Extra'] == 'auto_increment') {
                 $column->setIdentity(true);
             }
 
@@ -844,11 +842,6 @@ class MysqlAdapter extends PdoAdapter implements AdapterInterface
             case static::PHINX_TYPE_SET:
                 return array('name' => 'set');
                 break;
-            case static::TYPE_YEAR:
-                if (!$limit || in_array($limit, array(2, 4)))
-                    $limit = 4;
-                return array('name' => 'year', 'limit' => $limit);
-                break;
             default:
                 throw new \RuntimeException('The type: "' . $type . '" is not supported.');
         }
@@ -1129,6 +1122,6 @@ class MysqlAdapter extends PdoAdapter implements AdapterInterface
      */
     public function getColumnTypes()
     {
-        return array_merge(parent::getColumnTypes(), array ('enum', 'set', 'year'));
+        return array_merge(parent::getColumnTypes(), array ('enum', 'set'));
     }
 }
