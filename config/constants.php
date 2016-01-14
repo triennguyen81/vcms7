@@ -19,8 +19,12 @@ define('TABLE_PREFIX', 'vcms_');
 define('CONTROLLER', 'Controller');
 //Model constant
 define('MODEL', 'Model');
+//Entity constant
+define('ENTITY', 'Entity');
 //View constant
 define('VIEW', 'View');
+//Module Classes
+define('MODULE_CLASSES', json_encode(array(CONTROLLER, MODEL, ENTITY, VIEW)));
 //Public constant
 define('PUBLIC', 'Public');
 //Backend constant
