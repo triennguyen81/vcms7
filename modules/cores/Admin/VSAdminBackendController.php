@@ -60,7 +60,7 @@ class VSAdminBackendController extends VSControllerBackend {
 		}
 		if (VSAuth::checkRootAuth($this->request->post('email'), $this->request->post('password'))) {
 			VSSession::adminLoggedIn();
-			VSRedirect::to('admin' . SLASH . 'index');
+			VSRedirect::to('admin');
 		} else {
 			VSRedirect::to('admin' . SLASH . 'login');
 		}
