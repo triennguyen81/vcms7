@@ -105,6 +105,7 @@ class VSAdminmenuModel extends VSModelBackend
             $condition = array('admin_menus_status' => 1);
         }
 
+        $requestPath = null;
         if($setActive) {
             $requestPath = VSRequest::getInstance()->vs();
         }
@@ -112,7 +113,7 @@ class VSAdminmenuModel extends VSModelBackend
         $menuData = $this->get(array(),$condition,"ORDER BY admin_menus_parent_id, admin_menus_order");
         foreach($menuData as $k => $v) {
             $menuItem = $this->_makeMenuItem($v);
-            if($requestPath == $menuItem->getPath()) $menuItem->setActive();
+            if($requestPath !== null && $requestPath == $menuItem->getPath()) $menuItem->setActive();
             if($menuItem->getParentId()) {
                 if($menuItem->isActive())
                     $this->_menu[$menuItem->getParentId()]->setActive();

@@ -55,6 +55,7 @@ class VSLanguage {
 		}
 
 		$langGroup = current(explode("_", $key));
+
 		try {
 			$value = $this->__loadLanguageFile($langGroup)->getString(null, $key);
 		} catch (Exception $e) {

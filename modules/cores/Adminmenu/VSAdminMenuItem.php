@@ -67,7 +67,7 @@ class VSAdminMenuItem {
             return;
         }
 
-        $this->__lang->set('adminmenu_item_'.$this->__id,$title);
+        $this->__lang->set('item_'.$this->__id,$title);
         $this->__title = $title;
 
         return true;
@@ -136,7 +136,7 @@ class VSAdminMenuItem {
     public function getTitle($shiftChar='') {
         $level = 1;
         if($this->__parentId) $level = 2;
-        $title = $this->__lang->get('adminmenu_item_'.$this->__id);
+        $title = $this->__lang->get('item_'.$this->__id);
 
         if($shiftChar) return str_repeat($shiftChar,$level).$title;
 
