@@ -99,13 +99,12 @@ class VSEntity {
 		return $mappingData;
 	}
 
-	public function load($object = null, $className = '', $functionName = 'index') {
+	public function load($object=null, $className = '', $functionName = 'index') {
 		$calledClass = get_class($object);
-		if(empty($calledClass)) throw new Exception(__CLASS__."::".__FUNCTION__." - Could not identify the calling model: ".__LINE__);
+		if(empty($calledClass) && empty($className)) throw new Exception(__CLASS__."::".__FUNCTION__." - Could not identify the entity to load: ".__LINE__);
 
 		if (empty($className))
 			$className = VSString::getEntityName($calledClass);
-
 
 		$vsController = VS . CONTROLLER;
 		$vsModel = VS . MODEL;
@@ -114,38 +113,32 @@ class VSEntity {
 			throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - " . $error . ": " . __LINE__);
 		}
 
-		$moduleName = VSString::getModuleName($className);
-		$paths = VSArray::getModulePaths($moduleName, $className);
-		foreach ($paths as $value) {
-			if (file_exists($value)) {
-				//s($value);exit;
-				$vs = new VSLoad($className, $value);
-				$entity = $vs->getInstance();
-				if (method_exists($model, $functionName)) {
-					//s($functionName);exit;
-					$entity->$functionName();
-					//s($model);exit;
-				}
-
-				$fieldMeta = $object->query("SELECT column_name,column_type FROM information_schema.columns WHERE table_name = '".$object->getTableName()."'");
-				$fieldPrefix = str_replace(TABLE_PREFIX,"",$object->getTableName());
-				$columns = array();
-				$properties = array();
-				foreach($fieldMeta as $field) {
-					$type = "string";
-					if(strpos($field['column_type'],'int')!==FALSE) $type = "number";
-
-					$propertyName = str_replace($fieldPrefix,"",$field['column_name']);
-					$propertyName = str_replace(" ","",ucwords(str_replace("_"," ",$propertyName)));
-					$properties[$propertyName] = $type;
-					$columns[$field['column_name']] = $propertyName;
-				}
-				$entity->__setFieldPrefix($fieldPrefix);
-				$entity->__setColumns($columns);
-				$entity->__setProperties($properties);
-
-				return $entity;
+		$entityPath = VSString::getEntityPath($className);
+		if (file_exists($entityPath)) {
+			$vs = new VSLoad($className, $entityPath);
+			$entity = $vs->getInstance();
+			if (method_exists($entity, $functionName)) {
+				$entity->$functionName();
 			}
+
+			$fieldMeta = $object->query("SELECT column_name,column_type FROM information_schema.columns WHERE table_name = '".$object->getTableName()."'");
+			$fieldPrefix = str_replace(TABLE_PREFIX,"",$object->getTableName());
+			$columns = array();
+			$properties = array();
+			foreach($fieldMeta as $field) {
+				$type = "string";
+				if(strpos($field['column_type'],'int')!==FALSE) $type = "number";
+
+				$propertyName = str_replace($fieldPrefix,"",$field['column_name']);
+				$propertyName = str_replace(" ","",ucwords(str_replace("_"," ",$propertyName)));
+				$properties[$propertyName] = $type;
+				$columns[$field['column_name']] = $propertyName;
+			}
+			$entity->__setFieldPrefix($fieldPrefix);
+			$entity->__setColumns($columns);
+			$entity->__setProperties($properties);
+
+			return $entity;
 		}
 		return null;
 	}

@@ -21,8 +21,10 @@ define('CONTROLLER', 'Controller');
 define('MODEL', 'Model');
 //View constant
 define('VIEW', 'View');
+//Entity constant
+define('ENTITY','Entity');
 //Public constant
-define('PUBLIC', 'Public');
+define('FRONTEND', 'Public');
 //Backend constant
 define('BACKEND', 'Backend');
 //Get constant

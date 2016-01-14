@@ -25,33 +25,50 @@ class VSString {
 		parent::__construct();
 	}
 
+	public static function getModelPath($className='') {
+		$moduleName = self::getModuleName($className);
+		$modelName = self::getModelName($className);
+		return self::getModulePath($moduleName).$modelName.PHP_EXT;
+	}
+
+	public static function getModulePath($className='') {
+		$moduleName = self::getModuleName($className);
+		if (in_array($moduleName, json_decode(CORE_MODULES))) {
+			return VS_CORE_PATH . $moduleName . DS;
+		}
+
+		return VS_EXTEND_PATH . $moduleName . DS;
+	}
+
 	/**
 	 * GetModuleName
 	 * @param  string $className
 	 * @return string
 	 */
 	public static function getModuleName($className = '') {
-		$arr = json_decode(MODULE_CLASSES);
+		return str_replace(array(BACKEND.CONTROLLER,FRONTEND.CONTROLLER,VS,MODEL,ENTITY),"",$className);
+
+		// $arr = json_decode(MODULE_CLASSES);
 		//s($arr);exit;
-		foreach ($arr as $key => $value) {
-			if (strpos($className, $value) !== false) {
-				$length = strlen(substr($className, -strlen($value)));
-				$moduleName = substr($className, 2, -$length);
-				$split = preg_split('/(?=[A-Z])/', $moduleName);
-				$moduleNames = array();
-				foreach ($split as $key => $value) {
-					if (!empty($value)) {
-						$moduleNames[] = $value;
-					}
-				}
-
-				/*if (strpos($moduleName, 'Admin')) {
-					                s($className);exit;
-				*/
-
-				return !empty($moduleNames[0]) ? $moduleNames[0] : $moduleName;
-			}
-		}
+		// foreach ($arr as $key => $value) {
+		// 	if (strpos($className, $value) !== false) {
+		// 		$length = strlen(substr($className, -strlen($value)));
+		// 		$moduleName = substr($className, 2, -$length);
+		// 		$split = preg_split('/(?=[A-Z])/', $moduleName);
+		// 		$moduleNames = array();
+		// 		foreach ($split as $key => $value) {
+		// 			if (!empty($value)) {
+		// 				$moduleNames[] = $value;
+		// 			}
+		// 		}
+		//
+		// 		/*if (strpos($moduleName, 'Admin')) {
+		// 			                s($className);exit;
+		// 		*/
+		//
+		// 		return !empty($moduleNames[0]) ? $moduleNames[0] : $moduleName;
+		// 	}
+		// }
 	}
 
 	/**
@@ -69,7 +86,13 @@ class VSString {
 	 * @return string
 	 */
 	public static function getModelName($className = '') {
-		return str_replace(MODEL, CONTROLLER, $className);
+		return str_replace(array(MODEL,BACKEND.CONTROLLER,FRONTEND.CONTROLLER,ENTITY), MODEL, $className);
+	}
+
+	public static function getEntityPath($className='') {
+		$moduleName = self::getModuleName($className);
+		$entityName = self::getEntityName($className);
+		return self::getModulePath($moduleName).$entityName.PHP_EXT;
 	}
 
 	/**
@@ -78,7 +101,7 @@ class VSString {
 	 * @return string
 	 */
 	public static function getEntityName($className = '') {
-		return str_replace(MODEL, ENTITY, $className);
+		return str_replace(array(BACKEND.CONTROLLER,FRONTEND.CONTROLLER,MODEL), ENTITY, $className);
 	}
 
 	/**

@@ -291,21 +291,33 @@ class VSModel {
 				die($error);
 			}
 		}
-		$moduleName = VSString::getModuleName($className);
-		$paths = VSArray::getModulePaths($moduleName, $className);
-		foreach ($paths as $value) {
-			if (file_exists($value)) {
-				//s($value);exit;
-				$vs = new VSLoad($className, $value);
-				$model = $vs->getInstance();
-				if (method_exists($model, $functionName)) {
-					//s($functionName);exit;
-					$model->$functionName();
-					//s($model);exit;
-				}
-				return $model;
+		$modelPath = VSString::getModelPath($className);//ddd($modelPath);
+		if (file_exists($modelPath)) {
+			//s($value);exit;
+			$vs = new VSLoad($className, $modelPath);
+			$model = $vs->getInstance();
+			if (method_exists($model, $functionName)) {
+				//s($functionName);exit;
+				$model->$functionName();
+				//s($model);exit;
 			}
+			return $model;
 		}
+
+		// //$paths = VSArray::getModulePaths($moduleName, $className);
+		// foreach ($paths as $value) {ddd($paths);
+		// 	if (file_exists($value)) {
+		// 		//s($value);exit;
+		// 		$vs = new VSLoad($className, $value);
+		// 		$model = $vs->getInstance();
+		// 		if (method_exists($model, $functionName)) {
+		// 			//s($functionName);exit;
+		// 			$model->$functionName();
+		// 			//s($model);exit;
+		// 		}
+		// 		return $model;
+		// 	}
+		// }
 		return null;
 	}
 }
