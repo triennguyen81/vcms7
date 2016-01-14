@@ -33,6 +33,8 @@ define('BACKEND', 'Backend');
 define('GET', 'GET');
 //Post constant
 define('POST', 'POST');
+//Default Admin Action
+define('DEFAULT_ADMIN_ACTION', 'index');
 //Local dir
 define('LOCAL_DIR', 'vietsol/vcms/');
 //Base URL
