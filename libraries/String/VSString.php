@@ -3,7 +3,7 @@
  * Class VSString
  */
 
-require_once STRING_LIBS_PATH;
+require_once VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'StaticStringy' . PHP_EXT;
 use \Stringy\StaticStringy as S;
 
 class VSString {

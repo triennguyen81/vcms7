@@ -7,7 +7,7 @@
     <!-- Default box -->
     <div class="box">
         <div class="box-header with-border">
-            <h3 class="box-title">Thêm mới Admin</h3>
+            <h3 class="box-title">{{ LANG.get('admin_create_new','Thêm mới Admin') }}</h3>
         </div>
         <form role="form">
             <div class="box-body">
@@ -46,7 +46,7 @@
                 {% for row in list %}
                 <tr>
                     <td>{{ row.getId() }}</td>
-                    <td>test@gmail.com</td>
+                    <td>{{ row.getEmail() }}</td>
                     <td><a href="{{ MODULE_URL }}edit/"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     <td><a href="{{ MODULE_URL }}delete/"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
                 </tr>

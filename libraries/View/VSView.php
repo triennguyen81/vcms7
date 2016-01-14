@@ -5,221 +5,196 @@
  * The part that handles all the output
  */
 
-require_once TEMPLATE_ENGINE_LIBS_PATH;
+require_once VS_VENDOR_PATH . 'Twig' . DS . 'lib' . DS . 'Twig' . DS . 'Autoloader' . PHP_EXT;
 
-class VSView
-{
-    private static $__instance = null;
-    private static $__loader;
-    private static $__templateEngine;
-    public static $loadPath = '';
-    public static $hasCache = 'no';
+class VSView {
+	private static $__instance = null;
+	private static $__loader;
+	private static $__templateEngine;
+	public static $loadPath = '';
+	public static $hasCache = 'no';
 
-    /**
-     * GetInstance
-     * @return $__instance
-     */
-    public static function getInstance($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH)
-    {
-        if (self::$__instance === null) {
-            self::$__instance = new self($object, $path, $cache);
-        }
+	/**
+	 * GetInstance
+	 * @return $__instance
+	 */
+	public static function getInstance($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH) {
+		if (self::$__instance === null) {
+			self::$__instance = new self($object, $path, $cache);
+		}
 
-        return self::$__instance;
-    }
+		return self::$__instance;
+	}
 
-    public function __construct($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH)
-    {
-        if (!self::$__loader && !self::$__templateEngine) {
-            Twig_Autoloader::register();
-            try {
-                self::$__loader         = new Twig_Loader_Filesystem($path);
-                self::$__templateEngine = new Twig_Environment(self::$__loader, array('cache' => $cache, 'debug' => true));
-                // self::$__templateEngine = new Twig_Environment(self::$__loader);
-                self::$__templateEngine->addExtension(new Twig_Extension_Debug());
-            } catch (Exception $e) {
-            }
-        }
-        // set template variables
-        self::addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes/vendor/');
-        self::addGlobal('BASE_URL', BASE_URL);
-    }
+	public function __construct($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH) {
+		if (!self::$__loader && !self::$__templateEngine) {
+			Twig_Autoloader::register();
+			try {
+				self::$__loader = new Twig_Loader_Filesystem($path);
+				self::$__templateEngine = new Twig_Environment(self::$__loader, array('cache' => $cache, 'debug' => true));
+				// self::$__templateEngine = new Twig_Environment(self::$__loader);
+				self::$__templateEngine->addExtension(new Twig_Extension_Debug());
+			} catch (Exception $e) {
+			}
+		}
+		// set template variables
+		self::addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes/vendor/');
+		self::addGlobal('BASE_URL', BASE_URL);
+	}
 
-    public function addGlobal($key, $value)
-    {
-        self::$__templateEngine->addGlobal($key, $value);
-    }
+	public function addGlobal($key, $value) {
+		self::$__templateEngine->addGlobal($key, $value);
+	}
 
-    public function setGlobal($key, $group)
-    {
-        self::addGlobal('SETTING_' . $key, VSConfig::getSetting($key, $group));
-    }
+	public function setGlobal($key, $group) {
+		self::addGlobal('SETTING_' . $key, VSConfig::getSetting($key, $group));
+	}
 
-    public function make($viewData = array())
-    {
-        $trace     = debug_backtrace();
-        $className = $trace[1]['class'];
-        if (strpos($className, CONTROLLER) === false) {
-            die('The View should access from the Controller');
-        }
-        $functionName = $trace[1]['function'];
-        $removes      = array('get', 'post');
-        foreach ($removes as $key => $value) {
-            $functionName = str_replace($value, "", $functionName);
-        }
-        $moduleName = VSString::getModuleName($className);
-        $baseModule = VSString::getModuleURI($moduleName);
-        VSSession::set('MODULE_NAME', strtolower($moduleName));
-        self::addGlobal('BASE_MODULE', $baseModule);
-        self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
-        self::addGlobal('BASE_ACTION', $functionName);
+	public function make($viewData = array()) {
+		$trace = debug_backtrace();
+		$className = $trace[1]['class'];
+		if (strpos($className, CONTROLLER) === false) {
+			die('The View should access from the Controller');
+		}
+		$functionName = $trace[1]['function'];
+		$removes = array('get', 'post');
+		foreach ($removes as $key => $value) {
+			$functionName = str_replace($value, "", $functionName);
+		}
+		$moduleName = VSString::getModuleName($className);
+		$baseModule = VSString::getModuleURI($moduleName);
+		VSSession::set('MODULE_NAME', strtolower($moduleName));
+		self::addGlobal('BASE_MODULE', $baseModule);
+		self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
+		self::addGlobal('BASE_ACTION', $functionName);
 
-        // load template
-        $template = self::$__templateEngine->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);
-        // render template
-        echo $template->render($viewData);
-        exit;
-    }
+		// load template
+		$template = self::$__templateEngine->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);
+		// render template
+		echo $template->render($viewData);
+		exit;
+	}
 
-    public function render($viewFile, $viewData = array())
-    {
-        $views = explode("/", $viewFile);
+	public function render($viewFile, $viewData = array()) {
+		$views = explode("/", $viewFile);
 
-        $baseModule = VSString::getModuleURI(VSRequest::vs(0));
-        self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
+		$baseModule = VSString::getModuleURI(VSRequest::vs(0));
+		self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
 
-        // load template
-        $template = self::$__templateEngine->loadTemplate(ucfirst($views[0]) . DS . strtolower($views[1]) . VIEW_EXT);
-        // render template
-        echo $template->render($viewData);
-        exit;
-    }
+		// load template
+		$template = self::$__templateEngine->loadTemplate(ucfirst($views[0]) . DS . strtolower($views[1]) . VIEW_EXT);
+		// render template
+		echo $template->render($viewData);
+		exit;
+	}
 
-    /**
-     * Similar to render, but accepts an array of separate views to render between the header and footer. Use like
-     * the following: $this->view->renderMulti(array('help/index', 'help/banner'));
-     * @param array $filenames Array of the paths of the to-be-rendered view, usually folder/file(.php) for each
-     * @param array $data Data to be used in the view
-     * @return bool
-     */
-    public function renderMulti($filenames, $data = null)
-    {
-    }
+	/**
+	 * Similar to render, but accepts an array of separate views to render between the header and footer. Use like
+	 * the following: $this->view->renderMulti(array('help/index', 'help/banner'));
+	 * @param array $filenames Array of the paths of the to-be-rendered view, usually folder/file(.php) for each
+	 * @param array $data Data to be used in the view
+	 * @return bool
+	 */
+	public function renderMulti($filenames, $data = null) {
+	}
 
-    /**
-     * Same like render(), but does not include header and footer
-     * @param string $filename Path of the to-be-rendered view, usually folder/file(.php)
-     * @param mixed $data Data to be used in the view
-     */
-    public function renderWithoutHeaderAndFooter($filename, $data = null)
-    {
-    }
+	/**
+	 * Same like render(), but does not include header and footer
+	 * @param string $filename Path of the to-be-rendered view, usually folder/file(.php)
+	 * @param mixed $data Data to be used in the view
+	 */
+	public function renderWithoutHeaderAndFooter($filename, $data = null) {
+	}
 
-    /**
-     * Renders pure JSON to the browser, useful for API construction
-     * @param $data
-     */
-    public function renderJSON($data)
-    {
-        header("Content-Type: application/json");
-        echo json_encode($data);
-    }
+	/**
+	 * Renders pure JSON to the browser, useful for API construction
+	 * @param $data
+	 */
+	public function renderJSON($data) {
+		header("Content-Type: application/json");
+		echo json_encode($data);
+	}
 
-    /**
-     * renders the feedback messages into the view
-     */
-    public function renderFeedbackMessages()
-    {
-    }
+	/**
+	 * renders the feedback messages into the view
+	 */
+	public function renderFeedbackMessages() {
+	}
 
-    /**
-     * Checks if the passed string is the currently active controller.
-     * Useful for handling the navigation's active/non-active link.
-     *
-     * @param string $filename
-     * @param string $navigation_controller
-     *
-     * @return bool Shows if the controller is used or not
-     */
-    public function checkForActiveController($filename, $navigation_controller)
-    {
-    }
+	/**
+	 * Checks if the passed string is the currently active controller.
+	 * Useful for handling the navigation's active/non-active link.
+	 *
+	 * @param string $filename
+	 * @param string $navigation_controller
+	 *
+	 * @return bool Shows if the controller is used or not
+	 */
+	public function checkForActiveController($filename, $navigation_controller) {
+	}
 
-    /**
-     * Checks if the passed string is the currently active controller-action (=method).
-     * Useful for handling the navigation's active/non-active link.
-     *
-     * @param string $filename
-     * @param string $navigation_action
-     *
-     * @return bool Shows if the action/method is used or not
-     */
-    public function checkForActiveAction($filename, $navigation_action)
-    {
-    }
+	/**
+	 * Checks if the passed string is the currently active controller-action (=method).
+	 * Useful for handling the navigation's active/non-active link.
+	 *
+	 * @param string $filename
+	 * @param string $navigation_action
+	 *
+	 * @return bool Shows if the action/method is used or not
+	 */
+	public function checkForActiveAction($filename, $navigation_action) {
+	}
 
-    /**
-     * Checks if the passed string is the currently active controller and controller-action.
-     * Useful for handling the navigation's active/non-active link.
-     *
-     * @param string $filename
-     * @param string $navigation_controller_and_action
-     *
-     * @return bool
-     */
-    public function checkForActiveControllerAndAction($filename, $navigation_controller_and_action)
-    {
-    }
+	/**
+	 * Checks if the passed string is the currently active controller and controller-action.
+	 * Useful for handling the navigation's active/non-active link.
+	 *
+	 * @param string $filename
+	 * @param string $navigation_controller_and_action
+	 *
+	 * @return bool
+	 */
+	public function checkForActiveControllerAndAction($filename, $navigation_controller_and_action) {
+	}
 
-    /**
-     * Converts characters to HTML entities
-     * This is important to avoid XSS attacks, and attempts to inject malicious code in your page.
-     *
-     * @param  string $str The string.
-     * @return string
-     */
-    public function encodeHTML($str)
-    {
-        return htmlentities($str, ENT_QUOTES, 'UTF-8');
-    }
+	/**
+	 * Converts characters to HTML entities
+	 * This is important to avoid XSS attacks, and attempts to inject malicious code in your page.
+	 *
+	 * @param  string $str The string.
+	 * @return string
+	 */
+	public function encodeHTML($str) {
+		return htmlentities($str, ENT_QUOTES, 'UTF-8');
+	}
 
-    public function onCache()
-    {
-    }
+	public function onCache() {
+	}
 
-    public function offCache()
-    {
-    }
+	public function offCache() {
+	}
 
-    public function setPath($path)
-    {
-    }
+	public function setPath($path) {
+	}
 
-    public function resetPath()
-    {
-    }
+	public function resetPath() {
+	}
 
-    public function getPath()
-    {
-    }
+	public function getPath() {
+	}
 
-    public function makeWithPath($viewName = '', $viewData = array(), $path)
-    {
-    }
+	public function makeWithPath($viewName = '', $viewData = array(), $path) {
+	}
 
-    public function parseWithPath($viewName = '', $viewData = array(), $path, $timeLive = 10)
-    {
-    }
+	public function parseWithPath($viewName = '', $viewData = array(), $path, $timeLive = 10) {
+	}
 
-    public function parse($viewName = '', $viewData = array(), $timeLive = 10)
-    {
-    }
+	public function parse($viewName = '', $viewData = array(), $timeLive = 10) {
+	}
 
-    public function loadCache($path)
-    {
-    }
+	public function loadCache($path) {
+	}
 
-    public function saveCache($path)
-    {
-    }
+	public function saveCache($path) {
+	}
 }

@@ -3,7 +3,7 @@
  * Class VSRequest
  */
 
-require_once REQUEST_LIBS_PATH;
+require_once VS_VENDOR_PATH . 'Requests' . DS . 'library' . DS . 'Requests' . PHP_EXT;
 Requests::register_autoloader();
 
 class VSRequest {

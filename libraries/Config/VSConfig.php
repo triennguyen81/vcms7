@@ -3,7 +3,7 @@
  * Class VSConfig
  */
 
-include CONFIG_LIBS_PATH;
+require_once VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_EXT;
 
 error_reporting(E_ALL ^ E_STRICT);
 

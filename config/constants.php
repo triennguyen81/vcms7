@@ -75,31 +75,8 @@ define('VS_PUBLIC_THEME_PATH', VS_THEME_PATH . 'public' . SLASH);
 define('VS_VENDOR_THEME_PATH', VS_THEME_PATH . 'vendor' . SLASH);
 //Please do not change this value
 define('VS_REST_URL', 'http://rest.vietsol.net/');
-//Config library file
-define('CONFIG_LIBS_PATH', VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_EXT);
-//Debug library file
-define('DEBUG_LIBS_PATH', VS_VENDOR_PATH . 'tracy' . DS . 'src' . DS . 'tracy' . PHP_EXT);
 //Vardump library file
 define('VARDUMP_LIBS_PATH', VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT);
-//Database driver library file
-define('DB_DRIVER_PATH', VS_VENDOR_PATH . 'PDO_Class_Wrapper' . DS . 'class' . DS . 'class.pdowrapper' . PHP_EXT);
-//ORM driver library file
-define('ORM_DRIVER_PATH', VS_VENDOR_PATH . 'PDOx' . DS . 'src' . DS . 'pdox.class' . PHP_EXT);
-//String library file
-define('STRING_LIBS_PATH', VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'StaticStringy' . PHP_EXT);
-//Datetime library file
-define('DATETIME_LIBS_PATH', VS_VENDOR_PATH . 'Carbon' . DS . 'src' . DS . 'Carbon' . DS . 'Carbon' . PHP_EXT);
-//Validate library file
-define('VALIDATE_LIBS_PATH', VS_VENDOR_PATH . 'GUMP' . DS . 'gump.class' . PHP_EXT);
-//Utilities library file
-define('UTILITIES_LIBS_PATH', VS_VENDOR_PATH . 'utilphp' . DS . 'src' . DS . 'utilphp' . DS . 'util' . PHP_EXT);
-//Template engine library file
-define('TEMPLATE_ENGINE_LIBS_PATH', VS_VENDOR_PATH . 'Twig' . DS . 'lib' . DS . 'Twig' . DS . 'Autoloader' . PHP_EXT);
-//Curl library file
-define('CURL_LIBS_PATH', VS_VENDOR_PATH . 'php-curl-class' . DS . 'src' . DS . 'Curl' . DS . 'Curl' . PHP_EXT);
-define('MULTI_CURL_LIBS_PATH', VS_VENDOR_PATH . 'php-curl-class' . DS . 'src' . DS . 'Curl' . DS . 'MultiCurl' . PHP_EXT);
-define('CI_ARRAY_LIBS_PATH', VS_VENDOR_PATH . 'php-curl-class' . DS . 'src' . DS . 'Curl' . DS . 'CaseInsensitiveArray' . PHP_EXT);
-define('REQUEST_LIBS_PATH', VS_VENDOR_PATH . 'Requests' . DS . 'library' . DS . 'Requests' . PHP_EXT);
 //FCRUD library file
 define('FRUD_LIBS_PATH', VS_VENDOR_PATH . 'fcrud' . DS . 'fcrud' . DS . 'fcrud-class' . PHP_EXT);
 //Error log

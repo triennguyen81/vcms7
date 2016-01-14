@@ -3,7 +3,7 @@
  * Class VSArray
  */
 
-require_once UTILITIES_LIBS_PATH;
+require_once VS_VENDOR_PATH . 'utilphp' . DS . 'src' . DS . 'utilphp' . DS . 'util' . PHP_EXT;
 use utilphp\util as util;
 
 class VSArray {
