@@ -30,7 +30,7 @@ define('GET', 'GET');
 //Post constant
 define('POST', 'POST');
 //Local dir
-define('LOCAL_DIR', 'vietsol/vcms/');
+define('LOCAL_DIR', 'vcms/');
 //Base URL
 define('BASE_URL', 'http://' . $_SERVER['SERVER_NAME'] . '/' . LOCAL_DIR);
 //Base Admin

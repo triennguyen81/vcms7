@@ -6,7 +6,6 @@
 require_once STRING_LIBS_PATH;
 use \Stringy\StaticStringy as S;
 
-<<<<<<< HEAD
 class VSString {
 	private static $__instance = null;
 
@@ -140,121 +139,6 @@ class VSString {
 
 		return $result;
 	}
-=======
-class VSString
-{
-    public function __construct()
-    {
-    }
-
-    /**
-     * GetModuleName
-     * @param  string $className
-     * @return string
-     */
-    public static function getModuleName($className = '')
-    {
-        $arr = array(CONTROLLER, MODEL, VIEW);
-        foreach ($arr as $key => $value) {
-            if (strpos($className, $value) !== false) {
-                $length      = strlen(substr($className, -strlen($value)));
-                $moduleName  = substr($className, 2, -$length);
-                $split       = preg_split('/(?=[A-Z])/', $moduleName);
-                $moduleNames = array();
-                foreach ($split as $key => $value) {
-                    if (!empty($value)) {
-                        $moduleNames[] = $value;
-                    }
-                }
-
-                /*if (strpos($moduleName, 'Admin')) {
-                s($className);exit;
-                }*/
-
-                return !empty($moduleNames[0]) ? $moduleNames[0] : $moduleName;
-            }
-        }
-    }
-
-    /**
-     * GetModuleURI
-     * @param  string $moduleName
-     * @return string
-     */
-    public static function getModuleURI($moduleName = '')
-    {
-        return '?vs=' . strtolower($moduleName);
-    }
-
-    /**
-     * GetModelName
-     * @param  string $className
-     * @return string
-     */
-    public static function getModelName($className = '')
-    {
-        return str_replace(MODEL, CONTROLLER, $className);
-    }
-
-    public static function getControllerName($className = '')
-    {
-        return str_replace(CONTROLLER, MODEL, $className);
-    }
-
-    /**
-     * GetObjectName
-     * @param  string $className
-     * @return string
-     */
-    public static function getObjectName($className = '')
-    {
-        $object = 'vs' . substr($className, 2, strlen($className));
-        return $object;
-    }
-
-    public static function matchUrls($str = '')
-    {
-        $result = Match::getUrls($str);
-
-        return $result;
-    }
-
-    public static function matchImages($str = '')
-    {
-        $result = Match::getImages($str);
-
-        return $result;
-    }
-
-    public static function matchEmails($str = '')
-    {
-        $result = Match::getEmails($str);
-
-        return $result;
-    }
-
-    public static function jsonToArray($str = '')
-    {
-        if (!isset($str[3])) {
-            return false;
-        }
-
-        if (!preg_match_all('/"(\w+)"\:"(.*?)"/i', $str, $matches)) {
-            return false;
-        }
-
-        $total = count($matches[1]);
-
-        $result = array();
-
-        for ($i = 0; $i < $total; $i++) {
-            $theKey = $matches[1][$i];
-
-            $result[$theKey] = $matches[2][$i];
-        }
-
-        return $result;
-    }
 
     public static function viewToFriendly($total)
     {
@@ -269,8 +153,6 @@ class VSString
         }
 
         return $total;
->>>>>>> c656c6a420708289d2600e38fc4fd8686e6df9a7
-
     }
 
     public static function stripUnicode($str)
