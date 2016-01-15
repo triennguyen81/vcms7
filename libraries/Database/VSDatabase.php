@@ -3,7 +3,7 @@
  * Class VSDatabase
  */
 
-require_once DB_DRIVER_PATH;
+require_once VS_VENDOR_PATH . 'PDO_Class_Wrapper' . DS . 'class' . DS . 'class.pdowrapper' . PHP_EXT;
 
 class VSDatabase
 {
@@ -41,15 +41,18 @@ class VSDatabase
         return self::$__db;
     }
 
-    public static function start() {
+    public static function start()
+    {
         return self::$__db->start();
     }
 
-    public static function back() {
+    public static function back()
+    {
         return self::$__db->back();
     }
 
-    public static function end() {
+    public static function end()
+    {
         return self::$__db->end();
     }
 
