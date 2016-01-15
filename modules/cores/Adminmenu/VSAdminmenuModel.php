@@ -128,7 +128,7 @@ class VSAdminmenuModel extends VSModelBackend
 
         $menuData = $this->get(array(),$condition,"ORDER BY admin_menus_parent_id, admin_menus_order");
         foreach($menuData as $k => $v) {
-            $menuItem = clone $this->_makeMenuItem($v);
+            $menuItem = clone $this->entity->init($v);//ddd($this->entity);//$this->_makeMenuItem($v);
             if($requestPath !== null && $requestPath == $menuItem->getPath()) $menuItem->setActive();
             if($menuItem->getParentId()) {
                 if($menuItem->isActive())
