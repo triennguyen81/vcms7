@@ -1,1 +1,0 @@
-$this->entity = VSEntity::getInstance()->load($this, 'VSAdminEntity');

@@ -10,3 +10,5 @@ cho dữ liệu ra vào đối với get & set.
     đới với VSEntity.
 * Các class thừa kế VSEntity đều phải được load thông qua Model hoặc class gọi buộc phải có method getTableName().
 Tham khảo /modules/cores/Adminmenu/VSAdminmenuEntity.php
+* Call:
+$this->entity = VSEntity::getInstance()->load($this, 'VSAdminEntity');
