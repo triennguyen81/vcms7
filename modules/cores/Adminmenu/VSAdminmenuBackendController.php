@@ -157,7 +157,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
         }
 
         if(!$this->model->insertMenu($menuData)) {
-            $errorMsg = $this->lang->get('adminmenu_insert_error',"Có lỗi xảy ra trong quá trình thêm dữ liệu menu");
+            $errorMsg = $this->lang->t('adminmenu_insert_error',"Có lỗi xảy ra trong quá trình thêm dữ liệu menu");
             $this->setErrors($errorMsg);
             $this->view->make(array(
                 'menudata'  => $menuData,
