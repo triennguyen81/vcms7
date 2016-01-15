@@ -95,6 +95,14 @@ class VSEntity
         }
     }
 
+    public function init($data=array()) {
+        foreach($this->__columns as $k => $v) {
+            $this->{'set'.$v}($data[$k]);
+        }
+
+        return $this;
+    }
+
     public function getMappingData()
     {
         $mappingData      = array();
@@ -166,7 +174,7 @@ class VSEntity
             $entity->__setFieldPrefix($fieldPrefix);
             $entity->__setColumns($columns);
             $entity->__setProperties($properties);
-
+            // ddd($entity->__columns);
             return $entity;
         }
         return null;

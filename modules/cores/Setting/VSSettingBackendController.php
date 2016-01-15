@@ -29,8 +29,6 @@ class VSSettingBackendController extends VSControllerBackend
 
     public function index()
     {
-        /*global $vsSettingModel;
-    $vsSettingModel->set('MAX_UPLOAD_IMG', 10);
-    s($vsSettingModel->get('MAX_UPLOAD_IMG'));*/
+        $this->view->make();
     }
 }
