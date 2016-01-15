@@ -7,13 +7,12 @@ class VSAdminmenuEntity extends VSEntity {
     private $__lang;
     private $__active = FALSE;
     private $__children;
+    private $__ignoredMethods = array('Title');
 
     protected $_parentId;
     protected $_title;
     protected $_path;
     protected $_status;
-    protected $_createdAt;
-    protected $_updatedAt;
 
     /**
 	 * GetInstance
@@ -32,6 +31,10 @@ class VSAdminmenuEntity extends VSEntity {
 
         if(VS_ADMIN) $this->__lang = VSLanguageBackend::getInstance();
         else $this->__lang = VSLanguagePublic::getInstance();
+    }
+
+    public function init($data = array()) {
+        return parent::init($data,$this->__ignoredMethods);
     }
 
     public function isActive() {
@@ -93,7 +96,7 @@ class VSAdminmenuEntity extends VSEntity {
     public function getTitle($shiftChar='') {
         $level = 1;
         if($this->_parentId) $level = 2;
-        $title = $this->__lang->get('adminmenu_item_'.$this->getId());
+        $title = $this->__lang->t('adminmenu_item_'.$this->getId());
 
         if($shiftChar) return str_repeat($shiftChar,$level).$title;
 
