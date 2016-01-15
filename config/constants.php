@@ -27,8 +27,8 @@ define('ENTITY', 'Entity');
 define('VIEW', 'View');
 //Module Classes
 define('MODULE_CLASSES', json_encode(array(CONTROLLER, MODEL, ENTITY, VIEW)));
-//Public constant
-define('PUBLIC', 'Public');
+//Frontend constant
+define('FRONTEND', 'Public');
 //Backend constant
 define('BACKEND', 'Backend');
 //Get constant
