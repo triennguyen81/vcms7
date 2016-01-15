@@ -14,50 +14,50 @@ class VSLoad
      * The name of the class to load
      * @var $__class_name string
      */
-    private $__className = null;
+    private $__class_name = null;
 
     /**
      * The path to the class to load
      * @var $__class_path string
      */
-    private $__classPath = null;
+    private $__class_path = null;
 
     /**
      * Set the name of the class this LazyLoader should proxy
      * at the time of instantiation
      * @param $this->__class_name string
      */
-    public function __construct($className = null, $classPath = null)
+    public function __construct($__class_name = null, $__class_path = null)
     {
-        if (empty($className) && empty($className)) {
+        if (empty($__class_name) && empty($__class_path)) {
             return false;
         }
-        $this->setClassName($className);
-        $this->setClassPath($classPath);
+        $this->setClassName($__class_name);
+        $this->setClassPath($__class_path);
     }
 
-    public function setClassName($className)
+    public function setClassName($__class_name)
     {
-        if (null !== $className) {
-            $this->__className = $className;
+        if (null !== $__class_name) {
+            $this->__class_name = $__class_name;
         }
     }
 
     public function getClassName()
     {
-        return $this->__className;
+        return $this->__class_name;
     }
 
-    public function setClassPath($classPath)
+    public function setClassPath($__class_path)
     {
-        if (null !== $classPath) {
-            $this->__classPath = $classPath;
+        if (null !== $__class_path) {
+            $this->__class_path = $__class_path;
         }
     }
 
     public function getClassPath()
     {
-        return $this->__classPath;
+        return $this->__class_path;
     }
 
     /**
@@ -79,10 +79,10 @@ class VSLoad
      */
     private function initInstance()
     {
-        VSDebug::log('Loaded: ' . $this->__className);
-        require_once $this->__classPath;
-        $className = $this->__className;
-        return new $className();
+        VSDebug::log('Loaded: ' . $this->__class_name);
+        require_once $this->__class_path;
+        $class_name = $this->__class_name;
+        return new $class_name();
     }
 
     /**
@@ -92,7 +92,7 @@ class VSLoad
     public function __call($name, $arguments)
     {
         $this->__instance = $this->getInstance();
-        VSDebug::log('Called: ' . $this->__className . '->' . $name . '(' . print_r($arguments, true) . ');');
+        VSDebug::log('Called: ' . $this->__class_name . '->' . $name . '(' . print_r($arguments, true) . ');');
         return call_user_func_array(
             array($this->__instance, $name),
             $arguments
@@ -105,25 +105,25 @@ class VSLoad
      */
     public function __get($name)
     {
-        VSDebug::log('Getting property: ' . $this->__className . '->' . $name);
+        VSDebug::log('Getting property: ' . $this->__class_name . '->' . $name);
         return $this->getInstance()->$name;
     }
 
     public function __set($name, $value)
     {
-        VSDebug::log('Setting property: ' . $this->__className . '->' . $name);
+        VSDebug::log('Setting property: ' . $this->__class_name . '->' . $name);
         $this->getInstance()->$name = $value;
     }
 
     public function __isset($name)
     {
-        VSDebug::log('Checking isset for property: ' . $this->__className . '->' . $name);
+        VSDebug::log('Checking isset for property: ' . $this->__class_name . '->' . $name);
         return isset($this->getInstance()->$name);
     }
 
     public function __unset($name)
     {
-        VSDebug::log('Unsetting property: ' . $this->__className . '->' . $name);
+        VSDebug::log('Unsetting property: ' . $this->__class_name . '->' . $name);
         unset($this->getInstance()->$name);
     }
 }

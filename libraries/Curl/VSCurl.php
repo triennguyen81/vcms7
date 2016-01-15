@@ -3,29 +3,26 @@
  * Class VSCurl
  */
 
-require_once CURL_LIBS_PATH;
-require_once MULTI_CURL_LIBS_PATH;
-require_once CI_ARRAY_LIBS_PATH;
+require_once VS_VENDOR_PATH . 'php-curl-class' . DS . 'src' . DS . 'Curl' . DS . 'Curl' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'php-curl-class' . DS . 'src' . DS . 'Curl' . DS . 'MultiCurl' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'php-curl-class' . DS . 'src' . DS . 'Curl' . DS . 'CaseInsensitiveArray' . PHP_EXT;
 
-class VSCurl
-{
-    private static $__instance = null;
+class VSCurl {
+	private static $__instance = null;
 
-    /**
-     * GetInstance
-     * @return $__instance
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
+	/**
+	 * GetInstance
+	 * @return $__instance
+	 */
+	public static function getInstance() {
+		if (null === self::$__instance) {
+			self::$__instance = new self();
+		}
 
-        return self::$__instance;
-    }
+		return self::$__instance;
+	}
 
-    public function __construct()
-    {
+	public function __construct() {
 
-    }
+	}
 }

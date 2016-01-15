@@ -20,28 +20,7 @@ class VSAdminBackendController extends VSControllerBackend {
 
 	public function __construct() {
 		parent::__construct();
-		$this->model = VSModel::getInstance()->load($this, 'VSAdminModel');
-	}
-
-	public function index() {
-		/*$arr = $this->model->all();
-			foreach ($arr as $key => $value) {
-				d($value);
-			}
-
-			$arr = $this->model->find(1);
-			d($arr);
-			$arr = $this->model->first();
-			s($arr);
-
-			$this->model->delete($this->model->getLastRowId());
-
-			$this->model->admin_email = 'test@vietsol.net';
-			$id = $this->model->create();
-
-			$this->model->admin_email = 'testabc@vietsol.net';
-		*/
-		$this->view->make(array());
+		$this->model = VSModel::getInstance()->load($this, 'VSAdminModelBackend');
 	}
 
 	public function login() {
@@ -58,7 +37,7 @@ class VSAdminBackendController extends VSControllerBackend {
 		}
 		if (VSAuth::checkRootAuth($this->request->post('email'), $this->request->post('password'))) {
 			VSSession::adminLoggedIn();
-			VSRedirect::to('admin' . SLASH . 'index');
+			VSRedirect::to('admin');
 		} else {
 			VSRedirect::to('admin' . SLASH . 'login');
 		}
@@ -68,4 +47,90 @@ class VSAdminBackendController extends VSControllerBackend {
 		VSSession::adminLoggedOut();
 		VSRedirect::to('admin' . SLASH . 'login');
 	}
+
+	public function index() {
+		$list = $this->model->getAll();
+
+		$this->view->make(array('list' => $list));
+	}
+
+	public function postIndex() {
+		$data = $this->validate->run($this->request->post(), array(
+			'admin_email' => 'required|valid_email',
+		));
+
+		$list = $this->model->getAll();
+
+		if ($data === false) {
+			$this->view->make(array(
+				'errors' => $this->validate->getErrors('admin_', 'admin_'),
+				'data' => $data,
+				'list' => $list,
+			));
+			return;
+		}
+
+		if (!$this->model->create($data)) {
+			$error = $this->lang->get('admin_create_error', "Có lỗi xảy ra trong quá trình thêm dữ liệu!");
+			$this->view->make(array(
+				'errors' => array($error),
+				'data' => $data,
+				'list' => $list,
+			));
+			return;
+		}
+
+		$msg = $this->lang->get('admin_create_success', "Thêm dữ liệu thành công!");
+		$this->view->make(array('success' => $msg, 'list' => $list));
+	}
+
+	public function edit() {
+		$id = $this->request->vs(2);
+		$list = $this->model->getAll();
+		$item = $this->model->getById($id);
+
+		if (!$item) {
+			$errorMsg = $this->lang->get('admin_not_exist', "Dữ liệu mà bạn thao tác không tồn tại");
+			$this->view->render('admin/index', array(
+				'errors' => array($errors),
+				'list' => $list,
+			));
+			return;
+		}
+
+		$data = $item->getMappingData();
+		$data['admin_id'] = $item->getId();
+		$this->view->render('admin/index', array(
+			'list' => $list,
+			'data' => $data,
+			'edit' => true,
+		));
+	}
+
+	public function delete() {
+		$id = $this->request->vs(2);
+		$item = $this->model->getById($id);
+		$list = $this->model->getAll();
+		$this->model->delete($id);
+		/*$errorMsg = "";
+			if (!$item) {
+				$errorMsg = $this->lang->get('admin_not_exist', "Admin mà bạn muốn thao tác không tồn tại");
+				$this->view->render('admin/index', array('errors' => array($errorMsg), 'list' => $list));
+				return;
+			}
+
+			$adminEmail = $item->getEmail();
+			if (!$this->model->delete($id)) {
+				$errorMsg = sprintf($this->lang->get('admin_delete_error', "Có lỗi xảy ra trong quá trình xoá menu %s (#%d)"),
+					$adminEmail, $item->getId());
+				$this->view->render('admin/index', array('errors' => array($errorMsg), 'list' => $list));
+				return;
+			}
+
+			$list = $this->model->getAll();
+			$msg = sprintf($this->lang->get('admin_delete_success', "Admin %s (#%d) đã được xoá thành công"),
+				$adminEmail, $item->getId());
+		*/
+	}
+
 }

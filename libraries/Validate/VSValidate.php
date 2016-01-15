@@ -3,53 +3,48 @@
  * Class VSValidate
  */
 
-require_once VALIDATE_LIBS_PATH;
+require_once VS_VENDOR_PATH . 'GUMP' . DS . 'gump.class' . PHP_EXT;
 
-class VSValidate
-{
-    private static $__instance = null;
-    private static $__validator;
+class VSValidate {
+	private static $__instance = null;
+	private static $__validator;
 
-    /**
-     * GetInstance
-     * @return $__instance
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
+	/**
+	 * GetInstance
+	 * @return $__instance
+	 */
+	public static function getInstance() {
+		if (null === self::$__instance) {
+			self::$__instance = new self();
+		}
 
-        return self::$__instance;
-    }
+		return self::$__instance;
+	}
 
-    public function __construct()
-    {
-        self::$__validator = new GUMP();
-    }
+	public function __construct() {
+		self::$__validator = new GUMP();
+	}
 
-    public static function run($data, $rules)
-    {
-        $data = self::$__validator->sanitize($data);
+	public static function run($data, $rules) {
+		$data = self::$__validator->sanitize($data);
 
-        self::$__validator->validation_rules($rules);
+		self::$__validator->validation_rules($rules);
 
-        $validated = self::$__validator->run($data);
+		$validated = self::$__validator->run($data);
 
-        return $validated;
-    }
+		return $validated;
+	}
 
-    public static function getErrors($fieldPrefix="",$stripPrefix="")
-    {
-        // Added by Tony Nguyen so that error message can use multilingal
-        $errors = self::$__validator->get_errors_array();
-        $errorsResult = array();
-        foreach($errors as $k => $v) {
-            $key = $fieldPrefix.strtolower(str_replace(' ','_',$k)).'_error';
-            $key = str_replace($stripPrefix,"",$key);
-            $errorsResult[$key] = $v;
-        }
-        // d($errorsResult);exit();
-        return $errorsResult;
-    }
+	public static function getErrors($fieldPrefix = "", $stripPrefix = "") {
+		// Added by Tony Nguyen so that error message can use multilingal
+		$errors = self::$__validator->get_errors_array();
+		$errorsResult = array();
+		foreach ($errors as $k => $v) {
+			$key = $fieldPrefix . strtolower(str_replace(' ', '_', $k)) . '_error';
+			$key = str_replace($stripPrefix, "", $key);
+			$errorsResult[$key] = $v;
+		}
+		// d($errorsResult);exit();
+		return $errorsResult;
+	}
 }

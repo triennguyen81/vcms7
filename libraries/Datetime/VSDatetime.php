@@ -3,11 +3,9 @@
  * Class VSDatetime
  */
 
-require_once DATETIME_LIBS_PATH;
+require_once VS_VENDOR_PATH . 'Carbon' . DS . 'src' . DS . 'Carbon' . DS . 'Carbon' . PHP_EXT;
 
-class VSDatetime
-{
-    public function __construct()
-    {
-    }
+class VSDatetime {
+	public function __construct() {
+	}
 }
