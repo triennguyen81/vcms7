@@ -12,7 +12,7 @@ class VSModel
     protected $_primaryKey;
     protected $_variables;
     public static $loadPath = '';
-    public $entity;
+    protected $_entity;
 
     /**
      * GetInstance
