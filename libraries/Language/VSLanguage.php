@@ -48,7 +48,7 @@ class VSLanguage {
 	 * @param $defaultValue (string) - if no string stored, just return default value and save it.
 	 * @return string - language string or default value.
 	 */
-	public function get($key = "", $defaultValue = "") {
+	public function t($key = "", $defaultValue = "") {
 		if (!$key) {
 			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - no key specified to get lang item: " . __LINE__);
 			return $defaultValue;

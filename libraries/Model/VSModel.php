@@ -318,38 +318,20 @@ class VSModel
             $vsController = VS . CONTROLLER;
             $vsModel      = VS . MODEL;
             if (!empty($calledClass) && ($object instanceof $vsController == false) && ($object instanceof $vsModel == false)) {
-                $error = 'The Entity should access from the Controller or Model';
-                VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $error . ": " . __LINE__);
-                die($error);
+                throw new Exception(__CLASS__."::".__FUNCTION__." - The Entity should access from the Controller or Model");
             }
         }
-        $modelPath = VSString::getModelPath($className); //ddd($modelPath);
-        if (file_exists($modelPath)) {
-            //s($value);exit;
-            $vs    = new VSLoad($className, $modelPath);
-            $model = $vs->getInstance();
-            if (method_exists($model, $functionName)) {
-                //s($functionName);exit;
-                $model->$functionName();
-                //s($model);exit;
-            }
-            return $model;
-        }
+        $modelPath = VSString::getModelPath($className);
+        if (!file_exists($modelPath))
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Could not locate module file: ".$modelPath);
 
-        // //$paths = VSArray::getModulePaths($moduleName, $className);
-        // foreach ($paths as $value) {ddd($paths);
-        //     if (file_exists($value)) {
-        //         //s($value);exit;
-        //         $vs = new VSLoad($className, $value);
-        //         $model = $vs->getInstance();
-        //         if (method_exists($model, $functionName)) {
-        //             //s($functionName);exit;
-        //             $model->$functionName();
-        //             //s($model);exit;
-        //         }
-        //         return $model;
-        //     }
-        // }
-        return null;
+        $vs    = new VSLoad($className, $modelPath);
+        $model = $vs->getInstance();
+        if (method_exists($model, $functionName)) {
+            //s($functionName);exit;
+            $model->$functionName();
+            //s($model);exit;
+        }
+        return $model;
     }
 }

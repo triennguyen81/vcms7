@@ -38,7 +38,7 @@ class VSAdminmenuModel extends VSModelBackend
             return;
         }
 
-        $menuItem = $this->_makeMenuItem($data);
+        $menuItem = $this->entity->init($data);
         $result = $this->update($menuItem->getMappingData(),array($this->_primaryKey => $menuItem->getId()));
         if($result === false) return;
 
@@ -88,14 +88,14 @@ class VSAdminmenuModel extends VSModelBackend
             return;
         }
 
-        $menuItem = $this->_makeMenuItem(current($menuData));
+        $menuItem = $this->entity->init(current($menuData));
         $this->_menu[$menuItem->getId()] = $menuItem;
 
         return $menuItem;
     }
 
     public function insertMenu($data = array()) {
-        $menuItem = $this->_makeMenuItem($data);
+        $menuItem = $this->entity->init($data);
 
         // Start transaction
         $this->start();
@@ -128,7 +128,7 @@ class VSAdminmenuModel extends VSModelBackend
 
         $menuData = $this->get(array(),$condition,"ORDER BY admin_menus_parent_id, admin_menus_order");
         foreach($menuData as $k => $v) {
-            $menuItem = clone $this->entity->init($v);//ddd($this->entity);//$this->_makeMenuItem($v);
+            $menuItem = clone $this->entity->init($v);
             if($requestPath !== null && $requestPath == $menuItem->getPath()) $menuItem->setActive();
             if($menuItem->getParentId()) {
                 if($menuItem->isActive())
@@ -140,18 +140,5 @@ class VSAdminmenuModel extends VSModelBackend
         }
 
         return $this->_menu;
-    }
-
-    protected function _makeMenuItem($data=array()) {
-        // $menuItem = new VSAdminMenuEntity();
-
-        $this->entity->setId($data['admin_menus_id']);
-        $this->entity->setParentId($data['admin_menus_parent_id']);
-        $this->entity->setPath($data['admin_menus_path']);
-        $this->entity->setIcon($data['admin_menus_icon']);
-        $this->entity->setOrder($data['admin_menus_order']);
-        $this->entity->setStatus($data['admin_menus_status']);
-
-        return $this->entity;
     }
 }

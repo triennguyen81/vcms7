@@ -95,14 +95,25 @@ class VSEntity
         }
     }
 
-    public function init($data=array()) {
+    /**
+     * Init entity with data (usually data pulled from database).
+     * @param $data (array) - Dataset with field => value.
+     * @param $ignoredMethods (array) - methods want to be ignore to this init (seldom using).
+     * @return VSEntity or inherited class.
+     */
+    public function init($data=array(),$ignoredMethods=array()) {
         foreach($this->__columns as $k => $v) {
+            if(in_array(ucfirst($v),$ignoredMethods)) continue;
             $this->{'set'.$v}($data[$k]);
         }
 
         return $this;
     }
 
+    /**
+     * Fill values from entity's properties to fields of database. Usually using for preparing data to insert, update to database.
+     * @return array of data match with fields in table data that this entity mapped.
+     */
     public function getMappingData()
     {
         $mappingData      = array();

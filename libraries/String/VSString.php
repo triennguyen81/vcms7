@@ -52,7 +52,14 @@ class VSString
      */
     public static function getModuleName($className = '')
     {
-        return str_replace(array(BACKEND . CONTROLLER, FRONTEND . CONTROLLER, VS, MODEL . BACKEND, MODEL . FRONTEND, MODEL, ENTITY), "", $className);
+        return str_replace(array(
+            VS,
+            BACKEND . CONTROLLER,
+            FRONTEND . CONTROLLER,
+            MODEL,
+            MODEL . BACKEND,
+            MODEL . FRONTEND,
+            ENTITY), "", $className);
 
         // $arr = json_decode(MODULE_CLASSES);
         //s($arr);exit;

@@ -23,10 +23,6 @@ class VSModuleItem {
         else $this->__lang = VSLanguagePublic::getInstance();
     }
 
-    public function setId($id=0) {
-        $this->__id = intval($id);
-    }
-
     public function setTitle($title="") {
         if(!$this->__class) {
             VSDebug::log(__CLASS__."::".__FUNCTION__." - Class must be set before setting title: ".__LINE__);
