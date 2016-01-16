@@ -25,7 +25,7 @@ class VSSessionFlash
      * @param string $name
      * @param string $value
      */
-    public function set($name, $value)
+    public static function set($name, $value)
     {
         $msg                              = serialize($value);
         $_SESSION['flash_message'][$name] = $msg;
@@ -37,7 +37,7 @@ class VSSessionFlash
      * @param  string $default
      * @return string
      */
-    public function get($name, $default = null)
+    public static function get($name, $default = null)
     {
         if (!isset($_SESSION['flash_message'][$name])) {
             return null;
@@ -57,7 +57,7 @@ class VSSessionFlash
      * @param  string  $name
      * @return boolean
      */
-    public function has($name)
+    public static function has($name)
     {
         if (!$_SESSION['flash_message'][$name]) {
             return false;

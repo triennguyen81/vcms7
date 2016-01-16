@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSAdminModelBackend
+ * Class VSAdminModel
  */
 
-class VSAdminModelBackend extends VSModelBackend
+class VSAdminModel extends VSModelBackend
 {
     protected $_tableName  = TABLE_PREFIX . 'admin';
     protected $_primaryKey = 'admin_id';
