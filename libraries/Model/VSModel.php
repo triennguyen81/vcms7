@@ -308,6 +308,12 @@ class VSModel
         self::resetPath();
     }
 
+    /**
+     * Load VCMS Model.
+     * @param $argument (mixed) - String or object to identify model to load.
+     * @param $extendModel (string) - Extend model want to load.
+     * @param $functionName (string) - function want to call after loading Model.
+     */
     public function load($argument, $className = '', $functionName = 'index')
     {
         // Argument must be pass to this method
