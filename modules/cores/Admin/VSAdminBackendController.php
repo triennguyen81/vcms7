@@ -72,7 +72,8 @@ class VSAdminBackendController extends VSControllerBackend
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'admin_email' => 'required|valid_email',
+            'admin_email'      => 'required|valid_email',
+            'admin_first_name' => 'required',
         ));
 
         $list = $this->model->getAll();
@@ -102,21 +103,69 @@ class VSAdminBackendController extends VSControllerBackend
         $item = $this->model->getById($id);
 
         if (!$item) {
-            $errorMsg = $this->lang->get('admin_not_exist', "Dữ liệu mà bạn thao tác không tồn tại!");
-            $this->view->render('admin/index', array(
-                'errors' => array($errors),
-                'list'   => $list,
-            ));
-            return;
+            $error = $this->lang->get('admin_insert_error', "Admin mà bạn thao tác không tồn tại!");
+            $this->session_flash->set('errors', array($error));
+            $this->session_flash->set('data', $data);
+            VSRedirect::to('admin');
         }
 
-        $data             = $item->getMappingData();
+        $data = $this->session_flash->get('data');
+        if (empty($data)) {
+            $data = $item->getMappingData();
+        }
         $data['admin_id'] = $item->getId();
+        $msg              = $this->session_flash->get('success');
+        $errors           = $this->session_flash->get('errors');
+        $this->view->render('admin/index', array(
+            'list'    => $list,
+            'success' => $msg,
+            'errors'  => $errors,
+            'data'    => $data,
+        ));
         $this->view->render('admin/index', array(
             'list' => $list,
             'data' => $data,
             'edit' => true,
         ));
+    }
+
+    public function postEdit()
+    {
+        $id   = $this->request->post('admin_id');
+        $list = $this->model->getAll();
+        $item = $this->model->getById($id);
+
+        if (!$item) {
+            $error = $this->lang->get('admin_insert_error', "Admin mà bạn thao tác không tồn tại!");
+            $this->session_flash->set('errors', array($error));
+            $this->session_flash->set('data', $data);
+            VSRedirect::to('admin' . SLASH . 'edit' . SLASH . $id);
+        }
+
+        $data = $this->validate->run($this->request->post(), array(
+            'admin_email'      => 'required|valid_email',
+            'admin_first_name' => 'required',
+        ));
+        if ($data === false) {
+            $this->session_flash->set('errors', $this->validate->getErrors('admin_', 'admin_'));
+            $this->session_flash->set('data', $data);
+            $this->session_flash->set('edit', true);
+            VSRedirect::to('admin' . SLASH . 'edit' . SLASH . $id);
+        }
+
+        if (!$this->model->updateAdmin($item->getId(), $data)) {
+            $error = $this->lang->get('admin_update_error', "Có lỗi xảy ra trong quá trình cập nhật dữ liệu Admin!");
+            $this->session_flash->set('errors', array($error));
+            $this->session_flash->set('data', $data);
+            $this->session_flash->set('edit', true);
+            VSRedirect::to('admin' . SLASH . 'edit' . SLASH . $id);
+        }
+
+        $msg = sprintf($this->lang->get('admin_edit_success', "Admin %s (#%d) được cập nhật thành công"),
+            $item->getEmail(), $item->getId());
+        $this->session_flash->set('success', $msg);
+        $this->model->reset();
+        VSRedirect::to('admin' . SLASH . 'edit' . SLASH . $id);
     }
 
     public function delete()

@@ -19,8 +19,28 @@
                     <label for="admin_password">{{ LANG.get('admin_password','Mật khẩu') }}</label>
                     <input type="password" class="form-control" id="admin_password" name="admin_password" placeholder="">
                 </div>
+                <div class="form-group">
+                    <label for="admin_confirm_password">{{ LANG.get('admin_confirm_password','Nhập lại Mật khẩu') }}</label>
+                    <input type="password" class="form-control" id="admin_confirm_password" name="admin_confirm_password" placeholder="">
+                </div>
+                <div class="form-group">
+                    <label for="admin_first_name">{{ LANG.get('admin_first_name','Tên') }}</label>
+                    <input type="text" class="form-control" id="admin_first_name" name="admin_first_name" placeholder="" value="{{ data.admin_first_name }}">
+                </div>
+                <div class="form-group">
+                    <label for="admin_last_name">{{ LANG.get('admin_last_name','Họ') }}</label>
+                    <input type="text" class="form-control" id="admin_last_name" name="admin_last_name" placeholder="" value="{{ data.admin_last_name }}">
+                </div>
+                <div class="row">
+                    <div class="col-xs-4"><label>{{ LANG.get('admin_status','Trạng thái') }}</label>
+                        <div class="checkbox">
+                          <input type="checkbox" id="admin_status" name="admin_status" class="minimal" {% if data.admin_status %} checked {% endif %}> {{ LANG.get('admin_active',"Kích hoạt") }}
+                        </div>
+                    </div>
+                </div>
             </div>
             <!-- /.box-body -->
+            {% if data.admin_id %}<input type="hidden" id="admin_id" name="admin_id" value="{{ data.admin_id }}" />{% endif %}
             <div class="box-footer">
                 <button type="submit" class="btn btn-primary">{{ LANG.get('admin_save','Lưu') }}</button>
             </div>

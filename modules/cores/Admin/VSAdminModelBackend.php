@@ -15,11 +15,18 @@ class VSAdminModelBackend extends VSModelBackend
         $this->entity = VSEntity::getInstance()->load($this, 'VSAdminEntity');
     }
 
+    public function reset()
+    {
+        $this->_data = array();
+    }
+
     protected function _makeItem($data = array())
     {
-        //s($data);exit;
         $this->entity->setId($data['admin_id']);
         $this->entity->setEmail($data['admin_email']);
+        $this->entity->setFirstName($data['admin_first_name']);
+        $this->entity->setLastName($data['admin_last_name']);
+        $this->entity->setStatus($data['admin_status']);
 
         return $this->entity;
     }
@@ -82,6 +89,23 @@ class VSAdminModelBackend extends VSModelBackend
         }
 
         unset($this->_data[$item->getId()]);
+
+        return true;
+    }
+
+    public function updateAdmin($id = 0, $data = array())
+    {
+        $item = $this->getById($id);
+        if (!$item) {
+            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - Admin with specified id does not exist: " . __LINE__);
+            return;
+        }
+
+        $item   = $this->_makeItem($data);
+        $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
+        if ($result === false) {
+            return;
+        }
 
         return true;
     }
