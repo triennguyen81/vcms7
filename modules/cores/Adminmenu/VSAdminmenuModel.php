@@ -27,10 +27,6 @@ class VSAdminmenuModel extends VSModelBackend
         $this->entity = VSEntity::getInstance()->load($this, 'VSAdminmenuEntity');
     }
 
-    public function reset() {
-        $this->_menu = array();
-    }
-
     public function updateMenu($menuId=0, $data = array()) {
         $menuItem = $this->getMenu($menuId);
         if(!$menuItem) {

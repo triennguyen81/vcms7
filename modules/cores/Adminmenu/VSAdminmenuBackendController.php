@@ -47,11 +47,10 @@ class VSAdminmenuBackendController extends VSControllerBackend
             return;
         }
 
-        $menus = $this->model->getAll();
         $msg = sprintf($this->lang->t('adminmenu_delete_success',"Menu %s (#%d) đã được xoá thành công"),
                 $menuTitle,$menuItem->getId());
         $this->setMessage($msg);
-        $this->view->render('adminmenu/index',array('menus'=>$menus));
+        VSRedirect::to('adminmenu');
     }
 
     public function postEdit() {
@@ -106,9 +105,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
         $msg = sprintf($this->lang->t('adminmenu_edit_success',"Menu %s (#%d) được cập nhật thành công"),
                 $menuItem->getTitle(),$menuItem->getId());
         $this->setMessage($msg);
-        $this->model->reset();
-        $menus = $this->model->getAll();
-        $this->view->render('adminmenu/index',array('menus' => $menus));
+        VSRedirect::to('adminmenu');
     }
 
     public function edit() {
@@ -168,7 +165,6 @@ class VSAdminmenuBackendController extends VSControllerBackend
 
         $msg = $this->lang->t('adminmenu_add_success',"Thêm menu mới thành công");
         $this->setMessage($msg);
-        $menus = $this->model->getAll();
-        $this->view->make(array('menus' => $menus));
+        VSRedirect::to('adminmenu');
     }
 }
