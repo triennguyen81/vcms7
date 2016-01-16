@@ -30,13 +30,13 @@ class VSControllerBackend extends VSController
         $this->view->addGlobal('LANG', $this->lang);
 
         // Load admin menu
-        $adminMenus = VSModel::getInstance()->load($this, 'VSAdminmenuModel')->getAll(true, true);
+        $adminMenus = VSModel::getInstance()->load('VSAdminmenuModel')->getAll(true, true);
         $this->view->addGlobal('MENU', $adminMenus);
     }
 
     public function start()
     {
-        //VSModel::getInstance()->load($this, 'VSSettingModel', 'init');
+        VSModel::getInstance()->load('VSSettingModel',null, 'init');
 
         $controllerName = $this->request->getControllerName();
         $actionName     = $this->request->getActionName();

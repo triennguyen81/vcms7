@@ -30,9 +30,17 @@ class VSString
 
     public static function getModelPath($className = '')
     {
-        $moduleName = self::getModuleName($className);
-        $modelName  = self::getModelName($className);
-        return self::getModulePath($moduleName) . $modelName . PHP_EXT;
+        return self::getModulePath($className) . self::getModelName($className) . PHP_EXT;
+    }
+
+    /**
+     * GetModelName
+     * @param  string $className
+     * @return string
+     */
+    public static function getModelName($className = '')
+    {
+        return str_replace(array(MODEL, BACKEND . CONTROLLER, FRONTEND . CONTROLLER, ENTITY), MODEL, $className);
     }
 
     public static function getModulePath($className = '')
@@ -92,16 +100,6 @@ class VSString
     public static function getModuleURI($moduleName = '')
     {
         return '?vs=' . strtolower($moduleName);
-    }
-
-    /**
-     * GetModelName
-     * @param  string $className
-     * @return string
-     */
-    public static function getModelName($className = '')
-    {
-        return str_replace(array(MODEL, BACKEND . CONTROLLER, FRONTEND . CONTROLLER, ENTITY), MODEL, $className);
     }
 
     public static function getEntityPath($className = '')
