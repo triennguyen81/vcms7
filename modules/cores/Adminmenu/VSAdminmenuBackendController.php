@@ -147,7 +147,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
         if ($menuData === false) {
             $this->setErrors($this->validate->getErrors($this));
 			$this->view->make(array(
-                'menudata'  => $menuData,
+                'menudata'  => $this->request->post(),
                 'menus'     => $menus
             ));
             return;

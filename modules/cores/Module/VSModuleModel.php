@@ -9,11 +9,77 @@ class VSModuleModel extends VSModelBackend
     protected $_primaryKey = 'modules_id';
     protected $_fieldPrefix = 'modules_';
     protected $_modules = array();
+    private $__templateSource = VS_CORE_PATH.'Module'.DS.'Template';
+    private $__rootPath = VS_ROOT_PATH;
 
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this, 'VSModuleEntity');
+    }
+
+    public function createModule($data = array()) {
+        $data['modules_version'] = "1.0.0";
+        $this->_entity->init($data);
+
+        if(!$this->_entity->setTitle($data['modules_title'])) return;
+        if(!$this->_entity->setDescription($data['modules_description'])) {
+            $this->_entity->removeTitle();
+            return;
+        }
+
+        $moduleId = $this->insert($this->_entity->getMappingData());
+
+        if(!$moduleId) {
+            $this->_entity->removeTitle();
+            $this->_entity->removeDescription();
+            return;
+        }
+
+        if(!$this->__createTemplate()) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while creating template for module: ".$this->_entity->getClass());
+        }
+
+        return $moduleId;
+    }
+
+    private function __createTemplate() {
+        $moduleName = $this->_entity->getClass();
+        $moduleTitle = $this->_entity->getTitle();
+
+        if(empty($moduleName)) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - No module's class name to create its template: ".__LINE__);
+            return;
+        }
+
+        $this->__copy($moduleName,$moduleTitle,$this->__templateSource,$this->__rootPath);
+
+        return true;
+    }
+
+    private function __copy($moduleName,$moduleTitle,$src,$dest) {
+        $dir_handle = opendir($src);
+        while ($file = readdir($dir_handle)) {
+            if($file == "." || $file == ".." || $file == "readme.txt") continue;
+
+            $srcFile = $file;
+            $destFile = $file;
+            if(strpos($file,"MN")!==false) $destFile = str_replace("MN",$moduleName,$destFile);
+
+            if (is_dir($src . "/" . $srcFile)) {
+                if (!is_dir($dest . "/" . $destFile))
+                    mkdir($dest . "/" . $destFile);
+                self::__copy($moduleName,$moduleTitle,$src . "/" . $srcFile, $dest . "/" . $destFile);
+            } else {
+                $fileContent = file_get_contents($src . "/" . $srcFile);
+                $fileContent = str_replace('mnk',strtolower($moduleName),$fileContent);
+                $fileContent = str_replace('Mnt',ucwords($moduleTitle),$fileContent);
+                $fileContent = str_replace('MN',$moduleName,$fileContent);
+
+                file_put_contents($dest. "/" . $destFile,$fileContent);
+            }
+        }
+        closedir($dir_handle);
     }
 
     public function getModule($moduleId=0) {

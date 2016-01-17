@@ -7,7 +7,6 @@ class VSAdminmenuEntity extends VSEntity {
     private $__lang;
     private $__active = FALSE;
     private $__children;
-    private $__ignoredMethods = array('Title');
 
     protected $_parentId;
     protected $_title;
@@ -31,10 +30,6 @@ class VSAdminmenuEntity extends VSEntity {
 
         if(VS_ADMIN) $this->__lang = VSLanguageBackend::getInstance();
         else $this->__lang = VSLanguagePublic::getInstance();
-    }
-
-    public function init($data = array()) {
-        return parent::init($data,$this->__ignoredMethods);
     }
 
     public function isActive() {

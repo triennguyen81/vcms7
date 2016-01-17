@@ -8,7 +8,7 @@
     <div class="row">
         <div class="col-md-6">
             <div class="box box-info">
-                <div class="box-header width-border">
+                <div class="box-header with-border">
                     <h3 class="box-title">{% if not edit %}{{ LANG.t('adminmenu_create',"Tạo Menu Mới") }}
                         {% else %}{{ LANG.t('adminmenu_edit',"Chỉnh Sửa Menu: ") }}{{ menudata.admin_menus_title }}{% endif %}
                     </h3>

@@ -27,9 +27,40 @@ class VSModuleBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this, 'VSModuleModel');
     }
 
+    public function postIndex() {
+        $moduleData = $this->validate->run($this->request->post(), array(
+			'modules_title' => 'required',
+            'modules_class' => 'required'
+		));
+
+        $modules = $this->model->getAll();
+
+        if ($moduleData === false) {
+            $this->setErrors($this->validate->getErrors($this));
+			$this->view->make(array(
+                'moduledata'  => $this->request->post(),
+                'modules'     => $modules
+            ));
+            return;
+        }
+
+        if(!$this->model->createModule($moduleData)) {
+            $errorMsg = $this->lang->t('module_create_error',"Có lỗi xảy ra trong quá trình tạo module");
+            $this->setErrors($errorMsg);
+            $this->view->make(array(
+                'moduledata'  => $moduleData,
+                'modules'     => $modules
+            ));
+            return;
+        }
+
+        $msg = $this->lang->t('module_add_success',"Thêm module mới thành công");
+        $this->setMessage($msg);
+        VSRedirect::to('module');
+    }
+
     public function index() {
         $modules = $this->model->getAll();
-        //echo "<pre>";var_dump($modules);exit();
         $this->view->make(array('modules' => $modules));
     }
 
@@ -59,7 +90,7 @@ class VSModuleBackendController extends VSControllerBackend
 
         $forText = ($key=='status')?'':' cho '.$key;
         $success = sprintf($this->lang->t('module_'.$action.'_'.$key.'_success',"Module [%s] được %s%s thành công."),
-                            $moduleName,$actionText,$forText);
+                            $moduleName, $actionText, $forText);
         $this->setMessage($success);
         VSRedirect::to('module');
     }

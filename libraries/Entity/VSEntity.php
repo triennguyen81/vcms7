@@ -77,35 +77,39 @@ class VSEntity
         }
         if (substr($method, 0, 3) == 'set') {
             if (isset($this->$propertyName)) {
-                if ($this->__properties[$property] == 'number') {
+                if ($this->__properties[$property] == 'number')
                     $this->$propertyName = intval($args[0]);
-                } else {
-                    $this->$propertyName = strval($args[0]);
+                elseif($this->__properties[$property] == 'bool') {
+                    $setVal = false;
+                    if(!empty($args[0])) $setVal = true;
+                    $this->$perpertyName = $setVal;
                 }
+                else
+                    $this->$propertyName = strval($args[0]);
 
                 return;
             }
 
-            if ($this->__properties[$property] == 'number') {
+            if ($this->__properties[$property] == 'number')
                 $this->__vars[$property] = intval($args[0]);
-            } else {
-                $this->__vars[$property] = strval($args[0]);
+            elseif($this->__properties[$property] == 'bool') {
+                $setVal = false;
+                if(!empty($args[0])) $setVal = true;
+                $this->__vars[$property] = $setVal;
             }
-
+            else
+                $this->__vars[$property] = strval($args[0]);
         }
     }
 
     /**
      * Init entity with data (usually data pulled from database).
      * @param $data (array) - Dataset with field => value.
-     * @param $ignoredMethods (array) - methods want to be ignore to this init (seldom using).
      * @return VSEntity or inherited class.
      */
-    public function init($data=array(),$ignoredMethods=array()) {
-        foreach($this->__columns as $k => $v) {
-            if(in_array(ucfirst($v),$ignoredMethods)) continue;
+    public function init($data=array()) {
+        foreach($this->__columns as $k => $v)
             $this->{'set'.$v}($data[$k]);
-        }
 
         return $this;
     }
@@ -173,9 +177,10 @@ class VSEntity
             $properties  = array();
             foreach ($fieldMeta as $field) {
                 $type = "string";
-                if (strpos($field['column_type'], 'int') !== false) {
+                if($field['column_type']=='tinyint(1)')
+                    $type = "bool";
+                elseif(strpos($field['column_type'], 'int') !== false)
                     $type = "number";
-                }
 
                 $propertyName                   = str_replace($fieldPrefix, "", $field['column_name']);
                 $propertyName                   = str_replace(" ", "", ucwords(str_replace("_", " ", $propertyName)));

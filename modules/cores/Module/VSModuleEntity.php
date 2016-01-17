@@ -4,14 +4,25 @@
  */
 
 class VSModuleEntity extends VSEntity {
-    protected $_title;
-    protected $_description;
-    protected $_lang;
-    protected $_config;
+    private $__lang;
+    protected $_class;
 
     public function __construct()  {
         if(VS_ADMIN) $this->__lang = VSLanguageBackend::getInstance();
         else $this->__lang = VSLanguagePublic::getInstance();
+    }
+
+    public function setClass($class="") {
+        $class = preg_replace('~[^a-z0-9]+~i', '', $class);
+        $this->_class = ucfirst(strtolower($class));
+    }
+
+    public function removeTitle() {
+        return $this->__lang->remove('module_'.$this->getClass().'_description');
+    }
+
+    public function removeDescription() {
+        return $this->__lang->remove('module_'.$this->getClass().'_title');
     }
 
     public function setTitle($title="") {
@@ -21,7 +32,7 @@ class VSModuleEntity extends VSEntity {
         }
 
         $this->__lang->set('module_'.$this->getClass().'_title',$title);
-        $this->__title = $title;
+        return true;
     }
 
     public function setDescription($description = "") {
@@ -31,7 +42,7 @@ class VSModuleEntity extends VSEntity {
         }
 
         $this->__lang->set('module_'.$this->getClass().'_description',$description);
-        $this->__description = $description;
+        return true;
     }
 
     public function getTitle() {
