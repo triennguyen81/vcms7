@@ -54,8 +54,8 @@ class VSAdminmenuEntity extends VSEntity {
     }
 
     public function addChild($child) {
-        if(get_class($child)!="VSAdminMenuItem") {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - child must be VSAdminMenuItem object: ".__LINE__);
+        if(get_class($child)!="VSAdminmenuEntity") {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - child must be VSAdminmenuEntity object: ".__LINE__);
             return;
         }
         $this->__children[$child->getId()] = $child;

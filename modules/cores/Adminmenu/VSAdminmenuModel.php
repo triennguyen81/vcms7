@@ -134,7 +134,6 @@ class VSAdminmenuModel extends VSModelBackend
             else
                 $this->_menu[$menuItem->getId()] = $menuItem;
         }
-
         return $this->_menu;
     }
 }

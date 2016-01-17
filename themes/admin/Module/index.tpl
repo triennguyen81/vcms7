@@ -26,7 +26,7 @@
                 <div class="row">
                 <label class="col-sm-2 control-label">{{ LANG.t('module_class',"Lớp") }}</label>
                 <div class="col-sm-10">
-                    <input name="modules_class" type="text" class="form-control" />
+                    <input name="modules_class" type="text" class="form-control"{% if edit %} disabled{% endif %} />
                     <p class="help-block">{{ LANG.t('module_class_help',"Ví dụ: product.") }}</p>
                 </div>
             </div>
@@ -38,7 +38,7 @@
                 <div class="row">
                     <label class="col-sm-2 control-label">{{ LANG.t('module_parent',"Lớp cha") }}</label>
                     <div class="col-sm-10">
-                        <select name="modules_parent_class" class="form-control">
+                        <select name="modules_parent_class" class="form-control"{% if edit %} disabled{% endif %}>
                             <option value="0">{{ LANG.t('module_parent_root',"Không kế thừa") }}</option>
                             {% for key, module in modules %}
                             <option value="{{ module.getId() }}">{{ module.getTitle() }}</option>
@@ -66,7 +66,7 @@
         </div>
         <div class="form-group"><div class="row">
             <div class="col-sm-12"><button type="submit" class="btn btn-primary pull-right">
-                {% if not edit %}{{ LANG.t('module_add_btn',"Thêm mới") }}
+                {% if not edit %}{{ LANG.t('module_add_btn',"Tạo") }}
                 {% else %}{{ LANG.t('module_edit_btn',"Sửa") }}{% endif %}
             </button></div></div>
         </div>
@@ -79,15 +79,22 @@
             <div class="box box-default">
                 <div class="box-header with-border">
                     <h3 class="box-title">{{ module.getTitle() }} - v{{ module.getVersion() }}</h3>
+                    <div class="box-tools pull-right">
+                        <a title="{{ LANG.t('module_update','Cập nhật') }}" href="{{ MODULE_URL }}upgrade/{{ module.getId() }}"><i class="fa fa-refresh"></i></a>
+                        <a title="{{ LANG.t('module_setting','Cấu hình') }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}/setting/{{ module.getClass()|lower }}"><i class="fa fa-cog"></i></a>
+                    </div>
                 </div>
                 <div class="box-body">
-                    {{ module.getDescription() }}<br />
+                    {{ module.getDescription() }}
+                </div>
+                <div class="box-footer">
                     {% if module.getIsAdmin() %}<a href="{{ MODULE_URL }}disableadmin/{{ module.getId() }}">{{ LANG.t('module_disable_admin','Tắt Admin') }}</a>
                     {% else %}<a href="{{ MODULE_URL }}enableadmin/{{ module.getId() }}">{{ LANG.t('module_enable_admin','Bật Admin') }}</a>{% endif %} |
                     {% if module.getIsPublic() %}<a href="{{ MODULE_URL }}disablepublic/{{ module.getId() }}">{{ LANG.t('module_disable_public','Tắt Public') }}</a>
                     {% else %}<a href="{{ MODULE_URL }}enablepublic/{{ module.getId() }}">{{ LANG.t('module_enable_public','Bật Public') }}</a>{% endif %} |
                     {% if module.getStatus() %}<a href="{{ MODULE_URL }}disable/{{ module.getId() }}">{{ LANG.t('module_disable_status','Tắt') }}</a>
-                    {% else %}<a href="{{ MODULE_URL }}enable/{{ module.getId() }}">{{ LANG.t('module_enable_status','Bật') }}</a>{% endif %}
+                    {% else %}<a href="{{ MODULE_URL }}enable/{{ module.getId() }}">{{ LANG.t('module_enable_status','Bật') }}</a>{% endif %} |
+                    <a href="{{ MODULE_URL }}edit/{{ module.getId() }}">{{ LANG.t('module_edit','Chỉnh sửa') }}</a>
                 </div>
             </div>
         </div>
