@@ -45,8 +45,14 @@ class VSString
 
     public static function getModulePath($className = '')
     {
-        $moduleName = self::getModuleName($className);
-        if (in_array($moduleName, json_decode(CORE_MODULES))) {
+        $moduleName     = self::getModuleName($className);
+        $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
+        $modules        = VSJson::decode($moduleJsonPath);
+        if (empty($modules['modules_cores']) || !is_array($modules['modules_cores'])) {
+            return VS_EXTEND_PATH . $moduleName . DS;
+        }
+        $modules_cores = $modules['modules_cores'];
+        if (in_array($moduleName, $modules_cores)) {
             return VS_CORE_PATH . $moduleName . DS;
         }
 

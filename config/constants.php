@@ -43,8 +43,6 @@ define('LOCAL_DIR', 'vietsol/vcms/');
 define('BASE_URL', 'http://' . $_SERVER['SERVER_NAME'] . '/' . LOCAL_DIR);
 //Base Admin
 define('BASE_ADMIN', 'vsadmin.php');
-//Core Modules
-define('CORE_MODULES', json_encode(array('Admin', 'Adminmenu', 'Setting')));
 //Base Admin Url
 define('BASE_ADMIN_URL', BASE_URL . BASE_ADMIN);
 //Vendor path constant
