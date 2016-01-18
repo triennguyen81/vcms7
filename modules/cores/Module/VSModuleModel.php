@@ -19,6 +19,7 @@ class VSModuleModel extends VSModelBackend
     }
 
     public function createModule($data = array()) {
+        // Initalize module version
         $data['modules_version'] = "1.0.0";
         $this->_entity->init($data);
 
@@ -43,6 +44,19 @@ class VSModuleModel extends VSModelBackend
         return $moduleId;
     }
 
+    /**
+     * Creating menu for module
+     */
+    private function __creatMenu() {
+        $menuName = $this->_entity->getTitle();
+        $menuPath = strtolower($this->_entity->getClass());
+        $menuModel = VSModel::getInstance()->load('Adminmenu');
+        // First checking if there is parent menu
+    }
+
+    /**
+     * Creating module template.
+     */
     private function __createTemplate() {
         $moduleName = $this->_entity->getClass();
         $moduleTitle = $this->_entity->getTitle();
@@ -57,6 +71,13 @@ class VSModuleModel extends VSModelBackend
         return true;
     }
 
+    /**
+     * Copy template folder & file for module
+     * @param $moduleName (string) - Name of module or its class.
+     * @param $moduleTitle (string) - Title of module.
+     * @param $src (string) - path of template folder.
+     * @param $dest (string) - path to copy to.
+     */
     private function __copy($moduleName,$moduleTitle,$src,$dest) {
         $dir_handle = opendir($src);
         while ($file = readdir($dir_handle)) {
@@ -95,12 +116,19 @@ class VSModuleModel extends VSModelBackend
             return;
         }
 
-        $module = $this->_entity->init(current($moduleData));
+        $module = clone $this->_entity->init(current($moduleData));
         $this->_modules[$module->getId()] = $module;
 
         return $module;
     }
 
+    /**
+     * Update module status.
+     * @param $field (string) - Field to update. Ex: is_admin,is_public,status.
+     * @param $status (bool) - Status to update.
+     * @param $moduleId (int) - Id of module want to update.
+     * @return null or true.
+     */
     public function updateStatus($field="",$status=false,$moduleId=0) {
         $moduleId = intval($moduleId);
         $result = $this->update(array($this->_fieldPrefix.$field => $status),array($this->_primaryKey => $moduleId));

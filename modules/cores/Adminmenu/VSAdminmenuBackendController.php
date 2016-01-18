@@ -22,7 +22,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this, 'VSAdminmenuModel');
+        $this->model = VSModel::getInstance()->load($this);
     }
 
     public function delete() {

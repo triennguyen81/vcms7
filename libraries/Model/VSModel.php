@@ -339,8 +339,9 @@ class VSModel
                 $modelPath = VSString::getModelPath($argument);
                 $loadClass = $argument;
             }
-            elseif(is_object($object)) {
-                $loadClass = get_class($argument);
+            else {
+                $callerClass = get_class($argument);
+                $loadClass = VSString::getModelName($callerClass);
                 $modelPath = VSString::getModelPath($loadClass);
             }
         }
