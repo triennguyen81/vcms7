@@ -12,7 +12,7 @@ class VSModel
     protected $_primaryKey;
     protected $_variables;
     public static $loadPath = '';
-    public $entity;
+    protected $_entity;
 
     /**
      * GetInstance
@@ -308,48 +308,53 @@ class VSModel
         self::resetPath();
     }
 
-    public function load($object = null, $className = '', $functionName = 'index')
+    /**
+     * Load VCMS Model.
+     * @param $argument (mixed) - String or object to identify model to load.
+     * @param $extendModel (string) - Extend model want to load.
+     * @param $functionName (string) - function want to call after loading Model.
+     */
+    public function load($argument, $className = '', $functionName = 'index')
     {
-        if (empty($className)) {
-            $className = VSString::getModelName(get_class($object));
+        // Argument must be pass to this method
+        if(empty($argument))
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Could not identify object for loading Model");
+
+        // Argument must be string or object
+        if(!is_string($argument) && !is_object($argument))
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Argument to load module must be called object or string of model name to identify module path");
+
+        // First identify model path
+        $modelPath = "";
+        $loadClass = "";
+        // Loading extend model
+        if(!empty($className)) {
+            $callerClass = is_object($argument)?get_class($argument):$argument;
+            $modulePath = VSString::getModulePath($callerClass);
+            $modelPath = $modulePath.$className.PHP_EXT;
+            $loadClass = $className;
         }
-        if (!empty($object)) {
-            $calledClass  = get_class($object);
-            $vsController = VS . CONTROLLER;
-            $vsModel      = VS . MODEL;
-            if (!empty($calledClass) && ($object instanceof $vsController == false) && ($object instanceof $vsModel == false)) {
-                $error = 'The Entity should access from the Controller or Model';
-                VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $error . ": " . __LINE__);
-                die($error);
+        else { // Load main model
+            if(is_string($argument)) {
+                $modelPath = VSString::getModelPath($argument);
+                $loadClass = $argument;
             }
-        }
-        $modelPath = VSString::getModelPath($className); //ddd($modelPath);
-        if (file_exists($modelPath)) {
-            //s($value);exit;
-            $vs    = new VSLoad($className, $modelPath);
-            $model = $vs->getInstance();
-            if (method_exists($model, $functionName)) {
-                //s($functionName);exit;
-                $model->$functionName();
-                //s($model);exit;
+            elseif(is_object($object)) {
+                $loadClass = get_class($argument);
+                $modelPath = VSString::getModelPath($loadClass);
             }
-            return $model;
         }
 
-        // //$paths = VSArray::getModulePaths($moduleName, $className);
-        // foreach ($paths as $value) {ddd($paths);
-        //     if (file_exists($value)) {
-        //         //s($value);exit;
-        //         $vs = new VSLoad($className, $value);
-        //         $model = $vs->getInstance();
-        //         if (method_exists($model, $functionName)) {
-        //             //s($functionName);exit;
-        //             $model->$functionName();
-        //             //s($model);exit;
-        //         }
-        //         return $model;
-        //     }
-        // }
-        return null;
+        if (!file_exists($modelPath))
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Could not locate model file: ".$modelPath);
+
+        $vs    = new VSLoad($loadClass, $modelPath);
+        $model = $vs->getInstance();
+        if (method_exists($model, $functionName)) {
+            //s($functionName);exit;
+            $model->$functionName();
+            //s($model);exit;
+        }
+        return $model;
     }
 }

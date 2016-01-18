@@ -12,8 +12,6 @@ class VSAdminmenuEntity extends VSEntity {
     protected $_title;
     protected $_path;
     protected $_status;
-    protected $_createdAt;
-    protected $_updatedAt;
 
     /**
 	 * GetInstance
@@ -56,8 +54,8 @@ class VSAdminmenuEntity extends VSEntity {
     }
 
     public function addChild($child) {
-        if(get_class($child)!="VSAdminMenuItem") {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - child must be VSAdminMenuItem object: ".__LINE__);
+        if(get_class($child)!="VSAdminmenuEntity") {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - child must be VSAdminmenuEntity object: ".__LINE__);
             return;
         }
         $this->__children[$child->getId()] = $child;
@@ -93,7 +91,7 @@ class VSAdminmenuEntity extends VSEntity {
     public function getTitle($shiftChar='') {
         $level = 1;
         if($this->_parentId) $level = 2;
-        $title = $this->__lang->get('adminmenu_item_'.$this->getId());
+        $title = $this->__lang->t('adminmenu_item_'.$this->getId());
 
         if($shiftChar) return str_repeat($shiftChar,$level).$title;
 

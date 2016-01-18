@@ -3,45 +3,44 @@
  * Class VSAdminEntity
  */
 
-class VSAdminEntity extends VSEntity {
-	private $__dataMapping = null;
+class VSAdminEntity extends VSEntity
+{
+    private static $__instance = null;
+    private $__lang;
+    private $__email;
+    protected $_status;
 
-	public function __construct() {
-		if (VS_ADMIN) {
-			$this->__lang = VSLanguageBackend::getInstance();
-		} else {
-			$this->__lang = VSLanguagePublic::getInstance();
-		}
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
 
-	}
+        return self::$__instance;
+    }
 
-	/**
-	 * Get mapping data to insert or update to database.
-	 * Object should be set all properties if you want to map all data
-	 * @return array of data and columns from table schema
-	 */
-	public function getMappingData() {
-		$this->__dataMapping = array();
+    public function __construct()
+    {
+        if (VS_ADMIN) {
+            $this->__lang = VSLanguageBackend::getInstance();
+        } else {
+            $this->__lang = VSLanguagePublic::getInstance();
+        }
+    }
 
-		if ($this->Id) {
-			$this->__dataMapping['admin_id'] = $this->getId();
-		}
+    public function setStatus($status = false)
+    {
+        if ($status) {
+            $status = true;
+        } else {
+            $status = false;
+        }
 
-		if ($this->Email) {
-			$this->__dataMapping['admin_email'] = $this->getEmail();
-		}
-
-		if ($this->Password) {
-			$this->__dataMapping['admin_password'] = $this->getPassword();
-		}
-
-		if ($this->FirstName) {
-			$this->__dataMapping['admin_first_name'] = $this->getFirstName();
-		}
-
-		$this->__dataMapping['admin_status'] = $this->getStatus();
-
-		return $this->__dataMapping;
-	}
+        $this->_status = $status;
+    }
 
 }

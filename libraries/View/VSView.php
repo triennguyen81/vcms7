@@ -68,6 +68,12 @@ class VSView {
 		self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
 		self::addGlobal('BASE_ACTION', $functionName);
 
+		// Check if there is any message need to render
+		if($errors = VSSessionFlash::get('errors'))
+			self::addGlobal('ERRORS',$errors);
+		if($msg = VSSessionFlash::get('message'))
+			self::addGlobal('MESSAGE',$msg);
+
 		// load template
 		$template = self::$__templateEngine->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);
 		// render template
@@ -79,6 +85,12 @@ class VSView {
 
 		$baseModule = VSString::getModuleURI(VSRequest::vs(0));
 		self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
+
+		// Check if there is any message need to render
+		if($errors = VSSessionFlash::get('errors'))
+			self::addGlobal('ERRORS',$errors);
+		if($msg = VSSessionFlash::get('message'))
+			self::addGlobal('MESSAGE',$msg);
 
 		// load template
 		$template = self::$__templateEngine->loadTemplate(ucfirst($views[0]) . DS . strtolower($views[1]) . VIEW_EXT);

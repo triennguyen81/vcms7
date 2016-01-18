@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}font-awesome/css/font-awesome.min.css">
     <!-- Ionicons -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}ionic/release/css/ionicons.min.css">
+    <!-- iCheck for checkboxes and radio inputs -->
+    <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/iCheck/all.css">
     <!-- Theme style -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/dist/css/AdminLTE.min.css">
     <!-- AdminLTE Skins. Choose a skin from the css/skins
@@ -51,18 +53,18 @@
             </section>
             <!-- Main content -->
             <section class="content">
-                {% if errors %}
+                {% if ERRORS %}
                 <div class="alert alert-danger alert-dismissible">
                     <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-                    {% for key, error in errors %}
-                        <p>{{ LANG.get(key,error) }}</p>
+                    {% for error in ERRORS %}
+                        <p>{{ error }}</p>
                     {% endfor %}
                 </div>
                 {% endif %}
-                {% if success %}
+                {% if MESSAGE %}
                 <div class="alert alert-success alert-dismissible">
                     <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-                    <p>{{ success }}</p>
+                    <p>{{ MESSAGE }}</p>
                 </div>
                 {% endif %}
 

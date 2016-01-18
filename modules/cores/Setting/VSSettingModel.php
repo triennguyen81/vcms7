@@ -11,7 +11,7 @@ class VSSettingModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->settingGroup = VSModel::getInstance()->load(null, 'VSSettingGroupModel');
+        $this->settingGroup = VSModel::getInstance()->load($this, 'VSSettingGroupModel');
     }
 
     public function index()

@@ -3,57 +3,57 @@
 <!-- Bootstrap-Iconpicker -->
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/css/bootstrap-iconpicker.min.css"/>
 {% endblock %}
-{% block header %}{{ LANG.get('adminmenu_index_header',"Quản lý menu admin") }} {% endblock %}
+{% block header %}{{ LANG.t('adminmenu_index_header',"Quản lý menu admin") }} {% endblock %}
 {% block body %}
     <div class="row">
         <div class="col-md-6">
             <div class="box box-info">
-                <div class="box-header width-border">
-                    <h3 class="box-title">{% if not edit %}{{ LANG.get('adminmenu_create',"Tạo Menu Mới") }}
-                        {% else %}{{ LANG.get('adminmenu_edit',"Chỉnh Sửa Menu: ") }}{{ menudata.admin_menus_title }}{% endif %}
+                <div class="box-header with-border">
+                    <h3 class="box-title">{% if not edit %}{{ LANG.t('adminmenu_create',"Tạo Menu Mới") }}
+                        {% else %}{{ LANG.t('adminmenu_edit',"Chỉnh Sửa Menu: ") }}{{ menudata.admin_menus_title }}{% endif %}
                     </h3>
                 </div>
                 <div class="box-body">
                     <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit{% endif %}" method="post">
                     {% if menudata.admin_menus_id %}<input type="hidden" name="admin_menus_id" value="{{ menudata.admin_menus_id }}" />{% endif %}
                     <div class="form-group">
-                        <label>{{ LANG.get('adminmenu_title',"Tiêu đề") }}</label>
+                        <label>{{ LANG.t('adminmenu_title',"Tiêu đề") }}</label>
                         <input type="text" class="form-control" name="admin_menus_title" value="{{ menudata.admin_menus_title }}" />
                     </div>
                     <div class="form-group">
-                        <label>{{ LANG.get('adminmenu_parent',"Menu cha") }}</label>
+                        <label>{{ LANG.t('adminmenu_parent',"Menu cha") }}</label>
                         <select class="form-control" name="admin_menus_parent_id">
-                            <option value="0">{{ LANG.get('adminmenu_root',"Root") }}</option>
+                            <option value="0">{{ LANG.t('adminmenu_root',"Root") }}</option>
                             {% for key, menu in menus %}
                             <option value="{{ menu.getId }}"{% if menu.getId == menudata.admin_menus_parent_id %} selected{% endif %}>{{ menu.getTitle('- ') }}</option>
                             {% endfor %}
                         </select>
-                        <p class="help-block">{{ LANG.get('adminmenu_parent_help',"Chọn menu cha") }}</p>
+                        <p class="help-block">{{ LANG.t('adminmenu_parent_help',"Chọn menu cha") }}</p>
                     </div>
                     <div class="form-group">
-                        <label>{{ LANG.get('adminmenu_path',"Đường dẫn") }}</label>
+                        <label>{{ LANG.t('adminmenu_path',"Đường dẫn") }}</label>
                         <input type="text" class="form-control" name="admin_menus_path" value="{{ menudata.admin_menus_path }}" />
-                        <p class="help-block">{{ LANG.get('adminmenu_path_help',"Nhập vào đường dẫn bắt đầu bằng tên Controller. Ví dụ: Adminmenu/index") }}</p>
+                        <p class="help-block">{{ LANG.t('adminmenu_path_help',"Nhập vào đường dẫn bắt đầu bằng tên Controller. Ví dụ: Adminmenu/index") }}</p>
                     </div>
                     <div class="form-group">
-                        <label>{{ LANG.get('adminmenu_icon',"Biểu tượng") }}</label>
+                        <label>{{ LANG.t('adminmenu_icon',"Biểu tượng") }}</label>
 <!-- Button tag -->
 <div id="admin_menus_icon" data-icon="{{ menudata.admin_menus_icon }}" role="iconpicker" data-footer="false" name="admin_menus_icon" data-iconset="fontawesome" data-rows="2" data-cols="12" data-unselected-class="btn-info"></div>
                     </div>
                     <div class="row">
-                        <div class="col-xs-2"><label>{{ LANG.get('adminmenu_order',"Thứ tự") }}</label>
+                        <div class="col-xs-2"><label>{{ LANG.t('adminmenu_order',"Thứ tự") }}</label>
                         <input type="text" class="form-control" name="admin_menus_order" value="{{ menudata.admin_menus_order }}" /></div>
                         <div class="col-xs-1">&nbsp;</div>
-                        <div class="col-xs-4"><label>{{ LANG.get('adminmenu_status',"Trạng thái") }}</label>
+                        <div class="col-xs-4"><label>{{ LANG.t('adminmenu_status',"Trạng thái") }}</label>
                             <div class="checkbox">
-                              <input type="checkbox" name="admin_menus_status"{% if menudata.admin_menus_status %} checked{% endif %}> {{ LANG.get('adminmenu_active',"Kích hoạt") }}
+                              <input type="checkbox" name="admin_menus_status"{% if menudata.admin_menus_status %} checked{% endif %}> {{ LANG.t('adminmenu_active',"Kích hoạt") }}
                           </div></div>
                     </div>
                 </div>
                     <div class="box-footer">
                         <button type="submit" class="btn btn-primary">
-                            {% if not edit %}{{ LANG.get('adminmenu_add_btn',"Thêm mới") }}
-                            {% else %}{{ LANG.get('adminmenu_edit_btn',"Sửa") }}{% endif %}
+                            {% if not edit %}{{ LANG.t('adminmenu_add_btn',"Thêm mới") }}
+                            {% else %}{{ LANG.t('adminmenu_edit_btn',"Sửa") }}{% endif %}
                         </button>
                     </div>
                 </form>
@@ -62,14 +62,14 @@
             <div class="col-md-6">
                 <div class="box box-info">
                     <div class="box-header width-border">
-                        <h3 class="box-title">{{ LANG.get('adminmenu_current_list',"Danh Sách Menu") }}</h3>
+                        <h3 class="box-title">{{ LANG.t('adminmenu_current_list',"Danh Sách Menu") }}</h3>
                     </div>
                     <div class="box-body no-padding">
                         <table class="table">
                             <tr>
-                            <th>{{ LANG.get('adminmenu_title') }}</th>
-                            <th style="width: 40px">{{ LANG.get('adminmenu_edit_action',"Sửa") }}</th>
-                            <th style="width: 40px">{{ LANG.get('adminmenu_delete_action',"Xoá") }}</th>
+                            <th>{{ LANG.t('adminmenu_title') }}</th>
+                            <th style="width: 40px">{{ LANG.t('adminmenu_edit_action',"Sửa") }}</th>
+                            <th style="width: 40px">{{ LANG.t('adminmenu_delete_action',"Xoá") }}</th>
                         </tr>
                         {% for menu in menus %}<tr>
                             <td><b>{{ menu.getTitle() }}</b></td>

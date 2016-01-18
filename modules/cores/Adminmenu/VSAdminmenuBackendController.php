@@ -32,23 +32,25 @@ class VSAdminmenuBackendController extends VSControllerBackend
 
         $errorMsg = "";
         if(!$menuItem) {
-            $errorMsg = $this->lang->get('adminmenu_not_exist',"Menu mà bạn muốn thao tác không tồn tại");
-            $this->view->render('adminmenu/index',array('errors' => array($errorMsg),'menus' => $menus));
+            $errorMsg = $this->lang->t('adminmenu_not_exist',"Menu mà bạn muốn thao tác không tồn tại");
+            $this->setErrors($errorMsg);
+            $this->view->render('adminmenu/index',array('menus' => $menus));
             return;
         }
 
         $menuTitle = $menuItem->getTitle();
         if(!$this->model->deleteMenu($menuId)) {
-            $errorMsg = sprintf($this->lang->get('adminmenu_delete_error',"Có lỗi xảy ra trong quá trình xoá menu %s (#%d)"),
+            $errorMsg = sprintf($this->lang->t('adminmenu_delete_error',"Có lỗi xảy ra trong quá trình xoá menu %s (#%d)"),
                         $menuTitle,$menuItem->getId());
-            $this->view->render('adminmenu/index',array('errors' => array($errorMsg),'menus' => $menus));
+            $this->setErrors($errorMsg);
+            $this->view->render('adminmenu/index',array('menus' => $menus));
             return;
         }
 
-        $menus = $this->model->getAll();
-        $msg = sprintf($this->lang->get('adminmenu_delete_success',"Menu %s (#%d) đã được xoá thành công"),
+        $msg = sprintf($this->lang->t('adminmenu_delete_success',"Menu %s (#%d) đã được xoá thành công"),
                 $menuTitle,$menuItem->getId());
-        $this->view->render('adminmenu/index',array('success' => $msg, 'menus'=>$menus));
+        $this->setMessage($msg);
+        VSRedirect::to('adminmenu');
     }
 
     public function postEdit() {
@@ -57,9 +59,9 @@ class VSAdminmenuBackendController extends VSControllerBackend
         $menuItem = $this->model->getMenu($menuId);
 
         if(!$menuItem) {
-            $errorMsg = $this->lang->get('adminmenu_not_exist',"Menu mà bạn thao tác không tồn tại");
+            $errorMsg = $this->lang->t('adminmenu_not_exist',"Menu mà bạn thao tác không tồn tại");
+            $this->setErrors($errorMsg);
             $this->view->render('adminmenu/index',array(
-                            'errors'    => array($errorMsg),
                             'menus'     => $menus
                         ));
             return;
@@ -68,11 +70,9 @@ class VSAdminmenuBackendController extends VSControllerBackend
         $menuData = $this->validate->run($this->request->post(), array(
 			'admin_menus_title' => 'required',
 		));
-        // $menuData['admin_menus_title'] = $menuItem->getTitle();
-        // $menuData['admin_menus_id'] = $menuItem->getId();
         if($menuData === false) {
+            $this->setErrors($this->validate->getErrors($this));
 			$this->view->render('adminmenu/index',array(
-                'errors'    => $this->validate->getErrors('adminmenu_','admin_menus_'),
                 'menudata'  => $menuData,
                 'menus'     => $menus,
                 'edit'      => true
@@ -81,9 +81,9 @@ class VSAdminmenuBackendController extends VSControllerBackend
         }
 
         if($menuData['admin_menus_parent_id'] == $menuItem->getId()) {
-            $errorMsg = $this->lang->get('adminmenu_parent_error',"Menu id và parent id không thể trùng nhau");
+            $errorMsg = $this->lang->t('adminmenu_parent_error',"Menu id và parent id không thể trùng nhau");
+            $this->setErrors($errorMsg);
             $this->view->render('adminmenu/index',array(
-                'errors'    => array($errorMsg),
                 'menudata'  => $menuData,
                 'menus'     => $menus,
                 'edit'      => true
@@ -92,9 +92,9 @@ class VSAdminmenuBackendController extends VSControllerBackend
         }
 
         if(!$this->model->updateMenu($menuItem->getId(),$menuData)) {
-            $errorMsg = $this->lang->get('adminmenu_update_error',"Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu");
+            $errorMsg = $this->lang->t('adminmenu_update_error',"Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu");
+            $this->setErrors($errorMsg);
             $this->view->render('adminmenu/index',array(
-                'errors'    => array($errorMsg),
                 'menudata'  => $menuData,
                 'menus'     => $menus,
                 'edit'      => true
@@ -102,11 +102,10 @@ class VSAdminmenuBackendController extends VSControllerBackend
             return;
         }
 
-        $msg = sprintf($this->lang->get('adminmenu_edit_success',"Menu %s (#%d) được cập nhật thành công"),
+        $msg = sprintf($this->lang->t('adminmenu_edit_success',"Menu %s (#%d) được cập nhật thành công"),
                 $menuItem->getTitle(),$menuItem->getId());
-        $this->model->reset();
-        $menus = $this->model->getAll();
-        $this->view->render('adminmenu/index',array('success' => $msg,'menus' => $menus));
+        $this->setMessage($msg);
+        VSRedirect::to('adminmenu');
     }
 
     public function edit() {
@@ -115,11 +114,9 @@ class VSAdminmenuBackendController extends VSControllerBackend
         $menuItem = $this->model->getMenu($menuId);
 
         if(!$menuItem) {
-            $errorMsg = $this->lang->get('adminmenu_not_exist',"Menu mà bạn thao tác không tồn tại");
-            $this->view->render('adminmenu/index',array(
-                            'errors'    => array($errors),
-                            'menus'     => $menus
-                        ));
+            $errorMsg = $this->lang->t('adminmenu_not_exist',"Menu mà bạn thao tác không tồn tại");
+            $this->setErrors($errorMsg);
+            $this->view->render('adminmenu/index',array('menus' => $menus));
             return;
         }
 
@@ -148,26 +145,26 @@ class VSAdminmenuBackendController extends VSControllerBackend
         $menus = $this->model->getAll();
 
         if ($menuData === false) {
+            $this->setErrors($this->validate->getErrors($this));
 			$this->view->make(array(
-                'errors'    => $this->validate->getErrors('adminmenu_','admin_menus_'),
-                'menudata'  => $menuData,
+                'menudata'  => $this->request->post(),
                 'menus'     => $menus
             ));
             return;
         }
 
         if(!$this->model->insertMenu($menuData)) {
-            $error = $this->lang->get('adminmenu_insert_error',"Có lỗi xảy ra trong quá trình thêm dữ liệu menu");
+            $errorMsg = $this->lang->t('adminmenu_insert_error',"Có lỗi xảy ra trong quá trình thêm dữ liệu menu");
+            $this->setErrors($errorMsg);
             $this->view->make(array(
-                'errors'    => array($error),
                 'menudata'  => $menuData,
                 'menus'     => $menus
             ));
             return;
         }
 
-        $msg = $this->lang->get('adminmenu_add_success',"Thêm menu mới thành công");
-        $menus = $this->model->getAll();
-        $this->view->make(array('success' => $msg,'menus' => $menus));
+        $msg = $this->lang->t('adminmenu_add_success',"Thêm menu mới thành công");
+        $this->setMessage($msg);
+        VSRedirect::to('adminmenu');
     }
 }

@@ -33,7 +33,31 @@ class VSController {
 		$this->validate = VSValidate::getInstance();
 		$this->request = VSRequest::getInstance();
 		$this->session = VSSession::getInstance();
-		$this->session_flash = VSSessionFlash::getInstance();
+		//$this->session_flash = VSSessionFlash::getInstance();
+	}
+
+	// public function getErrors() {
+	// 	return VSSessionFlash::get('errors');
+	// }
+	//
+	// public function getMessage() {
+	// 	return VSSessionFlash::get('success');
+	// }
+
+	public function setMessage($msg = "") {
+		VSSessionFlash::set('message',$msg);
+	}
+
+	public function setErrors($errorMsgs = null) {
+		if(empty($errorMsgs)) return;
+
+		$storedMsgs = VSSessionFlash::get('errors');
+		if(empty($storedMsgs)) $storedMsgs = array();
+
+		if(is_array($errorMsgs)) $storedMsgs = array_merge($storedMsgs,$errorMsgs);
+		else $storedMsgs[] = (string)$errorMsgs;
+
+		VSSessionFlash::set('errors',$storedMsgs);
 	}
 
 	public static function getClassName() {
