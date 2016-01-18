@@ -8,7 +8,9 @@ class VSLoad
      * Where the instance of the actual class is stored.
      * @var $__instance object
      */
-    private $__instance = null;
+    private static $__instance = null;
+
+    private static $__loadedClasses = array();
 
     /**
      * The name of the class to load
@@ -27,13 +29,8 @@ class VSLoad
      * at the time of instantiation
      * @param $this->__className string
      */
-    public function __construct($__className = null, $__classPath = null)
+    protected function __construct()
     {
-        if (empty($__className) && empty($__classPath)) {
-            return false;
-        }
-        $this->setClassName($__className);
-        $this->setClassPath($__classPath);
     }
 
     public function setClassName($__className)
@@ -65,65 +62,36 @@ class VSLoad
      * If the instance does not already exist then it is initialised.
      * @return object An instance of the class this LazyLoader is proxying
      */
-    public function getInstance()
+    public static function getInstance()
     {
-        if (null === $this->__instance) {
-            $this->__instance = $this->initInstance();
+        if (null === self::$__instance) {
+            self::$__instance = new self();
         }
-        return $this->__instance;
+
+        return self::$__instance;
+    }
+
+    public function load($className = null, $classPath = null) {
+        if (empty($className) && empty($classPath))
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Class name or path not found: ".__LINE__);
+
+        $this->setClassName($className);
+        $this->setClassPath($classPath);
+        if(!isset($this->__loadedClasses[$className]))
+            $this->__loadedClasses[$className] = $this->__initInstance();
+
+        return $this->__loadedClasses[$className];
     }
 
     /**
      * Load an instance of the class that is being proxied.
      * @return object An instance of the class this LazyLoader is proxying
      */
-    private function initInstance()
+    private function __initInstance()
     {
         VSDebug::log('Loaded: ' . $this->__className);
         require_once $this->__classPath;
         $className = $this->__className;
         return new $className();
-    }
-
-    /**
-     * Magic Method to call functions on the class that is being proxied.
-     * @return mixed Whatever the requested method would normally return
-     */
-    public function __call($name, $arguments)
-    {
-        $this->__instance = $this->getInstance();
-        VSDebug::log('Called: ' . $this->__className . '->' . $name . '(' . print_r($arguments, true) . ');');
-        return call_user_func_array(
-            array($this->__instance, $name),
-            $arguments
-        );
-    }
-
-    /**
-     * These are the standard PHP Magic Methods to access
-     * the class properties of the class that is being proxied.
-     */
-    public function __get($name)
-    {
-        VSDebug::log('Getting property: ' . $this->__className . '->' . $name);
-        return $this->getInstance()->$name;
-    }
-
-    public function __set($name, $value)
-    {
-        VSDebug::log('Setting property: ' . $this->__className . '->' . $name);
-        $this->getInstance()->$name = $value;
-    }
-
-    public function __isset($name)
-    {
-        VSDebug::log('Checking isset for property: ' . $this->__className . '->' . $name);
-        return isset($this->getInstance()->$name);
-    }
-
-    public function __unset($name)
-    {
-        VSDebug::log('Unsetting property: ' . $this->__className . '->' . $name);
-        unset($this->getInstance()->$name);
     }
 }

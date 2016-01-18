@@ -50,7 +50,8 @@ class VSModuleModel extends VSModelBackend
     private function __creatMenu() {
         $menuName = $this->_entity->getTitle();
         $menuPath = strtolower($this->_entity->getClass());
-        $menuModel = VSModel::getInstance()->load('Adminmenu');
+
+        $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
         // First checking if there is parent menu
     }
 

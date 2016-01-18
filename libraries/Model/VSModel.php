@@ -349,8 +349,7 @@ class VSModel
         if (!file_exists($modelPath))
             throw new Exception(__CLASS__."::".__FUNCTION__." - Could not locate model file: ".$modelPath);
 
-        $vs    = new VSLoad($loadClass, $modelPath);
-        $model = $vs->getInstance();
+        $model = VSLoad::getInstance()->load($loadClass, $modelPath);
         if (method_exists($model, $functionName)) {
             //s($functionName);exit;
             $model->$functionName();
