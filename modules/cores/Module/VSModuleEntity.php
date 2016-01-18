@@ -17,6 +17,10 @@ class VSModuleEntity extends VSEntity {
         return $this->__upToDate;
     }
 
+    /**
+     * Check if this module is up to date and set its status.
+     * @return $this (VSModuleEntity) - Module entity.
+     */
     public function checkUpdate() {
         $data = array('version' => $this->getVersion());
 		$response = VSRequest::getInstance()->doPost($data, VS_REST_URL . 'module/');
@@ -28,7 +32,7 @@ class VSModuleEntity extends VSEntity {
     }
 
     public function isAdmin() {
-        return $this->getIsAdmmin();
+        return $this->getIsAdmin();
     }
 
     public function isPublic() {

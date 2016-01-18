@@ -54,6 +54,11 @@ class VSAdminmenuBackendController extends VSControllerBackend
     }
 
     public function postEdit() {
+        if($this->request->post('cancel')) {
+            VSRedirect::to('adminmenu');
+            return;
+        }
+
         $menuId = $this->request->post('admin_menus_id');
         $menus = $this->model->getAll();
         $menuItem = $this->model->getMenu($menuId);
