@@ -8,14 +8,20 @@ class VSModuleModel extends VSModelBackend
     protected $_tableName  = TABLE_PREFIX . 'modules';
     protected $_primaryKey = 'modules_id';
     protected $_fieldPrefix = 'modules_';
+
     protected $_modules = array();
+
     private $__templateSource = VS_CORE_PATH.'Module'.DS.'Template';
     private $__rootPath = VS_ROOT_PATH;
+    private $__lang;
 
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this, 'VSModuleEntity');
+
+        if(VS_ADMIN) $this->__lang = VSLanguageBackend::getInstance();
+        else $this->__lang = VSLanguagePublic::getInstance();
     }
 
     public function createModule($data = array()) {
@@ -37,7 +43,12 @@ class VSModuleModel extends VSModelBackend
             return;
         }
 
+        $this->_entity->setId($moduleId);
         if(!$this->__createTemplate()) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while creating template for module: ".$this->_entity->getClass());
+        }
+
+        if(!$this->__createMenu()) {
             VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while creating template for module: ".$this->_entity->getClass());
         }
 
@@ -47,12 +58,49 @@ class VSModuleModel extends VSModelBackend
     /**
      * Creating menu for module
      */
-    private function __creatMenu() {
-        $menuName = $this->_entity->getTitle();
+    private function __createMenu() {
+        $menuTitle = $this->_entity->getTitle();
         $menuPath = strtolower($this->_entity->getClass());
+        $menuOrder = $this->_entity->getId();
 
         $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
         // First checking if there is parent menu
+        $parentMenu = $menuModel->getMenuByPath('vcmsothers');
+        if(empty($parentMenu)) {
+            // Creating it
+            $parentMenuData = array(
+                'admin_menus_title'     => $this->__lang->t('adminmenu_vcmsother',"Chức năng khác"),
+                'admin_menus_parent_id' => 0,
+                'admin_menus_path'      => 'vcmsothers',
+                'admin_menus_icon'      => 'fa-chevron-circle-down',
+                'admin_menus_order'     => 1000,
+                'admin_menus_status'    => 1
+            );
+
+            if(!$parentMenuId = $menuModel->insertMenu($parentMenuData)) {
+                VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while creating VCMS Other menu: ".__LINE__);
+                return;
+            }
+
+            $parentMenu = $menuModel->getMenu($parentMenuId);
+        }
+
+        // Creating menu for this module
+        $menuData = array(
+            'admin_menus_title'     => $menuTitle,
+            'admin_menus_parent_id' => $parentMenu->getId(),
+            'admin_menus_path'      => $menuPath,
+            'admin_menus_icon'      => 'fa-cube',
+            'admin_menus_order'     => $menuOrder,
+            'admin_menus_status'    => 1
+        );
+
+        if(!$menuModel->insertMenu($menuData)) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while creating menu for module: ".__LINE__);
+            return;
+        }
+
+        return true;
     }
 
     /**
