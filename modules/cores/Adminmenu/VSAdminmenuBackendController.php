@@ -22,7 +22,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this, 'VSAdminmenuModel');
+        $this->model = VSModel::getInstance()->load($this);
     }
 
     public function delete() {
@@ -54,6 +54,11 @@ class VSAdminmenuBackendController extends VSControllerBackend
     }
 
     public function postEdit() {
+        if($this->request->post('cancel')) {
+            VSRedirect::to('adminmenu');
+            return;
+        }
+
         $menuId = $this->request->post('admin_menus_id');
         $menus = $this->model->getAll();
         $menuItem = $this->model->getMenu($menuId);

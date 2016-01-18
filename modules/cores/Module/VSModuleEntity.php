@@ -5,6 +5,7 @@
 
 class VSModuleEntity extends VSEntity {
     private $__lang;
+    private $__upToDate;
     protected $_class;
 
     public function __construct()  {
@@ -12,8 +13,26 @@ class VSModuleEntity extends VSEntity {
         else $this->__lang = VSLanguagePublic::getInstance();
     }
 
+    public function isUpToDate() {
+        return $this->__upToDate;
+    }
+
+    /**
+     * Check if this module is up to date and set its status.
+     * @return $this (VSModuleEntity) - Module entity.
+     */
+    public function checkUpdate() {
+        $data = array('version' => $this->getVersion());
+		$response = VSRequest::getInstance()->doPost($data, VS_REST_URL . 'module/');
+		$result = json_decode($response->body, true)['up_to_date'];
+
+        $this->__upToDate = $result;
+
+        return $this;
+    }
+
     public function isAdmin() {
-        return $this->getIsAdmmin();
+        return $this->getIsAdmin();
     }
 
     public function isPublic() {

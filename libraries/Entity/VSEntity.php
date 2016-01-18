@@ -165,8 +165,7 @@ class VSEntity
 
         $entityPath = VSString::getEntityPath($className);
         if (file_exists($entityPath)) {
-            $vs     = new VSLoad($className, $entityPath);
-            $entity = $vs->getInstance();
+            $entity     = VSLoad::getInstance()->load($className, $entityPath);
             if (method_exists($entity, $functionName)) {
                 $entity->$functionName();
             }

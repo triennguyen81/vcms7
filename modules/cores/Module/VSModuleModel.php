@@ -8,17 +8,24 @@ class VSModuleModel extends VSModelBackend
     protected $_tableName  = TABLE_PREFIX . 'modules';
     protected $_primaryKey = 'modules_id';
     protected $_fieldPrefix = 'modules_';
+
     protected $_modules = array();
+
     private $__templateSource = VS_CORE_PATH.'Module'.DS.'Template';
     private $__rootPath = VS_ROOT_PATH;
+    private $__lang;
 
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this, 'VSModuleEntity');
+
+        if(VS_ADMIN) $this->__lang = VSLanguageBackend::getInstance();
+        else $this->__lang = VSLanguagePublic::getInstance();
     }
 
     public function createModule($data = array()) {
+        // Initalize module version
         $data['modules_version'] = "1.0.0";
         $this->_entity->init($data);
 
@@ -36,13 +43,69 @@ class VSModuleModel extends VSModelBackend
             return;
         }
 
+        $this->_entity->setId($moduleId);
         if(!$this->__createTemplate()) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while creating template for module: ".$this->_entity->getClass());
+        }
+
+        if(!$this->__createMenu()) {
             VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while creating template for module: ".$this->_entity->getClass());
         }
 
         return $moduleId;
     }
 
+    /**
+     * Creating menu for module
+     */
+    private function __createMenu() {
+        $menuTitle = $this->_entity->getTitle();
+        $menuPath = strtolower($this->_entity->getClass());
+        $menuOrder = $this->_entity->getId();
+
+        $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
+        // First checking if there is parent menu
+        $parentMenu = $menuModel->getMenuByPath('vcmsothers');
+        if(empty($parentMenu)) {
+            // Creating it
+            $parentMenuData = array(
+                'admin_menus_title'     => $this->__lang->t('adminmenu_vcmsother',"Chức năng khác"),
+                'admin_menus_parent_id' => 0,
+                'admin_menus_path'      => 'vcmsothers',
+                'admin_menus_icon'      => 'fa-chevron-circle-down',
+                'admin_menus_order'     => 1000,
+                'admin_menus_status'    => 1
+            );
+
+            if(!$parentMenuId = $menuModel->insertMenu($parentMenuData)) {
+                VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while creating VCMS Other menu: ".__LINE__);
+                return;
+            }
+
+            $parentMenu = $menuModel->getMenu($parentMenuId);
+        }
+
+        // Creating menu for this module
+        $menuData = array(
+            'admin_menus_title'     => $menuTitle,
+            'admin_menus_parent_id' => $parentMenu->getId(),
+            'admin_menus_path'      => $menuPath,
+            'admin_menus_icon'      => 'fa-cube',
+            'admin_menus_order'     => $menuOrder,
+            'admin_menus_status'    => 1
+        );
+
+        if(!$menuModel->insertMenu($menuData)) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while creating menu for module: ".__LINE__);
+            return;
+        }
+
+        return true;
+    }
+
+    /**
+     * Creating module template.
+     */
     private function __createTemplate() {
         $moduleName = $this->_entity->getClass();
         $moduleTitle = $this->_entity->getTitle();
@@ -57,6 +120,13 @@ class VSModuleModel extends VSModelBackend
         return true;
     }
 
+    /**
+     * Copy template folder & file for module
+     * @param $moduleName (string) - Name of module or its class.
+     * @param $moduleTitle (string) - Title of module.
+     * @param $src (string) - path of template folder.
+     * @param $dest (string) - path to copy to.
+     */
     private function __copy($moduleName,$moduleTitle,$src,$dest) {
         $dir_handle = opendir($src);
         while ($file = readdir($dir_handle)) {
@@ -95,12 +165,19 @@ class VSModuleModel extends VSModelBackend
             return;
         }
 
-        $module = $this->_entity->init(current($moduleData));
+        $module = clone $this->_entity->init(current($moduleData));
         $this->_modules[$module->getId()] = $module;
 
         return $module;
     }
 
+    /**
+     * Update module status.
+     * @param $field (string) - Field to update. Ex: is_admin,is_public,status.
+     * @param $status (bool) - Status to update.
+     * @param $moduleId (int) - Id of module want to update.
+     * @return null or true.
+     */
     public function updateStatus($field="",$status=false,$moduleId=0) {
         $moduleId = intval($moduleId);
         $result = $this->update(array($this->_fieldPrefix.$field => $status),array($this->_primaryKey => $moduleId));
@@ -113,6 +190,7 @@ class VSModuleModel extends VSModelBackend
         $modulesData = $this->get(array(),array(),"ORDER BY modules_class");
         foreach($modulesData as $k => $v) {
             $moduleItem = clone $this->_entity->init($v);
+            $moduleItem->checkUpdate();
             $this->_modules[$moduleItem->getId()] = $moduleItem;
         }
 

@@ -76,8 +76,8 @@ class VSController {
 				//if (strpos($value, 'Admin')) {
 				//s($value);exit;
 				//}
-				$vs = new VSLoad($className, $value);
-				$controller = $vs->getInstance();
+				$controller = VSLoad::getInstance()->load($className, $value);
+				// $controller = $vs->getInstance();
 				if (method_exists($controller, $functionName)) {
 					//s($functionName);exit;
 					$controller->$functionName();
