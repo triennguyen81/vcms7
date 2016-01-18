@@ -29,6 +29,8 @@ class VSSettingBackendController extends VSControllerBackend
 
     public function index()
     {
+        $data = $this->model->get(array('settings_id', 'settings_key', 'settings_value', 'settings_description'));
+        // ddd($data);
         $this->view->make();
     }
 }

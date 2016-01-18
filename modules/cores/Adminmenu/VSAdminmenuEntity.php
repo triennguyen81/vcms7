@@ -7,7 +7,6 @@ class VSAdminmenuEntity extends VSEntity {
     private $__lang;
     private $__active = FALSE;
     private $__children;
-    private $__ignoredMethods = array('Title');
 
     protected $_parentId;
     protected $_title;
@@ -33,10 +32,6 @@ class VSAdminmenuEntity extends VSEntity {
         else $this->__lang = VSLanguagePublic::getInstance();
     }
 
-    public function init($data = array()) {
-        return parent::init($data,$this->__ignoredMethods);
-    }
-
     public function isActive() {
         return $this->__active;
     }
@@ -59,8 +54,8 @@ class VSAdminmenuEntity extends VSEntity {
     }
 
     public function addChild($child) {
-        if(get_class($child)!="VSAdminMenuItem") {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - child must be VSAdminMenuItem object: ".__LINE__);
+        if(get_class($child)!="VSAdminmenuEntity") {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - child must be VSAdminmenuEntity object: ".__LINE__);
             return;
         }
         $this->__children[$child->getId()] = $child;

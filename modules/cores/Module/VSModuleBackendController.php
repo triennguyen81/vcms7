@@ -27,76 +27,95 @@ class VSModuleBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this, 'VSModuleModel');
     }
 
-    public function index()
-    {
+    public function postIndex() {
+        $moduleData = $this->validate->run($this->request->post(), array(
+			'modules_title' => 'required',
+            'modules_class' => 'required'
+		));
+
         $modules = $this->model->getAll();
-        //echo "<pre>";var_dump($modules);exit();
+
+        if ($moduleData === false) {
+            $this->setErrors($this->validate->getErrors($this));
+			$this->view->make(array(
+                'moduledata'  => $this->request->post(),
+                'modules'     => $modules
+            ));
+            return;
+        }
+
+        if(!$this->model->createModule($moduleData)) {
+            $errorMsg = $this->lang->t('module_create_error',"Có lỗi xảy ra trong quá trình tạo module");
+            $this->setErrors($errorMsg);
+            $this->view->make(array(
+                'moduledata'  => $moduleData,
+                'modules'     => $modules
+            ));
+            return;
+        }
+
+        $msg = $this->lang->t('module_add_success',"Thêm module mới thành công");
+        $this->setMessage($msg);
+        VSRedirect::to('module');
+    }
+
+    public function index() {
+        $modules = $this->model->getAll();
         $this->view->make(array('modules' => $modules));
     }
 
-    public function disableAdmin()
-    {
+    private function __changeStatus($key='status',$status=false) {
         $moduleId = $this->request->vs(2);
-        $errors   = array();
+        $modules = $this->model->getAll();
 
-        if (!$module = $this->model->getModule($moduleId)) {
-            $errors[] = $this->lang->t('module_not_existed', "No module with specified id: ") . $moduleId;
-            $this->view->render('module/index', array('errors' => $errors));
+        if(!$module = $this->model->getModule($moduleId)) {
+            $errorMsg = $this->lang->t('module_not_existed',"Không tìm thấy module với module id: ").$moduleId;
+            $this->setErrors($errorMsg);
+            $this->view->render('module/index',array('modules' => $modules));
             return;
         }
 
         $moduleName = $module->getTitle();
-        if (!$this->model->disableAdmin($moduleId)) {
-            $errors[] = $this->lang->t('module_disable_admin_error', "An error occur while disabling admin function of module: ") . $moduleName;
-            $this->view->render('module/index', array('errors' => $errors));
+        $action = $status?'enable':'disable';
+        $actionText = $status?'bật':'tắt';
+        $forText = ($key=='status')?'':' '.$key;
+        $field = ($key=='status')?$key:'is_'.$key;
+        if(!$this->model->updateStatus($field,$status,$moduleId)) {
+            $errorMsg = sprintf($this->lang->t('module_'.$action.'_'.$key.'_error',"Có lỗi xảy ra trong quá trình %s%s cho module: %s"),
+                                $actionText, $forText, $moduleName);
+            $this->setErrors($errorMsg);
+            $this->view->render('module/index',array('modules' => $modules));
             return;
         }
 
-        $success = sprintf($this->lang->t('module_disable_admin_success', "The module [%s] has been disabled"), $moduleName);
-        $modules = $this->model->getAll();
-        $this->view->render('module/index', array('success' => $success, 'modules' => $modules));
+        $forText = ($key=='status')?'':' cho '.$key;
+        $success = sprintf($this->lang->t('module_'.$action.'_'.$key.'_success',"Module [%s] được %s%s thành công."),
+                            $moduleName, $actionText, $forText);
+        $this->setMessage($success);
+        VSRedirect::to('module');
     }
 
-    public function enableAdmin()
-    {
-        $moduleId = $this->request->vs(2);
-        $errors   = array();
-
-        if (!$module = $this->model->getModule($moduleId)) {
-            $errors[] = $this->lang->t('module_not_existed', "No module with specified id: ") . $moduleId;
-            $this->view->render('module/index', array('errors' => $errors));
-            return;
-        }
-
-        $moduleName = $module->getTitle();
-        if (!$this->model->enableAdmin($moduleId)) {
-            $errors[] = $this->lang->t('module_enable_admin_error', "An error occur while disabling admin function of module: ") . $moduleName;
-            $this->view->render('module/index', array('errors' => $errors));
-            return;
-        }
-
-        $success = sprintf($this->lang->t('module_disable_admin_success', "The module [%s] has been disabled"), $moduleName);
-        $modules = $this->model->getAll();
-        $this->view->render('module/index', array('success' => $success, 'modules' => $modules));
+    public function disableAdmin() {
+        $this->__changeStatus('admin');
     }
 
-    public function enablePublic()
-    {
-        $this->model->enablePublic();
+    public function enableAdmin() {
+        $this->__changeStatus('admin',true);
     }
 
-    public function disablePublic()
-    {
-        $this->model->disablePublic();
+    public function enablePublic() {
+        $this->__changeStatus('public',true);
     }
 
-    public function enable()
-    {
-        $this->model->enable();
+    public function disablePublic() {
+        $this->__changeStatus('public');
     }
 
-    public function disable()
-    {
-        $this->model->disable();
+    public function enable() {
+        $this->__changeStatus('status',true);
+    }
+
+    public function disable() {
+        $this->__changeStatus();
     }
 }

@@ -24,11 +24,7 @@ class VSAdminmenuModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->entity = VSEntity::getInstance()->load($this, 'VSAdminmenuEntity');
-    }
-
-    public function reset() {
-        $this->_menu = array();
+        $this->_entity = VSEntity::getInstance()->load($this, 'VSAdminmenuEntity');
     }
 
     public function updateMenu($menuId=0, $data = array()) {
@@ -38,7 +34,7 @@ class VSAdminmenuModel extends VSModelBackend
             return;
         }
 
-        $menuItem = $this->entity->init($data);
+        $menuItem = $this->_entity->init($data);
         $result = $this->update($menuItem->getMappingData(),array($this->_primaryKey => $menuItem->getId()));
         if($result === false) return;
 
@@ -88,14 +84,14 @@ class VSAdminmenuModel extends VSModelBackend
             return;
         }
 
-        $menuItem = $this->entity->init(current($menuData));
+        $menuItem = $this->_entity->init(current($menuData));
         $this->_menu[$menuItem->getId()] = $menuItem;
 
         return $menuItem;
     }
 
     public function insertMenu($data = array()) {
-        $menuItem = $this->entity->init($data);
+        $menuItem = $this->_entity->init($data);
 
         // Start transaction
         $this->start();
@@ -128,7 +124,7 @@ class VSAdminmenuModel extends VSModelBackend
 
         $menuData = $this->get(array(),$condition,"ORDER BY admin_menus_parent_id, admin_menus_order");
         foreach($menuData as $k => $v) {
-            $menuItem = clone $this->entity->init($v);
+            $menuItem = clone $this->_entity->init($v);
             if($requestPath !== null && $requestPath == $menuItem->getPath()) $menuItem->setActive();
             if($menuItem->getParentId()) {
                 if($menuItem->isActive())
@@ -138,7 +134,6 @@ class VSAdminmenuModel extends VSModelBackend
             else
                 $this->_menu[$menuItem->getId()] = $menuItem;
         }
-
         return $this->_menu;
     }
 }
