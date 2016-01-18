@@ -13,6 +13,11 @@ class VSModuleEntity extends VSEntity {
         else $this->__lang = VSLanguagePublic::getInstance();
     }
 
+    public function getSettingURL() {
+        $settingURI = VSString::getModuleURI('Setting');
+        return BASE_URL . BASE_ADMIN . $settingURI . SLASH . strtolower($this->getClass());
+    }
+
     public function isUpToDate() {
         return $this->__upToDate;
     }

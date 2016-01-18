@@ -131,12 +131,12 @@ class VSEntity
             // Identify the declared property in child class
             $propertyName = '_' . lcfirst($v);
             // Priority setting to declared property in child class
-            if (isset($this->$propertyName)) {
+            if (!empty($this->$propertyName)) {
                 $mappingData[$k] = $this->$propertyName;
                 continue;
             }
 
-            if (isset($this->__vars[$v])) {
+            if (!empty($this->__vars[$v])) {
                 $mappingData[$k] = $this->__vars[$v];
             }
 

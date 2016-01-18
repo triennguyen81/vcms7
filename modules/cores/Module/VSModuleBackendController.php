@@ -27,6 +27,86 @@ class VSModuleBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
+    public function postEdit() {
+        if($this->request->post('cancel')) {
+            VSRedirect::to('module');
+            return;
+        }
+
+        $moduleId = $this->request->post('modules_id');
+        $modules = $this->model->getAll();
+        $moduleItem = $this->model->getModule($moduleId);
+
+        if(!$moduleItem) {
+            $errorMsg = $this->lang->t('module_not_exist',"Module mà bạn thao tác không tồn tại");
+            $this->setErrors($errorMsg);
+            $this->view->render('module/index',array(
+                            'modules'     => $modules
+                        ));
+            return;
+        }
+
+        $moduleData = $moduleItem->getMappingData();
+        $moduleData['modules_id'] = $moduleItem->getId();
+        $moduleData['modules_title'] = $moduleItem->getTitle();
+        $moduleData['modules_description'] = $moduleItem->getDescription();
+
+        $postData = $this->validate->run($this->request->post(), array(
+			'modules_title' => 'required'
+		));
+
+        $moduleData = array_merge($moduleData,$this->request->post());
+
+        if($postData === false) {
+            $this->setErrors($this->validate->getErrors($this));
+			$this->view->render('module/index',array(
+                'moduledata'  => $moduleData,
+                'modules'     => $modules,
+                'edit'      => true
+            ));
+            return;
+        }
+
+        if(!$this->model->updateModule($moduleItem->getId(),$postData)) {
+            $errorMsg = $this->lang->t('module_update_error',"Có lỗi xảy ra trong quá trình cập nhật dữ liệu module");
+            $this->setErrors($errorMsg);
+            $this->view->render('module/index',array(
+                'moduledata'  => $moduleData,
+                'modules'     => $modules,
+                'edit'      => true
+            ));
+            return;
+        }
+
+        $msg = sprintf($this->lang->t('module_edit_success',"Module %s (#%d) được cập nhật thành công"),
+                $moduleItem->getTitle(),$moduleItem->getId());
+        $this->setMessage($msg);
+        VSRedirect::to('module');
+    }
+
+    public function edit() {
+        $moduleId = $this->request->vs(2);
+        $modules = $this->model->getAll();
+        $moduleItem = $this->model->getModule($moduleId);
+
+        if(!$moduleItem) {
+            $errorMsg = $this->lang->t('module_not_exist',"Module mà bạn thao tác không tồn tại");
+            $this->setErrors($errorMsg);
+            $this->view->render('module/index',array('modules' => $modules));
+            return;
+        }
+
+        $moduleData = $moduleItem->getMappingData();
+        $moduleData['modules_id'] = $moduleItem->getId();
+        $moduleData['modules_title'] = $moduleItem->getTitle();
+        $moduleData['modules_description'] = $moduleItem->getDescription();
+        $this->view->render('module/index',array(
+            'modules'     => $modules,
+            'moduledata'  => $moduleData,
+            'edit'      => true
+        ));
+    }
+
     public function postIndex() {
         $moduleData = $this->validate->run($this->request->post(), array(
 			'modules_title' => 'required',

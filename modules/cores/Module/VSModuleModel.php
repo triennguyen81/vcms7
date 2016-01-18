@@ -24,6 +24,30 @@ class VSModuleModel extends VSModelBackend
         else $this->__lang = VSLanguagePublic::getInstance();
     }
 
+    public function updateModule($moduleId=0,$data = array()) {
+        $moduleItem = $this->getModule($moduleId);
+        if(!$moduleItem) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - Module with specified id does not exist: ".__LINE__);
+            return;
+        }
+        $moduleUpdateData = $this->_entity->init($data)->getMappingData();
+
+        // Not allow update class and parent id
+        unset($moduleUpdateData['modules_class']);
+        unset($moduleUpdateData['modules_parent_class']);
+
+        $result = $this->update($moduleUpdateData,array($this->_primaryKey => $moduleItem->getId()));
+        if($result === false) return;
+
+        if(!$moduleItem->setTitle($data['modules_title'])
+        || !$moduleItem->setDescription($data['modules_description'])) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while set module title and description: ".__LINE__);
+            return;
+        }
+
+        return true;
+    }
+
     public function createModule($data = array()) {
         // Initalize module version
         $data['modules_version'] = "1.0.0";
