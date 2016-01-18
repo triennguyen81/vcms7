@@ -113,6 +113,7 @@ class VSModuleModel extends VSModelBackend
         $modulesData = $this->get(array(),array(),"ORDER BY modules_class");
         foreach($modulesData as $k => $v) {
             $moduleItem = clone $this->_entity->init($v);
+            $moduleItem->checkUpdate();
             $this->_modules[$moduleItem->getId()] = $moduleItem;
         }
 

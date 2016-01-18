@@ -5,11 +5,26 @@
 
 class VSModuleEntity extends VSEntity {
     private $__lang;
+    private $__upToDate;
     protected $_class;
 
     public function __construct()  {
         if(VS_ADMIN) $this->__lang = VSLanguageBackend::getInstance();
         else $this->__lang = VSLanguagePublic::getInstance();
+    }
+
+    public function isUpToDate() {
+        return $this->__upToDate;
+    }
+
+    public function checkUpdate() {
+        $data = array('version' => $this->getVersion());
+		$response = VSRequest::getInstance()->doPost($data, VS_REST_URL . 'module/');
+		$result = json_decode($response->body, true)['up_to_date'];
+
+        $this->__upToDate = $result;
+
+        return $this;
     }
 
     public function isAdmin() {

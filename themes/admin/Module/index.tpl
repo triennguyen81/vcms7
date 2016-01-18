@@ -80,7 +80,8 @@
                 <div class="box-header with-border">
                     <h3 class="box-title">{{ module.getTitle() }} - v{{ module.getVersion() }}</h3>
                     <div class="box-tools pull-right">
-                        <a title="{{ LANG.t('module_update','Cập nhật') }}" href="{{ MODULE_URL }}upgrade/{{ module.getId() }}"><i class="fa fa-refresh"></i></a>
+                        {% if module.isUpToDate() %}<a href="#" title="{{ LANG.t('module_is_uptodate',"Module này đã được cập nhật mới nhất") }}"><i class="fa text-green fa-check"></i></a>
+                        {% else %}<a title="{{ LANG.t('module_not_uptodate','Module này cần được cập nhật') }}" href="{{ MODULE_URL }}upgrade/{{ module.getId() }}"><i class="text-red fa fa-refresh"></i></a>{% endif %}
                         <a title="{{ LANG.t('module_setting','Cấu hình') }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}/setting/{{ module.getClass()|lower }}"><i class="fa fa-cog"></i></a>
                     </div>
                 </div>

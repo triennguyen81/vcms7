@@ -13,7 +13,7 @@
                 </div>
                 <div class="box-body">
                     Hello there,
-                    Thanks for creating me. I'm {{ firstname }} {{ lastname }}
+                    Thanks for creating me. I'm <b>{{ firstname }}</b> <i>{{ lastname }}</i>
                 </div>
                 <div class="box-footer">
                     Box footer content
