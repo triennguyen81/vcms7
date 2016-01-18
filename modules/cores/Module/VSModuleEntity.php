@@ -12,6 +12,18 @@ class VSModuleEntity extends VSEntity {
         else $this->__lang = VSLanguagePublic::getInstance();
     }
 
+    public function isAdmin() {
+        return $this->getIsAdmmin();
+    }
+
+    public function isPublic() {
+        return $this->getIsPublic();
+    }
+
+    public function isActive() {
+        return $this->getStatus();
+    }
+
     public function setClass($class="") {
         $class = preg_replace('~[^a-z0-9]+~i', '', $class);
         $this->_class = ucfirst(strtolower($class));

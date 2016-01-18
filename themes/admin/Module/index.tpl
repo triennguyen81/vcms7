@@ -3,7 +3,7 @@
 {% block body %}
 <div class="box box-info collapsed-box">
     <div class="box-header with-border">
-        <h3 class="box-title">{{ LANG.t('module_create_new',"Tạo module mới") }}</h3>
+        <h3 class="box-title">{{ LANG.t('module_quick_create_new',"Tạo nhanh module mới") }}</h3>
         <div class="box-tools pull-right">
             <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-{% if not edit %}plus{% else %}minus{% endif %}"></i></button>
             <button type="button" class="btn btn-box-tool" data-widget="remove"><i class="fa fa-remove"></i></button>
@@ -88,11 +88,11 @@
                     {{ module.getDescription() }}
                 </div>
                 <div class="box-footer">
-                    {% if module.getIsAdmin() %}<a href="{{ MODULE_URL }}disableadmin/{{ module.getId() }}">{{ LANG.t('module_disable_admin','Tắt Admin') }}</a>
+                    {% if module.isAdmin() %}<a href="{{ MODULE_URL }}disableadmin/{{ module.getId() }}">{{ LANG.t('module_disable_admin','Tắt Admin') }}</a>
                     {% else %}<a href="{{ MODULE_URL }}enableadmin/{{ module.getId() }}">{{ LANG.t('module_enable_admin','Bật Admin') }}</a>{% endif %} |
-                    {% if module.getIsPublic() %}<a href="{{ MODULE_URL }}disablepublic/{{ module.getId() }}">{{ LANG.t('module_disable_public','Tắt Public') }}</a>
+                    {% if module.isPublic() %}<a href="{{ MODULE_URL }}disablepublic/{{ module.getId() }}">{{ LANG.t('module_disable_public','Tắt Public') }}</a>
                     {% else %}<a href="{{ MODULE_URL }}enablepublic/{{ module.getId() }}">{{ LANG.t('module_enable_public','Bật Public') }}</a>{% endif %} |
-                    {% if module.getStatus() %}<a href="{{ MODULE_URL }}disable/{{ module.getId() }}">{{ LANG.t('module_disable_status','Tắt') }}</a>
+                    {% if module.isActive() %}<a href="{{ MODULE_URL }}disable/{{ module.getId() }}">{{ LANG.t('module_disable_status','Tắt') }}</a>
                     {% else %}<a href="{{ MODULE_URL }}enable/{{ module.getId() }}">{{ LANG.t('module_enable_status','Bật') }}</a>{% endif %} |
                     <a href="{{ MODULE_URL }}edit/{{ module.getId() }}">{{ LANG.t('module_edit','Chỉnh sửa') }}</a>
                 </div>
