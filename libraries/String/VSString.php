@@ -47,16 +47,14 @@ class VSString
     {
         $moduleName     = self::getModuleName($className);
         $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
-        $modules        = VSJson::decode($moduleJsonPath);
-        if (empty($modules['modules_cores']) || !is_array($modules['modules_cores'])) {
+        $coreModules        = VSJson::decode($moduleJsonPath)['modules_cores'];
+        if (empty($coreModules['modules_cores'])
+        && !is_array($coreModules['modules_cores'])
+        && !in_array($moduleName, $coreModules)) {
             return VS_EXTEND_PATH . $moduleName . DS;
         }
-        $modules_cores = $modules['modules_cores'];
-        if (in_array($moduleName, $modules_cores)) {
-            return VS_CORE_PATH . $moduleName . DS;
-        }
 
-        return VS_EXTEND_PATH . $moduleName . DS;
+        return VS_CORE_PATH . $moduleName . DS;
     }
 
     /**
