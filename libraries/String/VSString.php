@@ -62,7 +62,7 @@ class VSString
     public static function getModuleName($className = '')
     {
         return str_replace(array(
-            VS,
+            VS,INSTALL,
             BACKEND . CONTROLLER,
             FRONTEND . CONTROLLER,
             MODEL,
@@ -105,9 +105,15 @@ class VSString
 
     public static function getEntityPath($className = '')
     {
-        $moduleName = self::getModuleName($className);
+        if($className == VS.'Entity')
+            $path = VS_LIBS_PATH.'Entity'.DS;
+        else {
+            $moduleName = self::getModuleName($className);
+            $path = self::getModulePath($moduleName);
+        }
+
         $entityName = self::getEntityName($className);
-        return self::getModulePath($moduleName) . $entityName . PHP_EXT;
+        return $path . $entityName . PHP_EXT;
     }
 
     /**
