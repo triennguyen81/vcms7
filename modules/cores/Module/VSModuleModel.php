@@ -13,6 +13,7 @@ class VSModuleModel extends VSModelBackend
 
     private $__templateSource = VS_CORE_PATH.'Module'.DS.'Template';
     private $__rootPath = VS_ROOT_PATH;
+    private $__extendPath = VS_EXTEND_PATH;
     private $__lang;
 
     public function __construct()
@@ -22,6 +23,55 @@ class VSModuleModel extends VSModelBackend
 
         if(VS_ADMIN) $this->__lang = VSLanguageBackend::getInstance();
         else $this->__lang = VSLanguagePublic::getInstance();
+    }
+
+    public function installModule($moduleClass="") {
+        if(empty($moduleClass))
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Could not identify module class to install");
+
+        $installerClass = $this->__getInstallerClass($moduleClass);
+        $installerPath = $this->__getInstallerPath($moduleClass);
+        if(!file_exists($installerPath))
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Installer not found: ".$installerPath);
+
+        $installer = VSInstaller::getInstance()->load($installerClass);
+        if(!$installer instanceof VSInstallerInterface)
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Installer must implement VSInstallerInterface");
+
+        $installer->init();
+    }
+
+    private function __getInstallerPath($moduleName="") {
+        $moduleName = ucfirst($moduleName);
+        return $this->__extendPath.$moduleName.DS.VS.$moduleName.INSTALL.PHP_EXT;
+    }
+
+    private function __getInstallerClass($moduleName="") {
+        return VS.ucfirst($moduleName).INSTALL;
+    }
+
+    public function getUninstalledModules() {
+        // Get all installed module
+        $this->getAll();
+        // Set array of installed class
+        $installedClass = array();
+        foreach($this->_modules as $module) {
+            $installedClass[] = $module->getClass();
+        }
+        $moduleDirs = VSDir::all($this->__extendPath);
+
+        $uninstalledModules = array();
+        foreach($moduleDirs as $dir) {
+            $path = $this->__extendPath.DS.$dir;
+            if($dir == '.' || $dir == '..' || !is_dir($path)) continue;
+
+            $installerPath = $this->__getInstallerPath($dir);
+            $installerClass = $this->__getInstallerClass($dir);
+            if(!in_array($dir,$installedClass) && file_exists($installerPath))
+                $uninstalledModules[] = VSInstaller::getInstance()->load($installerClass);
+        }
+
+        return $uninstalledModules;
     }
 
     public function updateModule($moduleId=0,$data = array()) {
