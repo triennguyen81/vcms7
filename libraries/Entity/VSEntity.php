@@ -192,6 +192,6 @@ class VSEntity
             // ddd($entity->__columns);
             return $entity;
         }
-        return null;
+        throw new Exception(__CLASS__."::".__FUNCTION__." - Could not load entity: ".$className);
     }
 }
