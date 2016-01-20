@@ -25,8 +25,12 @@ class VSValidate {
 	public function __construct() {
 		self::$__validator = new GUMP();
 
-		if(VS_ADMIN) self::$__lang = VSLanguageBackend::getInstance();
-        else self::$__lang = VSLanguagePublic::getInstance();
+		if (VS_ADMIN) {
+			self::$__lang = VSLanguageBackend::getInstance();
+		} else {
+			self::$__lang = VSLanguagePublic::getInstance();
+		}
+
 	}
 
 	public static function run($data, $rules) {
@@ -40,21 +44,27 @@ class VSValidate {
 	}
 
 	public static function getErrors($object = null) {
-		if(empty($object))
-			throw new Exception(__CLASS__."::".__FUNCTION__." - Could not identify class to get errors: ".__LINE__);
+		if (empty($object)) {
+			throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not identify class to get errors: " . __LINE__);
+		}
 
-		$className = get_class($object);
+		$className  = get_class($object);
 		$moduleName = VSString::getModuleName($className);
-		$langGroup = strtolower($moduleName);
+		$langGroup  = strtolower($moduleName);
 
 		// Added by Tony Nguyen so that error message can use multilingal
-		$errors = self::$__validator->get_errors_array();
+		$errors       = self::$__validator->get_errors_array();
 		$errorsResult = array();
+
 		foreach ($errors as $k => $v) {
-			$key = $langGroup."_".str_replace($langGroup.'s','',strtolower(str_replace(' ', '', $k))) . '_error';
-			$errorsResult[] = self::$__lang->t($key,$v);
+			$key            = $langGroup . "_" . str_replace($langGroup . 's', '', strtolower(str_replace(' ', '', $k))) . '_error';
+			$errorsResult[] = self::$__lang->t($key, $v);
 		}
 		// d($errorsResult);exit();
 		return $errorsResult;
+	}
+
+	public function getErrorFields() {
+		return self::$__validator->errors();
 	}
 }
