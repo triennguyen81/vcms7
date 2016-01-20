@@ -34,7 +34,7 @@
                 <div class="row">
                     <div class="col-xs-4"><label>{{ LANG.t('admin_status','Trạng thái') }}</label>
                         <div class="checkbox">
-                          <input type="checkbox" id="admin_status" name="admin_status" class="minimal" {% if data.admin_status %} checked {% endif %}> {{ LANG.t('admin_active',"Kích hoạt") }}
+                          <input type="checkbox" id="admin_status" name="admin_status" class="minimal" {% if not data or data.admin_status %} checked {% endif %}> {{ LANG.t('admin_active',"Kích hoạt") }}
                         </div>
                     </div>
                 </div>

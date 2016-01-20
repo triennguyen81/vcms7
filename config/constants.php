@@ -31,6 +31,8 @@ define('MODULE_CLASSES', json_encode(array(CONTROLLER, MODEL, ENTITY, VIEW)));
 define('FRONTEND', 'Public');
 //Backend constant
 define('BACKEND', 'Backend');
+//Install constant
+define('INSTALL', 'Install');
 //Get constant
 define('GET', 'GET');
 //Post constant
