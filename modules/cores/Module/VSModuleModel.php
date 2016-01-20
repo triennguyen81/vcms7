@@ -39,6 +39,7 @@ class VSModuleModel extends VSModelBackend
             throw new Exception(__CLASS__."::".__FUNCTION__." - Installer must implement VSInstallerInterface");
 
         $installer->init();
+        ddd($installer);
     }
 
     private function __getInstallerPath($moduleName="") {
