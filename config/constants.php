@@ -38,7 +38,7 @@ define('POST', 'POST');
 //Default Admin Action
 define('DEFAULT_ADMIN_ACTION', 'index');
 //Local dir
-define('LOCAL_DIR', 'vietsol/vcms/');
+define('LOCAL_DIR', 'vcms/');
 //Base URL
 define('BASE_URL', 'http://' . $_SERVER['SERVER_NAME'] . '/' . LOCAL_DIR);
 //Base Admin

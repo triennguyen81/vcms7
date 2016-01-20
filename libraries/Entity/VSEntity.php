@@ -131,12 +131,12 @@ class VSEntity
             // Identify the declared property in child class
             $propertyName = '_' . lcfirst($v);
             // Priority setting to declared property in child class
-            if (isset($this->$propertyName)) {
+            if (!empty($this->$propertyName)) {
                 $mappingData[$k] = $this->$propertyName;
                 continue;
             }
 
-            if (isset($this->__vars[$v])) {
+            if (!empty($this->__vars[$v])) {
                 $mappingData[$k] = $this->__vars[$v];
             }
 
@@ -165,8 +165,7 @@ class VSEntity
 
         $entityPath = VSString::getEntityPath($className);
         if (file_exists($entityPath)) {
-            $vs     = new VSLoad($className, $entityPath);
-            $entity = $vs->getInstance();
+            $entity     = VSLoad::getInstance()->load($className, $entityPath);
             if (method_exists($entity, $functionName)) {
                 $entity->$functionName();
             }
@@ -193,6 +192,6 @@ class VSEntity
             // ddd($entity->__columns);
             return $entity;
         }
-        return null;
+        throw new Exception(__CLASS__."::".__FUNCTION__." - Could not load entity: ".$className);
     }
 }

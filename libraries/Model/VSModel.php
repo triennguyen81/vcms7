@@ -339,8 +339,9 @@ class VSModel
                 $modelPath = VSString::getModelPath($argument);
                 $loadClass = $argument;
             }
-            elseif(is_object($object)) {
-                $loadClass = get_class($argument);
+            else {
+                $callerClass = get_class($argument);
+                $loadClass = VSString::getModelName($callerClass);
                 $modelPath = VSString::getModelPath($loadClass);
             }
         }
@@ -348,8 +349,7 @@ class VSModel
         if (!file_exists($modelPath))
             throw new Exception(__CLASS__."::".__FUNCTION__." - Could not locate model file: ".$modelPath);
 
-        $vs    = new VSLoad($loadClass, $modelPath);
-        $model = $vs->getInstance();
+        $model = VSLoad::getInstance()->load($loadClass, $modelPath);
         if (method_exists($model, $functionName)) {
             //s($functionName);exit;
             $model->$functionName();

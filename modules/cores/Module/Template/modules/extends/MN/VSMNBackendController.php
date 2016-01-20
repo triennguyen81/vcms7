@@ -30,6 +30,6 @@ class VSMNBackendController extends VSControllerBackend
             'firstname' => 'Foo',
             'lastname'  => 'Bar'
         );
-        $this->view->make(array('data' => $outputData));
+        $this->view->make($outputData);
     }
 }

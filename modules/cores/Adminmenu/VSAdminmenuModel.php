@@ -72,6 +72,20 @@ class VSAdminmenuModel extends VSModelBackend
         return true;
     }
 
+    public function getMenuByPath($path="") {
+        $menuData = $this->get(array(),array('admin_menus_path' => $path));
+
+        if(empty($menuData)) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - Menu with specified id does not exist: ".__LINE__);
+            return;
+        }
+
+        $menuItem = clone $this->_entity->init(current($menuData));
+        $this->_menu[$menuItem->getId()] = $menuItem;
+
+        return $menuItem;
+    }
+
     public function getMenu($menuId=0) {
         $menuId = intval($menuId);
 
@@ -84,7 +98,7 @@ class VSAdminmenuModel extends VSModelBackend
             return;
         }
 
-        $menuItem = $this->_entity->init(current($menuData));
+        $menuItem = clone $this->_entity->init(current($menuData));
         $this->_menu[$menuItem->getId()] = $menuItem;
 
         return $menuItem;

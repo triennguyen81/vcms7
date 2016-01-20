@@ -3,18 +3,19 @@
  * Class VSSettingGroupModel
  */
 
-class VSSettingGroupModel extends VSModelBackend
-{
-    protected $_tableName  = TABLE_PREFIX . 'setting_groups';
-    protected $_primaryKey = 'setting_groups_id';
+class VSSettingGroupModel extends VSModelBackend {
+	protected $_tableName  = TABLE_PREFIX . 'setting_groups';
+	protected $_primaryKey = 'setting_groups_id';
 
-    public function __construct()
-    {
-        parent::__construct();
-    }
+	public function __construct() {
+		parent::__construct();
 
-    public function index()
-    {
+		$this->_entity = VSEntity::getInstance()->load($this, 'VSEntity');
+	}
 
-    }
+	public function insertGroup($data = array()) {
+		$groupData = $this->_entity->init($data);
+
+		return $this->insert($groupData->getMappingData());
+	}
 }

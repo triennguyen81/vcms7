@@ -9,8 +9,10 @@
         <div class="col-md-6">
             <div class="box box-info">
                 <div class="box-header with-border">
+                    {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
+                    {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
                     <h3 class="box-title">{% if not edit %}{{ LANG.t('adminmenu_create',"Tạo Menu Mới") }}
-                        {% else %}{{ LANG.t('adminmenu_edit',"Chỉnh Sửa Menu: ") }}{{ menudata.admin_menus_title }}{% endif %}
+                        {% else %}{{ LANG.t('adminmenu_edit',"Chỉnh Sửa Menu: ") }}<b>{{ menudata.admin_menus_title }}</b>{% endif %}
                     </h3>
                 </div>
                 <div class="box-body">
@@ -51,10 +53,12 @@
                     </div>
                 </div>
                     <div class="box-footer">
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" name="submit" class="btn btn-primary">
                             {% if not edit %}{{ LANG.t('adminmenu_add_btn',"Thêm mới") }}
                             {% else %}{{ LANG.t('adminmenu_edit_btn',"Sửa") }}{% endif %}
                         </button>
+                        {% if not edit %}<button type="reset" class="btn btn-default pull-right">{{ LANG.t('adminmenu_cancel_btn',"Bỏ qua") }}</button>
+                        {% else %}<button type="submit" name="cancel" value="1" class="btn btn-default pull-right">{{ LANG.t('adminmenu_cancel_btn',"Bỏ qua") }}</button>{% endif %}
                     </div>
                 </form>
                 </div>
@@ -62,6 +66,7 @@
             <div class="col-md-6">
                 <div class="box box-info">
                     <div class="box-header width-border">
+                        <i class="fa fa-bars text-light-blue"></i>
                         <h3 class="box-title">{{ LANG.t('adminmenu_current_list',"Danh Sách Menu") }}</h3>
                     </div>
                     <div class="box-body no-padding">
