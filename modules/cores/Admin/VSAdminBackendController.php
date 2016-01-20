@@ -23,7 +23,7 @@ class VSAdminBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this, 'VSAdminModel');
+        $this->model = VSModel::getInstance()->load($this);
     }
 
     public function login()
@@ -40,12 +40,16 @@ class VSAdminBackendController extends VSControllerBackend
         if ($valid === false) {
             $this->view->make(array('errors' => $this->validate->getErrors()));
         }
-        if (VSAuth::checkRootAuth($this->request->post('email'), $this->request->post('password'))) {
+        $email    = $this->request->post('email');
+        $password = $this->request->post('password');
+        $admin    = $this->model->getAdminByEmail($email);
+        if (VSAuth::checkRootAuth($email, $password)
+            || VSPassword::passwordVerify($password, $admin['admin_password'])) {
             VSSession::adminLoggedIn();
             VSRedirect::to('admin');
-        } else {
-            VSRedirect::to('admin' . SLASH . 'login');
         }
+        VSRedirect::to('admin' . SLASH . 'login');
+
     }
 
     public static function logout()
@@ -66,8 +70,10 @@ class VSAdminBackendController extends VSControllerBackend
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'admin_email'      => 'required|valid_email',
-            'admin_first_name' => 'required',
+            'admin_email'            => 'required|valid_email',
+            'admin_first_name'       => 'required',
+            'admin_password'         => 'required|min_len,6',
+            'admin_confirm_password' => 'required|min_len,6',
         ));
 
         $list = $this->model->getAll();
@@ -92,7 +98,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $id   = $this->request->vs(2);
         $list = $this->model->getAll();
-        $item = $this->model->getById($id);
+        $item = $this->model->getAdmin($id);
 
         if (!$item) {
             $errorMsg = $this->lang->t('admin_insert_error', "Admin mà bạn thao tác không tồn tại!");
@@ -113,7 +119,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $id   = $this->request->post('admin_id');
         $list = $this->model->getAll();
-        $item = $this->model->getById($id);
+        $item = $this->model->getAdmin($id);
 
         if (!$item) {
             $errorMsg = $this->lang->t('admin_insert_error', "Admin mà bạn thao tác không tồn tại!");
@@ -146,7 +152,7 @@ class VSAdminBackendController extends VSControllerBackend
     public function delete()
     {
         $id       = $this->request->vs(2);
-        $item     = $this->model->getById($id);
+        $item     = $this->model->getAdmin($id);
         $list     = $this->model->getAll();
         $errorMsg = "";
         if (!$item) {

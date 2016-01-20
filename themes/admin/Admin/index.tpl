@@ -12,7 +12,7 @@
         <form role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
             <div class="box-body">
                 <div class="form-group">
-                    <label for="admin_email">{{ LANG.t('admin_email','Email') }}</label>
+                <label for="admin_email">{{ LANG.t('admin_email','Email') }} <code>*</code></label>
                     <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.admin_email }}">
                 </div>
                 <div class="form-group">
@@ -24,7 +24,7 @@
                     <input type="password" class="form-control" id="admin_confirm_password" name="admin_confirm_password" placeholder="">
                 </div>
                 <div class="form-group">
-                    <label for="admin_first_name">{{ LANG.t('admin_first_name','Tên') }}</label>
+                    <label for="admin_first_name">{{ LANG.t('admin_first_name','Tên') }} <code>*</code></label>
                     <input type="text" class="form-control" id="admin_first_name" name="admin_first_name" placeholder="" value="{{ data.admin_first_name }}">
                 </div>
                 <div class="form-group">
