@@ -27,7 +27,7 @@ class VSEntity
         return self::$__instance;
     }
 
-    protected function __construct()
+    public function __construct()
     {
     }
 
