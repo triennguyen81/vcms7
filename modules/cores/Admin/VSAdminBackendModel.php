@@ -1,13 +1,15 @@
 <?php
 /**
- * Class VSAdminModel
+ * Class VSAdminBackendModel
  */
 
-class VSAdminModel extends VSModelBackend
+class VSAdminBackendModel extends VSModelBackend
 {
     protected $_tableName  = TABLE_PREFIX . 'admin';
     protected $_primaryKey = 'admin_id';
     protected $_email      = 'admin_email';
+    protected $_password   = 'admin_password';
+    protected $_status     = 'admin_status';
     protected $_data       = array();
     protected $_entity     = array();
 
@@ -54,9 +56,13 @@ class VSAdminModel extends VSModelBackend
         return $item;
     }
 
-    public function getAdminByEmail($email)
+    public function getAdminByEmail($email, $status = '')
     {
-        $data = $this->get(array(), array($this->_email => $email));
+        $where = array($this->_email => $email);
+        if ($status != '') {
+            $where = array_merge($where, array($this->_status => $status));
+        }
+        $data = $this->get(array(), $where);
 
         if (empty($data)) {
             VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - Admin with specified email does not exist: " . __LINE__);
@@ -67,11 +73,23 @@ class VSAdminModel extends VSModelBackend
 
     public function insertAdmin($data = array())
     {
+        $item = $this->getAdminByEmail($data[$this->_email]);
+        if ($item) {
+            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - Admin with specified id exist: " . __LINE__);
+            return;
+        }
+
         $item = $this->_entity->init($data);
         $id   = $this->insert($item->getMappingData());
 
         if (!$id) {
             return;
+        }
+
+        //Password
+        if (!empty($data[$this->_password])) {
+            $hash   = VSPassword::passwordHash($data[$this->_password]);
+            $result = $this->update(array($this->_password => $hash), array($this->_primaryKey => $id));
         }
 
         return $id;
@@ -106,6 +124,12 @@ class VSAdminModel extends VSModelBackend
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
         if ($result === false) {
             return;
+        }
+
+        //Password
+        if (!empty($data[$this->_password])) {
+            $hash   = VSPassword::passwordHash($data[$this->_password]);
+            $result = $this->update(array($this->_password => $hash), array($this->_primaryKey => $id));
         }
 
         return true;

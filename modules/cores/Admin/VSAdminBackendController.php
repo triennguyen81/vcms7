@@ -23,7 +23,7 @@ class VSAdminBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::getInstance()->load($this, 'VSAdminBackendModel');
     }
 
     public function login()
@@ -38,16 +38,19 @@ class VSAdminBackendController extends VSControllerBackend
             'password' => 'required|max_len,100|min_len,6',
         ));
         if ($valid === false) {
-            $this->view->make(array('errors' => $this->validate->getErrors()));
+            $this->setErrors($this->validate->getErrors($this));
+            VSRedirect::to('admin');
         }
         $email    = $this->request->post('email');
         $password = $this->request->post('password');
-        $admin    = $this->model->getAdminByEmail($email);
+        $admin    = $this->model->getAdminByEmail($email, 1);
         if (VSAuth::checkRootAuth($email, $password)
             || VSPassword::passwordVerify($password, $admin['admin_password'])) {
             VSSession::adminLoggedIn();
             VSRedirect::to('admin');
         }
+        $errorMsg = $this->lang->t('admin_login_error', "Email hay mật khẩu không hợp lệ!");
+        $this->setErrors($errorMsg);
         VSRedirect::to('admin' . SLASH . 'login');
 
     }
@@ -80,6 +83,12 @@ class VSAdminBackendController extends VSControllerBackend
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
+            VSRedirect::to('admin');
+        }
+
+        if (!empty($this->model->getAdminByEmail($data['admin_email']))) {
+            $errorMsg = $this->lang->t('admin_exist_error', "Admin này đã tồn tại!");
+            $this->setErrors($errorMsg);
             VSRedirect::to('admin');
         }
 
