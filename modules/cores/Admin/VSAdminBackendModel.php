@@ -71,6 +71,21 @@ class VSAdminBackendModel extends VSModelBackend
         return current($data);
     }
 
+    public function getOthersAdminByEmail($email, $status = '')
+    {
+        $where = array($this->_email . ' <>' => $email);
+        if ($status != '') {
+            $where = array_merge($where, array($this->_status => $status));
+        }
+        $data = $this->get(array(), $where);
+
+        if (empty($data)) {
+            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - Admin with specified email does not exist: " . __LINE__);
+            return;
+        }
+        return current($data);
+    }
+
     public function insertAdmin($data = array())
     {
         $item = $this->getAdminByEmail($data[$this->_email]);
