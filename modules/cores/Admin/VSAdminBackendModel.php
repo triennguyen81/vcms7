@@ -71,9 +71,12 @@ class VSAdminBackendModel extends VSModelBackend
         return current($data);
     }
 
-    public function getOthersAdminByEmail($email, $status = '')
+    public function getOthersAdminByEmail($email, $id, $status = '')
     {
-        $where = array($this->_email . ' <>' => $email);
+        $where = array(
+            $this->_primaryKey . ' <>'    => $id,
+            'AND ' . $this->_email . ' =' => $email,
+        );
         if ($status != '') {
             $where = array_merge($where, array($this->_status => $status));
         }

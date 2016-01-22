@@ -145,6 +145,12 @@ class VSAdminBackendController extends VSControllerBackend
             VSRedirect::to('admin' . SLASH . 'edit' . SLASH . $id);
         }
 
+        if (!empty($this->model->getOthersAdminByEmail($data['admin_email'], $item->getId()))) {
+            $errorMsg = $this->lang->t('admin_exist_error', "Admin này đã tồn tại!");
+            $this->setErrors($errorMsg);
+            VSRedirect::to('admin' . SLASH . 'edit' . SLASH . $id);
+        }
+
         if (!$this->model->updateAdmin($item->getId(), $data)) {
             $errorMsg = $this->lang->t('admin_update_error', "Có lỗi xảy ra trong quá trình cập nhật dữ liệu Admin!");
             $this->setErrors($errorMsg);

@@ -13,5 +13,4 @@ return array(
     'Symfony\\Component\\Config\\' => array($vendorDir . '/symfony/config'),
     'Phinx\\' => array($vendorDir . '/robmorgan/phinx/src/Phinx'),
     'Faker\\' => array($vendorDir . '/fzaninotto/faker/src/Faker'),
-    'EntityGenerator\\' => array($vendorDir . '/igorbrites/entity-generator/src', $vendorDir . '/igorbrites/entity-generator/tests/src'),
 );
