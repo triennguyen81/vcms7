@@ -87,7 +87,7 @@ class VSDatabase
      */
     public function get($table, $columns = array(), $where = array(), $sql = '')
     {
-        return self::$__db->select($table, $columns, $where, $sql)->results();
+        return self::$__db->select($table, $columns, $where, $sql)->showQuery()->results();
     }
 
     /**
@@ -283,10 +283,10 @@ class VSDatabase
     }
 
     /**
-     * Log Query method
+     * Show Query method
      */
-    public function logQuery()
+    public function showQuery()
     {
-        return $this->db->showQuery();
+        return self::$__db->showQuery();
     }
 }
