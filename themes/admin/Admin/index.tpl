@@ -16,11 +16,11 @@
                     <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.admin_email }}">
                 </div>
                 <div class="form-group">
-                    <label for="admin_password">{{ LANG.t('admin_password','Mật khẩu') }}</label>
+                    <label for="admin_password">{{ LANG.t('admin_password','Mật khẩu') }}{% if not edit %} <code>*</code>{% endif %}</label>
                     <input type="password" class="form-control" id="admin_password" name="admin_password" placeholder="">
                 </div>
                 <div class="form-group">
-                    <label for="admin_confirm_password">{{ LANG.t('admin_confirm_password','Nhập lại Mật khẩu') }}</label>
+                    <label for="admin_confirm_password">{{ LANG.t('admin_confirm_password','Nhập lại Mật khẩu') }}{% if not edit %} <code>*</code>{% endif %}</label>
                     <input type="password" class="form-control" id="admin_confirm_password" name="admin_confirm_password" placeholder="">
                 </div>
                 <div class="form-group">

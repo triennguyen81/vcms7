@@ -10,6 +10,9 @@ if (version_compare(PHP_VERSION, '5.5.0', '<')) {
     exit;
 }
 
+//Load vendor composer
+//$loader = require 'vendor/autoload.php';
+
 //Define DIRECTORY_SEPARATOR constant
 define('DS', DIRECTORY_SEPARATOR);
 
@@ -33,10 +36,10 @@ include VARDUMP_LIBS_PATH;
 
 //Autoload files class
 spl_autoload_register(function ($className) {
-    $object = 'vs' . substr($className, 2, strlen($className));
-    $libraryName = substr($className, 2, strlen($className));
+    $object       = 'vs' . substr($className, 2, strlen($className));
+    $libraryName  = substr($className, 2, strlen($className));
     $libraryNames = array($libraryName);
-    $arr = preg_split('/(?=[A-Z])/', $libraryName);
+    $arr          = preg_split('/(?=[A-Z])/', $libraryName);
     foreach ($arr as $key => $value) {
         if (!empty($value)) {
             $libraryNames[] = $value;

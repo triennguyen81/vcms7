@@ -40,16 +40,23 @@ class VSString
      */
     public static function getModelName($className = '')
     {
-        return str_replace(array(MODEL, BACKEND . CONTROLLER, FRONTEND . CONTROLLER, ENTITY), MODEL, $className);
+        return str_replace(array(
+            MODEL,
+            BACKEND . MODEL,
+            FRONTEND . MODEL,
+            BACKEND . CONTROLLER,
+            FRONTEND . CONTROLLER,
+            ENTITY), MODEL, $className);
     }
 
     public static function getModulePath($className = '')
     {
         $moduleName     = self::getModuleName($className);
         $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
-        $coreModules        = VSJson::decode($moduleJsonPath)['modules_cores'];
-        if (!empty($coreModules) && is_array($coreModules) && in_array($moduleName, $coreModules))
+        $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
+        if (!empty($coreModules) && is_array($coreModules) && in_array($moduleName, $coreModules)) {
             return VS_CORE_PATH . $moduleName . DS;
+        }
 
         return VS_EXTEND_PATH . $moduleName . DS;
     }
@@ -62,35 +69,14 @@ class VSString
     public static function getModuleName($className = '')
     {
         return str_replace(array(
-            VS,INSTALL,
+            VS,
+            INSTALL,
             BACKEND . CONTROLLER,
             FRONTEND . CONTROLLER,
             MODEL,
             MODEL . BACKEND,
             MODEL . FRONTEND,
             ENTITY), "", $className);
-
-        // $arr = json_decode(MODULE_CLASSES);
-        //s($arr);exit;
-        // foreach ($arr as $key => $value) {
-        //     if (strpos($className, $value) !== false) {
-        //         $length = strlen(substr($className, -strlen($value)));
-        //         $moduleName = substr($className, 2, -$length);
-        //         $split = preg_split('/(?=[A-Z])/', $moduleName);
-        //         $moduleNames = array();
-        //         foreach ($split as $key => $value) {
-        //             if (!empty($value)) {
-        //                 $moduleNames[] = $value;
-        //             }
-        //         }
-        //
-        //         /*if (strpos($moduleName, 'Admin')) {
-        //                             s($className);exit;
-        //         */
-        //
-        //         return !empty($moduleNames[0]) ? $moduleNames[0] : $moduleName;
-        //     }
-        // }
     }
 
     /**
@@ -105,11 +91,11 @@ class VSString
 
     public static function getEntityPath($className = '')
     {
-        if($className == VS.'Entity')
-            $path = VS_LIBS_PATH.'Entity'.DS;
-        else {
+        if ($className == VS . 'Entity') {
+            $path = VS_LIBS_PATH . 'Entity' . DS;
+        } else {
             $moduleName = self::getModuleName($className);
-            $path = self::getModulePath($moduleName);
+            $path       = self::getModulePath($moduleName);
         }
 
         $entityName = self::getEntityName($className);

@@ -30,14 +30,7 @@
         <div class="login-logo">
             {{ LANG.t('admin_panel','Trang Quản trị') }}
         </div>
-        {% if errors %}
-        <div class="alert alert-danger alert-dismissible">
-            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-            {% for error in errors %}
-                <p>{{ error }}</p>
-            {% endfor %}
-        </div>
-        {% endif %}
+        {% include 'partials/notification.tpl' %}
         <!-- /.login-logo -->
         <div class="login-box-body">
             <form action="{{ MODULE_URL }}{{ BASE_ACTION }}" method="post">

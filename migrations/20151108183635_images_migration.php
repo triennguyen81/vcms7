@@ -40,7 +40,7 @@ class ImagesMigration extends AbstractMigration
             ->addColumn('images_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('images_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
             ->addIndex(array('images_files_id', 'images_title'))
-            ->addForeignKey('images_files_id', 'vscms_files', 'files_id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
+            ->addForeignKey('images_files_id', 'vcms_files', 'files_id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
             ->save();
     }
 }

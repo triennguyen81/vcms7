@@ -317,37 +317,39 @@ class VSModel
     public function load($argument, $className = '', $functionName = 'index')
     {
         // Argument must be pass to this method
-        if(empty($argument))
-            throw new Exception(__CLASS__."::".__FUNCTION__." - Could not identify object for loading Model");
+        if (empty($argument)) {
+            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not identify object for loading Model");
+        }
 
         // Argument must be string or object
-        if(!is_string($argument) && !is_object($argument))
-            throw new Exception(__CLASS__."::".__FUNCTION__." - Argument to load module must be called object or string of model name to identify module path");
+        if (!is_string($argument) && !is_object($argument)) {
+            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Argument to load module must be called object or string of model name to identify module path");
+        }
 
         // First identify model path
         $modelPath = "";
         $loadClass = "";
         // Loading extend model
-        if(!empty($className)) {
-            $callerClass = is_object($argument)?get_class($argument):$argument;
-            $modulePath = VSString::getModulePath($callerClass);
-            $modelPath = $modulePath.$className.PHP_EXT;
-            $loadClass = $className;
-        }
-        else { // Load main model
-            if(is_string($argument)) {
+        if (!empty($className)) {
+            $callerClass = is_object($argument) ? get_class($argument) : $argument;
+            $modulePath  = VSString::getModulePath($callerClass);
+            $modelPath   = $modulePath . $className . PHP_EXT;
+            $loadClass   = $className;
+        } else {
+            // Load main model
+            if (is_string($argument)) {
                 $modelPath = VSString::getModelPath($argument);
                 $loadClass = $argument;
-            }
-            else {
+            } else {
                 $callerClass = get_class($argument);
-                $loadClass = VSString::getModelName($callerClass);
-                $modelPath = VSString::getModelPath($loadClass);
+                $loadClass   = VSString::getModelName($callerClass);
+                $modelPath   = VSString::getModelPath($loadClass);
             }
         }
 
-        if (!file_exists($modelPath))
-            throw new Exception(__CLASS__."::".__FUNCTION__." - Could not locate model file: ".$modelPath);
+        if (!file_exists($modelPath)) {
+            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not locate model file: " . $modelPath);
+        }
 
         $model = VSLoad::getInstance()->load($loadClass, $modelPath);
         if (method_exists($model, $functionName)) {
