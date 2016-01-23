@@ -9,9 +9,22 @@
      private $__class = "";
      private $__parentClass = "";
      private $__version = "";
+     private $__cmsVersion = "";
      private $__dependencies = array();
      private static $__instance = null;
      protected $_installerData = null;
+
+     public function installModule() {
+        return $this->_installerData->installModule();
+     }
+
+     public function getErrors() {
+        return $this->_installerData->getErrors();
+     }
+
+     public function validateInstall() {
+         return $this->_installerData->validateInstall();
+     }
 
      /**
       * GetInstance
@@ -48,6 +61,23 @@
          }
      }
 
+     public function isCompatible() {
+         $cmsVersion = "1.0"; // Just for testing, this should be get from setting or defined cms version constant
+
+         $aCMSVersion = VSArray::getVersion($cmsVersion);
+         $aCompatibleVersion = VSArray::getVersion($this->getCMSVersion());
+
+         if($aCompatibleVersion[0] < $aCMSVersion[0]) return FALSE;
+
+         if($aCompatibleVersion[1] < $aCMSVersion[1]) return FALSE;
+
+         return TRUE;
+     }
+
+     public function getCMSVersion() {
+         return $this->__cmsVersion;
+     }
+
      public function getDependencies() {
          return $this->__dependencies;
      }
@@ -71,6 +101,11 @@
      public function getClass() {
          return $this->__class;
      }
+
+     protected function _setCMSVersion($version) {
+         $this->__cmsVersion = $version;
+     }
+
      /**
       * Set class for module.
       * @param $moduleClass (mixed) - instant of object or class name string.

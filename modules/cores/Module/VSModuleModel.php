@@ -38,8 +38,34 @@ class VSModuleModel extends VSModelBackend
         if(!$installer instanceof VSInstallerInterface)
             throw new Exception(__CLASS__."::".__FUNCTION__." - Installer must implement VSInstallerInterface");
 
+        $result = array();
+        // Check if this module is compatible to VCMS version
+        if($installer->isCompatible() === FALSE) {
+            return array(
+                'type'  => FALSE,
+                'msg'   => array(sprintf($this->__lang->t('module_install_not_compatible',"Module %s không tương thích với version của VCMS"),$installer->getTitle()))
+            );
+        }
+
         $installer->init();
-        ddd($installer);
+        if(!$installer->validateInstall()) {
+            return array(
+                'type'  => FALSE,
+                'msg'   => $installer->getErrors()
+            );
+        }
+
+        if(!$installer->installModule()) {
+            return array(
+                'type'  => FALSE,
+                'msg'   => $installer->getErrors()
+            );
+        }
+
+        return array(
+            'type' => TRUE,
+            'msg'  => sprintf($this->__lang->t('module_install_success',"Module %s đã được cài đặt thành công"),$installer->getTitle())
+        );
     }
 
     private function __getInstallerPath($moduleName="") {
