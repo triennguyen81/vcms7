@@ -115,7 +115,7 @@ class VSInstallerData
                     continue;
                 }
 
-                $dropColumns = array_merge($dropColumns, $t);
+                $dropColumns = array_merge($dropColumns, $columns);
             }
         }
 
@@ -192,7 +192,7 @@ class VSInstallerData
         // Getting column will be rename in all versions
         $renameColumns = array();
         $renameColumnsResult = $this->__getRenameColumns($tables);
-        if($renameColumnResult['type'] === FALSE) $result = FALSE;
+        if($renameColumnsResult['type'] === FALSE) $result = FALSE;
         $renameColumns = $renameColumnsResult['data'];
 
         foreach ($this->__versionMajors as $versionMajor) {
@@ -446,7 +446,7 @@ class VSInstallerData
             }
         }
 
-        if (!empty($this->__columnProperties[$column]['notnull'] || $this->__primaries[$table] == $column)) {
+        if (!empty($this->__columnProperties[$column]['notnull']) || $this->__primaries[$table] == $column) {
             $sqlCol .= " NOT NULL";
         }
 

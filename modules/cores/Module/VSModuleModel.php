@@ -14,6 +14,7 @@ class VSModuleModel extends VSModelBackend
     private $__templateSource = VS_CORE_PATH.'Module'.DS.'Template';
     private $__rootPath = VS_ROOT_PATH;
     private $__extendPath = VS_EXTEND_PATH;
+    private $__corePath = VS_CORE_PATH;
     private $__lang;
 
     public function __construct()
@@ -29,8 +30,11 @@ class VSModuleModel extends VSModelBackend
         if(empty($moduleClass))
             throw new Exception(__CLASS__."::".__FUNCTION__." - Could not identify module class to install");
 
+        $moduleClass = ucfirst($moduleClass);
+        $modulePath = VSString::getModulePath($moduleClass);
         $installerClass = $this->__getInstallerClass($moduleClass);
-        $installerPath = $this->__getInstallerPath($moduleClass);
+        $installerPath = $modulePath.$installerClass.PHP_EXT;
+
         if(!file_exists($installerPath))
             throw new Exception(__CLASS__."::".__FUNCTION__." - Installer not found: ".$installerPath);
 
@@ -47,7 +51,9 @@ class VSModuleModel extends VSModelBackend
             );
         }
 
+        // Init for installation
         $installer->init();
+        // Validate for installation
         if(!$installer->validateInstall()) {
             return array(
                 'type'  => FALSE,
@@ -55,6 +61,7 @@ class VSModuleModel extends VSModelBackend
             );
         }
 
+        // Start installing module
         if(!$installer->installModule()) {
             return array(
                 'type'  => FALSE,
@@ -62,15 +69,83 @@ class VSModuleModel extends VSModelBackend
             );
         }
 
+        // Insert module data
+        $moduleData = array(
+            'modules_class' => $installer->getClass(),
+            'modules_parent_class' => $installer->getParentClass(),
+            'modules_version'   => $installer->getVersion()
+        );
+
+        $this->_entity->init($moduleData);
+
+        if(!$this->_entity->setTitle($installer->getTitle())) return;
+        if(!$this->_entity->setDescription($installer->getDescription())) {
+            $this->_entity->removeTitle();
+            return;
+        }
+
+        $moduleId = $this->insert($this->_entity->getMappingData());
+
+        if(!$moduleId) {
+            $this->_entity->removeTitle();
+            $this->_entity->removeDescription();
+            return;
+        }
+
+        $this->_entity->setId($moduleId);
+
+        $menu = $installer->getMenu();
+        $menuPath = strtolower($installer->getClass());
+
+        // Getting menu model
+        $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
+
+        // Creating menu for this module
+        $menuData = array(
+            'admin_menus_title'     => $menu['title'],
+            'admin_menus_parent_id' => 0,
+            'admin_menus_path'      => $menuPath,
+            'admin_menus_icon'      => $menu['icon'],
+            'admin_menus_order'     => $moduleId,
+            'admin_menus_status'    => 1
+        );
+
+        $menuId = $menuModel->insertMenu($menuData);
+        if(!$menuId) {
+            return array(
+                'type'  => FALSE,
+                'msg'   => $this->__lang->t('module_install_insert_menu_fail',"Có lỗi xảy ra trong quá trình thêm menu")
+            );
+        }
+
+        $count = 0;
+        $menuItems = $installer->getMenuItems();
+        foreach($menuItems['title'] as $key => $title) {
+            // Ignore the first one because it's the parent and already inserted
+            $count++;
+            if($count == 1) continue;
+
+            $menuData = array(
+                'admin_menus_title'     => $title,
+                'admin_menus_parent_id' => $menuId,
+                'admin_menus_path'      => $menuPath."/".$menuItem['path'][$key],
+                'admin_menus_icon'      => $menuItem['icon'][$key],
+                'admin_menus_order'     => ($count-1),
+                'admin_menus_status'    => 1
+            );
+
+            if(!$menuModel->insertMenu($menuData)) {
+                return array(
+                    'type'  => FALSE,
+                    'msg'   => $this->__lang->t('module_install_insert_submenu_fail',"Có lỗi xảy ra trong quá trình thêm menu item")
+                );
+            }
+        }
+
         return array(
             'type' => TRUE,
             'msg'  => sprintf($this->__lang->t('module_install_success',"Module %s đã được cài đặt thành công"),$installer->getTitle())
         );
-    }
-
-    private function __getInstallerPath($moduleName="") {
-        $moduleName = ucfirst($moduleName);
-        return $this->__extendPath.$moduleName.DS.VS.$moduleName.INSTALL.PHP_EXT;
     }
 
     private function __getInstallerClass($moduleName="") {
@@ -85,16 +160,22 @@ class VSModuleModel extends VSModelBackend
         foreach($this->_modules as $module) {
             $installedClass[] = $module->getClass();
         }
+
+        // Getting core modules
+        $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
+        $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
+        // Getting extends modules
         $moduleDirs = VSDir::all($this->__extendPath);
+        $modules = array_merge($coreModules,$moduleDirs);
 
         $uninstalledModules = array();
-        foreach($moduleDirs as $dir) {
-            $path = $this->__extendPath.DS.$dir;
-            if($dir == '.' || $dir == '..' || !is_dir($path)) continue;
+        foreach($modules as $moduleName) {
+            $path = VSString::getModulePath($moduleName);
+            if($moduleName == '.' || $moduleName == '..' || !is_dir($path)) continue;
 
-            $installerPath = $this->__getInstallerPath($dir);
-            $installerClass = $this->__getInstallerClass($dir);
-            if(!in_array($dir,$installedClass) && file_exists($installerPath))
+            $installerClass = $this->__getInstallerClass($moduleName);
+            $installerPath = $path.$installerClass.PHP_EXT;
+            if(!in_array($moduleName,$installedClass) && file_exists($installerPath))
                 $uninstalledModules[] = VSInstaller::getInstance()->load($installerClass);
         }
 
@@ -201,7 +282,7 @@ class VSModuleModel extends VSModelBackend
             return;
         }
 
-        return true;
+        return TRUE;
     }
 
     /**
@@ -282,9 +363,9 @@ class VSModuleModel extends VSModelBackend
     public function updateStatus($field="",$status=false,$moduleId=0) {
         $moduleId = intval($moduleId);
         $result = $this->update(array($this->_fieldPrefix.$field => $status),array($this->_primaryKey => $moduleId));
-        if($result === false) return;
+        if($result === FALSE) return;
 
-        return true;
+        return TRUE;
     }
 
     public function getAll() {
