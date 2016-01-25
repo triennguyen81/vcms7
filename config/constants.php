@@ -3,6 +3,7 @@
  * File constants, cau hinh
  */
 
+define('VERSION','1.0');
 //VietSol prefix
 define('VS', 'VS');
 //PHP extension constant
