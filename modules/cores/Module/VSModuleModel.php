@@ -26,6 +26,25 @@ class VSModuleModel extends VSModelBackend
         else $this->__lang = VSLanguagePublic::getInstance();
     }
 
+    public function upgradeModule($moduleClass="") {
+        if(empty($moduleClass))
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Could not identify module class to install");
+
+        $moduleClass = ucfirst($moduleClass);
+        $modulePath = VSString::getModulePath($moduleClass);
+        $installerClass = $this->__getInstallerClass($moduleClass);
+        $installerPath = $modulePath.$installerClass.PHP_EXT;
+
+        if(!file_exists($installerPath))
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Installer not found: ".$installerPath);
+
+        $installer = VSInstaller::getInstance()->load($installerClass);
+        if(!$installer instanceof VSInstallerInterface)
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Installer must implement VSInstallerInterface");
+
+        ddd($installer);
+    }
+
     public function installModule($moduleClass="") {
         if(empty($moduleClass))
             throw new Exception(__CLASS__."::".__FUNCTION__." - Could not identify module class to install");
@@ -65,7 +84,7 @@ class VSModuleModel extends VSModelBackend
                 'msg'   => array(sprintf($this->__lang->t('module_install_dependences_not_installed',"Module %s cần được cài đặt trước khi install %s"), implode(", ",$uninstalledDeps), $installer->getTitle()))
             );
         }
-        
+
         // Init for installation
         $installer->init();
         // Validate for installation
@@ -125,8 +144,8 @@ class VSModuleModel extends VSModelBackend
             $menuData = array(
                 'admin_menus_title'     => $title,
                 'admin_menus_parent_id' => $menuId,
-                'admin_menus_path'      => $menuPath."/".$menuItem['path'][$key],
-                'admin_menus_icon'      => 'fa-'.$menuItem['icon'][$key],
+                'admin_menus_path'      => $menuPath."/".$menuItems['path'][$key],
+                'admin_menus_icon'      => 'fa-'.$menuItems['icon'][$key],
                 'admin_menus_order'     => ($count-1),
                 'admin_menus_status'    => 1
             );

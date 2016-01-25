@@ -179,7 +179,13 @@ class VSInstallerData
         );
     }
 
-    public function validateUpgrade($fromVersion,$toVersion=NULL) {
+    /**
+     * Validate table schema for upgrading and building query.
+     */
+    public function validateUpgrade($fromVersion) {
+        $result = TRUE;
+
+        $arrayFromVersion = VSArray::getVersion($fromVersion);
 
     }
 
