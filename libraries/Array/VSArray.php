@@ -25,6 +25,18 @@ class VSArray {
 		parent::__construct();
 	}
 
+
+	public static function getVersion($version = "") {
+		$vers = explode(".",$version);
+		if(!isset($vers[1])) {
+			$vers[1] = 0;
+		}
+
+		$vers[0] = intval($vers[0]);
+
+		return $vers;
+	}
+
 	public static function getLibraryNames($className) {
 		$libraryName = substr($className, 2, strlen($className));
 		$libraryNames = array($libraryName);

@@ -105,7 +105,7 @@ class VSAdminmenuModel extends VSModelBackend
     }
 
     public function insertMenu($data = array()) {
-        $menuItem = $this->_entity->init($data);
+        $menuItem = clone $this->_entity->init($data);
 
         // Start transaction
         $this->start();

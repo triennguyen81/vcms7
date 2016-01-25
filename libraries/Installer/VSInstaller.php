@@ -9,9 +9,59 @@
      private $__class = "";
      private $__parentClass = "";
      private $__version = "";
+     private $__cmsVersion = "";
+
      private $__dependencies = array();
+
      private static $__instance = null;
      protected $_installerData = null;
+
+     private $__menuName = "";
+     private $__menuItems = array();
+
+     public function getMenuItems() {
+         return $this->__menuItems;
+     }
+
+     public function getMenu() {
+        reset($this->__menuItems);
+        return current($this->__menuItems);
+     }
+
+     public function setIcon($icon) {
+         $this->__menuItems['icon'] = $icon;
+         return $this;
+     }
+
+     public function addMenu($name,$path="") {
+        $this->__addMenuItem($name,$path);
+
+        return $this;
+     }
+
+     private function __addMenuItem($name,$path) {
+         $this->__menuItems['path'][] = $path;
+         $this->__menuItems['title'][] = $name;
+     }
+
+     private function __setMenu($name = "") {
+         if(empty($name)) $menuName = $this->getTitle();
+         else $menuName = $name;
+
+         $this->__menuName = $menuName;
+     }
+
+     public function installModule() {
+        return $this->_installerData->installModule();
+     }
+
+     public function getErrors() {
+        return $this->_installerData->getErrors();
+     }
+
+     public function validateInstall() {
+         return $this->_installerData->validateInstall();
+     }
 
      /**
       * GetInstance
@@ -48,6 +98,23 @@
          }
      }
 
+     public function isCompatible() {
+         $cmsVersion = "1.0"; // Just for testing, this should be get from setting or defined cms version constant
+
+         $aCMSVersion = VSArray::getVersion($cmsVersion);
+         $aCompatibleVersion = VSArray::getVersion($this->getCMSVersion());
+
+         if($aCompatibleVersion[0] < $aCMSVersion[0]) return FALSE;
+
+         if($aCompatibleVersion[1] < $aCMSVersion[1]) return FALSE;
+
+         return TRUE;
+     }
+
+     public function getCMSVersion() {
+         return $this->__cmsVersion;
+     }
+
      public function getDependencies() {
          return $this->__dependencies;
      }
@@ -71,6 +138,11 @@
      public function getClass() {
          return $this->__class;
      }
+
+     protected function _setCMSVersion($version) {
+         $this->__cmsVersion = $version;
+     }
+
      /**
       * Set class for module.
       * @param $moduleClass (mixed) - instant of object or class name string.

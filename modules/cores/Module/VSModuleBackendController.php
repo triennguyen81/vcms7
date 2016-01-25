@@ -29,7 +29,17 @@ class VSModuleBackendController extends VSControllerBackend
 
     public function doInstall() {
         $moduleClass = $this->request->vs(2);
-        $this->model->installModule($moduleClass);
+        $uninstalledModules = $this->model->getUninstalledModules();
+
+        $result = $this->model->installModule($moduleClass);
+
+        if($result['type'] === FALSE) {
+            $this->setErrors($result['msg']);
+            VSRedirect::to('module/install');
+        }
+
+        $this->setMessage($result['msg']);
+        VSRedirect::to('module/install');
     }
 
     public function install() {
