@@ -51,6 +51,21 @@ class VSModuleModel extends VSModelBackend
             );
         }
 
+        // Checking dependences
+        $dependences = $installer->getDependences();
+        $uninstalledDeps = array();
+        foreach($dependences as $dependency) {
+            $depInstalled = $this->isInstalled($dependency);
+            if($depInstalled == FALSE) $uninstalledDeps[] = $dependency;
+        }
+
+        if(count($uninstalledDeps) > 0) {
+            return array(
+                'type'  => FALSE,
+                'msg'   => array(sprintf($this->__lang->t('module_install_dependences_not_installed',"Module %s cần được cài đặt trước khi install %s"), implode(", ",$uninstalledDeps), $installer->getTitle()))
+            );
+        }
+        
         // Init for installation
         $installer->init();
         // Validate for installation
