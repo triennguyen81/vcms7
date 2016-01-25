@@ -97,7 +97,7 @@
      }
 
      public function isCompatible() {
-         $cmsVersion = "1.0"; // Just for testing, this should be gotten from setting or defined cms version constant
+         $cmsVersion = VERSION; // Just for testing, this should be gotten from setting or defined cms version constant
 
          $aCMSVersion = VSArray::getVersion($cmsVersion);
          $aCompatibleVersion = VSArray::getVersion($this->getCMSVersion());
