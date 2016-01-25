@@ -64,7 +64,7 @@
                 <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit{% endif %}" method="post">
                     <div class="box-header width-border">
                         <h3 class="box-title">
-                            {{ LANG.t('setting_module_title',"Setting module") }}
+                            {{ LANG.t('setting_group_root_title',"Nhóm cấu hình gốc") }}
                         </h3>
                     </div>
                     <div class="box-body">                    
