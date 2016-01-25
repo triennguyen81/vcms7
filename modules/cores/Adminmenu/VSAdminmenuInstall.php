@@ -34,6 +34,7 @@
      public function init() {
          // Adding menu
          $this->addMenu('Quản trị admin menu')->setIcon('bars')
+//            ->addMenu('Menu con','actionname')->setIcon('list')
             ;
         // Adding settings
 

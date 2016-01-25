@@ -11,7 +11,7 @@
      private $__version = "";
      private $__cmsVersion = "";
 
-     private $__dependencies = array();
+     private $__dependences = array();
 
      private static $__instance = null;
      protected $_installerData = null;
@@ -19,17 +19,32 @@
      private $__menuName = "";
      private $__menuItems = array();
 
+     /**
+      * Start installation processing including transaction.
+      */
+     public function start() {
+         $this->_installerData->start();
+     }
+
+     public function back() {
+         $this->_installerData->back();
+     }
+
+     public function end() {
+        $this->_installerData->end();
+     }
+
      public function getMenuItems() {
          return $this->__menuItems;
      }
 
      public function getMenu() {
         reset($this->__menuItems);
-        return current($this->__menuItems);
+        return current($this->__menuItems['title']);
      }
 
      public function setIcon($icon) {
-         $this->__menuItems['icon'] = $icon;
+         $this->__menuItems['icon'][] = $icon;
          return $this;
      }
 
@@ -81,27 +96,8 @@
         $this->_installerData = VSInstallerData::getInstance();
      }
 
-     public function __call($method, $args)
-     {
-         return $this->processCall($method, $args);
-     }
-
-     protected function processCall($method, $args)
-     {
-         if($method == '_setDependencies') {
-             if(is_array($args[0]))
-                $this->__dependencies = array_merge($args[0],$this->__dependencies);
-             else {
-                 foreach($args as $v)
-                    $this->__dependencies[] = $v;
-             }
-         }
-     }
-
      public function isCompatible() {
-         $cmsVersion = "1.0"; // Just for testing, this should be get from setting or defined cms version constant
-
-         $aCMSVersion = VSArray::getVersion($cmsVersion);
+         $aCMSVersion = VSArray::getVersion(VERSION);
          $aCompatibleVersion = VSArray::getVersion($this->getCMSVersion());
 
          if($aCompatibleVersion[0] < $aCMSVersion[0]) return FALSE;
@@ -115,8 +111,8 @@
          return $this->__cmsVersion;
      }
 
-     public function getDependencies() {
-         return $this->__dependencies;
+     public function getDependences() {
+         return $this->__dependences;
      }
 
      public function getParentClass() {
@@ -137,6 +133,18 @@
 
      public function getClass() {
          return $this->__class;
+     }
+
+     protected function _setDependences() {
+         $args = func_get_args();
+         foreach($args as $k => $arg) {
+             if(is_array($arg))
+                $this->__dependences = array_merge($arg,$this->__dependences);
+             else {
+                if(in_array($arg,$this->__dependences)) return;
+                $this->__dependences[] = $arg;
+             }
+         }
      }
 
      protected function _setCMSVersion($version) {

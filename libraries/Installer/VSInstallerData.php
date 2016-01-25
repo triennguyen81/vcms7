@@ -56,15 +56,32 @@ class VSInstallerData
         $this->__pdo = NULL;
     }
 
-    public function installModule()
-    {
-        // Make sure the installation will just run without errors message from validation
-        if (count($this->__errorMsgs) > 0) {
-            return;
-        }
-
+    /**
+     * Start database transaction.
+     */
+    public function start() {
         $this->__connectDB();
         $this->__pdo->beginTransaction();
+    }
+
+    /**
+     * Rollback database transaction
+     */
+    public function back() {
+        $this->__pdo->rollBack();
+        $this->__disconnectDB();
+    }
+
+    /**
+     * Commit transaction
+     */
+    public function end() {
+        $this->__pdo->commit();
+        $this->__disconnectDB();
+    }
+
+    public function installModule()
+    {
         foreach ($this->__queries as $v) {
             foreach ($v as $query) {
                 try {
@@ -76,8 +93,6 @@ class VSInstallerData
                 }
             }
         }
-        $this->__pdo->commit();
-        $this->__disconnectDB();
 
         return TRUE;
     }
@@ -162,6 +177,16 @@ class VSInstallerData
             'type' => $result,
             'data' => $renameColumns
         );
+    }
+
+    /**
+     * Validate table schema for upgrading and building query.
+     */
+    public function validateUpgrade($fromVersion) {
+        $result = TRUE;
+
+        $arrayFromVersion = VSArray::getVersion($fromVersion);
+
     }
 
     /**
