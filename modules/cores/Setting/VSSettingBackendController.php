@@ -26,7 +26,6 @@ class VSSettingBackendController extends VSControllerBackend {
 	}
 
 	public function index() {
-		VSSettingBackend::get();
 		$data      = $this->model->get(array('settings_id', 'settings_key', 'settings_value', 'settings_description'));
 		$listGroup = $this->groupModel->get(array('setting_groups_id', 'setting_groups_name'), array('setting_groups_parent_id' => '0'));
 
