@@ -19,17 +19,32 @@
      private $__menuName = "";
      private $__menuItems = array();
 
+     /**
+      * Start installation processing including transaction.
+      */
+     public function start() {
+         $this->_installerData->start();
+     }
+
+     public function back() {
+         $this->_installerData->back();
+     }
+
+     public function end() {
+        $this->_installerData->end();
+     }
+
      public function getMenuItems() {
          return $this->__menuItems;
      }
 
      public function getMenu() {
         reset($this->__menuItems);
-        return current($this->__menuItems);
+        return current($this->__menuItems['title']);
      }
 
      public function setIcon($icon) {
-         $this->__menuItems['icon'] = $icon;
+         $this->__menuItems['icon'][] = $icon;
          return $this;
      }
 
