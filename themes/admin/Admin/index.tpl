@@ -12,19 +12,19 @@
         <form role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
             <div class="box-body">
                 <div class="form-group">
-                    <label for="admin_email">{{ LANG.t('admin_email','Email') }}</label>
+                <label for="admin_email">{{ LANG.t('admin_email','Email') }} <code>*</code></label>
                     <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.admin_email }}">
                 </div>
                 <div class="form-group">
-                    <label for="admin_password">{{ LANG.t('admin_password','Mật khẩu') }}</label>
+                    <label for="admin_password">{{ LANG.t('admin_password','Mật khẩu') }}{% if not edit %} <code>*</code>{% endif %}</label>
                     <input type="password" class="form-control" id="admin_password" name="admin_password" placeholder="">
                 </div>
                 <div class="form-group">
-                    <label for="admin_confirm_password">{{ LANG.t('admin_confirm_password','Nhập lại Mật khẩu') }}</label>
+                    <label for="admin_confirm_password">{{ LANG.t('admin_confirm_password','Nhập lại Mật khẩu') }}{% if not edit %} <code>*</code>{% endif %}</label>
                     <input type="password" class="form-control" id="admin_confirm_password" name="admin_confirm_password" placeholder="">
                 </div>
                 <div class="form-group">
-                    <label for="admin_first_name">{{ LANG.t('admin_first_name','Tên') }}</label>
+                    <label for="admin_first_name">{{ LANG.t('admin_first_name','Tên') }} <code>*</code></label>
                     <input type="text" class="form-control" id="admin_first_name" name="admin_first_name" placeholder="" value="{{ data.admin_first_name }}">
                 </div>
                 <div class="form-group">
@@ -34,7 +34,7 @@
                 <div class="row">
                     <div class="col-xs-4"><label>{{ LANG.t('admin_status','Trạng thái') }}</label>
                         <div class="checkbox">
-                          <input type="checkbox" id="admin_status" name="admin_status" class="minimal" {% if data.admin_status %} checked {% endif %}> {{ LANG.t('admin_active',"Kích hoạt") }}
+                          <input type="checkbox" id="admin_status" name="admin_status" class="minimal" {% if not data or data.admin_status %} checked {% endif %}> {{ LANG.t('admin_active',"Kích hoạt") }}
                         </div>
                     </div>
                 </div>

@@ -5,11 +5,9 @@
 
 require_once VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_EXT;
 
-error_reporting(E_ALL ^ E_STRICT);
-
 class VSConfig {
 	private static $__instance = null;
-	private static $__configs = array();
+	private static $__configs  = array();
 
 	/**
 	 * GetInstance
@@ -34,7 +32,7 @@ class VSConfig {
 	public static function processCall($method, $args) {
 		// Added by Tony Nguyen
 		$property = strtolower(substr($method, 3));
-		$path = VS_CONFIG_PATH . strtolower($property) . INI_EXT;
+		$path     = VS_CONFIG_PATH . strtolower($property) . INI_EXT;
 
 		if (substr($method, 0, 3) == 'get') {
 			try {

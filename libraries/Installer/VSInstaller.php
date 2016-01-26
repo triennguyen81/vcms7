@@ -9,9 +9,74 @@
      private $__class = "";
      private $__parentClass = "";
      private $__version = "";
-     private $__dependencies = array();
+     private $__cmsVersion = "";
+
+     private $__dependences = array();
+
      private static $__instance = null;
      protected $_installerData = null;
+
+     private $__menuName = "";
+     private $__menuItems = array();
+
+     /**
+      * Start installation processing including transaction.
+      */
+     public function start() {
+         $this->_installerData->start();
+     }
+
+     public function back() {
+         $this->_installerData->back();
+     }
+
+     public function end() {
+        $this->_installerData->end();
+     }
+
+     public function getMenuItems() {
+         return $this->__menuItems;
+     }
+
+     public function getMenu() {
+        reset($this->__menuItems);
+        return current($this->__menuItems['title']);
+     }
+
+     public function setIcon($icon) {
+         $this->__menuItems['icon'][] = $icon;
+         return $this;
+     }
+
+     public function addMenu($name,$path="") {
+        $this->__addMenuItem($name,$path);
+
+        return $this;
+     }
+
+     private function __addMenuItem($name,$path) {
+         $this->__menuItems['path'][] = $path;
+         $this->__menuItems['title'][] = $name;
+     }
+
+     private function __setMenu($name = "") {
+         if(empty($name)) $menuName = $this->getTitle();
+         else $menuName = $name;
+
+         $this->__menuName = $menuName;
+     }
+
+     public function installModule() {
+        return $this->_installerData->installModule();
+     }
+
+     public function getErrors() {
+        return $this->_installerData->getErrors();
+     }
+
+     public function validateInstall() {
+         return $this->_installerData->validateInstall();
+     }
 
      /**
       * GetInstance
@@ -31,25 +96,23 @@
         $this->_installerData = VSInstallerData::getInstance();
      }
 
-     public function __call($method, $args)
-     {
-         return $this->processCall($method, $args);
+     public function isCompatible() {
+         $aCMSVersion = VSArray::getVersion(VERSION);
+         $aCompatibleVersion = VSArray::getVersion($this->getCMSVersion());
+
+         if($aCompatibleVersion[0] < $aCMSVersion[0]) return FALSE;
+
+         if($aCompatibleVersion[1] < $aCMSVersion[1]) return FALSE;
+
+         return TRUE;
      }
 
-     protected function processCall($method, $args)
-     {
-         if($method == '_setDependencies') {
-             if(is_array($args[0]))
-                $this->__dependencies = array_merge($args[0],$this->__dependencies);
-             else {
-                 foreach($args as $v)
-                    $this->__dependencies[] = $v;
-             }
-         }
+     public function getCMSVersion() {
+         return $this->__cmsVersion;
      }
 
-     public function getDependencies() {
-         return $this->__dependencies;
+     public function getDependences() {
+         return $this->__dependences;
      }
 
      public function getParentClass() {
@@ -71,6 +134,23 @@
      public function getClass() {
          return $this->__class;
      }
+
+     protected function _setDependences() {
+         $args = func_get_args();
+         foreach($args as $k => $arg) {
+             if(is_array($arg))
+                $this->__dependences = array_merge($arg,$this->__dependences);
+             else {
+                if(in_array($arg,$this->__dependences)) return;
+                $this->__dependences[] = $arg;
+             }
+         }
+     }
+
+     protected function _setCMSVersion($version) {
+         $this->__cmsVersion = $version;
+     }
+
      /**
       * Set class for module.
       * @param $moduleClass (mixed) - instant of object or class name string.

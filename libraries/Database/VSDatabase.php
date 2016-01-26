@@ -283,10 +283,10 @@ class VSDatabase
     }
 
     /**
-     * Log Query method
+     * Show Query method
      */
-    public function logQuery()
+    public function showQuery()
     {
-        return $this->db->showQuery();
+        return self::$__db->showQuery();
     }
 }

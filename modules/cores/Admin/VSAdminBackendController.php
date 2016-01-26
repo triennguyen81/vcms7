@@ -23,7 +23,7 @@ class VSAdminBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this, 'VSAdminModel');
+        $this->model = VSModel::getInstance()->load($this, 'VSAdminBackendModel');
     }
 
     public function login()
@@ -38,14 +38,21 @@ class VSAdminBackendController extends VSControllerBackend
             'password' => 'required|max_len,100|min_len,6',
         ));
         if ($valid === false) {
-            $this->view->make(array('errors' => $this->validate->getErrors()));
+            $this->setErrors($this->validate->getErrors($this));
+            VSRedirect::to('admin');
         }
-        if (VSAuth::checkRootAuth($this->request->post('email'), $this->request->post('password'))) {
+        $email    = $this->request->post('email');
+        $password = $this->request->post('password');
+        $admin    = $this->model->getAdminByEmail($email, 1);
+        if (VSAuth::checkRootAuth($email, $password)
+            || VSPassword::passwordVerify($password, $admin['admin_password'])) {
             VSSession::adminLoggedIn();
             VSRedirect::to('admin');
-        } else {
-            VSRedirect::to('admin' . SLASH . 'login');
         }
+        $errorMsg = $this->lang->t('admin_login_error', "Email hay mật khẩu không hợp lệ!");
+        $this->setErrors($errorMsg);
+        VSRedirect::to('admin' . SLASH . 'login');
+
     }
 
     public static function logout()
@@ -66,14 +73,22 @@ class VSAdminBackendController extends VSControllerBackend
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'admin_email'      => 'required|valid_email',
-            'admin_first_name' => 'required',
+            'admin_email'            => 'required|valid_email',
+            'admin_first_name'       => 'required',
+            'admin_password'         => 'required|min_len,6',
+            'admin_confirm_password' => 'required|min_len,6',
         ));
 
         $list = $this->model->getAll();
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
+            VSRedirect::to('admin');
+        }
+
+        if (!empty($this->model->getAdminByEmail($data['admin_email']))) {
+            $errorMsg = $this->lang->t('admin_exist_error', "Admin này đã tồn tại!");
+            $this->setErrors($errorMsg);
             VSRedirect::to('admin');
         }
 
@@ -92,7 +107,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $id   = $this->request->vs(2);
         $list = $this->model->getAll();
-        $item = $this->model->getById($id);
+        $item = $this->model->getAdmin($id);
 
         if (!$item) {
             $errorMsg = $this->lang->t('admin_insert_error', "Admin mà bạn thao tác không tồn tại!");
@@ -113,7 +128,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $id   = $this->request->post('admin_id');
         $list = $this->model->getAll();
-        $item = $this->model->getById($id);
+        $item = $this->model->getAdmin($id);
 
         if (!$item) {
             $errorMsg = $this->lang->t('admin_insert_error', "Admin mà bạn thao tác không tồn tại!");
@@ -127,6 +142,12 @@ class VSAdminBackendController extends VSControllerBackend
         ));
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
+            VSRedirect::to('admin' . SLASH . 'edit' . SLASH . $id);
+        }
+
+        if (!empty($this->model->getOthersAdminByEmail($data['admin_email'], $item->getId()))) {
+            $errorMsg = $this->lang->t('admin_exist_error', "Admin này đã tồn tại!");
+            $this->setErrors($errorMsg);
             VSRedirect::to('admin' . SLASH . 'edit' . SLASH . $id);
         }
 
@@ -146,7 +167,7 @@ class VSAdminBackendController extends VSControllerBackend
     public function delete()
     {
         $id       = $this->request->vs(2);
-        $item     = $this->model->getById($id);
+        $item     = $this->model->getAdmin($id);
         $list     = $this->model->getAll();
         $errorMsg = "";
         if (!$item) {

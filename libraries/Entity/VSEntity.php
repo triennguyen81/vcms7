@@ -77,28 +77,35 @@ class VSEntity
         }
         if (substr($method, 0, 3) == 'set') {
             if (isset($this->$propertyName)) {
-                if ($this->__properties[$property] == 'number')
+                if ($this->__properties[$property] == 'number') {
                     $this->$propertyName = intval($args[0]);
-                elseif($this->__properties[$property] == 'bool') {
+                } elseif ($this->__properties[$property] == 'bool') {
                     $setVal = false;
-                    if(!empty($args[0])) $setVal = true;
+                    if (!empty($args[0])) {
+                        $setVal = true;
+                    }
+
                     $this->$perpertyName = $setVal;
-                }
-                else
+                } else {
                     $this->$propertyName = strval($args[0]);
+                }
 
                 return;
             }
 
-            if ($this->__properties[$property] == 'number')
+            if ($this->__properties[$property] == 'number') {
                 $this->__vars[$property] = intval($args[0]);
-            elseif($this->__properties[$property] == 'bool') {
+            } elseif ($this->__properties[$property] == 'bool') {
                 $setVal = false;
-                if(!empty($args[0])) $setVal = true;
+                if (!empty($args[0])) {
+                    $setVal = true;
+                }
+
                 $this->__vars[$property] = $setVal;
-            }
-            else
+            } else {
                 $this->__vars[$property] = strval($args[0]);
+            }
+
         }
     }
 
@@ -107,9 +114,13 @@ class VSEntity
      * @param $data (array) - Dataset with field => value.
      * @return VSEntity or inherited class.
      */
-    public function init($data=array()) {
-        foreach($this->__columns as $k => $v)
-            $this->{'set'.$v}($data[$k]);
+    public function init($data = array())
+    {
+        foreach ($this->__columns as $k => $v) {
+            if (isset($data[$k])) {
+                $this->{'set' . $v}($data[$k]);
+            }
+        }
 
         return $this;
     }
@@ -165,7 +176,7 @@ class VSEntity
 
         $entityPath = VSString::getEntityPath($className);
         if (file_exists($entityPath)) {
-            $entity     = VSLoad::getInstance()->load($className, $entityPath);
+            $entity = VSLoad::getInstance()->load($className, $entityPath);
             if (method_exists($entity, $functionName)) {
                 $entity->$functionName();
             }
@@ -176,10 +187,11 @@ class VSEntity
             $properties  = array();
             foreach ($fieldMeta as $field) {
                 $type = "string";
-                if($field['column_type']=='tinyint(1)')
+                if ($field['column_type'] == 'tinyint(1)') {
                     $type = "bool";
-                elseif(strpos($field['column_type'], 'int') !== false)
+                } elseif (strpos($field['column_type'], 'int') !== false) {
                     $type = "number";
+                }
 
                 $propertyName                   = str_replace($fieldPrefix, "", $field['column_name']);
                 $propertyName                   = str_replace(" ", "", ucwords(str_replace("_", " ", $propertyName)));
@@ -192,6 +204,6 @@ class VSEntity
             // ddd($entity->__columns);
             return $entity;
         }
-        throw new Exception(__CLASS__."::".__FUNCTION__." - Could not load entity: ".$className);
+        throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not load entity: " . $className);
     }
 }

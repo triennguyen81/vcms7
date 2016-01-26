@@ -42,5 +42,4 @@ class VSAdminEntity extends VSEntity
 
         $this->_status = $status;
     }
-
 }

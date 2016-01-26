@@ -3,6 +3,7 @@
  * File constants, cau hinh
  */
 
+define('VERSION','1.0');
 //VietSol prefix
 define('VS', 'VS');
 //PHP extension constant
@@ -31,6 +32,8 @@ define('MODULE_CLASSES', json_encode(array(CONTROLLER, MODEL, ENTITY, VIEW)));
 define('FRONTEND', 'Public');
 //Backend constant
 define('BACKEND', 'Backend');
+//Install constant
+define('INSTALL', 'Install');
 //Get constant
 define('GET', 'GET');
 //Post constant
@@ -63,6 +66,8 @@ define('VS_LANG_PATH', VS_ROOT_PATH . 'languages' . DS);
 define('VS_CACHE_PATH', VS_ROOT_PATH . 'cache' . DS);
 //View Cache path constant
 define('VS_VIEWS_CACHE_PATH', VS_CACHE_PATH . 'views' . DS);
+//View Settings path constant
+define('VS_SETTINGS_CACHE_PATH', VS_CACHE_PATH . 'settings' . DS);
 //Theme path constant
 define('VS_THEME_PATH', VS_ROOT_PATH . 'themes' . SLASH);
 //Admin theme path constant
