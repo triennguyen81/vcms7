@@ -66,11 +66,15 @@
          $this->__menuName = $menuName;
      }
 
-     public function upgradeModule() {
+     public function uninstall() {
+         return $this->_installerData->uninstall();
+     }
+
+     public function upgrade() {
         return $this->_installerData->runQueries();
      }
 
-     public function installModule() {
+     public function install() {
         return $this->_installerData->runQueries();
      }
 
