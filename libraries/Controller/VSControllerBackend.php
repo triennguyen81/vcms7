@@ -52,7 +52,7 @@ class VSControllerBackend extends VSController
         if (!$moduleModel->isInstalled($moduleName)
             && $controllerName != 'VSAdminBackendController'
             && $controllerName != 'VSModuleBackendController') {
-            $this->setErrors($this->lang->t('global_module_not_installed', "Module mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"));
+            $this->setErrors(sprintf($this->lang->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"),$moduleName));
             VSRedirect::to('module/install');
         }
 
