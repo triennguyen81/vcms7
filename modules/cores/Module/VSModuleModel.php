@@ -3,7 +3,7 @@
  * Class VSModuleModel
  */
 
-class VSModuleModel extends VSModelBackend
+class VSModuleModel extends VSModel
 {
     protected $_tableName   = TABLE_PREFIX . 'modules';
     protected $_primaryKey  = 'modules_id';

@@ -27,9 +27,19 @@ class VSModel
         return self::$__instance;
     }
 
-    public function __construct($db = null)
+    public function __construct()
     {
-        $this->__db = $db;
+        // $this->__db = $db;
+        $dbSection = 'public';
+        if(VS_ADMIN) $dbSection = 'backend';
+
+        if (!$this->__db) {
+            $host       = VSConfig::getDatabase('host', $dbSection);
+            $database   = VSConfig::getDatabase('database', $dbSection);
+            $username   = VSConfig::getDatabase('username', $dbSection);
+            $password   = VSConfig::getDatabase('password', $dbSection);
+            $this->__db = VSDatabase::getInstance($host, $database, $username, $password);
+        }
     }
 
     public function getTableName()
