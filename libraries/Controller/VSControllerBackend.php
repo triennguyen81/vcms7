@@ -32,9 +32,10 @@ class VSControllerBackend extends VSController
 
     public function start()
     {
-        VSModel::getInstance()->load('VSSettingModel',null, 'init');
+        VSModel::getInstance()->load('VSSettingModel', null, 'init');
         // Load admin menu
-        if(VSModel::getInstance()->load('VSModuleModel')->isInstalled('Adminmenu')) {
+        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
+        if ($moduleModel->isInstalled('Adminmenu')) {
             $adminMenus = VSModel::getInstance()->load('VSAdminmenuModel')->getAll(true, true);
             $this->view->addGlobal('MENU', $adminMenus);
         }
@@ -45,6 +46,15 @@ class VSControllerBackend extends VSController
         $controllerName = $controllerName ? $controllerName : 'VSAdminBackendController';
         $actionName     = $actionName ? $actionName : 'index';
         //echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
+
+        // Check if module is installed
+        $moduleName = VSString::getModuleName($controllerName);
+        if (!$moduleModel->isInstalled($moduleName)
+            && $controllerName != 'VSAdminBackendController'
+            && $controllerName != 'VSModuleBackendController') {
+            $this->setErrors($this->lang->t('global_module_not_installed', "Module mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"));
+            VSRedirect::to('module/install');
+        }
 
         if (empty(VSSession::adminIsLoggedIn()) && ($actionName != 'postLogin')) {
             $controllerName = 'VSAdminBackendController';
