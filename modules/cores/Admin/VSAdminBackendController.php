@@ -6,6 +6,15 @@
 class VSAdminBackendController extends VSControllerBackend
 {
     private static $__instance = null;
+    // array of throttle settings. # failed_attempts => response
+    private static $default_throttle_settings = [
+        1   => 600, //delay in seconds
+        100 => 3600, //delay in seconds
+        300 => 'captcha', //captcha
+    ];
+
+    //time frame to use when retrieving the number of recent failed logins from database
+    private static $time_frame_minutes = 10;
 
     /**
      * GetInstance
@@ -23,7 +32,8 @@ class VSAdminBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this, 'VSAdminModel');
+        $this->model              = VSModel::getInstance()->load($this, 'VSAdminModel');
+        $this->model_failed_login = VSModel::getInstance()->load($this, 'VSAdminFailedLoginModel');
     }
 
     public function login()
@@ -41,24 +51,161 @@ class VSAdminBackendController extends VSControllerBackend
             $this->setErrors($this->validate->getErrors($this));
             VSRedirect::to('admin');
         }
-        $email    = $this->request->post('email');
-        $password = $this->request->post('password');
-        $admin    = $this->model->getAdminByEmail($email, 1);
-        if (VSAuth::checkRootAuth($email, $password)
-            || VSPassword::passwordVerify($password, $admin['admin_password'])) {
+        $email       = $this->request->post('email');
+        $password    = $this->request->post('password');
+        $admin       = $this->model->getAdminByEmail($email, 1);
+        $loginStatus = $this->getLoginStatus();
+        if ($loginStatus['status'] == 'safe' && (VSAuth::checkRootAuth($email, $password)
+            || VSPassword::passwordVerify($password, $admin['admin_password']))) {
             VSSession::adminLoggedIn();
             VSRedirect::to('admin');
         }
-        $errorMsg = $this->lang->t('admin_login_error', "Email hay mật khẩu không hợp lệ!");
+        //s($loginStatus['status']);exit;
+        if ($loginStatus['status'] == 'delay') {
+            $errorMsg = sprintf("Tài khoản này đã bị khóa trong %d giây!", $loginStatus['message']);
+        } else {
+            $loginStatus = $this->addFailedLoginAttempt($admin['admin_id'], VSString::ipAddress());
+            $errorMsg    = $this->lang->t('admin_login_error', "Email hay mật khẩu không hợp lệ!");
+        }
+
         $this->setErrors($errorMsg);
         VSRedirect::to('admin' . SLASH . 'login');
-
     }
 
     public static function logout()
     {
         VSSession::adminLoggedOut();
         VSRedirect::to('admin' . SLASH . 'login');
+    }
+
+    /**
+     * Add a failed login attempt to database. returns true, or error
+     * @param integer $admin_id
+     * @param string $ip_address
+     */
+    public function addFailedLoginAttempt($admin_id, $ip_address)
+    {
+        //attempt to insert failed login attempt
+        try {
+            $sql    = "INSERT INTO vcms_admin_failed_logins (admin_failed_logins_admin_id, admin_failed_logins_ip_address) VALUES (" . $admin_id . ",'" . $ip_address . "')";
+            $result = $this->model_failed_login->query($sql);
+            return true;
+        } catch (PDOException $ex) {
+            //return errors
+            return $ex;
+        }
+    }
+
+    /**
+     * Get the current login status. either safe, delay, catpcha, or error
+     * @param  array $options
+     */
+    public function getLoginStatus($options = null)
+    {
+        //setup response array
+        $response_array = array(
+            'status'  => 'safe',
+            'message' => null,
+        );
+
+        //attempt to retrieve latest failed login attempts
+        $latest_failed_logins           = null;
+        $row                            = null;
+        $latest_failed_attempt_datetime = null;
+        try {
+            $sql     = "SELECT MAX(admin_failed_logins_attempted_at) AS admin_failed_logins_attempted_at FROM vcms_admin_failed_logins";
+            $results = $this->model_failed_login->query($sql);
+            if (!empty($results)) {
+                //s(current($results));exit;
+                $latest_failed_logins = current($results);
+                $row                  = $latest_failed_logins;
+                //get latest attempt's timestamp
+                if (!empty($row['admin_failed_logins_attempted_at'])) {
+                    $latest_failed_attempt_datetime = (int) date('U', strtotime($row['admin_failed_logins_attempted_at']));
+                }
+            }
+        } catch (PDOException $ex) {
+            //return error
+            $response_array['status']  = 'error';
+            $response_array['message'] = $ex;
+        }
+
+        //get local var of throttle settings. check if options parameter set
+        if ($options == null) {
+            $throttle_settings = self::$default_throttle_settings;
+        } else {
+            //use options passed in
+            $throttle_settings = $options;
+        }
+        //grab first throttle limit from key
+        reset($throttle_settings);
+        $first_throttle_limit = key($throttle_settings);
+        //s($first_throttle_limit);exit;
+
+        //attempt to retrieve latest failed login attempts
+        try {
+            //get all failed attempst within time frame
+            $sql                  = 'SELECT * FROM vcms_admin_failed_logins WHERE admin_failed_logins_attempted_at > DATE_SUB(NOW(), INTERVAL ' . self::$time_frame_minutes . ' MINUTE)';
+            $results              = $this->model_failed_login->query($sql);
+            $number_recent_failed = count($results);
+            //s($number_recent_failed);exit;
+            //reverse order of settings, for iteration
+            krsort($throttle_settings);
+            //s($number_recent_failed);exit;
+
+            //if number of failed attempts is >= the minimum threshold in throttle_settings, react
+            if ($number_recent_failed >= $first_throttle_limit) {
+                //it's been decided the # of failed logins is troublesome. time to react accordingly, by checking throttle_settings
+                foreach ($throttle_settings as $attempts => $delay) {
+                    //s($attempts);exit;
+                    if ($number_recent_failed > $attempts) {
+                        // we need to throttle based on delay
+                        if (is_numeric($delay)) {
+                            //find the time of the next allowed login
+                            $next_login_minimum_time = $latest_failed_attempt_datetime + $delay;
+                            $remaining_delay         = $next_login_minimum_time - time(); //correct
+                            /*echo date("Y-m-d H:i:s", time()) . '<br>';
+                            echo date("Y-m-d H:i:s", $latest_failed_attempt_datetime) . '<br>';
+                            echo 'You must wait ' . ($remaining_delay / 60) . ' minutes before your next login attempt';exit;*/
+
+                            //if the next allowed login time is in the future, calculate the remaining delay
+                            if (time() < $next_login_minimum_time) {
+                                $remaining_delay = $next_login_minimum_time - time();
+                                // add status to response array
+                                $response_array['status']  = 'delay';
+                                $response_array['message'] = $remaining_delay;
+                            } else {
+                                // delay has been passed, safe to login
+                                $response_array['status'] = 'safe';
+                            }
+
+                        } else {
+                            // add status to response array
+                            $response_array['status'] = 'captcha';
+                        }
+                        break;
+                    }
+                }
+
+            }
+            //clear database if config set
+            //attempt to delete all records that are no longer recent/relevant
+            try {
+                //get current timestamp
+                $sql    = "DELETE FROM vcms_admin_failed_logins WHERE admin_failed_logins_attempted_at < DATE_SUB(NOW(), INTERVAL " . (self::$time_frame_minutes * 2) . " MINUTE)";
+                $result = $this->model_failed_login->query($sql);
+            } catch (PDOException $ex) {
+                $response_array['status']  = 'error';
+                $response_array['message'] = $ex;
+            }
+        } catch (PDOException $ex) {
+            //return error
+            $response_array['status']  = 'error';
+            $response_array['message'] = $ex;
+        }
+
+        //return the response array containing status and message
+        return $response_array;
     }
 
     public function index()
