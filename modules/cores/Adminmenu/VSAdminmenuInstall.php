@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSModuleModel
+ * Class VSAdminmenuInstall
  */
 
  class VSAdminmenuInstall extends VSInstaller implements VSInstallerInterface {

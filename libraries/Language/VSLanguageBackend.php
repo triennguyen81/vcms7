@@ -35,5 +35,7 @@ class VSLanguageBackend extends VSLanguage {
 		$this->_setLangCode($langCode);
 		$this->_setLangType("admin");
 		parent::__construct();
+
+		$this->_init();
 	}
 }

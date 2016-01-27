@@ -35,5 +35,7 @@ class VSLanguagePublic extends VSLanguage {
 		$this->_setLangCode($langCode);
 		$this->_setLangType("public");
 		parent::__construct();
+
+		$this->_init();
 	}
 }
