@@ -31,7 +31,9 @@ class VSModel
     {
         // $this->__db = $db;
         $dbSection = 'public';
-        if(VS_ADMIN) $dbSection = 'backend';
+        if (VS_ADMIN) {
+            $dbSection = 'backend';
+        }
 
         if (!$this->__db) {
             $host       = VSConfig::getDatabase('host', $dbSection);
@@ -46,34 +48,6 @@ class VSModel
     {
         return $this->_tableName;
     }
-
-    // public function __set($name, $value)
-    // {
-    //     if(isset($this->$name)) {
-    //         $this->$name = $value;
-    //         return;
-    //     }
-    //
-    //     if (strtolower($name) === $this->_primaryKey) {
-    //         $this->_variables[$this->_primaryKey] = $value;
-    //     } else {
-    //         $this->_variables[$name] = $value;
-    //     }
-    // }
-    //
-    // public function __get($name)
-    // {
-    //     if(isset($this->$name)) {
-    //         return $this->$name;
-    //     }
-    //
-    //     if (is_array($this->_variables)) {
-    //         if (array_key_exists($name, $this->_variables)) {
-    //             return $this->_variables[$name];
-    //         }
-    //     }
-    //
-    // }
 
     /**
      * Start transaction
@@ -178,8 +152,6 @@ class VSModel
      */
     public function find($id = 0)
     {
-        $id = (empty($this->_variables[$this->_primaryKey])) ? $id : $this->_variables[$this->_primaryKey];
-
         return $this->__db->find($this->_tableName, $this->_primaryKey, $id);
     }
 
@@ -274,8 +246,6 @@ class VSModel
      */
     public function save($id = 0)
     {
-        $id = (empty($this->_variables[$this->_primaryKey])) ? $id : $this->_variables[$this->_primaryKey];
-
         return $this->__db->save($this->_tableName, $this->_variables, $this->_primaryKey, $id);
     }
 
@@ -286,8 +256,6 @@ class VSModel
      */
     public function delete($id = 0)
     {
-        $id = (empty($this->_variables[$this->_primaryKey])) ? $id : $this->_variables[$this->_primaryKey];
-
         return $this->__db->delete($this->_tableName, $this->_primaryKey, $id);
     }
 
