@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSMenuBackendController
+ * Class VSAdminmenuBackendController
  */
 
 class VSAdminmenuBackendController extends VSControllerBackend

@@ -6,7 +6,13 @@
 class VSModuleEntity extends VSEntity {
     private $__lang;
     private $__upToDate;
+    private $__installer;
+    private $__updateType = 'NONE';
+
     protected $_class;
+
+    private $__corePath = VS_CORE_PATH;
+    private $__extendPath = VS_EXTEND_PATH;
 
     public function __construct()  {
         if(VS_ADMIN) $this->__lang = VSLanguageBackend::getInstance();
@@ -22,16 +28,57 @@ class VSModuleEntity extends VSEntity {
         return $this->__upToDate;
     }
 
+    private function __getInstallerClass() {
+        return VS.ucfirst($this->getClass()).INSTALL;
+    }
+
+    public function isCore() {
+        $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
+        $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
+
+        if(in_array($this->getClass(),$coreModules)) return true;
+
+        return false;
+    }
+
+    private function __getInstallerPath() {
+        $moduleName = ucfirst($this->getClass());
+        $installerClass = $this->__getInstallerClass();
+
+        if($this->isCore())
+            return $this->__corePath.$moduleName.DS.$installerClass.PHP_EXT;
+
+        return $this->__extendPath.$moduleName.DS.$installerClass.PHP_EXT;
+    }
+
     /**
      * Check if this module is up to date and set its status.
      * @return $this (VSModuleEntity) - Module entity.
      */
     public function checkUpdate() {
+        // Checking update from REST
         $data = array('version' => $this->getVersion());
 		$response = VSRequest::getInstance()->doPost($data, VS_REST_URL . 'module/');
-		$result = json_decode($response->body, true)['up_to_date'];
+		$resultREST = json_decode($response->body, true)['up_to_date'];
+        $this->__updateType = 'REST';
 
-        $this->__upToDate = $result;
+        // Checking update from module source
+        $installerClass = $this->__getInstallerClass();
+        $installerPath = $this->__getInstallerPath();
+        $resultSource = FALSE;
+        if(file_exists($installerPath)) {
+            $installer = VSInstaller::getInstance()->load($installerClass);
+
+            list($cMajor,$cMinor) = VSArray::getVersion($this->getVersion());
+            list($iMajor,$iMinor) = VSArray::getVersion($installer->getVersion());
+
+            if($cMajor > $iMajor) $resultSource = TRUE;
+            if($cMajor == $iMajor && $cMinor >= $iMinor) $resultSource = TRUE;
+        }
+
+        if($resultSource === FALSE) $this->__updateType = 'SOURCE';
+
+        $this->__upToDate = ($resultREST && $resultSource);
 
         return $this;
     }

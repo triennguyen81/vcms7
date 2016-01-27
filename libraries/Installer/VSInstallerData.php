@@ -1,13 +1,13 @@
 <?php
 /**
- * Class VSInstaller
+ * Class VSInstallerData
  */
 
 class VSInstallerData
 {
-    private static $__instance  = NULL;
-    private $__lang             = NULL;
-    private $__pdo              = NULL;
+    private static $__instance  = null;
+    private $__lang             = null;
+    private $__pdo              = null;
     private $__versionMajors    = array();
     private $__versionMinors    = array();
     private $__tables           = array();
@@ -53,48 +53,145 @@ class VSInstallerData
 
     private function __disconnectDB()
     {
-        $this->__pdo = NULL;
+        $this->__pdo = null;
     }
 
     /**
      * Start database transaction.
      */
-    public function start() {
+    public function start()
+    {
         $this->__connectDB();
-        $this->__pdo->beginTransaction();
+        try {
+            $this->__pdo->beginTransaction();
+        } catch (PDOException $e) {
+            $this->__errorMsgs[] = $e->getMessage();
+        }
     }
 
     /**
      * Rollback database transaction
      */
-    public function back() {
-        $this->__pdo->rollBack();
+    public function back()
+    {
+        if ($this->__pdo->inTransaction()) {
+            $this->__pdo->rollBack();
+        }
         $this->__disconnectDB();
     }
 
     /**
      * Commit transaction
      */
-    public function end() {
-        $this->__pdo->commit();
+    public function end()
+    {
+        if ($this->__pdo->inTransaction()) {
+            $this->__pdo->commit();
+        }
         $this->__disconnectDB();
     }
 
-    public function installModule()
+    public function uninstall()
     {
-        foreach ($this->__queries as $v) {
-            foreach ($v as $query) {
-                try {
-                    $this->__pdo->query($query);
-                } catch (PDOException $e) {
-                    $this->__pdo->rollBack();
-                    $this->__errorMsgs[] = $e->getMessage();
-                    return FALSE;
-                }
+        // Getting tables
+        $tables = array();
+        foreach ($this->__tables as $version) {
+            $tables = array_merge($tables, $version);
+        }
+        $tables = array_unique($tables);
+
+        // No table? Nothing to do
+        if (count($tables) < 1) {
+            return true;
+        }
+
+        // First getting reference tables in foreign key
+
+        $refTables = array();
+        $keyTables = array();
+        foreach ($this->__foreignKeys as $table => $foreignKey) {
+            $keyTables[] = $table;
+            foreach ($foreignKey['table'] as $refTable) {
+                $refTables[] = $refTable;
             }
         }
 
-        return TRUE;
+        // Start drop tables that have no table reference to them first
+        $noRefTables   = array_diff($tables, $refTables);
+        $strDropTables = "`" . TABLE_PREFIX . implode("`,`" . TABLE_PREFIX, $noRefTables) . "`";
+
+        try {
+            $this->__pdo->query(sprintf($this->__getQuery('drop_table'), $strDropTables));
+        } catch (PDOException $e) {
+            $this->__errorMsgs[] = $e->getMessage();
+            return false;
+        }
+        // Start drop tables that have tables reference to
+        $refKeyTables = array_intersect($keyTables, $refTables);
+        $dropResult   = $this->__dropRefTables($refKeyTables);
+        if ($dropResult === false) {
+            return false;
+        }
+
+        $refNoKeyTables = array_diff($refTables, $keyTables);
+        $strDropTables  = "`" . TABLE_PREFIX . implode("`,`" . TABLE_PREFIX, $refNoKeyTables) . "`";
+        try {
+            $this->__pdo->query(sprintf($this->__getQuery('drop_table'), $strDropTables));
+        } catch (PDOException $e) {
+            $this->__errorMsgs[] = $e->getMessage();
+            return false;
+        }
+
+        return true;
+    }
+
+    private function __dropRefTables($refKeyTables = array())
+    {
+        if (count($this->__foreignKeys) < 1) {
+            return true;
+        }
+
+        foreach ($this->__foreignKeys as $keyTable => $refs) {
+            if (!in_array($keyTable, $refKeyTables)) {
+                unset($this->__foreignKeys[$keyTable]);
+                continue;
+            }
+
+            $hasRef = fasle;
+            foreach ($this->__foreignKeys as $kTable => $refs1) {
+                if ($kTable == $keyTable) {
+                    continue;
+                }
+
+                if (in_array($keyTable, $refs1)) {
+                    $hasRef = true;
+                }
+
+            }
+            if ($hasRef === false) {
+                try {
+                    $this->__pdo->query(sprintf($this->__getQuery('drop_table'), $keyTable));
+                    unset($this->__foreignKeys[$keyTable]);
+                } catch (PDOException $e) {
+                    $this->__errorMsgs[] = $e->getMessage();
+                    return false;
+                }
+            }
+        }
+    }
+
+    public function runQueries()
+    {
+        foreach ($this->__queries as $query) {
+            try {
+                $this->__pdo->query($query);
+            } catch (PDOException $e) {
+                $this->__errorMsgs[] = $e->getMessage();
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function getErrors()
@@ -102,31 +199,32 @@ class VSInstallerData
         return $this->__errorMsgs;
     }
 
-    private function __getDropColumns($tables=array()) {
+    private function __getDropColumns($tables, $argDropColumns)
+    {
         $dropColumns = array();
-        $result = TRUE;
-        foreach ($this->__dropColumns as $version) {
+        $result      = true;
+        foreach ($argDropColumns as $version) {
             foreach ($version as $table => $columns) {
                 // Check if the table exists
-                if(!in_array($table,$tables)) {
-                    $this->__errorMsgs[] = sprintf($this->__lang->t('install_drop_column_no_table',"Bảng (Table) %s không tồn tại để drop cột (Column) %s"),$table,implode(", ",$columns));
-                    $result = FALSE;
+                if (!in_array($table, $tables)) {
+                    $this->__errorMsgs[] = sprintf($this->__lang->t('install_drop_column_no_table', "Bảng (Table) %s không tồn tại để drop cột (Column) %s"), $table, implode(", ", $columns));
+                    $result              = false;
                     continue;
                 }
 
                 // Check if table there is any columns of table
-                if(!isset($this->__columns[$table])) {
-                    $this->__errorMsgs[] = sprintf($this->__lang->t('install_rename_no_column_defined', "Cột (Column) %s không được define trong bảng (Table) %s để thực hiện thay đổi tên"),implode(", ",$columns),$table);
-                    $result = FALSE;
+                if (!isset($this->__columns[$table])) {
+                    $this->__errorMsgs[] = sprintf($this->__lang->t('install_rename_no_column_defined', "Cột (Column) %s không được define trong bảng (Table) %s để thực hiện thay đổi tên"), implode(", ", $columns), $table);
+                    $result              = false;
                     continue;
                 }
 
                 // Check if columns want to drop exists
-                $intersectCols = array_intersect($columns,$this->__columns[$table]);
-                if(count($columns) != count($intersectCols)) {
-                    $notExistColumns = array_diff($columns,$intersectCols);
-                    $this->__errorMsgs[] = sprintf($this->__lang->t('install_drop_column_not_exists',"Cột (Column) %s không tồn tại để drop"),implode(", ",$notExistColumns));
-                    $result = FALSE;
+                $intersectCols = array_intersect($columns, $this->__columns[$table]);
+                if (count($columns) != count($intersectCols)) {
+                    $notExistColumns     = array_diff($columns, $intersectCols);
+                    $this->__errorMsgs[] = sprintf($this->__lang->t('install_drop_column_not_exists', "Cột (Column) %s không tồn tại để drop"), implode(", ", $notExistColumns));
+                    $result              = false;
                     continue;
                 }
 
@@ -135,39 +233,40 @@ class VSInstallerData
         }
 
         return array(
-            'type'  => $result,
-            'data'  => $dropColumns
+            'type' => $result,
+            'data' => $dropColumns,
         );
     }
 
-    private function __getRenameColumns($tables) {
+    private function __getRenameColumns($tables, $argRenameColumns)
+    {
         $renameColumns = array();
-        $result = TRUE;
-        foreach ($this->__renameColumns as $version) {
+        $result        = true;
+        foreach ($argRenameColumns as $version) {
             foreach ($version as $table => $columns) {
                 // Check if the table exists
-                if(!in_array($table,$tables)) {
-                    $this->__errorMsgs[] = sprintf($this->__lang->t('install_rename_column_no_table',"Bảng (Table) %s không tồn tại để thay đổi tên cột (Column) %s"),$table,current($columns)[0]);
-                    $result = FALSE;
+                if (!in_array($table, $tables)) {
+                    $this->__errorMsgs[] = sprintf($this->__lang->t('install_rename_column_no_table', "Bảng (Table) %s không tồn tại để thay đổi tên cột (Column) %s"), $table, current($columns)[0]);
+                    $result              = false;
                     continue;
                 }
 
                 // Check if table there is any columns of table
-                if(!isset($this->__columns[$table])) {
+                if (!isset($this->__columns[$table])) {
                     $this->__errorMsgs[] = sprintf($this->__lang->t('install_rename_no_column_defined', "Cột (Column) %s không được define trong bảng (Table) %s để thực hiện thay đổi tên"));
-                    $result = FALSE;
+                    $result              = false;
                     continue;
                 }
 
                 foreach ($columns as $column) {
                     // Check if columns want to drop exists
-                    if(!in_array($column[0],$this->__columns[$table])) {
-                        $this->__errorMsgs[] = sprintf($this->__lang->t('install_rename_column_not_exists',"Cột (Column) %s không tồn tại để thay đổi tên"),$column[0]);
-                        $result = FALSE;
+                    if (!in_array($column[0], $this->__columns[$table])) {
+                        $this->__errorMsgs[] = sprintf($this->__lang->t('install_rename_column_not_exists', "Cột (Column) %s không tồn tại để thay đổi tên"), $column[0]);
+                        $result              = false;
                         continue;
                     }
 
-                    $renameColumns['old'][]      = $column[0];
+                    $renameColumns['old'][]           = $column[0];
                     $renameColumns['new'][$column[0]] = $column[1];
                 }
             }
@@ -175,18 +274,286 @@ class VSInstallerData
 
         return array(
             'type' => $result,
-            'data' => $renameColumns
+            'data' => $renameColumns,
         );
     }
 
     /**
      * Validate table schema for upgrading and building query.
      */
-    public function validateUpgrade($fromVersion) {
-        $result = TRUE;
+    public function validateUpgrade($fromVersion)
+    {
+        $result = true;
+        // $fromVersion = "1.1";
+        list($fMajor, $fMinor) = VSArray::getVersion($fromVersion);
 
-        $arrayFromVersion = VSArray::getVersion($fromVersion);
+        // Extracting version need to upgrade
+        $versionKeys = array();
+        foreach ($this->__versionMajors as $k => $versionMajor) {
+            if ($versionMajor >= $fMajor) {
+                foreach ($this->__versionMinors[$versionMajor] as $kn => $versionMinor) {
+                    if ($versionMinor > $fMinor) {
+                        $versionKeys[intval($versionMajor . $versionMinor)] = intval($versionMajor . $versionMinor);
+                    }
 
+                }
+            }
+        }
+
+        // No later version
+        if (count($versionKeys) < 1) {
+            return true;
+        }
+
+        // Getting tables
+        $tables     = array();
+        $oldTables  = array();
+        $fullTables = array();
+        foreach ($this->__tables as $vKey => $tbls) {
+            if (in_array($vKey, $versionKeys)) {
+                $tables = array_merge($tables, $tbls);
+            } else {
+                $oldTables = array_merge($oldTables, $tbls);
+            }
+
+            $fullTables = array_merge($fullTables, $tbls);
+        }
+        // Remove duplicate tables
+        $tables = array_unique($tables);
+        // Determine new tables
+        $newTables = array_diff($tables, $oldTables);
+
+        // Getting drop columns just with version need to upgrade
+        $dropColumns          = array();
+        $intersectDropColumns = array_intersect_key($this->__dropColumns, $versionKeys);
+        $dropColumnsResult    = $this->__getDropColumns($fullTables, $intersectDropColumns);
+        if ($dropColumnsResult['type'] === false) {
+            $result = false;
+        }
+        $dropColumns = $dropColumnsResult['data'];
+
+        // Getting rename columns just with version need to upgrade
+        $renameColumns          = array();
+        $intersectRenameColumns = array_intersect_key($this->__renameColumns, $versionKeys);
+        $renameColumnsResult    = $this->__getRenameColumns($fullTables, $intersectRenameColumns);
+        if ($renameColumnsResult['type'] === false) {
+            $result = false;
+        }
+        $renameColumns = $renameColumnsResult['data'];
+
+        // Build new table queries
+        $tblResult = $this->__buildTableQueries($newTables, $dropColumns, $renameColumns);
+        if ($tblResult === false) {
+            $result = $tblResult;
+        }
+
+        // Build queries for table need to alter
+        $alterTables = array_diff($tables, $newTables);
+        $alterResult = $this->__buildAlterTableQueries($alterTables, $dropColumns, $renameColumns);
+        if ($alterReult === false) {
+            $result = $alterResult;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Get current columns in a table.
+     * @param $table - Table want to get columns.
+     * @return array - name of columns.
+     */
+    private function __getColumns($table)
+    {
+        $result = $this->__pdo->query(sprintf($this->__getQuery('get_columns'), $table));
+
+        $columns = array();
+        foreach ($result as $field) {
+            $columns[] = $field['column_name'];
+        }
+
+        return $columns;
+    }
+
+    private function __getIndex($table)
+    {
+        $result = $this->__pdo->query(sprintf($this->__getQuery('get_index'), $table));
+
+        $indexs = array();
+        foreach ($result as $index) {
+            if ($index['Key_name'] == 'PRIMARY'
+                || strpos($index['Key_name'], '_ibfk') !== false) {
+                continue;
+            }
+
+            $indexs[] = $index['Key_name'];
+        }
+
+        return $indexs;
+    }
+
+    private function __getForeignKeys($table)
+    {
+        $result = $this->__pdo->query(sprintf($this->__getQuery('get_index'), $table));
+
+        $keys = array();
+        foreach ($result as $index) {
+            if (strpos($index['Key_name'], '_ibfk') !== false) {
+                $keys[] = $index['Column_name'];
+            }
+
+        }
+
+        return $keys;
+    }
+
+    private function __buildAlterTableQueries($tables, $dropColumns, $renameColumns)
+    {
+        $result = true;
+
+        // Connecting database to get table schema
+        $this->__connectDB();
+
+        // Declare diff drop columns for later use
+        $diffDropColumns = $dropColumns;
+        // Declare diff rename columns for later use
+        $diffRenameColumns = $renameColumns['old'];
+        foreach ($tables as $table) {
+            // Table must have primary
+            if (!isset($this->__primaries[$table])) {
+                $this->__errorMsgs[] = sprintf($this->__lang->t('install_table_no_primary', "Bảng (Table) %s không có khoá chính (Primary Key)"), $table);
+                $result              = false;
+                continue;
+            }
+
+            // Getting current columns
+            $resultColumns = $this->__getColumns($table);
+            // Getting new columns
+            $newColumns        = array_diff($this->__columns[$table], $resultColumns);
+            $diffDropColumns   = array_diff($diffDropColumns, $newColumns);
+            $diffRenameColumns = array_diff($diffRenameColumns, $newColumns);
+            // Start alter table
+            $columnStrings = array();
+            foreach ($newColumns as $column) {
+                if (empty($this->__columnProperties[$column]['type'])) {
+                    $this->__errorMsgs[] = sprintf($this->__lang->t('install_column_no_type', "Cột (Column) thuộc bảng (Table) %s chưa xác định kiểu dữ liệu"), $column, $table);
+                    $result              = false;
+                    continue;
+                }
+
+                // Ignore if this column will be drop on later version
+                if (in_array($column, $dropColumns)) {
+                    continue;
+                }
+
+                // Build add column query
+                $sqlCol = $this->__buildAddColumn($column, $table);
+
+                // If this column will be change name later, replace it
+                if (in_array($column, $renameColumns['old'])) {
+                    $sqlCol = str_replace($column, $renameColumns['new'][$column], $sqlCol);
+                }
+
+                if (!empty($sqlCol)) {
+                    $columnStrings[] = "ADD COLUMN " . $sqlCol;
+                }
+
+            }
+
+            // Start building drop columns queries
+            foreach ($this->__dropColumns as $dcTables) {
+                foreach ($dcTables as $dcTable => $dcColumns) {
+                    if ($dcTable != $table) {
+                        continue;
+                    }
+
+                    $intersectDropColumns = array_intersect($dcColumns, $diffDropColumns);
+                    if (count($intersectDropColumns) > 0) {
+                        $columnStrings[] = "DROP COLUMN `" . implode("`, DROP COLUMN `", $intersectDropColumns) . "`";
+                    }
+
+                }
+            }
+
+            // Start building rename columns queries
+            foreach ($this->__renameColumns as $rcTables) {
+                foreach ($rcTables as $rcTable => $rcColumns) {
+                    if ($rcTable != $table) {
+                        continue;
+                    }
+
+                    foreach ($rcColumns as $rcColumn) {
+                        if (!in_array($rcColumn[0], $diffRenameColumns)) {
+                            continue;
+                        }
+
+                        $columnType  = $this->__columnProperties[$rcColumn[0]]['type'];
+                        $columnLimit = $this->__columnProperties[$rcColumn[0]]['limit'];
+                        // ddd($this->__columnProperties[$rcColumn[0]]['limit']);
+                        $sqlRename = "CHANGE COLUMN `" . implode("` `", $rcColumn) . "` " . $columnType;
+                        $sqlRename .= empty($columnLimit) ? "" : "(" . $columnLimit . ")";
+                        $columnStrings[] = $sqlRename;
+                    }
+                }
+            }
+
+            // Getting current columns
+            $resultIndex = $this->__getIndex($table);
+            // Getting new columns
+            $newIndex = array_diff($this->__indexs[$table]['name'], $resultIndex);
+            // Adding index
+            foreach ($newIndex as $indexKey => $index) {
+                $iColumns = $this->__indexs[$table]['index'][$indexKey];
+                if (count(array_intersect($dropColumns, $iColumns)) > 0) {
+                    continue;
+                }
+
+                $sqlIndex = $this->__buildAddIndex($table, $indexKey, $iColumns);
+                if ($sqlIndex === false) {
+                    $result = false;
+                    continue;
+                }
+
+                // If this column will be change name later, replace it
+                $intersectColumnsIndex = array_intersect($iColumns, $renameColumns['old']);
+                if (count($intersectColumnsIndex) > 0) {
+                    foreach ($intersectColumnsIndex as $interColumn) {
+                        $sqlIndex = str_replace($interColumn, $renameColumns['new'][$interColumn], $sqlIndex);
+                    }
+                }
+
+                $columnStrings[] = "ADD" . $sqlIndex;
+            }
+
+            // Adding foreign keys
+            // Getting current foreign keys
+            $resultKeys = $this->__getForeignKeys($table);
+            // Getting new foreign key
+            $intersectFK = array_intersect($this->__foreignKeys[$table]['key'], $resultKeys);
+            foreach ($intersectFK as $keyFK => $v) {
+                unset($this->__foreignKeys[$table]['key'][$keyFK]);
+                unset($this->__foreignKeys[$table]['table'][$keyFK]);
+                unset($this->__foreignKeys[$table]['column'][$keyFK]);
+                unset($this->__foreignKeys[$table]['delete'][$keyFK]);
+                unset($this->__foreignKeys[$table]['update'][$keyFK]);
+            }
+            if (isset($this->__foreignKeys[$table])) {
+                $fkResult = $this->__buildForeignKey($table, $dropColumns, $renameColumns);
+                if ($fkResult !== false) {
+                    $fkStrings     = "ADD " . implode(", ADD ", $fkResult);
+                    $columnStrings = array_merge($columnStrings, explode(",", $fkStrings));
+                } else {
+                    $result = $fkResult;
+                }
+
+            }
+
+            $sqlTable          = $this->__getQuery('alter_table');
+            $this->__queries[] = sprintf($sqlTable, $table, implode(", ", $columnStrings));
+        }
+
+        $this->__disconnectDB();
+
+        return $result;
     }
 
     /**
@@ -194,148 +561,168 @@ class VSInstallerData
      */
     public function validateInstall()
     {
-        $result = TRUE;
+        $result = true;
 
         // No schema for any version? No need to do anything
-        if(count($this->__versionMajors) < 1) return TRUE;
+        if (count($this->__versionMajors) < 1) {
+            return true;
+        }
 
         // Getting tables
         $tables = array();
-        foreach($this->__tables as $version) {
-            $tables = array_merge($version,$tables);
+        foreach ($this->__tables as $version) {
+            $tables = array_merge($version, $tables);
         }
+        // Remove duplicate tables
+        $tables = array_unique($tables);
 
         // There is no tables? No need to do anything
-        if(count($tables) < 1) return TRUE;
+        if (count($tables) < 1) {
+            return true;
+        }
 
         // Getting columns will be drop in all versions
-        $dropColumns = array();
-        $dropColumnsResult = $this->__getDropColumns($tables);
-        if($dropColumnsResult['type'] === FALSE) $result = FALSE;
+        $dropColumns       = array();
+        $dropColumnsResult = $this->__getDropColumns($tables, $this->__dropColumns);
+        if ($dropColumnsResult['type'] === false) {
+            $result = false;
+        }
+
         $dropColumns = $dropColumnsResult['data'];
 
         // Getting column will be rename in all versions
-        $renameColumns = array();
-        $renameColumnsResult = $this->__getRenameColumns($tables);
-        if($renameColumnsResult['type'] === FALSE) $result = FALSE;
+        $renameColumns       = array();
+        $renameColumnsResult = $this->__getRenameColumns($tables, $this->__renameColumns);
+        if ($renameColumnsResult['type'] === false) {
+            $result = false;
+        }
+
         $renameColumns = $renameColumnsResult['data'];
 
-        foreach ($this->__versionMajors as $versionMajor) {
-            foreach ($this->__versionMinors[$versionMajor] as $versionMinor) {
-                $version = $versionMajor . $versionMinor;
-
-                // This version having schema?
-                if (!isset($this->__tables[$version])) {
-                    continue;
-                }
-
-                foreach ($this->__tables[$version] as $table) {
-                    // Table must have primary
-                    if (!isset($this->__primaries[$table])) {
-                        $this->__errorMsgs[] = sprintf($this->__lang->t('install_table_no_primary', "Bảng (Table) %s không có khoá chính (Primary Key)"), $table);
-                        $result              = FALSE;
-                        continue;
-                    }
-
-                    $columnStrings = array();
-                    foreach ($this->__columns[$table] as $column) {
-                        if (empty($this->__columnProperties[$column]['type'])) {
-                            $this->__errorMsgs[] = sprintf($this->__lang->t('install_column_no_type', "Cột (Column) thuộc bảng (Table) %s chưa xác định kiểu dữ liệu"), $column, $table);
-                            $result              = FALSE;
-                            continue;
-                        }
-
-                        // Ignore if this column will be drop on later version
-                        if (in_array($column, $dropColumns)) {
-                            continue;
-                        }
-
-                        // Build add column query
-                        $sqlCol = $this->__buildAddColumn($column, $table);
-
-                        // If this column will be change name later, replace it
-                        if (in_array($column, $renameColumns['old'])) {
-                            $sqlCol = str_replace($column, $renameColumns['new'][$column], $sqlCol);
-                        }
-
-                        if (!empty($sqlCol)) {
-                            $columnStrings[] = $sqlCol;
-                        }
-
-                    }
-
-                    // Adding primary key
-                    $columnStrings[] = "PRIMARY KEY (`" . $this->__primaries[$table] . "`)";
-                    // Adding index
-                    if(isset($this->__indexs[$table])) {
-                        foreach ($this->__indexs[$table]['index'] as $indexKey => $iColumns) {
-                            if (count(array_intersect($dropColumns, $iColumns)) > 0) {
-                                continue;
-                            }
-
-                            $sqlIndex = $this->__buildAddIndex($table, $indexKey, $iColumns);
-                            if ($sqlIndex === FALSE) {
-                                $result = FALSE;
-                                continue;
-                            }
-
-                            // If this column will be change name later, replace it
-                            $intersectColumnsIndex = array_intersect($iColumns, $renameColumns['old']);
-                            if (count($intersectColumnsIndex) > 1) {
-                                foreach($intersectColumnsIndex as $interColumn) {
-                                    $sqlCol = str_replace($interColumn, $renameColumns['new'][$interColumn], $sqlCol);
-                                }
-                            }
-
-                            $columnStrings[] = $sqlIndex;
-                        }
-                    }
-
-                    // Adding foreign keys
-                    if (isset($this->__foreignKeys[$table])) {
-                        $fkResult = $this->__buildForeignKey($table,$dropColumns,$renameColumns);
-                        if($fkResult !== FALSE)
-                            $columnStrings = array_merge($columnStrings,$fkResult);
-                        else $result = $fkResult;
-                    }
-
-                    $sqlTable                       = $this->__getQuery('create_table');
-                    $this->__queries[$version][] = sprintf($sqlTable, $table, implode(", ", $columnStrings));
-                }
-            }
+        $tblResult = $this->__buildTableQueries($tables, $dropColumns, $renameColumns);
+        if ($tblResult === false) {
+            $result = $tblResult;
         }
 
         return $result;
     }
 
-    private function __buildForeignKey($table,$dropColumns,$renameColumns) {
+    private function __buildTableQueries($tables, $dropColumns, $renameColumns)
+    {
+        $result = true;
+
+        foreach ($tables as $table) {
+            // Table must have primary
+            if (!isset($this->__primaries[$table])) {
+                $this->__errorMsgs[] = sprintf($this->__lang->t('install_table_no_primary', "Bảng (Table) %s không có khoá chính (Primary Key)"), $table);
+                $result              = false;
+                continue;
+            }
+
+            $columnStrings = array();
+            foreach ($this->__columns[$table] as $column) {
+                if (empty($this->__columnProperties[$column]['type'])) {
+                    $this->__errorMsgs[] = sprintf($this->__lang->t('install_column_no_type', "Cột (Column) thuộc bảng (Table) %s chưa xác định kiểu dữ liệu"), $column, $table);
+                    $result              = false;
+                    continue;
+                }
+
+                // Ignore if this column will be drop on later version
+                if (in_array($column, $dropColumns)) {
+                    continue;
+                }
+
+                // Build add column query
+                $sqlCol = $this->__buildAddColumn($column, $table);
+
+                // If this column will be change name later, replace it
+                if (in_array($column, $renameColumns['old'])) {
+                    $sqlCol = str_replace($column, $renameColumns['new'][$column], $sqlCol);
+                }
+
+                if (!empty($sqlCol)) {
+                    $columnStrings[] = $sqlCol;
+                }
+
+            }
+
+            // Adding primary key
+            $columnStrings[] = "PRIMARY KEY (`" . $this->__primaries[$table] . "`)";
+            // Adding index
+            if (isset($this->__indexs[$table])) {
+                foreach ($this->__indexs[$table]['index'] as $indexKey => $iColumns) {
+                    if (count(array_intersect($dropColumns, $iColumns)) > 0) {
+                        continue;
+                    }
+
+                    $sqlIndex = $this->__buildAddIndex($table, $indexKey, $iColumns);
+                    if ($sqlIndex === false) {
+                        $result = false;
+                        continue;
+                    }
+
+                    // If this column will be change name later, replace it
+                    $intersectColumnsIndex = array_intersect($iColumns, $renameColumns['old']);
+                    if (count($intersectColumnsIndex) > 0) {
+                        foreach ($intersectColumnsIndex as $interColumn) {
+                            $sqlIndex = str_replace($interColumn, $renameColumns['new'][$interColumn], $sqlIndex);
+                        }
+                    }
+
+                    $columnStrings[] = $sqlIndex;
+                }
+            }
+
+            // Adding foreign keys
+            if (isset($this->__foreignKeys[$table])) {
+                $fkResult = $this->__buildForeignKey($table, $dropColumns, $renameColumns);
+                if ($fkResult !== false) {
+                    $columnStrings = array_merge($columnStrings, $fkResult);
+                } else {
+                    $result = $fkResult;
+                }
+
+            }
+
+            $sqlTable          = $this->__getQuery('create_table');
+            $this->__queries[] = sprintf($sqlTable, $table, implode(", ", $columnStrings));
+        }
+
+        return $result;
+    }
+
+    private function __buildForeignKey($table, $dropColumns, $renameColumns)
+    {
         $refTables = array();
         $fkStrings = array();
-        $result = TRUE;
+        $result    = true;
 
-        foreach($this->__foreignKeys[$table]['key'] as $kFK => $foreignKey) {
-            if(in_array($foreignKey,$dropColumns)) continue;
+        foreach ($this->__foreignKeys[$table]['key'] as $kFK => $foreignKey) {
+            if (in_array($foreignKey, $dropColumns)) {
+                continue;
+            }
 
+            // Check if there are two foreign keys point to same table
             $refTable = $this->__foreignKeys[$table]['table'][$kFK];
-            if(in_array($refTable,$refTables)) {
-                $this->__errorMsgs[] = sprintf($this->__lang->t('install_ref_table_duplicate',"Không thể có hơn 1 khoá ngoại (Foreign Key) tham chiếu đến cùng 1 bảng (Table) %s"),$refTable);
-                $result = FALSE;
+            if (in_array($refTable, $refTables)) {
+                $this->__errorMsgs[] = sprintf($this->__lang->t('install_ref_table_duplicate', "Không thể có hơn 1 khoá ngoại (Foreign Key) tham chiếu đến cùng 1 bảng (Table) %s"), $refTable);
+                $result              = false;
                 continue;
             }
 
             $refTables[] = $refTable;
 
             // Check if column exist
-            if(!in_array($foreignKey,$this->__columns[$table])) {
-                $this->__errorMsgs[] = sprintf($this->__lang->t('install_foreign_keys_not_exist',"Cột (Column) %s không tồn tại để thiết lập Khoá ngoại (Foreign Key)"),$foreignKey);
-                $result = FALSE;
+            if (!in_array($foreignKey, $this->__columns[$table])) {
+                $this->__errorMsgs[] = sprintf($this->__lang->t('install_foreign_keys_not_exist', "Cột (Column) %s không tồn tại để thiết lập Khoá ngoại (Foreign Key)"), $foreignKey);
+                $result              = false;
                 continue;
             }
 
             // Check if reference table exist
-            if(!isset($this->__columns[$refTable])) {
-                $this->__errorMsgs[] = sprintf($this->__lang->t('install_ref_table_not_exist',"Bảng tham chiếu (Reference Table) %s không tồn tại"),$refTable);
-                $result = FALSE;
+            if (!isset($this->__columns[$refTable])) {
+                $this->__errorMsgs[] = sprintf($this->__lang->t('install_ref_table_not_exist', "Bảng tham chiếu (Reference Table) %s không tồn tại"), $refTable);
+                $result              = false;
                 continue;
             }
 
@@ -343,22 +730,43 @@ class VSInstallerData
             $refCol = $this->__foreignKeys[$table]['column'][$kFK];
             if (!in_array($refCol, $this->__columns[$refTable])) {
                 $this->__erorrMsgs[] = sprintf($this->__lang->t('install_reference_keys_not_exist', "Khoá ngoại (Foreign Key) %s không tồn tại"), $refCol);
-                $result              = FALSE;
+                $result              = false;
+                continue;
+            }
+
+            // Check data type of both column matchmatch
+            $dataTypeCheck        = true;
+            $foreignKeyProperties = $this->__columnProperties[$foreignKey];
+            $refColumnProperties  = $this->__columnProperties[$foreignKey];
+            foreach ($foreignKeyProperties as $kFKP => $property) {
+                if ($property != $refColumnProperties[$kFKP]) {
+                    $dataTypeCheck = false;
+                    break;
+                }
+            }
+
+            if ($dataTypeCheck === false) {
+                $this->__erorrMsgs[] = sprintf($this->__lang->t('install_keys_not_match', "Dữ liệu của %s, %s không đồng bộ để thiết lập foreign key"), $foreignKey, $refCol);
+                $result              = false;
                 continue;
             }
 
             $sqlForeignKey = $this->__getForeignKeySQLString($table, $kFK);
             // Replace if there are columns renamed in later version
-            if(in_array($foreignKey,$renameColumns['old']))
-                $sqlForeignKey = str_replace($foreignKey,$renameColumns['new'][$foreignKey],$sqlForeignKey);
+            if (in_array($foreignKey, $renameColumns['old'])) {
+                $sqlForeignKey = str_replace($foreignKey, $renameColumns['new'][$foreignKey], $sqlForeignKey);
+            }
 
-            if(in_array($refCol,$renameColumns['old']))
-                $sqlForeignKey = str_replace($refCol,$renameColumns['new'][$refCol],$sqlForeignKey);
+            if (in_array($refCol, $renameColumns['old'])) {
+                $sqlForeignKey = str_replace($refCol, $renameColumns['new'][$refCol], $sqlForeignKey);
+            }
 
             $fkStrings[] = $sqlForeignKey;
         }
 
-        if($result === FALSE) return $result;
+        if ($result === false) {
+            return $result;
+        }
 
         return $fkStrings;
     }
@@ -368,11 +776,11 @@ class VSInstallerData
         // Foreign Key name
         $fkName = $table . "_ibfk" . $key;
         // Column as foreign keys
-        $fk = "`" .$this->__foreignKeys[$table]['key'][$key]. "`";
+        $fk = "`" . $this->__foreignKeys[$table]['key'][$key] . "`";
         // Reference table
         $ref = $this->__foreignKeys[$table]['table'][$key];
         // Reference columns
-        $refCol = "`" .$this->__foreignKeys[$table]['column'][$key] . "`";
+        $refCol = "`" . $this->__foreignKeys[$table]['column'][$key] . "`";
         // On delete
         $onDelete = $this->__foreignKeys[$table]['delete'][$key];
         // On update
@@ -396,31 +804,31 @@ class VSInstallerData
 
         // Check if column exist
         $intersectColumns = array_intersect($indexColumns, $this->__columns[$table]);
-        if(count($intersectColumns) != count($indexColumns)) {
-            $indexColumn = current(array_diff($indexColumns,$intersectColumns));
-            $this->__errorMsgs[] = sprintf($this->__lang->t('install_column_index_not_exist',"Cột (column) %s không tồn tại để thiết lập chỉ mục (index)"),$indexColumn);
-            return FALSE;
+        if (count($intersectColumns) != count($indexColumns)) {
+            $indexColumn         = current(array_diff($indexColumns, $intersectColumns));
+            $this->__errorMsgs[] = sprintf($this->__lang->t('install_column_index_not_exist', "Cột (column) %s không tồn tại để thiết lập chỉ mục (index)"), $indexColumn);
+            return false;
         }
 
         if (isset($this->__indexs[$table]['type'][$indexKey])) {
             if ($this->__indexs[$table]['type'][$indexKey] == 'FULLTEXT') {
                 // Checking if column is valid for fulltext index
-                $validFullText = FALSE;
+                $validFullText = false;
                 $indexColumn   = "";
                 foreach ($indexColumns as $iv) {
-                    if (strpos($this->__columnProperties[$iv]['type'], 'CHAR') !== FALSE
-                        || strpos($this->__columnProperties[$iv]['type'], 'TEXT') !== FALSE) {
-                        $validFullText = TRUE;
+                    if (strpos($this->__columnProperties[$iv]['type'], 'CHAR') !== false
+                        || strpos($this->__columnProperties[$iv]['type'], 'TEXT') !== false) {
+                        $validFullText = true;
                         continue;
                     } else {
-                        $validFullText = FALSE;
+                        $validFullText = false;
                         $indexColumn   = $iv;
                         break;
                     }
                 }
-                if ($validFullText == FALSE) {
+                if ($validFullText == false) {
                     $this->__errorMsgs[] = sprintf($this->__lang->t('install_column_index_invalid_fulltext', "Cột (column) %s không thể được lập chỉ mục (index) với định dạng FULLTEXT"), $indexColumn);
-                    return FALSE;
+                    return false;
                 }
                 $sqlIndex .= "FULLTEXT";
             } else {
@@ -452,10 +860,10 @@ class VSInstallerData
         $sqlCol .= " " . $this->__columnProperties[$column]['type'];
 
         // Check if this column is string type
-        $stringType = FALSE;
-        if (strpos($this->__columnProperties[$column]['type'], 'CHAR') !== FALSE
-            || strpos($this->__columnProperties[$column]['type'], 'TEXT') !== FALSE) {
-            $stringType = TRUE;
+        $stringType = false;
+        if (strpos($this->__columnProperties[$column]['type'], 'CHAR') !== false
+            || strpos($this->__columnProperties[$column]['type'], 'TEXT') !== false) {
+            $stringType = true;
         }
 
         if (!empty($this->__columnProperties[$column]['limit'])) {
@@ -465,7 +873,7 @@ class VSInstallerData
         if (!empty($this->__columnProperties[$column]['unsigned'])) {
             if ($stringType) {
                 $this->__errorMsgs[] = sprintf($this->__lang->t('install_column_type_unsigned_invalid', "Cột (Column) %s không phù hợp với thuộc tính UNSIGNED"), $column);
-                return FALSE;
+                return false;
             } else {
                 $sqlCol .= " UNSIGNED";
             }
@@ -480,9 +888,9 @@ class VSInstallerData
         }
 
         if (!empty($this->__columnProperties[$column]['default'])) {
-            if(strpos($this->__columnProperties[$column]['type'],'TEXT') !== FALSE) {
+            if (strpos($this->__columnProperties[$column]['type'], 'TEXT') !== false) {
                 $this->__errorMsgs[] = sprintf($this->__lang->t('install_column_default_invalid', "Cột (Column) %s với kiểu BLOB/TEXT không phù hợp với thuộc tính DEFAULT"), $column);
-                return FALSE;
+                return false;
             }
 
             $sqlCol .= " DEFAULT ";
@@ -513,7 +921,11 @@ class VSInstallerData
 
         $sqlArray = array(
             'create_table'    => "CREATE TABLE IF NOT EXISTS `" . TABLE_PREFIX . "%s` (%s) COLLATE='utf8_general_ci' ENGINE=InnoDB AUTO_INCREMENT=1",
+            'alter_table'     => "ALTER TABLE `" . TABLE_PREFIX . "%s` %s",
+            'drop_table'      => "DROP TABLE IF EXISTS %s",
             'add_foreign_key' => "CONSTRAINT `" . TABLE_PREFIX . "%s` FOREIGN KEY (%s) REFERENCES `" . TABLE_PREFIX . "%s` (%s) ON DELETE %s ON UPDATE %s",
+            'get_columns'     => "SELECT column_name FROM information_schema.columns WHERE table_name = '" . TABLE_PREFIX . "%s'",
+            'get_index'       => "SHOW INDEX FROM `" . TABLE_PREFIX . "%s`",
         );
 
         return $sqlArray[$queryType];
@@ -611,7 +1023,7 @@ class VSInstallerData
         }
 
         $this->__foreignKeys[$tableKey]['table'][]  = $refTable;
-        $this->__foreignKeys[$tableKey]['column'][] = $refTable."_".$refColumn;
+        $this->__foreignKeys[$tableKey]['column'][] = $refTable . "_" . $refColumn;
 
         return $this;
     }
@@ -620,7 +1032,7 @@ class VSInstallerData
     {
         $tableKey = $this->__getTableKey();
 
-        $setIndex = NULL;
+        $setIndex = null;
         if (is_array($index)) {
             $indexString = $tableKey . "_" . implode(',' . $tableKey . "_", $index);
             $setIndex    = explode(",", $indexString);

@@ -8,5 +8,4 @@ define('VS_VCMS', true);
 //Load main file
 require 'main.php';
 //Public
-$vsPublic = new VSControllerPublic();
-$vsPublic->home();
+VSControllerPublic::getInstance()->home();
