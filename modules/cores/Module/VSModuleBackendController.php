@@ -27,11 +27,38 @@ class VSModuleBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
+    public function uninstall() {
+        $moduleId = $this->request->vs(2);
+
+        $result = $this->model->uninstall($moduleId);
+
+        if($result['type'] === FALSE) {
+            $this->setErrors($result['msg']);
+            VSRedirect::to('module');
+        }
+
+        $this->setMessage($result['msg']);
+        VSRedirect::to('module');
+    }
+
+    public function upgrade() {
+        $moduleId = $this->request->vs(2);
+
+        $result = $this->model->upgrade($moduleId);
+
+        if($result['type'] === FALSE) {
+            $this->setErrors($result['msg']);
+            VSRedirect::to('module');
+        }
+
+        $this->setMessage($result['msg']);
+        VSRedirect::to('module');
+    }
+
     public function doInstall() {
         $moduleClass = $this->request->vs(2);
-        $uninstalledModules = $this->model->getUninstalledModules();
 
-        $result = $this->model->installModule($moduleClass);
+        $result = $this->model->install($moduleClass);
 
         if($result['type'] === FALSE) {
             $this->setErrors($result['msg']);

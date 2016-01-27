@@ -19,7 +19,7 @@ class VSLanguageBackend extends VSLanguage {
 		return self::$__instance;
 	}
 
-	protected function __construct() {
+	public function __construct() {
 		$this->_config = VSConfig::getInstance();
 
 		// Getting admin language preferences

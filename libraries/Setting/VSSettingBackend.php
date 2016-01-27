@@ -8,8 +8,7 @@ require_once VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_
 class VSSettingBackend extends VSModelBackend {
 	protected $_tableName      = TABLE_PREFIX . 'settings';
 	protected $_primaryKey     = 'settings_id';
-	public static $__settings = array();
-	private static $__cache     = array();
+	private static $__settings = array();
 	private static $__instance = null;
 
 	/**
@@ -49,48 +48,30 @@ class VSSettingBackend extends VSModelBackend {
 			throw new Exception(__METHOD__ . ': Setting value is empty.');
 		}
 
-		// search group key in array setting
-		if (array_key_exists($groupKey, self::$__setting)) {
-			// search key in array group key setting
-			if (array_key_exists($key, self::$__setting[$groupKey])) {
-				return self::$__setting[$groupKey][$key];
-			}
-		}
-
-		foreach (self::$__setting as $k => $v) {
-			// search group level 1
-			if ($groupKey == $k) {
-				if (array_key_exists($key, $v)) {
-					return $v[$key];
-				}
-			}
-
-			// search group level 2
-			if (array_key_exists($groupKey, $v)) {
-				if (array_key_exists($key, $v[$groupKey]) {
-					return $v[$groupKey][$key];
-				}
-			}
-		}
-
-		$arrColumns = array('settings_setting_groups_id', 'settings_module_class', 'settings_value');
-		$arrWhere = array('settings_key' => $key);
-		$setting = self::$__instance->first($arrColumns, $arrWhere);
-
-		if ($setting) {
-			return $setting['settings_value'];
-		}
-
 		// get follow by current module
 		if (empty($module)) {
 			$module = VSRequest::vs(0);
 		}
 
-		$moduleDir = VS_SETTINGS_CACHE_PATH . $module . DS;
-
-		if (file_exists($moduleDir)) {
-
+		if (array_key_exists($module, self::$__settings) && self::$__settings[$module] instanceof ConfigLite) {
+			
 		}
+
+		$moduleFile = VS_CONFIG_PATH . $module . INI_EXT;
+
+		// Check if the module file not exist
+		if (!VSFile::exists($moduleFile)) {
+			$arrColumns = array('settings_setting_groups_id', 'settings_module_class', 'settings_value');
+			$arrWhere = array('settings_key' => $key);
+			$setting = self::$__instance->first($arrColumns, $arrWhere);
+
+			if ($setting) {
+				return $setting['settings_value'];
+			}
+
+			self::$__settings[$module] = new ConfigLite($moduleFile);
+		}
+		
 	}
 
 	/*public static function processCall($method, $args) {

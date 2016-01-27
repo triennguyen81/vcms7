@@ -4,6 +4,9 @@
  */
 
 class VSLanguage {
+	protected $_tableName = TABLE_PREFIX."languages";
+    protected $_primaryKey = "languages_id";
+
 	private $__langCode = "";
 	private $__langType = "";
 	private $__langPath = "";
@@ -22,7 +25,7 @@ class VSLanguage {
 		$this->__langType = $langType;
 	}
 
-	protected function __construct() {
+	public function __construct() {
 		if (!$this->__langCode || !$this->__langType) {
 			throw new Exception(__CLASS__ . " - Languages code & type must be set to extend this class: " . __LINE__);
 		}
@@ -107,7 +110,7 @@ class VSLanguage {
 				$filePath = $this->__langPath . $group . INI_EXT;
 				$this->__configs[$group] = new ConfigLite($filePath);
 			} catch (Exception $e) {
-				VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
+				throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage());
 				return null;
 			}
 		}

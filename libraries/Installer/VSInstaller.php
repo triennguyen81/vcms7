@@ -66,12 +66,24 @@
          $this->__menuName = $menuName;
      }
 
-     public function installModule() {
-        return $this->_installerData->installModule();
+     public function uninstall() {
+         return $this->_installerData->uninstall();
+     }
+
+     public function upgrade() {
+        return $this->_installerData->runQueries();
+     }
+
+     public function install() {
+        return $this->_installerData->runQueries();
      }
 
      public function getErrors() {
         return $this->_installerData->getErrors();
+     }
+
+     public function validateUpgrade($fromVersion) {
+        return $this->_installerData->validateUpgrade($fromVersion);
      }
 
      public function validateInstall() {
@@ -97,12 +109,12 @@
      }
 
      public function isCompatible() {
-         $aCMSVersion = VSArray::getVersion(VERSION);
-         $aCompatibleVersion = VSArray::getVersion($this->getCMSVersion());
+         list($cMajor,$cMinor) = VSArray::getVersion(VERSION);
+         list($iMajor,$iMinor) = VSArray::getVersion($this->getCMSVersion());
 
-         if($aCompatibleVersion[0] < $aCMSVersion[0]) return FALSE;
+         if($iMajor < $cMajor) return FALSE;
 
-         if($aCompatibleVersion[1] < $aCMSVersion[1]) return FALSE;
+         if($iMajor == $cMajor && $iMinor < $cMinor) return FALSE;
 
          return TRUE;
      }
