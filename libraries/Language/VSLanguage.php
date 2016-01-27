@@ -3,7 +3,7 @@
  * Class VSLanguage
  */
 
-class VSLanguage {
+class VSLanguage extends VSModel {
 	protected $_tableName = TABLE_PREFIX."languages";
     protected $_primaryKey = "languages_id";
 
@@ -18,19 +18,22 @@ class VSLanguage {
 	}
 
 	protected function _setLangType($langType = "") {
-		if (!$langType) {
+		if (empty($langType)) {
 			$langType = "admin";
 		}
 
 		$this->__langType = $langType;
 	}
 
-	public function __construct() {
+	protected function _init() {
 		if (!$this->__langCode || !$this->__langType) {
-			throw new Exception(__CLASS__ . " - Languages code & type must be set to extend this class: " . __LINE__);
+			throw new Exception(__CLASS__ . " - Languages code & type must be set to init");
 		}
-
 		$this->__langPath = VS_LANG_PATH . $this->__langType . DS . strtolower($this->__langCode) . DS;
+	}
+
+	public function __construct() {
+		parent::__construct();
 	}
 
 	public function remove($key) {

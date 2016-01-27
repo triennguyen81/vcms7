@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSModuleModel
+ * Class VSLanguageInstall
  */
 
- class VSAdminmenuInstall extends VSInstaller implements VSInstallerInterface {
+ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface {
      private static $__instance = null;
 
      /**
@@ -21,8 +21,8 @@
 
      public function __construct() {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản trị admin menu");
-        $this->_setDescription("Module quản lý menu dành cho quản trị viên VCMS");
+        $this->_setTitle("Quản lý ngôn ngữ");
+        $this->_setDescription("Chức năng quản lý ngôn ngữ dành cho admin & public, công cụ hỗ trợ dịch ngôn ngữ đối với website sử dụng nhiều ngôn ngữ");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("1.0"); // Compatible version of CMS
@@ -33,24 +33,23 @@
 
      public function init() {
          // Adding menu
-         $this->addMenu('Quản trị admin menu')->setIcon('bars')
+         $this->addMenu('Quản lý ngôn ngữ')->setIcon('globe')
 //            ->addMenu('Menu con','actionname')->setIcon('list')
             ;
         // Adding settings
 
         // Table schema
          $this->_installerData->setVersion("1.0")
-            ->addTable('admin_menus')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('parent_id')->setInt(11)->notNull()->defaultValue(0)->addComment('Id cha')
-                ->addColumn('path')->setVarchar(255)->addComment('Đường dẫn admin menu')
-                ->addColumn('icon')->setVarchar(32)->addComment('Icon admin menu')
-                ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự admin menu')
-                ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng admin_menus (Bật | Tắt)')
+            ->addTable('admin_menus')->setPrimaryKey('id')->setTinyInt(3)->unsigned()
+                ->addColumn('code')->setVarchar(8)->notNull()->addComment('Mã languages')
+                ->addColumn('name')->setVarchar(64)->addComment('Tên languages')
+                ->addColumn('native')->setVarchar(64)->addComment('Tên gốc languages')
+                ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng (Bật | Tắt)')
                 ->addColumn('created_at')->setDateTime()->notNull()
                     ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
                 ->addColumn('updated_at')->setDateTime()->notNull()
                     ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
-                ->addIndex('path')//->unique()
+                ->addIndex('code')->unique()
                 // ->addForeignKey('test3_id','id','test3')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ;
         // Just sample functions

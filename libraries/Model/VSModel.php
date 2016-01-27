@@ -47,31 +47,33 @@ class VSModel
         return $this->_tableName;
     }
 
-    public function __set($name, $value)
-    {
-        if (strtolower($name) === $this->_primaryKey) {
-            $this->_variables[$this->_primaryKey] = $value;
-        } else {
-            $this->_variables[$name] = $value;
-        }
-    }
-
-    public function __get($name)
-    {
-        if (is_array($this->_variables)) {
-            if (array_key_exists($name, $this->_variables)) {
-                return $this->_variables[$name];
-            }
-        }
-
-        $trace = debug_backtrace();
-        trigger_error(
-            'Undefined property via __get(): ' . $name .
-            ' in ' . $trace[0]['file'] .
-            ' on line ' . $trace[0]['line'],
-            E_USER_NOTICE);
-        return null;
-    }
+    // public function __set($name, $value)
+    // {
+    //     if(isset($this->$name)) {
+    //         $this->$name = $value;
+    //         return;
+    //     }
+    //
+    //     if (strtolower($name) === $this->_primaryKey) {
+    //         $this->_variables[$this->_primaryKey] = $value;
+    //     } else {
+    //         $this->_variables[$name] = $value;
+    //     }
+    // }
+    //
+    // public function __get($name)
+    // {
+    //     if(isset($this->$name)) {
+    //         return $this->$name;
+    //     }
+    //
+    //     if (is_array($this->_variables)) {
+    //         if (array_key_exists($name, $this->_variables)) {
+    //             return $this->_variables[$name];
+    //         }
+    //     }
+    //
+    // }
 
     /**
      * Start transaction
