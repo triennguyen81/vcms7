@@ -31,7 +31,9 @@ class VSModel
     {
         // $this->__db = $db;
         $dbSection = 'public';
-        if(VS_ADMIN) $dbSection = 'backend';
+        if (VS_ADMIN) {
+            $dbSection = 'backend';
+        }
 
         if (!$this->__db) {
             $host       = VSConfig::getDatabase('host', $dbSection);
@@ -45,32 +47,6 @@ class VSModel
     public function getTableName()
     {
         return $this->_tableName;
-    }
-
-    public function __set($name, $value)
-    {
-        if (strtolower($name) === $this->_primaryKey) {
-            $this->_variables[$this->_primaryKey] = $value;
-        } else {
-            $this->_variables[$name] = $value;
-        }
-    }
-
-    public function __get($name)
-    {
-        if (is_array($this->_variables)) {
-            if (array_key_exists($name, $this->_variables)) {
-                return $this->_variables[$name];
-            }
-        }
-
-        $trace = debug_backtrace();
-        trigger_error(
-            'Undefined property via __get(): ' . $name .
-            ' in ' . $trace[0]['file'] .
-            ' on line ' . $trace[0]['line'],
-            E_USER_NOTICE);
-        return null;
     }
 
     /**
@@ -176,8 +152,6 @@ class VSModel
      */
     public function find($id = 0)
     {
-        $id = (empty($this->_variables[$this->_primaryKey])) ? $id : $this->_variables[$this->_primaryKey];
-
         return $this->__db->find($this->_tableName, $this->_primaryKey, $id);
     }
 
@@ -272,8 +246,6 @@ class VSModel
      */
     public function save($id = 0)
     {
-        $id = (empty($this->_variables[$this->_primaryKey])) ? $id : $this->_variables[$this->_primaryKey];
-
         return $this->__db->save($this->_tableName, $this->_variables, $this->_primaryKey, $id);
     }
 
@@ -284,8 +256,6 @@ class VSModel
      */
     public function delete($id = 0)
     {
-        $id = (empty($this->_variables[$this->_primaryKey])) ? $id : $this->_variables[$this->_primaryKey];
-
         return $this->__db->delete($this->_tableName, $this->_primaryKey, $id);
     }
 
