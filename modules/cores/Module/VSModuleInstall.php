@@ -37,7 +37,6 @@
            ->addMenu('Danh sách module','index')->setIcon('bars')
            ->addMenu('Cài đặt module','install')->setIcon('cogs')
             ;
-        // Adding settings
 
         // Table schema
          $this->_installerData->setVersion("1.0")

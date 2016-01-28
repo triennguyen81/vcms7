@@ -2,37 +2,37 @@
 {% block header %}{{ LANG.t('language_index_header',"Quản lý ngôn ngữ") }} {% endblock %}
 {% block body %}
     <div class="row">
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="box box-info">
                 <div class="box-header with-border">
                     {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
                     {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
                     <h3 class="box-title">{% if not edit %}{{ LANG.t('language_create',"Tạo Ngôn Ngữ Mới") }}
-                        {% else %}{{ LANG.t('language_create',"Chỉnh Sửa Ngôn Ngữ: ") }}<b>{{ language.getName }}</b>{% endif %}
+                        {% else %}{{ LANG.t('language_create',"Chỉnh Sửa Ngôn Ngữ: ") }}<b>{{ languagedata.getName }}</b>{% endif %}
                     </h3>
                 </div>
                 <div class="box-body">
                     <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit{% endif %}" method="post">
-                    {% if language.getId %}<input type="hidden" name="languages_id" value="{{ language.getId }}" />{% endif %}
+                    {% if language.getId %}<input type="hidden" name="languages_id" value="{{ languagedata.getId }}" />{% endif %}
                     <div class="form-group">
                         <label>{{ LANG.t('language_name',"Ngôn ngữ") }}</label>
-                        <input type="text" class="form-control" name="languages_name" value="{{ language.getName }}" />
+                        <input type="text" class="form-control" name="languages_name" value="{{ languagedata.getName }}" />
                         <p class="help-block">{{ LANG.t('language_name_help',"Tên ngôn ngữ bằng tiếng Anh. Ví dụ: English, Vietnamese, Japanese, Chinese...") }}</p>
                     </div>
                     <div class="form-group">
                         <label>{{ LANG.t('language_code',"Mã ngôn ngữ") }}</label>
-                        <input type="text" class="form-control" name="languages_code" value="{{ language.getCode }}" />
+                        <input type="text" class="form-control" name="languages_code" value="{{ languagedata.getCode }}" />
                         <p class="help-block">{{ LANG.t('language_code_help',"Mã ngôn ngữ theo chuẩn quốc tế. Ví dụ: en, vi,...") }}</p>
                     </div>
                     <div class="form-group">
                         <label>{{ LANG.t('language_native',"Tên theo ngôn ngữ") }}</label>
-                        <input type="text" class="form-control" name="languages_native" value="{{ language.getNative }}" />
+                        <input type="text" class="form-control" name="languages_native" value="{{ languagedata.getNative }}" />
                         <p class="help-block">{{ LANG.t('language_native_help',"Tên ngôn ngữ theo ngôn ngữ đó. Ví dụ: English, Tiếng Việt,...") }}</p>
                     </div>
                     <div class="form-group">
                         <label>{{ LANG.t('language_status',"Trạng thái") }}</label>
                             <div class="checkbox">
-                              <input class="minimal" type="checkbox" name="admin_menus_status"{% if language.getStatus %} checked{% endif %}> {{ LANG.t('language_active',"Kích hoạt") }}
+                              <input class="minimal" type="checkbox" name="languages_status"{% if languagedata.getStatus %} checked{% endif %}> {{ LANG.t('language_active',"Kích hoạt") }}
                           </div>
                     </div>
                 </div>
@@ -47,31 +47,31 @@
                 </form>
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-8">
                 <div class="box box-info">
                     <div class="box-header width-border">
                         <i class="fa fa-bars text-light-blue"></i>
-                        <h3 class="box-title">{{ LANG.t('language_current_list',"Danh Sách Menu") }}</h3>
+                        <h3 class="box-title">{{ LANG.t('language_current_list',"Danh Sách Ngôn Ngữ") }}</h3>
                     </div>
                     <div class="box-body no-padding">
                         <table class="table">
                             <tr>
                             <th>{{ LANG.t('language_name') }}</th>
+                            <th>{{ LANG.t('language_code') }}</th>
+                            <th>{{ LANG.t('language_native') }}</th>
+                            <th>{{ LANG.t('language_status') }}</th>
                             <th style="width: 40px">{{ LANG.t('language_edit_action',"Sửa") }}</th>
                             <th style="width: 40px">{{ LANG.t('language_delete_action',"Xoá") }}</th>
                         </tr>
                         {% for language in languages %}<tr>
-                            <td><b>{{ menu.getTitle() }}</b></td>
-                            <td><a href="{{ MODULE_URL }}edit/{{ menu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                            <td><a href="{{ MODULE_URL }}delete/{{ menu.getId() }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                            <td>{{ language.getName }}</td>
+                            <td>{{ language.getCode }}</td>
+                            <td>{{ language.getNative }}</td>
+                            <td>{% if language.getStatus %}<span class="label label-success">{{ LANG.t('language_status_active',"Hoạt động") }}
+                                {% else %}<span class="label label-success">{{ LANG.t('language_status_active',"Không koạt động") }}{% endif %}</span></td>
+                            <td><a href="{{ MODULE_URL }}edit/{{ language.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                            <td><a href="{{ MODULE_URL }}delete/{{ language.getId() }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                             </tr>
-                            {% if menu.hasChild() %}
-                                {% for childmenu in menu.getChildren() %}<tr>
-                                    <td><i class="fa fa-angle-double-right">&nbsp;</i> {{ childmenu.getTitle() }}</td>
-                                    <td><a href="{{ MODULE_URL }}edit/{{ childmenu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                                    <td><a href="{{ MODULE_URL }}delete/{{ childmenu.getId() }}"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
-                                </tr>{% endfor %}
-                            {% endif %}
                         {% endfor %}
                     </div>
                 </div>

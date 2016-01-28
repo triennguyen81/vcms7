@@ -25,10 +25,10 @@ class VSInstallerData
     private function __connectDB()
     {
         // Get database connection info
-        $host     = BACKEND_HOST;
-        $database = BACKEND_DATABASE;
-        $username = BACKEND_USERNAME;
-        $password = BACKEND_PASSWORD;
+        $host     = 'localhost';
+        $database = 'vcms';
+        $username = 'root';
+        $password = 'mysql';
 
         // try catch block start
         try {
