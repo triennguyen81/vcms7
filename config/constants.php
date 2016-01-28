@@ -38,16 +38,6 @@ define('INSTALL', 'Install');
 define('GET', 'GET');
 //Post constant
 define('POST', 'POST');
-//Public Database
-define('PUBLIC_HOST', 'localhost');
-define('PUBLIC_DATABASE', 'vcms');
-define('PUBLIC_USERNAME', 'root');
-define('PUBLIC_PASSWORD', '');
-//Backend Database
-define('BACKEND_HOST', 'localhost');
-define('BACKEND_DATABASE', 'vcms');
-define('BACKEND_USERNAME', 'root');
-define('BACKEND_PASSWORD', '');
 //Default Admin Action
 define('DEFAULT_ADMIN_ACTION', 'index');
 //Local dir
