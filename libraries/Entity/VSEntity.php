@@ -80,9 +80,9 @@ class VSEntity
                 if ($this->__properties[$property] == 'number') {
                     $this->$propertyName = intval($args[0]);
                 } elseif ($this->__properties[$property] == 'bool') {
-                    $setVal = false;
+                    $setVal = 0;
                     if (!empty($args[0])) {
-                        $setVal = true;
+                        $setVal = 1;
                     }
 
                     $this->$perpertyName = $setVal;
@@ -96,9 +96,9 @@ class VSEntity
             if ($this->__properties[$property] == 'number') {
                 $this->__vars[$property] = intval($args[0]);
             } elseif ($this->__properties[$property] == 'bool') {
-                $setVal = false;
+                $setVal = 0;
                 if (!empty($args[0])) {
-                    $setVal = true;
+                    $setVal = 1;
                 }
 
                 $this->__vars[$property] = $setVal;
@@ -117,9 +117,8 @@ class VSEntity
     public function init($data = array())
     {
         foreach ($this->__columns as $k => $v) {
-            if (isset($data[$k])) {
+            if(isset($data[$k]))
                 $this->{'set' . $v}($data[$k]);
-            }
         }
 
         return $this;
@@ -147,10 +146,8 @@ class VSEntity
                 continue;
             }
 
-            if (!empty($this->__vars[$v])) {
+            if(!is_null($this->__vars[$v]))
                 $mappingData[$k] = $this->__vars[$v];
-            }
-
         }
 // ddd($this->__columns);
         return $mappingData;

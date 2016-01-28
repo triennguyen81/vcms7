@@ -40,7 +40,7 @@
 
         // Table schema
          $this->_installerData->setVersion("1.0")
-            ->addTable('admin_menus')->setPrimaryKey('id')->setTinyInt(3)->unsigned()
+            ->addTable('languages')->setPrimaryKey('id')->setTinyInt(3)->unsigned()
                 ->addColumn('code')->setVarchar(8)->notNull()->addComment('Mã languages')
                 ->addColumn('name')->setVarchar(64)->addComment('Tên languages')
                 ->addColumn('native')->setVarchar(64)->addComment('Tên gốc languages')
@@ -50,7 +50,18 @@
                 ->addColumn('updated_at')->setDateTime()->notNull()
                     ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
                 ->addIndex('code')->unique()
-                // ->addForeignKey('test3_id','id','test3')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('lang_items')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('languages_id')->setTinyInt(3)->notNull()->unsigned()->addComment('Id language')
+                ->addColumn('module_class')->setVarchar(32)->notNull()->addComment('Module class')
+                ->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm lang items')
+                ->addColumn('type')->setTinyInt(4)->defaultValue(1)->notNull()->addComment('Loại lang items (0: admin | 1: both | 2: public)')
+                ->addColumn('key')->setVarchar(255)->notNull()->addComment('Key lang items')
+                ->addColumn('value')->setText()->addComment('Giá trị lang items')
+                ->addColumn('created_at')->setDateTime()->notNull()
+                    ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
+                ->addColumn('updated_at')->setDateTime()->notNull()
+                    ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
+                ->addForeignKey('languages_id','id','languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ;
         // Just sample functions
         // ->setVersion("1.1")

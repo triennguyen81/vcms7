@@ -25,10 +25,10 @@ class VSInstallerData
     private function __connectDB()
     {
         // Get database connection info
-        $host       = VSConfig::getDatabase('host', $dbSection);
-        $database   = VSConfig::getDatabase('database', $dbSection);
-        $username   = VSConfig::getDatabase('username', $dbSection);
-        $password   = VSConfig::getDatabase('password', $dbSection);
+        $host       = VSConfig::getDatabase('host', 'backend');
+        $database   = VSConfig::getDatabase('database', 'backend');
+        $username   = VSConfig::getDatabase('username', 'backend');
+        $password   = VSConfig::getDatabase('password', 'backend');
 
         // try catch block start
         try {
