@@ -282,7 +282,19 @@ class VSDatabase
     }
 
     /**
+     * Delete by where method
+     * @param  string $table
+     * @param  string $where
+     * @return integer
+     */
+    public function deleteByWhere($table, $where)
+    {
+        return self::$__db->delete($table, $where)->affectedRows();
+    }
+
+    /**
      * Show Query method
+     * @return string
      */
     public function showQuery()
     {

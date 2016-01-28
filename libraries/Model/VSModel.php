@@ -2,7 +2,6 @@
 /**
  * Class VSModel
  */
-error_reporting(E_ALL ^ E_STRICT);
 
 class VSModel
 {
@@ -36,10 +35,10 @@ class VSModel
         }
 
         if (!$this->__db) {
-            $host       = VSConfig::getDatabase('host', $dbSection);
-            $database   = VSConfig::getDatabase('database', $dbSection);
-            $username   = VSConfig::getDatabase('username', $dbSection);
-            $password   = VSConfig::getDatabase('password', $dbSection);
+            $host       = PUBLIC_HOST;
+            $database   = PUBLIC_DATABASE;
+            $username   = PUBLIC_USERNAME;
+            $password   = PUBLIC_PASSWORD;
             $this->__db = VSDatabase::getInstance($host, $database, $username, $password);
         }
     }
@@ -257,6 +256,25 @@ class VSModel
     public function delete($id = 0)
     {
         return $this->__db->delete($this->_tableName, $this->_primaryKey, $id);
+    }
+
+    /**
+     * Delete by where method
+     * @param  string $where
+     * @return integer
+     */
+    public function deleteByWhere($where = '')
+    {
+        return $this->__db->deleteByWhere($this->_tableName, $where);
+    }
+
+    /**
+     * Show Query method
+     * @return string
+     */
+    public function showQuery()
+    {
+        return $this->__db->showQuery();
     }
 
     public static function setPath($path)
