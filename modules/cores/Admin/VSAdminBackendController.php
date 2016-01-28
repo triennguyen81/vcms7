@@ -8,13 +8,13 @@ class VSAdminBackendController extends VSControllerBackend
     private static $__instance = null;
     // array of throttle settings. # failed_attempts => response
     private static $default_throttle_settings = [
-        1   => 600, //delay in seconds
+        1   => 60, //delay in seconds
         100 => 3600, //delay in seconds
         300 => 'captcha', //captcha
     ];
 
     //time frame to use when retrieving the number of recent failed logins from database
-    private static $time_frame_minutes = 10;
+    private static $time_frame_minutes = 1;
 
     /**
      * GetInstance
@@ -55,6 +55,7 @@ class VSAdminBackendController extends VSControllerBackend
         $password    = $this->request->post('password');
         $admin       = $this->model->getAdminByEmail($email, 1);
         $loginStatus = $this->getLoginStatus();
+        //$this->model_failed_login->showQuery();
         if ($loginStatus['status'] == 'safe' && (VSAuth::checkRootAuth($email, $password)
             || VSPassword::passwordVerify($password, $admin['admin_password']))) {
             VSSession::adminLoggedIn();
@@ -65,7 +66,8 @@ class VSAdminBackendController extends VSControllerBackend
             $errorMsg = sprintf("Tài khoản này đã bị khóa trong %d giây!", $loginStatus['message']);
         } else {
             $loginStatus = $this->addFailedLoginAttempt($admin['admin_id'], VSString::ipAddress());
-            $errorMsg    = $this->lang->t('admin_login_error', "Email hay mật khẩu không hợp lệ!");
+            //$this->model_failed_login->showQuery();
+            $errorMsg = $this->lang->t('admin_login_error', "Email hay mật khẩu không hợp lệ!");
         }
 
         $this->setErrors($errorMsg);
@@ -87,8 +89,11 @@ class VSAdminBackendController extends VSControllerBackend
     {
         //attempt to insert failed login attempt
         try {
-            $sql    = "INSERT INTO vcms_admin_failed_logins (admin_failed_logins_admin_id, admin_failed_logins_ip_address) VALUES (" . $admin_id . ",'" . $ip_address . "')";
-            $result = $this->model_failed_login->query($sql);
+            $arr = array(
+                'admin_failed_logins_admin_id'   => $admin_id,
+                'admin_failed_logins_ip_address' => $ip_address,
+            );
+            $result = $this->model_failed_login->insert($arr);
             return true;
         } catch (PDOException $ex) {
             //return errors
@@ -115,14 +120,12 @@ class VSAdminBackendController extends VSControllerBackend
         try {
             $sql     = "SELECT MAX(admin_failed_logins_attempted_at) AS admin_failed_logins_attempted_at FROM vcms_admin_failed_logins";
             $results = $this->model_failed_login->query($sql);
-            if (!empty($results)) {
+            if (!empty($results[0]['admin_failed_logins_attempted_at'])) {
                 //s(current($results));exit;
                 $latest_failed_logins = current($results);
                 $row                  = $latest_failed_logins;
                 //get latest attempt's timestamp
-                if (!empty($row['admin_failed_logins_attempted_at'])) {
-                    $latest_failed_attempt_datetime = (int) date('U', strtotime($row['admin_failed_logins_attempted_at']));
-                }
+                $latest_failed_attempt_datetime = (int) date('U', strtotime(@$row['admin_failed_logins_attempted_at']));
             }
         } catch (PDOException $ex) {
             //return error
@@ -145,13 +148,12 @@ class VSAdminBackendController extends VSControllerBackend
         //attempt to retrieve latest failed login attempts
         try {
             //get all failed attempst within time frame
-            $sql                  = 'SELECT * FROM vcms_admin_failed_logins WHERE admin_failed_logins_attempted_at > DATE_SUB(NOW(), INTERVAL ' . self::$time_frame_minutes . ' MINUTE)';
+            $sql                  = "SELECT * FROM vcms_admin_failed_logins WHERE admin_failed_logins_attempted_at > DATE_SUB(NOW(), INTERVAL " . self::$time_frame_minutes . " MINUTE)";
             $results              = $this->model_failed_login->query($sql);
             $number_recent_failed = count($results);
             //s($number_recent_failed);exit;
             //reverse order of settings, for iteration
             krsort($throttle_settings);
-            //s($number_recent_failed);exit;
 
             //if number of failed attempts is >= the minimum threshold in throttle_settings, react
             if ($number_recent_failed >= $first_throttle_limit) {
@@ -166,7 +168,7 @@ class VSAdminBackendController extends VSControllerBackend
                             $remaining_delay         = $next_login_minimum_time - time(); //correct
                             /*echo date("Y-m-d H:i:s", time()) . '<br>';
                             echo date("Y-m-d H:i:s", $latest_failed_attempt_datetime) . '<br>';
-                            echo 'You must wait ' . ($remaining_delay / 60) . ' minutes before your next login attempt';exit;*/
+                            echo 'You must wait ' . ((int) $remaining_delay / 60) . ' minutes before your next login attempt';exit;*/
 
                             //if the next allowed login time is in the future, calculate the remaining delay
                             if (time() < $next_login_minimum_time) {
@@ -192,8 +194,9 @@ class VSAdminBackendController extends VSControllerBackend
             //attempt to delete all records that are no longer recent/relevant
             try {
                 //get current timestamp
-                $sql    = "DELETE FROM vcms_admin_failed_logins WHERE admin_failed_logins_attempted_at < DATE_SUB(NOW(), INTERVAL " . (self::$time_frame_minutes * 2) . " MINUTE)";
-                $result = $this->model_failed_login->query($sql);
+                $sql    = "DELETE FROM vcms_admin_failed_logins";
+                $where  = array('admin_failed_logins_attempted_at <' => "admin_failed_logins_attempted_at < DATE_SUB(NOW(), INTERVAL " . (self::$time_frame_minutes * 2) . " MINUTE)");
+                $result = $this->model_failed_login->query($sql, $where);
             } catch (PDOException $ex) {
                 $response_array['status']  = 'error';
                 $response_array['message'] = $ex;

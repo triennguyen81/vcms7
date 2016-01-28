@@ -6,7 +6,7 @@
 class VSAdminFailedLoginModel extends VSModel
 {
     private static $__instance = null;
-    protected $_table          = TABLE_PREFIX . 'vcms_admin_failed_logins';
+    protected $_tableName      = TABLE_PREFIX . 'admin_failed_logins';
     protected $_primaryKey     = 'admin_failed_logins_id';
 
     /**
