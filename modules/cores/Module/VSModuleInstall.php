@@ -54,7 +54,7 @@
                     ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
                 ->addIndex('class')->unique()
                 ->addIndex('parent_class')
-                // ->addForeignKey('test3_id','id','test3')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                // ->addForeignKey($column, $refColumn, $refTable)->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ;
         // Just sample functions
         // ->setVersion("1.1")

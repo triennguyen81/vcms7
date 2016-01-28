@@ -13,6 +13,9 @@ if (version_compare(PHP_VERSION, '5.5.0', '<')) {
 //Load vendor composer
 //$loader = require 'vendor/autoload.php';
 
+//Set default timezone
+date_default_timezone_set('Asia/Ho_Chi_Minh');
+
 //Define DIRECTORY_SEPARATOR constant
 define('DS', DIRECTORY_SEPARATOR);
 
