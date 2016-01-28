@@ -32,13 +32,20 @@ class VSModuleEntity extends VSEntity {
         return VS.ucfirst($this->getClass()).INSTALL;
     }
 
-    private function __getInstallerPath() {
-        $moduleName = ucfirst($this->getClass());
-        $installerClass = $this->__getInstallerClass();
+    public function isCore() {
         $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
         $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
 
-        if(in_array($this->getClass(),$coreModules))
+        if(in_array($this->getClass(),$coreModules)) return true;
+
+        return false;
+    }
+
+    private function __getInstallerPath() {
+        $moduleName = ucfirst($this->getClass());
+        $installerClass = $this->__getInstallerClass();
+
+        if($this->isCore())
             return $this->__corePath.$moduleName.DS.$installerClass.PHP_EXT;
 
         return $this->__extendPath.$moduleName.DS.$installerClass.PHP_EXT;

@@ -167,6 +167,8 @@ languages
             - Constants are like variables except that once they are defined they cannot be undefined or changed
         - ..._PATH
             - DIRECTORY_SEPARATOR
+        - _PATH: hằng đại diện cho đường dẫn thư mục
+        - _URL: hằng đại diện cho đường dẫn link
     - Define environment variables
     - main.php
         - Load config

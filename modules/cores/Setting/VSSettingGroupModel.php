@@ -3,7 +3,7 @@
  * Class VSSettingGroupModel
  */
 
-class VSSettingGroupModel extends VSModelBackend {
+class VSSettingGroupModel extends VSModel {
 	protected $_tableName  = TABLE_PREFIX . 'setting_groups';
 	protected $_primaryKey = 'setting_groups_id';
 

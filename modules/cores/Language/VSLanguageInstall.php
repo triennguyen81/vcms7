@@ -1,0 +1,68 @@
+<?php
+/**
+ * Class VSLanguageInstall
+ */
+
+ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface {
+     private static $__instance = null;
+
+     /**
+      * GetInstance
+      * @return $__instance
+      */
+     public static function getInstance()
+     {
+         if (null === self::$__instance) {
+             self::$__instance = new self();
+         }
+
+         return self::$__instance;
+     }
+
+     public function __construct() {
+        // These must be declared, the latest info of module
+        $this->_setTitle("Quản lý ngôn ngữ");
+        $this->_setDescription("Chức năng quản lý ngôn ngữ dành cho admin & public, công cụ hỗ trợ dịch ngôn ngữ đối với website sử dụng nhiều ngôn ngữ");
+        $this->_setClass($this);
+        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("1.0"); // Compatible version of CMS
+        // $this->_setParentClass('SampleClass');
+        // $this->_setDependencies(array('dep1','dep2'));
+        parent::__construct();
+     }
+
+     public function init() {
+         // Adding menu
+         $this->addMenu('Quản lý ngôn ngữ')->setIcon('globe')
+//            ->addMenu('Menu con','actionname')->setIcon('list')
+            ;
+        // Adding settings
+
+        // Table schema
+         $this->_installerData->setVersion("1.0")
+            ->addTable('admin_menus')->setPrimaryKey('id')->setTinyInt(3)->unsigned()
+                ->addColumn('code')->setVarchar(8)->notNull()->addComment('Mã languages')
+                ->addColumn('name')->setVarchar(64)->addComment('Tên languages')
+                ->addColumn('native')->setVarchar(64)->addComment('Tên gốc languages')
+                ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng (Bật | Tắt)')
+                ->addColumn('created_at')->setDateTime()->notNull()
+                    ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
+                ->addColumn('updated_at')->setDateTime()->notNull()
+                    ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
+                ->addIndex('code')->unique()
+                // ->addForeignKey('test3_id','id','test3')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ;
+        // Just sample functions
+        // ->setVersion("1.1")
+        //     ->addTable('test4')->setPrimaryKey('id')->setInt(8)
+        //     ->dropColumn('col_2','test3_groups')
+        //     ->dropColumn('col_3','test3_groups')
+        // ->setVersion("1.2")
+        //      ->dropColumn('col_4','test3_groups')
+        //      ->renameColumn('col_5','col_6','test3_groups')
+        // ->setVersion("2.1")
+        //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
+        // ->setVersion("3.2")
+        //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
+     }
+ }

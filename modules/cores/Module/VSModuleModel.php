@@ -3,7 +3,7 @@
  * Class VSModuleModel
  */
 
-class VSModuleModel extends VSModelBackend
+class VSModuleModel extends VSModel
 {
     protected $_tableName   = TABLE_PREFIX . 'modules';
     protected $_primaryKey  = 'modules_id';
@@ -30,7 +30,71 @@ class VSModuleModel extends VSModelBackend
 
     }
 
-    public function upgradeModule($moduleId = 0)
+    public function uninstall($moduleId=0) {
+        $moduleId = intval($moduleId);
+        if (empty($moduleId)) {
+            return array(
+                'type'  => FALSE,
+                'msg'   => array($this->__lang->t('module_uninstall_no_id',"Hệ thống không thể xác định được id của module để gỡ bỏ"))
+            );
+        }
+
+        $moduleItem = $this->getModule($moduleId);
+        if (!$moduleItem) {
+            return array(
+                'type'  => FALSE,
+                'msg'   => array($this->__lang->t('module_uninstall_no_module',"Hệ thống không thể xác định module với id được cung cấp để gỡ bỏ"))
+            );
+        }
+
+        $moduleClass    = ucfirst($moduleItem->getClass());
+        $modulePath     = VSString::getModulePath($moduleClass);
+        $installerClass = $this->__getInstallerClass($moduleClass);
+        $installerPath  = $modulePath . $installerClass . PHP_EXT;
+
+        if (!file_exists($installerPath)) {
+            return array(
+                'type'  => FALSE,
+                'msg'   => array($this->__lang->t('module_uninstall_no_installer',"Hệ thống không tìm thấy installer để gỡ bỏ cài đặt"))
+            );
+        }
+
+        $installer = VSInstaller::getInstance()->load($installerClass);
+        $result = $this->__validateInstaller($installer);
+        if($result['type'] === FALSE) return $result;
+
+        // Start installing module
+        // Start installer data transaction
+        $installer->start();
+        if (!$installer->uninstall()) {
+            // Rollback
+            $installer->back();
+            return array(
+                'type' => false,
+                'msg'  => $installer->getErrors(),
+            );
+        }
+
+        // Start deleting menus
+        $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
+        $menuPath  = strtolower($installer->getClass());
+        $menuIds = $menuModel->get(array('admin_menus_id'),array('admin_menus_path LIKE' => $menuPath."%"));
+
+        foreach($menuIds as $menuId) {
+            $menuModel->deleteMenu($menuId['admin_menus_id']);
+        }
+
+        // Deleting module
+        $this->delete($moduleId);
+
+        $installer->end();
+        return array(
+            'type' => true,
+            'msg'  => sprintf($this->__lang->t('module_uninstall_success', "Module %s đã được gỡ bỏ thành công"), $installer->getTitle()),
+        );
+    }
+
+    public function upgrade($moduleId = 0)
     {
         $moduleId = intval($moduleId);
         if (empty($moduleId)) {
@@ -74,7 +138,7 @@ class VSModuleModel extends VSModelBackend
         // Start installing module
         // Start installer data transaction
         $installer->start();
-        if (!$installer->upgradeModule()) {
+        if (!$installer->upgrade()) {
             // Rollback
             $installer->back();
             return array(
@@ -204,7 +268,7 @@ class VSModuleModel extends VSModelBackend
         return TRUE;
     }
 
-    public function installModule($moduleClass = "")
+    public function install($moduleClass = "")
     {
         if (empty($moduleClass)) {
             return array(
@@ -242,7 +306,7 @@ class VSModuleModel extends VSModelBackend
         // Start installing module
         // Start installer data transaction
         $installer->start();
-        if (!$installer->installModule()) {
+        if (!$installer->install()) {
             // Rollback
             $installer->back();
             return array(

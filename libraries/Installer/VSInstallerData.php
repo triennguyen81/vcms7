@@ -64,8 +64,7 @@ class VSInstallerData
         $this->__connectDB();
         try {
             $this->__pdo->beginTransaction();
-        }
-        catch (PDOException $e) {
+        } catch (PDOException $e) {
             $this->__errorMsgs[] = $e->getMessage();
         }
     }
@@ -75,7 +74,7 @@ class VSInstallerData
      */
     public function back()
     {
-        if($this->__pdo->inTransaction()) {
+        if ($this->__pdo->inTransaction()) {
             $this->__pdo->rollBack();
         }
         $this->__disconnectDB();
@@ -86,10 +85,99 @@ class VSInstallerData
      */
     public function end()
     {
-        if($this->__pdo->inTransaction()) {
+        if ($this->__pdo->inTransaction()) {
             $this->__pdo->commit();
         }
         $this->__disconnectDB();
+    }
+
+    public function uninstall()
+    {
+        // Getting tables
+        $tables = array();
+        foreach ($this->__tables as $version) {
+            $tables = array_merge($tables, $version);
+        }
+        $tables = array_unique($tables);
+
+        // No table? Nothing to do
+        if (count($tables) < 1) {
+            return true;
+        }
+
+        // First getting reference tables in foreign key
+
+        $refTables = array();
+        $keyTables = array();
+        foreach ($this->__foreignKeys as $table => $foreignKey) {
+            $keyTables[] = $table;
+            foreach ($foreignKey['table'] as $refTable) {
+                $refTables[] = $refTable;
+            }
+        }
+
+        // Start drop tables that have no table reference to them first
+        $noRefTables   = array_diff($tables, $refTables);
+        $strDropTables = "`" . TABLE_PREFIX . implode("`,`" . TABLE_PREFIX, $noRefTables) . "`";
+
+        try {
+            $this->__pdo->query(sprintf($this->__getQuery('drop_table'), $strDropTables));
+        } catch (PDOException $e) {
+            $this->__errorMsgs[] = $e->getMessage();
+            return false;
+        }
+        // Start drop tables that have tables reference to
+        $refKeyTables = array_intersect($keyTables, $refTables);
+        $dropResult   = $this->__dropRefTables($refKeyTables);
+        if ($dropResult === false) {
+            return false;
+        }
+
+        $refNoKeyTables = array_diff($refTables, $keyTables);
+        $strDropTables  = "`" . TABLE_PREFIX . implode("`,`" . TABLE_PREFIX, $refNoKeyTables) . "`";
+        try {
+            $this->__pdo->query(sprintf($this->__getQuery('drop_table'), $strDropTables));
+        } catch (PDOException $e) {
+            $this->__errorMsgs[] = $e->getMessage();
+            return false;
+        }
+
+        return true;
+    }
+
+    private function __dropRefTables($refKeyTables = array())
+    {
+        if (count($this->__foreignKeys) < 1) {
+            return true;
+        }
+
+        foreach ($this->__foreignKeys as $keyTable => $refs) {
+            if (!in_array($keyTable, $refKeyTables)) {
+                unset($this->__foreignKeys[$keyTable]);
+                continue;
+            }
+
+            $hasRef = fasle;
+            foreach ($this->__foreignKeys as $kTable => $refs1) {
+                if ($kTable == $keyTable) {
+                    continue;
+                }
+
+                if (in_array($keyTable, $refs1)) {
+                    $hasRef = true;
+                }
+
+            }
+            if ($hasRef === false) {
+                try {
+                    $this->__pdo->query(sprintf($this->__getQuery('drop_table'), $keyTable));
+                    unset($this->__foreignKeys[$keyTable]);
+                } catch (PDOException $e) {
+                    $this->__errorMsgs[] = $e->getMessage();
+                    return false;
+                }
+            }
+        }
     }
 
     public function runQueries()
@@ -219,14 +307,13 @@ class VSInstallerData
 
         // Getting tables
         $tables     = array();
-        $oldTables = array();
+        $oldTables  = array();
         $fullTables = array();
         foreach ($this->__tables as $vKey => $tbls) {
             if (in_array($vKey, $versionKeys)) {
                 $tables = array_merge($tables, $tbls);
-            }
-            else {
-                $oldTables = array_merge($oldTables,$tbls);
+            } else {
+                $oldTables = array_merge($oldTables, $tbls);
             }
 
             $fullTables = array_merge($fullTables, $tbls);
@@ -234,7 +321,7 @@ class VSInstallerData
         // Remove duplicate tables
         $tables = array_unique($tables);
         // Determine new tables
-        $newTables = array_diff($tables,$oldTables);
+        $newTables = array_diff($tables, $oldTables);
 
         // Getting drop columns just with version need to upgrade
         $dropColumns          = array();
@@ -255,13 +342,17 @@ class VSInstallerData
         $renameColumns = $renameColumnsResult['data'];
 
         // Build new table queries
-        $tblResult = $this->__buildTableQueries($newTables,$dropColumns,$renameColumns);
-        if($tblResult === false) $result = $tblResult;
+        $tblResult = $this->__buildTableQueries($newTables, $dropColumns, $renameColumns);
+        if ($tblResult === false) {
+            $result = $tblResult;
+        }
 
         // Build queries for table need to alter
-        $alterTables = array_diff($tables,$newTables);
-        $alterResult = $this->__buildAlterTableQueries($alterTables,$dropColumns,$renameColumns);
-        if($alterReult === false) $result = $alterResult;
+        $alterTables = array_diff($tables, $newTables);
+        $alterResult = $this->__buildAlterTableQueries($alterTables, $dropColumns, $renameColumns);
+        if ($alterReult === false) {
+            $result = $alterResult;
+        }
 
         return $result;
     }
@@ -271,43 +362,52 @@ class VSInstallerData
      * @param $table - Table want to get columns.
      * @return array - name of columns.
      */
-    private function __getColumns($table) {
-        $result = $this->__pdo->query(sprintf($this->__getQuery('get_columns'),$table));
+    private function __getColumns($table)
+    {
+        $result = $this->__pdo->query(sprintf($this->__getQuery('get_columns'), $table));
 
         $columns = array();
-        foreach($result as $field) {
+        foreach ($result as $field) {
             $columns[] = $field['column_name'];
         }
 
         return $columns;
     }
 
-    private function __getIndex($table) {
-        $result = $this->__pdo->query(sprintf($this->__getQuery('get_index'),$table));
+    private function __getIndex($table)
+    {
+        $result = $this->__pdo->query(sprintf($this->__getQuery('get_index'), $table));
 
         $indexs = array();
-        foreach($result as $index) {
-            if($index['Key_name'] == 'PRIMARY'
-            || strpos($index['Key_name'],'_ibfk') !== FALSE) continue;
+        foreach ($result as $index) {
+            if ($index['Key_name'] == 'PRIMARY'
+                || strpos($index['Key_name'], '_ibfk') !== false) {
+                continue;
+            }
+
             $indexs[] = $index['Key_name'];
         }
 
         return $indexs;
     }
 
-    private function __getForeignKeys($table) {
-        $result = $this->__pdo->query(sprintf($this->__getQuery('get_index'),$table));
+    private function __getForeignKeys($table)
+    {
+        $result = $this->__pdo->query(sprintf($this->__getQuery('get_index'), $table));
 
         $keys = array();
-        foreach($result as $index) {
-            if(strpos($index['Key_name'],'_ibfk') !== FALSE)
-            $keys[] = $index['Column_name'];
+        foreach ($result as $index) {
+            if (strpos($index['Key_name'], '_ibfk') !== false) {
+                $keys[] = $index['Column_name'];
+            }
+
         }
 
         return $keys;
     }
 
-    private function __buildAlterTableQueries($tables,$dropColumns,$renameColumns) {
+    private function __buildAlterTableQueries($tables, $dropColumns, $renameColumns)
+    {
         $result = true;
 
         // Connecting database to get table schema
@@ -328,8 +428,8 @@ class VSInstallerData
             // Getting current columns
             $resultColumns = $this->__getColumns($table);
             // Getting new columns
-            $newColumns = array_diff($this->__columns[$table],$resultColumns);
-            $diffDropColumns = array_diff($diffDropColumns,$newColumns);
+            $newColumns        = array_diff($this->__columns[$table], $resultColumns);
+            $diffDropColumns   = array_diff($diffDropColumns, $newColumns);
             $diffRenameColumns = array_diff($diffRenameColumns, $newColumns);
             // Start alter table
             $columnStrings = array();
@@ -354,32 +454,43 @@ class VSInstallerData
                 }
 
                 if (!empty($sqlCol)) {
-                    $columnStrings[] = "ADD COLUMN ".$sqlCol;
+                    $columnStrings[] = "ADD COLUMN " . $sqlCol;
                 }
 
             }
 
             // Start building drop columns queries
-            foreach($this->__dropColumns as $dcTables) {
-                foreach($dcTables as $dcTable => $dcColumns) {
-                    if($dcTable != $table) continue;
-                    $intersectDropColumns = array_intersect($dcColumns,$diffDropColumns);
-                    if(count($intersectDropColumns) > 0)
-                    $columnStrings[] = "DROP COLUMN `".implode("`, DROP COLUMN `",$intersectDropColumns)."`";
+            foreach ($this->__dropColumns as $dcTables) {
+                foreach ($dcTables as $dcTable => $dcColumns) {
+                    if ($dcTable != $table) {
+                        continue;
+                    }
+
+                    $intersectDropColumns = array_intersect($dcColumns, $diffDropColumns);
+                    if (count($intersectDropColumns) > 0) {
+                        $columnStrings[] = "DROP COLUMN `" . implode("`, DROP COLUMN `", $intersectDropColumns) . "`";
+                    }
+
                 }
             }
 
             // Start building rename columns queries
-            foreach($this->__renameColumns as $rcTables) {
-                foreach($rcTables as $rcTable => $rcColumns) {
-                    if($rcTable != $table) continue;
-                    foreach($rcColumns as $rcColumn) {
-                        if(!in_array($rcColumn[0],$diffRenameColumns)) continue;
-                        $columnType = $this->__columnProperties[$rcColumn[0]]['type'];
+            foreach ($this->__renameColumns as $rcTables) {
+                foreach ($rcTables as $rcTable => $rcColumns) {
+                    if ($rcTable != $table) {
+                        continue;
+                    }
+
+                    foreach ($rcColumns as $rcColumn) {
+                        if (!in_array($rcColumn[0], $diffRenameColumns)) {
+                            continue;
+                        }
+
+                        $columnType  = $this->__columnProperties[$rcColumn[0]]['type'];
                         $columnLimit = $this->__columnProperties[$rcColumn[0]]['limit'];
                         // ddd($this->__columnProperties[$rcColumn[0]]['limit']);
-                        $sqlRename =  "CHANGE COLUMN `".implode("` `",$rcColumn)."` ".$columnType;
-                        $sqlRename .= empty($columnLimit)?"":"(".$columnLimit.")";
+                        $sqlRename = "CHANGE COLUMN `" . implode("` `", $rcColumn) . "` " . $columnType;
+                        $sqlRename .= empty($columnLimit) ? "" : "(" . $columnLimit . ")";
                         $columnStrings[] = $sqlRename;
                     }
                 }
@@ -388,7 +499,7 @@ class VSInstallerData
             // Getting current columns
             $resultIndex = $this->__getIndex($table);
             // Getting new columns
-            $newIndex = array_diff($this->__indexs[$table]['name'],$resultIndex);
+            $newIndex = array_diff($this->__indexs[$table]['name'], $resultIndex);
             // Adding index
             foreach ($newIndex as $indexKey => $index) {
                 $iColumns = $this->__indexs[$table]['index'][$indexKey];
@@ -410,15 +521,15 @@ class VSInstallerData
                     }
                 }
 
-                $columnStrings[] = "ADD".$sqlIndex;
+                $columnStrings[] = "ADD" . $sqlIndex;
             }
 
             // Adding foreign keys
             // Getting current foreign keys
             $resultKeys = $this->__getForeignKeys($table);
             // Getting new foreign key
-            $intersectFK = array_intersect($this->__foreignKeys[$table]['key'],$resultKeys);
-            foreach($intersectFK as $keyFK => $v) {
+            $intersectFK = array_intersect($this->__foreignKeys[$table]['key'], $resultKeys);
+            foreach ($intersectFK as $keyFK => $v) {
                 unset($this->__foreignKeys[$table]['key'][$keyFK]);
                 unset($this->__foreignKeys[$table]['table'][$keyFK]);
                 unset($this->__foreignKeys[$table]['column'][$keyFK]);
@@ -428,8 +539,8 @@ class VSInstallerData
             if (isset($this->__foreignKeys[$table])) {
                 $fkResult = $this->__buildForeignKey($table, $dropColumns, $renameColumns);
                 if ($fkResult !== false) {
-                    $fkStrings = "ADD ".implode(", ADD ",$fkResult);
-                    $columnStrings = array_merge($columnStrings, explode(",",$fkStrings));
+                    $fkStrings     = "ADD " . implode(", ADD ", $fkResult);
+                    $columnStrings = array_merge($columnStrings, explode(",", $fkStrings));
                 } else {
                     $result = $fkResult;
                 }
@@ -488,13 +599,16 @@ class VSInstallerData
 
         $renameColumns = $renameColumnsResult['data'];
 
-        $tblResult = $this->__buildTableQueries($tables,$dropColumns,$renameColumns);
-        if($tblResult === false) $result = $tblResult;
+        $tblResult = $this->__buildTableQueries($tables, $dropColumns, $renameColumns);
+        if ($tblResult === false) {
+            $result = $tblResult;
+        }
 
         return $result;
     }
 
-    private function __buildTableQueries($tables,$dropColumns,$renameColumns) {
+    private function __buildTableQueries($tables, $dropColumns, $renameColumns)
+    {
         $result = true;
 
         foreach ($tables as $table) {
@@ -551,7 +665,7 @@ class VSInstallerData
                     $intersectColumnsIndex = array_intersect($iColumns, $renameColumns['old']);
                     if (count($intersectColumnsIndex) > 0) {
                         foreach ($intersectColumnsIndex as $interColumn) {
-                            $sqlCol = str_replace($interColumn, $renameColumns['new'][$interColumn], $sqlCol);
+                            $sqlIndex = str_replace($interColumn, $renameColumns['new'][$interColumn], $sqlIndex);
                         }
                     }
 
@@ -621,14 +735,17 @@ class VSInstallerData
             }
 
             // Check data type of both column matchmatch
-            $dataTypeCheck = true;
+            $dataTypeCheck        = true;
             $foreignKeyProperties = $this->__columnProperties[$foreignKey];
-            $refColumnProperties = $this->__columnProperties[$foreignKey];
-            if($foreignKeyProperties['type'] != $refColumnProperties['type']) $dataTypeCheck = false;
-            if($foreignKeyProperties['limit'] != $refColumnProperties['limit']) $dataTypeCheck = false;
-            if($foreignKeyProperties['unsigned'] != $refColumnProperties['limit']) $dataTypeCheck = false;
+            $refColumnProperties  = $this->__columnProperties[$foreignKey];
+            foreach ($foreignKeyProperties as $kFKP => $property) {
+                if ($property != $refColumnProperties[$kFKP]) {
+                    $dataTypeCheck = false;
+                    break;
+                }
+            }
 
-            if($dataTypeCheck === false) {
+            if ($dataTypeCheck === false) {
                 $this->__erorrMsgs[] = sprintf($this->__lang->t('install_keys_not_match', "Dữ liệu của %s, %s không đồng bộ để thiết lập foreign key"), $foreignKey, $refCol);
                 $result              = false;
                 continue;
@@ -804,10 +921,11 @@ class VSInstallerData
 
         $sqlArray = array(
             'create_table'    => "CREATE TABLE IF NOT EXISTS `" . TABLE_PREFIX . "%s` (%s) COLLATE='utf8_general_ci' ENGINE=InnoDB AUTO_INCREMENT=1",
-            'alter_table'     => "ALTER TABLE `".TABLE_PREFIX."%s` %s",
+            'alter_table'     => "ALTER TABLE `" . TABLE_PREFIX . "%s` %s",
+            'drop_table'      => "DROP TABLE IF EXISTS %s",
             'add_foreign_key' => "CONSTRAINT `" . TABLE_PREFIX . "%s` FOREIGN KEY (%s) REFERENCES `" . TABLE_PREFIX . "%s` (%s) ON DELETE %s ON UPDATE %s",
             'get_columns'     => "SELECT column_name FROM information_schema.columns WHERE table_name = '" . TABLE_PREFIX . "%s'",
-            'get_index'       => "SHOW INDEX FROM `".TABLE_PREFIX."%s`"
+            'get_index'       => "SHOW INDEX FROM `" . TABLE_PREFIX . "%s`",
         );
 
         return $sqlArray[$queryType];
