@@ -39,7 +39,7 @@ class SettingsMigration extends AbstractMigration
             ->addColumn('settings_description', 'string', array('limit' => 255, 'null' => true, 'comment' => 'Mô tả settings'))
             ->addColumn('settings_created_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian tạo'))
             ->addColumn('settings_updated_at', 'timestamp', array('default' => 'CURRENT_TIMESTAMP', 'update' => 'CURRENT_TIMESTAMP', 'comment' => 'Thời gian cập nhật'))
-            ->addIndex(array('settings_module_class', 'settings_field_type', 'settings_type', 'settings_key'), array('unique' => true))
+            ->addIndex(array('settings_key'), array('unique' => true))
             ->addForeignKey('settings_setting_groups_id', 'vcms_setting_groups', 'setting_groups_id', array('delete' => 'CASCADE', 'update' => 'CASCADE'))
             ->save();
     }

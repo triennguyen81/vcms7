@@ -35,10 +35,10 @@ class VSModel
         }
 
         if (!$this->__db) {
-            $host       = VSConfig::getDatabase('host', $dbSection);
-            $database   = VSConfig::getDatabase('database', $dbSection);
-            $username   = VSConfig::getDatabase('username', $dbSection);
-            $password   = VSConfig::getDatabase('password', $dbSection);
+            $host       = PUBLIC_HOST;
+            $database   = PUBLIC_DATABASE;
+            $username   = PUBLIC_USERNAME;
+            $password   = PUBLIC_PASSWORD;
             $this->__db = VSDatabase::getInstance($host, $database, $username, $password);
         }
     }
