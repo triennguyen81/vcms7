@@ -42,7 +42,7 @@
                             <select name="setting_groups_parent_id" class="form-control" id="setting_group_parent">
                                 <optgroup label="{{ LANG.t('setting_group_parent_placeholder',"Chọn nhóm cha") }}">
                                     <option value="0">-- {{ LANG.t('setting_group_root',"Nhóm gốc") }} --</option>
-                                    {% for group in listGroup %}
+                                    {% for group in listGroupLv1 %}
                                         <option value="{{ group.setting_groups_id }}">
                                             {{ group.setting_groups_name }}
                                         </option>
@@ -68,7 +68,13 @@
                         </h3>
                     </div>
                     <div class="box-body">                    
-                        
+                        <table class="table">
+                        {% for group in listGroupLv1 %}
+                            <tr id="setting_groups_{{ group.setting_groups_id }}">
+                                <td>{{ group.setting_groups_name }}</td>
+                            </tr>
+                        {% endfor %}
+                        </table>
                     </div>
                 </form>
             </div><!-- .box -->

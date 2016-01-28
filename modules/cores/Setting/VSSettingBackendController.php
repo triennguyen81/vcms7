@@ -26,10 +26,10 @@ class VSSettingBackendController extends VSControllerBackend {
 	}
 
 	public function index() {
-		$data      = $this->model->get(array('settings_id', 'settings_key', 'settings_value', 'settings_description'));
-		$listGroup = $this->groupModel->get(array('setting_groups_id', 'setting_groups_name'), array('setting_groups_parent_id' => '0'));
+		$data         = $this->model->get(array('settings_id', 'settings_key', 'settings_value', 'settings_description'));
+		$listGroupLv1 = $this->groupModel->get(array('setting_groups_id', 'setting_groups_name'), array('setting_groups_parent_id' => '0'));
 
-		$this->view->make(array('listGroup' => $listGroup));
+		$this->view->make(array('listGroupLv1' => $listGroupLv1));
 	}
 
 	public function postIndex() {
