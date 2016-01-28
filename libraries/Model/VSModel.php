@@ -259,6 +259,25 @@ class VSModel
         return $this->__db->delete($this->_tableName, $this->_primaryKey, $id);
     }
 
+    /**
+     * Delete by where method
+     * @param  string $where
+     * @return integer
+     */
+    public function deleteByWhere($where = '')
+    {
+        return $this->__db->deleteByWhere($this->_tableName, $where);
+    }
+
+    /**
+     * Show Query method
+     * @return string
+     */
+    public function showQuery()
+    {
+        return $this->__db->showQuery();
+    }
+
     public static function setPath($path)
     {
         $path = !isset($path[2]) ? MODELS_PATH : $path;
