@@ -8,13 +8,13 @@ class VSAdminBackendController extends VSControllerBackend
     private static $__instance = null;
     // array of throttle settings. # failed_attempts => response
     private static $default_throttle_settings = [
-        1   => 60, //delay in seconds
+        3   => 60, //delay in seconds
         100 => 3600, //delay in seconds
         300 => 'captcha', //captcha
     ];
 
     //time frame to use when retrieving the number of recent failed logins from database
-    private static $time_frame_minutes = 1;
+    private static $time_frame_minutes = 10;
 
     /**
      * GetInstance
@@ -51,23 +51,25 @@ class VSAdminBackendController extends VSControllerBackend
             $this->setErrors($this->validate->getErrors($this));
             VSRedirect::to('admin');
         }
-        $email       = $this->request->post('email');
-        $password    = $this->request->post('password');
-        $admin       = $this->model->getAdminByEmail($email, 1);
-        $loginStatus = $this->getLoginStatus();
-        //$this->model_failed_login->showQuery();
-        if ($loginStatus['status'] == 'safe' && (VSAuth::checkRootAuth($email, $password)
-            || VSPassword::passwordVerify($password, $admin['admin_password']))) {
+        $email    = $this->request->post('email');
+        $password = $this->request->post('password');
+        //Root login
+        if (VSAuth::checkRootAuth($email, $password)) {
             VSSession::adminLoggedIn();
             VSRedirect::to('admin');
         }
-        //s($loginStatus['status']);exit;
+        //Admin login
+        $admin       = $this->model->getAdminByEmail($email, 1);
+        $loginStatus = $this->getLoginStatus();
+        if ($loginStatus['status'] == 'safe' && !empty($admin['admin_email']) && VSPassword::passwordVerify($password, $admin['admin_password'])) {
+            VSSession::adminLoggedIn();
+            VSRedirect::to('admin');
+        }
         if ($loginStatus['status'] == 'delay') {
             $errorMsg = sprintf("Tài khoản này đã bị khóa trong %d giây!", $loginStatus['message']);
         } else {
             $loginStatus = $this->addFailedLoginAttempt($admin['admin_id'], VSString::ipAddress());
-            //$this->model_failed_login->showQuery();
-            $errorMsg = $this->lang->t('admin_login_error', "Email hay mật khẩu không hợp lệ!");
+            $errorMsg    = $this->lang->t('admin_login_error', "Email hay mật khẩu không hợp lệ!");
         }
 
         $this->setErrors($errorMsg);
