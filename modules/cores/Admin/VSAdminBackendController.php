@@ -216,6 +216,7 @@ class VSAdminBackendController extends VSControllerBackend
     public function index()
     {
         $list = $this->model->getAll();
+        // ddd(VSString::getModuleName(VSRequest::getControllerName()));
 
         $this->view->make(array(
             'list' => $list,
