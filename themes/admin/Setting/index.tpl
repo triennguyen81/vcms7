@@ -79,16 +79,47 @@
                 </form>
             </div><!-- .box -->
         </div><!-- .col-md-3 -->
-
-        <div class="col-md-9">
-            <div class="box box-info">
-                <div class="box-header width-border">
-                    <h3 class="box-title">{{ LANG.t('setting_list',"Danh sách cấu hình") }}</h3>
+        
+        {% if listSetting %}
+            <div class="col-md-9">
+                <div class="box box-info">
+                    <div class="box-header width-border">
+                        <h3 class="box-title">{{ LANG.t('setting_list',"Danh sách cấu hình") }} {{ listGroupLv1[0]['setting_groups_name'] }}</h3>
+                    </div>
+                    <div class="box-body no-padding">
+                        <table class="table">
+                        {% for s in listSetting %}
+                            <tr>
+                                <td>{{ s.settings_key }}</td>
+                                <td>
+                                    {% if s.settings_field_type == 'text' %}
+                                        <input name="{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
+                                    {% endif %}
+                                    {% if s.settings_field_type == "yesno" %}
+                                        <input type="radio" name="{{ s.settings_key }}" value="0">
+                                        <input type="radio" name="{{ s.settings_key }}" value="1">
+                                    {% endif %}
+                                    {% if s.settings_field_type == "textarea" %}
+                                        <textarea name="{{ s.settings_key }}">{{ s.settings_value }}</textarea>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </table>
+                    </div>
                 </div>
-                <div class="box-body no-padding">                        
+            </div><!-- .col-md-9 -->
+        {% else %}
+            <div class="col-md-9">
+                <div class="box box-info">
+                    <div class="box-header width-border">
+                        <h3 class="box-title">{{ LANG.t('setting_list',"Danh sách cấu hình") }}</h3>
+                    </div>
+                    <div class="box-body no-padding">                        
+                    </div>
                 </div>
-            </div>
-        </div><!-- .col-md-9 -->
+            </div><!-- .col-md-9 -->
+        {% endif %}
     </div><!-- . row -->
 {% endblock body %}
 {% block custom_js %}

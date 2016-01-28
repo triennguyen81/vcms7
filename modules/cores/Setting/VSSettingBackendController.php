@@ -26,10 +26,58 @@ class VSSettingBackendController extends VSControllerBackend {
 	}
 
 	public function index() {
-		$data         = $this->model->get(array('settings_id', 'settings_key', 'settings_value', 'settings_description'));
-		$listGroupLv1 = $this->groupModel->get(array('setting_groups_id', 'setting_groups_name'), array('setting_groups_parent_id' => '0'));
+		$data = $this->model->get(array(
+			'settings_id',
+			'settings_key',
+			'settings_value',
+			'settings_description',
+		));
+		$listGroupLv1 = $this->groupModel->get(
+			array(
+				'setting_groups_id',
+				'setting_groups_name',
+			),
+			array('setting_groups_parent_id' => '0')
+		);
 
-		$this->view->make(array('listGroupLv1' => $listGroupLv1));
+		$listGroupLv2 = array();
+		if (!empty($listGroupLv1)) {
+			$listGroupLv2 = $this->groupModel->get(
+				array(
+					'setting_groups_id',
+					'setting_groups_name',
+				),
+				array('setting_groups_parent_id' => $listGroupLv1[0]['setting_groups_id'])
+			);
+		}
+
+		$arrSelect = array(
+			'settings_id',
+			'settings_field_type',
+			'settings_type',
+			'settings_key',
+			'settings_value',
+			'settings_description',
+		);
+		if (empty($listGroupLv2)) {
+			$listSetting = $this->model->get(
+				$arrSelect,
+				array('settings_setting_groups_id' => $listGroupLv1[0]['setting_groups_id'])
+			);
+		} else {
+			foreach ($listGroupLv2 as $k => $v) {
+				$listGroupLv2[$k]['listSetting'] = $this->model->get(
+					$arrSelect,
+					array('settings_setting_groups_id' => $v['setting_groups_id'])
+				);
+			}
+		}
+
+		$this->view->make(array(
+			'listGroupLv1' => $listGroupLv1,
+			'listGroupLv2' => $listGroupLv2,
+			'listSetting'  => $listSetting,
+		));
 	}
 
 	public function postIndex() {
