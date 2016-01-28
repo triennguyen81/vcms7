@@ -1,8 +1,4 @@
 {% extends 'layout.tpl' %}
-{% block custom_css %}
-<!-- Bootstrap-Iconpicker -->
-<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/css/bootstrap-iconpicker.min.css"/>
-{% endblock %}
 {% block header %}{{ LANG.t('language_index_header',"Quản lý ngôn ngữ") }} {% endblock %}
 {% block body %}
     <div class="row">
@@ -82,13 +78,4 @@
             </div>
         </div>
 
-{% endblock %}
-{% block custom_js %}
-<!-- Bootstrap-Iconpicker Iconset for Font Awesome -->
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/iconset/iconset-fontawesome-4.2.0.min.js"></script>
-<!-- Bootstrap-Iconpicker -->
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
-<script type="text/javascript">
-    $('#admin_menus_icon').on('change',function(e) { $('input[name=admin_menus_icon').val(e.icon); });
-</script>
 {% endblock %}
