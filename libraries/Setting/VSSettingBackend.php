@@ -5,7 +5,7 @@
 
 require_once VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_EXT;
 
-class VSSettingBackend extends VSModelBackend {
+class VSSettingBackend extends VSModel {
 	protected $_tableName      = TABLE_PREFIX . 'settings';
 	protected $_primaryKey     = 'settings_id';
 	private static $__settings = array();
@@ -35,7 +35,7 @@ class VSSettingBackend extends VSModelBackend {
 	 * @param  [string] $module   [module class name, auto get follow by current module]
 	 * @return [string]           [return value of setting]
 	 */
-	public static function take($groupKey, $key, $value, $module = '') {
+	public static function take($key, $groupKey, $value, $module = '') {
 		if (empty($groupKey)) {
 			throw new Exception(__METHOD__ . ': Setting group key is empty.');
 		}
@@ -53,25 +53,57 @@ class VSSettingBackend extends VSModelBackend {
 			$module = VSRequest::vs(0);
 		}
 
-		if (array_key_exists($module, self::$__settings) && self::$__settings[$module] instanceof ConfigLite) {
-			
-		}
-
 		$moduleFile = VS_CONFIG_PATH . $module . INI_EXT;
+		$groupLabel = 'Setting group';
+		$settingLabel = 'Settings';
 
 		// Check if the module file not exist
 		if (!VSFile::exists($moduleFile)) {
-			$arrColumns = array('settings_setting_groups_id', 'settings_module_class', 'settings_value');
-			$arrWhere = array('settings_key' => $key);
-			$setting = self::$__instance->first($arrColumns, $arrWhere);
-
-			if ($setting) {
-				return $setting['settings_value'];
-			}
-
 			self::$__settings[$module] = new ConfigLite($moduleFile);
 		}
-		
+
+		if (array_key_exists($module, self::$__settings) && self::$__settings[$module] instanceof ConfigLite) {
+			// Check if setting key exists in file
+			if (self::$__settings[$module]->has('Settings', $key)) {
+				return self::$__settings[$module][$settingLabel][$key];
+			}
+
+			// Check if group key not exists in file
+			if (self::$__settings[$module]->has($groupLabel, $groupKey)) {
+				$settingGroupId = self::$__settings[$module]->get($groupLabel, $groupKey);
+			} else {
+				$arrColumns = array('setting_groups_id', 'setting_groups_key', 'setting_groups_name');
+				$arrWhere = array('setting_groups_key' => $groupKey);
+				$queryResult = VSSettingGroupBackend::getInstance()->first($arrColumns, $arrWhere);
+
+				// If group key not exists in database
+				if (!$queryResult) {					
+					$settingGroupId = VSSettingGroupBackend::getInstance()->insert(array('setting_groups_key' => $groupKey));
+				}
+			}
+
+			$arrColumns = array('settings_setting_groups_id', 'settings_module_class', 'settings_value');
+			$arrWhere = array('settings_key' => $key);
+			$queryResult = self::getInstance()->first($arrColumns, $arrWhere);
+
+			// If setting key not exists in database
+			if (!$queryResult) {
+				self::getInstance()->insert(array(
+					'settings_setting_groups_id' => $settingGroupId,
+					'settings_module_class' => $module,
+					'settings_type' => (VS_ADMIN ? 0 : 2),
+					'settings_key' => $key,
+					'settings_value' => $value
+				));
+			}
+
+			self::$__settings[$module]->set($groupLabel, $groupKey, $settingGroupId)->set($settingLabel, $key, $value)->save();
+
+			return self::$__settings[$module][$settingLabel][$key];
+		} else {
+			self::$__settings[$module] = new ConfigLite($moduleFile);
+		}
+
 	}
 
 	/*public static function processCall($method, $args) {
