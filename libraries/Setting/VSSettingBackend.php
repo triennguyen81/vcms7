@@ -30,12 +30,12 @@ class VSSettingBackend extends VSModel {
 	/**
 	 * [take get setting value, auto set new if setting not exists]
 	 * @param  [string] $groupKey [key of setting group]
-	 * @param  [string] $key      [key of setting]
+	 * @param  [string] $key      [key of setting. if key not contain prefix global_ then it auto join module_ to key, otherwise it auto remove global_ and set module is global]
 	 * @param  [string] $value    [value of setting]
 	 * @param  [string] $module   [module class name, auto get follow by current module]
 	 * @return [string]           [return value of setting]
 	 */
-	public static function take($key, $groupKey, $value, $module = '') {
+	public static function take($groupKey, $key, $value, $module = '') {
 		if (empty($groupKey)) {
 			throw new Exception(__METHOD__ . ': Setting group key is empty.');
 		}
@@ -50,8 +50,17 @@ class VSSettingBackend extends VSModel {
 
 		// get follow by current module
 		if (empty($module)) {
-			$module = VSRequest::vs(0);
+			$module = VSRequest::vs(0) ? VSRequest::vs(0) : 'admin';
+			$firstKey = strstr($key, '_', true);
+
+			if ($firstKey == 'global') {
+				$key = substr($key, strpos($key, '_') + 1);
+				$module = $firstKey;
+			} else {
+				$key = $module . '_' . $key;
+			}
 		}
+		ddd($module,$key);
 
 		$moduleFile = VS_CONFIG_PATH . $module . INI_EXT;
 		$groupLabel = 'Setting group';
