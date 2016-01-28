@@ -143,33 +143,35 @@ class VSLanguageBackendController extends VSControllerBackend
     }
 
     public function postIndex() {
-        $menuData = $this->validate->run($this->request->post(), array(
-			'admin_menus_title' => 'required',
+        $languageData = $this->validate->run($this->request->post(), array(
+			'languages_name' => 'required',
+            'languages_code' => 'required',
+            'languages_native' => 'required'
 		));
 
-        $menus = $this->model->getAll();
+        $languages = $this->model->getAll();
 
-        if ($menuData === false) {
+        if ($languageData === false) {
             $this->setErrors($this->validate->getErrors($this));
 			$this->view->make(array(
-                'menudata'  => $this->request->post(),
-                'menus'     => $menus
+                'languagedata'  => $this->model->getEntity($this->request->post()),
+                'languages'     => $languages
             ));
             return;
         }
 
-        if(!$this->model->insertMenu($menuData)) {
-            $errorMsg = $this->lang->t('adminmenu_insert_error',"Có lỗi xảy ra trong quá trình thêm dữ liệu menu");
+        if(!$languageId = $this->model->add($languageData)) {
+            $errorMsg = $this->lang->t('adminmenu_insert_error',"Có lỗi xảy ra trong quá trình thêm dữ liệu ngôn ngữ");
             $this->setErrors($errorMsg);
             $this->view->make(array(
-                'menudata'  => $menuData,
-                'menus'     => $menus
+                'languagedata'  => $this->model->getEntity($languageData),
+                'languages'     => $menus
             ));
             return;
         }
 
-        $msg = $this->lang->t('adminmenu_add_success',"Thêm menu mới thành công");
+        $msg = sprintf($this->lang->t('language_add_success',"Thêm ngôn ngữ mới thành công"),$this->model->getLanguage($languageId)->getName());
         $this->setMessage($msg);
-        VSRedirect::to('adminmenu');
+        VSRedirect::to('language');
     }
 }

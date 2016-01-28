@@ -10,7 +10,7 @@ class VSLoad
      */
     private static $__instance = null;
 
-    private static $__loadedClasses = array();
+    private $__loadedClasses = array();
 
     /**
      * The name of the class to load

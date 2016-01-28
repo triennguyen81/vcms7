@@ -40,6 +40,7 @@ class VSLanguage extends VSModel {
 		$langGroup = current(explode("_", $key));
 		try {
 			$this->__loadLanguageFile($langGroup)->remove(null, $key);
+			$this->__loadLanguageFile($langGroup)->save();
 		} catch (Exception $e) {
 			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
 			return false;

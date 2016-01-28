@@ -21,7 +21,7 @@
 
      public function __construct() {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản lý ngôn ngữ");
+        $this->_setTitle("Quản trị ngôn ngữ");
         $this->_setDescription("Chức năng quản lý ngôn ngữ dành cho admin & public, công cụ hỗ trợ dịch ngôn ngữ đối với website sử dụng nhiều ngôn ngữ");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
