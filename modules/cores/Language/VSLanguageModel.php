@@ -13,7 +13,6 @@ class VSLanguageModel extends VSLanguage
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSLanguageEntity');
     }
 
     public function getLanguage($languageId=0) {

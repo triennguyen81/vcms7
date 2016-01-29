@@ -153,54 +153,67 @@ class VSEntity
         return $mappingData;
     }
 
-    public function load($object = null, $className = '', $functionName = 'index')
+    /**
+     * Loading entity.
+     * @param $object - Object inherit VSModel.
+     * @param $libName - Entity in library or library name, just use this when load entity in library.
+     * @param $functionName (string) - function want to call after loading Model.
+     * @return object - entity object.
+     */
+    public function load($object, $libName = '', $functionName = 'index')
     {
-        $calledClass = get_class($object);
-        if (empty($calledClass) && empty($className)) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not identify the entity to load: " . __LINE__);
+        // Object must be passed to load entity
+        if (!is_object($object)) {
+            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Object must be specifed to load entity");
         }
 
-        if (empty($className)) {
-            $className = VSString::getEntityName($calledClass);
+        if(!$object instanceof VSModel) {
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Object must be instance of VSModel to load entity");
         }
 
-        $vsController = VS . CONTROLLER;
-        $vsModel      = VS . MODEL;
-        if (($object instanceof $vsController == false) && ($object instanceof $vsModel == false)) {
-            $error = 'The Entity should access from the Controller or Model';
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - " . $error . ": " . __LINE__);
+        // Getting entity path
+        $entityClass = "";
+        $entityPath = "";
+        if(!empty($libName)) {
+            $entityClass = VSString::getEntityName($libName);
+            $entityPath = VSString::getEntityPath($libName);
+        }
+        else {
+            $callerClass = get_class($object);
+            $entityClass = VSString::getEntityName($callerClass);
+            $entityPath = VSString::getEntityPath($callerClass);
         }
 
-        $entityPath = VSString::getEntityPath($className);
-        if (file_exists($entityPath)) {
-            $entity = VSLoad::getInstance()->load($className, $entityPath);
-            if (method_exists($entity, $functionName)) {
-                $entity->$functionName();
+        if (!file_exists($entityPath)) {
+            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not locate entity file: " . $entityPath);
+        }
+
+        $entity = VSLoad::getInstance()->load($entityClass, $entityPath);
+        if (method_exists($entity, $functionName)) {
+            $entity->$functionName();
+        }
+
+        $fieldMeta   = $object->query("SELECT column_name,column_type FROM information_schema.columns WHERE table_name = '" . $object->getTableName() . "'");
+        $fieldPrefix = str_replace(TABLE_PREFIX, "", $object->getTableName());
+        $columns     = array();
+        $properties  = array();
+        foreach ($fieldMeta as $field) {
+            $type = "string";
+            if ($field['column_type'] == 'tinyint(1)') {
+                $type = "bool";
+            } elseif (strpos($field['column_type'], 'int') !== false) {
+                $type = "number";
             }
 
-            $fieldMeta   = $object->query("SELECT column_name,column_type FROM information_schema.columns WHERE table_name = '" . $object->getTableName() . "'");
-            $fieldPrefix = str_replace(TABLE_PREFIX, "", $object->getTableName());
-            $columns     = array();
-            $properties  = array();
-            foreach ($fieldMeta as $field) {
-                $type = "string";
-                if ($field['column_type'] == 'tinyint(1)') {
-                    $type = "bool";
-                } elseif (strpos($field['column_type'], 'int') !== false) {
-                    $type = "number";
-                }
-
-                $propertyName                   = str_replace($fieldPrefix, "", $field['column_name']);
-                $propertyName                   = str_replace(" ", "", ucwords(str_replace("_", " ", $propertyName)));
-                $properties[$propertyName]      = $type;
-                $columns[$field['column_name']] = $propertyName;
-            }
-            $entity->__setFieldPrefix($fieldPrefix);
-            $entity->__setColumns($columns);
-            $entity->__setProperties($properties);
-            // ddd($entity->__columns);
-            return $entity;
+            $propertyName                   = str_replace($fieldPrefix, "", $field['column_name']);
+            $propertyName                   = str_replace(" ", "", ucwords(str_replace("_", " ", $propertyName)));
+            $properties[$propertyName]      = $type;
+            $columns[$field['column_name']] = $propertyName;
         }
-        throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not load entity: " . $className);
+        $entity->__setFieldPrefix($fieldPrefix);
+        $entity->__setColumns($columns);
+        $entity->__setProperties($properties);
+
+        return $entity;
     }
 }
