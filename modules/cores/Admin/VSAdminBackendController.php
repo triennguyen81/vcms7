@@ -32,8 +32,8 @@ class VSAdminBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model              = VSModel::getInstance()->load($this, 'VSAdminModelBackend');
-        $this->model_failed_login = VSModel::getInstance()->load($this, 'VSAdminFailedLoginModelBackend');
+        $this->model              = VSModel::getInstance()->load($this, 'VSAdminModel');
+        $this->model_failed_login = VSModel::getInstance()->load($this, 'VSAdminFailedLoginModel');
     }
 
     public function login()
