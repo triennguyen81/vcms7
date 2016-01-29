@@ -39,8 +39,9 @@
                     </div>
                     <div class="form-group">
                         <label>{{ LANG.t('adminmenu_icon',"Biểu tượng") }}</label>
-<!-- Button tag -->
-<div id="admin_menus_icon" data-icon="{{ menudata.admin_menus_icon }}" role="iconpicker" data-footer="false" name="admin_menus_icon" data-iconset="fontawesome" data-rows="2" data-cols="12" data-unselected-class="btn-info"></div>
+                        <!-- Button tag -->
+                        <div id="admin_menus_icon" data-icon="{{ menudata.admin_menus_icon }}" role="iconpicker" data-footer="false" name="admin_menus_icon" data-iconset="fontawesome" data-rows="2" data-cols="12" data-unselected-class="btn-info">
+                        </div>
                     </div>
                     <div class="row">
                         <div class="col-xs-2"><label>{{ LANG.t('adminmenu_order',"Thứ tự") }}</label>
@@ -101,6 +102,7 @@
 <!-- Bootstrap-Iconpicker -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
 <script type="text/javascript">
-    $('#admin_menus_icon').on('change',function(e) { $('input[name=admin_menus_icon').val(e.icon); });
+    $('#admin_menus_icon').on('change',function(e) { $('input[name=admin_menus_icon]').val(e.icon); });
+    {% if edit %}$('input[name=admin_menus_icon]').val('{{ menudata.admin_menus_icon }}');{% endif %}
 </script>
 {% endblock %}

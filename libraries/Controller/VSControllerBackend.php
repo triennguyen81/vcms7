@@ -32,7 +32,7 @@ class VSControllerBackend extends VSController
 
     public function start()
     {
-        VSModel::getInstance()->load('VSSettingModel', null, 'init');
+        //VSModel::getInstance()->load('VSSettingModel', null, 'init');
         // Load admin menu
         $moduleModel = VSModel::getInstance()->load('VSModuleModel');
         if ($moduleModel->isInstalled('Adminmenu')) {
