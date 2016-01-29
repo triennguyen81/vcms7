@@ -10,7 +10,7 @@ class VSSettingModel extends VSModel {
 	public function __construct() {
 		parent::__construct();
 		// $this->settingGroup = VSModel::getInstance()->load($this, 'VSSettingGroupModel');
-		$this->_entity = clone VSEntity::getInstance()->load($this, 'VSEntity');
+		$this->_entity = clone VSEntity::getInstance()->load($this,'VSEntity');
 	}
 
 	public function index() {

@@ -24,7 +24,7 @@ class VSAdminmenuModel extends VSModel
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSAdminmenuEntity');
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 
     public function updateMenu($menuId=0, $data = array()) {

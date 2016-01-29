@@ -35,6 +35,8 @@ class VSLanguage extends VSModel {
 
 	public function __construct() {
 		parent::__construct();
+
+		$this->_entity = VSEntity::getInstance()->load($this,"VSLanguage");
 	}
 
 	public function remove($key) {
