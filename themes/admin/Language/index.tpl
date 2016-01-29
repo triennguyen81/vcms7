@@ -60,15 +60,17 @@
                             <th>{{ LANG.t('language_code') }}</th>
                             <th>{{ LANG.t('language_native') }}</th>
                             <th>{{ LANG.t('language_status') }}</th>
+                            <th style="width: 40px">{{ LANG.t('language_view_action',"Xem") }}</th>
                             <th style="width: 40px">{{ LANG.t('language_edit_action',"Sửa") }}</th>
                             <th style="width: 40px">{{ LANG.t('language_delete_action',"Xoá") }}</th>
                         </tr>
                         {% for language in languages %}<tr>
-                            <td>{{ language.getName }}</td>
+                            <td><a href="{{ MODULE_URL }}view/{{ language.getId() }}">{{ language.getName }}</a></td>
                             <td>{{ language.getCode }}</td>
                             <td>{{ language.getNative }}</td>
                             <td>{% if language.getStatus %}<span class="label label-success">{{ LANG.t('language_status_active',"Hoạt động") }}
                                 {% else %}<span class="label label-danger">{{ LANG.t('language_status_disable',"Không koạt động") }}{% endif %}</span></td>
+                            <td><a href="{{ MODULE_URL }}view/{{ language.getId() }}"><i class="fa fa-2x fa-bars">&nbsp;</i></a></td>
                             <td><a href="{{ MODULE_URL }}edit/{{ language.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                             <td><a href="{{ MODULE_URL }}delete/{{ language.getId() }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                             </tr>

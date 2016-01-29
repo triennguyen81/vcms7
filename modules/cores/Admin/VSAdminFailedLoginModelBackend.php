@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSAdminFailedLoginModel
+ * Class VSAdminFailedLoginModelBackend
  */
 
-class VSAdminFailedLoginModel extends VSModel
+class VSAdminFailedLoginModelBackend extends VSModelBackend
 {
     private static $__instance = null;
     protected $_tableName      = TABLE_PREFIX . 'admin_failed_logins';

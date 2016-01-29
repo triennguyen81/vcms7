@@ -3,7 +3,7 @@
  * Class VSAdminMenuModel
  */
 
-class VSAdminmenuModel extends VSModel
+class VSAdminmenuModel extends VSModelBackend
 {
     protected $_tableName = TABLE_PREFIX."admin_menus";
     protected $_primaryKey = "admin_menus_id";
