@@ -11,7 +11,8 @@ class VSAdminmenuEntity extends VSEntity {
     protected $_parentId;
     protected $_title;
     protected $_path;
-    protected $_status;
+
+    private static $__instance = null;
 
     /**
 	 * GetInstance
@@ -79,12 +80,6 @@ class VSAdminmenuEntity extends VSEntity {
 
     public function setPath($path = "") {
         $this->_path = strtolower($path);
-    }
-
-    public function setStatus($status = false) {
-        if($status) $status = true;
-        else $status = false;
-        $this->_status = $status;
     }
 
     public function getTitle($shiftChar='') {

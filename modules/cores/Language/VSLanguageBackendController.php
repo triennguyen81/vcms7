@@ -26,111 +26,99 @@ class VSLanguageBackendController extends VSControllerBackend
     }
 
     public function delete() {
-        $menuId = $this->request->vs(2);
-        $menuItem = $this->model->getMenu($menuId);
-        $menus = $this->model->getAll();
+        $languageId = $this->request->vs(2);
+        $languageItem = $this->model->getLanguage($languageId);
+        $languages = $this->model->getAll();
 
         $errorMsg = "";
-        if(!$menuItem) {
-            $errorMsg = $this->lang->t('adminmenu_not_exist',"Menu mà bạn muốn thao tác không tồn tại");
+        if(!$languageItem) {
+            $errorMsg = $this->lang->t('language_not_exist',"Ngôn ngữ mà bạn muốn thao tác không tồn tại");
             $this->setErrors($errorMsg);
-            $this->view->render('adminmenu/index',array('menus' => $menus));
+            $this->view->render('language/index',array('languages' => $languages));
             return;
         }
 
-        $menuTitle = $menuItem->getTitle();
-        if(!$this->model->deleteMenu($menuId)) {
-            $errorMsg = sprintf($this->lang->t('adminmenu_delete_error',"Có lỗi xảy ra trong quá trình xoá menu %s (#%d)"),
-                        $menuTitle,$menuItem->getId());
+        $menuTitle = $languageItem->getTitle();
+        if(!$this->model->deleteMenu($languageId)) {
+            $errorMsg = sprintf($this->lang->t('language_delete_error',"Có lỗi xảy ra trong quá trình xoá Ngôn ngữ %s (#%d)"),
+                        $menuTitle,$languageItem->getId());
             $this->setErrors($errorMsg);
-            $this->view->render('adminmenu/index',array('menus' => $menus));
+            $this->view->render('language/index',array('languages' => $languages));
             return;
         }
 
-        $msg = sprintf($this->lang->t('adminmenu_delete_success',"Menu %s (#%d) đã được xoá thành công"),
-                $menuTitle,$menuItem->getId());
+        $msg = sprintf($this->lang->t('language_delete_success',"Ngôn ngữ %s (#%d) đã được xoá thành công"),
+                $menuTitle,$languageItem->getId());
         $this->setMessage($msg);
-        VSRedirect::to('adminmenu');
+        VSRedirect::to('language');
     }
 
     public function postEdit() {
         if($this->request->post('cancel')) {
-            VSRedirect::to('adminmenu');
+            VSRedirect::to('language');
             return;
         }
 
-        $menuId = $this->request->post('admin_menus_id');
-        $menus = $this->model->getAll();
-        $menuItem = $this->model->getMenu($menuId);
+        $languageId = $this->request->post('languages_id');
+        $languages = $this->model->getAll();
+        $languageItem = $this->model->getLanguage($languageId);
 
-        if(!$menuItem) {
-            $errorMsg = $this->lang->t('adminmenu_not_exist',"Menu mà bạn thao tác không tồn tại");
+        if(!$languageItem) {
+            $errorMsg = $this->lang->t('language_not_exist',"Ngôn ngữ mà bạn thao tác không tồn tại");
             $this->setErrors($errorMsg);
-            $this->view->render('adminmenu/index',array(
-                            'menus'     => $menus
+            $this->view->render('language/index',array(
+                            'languages'     => $languages
                         ));
             return;
         }
 
-        $menuData = $this->validate->run($this->request->post(), array(
-			'admin_menus_title' => 'required',
+        $languageData = $this->validate->run($this->request->post(), array(
+            'languages_name' => 'required',
+            'languages_code' => 'required',
+            'languages_native' => 'required'
 		));
-        if($menuData === false) {
+        if($languageData === false) {
             $this->setErrors($this->validate->getErrors($this));
-			$this->view->render('adminmenu/index',array(
-                'menudata'  => $this->request->post(),
-                'menus'     => $menus,
+			$this->view->render('language/index',array(
+                'languagedata'  => $this->request->post(),
+                'languages'     => $languages,
                 'edit'      => true
             ));
             return;
         }
 
-        if($menuData['admin_menus_parent_id'] == $menuItem->getId()) {
-            $errorMsg = $this->lang->t('adminmenu_parent_error',"Menu id và parent id không thể trùng nhau");
+        if(!$this->model->edit($languageItem->getId(),$languageData)) {
+            $errorMsg = $this->lang->t('language_update_error',"Có lỗi xảy ra trong quá trình cập nhật dữ liệu ngôn ngữ");
             $this->setErrors($errorMsg);
-            $this->view->render('adminmenu/index',array(
-                'menudata'  => $menuData,
-                'menus'     => $menus,
+            $this->view->render('language/index',array(
+                'languagedata'  => $languageData,
+                'languages'     => $languages,
                 'edit'      => true
             ));
             return;
         }
 
-        if(!$this->model->updateMenu($menuItem->getId(),$menuData)) {
-            $errorMsg = $this->lang->t('adminmenu_update_error',"Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu");
-            $this->setErrors($errorMsg);
-            $this->view->render('adminmenu/index',array(
-                'menudata'  => $menuData,
-                'menus'     => $menus,
-                'edit'      => true
-            ));
-            return;
-        }
-
-        $msg = sprintf($this->lang->t('adminmenu_edit_success',"Menu %s (#%d) được cập nhật thành công"),
-                $menuItem->getTitle(),$menuItem->getId());
+        $msg = sprintf($this->lang->t('language_edit_success',"Ngôn ngữ %s (#%d) được cập nhật thành công"),
+                $languageItem->getName(),$languageItem->getId());
         $this->setMessage($msg);
-        VSRedirect::to('adminmenu');
+        VSRedirect::to('language');
     }
 
     public function edit() {
-        $menuId = $this->request->vs(2);
-        $menus = $this->model->getAll();
-        $menuItem = $this->model->getMenu($menuId);
+        $languageId = $this->request->vs(2);
+        $languages = $this->model->getAll();
+        $languageItem = $this->model->getLanguage($languageId);
 
-        if(!$menuItem) {
-            $errorMsg = $this->lang->t('adminmenu_not_exist',"Menu mà bạn thao tác không tồn tại");
+        if(!$languageItem) {
+            $errorMsg = $this->lang->t('language_not_exist',"Language mà bạn thao tác không tồn tại");
             $this->setErrors($errorMsg);
-            $this->view->render('adminmenu/index',array('menus' => $menus));
+            $this->view->render('language/index',array('languages' => $languges));
             return;
         }
 
-        $menuData = $menuItem->getMappingData();
-        $menuData['admin_menus_title'] = $menuItem->getTitle();
-        $menuData['admin_menus_id'] = $menuItem->getId();
-        $this->view->render('adminmenu/index',array(
-            'menus'     => $menus,
-            'menudata'  => $menuData,
+        $this->view->render('language/index',array(
+            'languages'     => $languages,
+            'languagedata'  => $languageItem,
             'edit'      => true
         ));
     }
@@ -143,33 +131,35 @@ class VSLanguageBackendController extends VSControllerBackend
     }
 
     public function postIndex() {
-        $menuData = $this->validate->run($this->request->post(), array(
-			'admin_menus_title' => 'required',
+        $languageData = $this->validate->run($this->request->post(), array(
+			'languages_name' => 'required',
+            'languages_code' => 'required',
+            'languages_native' => 'required'
 		));
 
-        $menus = $this->model->getAll();
+        $languages = $this->model->getAll();
 
-        if ($menuData === false) {
+        if ($languageData === false) {
             $this->setErrors($this->validate->getErrors($this));
 			$this->view->make(array(
-                'menudata'  => $this->request->post(),
-                'menus'     => $menus
+                'languagedata'  => $this->model->getEntity($this->request->post()),
+                'languages'     => $languages
             ));
             return;
         }
 
-        if(!$this->model->insertMenu($menuData)) {
-            $errorMsg = $this->lang->t('adminmenu_insert_error',"Có lỗi xảy ra trong quá trình thêm dữ liệu menu");
+        if(!$languageId = $this->model->add($languageData)) {
+            $errorMsg = $this->lang->t('language_insert_error',"Có lỗi xảy ra trong quá trình thêm dữ liệu ngôn ngữ");
             $this->setErrors($errorMsg);
             $this->view->make(array(
-                'menudata'  => $menuData,
-                'menus'     => $menus
+                'languagedata'  => $this->model->getEntity($languageData),
+                'languages'     => $languages
             ));
             return;
         }
 
-        $msg = $this->lang->t('adminmenu_add_success',"Thêm menu mới thành công");
+        $msg = sprintf($this->lang->t('language_add_success',"Thêm ngôn ngữ %s thành công"),$this->model->getLanguage($languageId)->getName());
         $this->setMessage($msg);
-        VSRedirect::to('adminmenu');
+        VSRedirect::to('language');
     }
 }

@@ -3,65 +3,108 @@
  * Class VSSettingBackendController
  */
 
-class VSSettingBackendController extends VSControllerBackend
-{
-    private static $__instance = null;
-    public $model;
+class VSSettingBackendController extends VSControllerBackend {
+	private static $__instance = null;
+	public $model;
 
-    /**
-     * GetInstance
-     * @return $__instance
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
+	/**
+	 * GetInstance
+	 * @return $__instance
+	 */
+	public static function getInstance() {
+		if (null === self::$__instance) {
+			self::$__instance = new self();
+		}
 
-        return self::$__instance;
-    }
+		return self::$__instance;
+	}
 
-    public function __construct()
-    {
-        parent::__construct();
-        $this->model      = VSModel::getInstance()->load($this, 'VSSettingModel', 'init');
-        $this->groupModel = VSModel::getInstance()->load($this, 'VSSettingGroupModel', 'init');
-    }
+	public function __construct() {
+		parent::__construct();
+		$this->model      = VSModel::getInstance()->load($this, 'VSSettingModel', 'init');
+		$this->groupModel = VSModel::getInstance()->load($this, 'VSSettingGroupModel', 'init');
+	}
 
-    public function index()
-    {
-        $data      = $this->model->get(array('settings_id', 'settings_key', 'settings_value', 'settings_description'));
-        $listGroup = $this->groupModel->get(array('setting_groups_id', 'setting_groups_name'), array('setting_groups_parent_id' => '0'));
+	public function index() {
+		$data = $this->model->get(array(
+			'settings_id',
+			'settings_key',
+			'settings_value',
+			'settings_description',
+		));
+		$listGroupLv1 = $this->groupModel->get(
+			array(
+				'setting_groups_id',
+				'setting_groups_name',
+			),
+			array('setting_groups_parent_id' => '0')
+		);
 
-        $this->view->make(array('listGroup' => $listGroup));
-    }
+		$listGroupLv2 = array();
+		if (!empty($listGroupLv1)) {
+			$listGroupLv2 = $this->groupModel->get(
+				array(
+					'setting_groups_id',
+					'setting_groups_name',
+				),
+				array('setting_groups_parent_id' => $listGroupLv1[0]['setting_groups_id'])
+			);
+		}
 
-    public function postIndex()
-    {
-        $groupData = $this->validate->run($this->request->post(), array(
-            'setting_groups_key'  => 'required',
-            'setting_groups_name' => 'required',
-        ));
+		$arrSelect = array(
+			'settings_id',
+			'settings_field_type',
+			'settings_type',
+			'settings_key',
+			'settings_value',
+			'settings_description',
+		);
+		if (empty($listGroupLv2)) {
+			$listSetting = $this->model->get(
+				$arrSelect,
+				array('settings_setting_groups_id' => $listGroupLv1[0]['setting_groups_id'])
+			);
+		} else {
+			foreach ($listGroupLv2 as $k => $v) {
+				$listGroupLv2[$k]['listSetting'] = $this->model->get(
+					$arrSelect,
+					array('settings_setting_groups_id' => $v['setting_groups_id'])
+				);
+			}
+		}
 
-        if ($groupData === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->make(array(
-                'groupData' => $this->request->post(),
-            ));
-            return;
-        }
+		$this->view->make(array(
+			'listGroupLv1' => $listGroupLv1,
+			'listGroupLv2' => $listGroupLv2,
+			'listSetting'  => $listSetting,
+		));
+	}
 
-        if (!$this->groupModel->insertGroup($groupData)) {
-            $errorMsg = $this->lang->t('adminmenu_insert_error', "Có lỗi xảy ra trong quá trình thêm nhóm cấu hình");
-            $this->setErrors($errorMsg);
-            $this->view->make(array(
-                'groupData' => $groupData,
-            ));
-            return;
-        }
+	public function postIndex() {
+		$groupData = $this->validate->run($this->request->post(), array(
+			'setting_groups_key'  => 'required',
+			'setting_groups_name' => 'required',
+		));
 
-        $msg = $this->lang->t('setting_groups_add_success', "Thêm nhóm cấu hình thành công");
-        $this->setMessage($msg);
-        VSRedirect::to('setting');
-    }
+		if ($groupData === false) {
+			$this->setErrors($this->validate->getErrors($this));
+			$this->view->make(array(
+				'groupData' => $this->request->post(),
+			));
+			return;
+		}
+
+		if (!$this->groupModel->insertGroup($groupData)) {
+			$errorMsg = $this->lang->t('adminmenu_insert_error', "Có lỗi xảy ra trong quá trình thêm nhóm cấu hình");
+			$this->setErrors($errorMsg);
+			$this->view->make(array(
+				'groupData' => $groupData,
+			));
+			return;
+		}
+
+		$msg = $this->lang->t('setting_groups_add_success', "Thêm nhóm cấu hình thành công");
+		$this->setMessage($msg);
+		VSRedirect::to('setting');
+	}
 }
