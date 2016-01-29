@@ -89,26 +89,25 @@ class VSString
         return '?vs=' . strtolower($moduleName);
     }
 
-    public static function getLibraryName($className = '') {
+    public static function getLibraryName($className = '')
+    {
         $libraryName = str_replace(array(
             BACKEND . CONTROLLER,
             FRONTEND . CONTROLLER,
             MODEL, BACKEND, FRONTEND,
-            VS,ENTITY
+            VS, ENTITY,
         ), '', $className);
         return $libraryName;
     }
 
     public static function getEntityPath($className = '')
     {
-        if ($className == VS .ENTITY) {
+        if ($className == VS . ENTITY) {
             $path = VS_LIBS_PATH . ENTITY . DS;
-        }
-        elseif(strpos($className,MODEL)===false) {
+        } elseif (strpos($className, MODEL) === false) {
             $libName = self::getLibraryName($className);
-            $path = VS_LIBS_PATH.$libName.DS;
-        }
-        else {
+            $path    = VS_LIBS_PATH . $libName . DS;
+        } else {
             $moduleName = self::getModuleName($className);
             $path       = self::getModulePath($moduleName);
         }
@@ -124,12 +123,14 @@ class VSString
      */
     public static function getEntityName($className = '')
     {
-        if(strpos($className, ENTITY)!== false) return $className;
+        if (strpos($className, ENTITY) !== false) {
+            return $className;
+        }
 
         $entityName = str_replace(array(
             BACKEND . CONTROLLER,
             FRONTEND . CONTROLLER,
-            MODEL, BACKEND, FRONTEND), '', $className).ENTITY;
+            MODEL, BACKEND, FRONTEND), '', $className) . ENTITY;
         return $entityName;
     }
 

@@ -227,7 +227,6 @@ class PdoWrapper extends PDO
      */
     public function __destruct()
     {
-        VSDebug::log('hi');
         self::$oPDO = null;
     }
     /**

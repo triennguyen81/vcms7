@@ -117,8 +117,10 @@ class VSEntity
     public function init($data = array())
     {
         foreach ($this->__columns as $k => $v) {
-            if(isset($data[$k]))
+            if (isset($data[$k])) {
                 $this->{'set' . $v}($data[$k]);
+            }
+
         }
 
         return $this;
@@ -146,8 +148,10 @@ class VSEntity
                 continue;
             }
 
-            if(!is_null($this->__vars[$v]))
+            if (!is_null($this->__vars[$v])) {
                 $mappingData[$k] = $this->__vars[$v];
+            }
+
         }
 // ddd($this->__columns);
         return $mappingData;
@@ -167,21 +171,20 @@ class VSEntity
             throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Object must be specifed to load entity");
         }
 
-        if(!$object instanceof VSModel) {
-            throw new Exception(__CLASS__."::".__FUNCTION__." - Object must be instance of VSModel to load entity");
+        if (!$object instanceof VSModel) {
+            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Object must be instance of VSModel to load entity");
         }
 
         // Getting entity path
         $entityClass = "";
-        $entityPath = "";
-        if(!empty($libName)) {
+        $entityPath  = "";
+        if (!empty($libName)) {
             $entityClass = VSString::getEntityName($libName);
-            $entityPath = VSString::getEntityPath($libName);
-        }
-        else {
+            $entityPath  = VSString::getEntityPath($libName);
+        } else {
             $callerClass = get_class($object);
             $entityClass = VSString::getEntityName($callerClass);
-            $entityPath = VSString::getEntityPath($callerClass);
+            $entityPath  = VSString::getEntityPath($callerClass);
         }
 
         if (!file_exists($entityPath)) {
