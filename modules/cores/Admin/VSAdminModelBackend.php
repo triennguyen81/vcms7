@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSAdminModel
+ * Class VSAdminModelBackend
  */
 
-class VSAdminModel extends VSModel
+class VSAdminModelBackend extends VSModelBackend
 {
     protected $_tableName  = TABLE_PREFIX . 'admin';
     protected $_primaryKey = 'admin_id';
@@ -16,7 +16,7 @@ class VSAdminModel extends VSModel
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSAdminEntity');
+        $this->_entity = VSEntity::getInstance()->load($this, '', 'VSAdminEntity');
     }
 
     public function reset()
