@@ -67,7 +67,7 @@
                             {{ LANG.t('setting_group_root_title',"Nhóm cấu hình gốc") }}
                         </h3>
                     </div>
-                    <div class="box-body">                    
+                    <div class="box-body no-padding">                    
                         <table class="table">
                         {% for group in listGroupLv1 %}
                             <tr id="setting_groups_{{ group.setting_groups_id }}">
@@ -81,34 +81,43 @@
         </div><!-- .col-md-3 -->
         
         {% if listSetting %}
+            <form role="form" action="{{ MODULE_URL }}" method="post">
             <div class="col-md-9">
                 <div class="box box-info">
                     <div class="box-header width-border">
                         <h3 class="box-title">{{ LANG.t('setting_list',"Danh sách cấu hình") }} {{ listGroupLv1[0]['setting_groups_name'] }}</h3>
+                        <button type="submit" class="btn btn-success pull-right"><i class="fa fa-save"></i> {{ LANG.t('global_button_submit', "Lưu") }}</button>
                     </div>
-                    <div class="box-body no-padding">
-                        <table class="table">
+                    <div class="box-body">                        
                         {% for s in listSetting %}
-                            <tr>
-                                <td>{{ s.settings_key }}</td>
-                                <td>
-                                    {% if s.settings_field_type == 'text' %}
-                                        <input name="{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
-                                    {% endif %}
-                                    {% if s.settings_field_type == "yesno" %}
-                                        <input type="radio" name="{{ s.settings_key }}" value="0">
-                                        <input type="radio" name="{{ s.settings_key }}" value="1">
-                                    {% endif %}
-                                    {% if s.settings_field_type == "textarea" %}
-                                        <textarea name="{{ s.settings_key }}">{{ s.settings_value }}</textarea>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                        </table>
-                    </div>
-                </div>
+                            <div class="form-group">
+                                <label for="{{ s.settings_key }}" class="control-label">{{ s.settings_key }}</label>
+                                {% if s.settings_field_type == 'text' %}
+                                    <div class="input-group">               
+                                        <input id="{{ s.settings_key }}" class="form-control" name="txt_{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-success" type="button"><i class="fa fa-save"></i></button>
+                                            <button class="btn btn-info" type="button"><i class="fa fa-edit"></i></button>
+                                            <button class="btn btn-danger" type="button"><i class="fa fa-remove"></i></button>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                {% if s.settings_field_type == "yesno" %}
+                                    <input type="radio" name="{{ s.settings_key }}" value="0">
+                                    <input type="radio" name="{{ s.settings_key }}" value="1">
+                                {% endif %}
+                                {% if s.settings_field_type == "textarea" %}
+                                    <textarea id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">{{ s.settings_value }}</textarea>
+                                {% endif %}
+                            </div><!-- .form-group -->
+                        {% endfor %}                                                    
+                    </div><!-- .box-body -->
+                    <div class="box-footer">
+                        <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> {{ LANG.t('global_button_submit', "Lưu") }}</button>
+                    </div><!-- .box-footer -->                    
+                </div><!-- .box -->
             </div><!-- .col-md-9 -->
+            </form>
         {% else %}
             <div class="col-md-9">
                 <div class="box box-info">
