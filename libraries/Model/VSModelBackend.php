@@ -35,6 +35,17 @@ class VSModelBackend extends VSModel
     }
 
     /**
+     * Query method
+     * @param  string $sql
+     * @param  array  $arrayBindWhere
+     * @return array
+     */
+    public function query($sql, $arrayBindWhere = array())
+    {
+        return $this->__db->query($sql, $arrayBindWhere);
+    }
+    
+    /**
      * Insert method
      * @param  array $data
      * @return integer

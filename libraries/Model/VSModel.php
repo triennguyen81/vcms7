@@ -61,18 +61,6 @@ class VSModel
     }
 
     /**
-     * Query method
-     * @param  string $sql
-     * @param  array  $arrayBindWhere
-     * @return array
-     */
-    public function query($sql, $arrayBindWhere = array())
-    {
-        s($$this->__db);
-        return $this->__db->query($sql, $arrayBindWhere);
-    }
-
-    /**
      * All method
      * @param  string $_tableName
      * @return array
