@@ -10,6 +10,7 @@ class VSLanguage extends VSModel {
 	private $__langCode = "";
 	private $__langType = "";
 	private $__langPath = "";
+	private $__langId = 0;
 	private static $__configs = array();
 	protected $_langItems = array();
 
