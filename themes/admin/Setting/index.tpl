@@ -91,7 +91,9 @@
                     <div class="box-body">                        
                         {% for s in listSetting %}
                             <div class="form-group">
-                                <label for="{{ s.settings_key }}" class="control-label">{{ s.settings_key }}</label>
+                                <label for="{{ s.settings_key }}" class="control-label">
+                                {{ s.settings_key }}</label>
+                                {% if s.settings_description %}<p class="help-block">{{ s.settings_description }}</p>{% endif %}
                                 {% if s.settings_field_type == 'text' %}
                                     <div class="input-group">               
                                         <input id="{{ s.settings_key }}" class="form-control" name="txt_{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
@@ -103,8 +105,12 @@
                                     </div>
                                 {% endif %}
                                 {% if s.settings_field_type == "yesno" %}
-                                    <input type="radio" name="{{ s.settings_key }}" value="0">
-                                    <input type="radio" name="{{ s.settings_key }}" value="1">
+                                    <div class="check_box">
+                                        <input id="rdo_{{ s.settings_key }}_1" type="radio" name="{{ s.settings_key }}" value="1" class="minimal">
+                                        <label for="rdo_{{ s.settings_key }}_1">{{ LANG.t('global_radio_yes', "Có") }}</label><br/>
+                                        <input id="rdo_{{ s.settings_key }}_0" type="radio" name="{{ s.settings_key }}" value="0" class="minimal">
+                                        <label for="rdo_{{ s.settings_key }}_0">{{ LANG.t('global_radio_no', "Không") }}</label>
+                                    </div>
                                 {% endif %}
                                 {% if s.settings_field_type == "textarea" %}
                                     <textarea id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">{{ s.settings_value }}</textarea>

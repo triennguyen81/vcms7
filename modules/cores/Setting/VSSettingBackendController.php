@@ -85,12 +85,13 @@ class VSSettingBackendController extends VSControllerBackend
     }
 
     public function postIndex()
-    {
+    {    	
         $this->saveGroup();
     }
 
     public function saveGroup()
     {
+    	ddd($_POST);
         $groupData = $this->validate->run($this->request->post(), array(
             'setting_groups_key'  => 'required',
             'setting_groups_name' => 'required',
