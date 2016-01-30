@@ -198,9 +198,9 @@ class VSAdminBackendController extends VSControllerBackend
             //attempt to delete all records that are no longer recent/relevant
             /*try {
                 //get current timestamp
-                $sql    = "DELETE FROM vcms_admin_failed_logins";
-                $where  = array('admin_failed_logins_attempted_at' => "< admin_failed_logins_attempted_at < DATE_SUB(NOW(), INTERVAL " . (self::$time_frame_minutes * 2) . " MINUTE)");
-                $result = $this->model_failed_login->query($sql, $where);
+                $sql    = "DELETE FROM vcms_admin_failed_logins WHERE admin_failed_logins_attempted_at < DATE_SUB(NOW(), INTERVAL " . (self::$time_frame_minutes * 2) . " MINUTE)";
+                $where  = array("admin_failed_logins_attempted_at" => "< DATE_SUB(NOW(), INTERVAL " . (self::$time_frame_minutes * 2) . " MINUTE)");
+                $result = $this->model_failed_login->query($sql);
             } catch (PDOException $ex) {
                 $response_array['status']  = 'error';
                 $response_array['message'] = $ex;
