@@ -120,7 +120,6 @@ class VSEntity
             if (isset($data[$k])) {
                 $this->{'set' . $v}($data[$k]);
             }
-
         }
 
         return $this;
@@ -153,7 +152,7 @@ class VSEntity
             }
 
         }
-// ddd($this->__columns);
+//ddd($this->__vars);
         return $mappingData;
     }
 

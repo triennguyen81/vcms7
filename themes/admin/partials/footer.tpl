@@ -8,6 +8,16 @@
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/iCheck/icheck.min.js"></script>
 <!-- FastClick -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/fastclick/fastclick.js"></script>
+<!-- InputMask -->
+<script src="{{ VENDOR_THEME_URL }}jquery.inputmask/dist/min/jquery.inputmask.bundle.min.js"></script>
+<!-- JqueryValidation -->
+<script src="{{ VENDOR_THEME_URL }}jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="{{ VENDOR_THEME_URL }}jquery-validation/dist/additional-methods.min.js"></script>
+<script src="{{ VENDOR_THEME_URL }}jquery-validation/dist/localization/messages_vi.min.js"></script>
+<!-- Sisyphus -->
+<script src="{{ VENDOR_THEME_URL }}sisyphus/sisyphus.min.js"></script>
+<!-- Scripts -->
+<script src="{{ ADMIN_THEME_URL }}assets/js/scripts.js"></script>
 <!-- AdminLTE App -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/dist/js/app.min.js"></script>
 <script>
@@ -16,6 +26,10 @@ $(function() {
     $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
         checkboxClass: 'icheckbox_minimal-blue',
         radioClass: 'iradio_minimal-blue'
+    });
+    jQuery(function ($) {
+    	$(document).ready(function() {
+    	});
     });
 });
 </script>

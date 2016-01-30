@@ -1,13 +1,17 @@
 <?php
-
 /**
  * Class VSAuth
- * Checks if user is logged in, if not then sends the user to "yourdomain.com/login".
- * VSAuth::checkAuthentication() can be used in the constructor of a controller (to make the
- * entire controller only visible for logged-in users) or inside a controller-method to make only this part of the
- * application available for logged-in users.
  */
+
 class VSAuth {
+
+    /*public function __construct()
+    {
+        parent::__construct();
+        $this->model              = VSModel::getInstance()->load($this, 'VSAdminModel');
+        $this->model_failed_login = VSModel::getInstance()->load($this, 'VSAdminFailedLoginModel');
+    }*/
+
 	/**
 	 * The normal authentication flow, just check if the user is logged in (by looking into the session).
 	 * If user is not, then he will be redirected to login page and the application is hard-stopped via exit().

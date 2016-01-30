@@ -8,7 +8,7 @@ class VSAdminBackendController extends VSControllerBackend
     private static $__instance = null;
     // array of throttle settings. # failed_attempts => response
     private static $default_throttle_settings = [
-        3   => 60, //delay in seconds
+        3   => 600, //delay in seconds
         100 => 3600, //delay in seconds
         300 => 'captcha', //captcha
     ];
@@ -91,12 +91,14 @@ class VSAdminBackendController extends VSControllerBackend
     {
         //attempt to insert failed login attempt
         try {
-            $arr = array(
-                'admin_failed_logins_admin_id'   => $admin_id,
-                'admin_failed_logins_ip_address' => $ip_address,
-            );
-            $result = $this->model_failed_login->insert($arr);
-            return true;
+            if(!empty($admin_id)){
+                $arr = array(
+                    'admin_failed_logins_admin_id'   => $admin_id,
+                    'admin_failed_logins_ip_address' => $ip_address,
+                );
+                $result = $this->model_failed_login->insert($arr);
+                return true;
+            }
         } catch (PDOException $ex) {
             //return errors
             return $ex;
@@ -194,15 +196,15 @@ class VSAdminBackendController extends VSControllerBackend
             }
             //clear database if config set
             //attempt to delete all records that are no longer recent/relevant
-            try {
+            /*try {
                 //get current timestamp
-                $sql    = "DELETE FROM vcms_admin_failed_logins";
-                $where  = array('admin_failed_logins_attempted_at <' => "admin_failed_logins_attempted_at < DATE_SUB(NOW(), INTERVAL " . (self::$time_frame_minutes * 2) . " MINUTE)");
-                $result = $this->model_failed_login->query($sql, $where);
+                $sql    = "DELETE FROM vcms_admin_failed_logins WHERE admin_failed_logins_attempted_at < DATE_SUB(NOW(), INTERVAL " . (self::$time_frame_minutes * 2) . " MINUTE)";
+                $where  = array("admin_failed_logins_attempted_at" => "< DATE_SUB(NOW(), INTERVAL " . (self::$time_frame_minutes * 2) . " MINUTE)");
+                $result = $this->model_failed_login->query($sql);
             } catch (PDOException $ex) {
                 $response_array['status']  = 'error';
                 $response_array['message'] = $ex;
-            }
+            }*/
         } catch (PDOException $ex) {
             //return error
             $response_array['status']  = 'error';
@@ -314,7 +316,7 @@ class VSAdminBackendController extends VSControllerBackend
             $item->getEmail(), $item->getId());
         $this->setMessage($msg);
         $this->model->reset();
-        VSRedirect::to('admin' . SLASH . 'edit' . SLASH . $id);
+        VSRedirect::to('admin');
     }
 
     public function delete()
