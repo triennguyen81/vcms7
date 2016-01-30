@@ -1,3 +1,8 @@
+function confirmDelete(msg,url) {
+    if (confirm(msg)) {
+        document.location = url;
+    }
+}
 function checkAll() {
     var checkAll = $("input[name*='chkAll']");
     var checkboxes = $("input[name*='chkId']");

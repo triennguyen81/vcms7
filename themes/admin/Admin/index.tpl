@@ -1,6 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
-{% endblock %}
+{% endblock custom_css %}
 {% block header %}{{ LANG.t('admin_header',"Quản lý Admin") }}{% endblock %}
 {% block body %}
 <div class="col-md-6">
@@ -9,11 +9,11 @@
         <div class="box-header with-border">
             <h3 class="box-title">{{ LANG.t('admin_create_new','Thêm mới') }}</h3>
         </div>
-        <form role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
+        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
             <div class="box-body">
                 <div class="form-group">
                 <label for="admin_email">{{ LANG.t('admin_email','Email') }} <code>*</code></label>
-                    <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.admin_email }}">
+                    <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.admin_email }}" required>
                 </div>
                 <div class="form-group">
                     <label for="admin_password">{{ LANG.t('admin_password','Mật khẩu') }}{% if not edit %} <code>*</code>{% endif %}</label>
@@ -25,7 +25,7 @@
                 </div>
                 <div class="form-group">
                     <label for="admin_first_name">{{ LANG.t('admin_first_name','Tên') }} <code>*</code></label>
-                    <input type="text" class="form-control" id="admin_first_name" name="admin_first_name" placeholder="" value="{{ data.admin_first_name }}">
+                    <input type="text" class="form-control" id="admin_first_name" name="admin_first_name" placeholder="" value="{{ data.admin_first_name }}" required>
                 </div>
                 <div class="form-group">
                     <label for="admin_last_name">{{ LANG.t('admin_last_name','Họ') }}</label>
@@ -43,6 +43,7 @@
             {% if data.admin_id %}<input type="hidden" id="admin_id" name="admin_id" value="{{ data.admin_id }}" />{% endif %}
             <div class="box-footer">
                 <button type="submit" class="btn btn-primary">{{ LANG.t('admin_save','Lưu') }}</button>
+                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{{ LANG.t('admin_cancel',"Bỏ qua") }}</button>
             </div>
             <!-- /.box-footer-->
         </form>
@@ -68,7 +69,7 @@
                     <td>{{ row.getId() }}</td>
                     <td>{{ row.getEmail() }}</td>
                     <td><a href="{{ MODULE_URL }}edit/{{ row.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                    <td><a href="{{ MODULE_URL }}delete/{{ row.getId() }}"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                    <td><a href="javascript:confirmDelete('{{ LANG.t('admin_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId() }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
                 </tr>
                 {% endfor %}
             </table>
@@ -79,4 +80,42 @@
     </div>
 {% endblock %}
 {% block custom_js %}
-{% endblock %}
+<script type="text/javascript">
+jQuery(function ($) {
+    $(document).ready(function() {
+        //$("#admin_email").inputmask("email");
+        $("#frm").validate({
+            rules: {
+                admin_email: {
+                    required: true,
+                    email: true
+                },
+                {% if not edit %}
+                admin_password: {
+                    required: true,
+                    minlength: 6
+                },
+                admin_confirm_password: {
+                    required: true,
+                    minlength: 6,
+                    equalTo: "#admin_password"
+                },
+                {% else %}
+                admin_password: {
+                    minlength: 6
+                },
+                admin_confirm_password: {
+                    minlength: 6,
+                    equalTo: "#admin_password"
+                },
+                {% endif %}
+                admin_first_name: {
+                    required: true,
+                    minlength: 3
+                },
+            }
+        });
+    });
+});
+</script>
+{% endblock custom_js %}

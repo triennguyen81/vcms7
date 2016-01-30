@@ -314,7 +314,7 @@ class VSAdminBackendController extends VSControllerBackend
             $item->getEmail(), $item->getId());
         $this->setMessage($msg);
         $this->model->reset();
-        VSRedirect::to('admin' . SLASH . 'edit' . SLASH . $id);
+        VSRedirect::to('admin');
     }
 
     public function delete()
