@@ -86,7 +86,10 @@
                 <div class="box box-info">
                     <div class="box-header width-border">
                         <h3 class="box-title">{{ LANG.t('setting_list',"Danh sách cấu hình") }} {{ listGroupLv1[0]['setting_groups_name'] }}</h3>
-                        <button type="submit" class="btn btn-success pull-right"><i class="fa fa-save"></i> {{ LANG.t('global_button_submit', "Lưu") }}</button>
+                        {# <button type="submit" class="btn btn-success pull-right"><i class="fa fa-save"></i> {{ LANG.t('global_button_submit', "Lưu") }}</button> #}
+                        <div class="box-tools pull-right">
+                            <button class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i></button>
+                        </div><!-- .box-tools -->
                     </div>
                     <div class="box-body">                        
                         {% for s in listSetting %}
@@ -98,9 +101,9 @@
                                     <div class="input-group">               
                                         <input id="{{ s.settings_key }}" class="form-control" name="txt_{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
                                         <div class="input-group-btn">
-                                            <button class="btn btn-success" type="button"><i class="fa fa-save"></i></button>
-                                            <button class="btn btn-info" type="button"><i class="fa fa-edit"></i></button>
-                                            <button class="btn btn-danger" type="button"><i class="fa fa-remove"></i></button>
+                                            <button class="btn btn-success" type="button" value="{{ s.settings_key }}"><i class="fa fa-save"></i></button>
+                                            <button class="btn btn-info" type="button" value="{{ s.settings_key }}"><i class="fa fa-edit"></i></button>
+                                            <button class="btn btn-danger" type="button" value="{{ s.settings_key }}"><i class="fa fa-remove"></i></button>
                                         </div>
                                     </div>
                                 {% endif %}
@@ -140,6 +143,10 @@
 {% block custom_js %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}jsgrid/jsgrid.min.js"></script>
 <script type="text/javascript">
-
+$(document).ready(function(){
+    $('.btn-success').click(function(){
+        alert($(this).val());
+    });
+});
 </script>
 {% endblock custom_js %}
