@@ -7,7 +7,12 @@
     <!-- Default box -->
     <div class="box">
         <div class="box-header with-border">
-            <h3 class="box-title">{{ LANG.t('admin_create_new','Thêm mới') }}</h3>
+            {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
+            {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
+            <h3 class="box-title">
+                {% if not edit %}{{ LANG.t('admin_create_title',"Tạo Admin Mới") }}
+                {% else %}{{ LANG.t('admin_edit_title',"Chỉnh sửa Admin: ") }} <b>{{ data.admin_email }}</b>{% endif %}
+            </h3>
         </div>
         <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
             <div class="box-body">
@@ -34,7 +39,8 @@
                 <div class="row">
                     <div class="col-xs-4"><label>{{ LANG.t('admin_status','Trạng thái') }}</label>
                         <div class="checkbox">
-                          <input type="checkbox" id="admin_status" name="admin_status" class="minimal" {% if not data or data.admin_status %} checked {% endif %}> {{ LANG.t('admin_active',"Kích hoạt") }}
+                            <input type="hidden" name="admin_status" value="0">
+                            <input type="checkbox" id="admin_status" name="admin_status" class="minimal" value="1" {% if not data or data.admin_status %} checked {% endif %}> {{ LANG.t('admin_active',"Kích hoạt") }}
                         </div>
                     </div>
                 </div>
@@ -53,6 +59,7 @@
 <div class="col-md-6">
     <div class="box">
         <div class="box-header">
+            <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{{ LANG.t('admin_list',"Danh sách") }}</h3>
         </div>
         <!-- /.box-header -->
@@ -61,15 +68,19 @@
                 <tr>
                     <th>ID</th>
                     <th>Email</th>
+                    <th>{{ LANG.t('admin_status',"Trạng thái") }}</th>
                     <th style="width: 40px">{{ LANG.t('admin_edit',"Sửa") }}</th>
                     <th style="width: 40px">{{ LANG.t('admin_delete',"Xoá") }}</th>
                 </tr>
                 {% for row in list %}
                 <tr>
-                    <td>{{ row.getId() }}</td>
-                    <td>{{ row.getEmail() }}</td>
-                    <td><a href="{{ MODULE_URL }}edit/{{ row.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                    <td><a href="javascript:confirmDelete('{{ LANG.t('admin_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId() }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                    <td>{{ row.getId }}</td>
+                    <td>{{ row.getEmail }}</td>
+                    <td>{% if row.getStatus %}<span class="label label-success">{{ LANG.t('admin_status_active',"Hoạt động") }}
+                        {% else %}<span class="label label-danger">{{ LANG.t('admin_status_disable',"Không koạt động") }}{% endif %}</span>
+                    </td>
+                    <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                    <td><a href="javascript:confirmDelete('{{ LANG.t('admin_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
                 </tr>
                 {% endfor %}
             </table>

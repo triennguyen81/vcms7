@@ -7,8 +7,6 @@ class VSAdminEntity extends VSEntity
 {
     private static $__instance = null;
     private $__lang;
-    private $__email;
-    protected $_status;
 
     /**
      * GetInstance
@@ -30,16 +28,5 @@ class VSAdminEntity extends VSEntity
         } else {
             $this->__lang = VSLanguagePublic::getInstance();
         }
-    }
-
-    public function setStatus($status = false)
-    {
-        if ($status) {
-            $status = true;
-        } else {
-            $status = false;
-        }
-
-        $this->_status = $status;
     }
 }
