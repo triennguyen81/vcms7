@@ -14,6 +14,8 @@
 <script src="{{ VENDOR_THEME_URL }}jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}jquery-validation/dist/additional-methods.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}jquery-validation/dist/localization/messages_vi.min.js"></script>
+<!-- Sisyphus -->
+<script src="{{ VENDOR_THEME_URL }}sisyphus/sisyphus.min.js"></script>
 <!-- Scripts -->
 <script src="{{ ADMIN_THEME_URL }}assets/js/scripts.js"></script>
 <!-- AdminLTE App -->
