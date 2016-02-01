@@ -94,7 +94,7 @@
                     </div>
                     <div class="box-body">                        
                         {% for s in listSetting %}
-                            <div class="form-group">
+                            <div class="form-group" id="frm_{{ s.settings_key }}">
                                 <label for="{{ s.settings_key }}" class="control-label">
                                 {{ s.settings_key }}</label>
                                 {% if s.settings_description %}<p class="help-block">{{ s.settings_description }}</p>{% endif %}
@@ -104,7 +104,7 @@
                                         <div class="input-group-btn">
                                             <button class="btn btn-success" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(THIS.request.vs(0) ~ '_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
                                             <button class="btn btn-info" type="button" value="{{ s.settings_key }}"><i class="fa fa-edit"></i></button>
-                                            <button class="btn btn-danger" type="button" value="{{ s.settings_key }}"><i class="fa fa-remove"></i></button>
+                                            <button class="btn btn-danger" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(THIS.request.vs(0) ~ '_quick_delete', "Xóa nhanh cấu hình này") }}"><i class="fa fa-remove"></i></button>
                                         </div>
                                     </div>
                                 {% endif %}
@@ -158,6 +158,29 @@ $(document).ready(function(){
 
         request.done(function(msg) {
             alert(msg);
+        });
+
+        request.fail(function( jqXHR, textStatus ) {
+            alert( "Request failed: " + textStatus );
+        });
+
+        unBlockPage();
+    });
+
+    $('.btn-danger').click(function(){
+        blockPage();
+        
+        var key = $(this).val();
+
+        var request = $.ajax({
+            url: "{{ MODULE_URL }}DeleteSingle",
+            method: "POST",
+            data: { key : key}
+        });
+
+        request.done(function(msg) {
+            alert(msg);
+            $('#frm_' + key).remove();
         });
 
         request.fail(function( jqXHR, textStatus ) {
