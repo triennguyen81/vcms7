@@ -15,7 +15,13 @@ class VSLanguageModel extends VSLanguage
         parent::__construct();
     }
 
-    public function getLanguageById($languageId=0) {
+    public function getLangGroups($languageId,$langType) {
+        if(empty($languageId) || empty($langType) {
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Language id and language type must be specified to get language group");
+        }
+    }
+
+    public function getLanguage($languageId=0) {
         $languageId = intval($languageId);
 
         if(isset($this->__languages[$languageId])) return $this->__languages[$languageId];

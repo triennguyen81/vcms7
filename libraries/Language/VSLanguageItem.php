@@ -19,7 +19,7 @@ class VSLanguageItem extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this,"VSEntity");
+        $this->_entity = clone VSEntity::getInstance()->load($this,"VSEntity");
     }
 
     public function setLangType($langType) {

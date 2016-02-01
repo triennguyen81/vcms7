@@ -25,6 +25,17 @@ class VSLanguageBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
+    public function viewAdmin() {
+        $languageId = $this->request->vs(2);
+        $language = $this->model->getLanguage($languageId);
+        $langGroups = $this->model->getLangGroups($languageId,0);
+
+        $this->view->render('language/view',array(
+            'language' => $language,
+            'groups' => $langGroups
+        ));
+    }
+
     public function delete() {
         $languageId = $this->request->vs(2);
         $languageItem = $this->model->getLanguage($languageId);
