@@ -86,25 +86,34 @@
                 <div class="box box-info">
                     <div class="box-header width-border">
                         <h3 class="box-title">{{ LANG.t('setting_list',"Danh sách cấu hình") }} {{ listGroupLv1[0]['setting_groups_name'] }}</h3>
-                        <button type="submit" class="btn btn-success pull-right"><i class="fa fa-save"></i> {{ LANG.t('global_button_submit', "Lưu") }}</button>
+                        {# <button type="submit" class="btn btn-success pull-right"><i class="fa fa-save"></i> {{ LANG.t('global_button_submit', "Lưu") }}</button> #}
+                        <div class="box-tools pull-right">
+                            <button class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i></button>
+                        </div><!-- .box-tools -->
                     </div>
                     <div class="box-body">                        
                         {% for s in listSetting %}
                             <div class="form-group">
-                                <label for="{{ s.settings_key }}" class="control-label">{{ s.settings_key }}</label>
+                                <label for="{{ s.settings_key }}" class="control-label">
+                                {{ s.settings_key }}</label>
+                                {% if s.settings_description %}<p class="help-block">{{ s.settings_description }}</p>{% endif %}
                                 {% if s.settings_field_type == 'text' %}
                                     <div class="input-group">               
                                         <input id="{{ s.settings_key }}" class="form-control" name="txt_{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
                                         <div class="input-group-btn">
-                                            <button class="btn btn-success" type="button"><i class="fa fa-save"></i></button>
-                                            <button class="btn btn-info" type="button"><i class="fa fa-edit"></i></button>
-                                            <button class="btn btn-danger" type="button"><i class="fa fa-remove"></i></button>
+                                            <button class="btn btn-success" type="button" value="{{ s.settings_key }}"><i class="fa fa-save"></i></button>
+                                            <button class="btn btn-info" type="button" value="{{ s.settings_key }}"><i class="fa fa-edit"></i></button>
+                                            <button class="btn btn-danger" type="button" value="{{ s.settings_key }}"><i class="fa fa-remove"></i></button>
                                         </div>
                                     </div>
                                 {% endif %}
                                 {% if s.settings_field_type == "yesno" %}
-                                    <input type="radio" name="{{ s.settings_key }}" value="0">
-                                    <input type="radio" name="{{ s.settings_key }}" value="1">
+                                    <div class="check_box">
+                                        <input id="rdo_{{ s.settings_key }}_1" type="radio" name="{{ s.settings_key }}" value="1" class="minimal">
+                                        <label for="rdo_{{ s.settings_key }}_1">{{ LANG.t('global_radio_yes', "Có") }}</label><br/>
+                                        <input id="rdo_{{ s.settings_key }}_0" type="radio" name="{{ s.settings_key }}" value="0" class="minimal">
+                                        <label for="rdo_{{ s.settings_key }}_0">{{ LANG.t('global_radio_no', "Không") }}</label>
+                                    </div>
                                 {% endif %}
                                 {% if s.settings_field_type == "textarea" %}
                                     <textarea id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">{{ s.settings_value }}</textarea>
@@ -134,6 +143,10 @@
 {% block custom_js %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}jsgrid/jsgrid.min.js"></script>
 <script type="text/javascript">
-
+$(document).ready(function(){
+    $('.btn-success').click(function(){
+        alert($(this).val());
+    });
+});
 </script>
 {% endblock custom_js %}
