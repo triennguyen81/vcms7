@@ -95,7 +95,7 @@ class VSString
             BACKEND . CONTROLLER,
             FRONTEND . CONTROLLER,
             MODEL, BACKEND, FRONTEND,
-            VS, ENTITY,
+            VS, ENTITY,'Item'
         ), '', $className);
         return $libraryName;
     }

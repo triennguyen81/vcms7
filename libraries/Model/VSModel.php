@@ -243,8 +243,15 @@ class VSModel
         // Loading extend model
         if (!empty($className)) {
             $callerClass = is_object($argument) ? get_class($argument) : $argument;
-            $modulePath  = VSString::getModulePath($callerClass);
-            $modelPath   = $modulePath . $className . PHP_EXT;
+            if(strpos($callerClass,MODEL) === false
+            && strpos($callerClass,CONTROLLER) === false) {
+                $libName = VSString::getLibraryName($callerClass);
+                $path = VS_LIBS_PATH.$libName.DS;
+            }
+            else {
+                $path = VSString::getModulePath($callerClass);
+            }
+            $modelPath  = $path.$className.PHP_EXT;
             $loadClass   = $className;
         } else {
             // Load main model

@@ -6,7 +6,7 @@
 class VSEntity
 {
     private static $__instance = null;
-    private static $__vars     = array();
+    private $__vars     = array();
 
     private $__fieldPrefix = "";
     private $__columns     = array();

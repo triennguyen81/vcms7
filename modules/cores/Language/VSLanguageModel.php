@@ -15,7 +15,7 @@ class VSLanguageModel extends VSLanguage
         parent::__construct();
     }
 
-    public function getLanguage($languageId=0) {
+    public function getLanguageById($languageId=0) {
         $languageId = intval($languageId);
 
         if(isset($this->__languages[$languageId])) return $this->__languages[$languageId];
