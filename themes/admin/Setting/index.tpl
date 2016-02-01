@@ -26,7 +26,7 @@
                         <button class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i></button>
                     </div><!-- .box-tools -->
                 </div><!-- .box-header -->
-                <form role="form" action="{{ MODULE_URL }}" method="post">
+                <form role="form" action="{{ MODULE_URL }}Group" method="post">
                     <div class="box-body">                    
                         <div class="form-group">
                             <label for="setting_group_key">{{ LANG.t('setting_group_key',"Khóa") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
@@ -145,6 +145,8 @@
 <script type="text/javascript">
 $(document).ready(function(){
     $('.btn-success').click(function(){
+        blockPage();
+        
         var key = $(this).val();
         var value = $('#' + key).val();
 
@@ -161,6 +163,8 @@ $(document).ready(function(){
         request.fail(function( jqXHR, textStatus ) {
             alert( "Request failed: " + textStatus );
         });
+
+        unBlockPage();
     });
 });
 </script>

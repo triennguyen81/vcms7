@@ -20,6 +20,7 @@
 <script src="{{ ADMIN_THEME_URL }}assets/js/scripts.js"></script>
 <!-- AdminLTE App -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/dist/js/app.min.js"></script>
+<script src="{{ VENDOR_THEME_URL }}blockui/jquery.blockUI.min.js"></script>
 <script>
 $(function() {
     //iCheck for checkbox and radio inputs
@@ -32,4 +33,16 @@ $(function() {
     	});
     });
 });
+
+function blockPage()
+{
+	$.blockUI({ 
+        message: '<h1>{{ LANG.t("global_block_page_msg", "Processing...") }}</h1>'
+    });
+}
+
+function unBlockPage()
+{
+	$.unblockUI;
+}
 </script>

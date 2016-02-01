@@ -144,12 +144,11 @@ class VSSettingBackendController extends VSControllerBackend
 
     public function postIndex()
     {
-        $this->saveGroup();
+        // $this->saveGroup();
     }
 
-    public function saveGroup()
+    public function postGroup()
     {
-        ddd($_POST);
         $groupData = $this->validate->run($this->request->post(), array(
             'setting_groups_key'  => 'required',
             'setting_groups_name' => 'required',
@@ -157,7 +156,7 @@ class VSSettingBackendController extends VSControllerBackend
 
         if ($groupData === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->make(array(
+            $this->view->render('Setting/index', array(
                 'groupData' => $this->request->post(),
             ));
             return;
@@ -166,7 +165,7 @@ class VSSettingBackendController extends VSControllerBackend
         if (!$this->groupModel->insertGroup($groupData)) {
             $errorMsg = $this->lang->t(VSRequest::vs(0) . '_groups_insert_error', "Có lỗi xảy ra trong quá trình thêm nhóm cấu hình");
             $this->setErrors($errorMsg);
-            $this->view->make(array(
+            $this->view->render('Setting/index', array(
                 'groupData' => $groupData,
             ));
             return;
