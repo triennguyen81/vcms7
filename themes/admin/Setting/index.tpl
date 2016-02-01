@@ -1,7 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
-<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jsgrid/jsgrid.min.css"/>
-<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jsgrid/jsgrid-theme.min.css"/>
+
 {% endblock custom_css %}
 {% block header %}{{ LANG.t('setting_index_header',"Quản lý cấu hình") }} {% endblock %}
 {% block body %}
@@ -71,7 +70,9 @@
                         <table class="table">
                         {% for group in listGroupLv1 %}
                             <tr id="setting_groups_{{ group.setting_groups_id }}">
-                                <td>{{ group.setting_groups_name }}</td>
+                                <td>
+                                    <a href="{{ MODULE_URL }}group/{{ group.setting_groups_id }}">{{ group.setting_groups_name }}</a>
+                                </td>
                             </tr>
                         {% endfor %}
                         </table>
@@ -101,7 +102,7 @@
                                     <div class="input-group">               
                                         <input id="{{ s.settings_key }}" class="form-control" name="txt_{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
                                         <div class="input-group-btn">
-                                            <button class="btn btn-success" type="button" value="{{ s.settings_key }}"><i class="fa fa-save"></i></button>
+                                            <button class="btn btn-success" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(THIS.request.vs(0) ~ '_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
                                             <button class="btn btn-info" type="button" value="{{ s.settings_key }}"><i class="fa fa-edit"></i></button>
                                             <button class="btn btn-danger" type="button" value="{{ s.settings_key }}"><i class="fa fa-remove"></i></button>
                                         </div>
@@ -141,11 +142,25 @@
     </div><!-- . row -->
 {% endblock body %}
 {% block custom_js %}
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}jsgrid/jsgrid.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
     $('.btn-success').click(function(){
-        alert($(this).val());
+        var key = $(this).val();
+        var value = $('#' + key).val();
+
+        var request = $.ajax({
+            url: "{{ MODULE_URL }}Single",
+            method: "POST",
+            data: { key : key, value : value }
+        });
+
+        request.done(function(msg) {
+            alert(msg);
+        });
+
+        request.fail(function( jqXHR, textStatus ) {
+            alert( "Request failed: " + textStatus );
+        });
     });
 });
 </script>

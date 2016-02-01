@@ -28,6 +28,7 @@ class VSControllerBackend extends VSController
         $this->view = VSView::getInstance($this);
         $this->view->addGlobal('BASE_ADMIN', BASE_ADMIN);
         $this->view->addGlobal('LANG', $this->lang);
+        $this->view->addGlobal('THIS', $this);
     }
 
     public function start()
@@ -52,7 +53,7 @@ class VSControllerBackend extends VSController
         if (!$moduleModel->isInstalled($moduleName)
             && $controllerName != 'VSAdminBackendController'
             && $controllerName != 'VSModuleBackendController') {
-            $this->setErrors(sprintf($this->lang->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"),$moduleName));
+            $this->setErrors(sprintf($this->lang->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
             VSRedirect::to('module/install');
         }
 
