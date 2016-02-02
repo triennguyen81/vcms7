@@ -99,25 +99,50 @@
                                 {{ s.settings_key }}</label>
                                 {% if s.settings_description %}<p class="help-block">{{ s.settings_description }}</p>{% endif %}
                                 {% if s.settings_field_type == 'text' %}
-                                    <div class="input-group">               
-                                        <input id="{{ s.settings_key }}" class="form-control" name="txt_{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
+                                    <div class="input-group">
+                                        <div class="input-group-addon">
+                                            <input name="list_setting[]" type="checkbox" value="{{ s.settings_key }}">
+                                        </div>
+                                        <input id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
                                         <div class="input-group-btn">
-                                            <button class="btn btn-success" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(THIS.request.vs(0) ~ '_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
+                                            <button class="btn btn-success" type="button" value="{{ s.settings_key }}" title="{{ LANG.t('setting_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
                                             <button class="btn btn-info" type="button" value="{{ s.settings_key }}"><i class="fa fa-edit"></i></button>
                                             <button class="btn btn-danger" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(THIS.request.vs(0) ~ '_quick_delete', "Xóa nhanh cấu hình này") }}"><i class="fa fa-remove"></i></button>
                                         </div>
                                     </div>
                                 {% endif %}
                                 {% if s.settings_field_type == "yesno" %}
-                                    <div class="check_box">
-                                        <input id="rdo_{{ s.settings_key }}_1" type="radio" name="{{ s.settings_key }}" value="1" class="minimal">
-                                        <label for="rdo_{{ s.settings_key }}_1">{{ LANG.t('global_radio_yes', "Có") }}</label><br/>
-                                        <input id="rdo_{{ s.settings_key }}_0" type="radio" name="{{ s.settings_key }}" value="0" class="minimal">
-                                        <label for="rdo_{{ s.settings_key }}_0">{{ LANG.t('global_radio_no', "Không") }}</label>
+                                    <div class="input-group">
+                                        <div class="input-group-addon">
+                                            <input name="list_setting[]" type="checkbox" value="{{ s.settings_key }}">
+                                        </div>
+                                        <select id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">
+                                            <option value="1">
+                                                {{ LANG.t('global_radio_yes', "Có") }}
+                                            </option>
+                                            <option value="0">
+                                                {{ LANG.t('global_radio_no', "Không") }}
+                                            </option>
+                                        </select>
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-success" type="button" value="{{ s.settings_key }}" title="{{ LANG.t('setting_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
+                                            <button class="btn btn-info" type="button" value="{{ s.settings_key }}"><i class="fa fa-edit"></i></button>
+                                            <button class="btn btn-danger" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(THIS.request.vs(0) ~ '_quick_delete', "Xóa nhanh cấu hình này") }}"><i class="fa fa-remove"></i></button>
+                                        </div>
                                     </div>
                                 {% endif %}
                                 {% if s.settings_field_type == "textarea" %}
-                                    <textarea id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">{{ s.settings_value }}</textarea>
+                                    <div class="input-group">
+                                        <div class="input-group-addon">
+                                            <input name="list_setting[]" type="checkbox" value="{{ s.settings_key }}">
+                                        </div>
+                                        <textarea id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">{{ s.settings_value }}</textarea>
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-success" type="button" value="{{ s.settings_key }}" title="{{ LANG.t('setting_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
+                                            <button class="btn btn-info" type="button" value="{{ s.settings_key }}"><i class="fa fa-edit"></i></button>
+                                            <button class="btn btn-danger" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(THIS.request.vs(0) ~ '_quick_delete', "Xóa nhanh cấu hình này") }}"><i class="fa fa-remove"></i></button>
+                                        </div>
+                                    </div>
                                 {% endif %}
                             </div><!-- .form-group -->
                         {% endfor %}                                                    
@@ -162,9 +187,9 @@ $(document).ready(function(){
 
         request.fail(function( jqXHR, textStatus ) {
             alert( "Request failed: " + textStatus );
-        });
+        }); 
 
-        unBlockPage();
+        unBlockPage();       
     });
 
     $('.btn-danger').click(function(){

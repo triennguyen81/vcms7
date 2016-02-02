@@ -3,73 +3,77 @@
  * Class VSSettingGroupBackend
  */
 
-class VSSettingGroupBackend extends VSModel {
-	protected $_tableName      = TABLE_PREFIX . 'setting_groups';
-	protected $_primaryKey     = 'setting_groups_id';
-	private static $__settings = array();
-	private static $__instance = null;
+class VSSettingGroupBackend extends VSModelBackend
+{
+    protected $_tableName      = TABLE_PREFIX . 'setting_groups';
+    protected $_primaryKey     = 'setting_groups_id';
+    private static $__settings = array();
+    private static $__instance = null;
 
-	/**
-	 * getInstance
-	 * @return $instance
-	 */
-	public static function getInstance() {
-		if (self::$__instance === null) {
-			self::$__instance = new self();
-		}
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (self::$__instance === null) {
+            self::$__instance = new self();
+        }
 
-		return self::$__instance;
-	}
+        return self::$__instance;
+    }
 
-	public function __construct() {
-		parent::__construct();
-	}
+    public function __construct()
+    {
+        parent::__construct();
+    }
 
-	/*public function __call($method, $args) {
-			return self::processCall($method, $args);
-		}
+    /*public function __call($method, $args) {
+    return self::processCall($method, $args);
+    }
 
-		public static function __callStatic($method, $args) {
-			return self::processCall($method, $args);
-	*/
+    public static function __callStatic($method, $args) {
+    return self::processCall($method, $args);
+     */
 
-	public static function take($groupKey, $key, $value, $module = '') {
+    public static function take($groupKey, $key, $value, $module = '')
+    {
 
-	}
+    }
 
-	/*public static function processCall($method, $args) {
-			// Added by Tony Nguyen
-			$property = strtolower(substr($method, 3));
-			$path     = VS_SETTINGS_CACHE_PATH . strtolower($property) . INI_EXT;
+    /*public static function processCall($method, $args) {
+// Added by Tony Nguyen
+$property = strtolower(substr($method, 3));
+$path     = VS_SETTINGS_CACHE_PATH . strtolower($property) . INI_EXT;
 
-			if (substr($method, 0, 3) == 'get') {
-				try {
-					// Added by Tony Nguyen
-					return self::load($property, $path)->get((!empty($args[1]) ? $args[1] : null), $args[0]);
-				} catch (Exception $e) {
-					return null;
-				}
-			}
-			if (substr($method, 0, 3) == 'set') {
-				try {
-					self::load($property, $path)->set((!empty($args[2]) ? $args[2] : null), $args[0], $args[1]);
-					self::load($property, $path)->save();
-				} catch (Exception $e) {
-					return null;
-				}
-			}
-		}
+if (substr($method, 0, 3) == 'get') {
+try {
+// Added by Tony Nguyen
+return self::load($property, $path)->get((!empty($args[1]) ? $args[1] : null), $args[0]);
+} catch (Exception $e) {
+return null;
+}
+}
+if (substr($method, 0, 3) == 'set') {
+try {
+self::load($property, $path)->set((!empty($args[2]) ? $args[2] : null), $args[0], $args[1]);
+self::load($property, $path)->save();
+} catch (Exception $e) {
+return null;
+}
+}
+}
 
-		public static function load($key, $path) {
-			if (!isset(self::$__settings[$key])) {
-				try {
-					self::$__settings[$key] = new ConfigLite($path);
-				} catch (Exception $e) {
-					VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
-					return null;
-				}
-			}
+public static function load($key, $path) {
+if (!isset(self::$__settings[$key])) {
+try {
+self::$__settings[$key] = new ConfigLite($path);
+} catch (Exception $e) {
+VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
+return null;
+}
+}
 
-			return self::$__settings[$key];
-	*/
+return self::$__settings[$key];
+ */
 }

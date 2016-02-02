@@ -24,8 +24,9 @@ class VSSettingBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model      = VSModel::getInstance()->load($this, 'VSSettingModel', 'init');
-        $this->groupModel = VSModel::getInstance()->load($this, 'VSSettingGroupModel', 'init');
+
+        $this->model      = VSSettingBackend::getInstance();
+        $this->groupModel = VSSettingGroupBackend::getInstance();
     }
 
     public function index()
@@ -186,6 +187,8 @@ class VSSettingBackendController extends VSControllerBackend
             array('settings_key' => $key)
         );
 
+        $this->model->updateCacheFile($key, $value);
+
         echo $this->lang->t(VSRequest::vs(0) . '_update_success', "Cập nhật cấu hình thành công");
     }
 
@@ -196,6 +199,8 @@ class VSSettingBackendController extends VSControllerBackend
         $this->model->deleteByWhere(
             array('settings_key' => $key)
         );
+
+        $this->model->removeCacheFile($key);
 
         echo $this->lang->t(VSRequest::vs(0) . '_delete_success', "Xóa cấu hình thành công");
     }
