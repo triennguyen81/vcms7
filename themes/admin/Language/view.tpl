@@ -1,35 +1,37 @@
 {% extends 'layout.tpl' %}
+{% block header %}{{ LANG.t('language_index_header',"Quản lý ngôn ngữ") }}: <b>{{ language.getName }}</b> ({{ language.getNative }}){% endblock %}
 {% block body %}
-<div class="col-md-8">
-    <div class="box box-info">
-        <div class="box-header width-border">
-            <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{{ LANG.t('language_current_list',"Danh Sách Nhóm Từ Cho Ngôn Ngữ") }}: <b>{{ language.getName }}</b></h3>
-        </div>
-        <div class="box-body no-padding">
-            <table class="table">
-                <tr>
-                <th>{{ LANG.t('language_name') }}</th>
-                <th>{{ LANG.t('language_code') }}</th>
-                <th>{{ LANG.t('language_native') }}</th>
-                <th>{{ LANG.t('language_status') }}</th>
-                <th style="width: 90px">{{ LANG.t('language_view_admin_action',"Xem Admin") }}</th>
-                <th style="width: 90px">{{ LANG.t('language_view_public_action',"Xem Public") }}</th>
-                <th style="width: 40px">{{ LANG.t('language_edit_action',"Sửa") }}</th>
-                <th style="width: 40px">{{ LANG.t('language_delete_action',"Xoá") }}</th>
-            </tr>
-            {% for language in languages %}<tr>
-                <td><a title="{{ LANG.t('language_view_public_title','Xem và chỉnh sủa ngôn ngữ Public') }}" href="{{ MODULE_URL }}viewpublic/{{ language.getId() }}">{{ language.getName }}</a></td>
-                <td>{{ language.getCode }}</td>
-                <td>{{ language.getNative }}</td>
-                <td>{% if language.getStatus %}<span class="label label-success">{{ LANG.t('language_status_active',"Hoạt động") }}
-                    {% else %}<span class="label label-danger">{{ LANG.t('language_status_disable',"Không koạt động") }}{% endif %}</span></td>
-                <td class="text-center"><a title="{{ LANG.t('language_view_admin_title','Xem và chỉnh sủa ngôn ngữ Admin') }}" href="{{ MODULE_URL }}viewadmin/{{ language.getId() }}"><i class="fa fa-2x fa-bars">&nbsp;</i></a></td>
-                <td class="text-center"><a title="{{ LANG.t('language_view_public_title','Xem và chỉnh sủa ngôn ngữ Public') }}" href="{{ MODULE_URL }}viewpublic/{{ language.getId() }}"><i class="text-green fa fa-2x fa-bars">&nbsp;</i></a></td>
-                <td><a href="{{ MODULE_URL }}edit/{{ language.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                <td><a href="{{ MODULE_URL }}delete/{{ language.getId() }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
-                </tr>
-            {% endfor %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="box box-info">
+            <div class="box-header width-border">
+                <i class="fa fa-bars text-light-blue"></i>
+                <h3 class="box-title">{{ LANG.t('language_group_list',"Danh Sách Nhóm Từ") }}</h3>
+            </div>
+            <div class="box-body">
+                <p>{{ LANG.t('language_choose_group',"Chọn nhóm từ để chỉnh sửa hoặc dịch") }}</p>
+                <ul>
+                {% for group in groups %}
+                <li><a href="javascript:viewgroup('{{ group }}')">{{ group }}</a></li>
+                {% endfor %}
+                </ul>
+            </div>
+            <div class="box-footer"></div>
         </div>
     </div>
+    <div id="group-items" class="col-md-9">
+{% include 'Language/item.tpl' %}
+    </div>
 </div>
+{% endblock %}
+{% block custom_js %}
+<script>
+function viewgroup(group) {
+    url = '{{ MODULE_URL }}viewgroup/';// + group + '/{{ language.getId }}/{{ langtype }}';
+    $.get(url,{ group: group, languageid: '{{language.getId}}', langtype: '{{ langtype }}'})
+    .done(function(data) {
+        $("#group-items").html(data);
+    });
+}
+</script>
+{% endblock %}

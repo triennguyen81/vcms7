@@ -25,14 +25,47 @@ class VSLanguageBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
+    public function postSaveItem() {
+        $langItemId = $this->request->post('itemid');
+        $langItemValue = $this->request->post('value');
+
+        $result = $this->model->saveItem($langItemId,$langItemValue);
+
+        if(empty($result)) {
+            echo $this->lang->t('language_save_item_error',"Có lỗi xảy ra trong quá trình lưu đoạn văn bản");
+            return;
+        }
+
+        echo $this->lang->t('language_save_item_success',"Đoạn văn bản đã được lưu thành công");
+    }
+
+    public function viewGroup() {
+        $langGroup = $this->request->get('group');
+        $languageId = $this->request->get('languageid');
+        $langType = $this->request->get('langtype');
+        $langItems = $this->model->getItems($languageId,$langType,$langGroup);
+
+        $this->view->render('language/item',array(
+            'langgroup' => $langGroup,
+            'langid' => $languageId,
+            'langtype'  => $langType,
+            'langitems' => $langItems
+        ));
+    }
+
     public function viewAdmin() {
         $languageId = $this->request->vs(2);
         $language = $this->model->getLanguage($languageId);
-        $langGroups = $this->model->getLangGroups($languageId,0);
+        $langGroups = $this->model->getGroups($languageId,0);
+        $firstGroup = current($langGroups);
+        $langItems = $this->model->getItems($languageId,'admin',$firstGroup);
 
         $this->view->render('language/view',array(
             'language' => $language,
-            'groups' => $langGroups
+            'langtype' => 'admin',
+            'groups'   => $langGroups,
+            'langitems'=> $langItems,
+            'langgroup'=> $firstGroup
         ));
     }
 

@@ -19,7 +19,7 @@ class VSLanguageItem extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this,"VSLanguageItemEntity");
+        $this->_entity = clone VSEntity::getInstance()->load($this,"VSLanguageItemEntity");
     }
 
     public function setLangType($langType) {
@@ -79,7 +79,7 @@ class VSLanguageItem extends VSModelBackend
     }
 
     public function getItems($languageId, $langType, $langGroup) {
-        if(empty($languageId) || empty($langGroup) || empty($langType)) {
+        if(empty($languageId) || empty($langGroup) || is_null($langType)) {
             throw new Exception("Language id, group, type must be specified to get its lang items");
         }
 
