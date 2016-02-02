@@ -12,7 +12,7 @@ class VSSettingModel extends VSModelBackend
     {
         parent::__construct();
         // $this->settingGroup = VSModel::getInstance()->load($this, 'VSSettingGroupModel');
-        $this->_entity = clone VSEntity::getInstance()->load($this, 'VSEntity');
+        // $this->_entity = clone VSEntity::getInstance()->load($this, 'VSEntity');
     }
 
     public function index()
@@ -22,17 +22,17 @@ class VSSettingModel extends VSModelBackend
 
     public function init()
     {
-        $sql = "";
-        $sql .= "SELECT `settings_key`, `settings_value`, `setting_groups_key` ";
-        $sql .= "FROM `" . TABLE_PREFIX . "settings` AS `set` ";
-        $sql .= "INNER JOIN `" . TABLE_PREFIX . "setting_groups` AS `setgp` ON (`set`.`settings_setting_groups_id` = `setgp`.`setting_groups_id`) ";
-        $sql .= "ORDER BY `setgp`.`setting_groups_id`";
+        /*$sql = "";
+    $sql .= "SELECT `settings_key`, `settings_value`, `setting_groups_key` ";
+    $sql .= "FROM `" . TABLE_PREFIX . "settings` AS `set` ";
+    $sql .= "INNER JOIN `" . TABLE_PREFIX . "setting_groups` AS `setgp` ON (`set`.`settings_setting_groups_id` = `setgp`.`setting_groups_id`) ";
+    $sql .= "ORDER BY `setgp`.`setting_groups_id`";
 
-        $results = self::query($sql);
-        foreach ($results as $key => $value) {
-            VSConfig::setSetting($value['settings_key'], $value['settings_value'], $value['setting_groups_key']);
-            VSView::getInstance()->setGlobal($value['settings_key'], $value['setting_groups_key']);
-        }
+    $results = self::query($sql);
+    foreach ($results as $key => $value) {
+    VSConfig::setSetting($value['settings_key'], $value['settings_value'], $value['setting_groups_key']);
+    VSView::getInstance()->setGlobal($value['settings_key'], $value['setting_groups_key']);
+    }*/
     }
 
     /*public function get($key, $value = '', $group = '')

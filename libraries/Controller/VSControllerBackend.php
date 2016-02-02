@@ -23,11 +23,12 @@ class VSControllerBackend extends VSController
     public function __construct()
     {
         parent::__construct();
-        $this->lang = VSLanguageBackend::getInstance();
-        //s($this->lang);exit;
-        $this->view = VSView::getInstance($this);
+        $this->lang    = VSLanguageBackend::getInstance();
+        $this->setting = VSSettingBackend::getInstance();
+        $this->view    = VSView::getInstance($this);
         $this->view->addGlobal('BASE_ADMIN', BASE_ADMIN);
         $this->view->addGlobal('LANG', $this->lang);
+        $this->view->addGlobal('SETTING', $this->setting);
         $this->view->addGlobal('THIS', $this);
     }
 
