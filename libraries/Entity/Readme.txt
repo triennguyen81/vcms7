@@ -12,3 +12,6 @@ cho dữ liệu ra vào đối với get & set.
 Tham khảo /modules/cores/Adminmenu/VSAdminmenuEntity.php
 * Call:
 $this->entity = VSEntity::getInstance()->load($this, 'VSAdminEntity');
+* Khi load Entity mà load thẳng VSEntity
+$this->_entity = clone VSEntity::getInstance()->load($this, 'VSEntity');
+thì nhớ clone nhé, ko là bị đụng

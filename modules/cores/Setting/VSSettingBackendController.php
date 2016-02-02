@@ -188,4 +188,15 @@ class VSSettingBackendController extends VSControllerBackend
 
         echo $this->lang->t(VSRequest::vs(0) . '_update_success', "Cập nhật cấu hình thành công");
     }
+
+    public function postDeleteSingle()
+    {
+        $key = $this->request->post('key');
+
+        $this->model->deleteByWhere(
+            array('settings_key' => $key)
+        );
+
+        echo $this->lang->t(VSRequest::vs(0) . '_delete_success', "Xóa cấu hình thành công");
+    }
 }
