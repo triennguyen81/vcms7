@@ -3,15 +3,32 @@
  * Class VSLanguage
  */
 
-class VSLanguage extends VSModel {
+class VSLanguage extends VSModelBackend {
 	protected $_tableName = TABLE_PREFIX."languages";
     protected $_primaryKey = "languages_id";
+	protected $_fieldPrefix = "languages_";
 
 	private $__langCode = "";
 	private $__langType = "";
 	private $__langPath = "";
-	private static $__configs = array();
-	protected $_langItems = array();
+	protected $_languages = array();
+
+	private $_langItemModel = null;
+
+	public function getLanguageByCode($languageCode = "") {
+		$languageData = $this->get(array(),array($this->_fieldPrefix."code" => $languageCode));
+
+		if(empty($languageData)) {
+			VSDebug::log(__CLASS__."::".__FUNCTION__." - There is no language by specified code: ".__LINE__);
+			return;
+		}
+
+		$this->_entity->init(current($languageData));
+		$language = clone $this->_entity;
+		$this->_languages[$language->getId()] = $language;
+
+		return $language;
+	}
 
 	protected function _setLangCode($langCode = "") {
 		$this->__langCode = strtolower($langCode);
@@ -30,23 +47,26 @@ class VSLanguage extends VSModel {
 			throw new Exception(__CLASS__ . " - Languages code & type must be set to init");
 		}
 		$this->__langPath = VS_LANG_PATH . $this->__langType . DS . strtolower($this->__langCode) . DS;
+		// Load language item model
+		$this->_langItemModel = VSModel::getInstance()->load($this,"VSLanguageItem");
+		// Setting language path for language item
+		$this->_langItemModel->setLangPath($this->__langPath);
+		// Getting language by code
+		$language = $this->getLanguageByCode($this->__langCode);
+		// Set language id for language item to pull data later
+		$this->_langItemModel->setLanguageId($language->getId());
+		// Set language type for language item to pull data later
+		$this->_langItemModel->setLangType($this->__langType);
 	}
 
 	public function __construct() {
 		parent::__construct();
+
+		$this->_entity = VSEntity::getInstance()->load($this,"VSLanguage");
 	}
 
 	public function remove($key) {
-		$langGroup = current(explode("_", $key));
-		try {
-			$this->__loadLanguageFile($langGroup)->remove(null, $key);
-			$this->__loadLanguageFile($langGroup)->save();
-		} catch (Exception $e) {
-			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
-			return false;
-		}
-
-		return true;
+		return $this->_langItemModel->removeKey($key);
 	}
 
 	/**
@@ -56,69 +76,9 @@ class VSLanguage extends VSModel {
 	 * @return string - language string or default value.
 	 */
 	public function t($key = "", $defaultValue = "") {
-		if (!$key) {
-			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - no key specified to get lang item: " . __LINE__);
-			return $defaultValue;
+		if(empty($this->_langItemModel)) {
+			throw new Exception(__CLASS__."::".__FUNCTION__." - Language item model isn't loaded");
 		}
-
-		$langGroup = current(explode("_", $key));
-
-		try {
-			$value = $this->__loadLanguageFile($langGroup)->getString(null, $key);
-		} catch (Exception $e) {
-			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
-			$value = null;
-		}
-
-		if (!$value) {
-			$this->set($key, $defaultValue);
-			$value = $defaultValue;
-		}
-
-		return $value;
-	}
-
-	/**
-	 * Set value for a language item.
-	 * @param $key (string) - item key, must have language group prefix (Ex: global_).
-	 * @param $value (string) - value need to set for item.
-	 * @return boolean - TRUE or FALSE
-	 */
-	public function set($key, $value) {
-		$langGroup = current(explode("_", $key));
-
-		try {
-			$this->__loadLanguageFile($langGroup)->setString(null, $key, $value);
-			$this->__loadLanguageFile($langGroup)->save();
-		} catch (Exception $e) {
-			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
-			return null;
-		}
-
-		return true;
-	}
-
-	/**
-	 * Load language item from file.
-	 * @param $group (string) - language group.
-	 * @return ConfigLite object - or null if error.
-	 */
-	private function __loadLanguageFile($group) {
-		if (!isset($this->__configs[$group])) {
-			try {
-				// Check if the languages code folder exist
-				if (!VSFile::exists($this->__langPath)) {
-					VSDir::create($this->__langPath);
-				}
-
-				$filePath = $this->__langPath . $group . INI_EXT;
-				$this->__configs[$group] = new ConfigLite($filePath);
-			} catch (Exception $e) {
-				throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage());
-				return null;
-			}
-		}
-
-		return $this->__configs[$group];
+		return $this->_langItemModel->getItemValue($key,$defaultValue);
 	}
 }

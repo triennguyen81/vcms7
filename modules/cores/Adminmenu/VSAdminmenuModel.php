@@ -3,7 +3,7 @@
  * Class VSAdminMenuModel
  */
 
-class VSAdminmenuModel extends VSModel
+class VSAdminmenuModel extends VSModelBackend
 {
     protected $_tableName = TABLE_PREFIX."admin_menus";
     protected $_primaryKey = "admin_menus_id";
@@ -24,17 +24,12 @@ class VSAdminmenuModel extends VSModel
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSAdminmenuEntity');
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 
     public function updateMenu($menuId=0, $data = array()) {
-        $menuItem = $this->getMenu($menuId);
-        if(!$menuItem) {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - Menu with specified id does not exist: ".__LINE__);
-            return;
-        }
-
         $menuItem = $this->_entity->init($data);
+
         $result = $this->update($menuItem->getMappingData(),array($this->_primaryKey => $menuItem->getId()));
         if($result === false) return;
 
@@ -141,6 +136,7 @@ class VSAdminmenuModel extends VSModel
             $menuItem = clone $this->_entity->init($v);
             if($requestPath !== null && $requestPath == $menuItem->getPath()) $menuItem->setActive();
             if($menuItem->getParentId()) {
+                if(!isset($this->_menu[$menuItem->getParentId()])) continue;
                 if($menuItem->isActive())
                     $this->_menu[$menuItem->getParentId()]->setActive();
                 $this->_menu[$menuItem->getParentId()]->addChild($menuItem);

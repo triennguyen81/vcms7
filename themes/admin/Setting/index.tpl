@@ -1,7 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
-<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jsgrid/jsgrid.min.css"/>
-<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jsgrid/jsgrid-theme.min.css"/>
+
 {% endblock custom_css %}
 {% block header %}{{ LANG.t('setting_index_header',"Quản lý cấu hình") }} {% endblock %}
 {% block body %}
@@ -27,7 +26,7 @@
                         <button class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i></button>
                     </div><!-- .box-tools -->
                 </div><!-- .box-header -->
-                <form role="form" action="{{ MODULE_URL }}" method="post">
+                <form role="form" action="{{ MODULE_URL }}Group" method="post">
                     <div class="box-body">                    
                         <div class="form-group">
                             <label for="setting_group_key">{{ LANG.t('setting_group_key',"Khóa") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
@@ -67,11 +66,13 @@
                             {{ LANG.t('setting_group_root_title',"Nhóm cấu hình gốc") }}
                         </h3>
                     </div>
-                    <div class="box-body">                    
+                    <div class="box-body no-padding">                    
                         <table class="table">
                         {% for group in listGroupLv1 %}
                             <tr id="setting_groups_{{ group.setting_groups_id }}">
-                                <td>{{ group.setting_groups_name }}</td>
+                                <td>
+                                    <a href="{{ MODULE_URL }}group/{{ group.setting_groups_id }}">{{ group.setting_groups_name }}</a>
+                                </td>
                             </tr>
                         {% endfor %}
                         </table>
@@ -81,34 +82,77 @@
         </div><!-- .col-md-3 -->
         
         {% if listSetting %}
+            <form role="form" action="{{ MODULE_URL }}" method="post">
             <div class="col-md-9">
                 <div class="box box-info">
                     <div class="box-header width-border">
                         <h3 class="box-title">{{ LANG.t('setting_list',"Danh sách cấu hình") }} {{ listGroupLv1[0]['setting_groups_name'] }}</h3>
+                        {# <button type="submit" class="btn btn-success pull-right"><i class="fa fa-save"></i> {{ LANG.t('global_button_submit', "Lưu") }}</button> #}
+                        <div class="box-tools pull-right">
+                            <button class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i></button>
+                        </div><!-- .box-tools -->
                     </div>
-                    <div class="box-body no-padding">
-                        <table class="table">
+                    <div class="box-body">                        
                         {% for s in listSetting %}
-                            <tr>
-                                <td>{{ s.settings_key }}</td>
-                                <td>
-                                    {% if s.settings_field_type == 'text' %}
-                                        <input name="{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
-                                    {% endif %}
-                                    {% if s.settings_field_type == "yesno" %}
-                                        <input type="radio" name="{{ s.settings_key }}" value="0">
-                                        <input type="radio" name="{{ s.settings_key }}" value="1">
-                                    {% endif %}
-                                    {% if s.settings_field_type == "textarea" %}
-                                        <textarea name="{{ s.settings_key }}">{{ s.settings_value }}</textarea>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                        </table>
-                    </div>
-                </div>
+                            <div class="form-group" id="frm_{{ s.settings_key }}">
+                                <label for="{{ s.settings_key }}" class="control-label">
+                                {{ s.settings_key }}</label>
+                                {% if s.settings_description %}<p class="help-block">{{ s.settings_description }}</p>{% endif %}
+                                {% if s.settings_field_type == 'text' %}
+                                    <div class="input-group">
+                                        <div class="input-group-addon">
+                                            <input name="list_setting[]" type="checkbox" value="{{ s.settings_key }}">
+                                        </div>
+                                        <input id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-success" type="button" value="{{ s.settings_key }}" title="{{ LANG.t('setting_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
+                                            <button class="btn btn-info" type="button" value="{{ s.settings_key }}"><i class="fa fa-edit"></i></button>
+                                            <button class="btn btn-danger" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(THIS.request.vs(0) ~ '_quick_delete', "Xóa nhanh cấu hình này") }}"><i class="fa fa-remove"></i></button>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                {% if s.settings_field_type == "yesno" %}
+                                    <div class="input-group">
+                                        <div class="input-group-addon">
+                                            <input name="list_setting[]" type="checkbox" value="{{ s.settings_key }}">
+                                        </div>
+                                        <select id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">
+                                            <option value="1">
+                                                {{ LANG.t('global_radio_yes', "Có") }}
+                                            </option>
+                                            <option value="0">
+                                                {{ LANG.t('global_radio_no', "Không") }}
+                                            </option>
+                                        </select>
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-success" type="button" value="{{ s.settings_key }}" title="{{ LANG.t('setting_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
+                                            <button class="btn btn-info" type="button" value="{{ s.settings_key }}"><i class="fa fa-edit"></i></button>
+                                            <button class="btn btn-danger" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(THIS.request.vs(0) ~ '_quick_delete', "Xóa nhanh cấu hình này") }}"><i class="fa fa-remove"></i></button>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                {% if s.settings_field_type == "textarea" %}
+                                    <div class="input-group">
+                                        <div class="input-group-addon">
+                                            <input name="list_setting[]" type="checkbox" value="{{ s.settings_key }}">
+                                        </div>
+                                        <textarea id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">{{ s.settings_value }}</textarea>
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-success" type="button" value="{{ s.settings_key }}" title="{{ LANG.t('setting_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
+                                            <button class="btn btn-info" type="button" value="{{ s.settings_key }}"><i class="fa fa-edit"></i></button>
+                                            <button class="btn btn-danger" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(THIS.request.vs(0) ~ '_quick_delete', "Xóa nhanh cấu hình này") }}"><i class="fa fa-remove"></i></button>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div><!-- .form-group -->
+                        {% endfor %}                                                    
+                    </div><!-- .box-body -->
+                    <div class="box-footer">
+                        <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> {{ LANG.t('global_button_submit', "Lưu") }}</button>
+                    </div><!-- .box-footer -->                    
+                </div><!-- .box -->
             </div><!-- .col-md-9 -->
+            </form>
         {% else %}
             <div class="col-md-9">
                 <div class="box box-info">
@@ -123,8 +167,53 @@
     </div><!-- . row -->
 {% endblock body %}
 {% block custom_js %}
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}jsgrid/jsgrid.min.js"></script>
 <script type="text/javascript">
+$(document).ready(function(){
+    $('.btn-success').click(function(){
+        blockPage();
+        
+        var key = $(this).val();
+        var value = $('#' + key).val();
 
+        var request = $.ajax({
+            url: "{{ MODULE_URL }}Single",
+            method: "POST",
+            data: { key : key, value : value }
+        });
+
+        request.done(function(msg) {
+            alert(msg);
+        });
+
+        request.fail(function( jqXHR, textStatus ) {
+            alert( "Request failed: " + textStatus );
+        }); 
+
+        unBlockPage();       
+    });
+
+    $('.btn-danger').click(function(){
+        blockPage();
+        
+        var key = $(this).val();
+
+        var request = $.ajax({
+            url: "{{ MODULE_URL }}DeleteSingle",
+            method: "POST",
+            data: { key : key}
+        });
+
+        request.done(function(msg) {
+            alert(msg);
+            $('#frm_' + key).remove();
+        });
+
+        request.fail(function( jqXHR, textStatus ) {
+            alert( "Request failed: " + textStatus );
+        });
+
+        unBlockPage();
+    });
+});
 </script>
 {% endblock custom_js %}

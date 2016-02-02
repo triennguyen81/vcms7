@@ -3,7 +3,7 @@
  * Class VSModuleModel
  */
 
-class VSModuleModel extends VSModel
+class VSModuleModel extends VSModelBackend
 {
     protected $_tableName   = TABLE_PREFIX . 'modules';
     protected $_primaryKey  = 'modules_id';
@@ -20,7 +20,7 @@ class VSModuleModel extends VSModel
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSModuleEntity');
+        $this->_entity = VSEntity::getInstance()->load($this);
 
         if (VS_ADMIN) {
             $this->__lang = VSLanguageBackend::getInstance();

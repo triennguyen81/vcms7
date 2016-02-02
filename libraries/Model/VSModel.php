@@ -10,7 +10,7 @@ class VSModel
     protected $_tableName;
     protected $_primaryKey;
     protected $_variables;
-    public static $loadPath = '';
+    protected static $loadPath = '';
     protected $_entity;
 
     /**
@@ -26,21 +26,9 @@ class VSModel
         return self::$__instance;
     }
 
-    public function __construct()
+    public function __construct($db = null)
     {
-        $dbSection = 'public';
-        if (VS_ADMIN) {
-            $dbSection = 'backend';
-        }
-
-        if (!$this->__db) {
-            $host       = VSConfig::getDatabase('host', $dbSection);
-            $database   = VSConfig::getDatabase('database', $dbSection);
-            $username   = VSConfig::getDatabase('username', $dbSection);
-            $password   = VSConfig::getDatabase('password', $dbSection);
-
-            $this->__db = VSDatabase::getInstance($host, $database, $username, $password);
-        }
+        $this->__db = $db;
     }
 
     public function getTableName()
@@ -70,17 +58,6 @@ class VSModel
     public function back()
     {
         $this->__db->back();
-    }
-
-    /**
-     * Query method
-     * @param  string $sql
-     * @param  array  $arrayBindWhere
-     * @return array
-     */
-    public function query($sql, $arrayBindWhere = array())
-    {
-        return $this->__db->query($sql, $arrayBindWhere);
     }
 
     /**
@@ -205,70 +182,6 @@ class VSModel
     }
 
     /**
-     * Insert method
-     * @param  array $data
-     * @return integer
-     */
-    public function insert($data = array())
-    {
-        return $this->__db->insert($this->_tableName, $data);
-    }
-
-    /**
-     * Update method
-     * @param  array $data
-     * @param  array  $where
-     * @param  string $sql
-     * @return integer
-     */
-    public function update($data = array(), $where = array(), $sql = '')
-    {
-        return $this->__db->update($this->_tableName, $data, $where, $sql);
-    }
-
-    /**
-     * Create method
-     * @param  array  $data
-     * @return integer
-     */
-    public function create()
-    {
-        return $this->__db->create($this->_tableName, $this->_variables, $this->_primaryKey);
-    }
-
-    /**
-     * Save method
-     * @param  array   $data
-     * @param  integer $id
-     * @param  array   $where
-     * @return integer
-     */
-    public function save($id = 0)
-    {
-        return $this->__db->save($this->_tableName, $this->_variables, $this->_primaryKey, $id);
-    }
-
-    /**
-     * Delete method
-     * @param  integer $id
-     * @return integer
-     */
-    public function delete($id = 0)
-    {
-        return $this->__db->delete($this->_tableName, $this->_primaryKey, $id);
-    }
-
-    /**
-     * Delete by where method
-     * @param  string $where
-     * @return integer
-     */
-    public function deleteByWhere($where = '')
-    {
-        return $this->__db->deleteByWhere($this->_tableName, $where);
-    }
-
-    /**
      * Show Query method
      * @return string
      */
@@ -330,8 +243,15 @@ class VSModel
         // Loading extend model
         if (!empty($className)) {
             $callerClass = is_object($argument) ? get_class($argument) : $argument;
-            $modulePath  = VSString::getModulePath($callerClass);
-            $modelPath   = $modulePath . $className . PHP_EXT;
+            if(strpos($callerClass,MODEL) === false
+            && strpos($callerClass,CONTROLLER) === false) {
+                $libName = VSString::getLibraryName($callerClass);
+                $path = VS_LIBS_PATH.$libName.DS;
+            }
+            else {
+                $path = VSString::getModulePath($callerClass);
+            }
+            $modelPath  = $path.$className.PHP_EXT;
             $loadClass   = $className;
         } else {
             // Load main model

@@ -13,25 +13,40 @@ class VSLanguageModel extends VSLanguage
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSLanguageEntity');
     }
 
-    public function getLanguage($languageId=0) {
+    public function getLanguageById($languageId=0) {
         $languageId = intval($languageId);
 
         if(isset($this->__languages[$languageId])) return $this->__languages[$languageId];
 
         $languageData = $this->get(array(),array($this->_primaryKey => $languageId));
+        if(empty($languageData)) return false;
+
         $language = clone $this->_entity->init(current($languageData));
         $this->__languages[$language->getId()] = $language;
 
         return $language;
     }
 
+    public function edit($languageId = 0, $data=array()) {
+        $languageItem = $this->getLanguage($languageId);
+        if(empty($languageItem)) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - Language with specified id does not exist: ".__LINE__);
+            return;
+        }
+
+        $languageItem = $this->_entity->init($data);
+
+        $result = $this->update($languageItem->getMappingData(),array($this->_primaryKey => $languageItem->getId()));
+        if($result === false) return;
+
+        return true;
+    }
+
     public function add($data=array()) {
         $this->_entity->init($data);
-        $this->_entity->setStatus($data['languages_status']);
-        
+
         $languageId = $this->insert($this->_entity->getMappingData());
 
         if (!$languageId) {

@@ -1,0 +1,198 @@
+<?php
+/**
+ * Class VSLanguageItem
+ */
+
+class VSLanguageItem extends VSModelBackend
+{
+    protected $_tableName  = TABLE_PREFIX . 'lang_items';
+    protected $_primaryKey = 'lang_items_id';
+    protected $_fieldPrefix = 'lang_items_';
+
+    protected $_items = array();
+    private $__configs = array();
+
+    protected $_languageId = 0;
+    protected $_langType = "";
+    protected $_langPath = "";
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this,"VSEntity");
+    }
+
+    public function setLangType($langType) {
+        $this->_langType = $langType;
+    }
+
+    public function setLanguageId($languageId)
+    {
+        $this->_languageId = $languageId;
+    }
+
+    public function setLangPath($langPath) {
+        $this->_langPath = $langPath;
+    }
+
+    public function removeKey($key) {
+        if(empty($key) || empty($this->_languageId) || empty($this->_langType)) {
+            throw new Exception("Language id, group, type, key must be specified to get its lang items");
+        }
+
+        $langGroup = current(explode("_", $key));
+		try {
+			$this->__loadLanguageFile($langGroup)->remove(null, $key);
+			$this->__loadLanguageFile($langGroup)->save();
+		} catch (Exception $e) {
+			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
+			return false;
+		}
+
+        $langItemData = $this->get(array(),array(
+            $this->_fieldPrefix."key" => $key,
+            $this->_fieldPrefix."languages_id" => $this->_languageId,
+            $this->_fieldPrefix."type"  => $this->_langType,
+            $this->_fieldPrefix."group" => $langGroup
+        ));
+
+        if(!empty($langItemData)) {
+            $langItem = $this->_entity->init($langItemData);
+            if(!$this->delete($langItem->getId())) return false;
+        }
+
+		return true;
+    }
+
+    public function insertItem($data = array()) {
+        $langItem = clone $this->_entity->init($data);
+        $langItemId = $this->insert($langItem->getMappingData());
+
+        if(empty($langItemId)) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while inserting language item: ".__LINE__);
+            return;
+        }
+
+        $this->_items[$langItem->getKey()] = $langItem;
+
+        return $langItemId;
+    }
+
+    public function getItems($languageId, $langType, $langGroup) {
+        if(empty($languageId) || empty($langGroup) || empty($langType)) {
+            throw new Exception("Language id, group, type must be specified to get its lang items");
+        }
+
+        $langItemsData = $this->get(array(),array(
+            $this->_fieldPrefix."languages_id" => $languageId,
+            $this->_fieldPrefix."group"        => $langGroup,
+            $this->_fieldPrefix."type"         => $langType=='admin'?0:1,
+        ));
+
+        // Set all items to array
+        $items = array();
+        if(!empty($langItemsData)) {
+            foreach($langItemsData as $langItemData) {
+                $langItem = clone $this->_entity->init($langItemData);
+                $items[$langItem->getKey()] = $langItem;
+            }
+            $this->_items = array_merge($items, $this->_items);
+        }
+
+        return $items;
+    }
+
+    public function getItemValue($key,$defaultValue="") {
+        if (!$key) {
+			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - no key specified to get lang item: " . __LINE__);
+			return $defaultValue;
+		}
+
+        $langGroup = current(explode("_", $key));
+        try {
+			$value = $this->__loadLanguageFile($langGroup)->getString(null, $key);
+		} catch (Exception $e) {
+			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
+			$value = null;
+		}
+
+        // Check if key is in file
+        $keyInFile = false;
+        if(!empty($value)) $keyInFile = true;
+
+        // Double check to make sure data is in database
+        if(!isset($this->_items[$key])) {
+            // Key not exist in items array? Getting it from database
+            $this->getItems($this->_languageId, $this->_langType, $langGroup);
+            // Check key again
+            if(!isset($this->_items[$key])) {
+                $itemData = array(
+                    $this->_fieldPrefix.'languages_id' => $this->_languageId,
+                    $this->_fieldPrefix.'group' => $langGroup,
+                    $this->_fieldPrefix.'type'  => $this->_langType,
+                    $this->_fieldPrefix.'key'   => $key,
+                    $this->_fieldPrefix.'value' => empty($value)?$defaultValue:$value
+                );
+
+                $langItemId = $this->insertItem($itemData);
+
+                if(empty($langItemId)) {
+                    if($keyInFile === false) return $defaultValue;
+                    else return $value;
+                }
+            }
+        }
+
+        // If key is not in file
+        if($keyInFile === false) {
+            // Write it to file
+            $value = $this->_items[$key]->getValue();
+            $this->_writeFile($key, $value);
+        }
+
+        return $value;
+    }
+
+    /**
+	 * Set value for a language item.
+	 * @param $key (string) - item key, must have language group prefix (Ex: global_).
+	 * @param $value (string) - value need to set for item.
+	 * @return boolean - TRUE or FALSE
+	 */
+	protected function _writeFile($key, $value) {
+		$langGroup = current(explode("_", $key));
+
+		try {
+			$this->__loadLanguageFile($langGroup)->setString(null, $key, $value);
+			$this->__loadLanguageFile($langGroup)->save();
+		} catch (Exception $e) {
+			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
+			return false;
+		}
+
+		return true;
+	}
+
+    /**
+	 * Load language item from file.
+	 * @param $group (string) - language group.
+	 * @return ConfigLite object - or null if error.
+	 */
+	private function __loadLanguageFile($group) {
+		if (!isset($this->__configs[$group])) {
+			try {
+				// Check if the languages code folder exist
+				if (!VSFile::exists($this->_langPath)) {
+					VSDir::create($this->_langPath);
+				}
+
+				$filePath = $this->_langPath . $group . INI_EXT;
+				$this->__configs[$group] = new ConfigLite($filePath);
+			} catch (Exception $e) {
+				throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage());
+			}
+		}
+
+		return $this->__configs[$group];
+	}
+}

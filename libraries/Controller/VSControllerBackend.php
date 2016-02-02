@@ -23,16 +23,18 @@ class VSControllerBackend extends VSController
     public function __construct()
     {
         parent::__construct();
-        $this->lang = VSLanguageBackend::getInstance();
-        //s($this->lang);exit;
-        $this->view = VSView::getInstance($this);
+        $this->lang    = VSLanguageBackend::getInstance();
+        $this->setting = VSSettingBackend::getInstance();
+        $this->view    = VSView::getInstance($this);
         $this->view->addGlobal('BASE_ADMIN', BASE_ADMIN);
         $this->view->addGlobal('LANG', $this->lang);
+        $this->view->addGlobal('SETTING', $this->setting);
+        $this->view->addGlobal('THIS', $this);
     }
 
     public function start()
     {
-        VSModel::getInstance()->load('VSSettingModel', null, 'init');
+        //VSModel::getInstance()->load('VSSettingModel', null, 'init');
         // Load admin menu
         $moduleModel = VSModel::getInstance()->load('VSModuleModel');
         if ($moduleModel->isInstalled('Adminmenu')) {
@@ -52,7 +54,7 @@ class VSControllerBackend extends VSController
         if (!$moduleModel->isInstalled($moduleName)
             && $controllerName != 'VSAdminBackendController'
             && $controllerName != 'VSModuleBackendController') {
-            $this->setErrors(sprintf($this->lang->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"),$moduleName));
+            $this->setErrors(sprintf($this->lang->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
             VSRedirect::to('module/install');
         }
 

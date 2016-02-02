@@ -8,16 +8,16 @@
                     {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
                     {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
                     <h3 class="box-title">{% if not edit %}{{ LANG.t('language_create',"Tạo Ngôn Ngữ Mới") }}
-                        {% else %}{{ LANG.t('language_create',"Chỉnh Sửa Ngôn Ngữ: ") }}<b>{{ languagedata.getName }}</b>{% endif %}
+                        {% else %}{{ LANG.t('language_edit',"Chỉnh Sửa Ngôn Ngữ: ") }}<b>{{ languagedata.getName }}</b>{% endif %}
                     </h3>
                 </div>
                 <div class="box-body">
                     <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit{% endif %}" method="post">
-                    {% if language.getId %}<input type="hidden" name="languages_id" value="{{ languagedata.getId }}" />{% endif %}
+                    {% if languagedata.getId %}<input type="hidden" name="languages_id" value="{{ languagedata.getId }}" />{% endif %}
                     <div class="form-group">
                         <label>{{ LANG.t('language_name',"Ngôn ngữ") }}</label>
                         <input type="text" class="form-control" name="languages_name" value="{{ languagedata.getName }}" />
-                        <p class="help-block">{{ LANG.t('language_name_help',"Tên ngôn ngữ bằng tiếng Anh. Ví dụ: English, Vietnamese, Japanese, Chinese...") }}</p>
+                        <p class="help-block">{{ LANG.t('language_name_help',"Tên ngôn ngữ bằng tiếng Anh. Ví dụ: English, Vietnamese,...") }}</p>
                     </div>
                     <div class="form-group">
                         <label>{{ LANG.t('language_code',"Mã ngôn ngữ") }}</label>
@@ -27,7 +27,7 @@
                     <div class="form-group">
                         <label>{{ LANG.t('language_native',"Tên theo ngôn ngữ") }}</label>
                         <input type="text" class="form-control" name="languages_native" value="{{ languagedata.getNative }}" />
-                        <p class="help-block">{{ LANG.t('language_native_help',"Tên ngôn ngữ theo ngôn ngữ đó. Ví dụ: English, Tiếng Việt,...") }}</p>
+                        <p class="help-block">{{ LANG.t('language_native_help',"Tên ngôn ngữ theo ngôn ngữ đó. Ví dụ: Tiếng Việt,...") }}</p>
                     </div>
                     <div class="form-group">
                         <label>{{ LANG.t('language_status',"Trạng thái") }}</label>
@@ -60,15 +60,17 @@
                             <th>{{ LANG.t('language_code') }}</th>
                             <th>{{ LANG.t('language_native') }}</th>
                             <th>{{ LANG.t('language_status') }}</th>
+                            <th style="width: 40px">{{ LANG.t('language_view_action',"Xem") }}</th>
                             <th style="width: 40px">{{ LANG.t('language_edit_action',"Sửa") }}</th>
                             <th style="width: 40px">{{ LANG.t('language_delete_action',"Xoá") }}</th>
                         </tr>
                         {% for language in languages %}<tr>
-                            <td>{{ language.getName }}</td>
+                            <td><a href="{{ MODULE_URL }}view/{{ language.getId() }}">{{ language.getName }}</a></td>
                             <td>{{ language.getCode }}</td>
                             <td>{{ language.getNative }}</td>
                             <td>{% if language.getStatus %}<span class="label label-success">{{ LANG.t('language_status_active',"Hoạt động") }}
-                                {% else %}<span class="label label-success">{{ LANG.t('language_status_active',"Không koạt động") }}{% endif %}</span></td>
+                                {% else %}<span class="label label-danger">{{ LANG.t('language_status_disable',"Không koạt động") }}{% endif %}</span></td>
+                            <td><a href="{{ MODULE_URL }}view/{{ language.getId() }}"><i class="fa fa-2x fa-bars">&nbsp;</i></a></td>
                             <td><a href="{{ MODULE_URL }}edit/{{ language.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                             <td><a href="{{ MODULE_URL }}delete/{{ language.getId() }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                             </tr>

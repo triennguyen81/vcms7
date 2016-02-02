@@ -41,6 +41,7 @@ class VSView
         }
         // set template variables
         self::addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes/vendor/');
+        self::addGlobal('ADMIN_THEME_URL', BASE_URL . 'themes/admin/');
         self::addGlobal('BASE_URL', BASE_URL);
     }
 
