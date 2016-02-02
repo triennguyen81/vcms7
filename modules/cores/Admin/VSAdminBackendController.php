@@ -8,13 +8,13 @@ class VSAdminBackendController extends VSControllerBackend
     private static $__instance = null;
     // array of throttle settings. # failed_attempts => response
     private static $default_throttle_settings = [
-        3   => 600, //delay in seconds
+        2   => 600, //delay in seconds
         100 => 3600, //delay in seconds
         300 => 'captcha', //captcha
     ];
 
     //time frame to use when retrieving the number of recent failed logins from database
-    private static $time_frame_minutes = 10;
+    private static $time_frame_minutes = 1;
 
     /**
      * GetInstance
@@ -63,6 +63,7 @@ class VSAdminBackendController extends VSControllerBackend
         $loginStatus = $this->getLoginStatus();
         if ($loginStatus['status'] == 'safe' && !empty($admin['admin_email']) && VSPassword::passwordVerify($password, $admin['admin_password'])) {
             VSSession::adminLoggedIn();
+            $this->deleteFailedLogin($admin['admin_id']);
             VSRedirect::to('admin');
         }
         if ($loginStatus['status'] == 'delay') {
@@ -83,7 +84,7 @@ class VSAdminBackendController extends VSControllerBackend
     }
 
     /**
-     * Add a failed login attempt to database. returns true, or error
+     * addFailedLoginAttempt    Add a failed login attempt to database. returns true, or error
      * @param integer $admin_id
      * @param string $ip_address
      */
@@ -91,7 +92,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         //attempt to insert failed login attempt
         try {
-            if(!empty($admin_id)){
+            if (!empty($admin_id)) {
                 $arr = array(
                     'admin_failed_logins_admin_id'   => $admin_id,
                     'admin_failed_logins_ip_address' => $ip_address,
@@ -106,7 +107,7 @@ class VSAdminBackendController extends VSControllerBackend
     }
 
     /**
-     * Get the current login status. either safe, delay, catpcha, or error
+     * GetLoginStatus   Get the current login status. either safe, delay, catpcha, or error
      * @param  array $options
      */
     public function getLoginStatus($options = null)
@@ -192,19 +193,7 @@ class VSAdminBackendController extends VSControllerBackend
                         break;
                     }
                 }
-
             }
-            //clear database if config set
-            //attempt to delete all records that are no longer recent/relevant
-            /*try {
-                //get current timestamp
-                $sql    = "DELETE FROM vcms_admin_failed_logins WHERE admin_failed_logins_attempted_at < DATE_SUB(NOW(), INTERVAL " . (self::$time_frame_minutes * 2) . " MINUTE)";
-                $where  = array("admin_failed_logins_attempted_at" => "< DATE_SUB(NOW(), INTERVAL " . (self::$time_frame_minutes * 2) . " MINUTE)");
-                $result = $this->model_failed_login->query($sql);
-            } catch (PDOException $ex) {
-                $response_array['status']  = 'error';
-                $response_array['message'] = $ex;
-            }*/
         } catch (PDOException $ex) {
             //return error
             $response_array['status']  = 'error';
@@ -213,6 +202,20 @@ class VSAdminBackendController extends VSControllerBackend
 
         //return the response array containing status and message
         return $response_array;
+    }
+
+    /**
+     * DeleteFailedLogin
+     * @param  integer $admin_id
+     */
+    public function deleteFailedLogin($admin_id)
+    {
+        try {
+            $where  = array('admin_failed_logins_admin_id' => $admin_id);
+            $result = $this->model_failed_login->deleteByWhere($where);
+        } catch (PDOException $ex) {
+            return false;
+        }
     }
 
     public function index()
