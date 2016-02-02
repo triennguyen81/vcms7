@@ -31,8 +31,6 @@ class VSSettingBackendController extends VSControllerBackend
 
     public function index()
     {
-        $this->setting->s('global_test_key', 'test value');
-
         $data = $this->model->get(array(
             'settings_id',
             'settings_key',
@@ -89,8 +87,6 @@ class VSSettingBackendController extends VSControllerBackend
 
     public function group()
     {
-        $this->model->removeCacheFile('global_test_key');
-
         $id = VSRequest::vs(2);
 
         $data = $this->model->get(array(

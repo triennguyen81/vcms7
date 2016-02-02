@@ -149,7 +149,7 @@ class VSSettingBackend extends VSModelBackend
         }
 
         // If setting key exists in file
-        if (array_key_exists($key, self::$__settings[$groupKey])) {
+        if (isset(self::$__settings[$groupKey][$key])) {
             self::$__settings[$groupKey]->remove(null, $key);
             self::$__settings[$groupKey]->save();
         }
