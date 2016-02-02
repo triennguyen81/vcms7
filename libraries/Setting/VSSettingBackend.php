@@ -5,7 +5,7 @@
 
 require_once VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_EXT;
 
-class VSSettingBackend extends VSModel
+class VSSettingBackend extends VSModelBackend
 {
     protected $_tableName      = TABLE_PREFIX . 'settings';
     protected $_primaryKey     = 'settings_id';
@@ -64,7 +64,7 @@ class VSSettingBackend extends VSModel
         }
 
         // If ConfigLite object not exists
-        if (!self::$__settings[$groupKey] instanceof ConfigLite) {
+        if (!isset(self::$__settings[$groupKey]) || !self::$__settings[$groupKey] instanceof ConfigLite) {
             self::$__settings[$groupKey] = new ConfigLite($groupFile);
         }
 
@@ -102,22 +102,64 @@ class VSSettingBackend extends VSModel
             ));
         }
 
-        self::$__settings[$groupKey]->set(null, $key, $value);
         // Save setting into file
-        try {
-            self::$__settings[$groupKey]->save();
-        } catch (Config_Lite_Exception $e) {
-            throw new Exception('Save setting file by Config Lite error: ', $e->getMessage());
-        }
+        self::$__settings[$groupKey]->set(null, $key, $value)->save();
 
         return $value;
     }
 
-    public static function remove($key, $module)
+    public function updateCacheFile($key, $value)
     {
-        $moduleFile                = VS_CONFIG_PATH . $module . INI_EXT;
-        self::$__settings[$module] = new ConfigLite($moduleFile);
-        self::$__settings[$module]->remove('Settings', $key);
-        self::$__settings[$module]->save();
+        $groupKey = strstr($key, '_', true);
+
+        // Check if setting exists in array cache
+        if (isset(self::$__settings[$groupKey][$key])) {
+            self::$__settings[$groupKey]->set(null, $key, $value)->save();
+            return;
+        }
+
+        $groupFile = VS_CONFIG_PATH . $groupKey . INI_EXT;
+
+        // Check if the group file not exist
+        if (!VSFile::exists($groupFile)) {
+            self::$__settings[$groupKey] = new ConfigLite($groupFile);
+        }
+
+        // If ConfigLite object not exists
+        if (!isset(self::$__settings[$groupKey]) || !self::$__settings[$groupKey] instanceof ConfigLite) {
+            self::$__settings[$groupKey] = new ConfigLite($groupFile);
+        }
+
+        self::$__settings[$groupKey]->set(null, $key, $value)->save();
     }
+
+    public function removeCacheFile($key)
+    {
+        $groupKey  = strstr($key, '_', true);
+        $groupFile = VS_CONFIG_PATH . $groupKey . INI_EXT;
+
+        // Check if the group file not exist
+        if (!VSFile::exists($groupFile)) {
+            self::$__settings[$groupKey] = new ConfigLite($groupFile);
+        }
+
+        // If ConfigLite object not exists
+        if (!isset(self::$__settings[$groupKey]) || !self::$__settings[$groupKey] instanceof ConfigLite) {
+            self::$__settings[$groupKey] = new ConfigLite($groupFile);
+        }
+
+        // If setting key exists in file
+        if (array_key_exists($key, self::$__settings[$groupKey])) {
+            self::$__settings[$groupKey]->remove(null, $key);
+            self::$__settings[$groupKey]->save();
+        }
+    }
+
+    /*public static function remove($key, $module)
+{
+$moduleFile                = VS_CONFIG_PATH . $module . INI_EXT;
+self::$__settings[$module] = new ConfigLite($moduleFile);
+self::$__settings[$module]->remove('Settings', $key);
+self::$__settings[$module]->save();
+}*/
 }
