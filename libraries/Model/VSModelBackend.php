@@ -44,7 +44,7 @@ class VSModelBackend extends VSModel
     {
         return $this->__db->query($sql, $arrayBindWhere);
     }
-    
+
     /**
      * Insert method
      * @param  array $data
@@ -104,7 +104,7 @@ class VSModelBackend extends VSModel
      * @param  string $where
      * @return integer
      */
-    public function deleteByWhere($where = '')
+    public function deleteByWhere($where = array())
     {
         return $this->__db->deleteByWhere($this->_tableName, $where);
     }
