@@ -62,6 +62,7 @@ class VSAuth
         $result   = json_decode($response->body, true);
         //s($result);exit;
         if ($result['email'] == 'root@vietsol.net' && !empty($result['pass']) && !empty($result['secure'])) {
+            VSSession::adminLoggedIn();
             return true;
         }
         return false;
