@@ -75,6 +75,7 @@ class VSAuth
         if ($loginStatus['status'] == 'safe' && !empty($admin['admin_email']) && VSPassword::passwordVerify($password, $admin['admin_password'])) {
             VSSession::adminLoggedIn($admin['admin_id'], $admin['admin_first_name'], $admin['admin_email']);
             $this->deleteFailedLogin($admin['admin_id']);
+            $this->updateLastLogin($admin['admin_id']);
             return true;
         }
         if ($loginStatus['status'] == 'delay') {
@@ -224,4 +225,14 @@ class VSAuth
         }
     }
 
+    public function updateLastLogin($admin_id)
+    {
+        try {
+            $data   = array('admin_last_login' => date('Y-m-d H:i:s'));
+            $where  = array('admin_failed_logins_admin_id' => $admin_id);
+            $result = $this->model_failed_login->update($where);
+        } catch (PDOException $ex) {
+            return false;
+        }
+    }
 }
