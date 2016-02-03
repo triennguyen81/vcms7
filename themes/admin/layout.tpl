@@ -61,8 +61,6 @@
             </section>
             <!-- Main content -->
             <section class="content">
-                {% include 'partials/notification.tpl' %}
-
                 {% block body %}{% endblock %}
             </section>
             <!-- /.content -->
@@ -71,6 +69,7 @@
     </div>
     <!-- ./wrapper -->
     {% include 'partials/footer.tpl' %}
+    {% include 'partials/notification.tpl' %}
     {% block custom_js %}{% endblock %}
 </body>
 </html>
