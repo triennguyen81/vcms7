@@ -3,196 +3,207 @@
  * Class VSSettingBackendController
  */
 
-class VSSettingBackendController extends VSControllerBackend {
-	private static $__instance = null;
-	public $model;
+class VSSettingBackendController extends VSControllerBackend
+{
+    private static $__instance = null;
+    public $model;
 
-	/**
-	 * GetInstance
-	 * @return $__instance
-	 */
-	public static function getInstance() {
-		if (null === self::$__instance) {
-			self::$__instance = new self();
-		}
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
 
-		return self::$__instance;
-	}
+        return self::$__instance;
+    }
 
-	public function __construct() {
-		parent::__construct();
+    public function __construct()
+    {
+        parent::__construct();
 
-		$this->model      = VSSettingBackend::getInstance();
-		$this->groupModel = VSSettingGroupBackend::getInstance();
-	}
+        $this->model      = VSSettingBackend::getInstance();
+        $this->groupModel = VSSettingGroupBackend::getInstance();
+    }
 
-	public function index() {
-		$data = $this->model->get(array(
-			'settings_id',
-			'settings_key',
-			'settings_value',
-			'settings_description',
-		));
-		$listGroupLv1 = $this->groupModel->get(
-			array(
-				'setting_groups_id',
-				'setting_groups_name',
-			),
-			array('setting_groups_parent_id' => '0')
-		);
+    public function index()
+    {
+        // $this->groupModel->getAllABC();
 
-		$listGroupLv2 = array();
-		if (!empty($listGroupLv1)) {
-			$listGroupLv2 = $this->groupModel->get(
-				array(
-					'setting_groups_id',
-					'setting_groups_name',
-				),
-				array('setting_groups_parent_id' => $listGroupLv1[0]['setting_groups_id'])
-			);
-		}
+        $data = $this->model->get(array(
+            'settings_id',
+            'settings_key',
+            'settings_value',
+            'settings_description',
+        ));
+        $listGroupLv1 = $this->groupModel->get(
+            array(
+                'setting_groups_id',
+                'setting_groups_name',
+            ),
+            array('setting_groups_parent_id' => '0')
+        );
 
-		$arrSelect = array(
-			'settings_id',
-			'settings_field_type',
-			'settings_type',
-			'settings_key',
-			'settings_value',
-			'settings_description',
-		);
-		if (empty($listGroupLv2) && !empty($listGroupLv1)) {
-			$listSetting = $this->model->get(
-				$arrSelect,
-				array('settings_setting_groups_id' => $listGroupLv1[0]['setting_groups_id'])
-			);
-		} else {
-			foreach ($listGroupLv2 as $k => $v) {
-				$listGroupLv2[$k]['listSetting'] = $this->model->get(
-					$arrSelect,
-					array('settings_setting_groups_id' => $v['setting_groups_id'])
-				);
-			}
-		}
+        $listGroupLv2 = array();
+        if (!empty($listGroupLv1)) {
+            $listGroupLv2 = $this->groupModel->get(
+                array(
+                    'setting_groups_id',
+                    'setting_groups_name',
+                ),
+                array('setting_groups_parent_id' => $listGroupLv1[0]['setting_groups_id'])
+            );
+        }
 
-		$this->view->make(array(
-			'listGroupLv1' => $listGroupLv1,
-			'listGroupLv2' => $listGroupLv2,
-			'listSetting'  => $listSetting,
-		));
-	}
+        $arrSelect = array(
+            'settings_id',
+            'settings_field_type',
+            'settings_type',
+            'settings_key',
+            'settings_value',
+            'settings_description',
+        );
+        if (empty($listGroupLv2) && !empty($listGroupLv1)) {
+            $listSetting = $this->model->get(
+                $arrSelect,
+                array('settings_setting_groups_id' => $listGroupLv1[0]['setting_groups_id'])
+            );
+        } else {
+            foreach ($listGroupLv2 as $k => $v) {
+                $listGroupLv2[$k]['listSetting'] = $this->model->get(
+                    $arrSelect,
+                    array('settings_setting_groups_id' => $v['setting_groups_id'])
+                );
+            }
+        }
 
-	public function group() {
-		$id = VSRequest::vs(2);
+        $this->view->make(array(
+            'listGroupLv1' => $listGroupLv1,
+            'listGroupLv2' => $listGroupLv2,
+            'listSetting'  => $listSetting,
+        ));
+    }
 
-		$data = $this->model->get(array(
-			'settings_id',
-			'settings_key',
-			'settings_value',
-			'settings_description',
-		));
-		$listGroupLv1 = $this->groupModel->get(
-			array(
-				'setting_groups_id',
-				'setting_groups_name',
-			),
-			array('setting_groups_parent_id' => '0')
-		);
+    public function group()
+    {
+        $id = VSRequest::vs(2);
 
-		$listGroupLv2 = array();
-		if (!empty($listGroupLv1)) {
-			$listGroupLv2 = $this->groupModel->get(
-				array(
-					'setting_groups_id',
-					'setting_groups_name',
-				),
-				array('setting_groups_parent_id' => $id)
-			);
-		}
+        $data = $this->model->get(array(
+            'settings_id',
+            'settings_key',
+            'settings_value',
+            'settings_description',
+        ));
+        $listGroupLv1 = $this->groupModel->get(
+            array(
+                'setting_groups_id',
+                'setting_groups_name',
+            ),
+            array('setting_groups_parent_id' => '0')
+        );
 
-		$arrSelect = array(
-			'settings_id',
-			'settings_field_type',
-			// 'settings_type',
-			'settings_key',
-			'settings_value',
-			'settings_description',
-		);
-		if (empty($listGroupLv2) && !empty($listGroupLv1)) {
-			$listSetting = $this->model->get(
-				$arrSelect,
-				array('settings_setting_groups_id' => $id)
-			);
-		} else {
-			foreach ($listGroupLv2 as $k => $v) {
-				$listGroupLv2[$k]['listSetting'] = $this->model->get(
-					$arrSelect,
-					array('settings_setting_groups_id' => $v['setting_groups_id'])
-				);
-			}
-		}
+        $listGroupLv2 = array();
+        if (!empty($listGroupLv1)) {
+            $listGroupLv2 = $this->groupModel->get(
+                array(
+                    'setting_groups_id',
+                    'setting_groups_name',
+                ),
+                array('setting_groups_parent_id' => $id)
+            );
+        }
 
-		$this->view->render('Setting/index', array(
-			'listGroupLv1' => $listGroupLv1,
-			'listGroupLv2' => $listGroupLv2,
-			'listSetting'  => $listSetting,
-		));
-	}
+        $arrSelect = array(
+            'settings_id',
+            'settings_field_type',
+            // 'settings_type',
+            'settings_key',
+            'settings_value',
+            'settings_description',
+        );
+        if (empty($listGroupLv2) && !empty($listGroupLv1)) {
+            $listSetting = $this->model->get(
+                $arrSelect,
+                array('settings_setting_groups_id' => $id)
+            );
+        } else {
+            foreach ($listGroupLv2 as $k => $v) {
+                $listGroupLv2[$k]['listSetting'] = $this->model->get(
+                    $arrSelect,
+                    array('settings_setting_groups_id' => $v['setting_groups_id'])
+                );
+            }
+        }
 
-	public function postIndex() {
-		// $this->saveGroup();
-	}
+        $this->view->render('Setting/index', array(
+            'listGroupLv1' => $listGroupLv1,
+            'listGroupLv2' => $listGroupLv2,
+            'listSetting'  => $listSetting,
+        ));
+    }
 
-	public function postGroup() {
-		$groupData = $this->validate->run($this->request->post(), array(
-			'setting_groups_key'  => 'required',
-			'setting_groups_name' => 'required',
-		));
+    public function postIndex()
+    {
+        // $this->saveGroup();
+    }
 
-		if ($groupData === false) {
-			$this->setErrors($this->validate->getErrors($this));
-			$this->view->render('Setting/index', array(
-				'groupData' => $this->request->post(),
-			));
-			return;
-		}
+    public function postGroup()
+    {
+        $groupData = $this->validate->run($this->request->post(), array(
+            'setting_groups_key'  => 'required',
+            'setting_groups_name' => 'required',
+        ));
 
-		if (!$this->groupModel->insertGroup($groupData)) {
-			$errorMsg = $this->lang->t(VSRequest::vs(0) . '_groups_insert_error', "Có lỗi xảy ra trong quá trình thêm nhóm cấu hình");
-			$this->setErrors($errorMsg);
-			$this->view->render('Setting/index', array(
-				'groupData' => $groupData,
-			));
-			return;
-		}
+        if ($groupData === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->render('Setting/index', array(
+                'groupData' => $this->request->post(),
+            ));
+            return;
+        }
 
-		$this->setMessage($this->lang->t(VSRequest::vs(0) . '_groups_add_success', "Thêm nhóm cấu hình thành công"));
+        if (!$this->groupModel->insertGroup($groupData)) {
+            $errorMsg = $this->lang->t(VSRequest::vs(0) . '_groups_insert_error', "Có lỗi xảy ra trong quá trình thêm nhóm cấu hình");
+            $this->setErrors($errorMsg);
+            $this->view->render('Setting/index', array(
+                'groupData' => $groupData,
+            ));
+            return;
+        }
 
-		VSRedirect::to(VSRequest::vs(0));
-	}
+        $this->setMessage($this->lang->t(VSRequest::vs(0) . '_groups_add_success', "Thêm nhóm cấu hình thành công"));
 
-	public function postUpdateSingle() {
-		$key   = $this->request->post('key');
-		$value = $this->request->post('value');
+        VSRedirect::to(VSRequest::vs(0));
+    }
 
-		$this->model->update(
-			array('settings_value' => $value),
-			array('settings_key' => $key)
-		);
+    public function postUpdateSingle()
+    {
+        $key   = $this->request->post('key');
+        $value = $this->request->post('value');
 
-		$this->model->updateCacheFile($key, $value);
+        $this->model->update(
+            array('settings_value' => $value),
+            array('settings_key' => $key)
+        );
 
-		echo $this->lang->t(VSRequest::vs(0) . '_update_success', "Cập nhật cấu hình thành công");
-	}
+        $this->model->updateCacheFile($key, $value);
 
-	public function postDeleteSingle() {
-		$key = $this->request->post('key');
+        echo $this->lang->t(VSRequest::vs(0) . '_update_success', "Cập nhật cấu hình thành công");
+    }
 
-		$this->model->deleteByWhere(
-			array('settings_key' => $key)
-		);
+    public function postDeleteSingle()
+    {
+        $key = $this->request->post('key');
 
-		$this->model->removeCacheFile($key);
+        $this->model->deleteByWhere(
+            array('settings_key' => $key)
+        );
 
-		echo $this->lang->t(VSRequest::vs(0) . '_delete_success', "Xóa cấu hình thành công");
-	}
+        $this->model->removeCacheFile($key);
+
+        echo $this->lang->t(VSRequest::vs(0) . '_delete_success', "Xóa cấu hình thành công");
+    }
 }

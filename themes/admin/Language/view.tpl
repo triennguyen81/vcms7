@@ -33,5 +33,67 @@ function viewgroup(group) {
         $("#group-items").html(data);
     });
 }
+
+function saveLangItem(btn) {
+    blockPage();
+
+    var key = btn.val();
+    var value = $('#li-' + key).val();
+    var langid = {{ langid }};
+    var langtype = '{{ langtype }}';
+
+    var request = $.ajax({
+        url: "{{ MODULE_URL }}saveitem",
+        method: "POST",
+        data: { langid: langid, langtype: langtype, key : key, value : value }
+    });
+
+    request.done(function(msg) {
+        alert(msg);
+    });
+
+    request.fail(function( jqXHR, textStatus ) {
+        alert( "Request failed: " + textStatus );
+    });
+
+    unBlockPage();
+    btn.attr('disabled','disabled');
+}
+
+$(document).ready(function(){
+    $('#group-items').on('change','textarea', function() {
+        key = $(this).attr('id');
+        btnkey = key.replace("li-","btn-");
+        $('#'+btnkey).removeAttr('disabled');
+        saveLangItem($('#'+btnkey));
+    });
+
+    $('#group-items').on('click','.btn-save',function(){
+        saveLangItem($(this));
+    });
+
+    $('#group-items').on('click','.btn-delete', function(){
+        blockPage();
+
+        var key = $(this).val();
+
+        var request = $.ajax({
+            url: "{{ MODULE_URL }}deleteItem",
+            method: "POST",
+            data: { key : key, langtype: '{{ langtype }}' }
+        });
+
+        request.done(function(msg) {
+            alert(msg);
+            $('#frm_' + key).remove();
+        });
+
+        request.fail(function( jqXHR, textStatus ) {
+            alert( "Request failed: " + textStatus );
+        });
+
+        unBlockPage();
+    });
+});
 </script>
 {% endblock %}

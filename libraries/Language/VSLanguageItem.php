@@ -153,6 +153,70 @@ class VSLanguageItem extends VSModelBackend
         return $value;
     }
 
+    public function getItem($langItemKey,$langItemType,$languageId) {
+        if(empty($langItemKey) || empty($langItemType) || empty($languageId)) {
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Language item key, type, language id must be specified to get it");
+        }
+
+        $langItemData = $this->get(array(),array(
+            $this->_fieldPrefix.'key' => $langItemKey,
+            $this->_fieldPrefix.'type'=> $langItemType=='admin'?0:1,
+            $this->_fieldPrefix.'languages_id' => $languageId
+        ));
+
+        if(empty($langItemData)) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - There is no item with specified id");
+            return;
+        }
+
+        $langItem = $this->_entity->init(current($langItemData));
+        $this->_items[$langItem->getKey()] = $langItem;
+
+        return $langItem;
+    }
+
+    public function set($languageId,$langType,$key,$value="") {
+        if(empty($key) || empty($languageId) || empty($langType)) {
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Key must be specified to set language item");
+        }
+
+        $langGroup = current(explode("_", $key));
+        $langItem = $this->getItem($key,$langType,$languageId);
+
+        // If this item not existed, insert it
+        if(empty($langItem)) {
+            $itemData = array(
+                $this->_fieldPrefix.'languages_id' => $languageId,
+                $this->_fieldPrefix.'group' => $langGroup,
+                $this->_fieldPrefix.'type'  => $langType=='admin'?0:1,
+                $this->_fieldPrefix.'key'   => $key,
+                $this->_fieldPrefix.'value' => $value
+            );
+// ddd($itemData);
+            $langItemId = $this->insertItem($itemData);
+
+            if(empty($langItemId)) {
+                VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while insert language item: ".__LINE__);
+                return false;
+            }
+        }
+        else {
+            $langItem->setValue($value);
+            $result = $this->update($langItem->getMappingData(),array($this->_primaryKey => $langItem->getId()));
+            if($result===false) {
+                VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while update language item: ".__LINE__);
+                return false;
+            }
+        }
+
+        if(!$this->_writeFile($key, $value)) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while writing language item to file".__LINE__);
+            return false;
+        }
+
+        return true;
+    }
+
     /**
 	 * Set value for a language item.
 	 * @param $key (string) - item key, must have language group prefix (Ex: global_).
