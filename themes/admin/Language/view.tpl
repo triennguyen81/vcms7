@@ -25,6 +25,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
+{% include 'partials/confirm.tpl' %}
 <script>
 function viewgroup(group) {
     url = '{{ MODULE_URL }}viewgroup/';// + group + '/{{ language.getId }}/{{ langtype }}';
@@ -78,14 +79,14 @@ $(document).ready(function(){
         var key = $(this).val();
 
         var request = $.ajax({
-            url: "{{ MODULE_URL }}deleteItem",
+            url: "{{ MODULE_URL }}deleteitem",
             method: "POST",
             data: { key : key, langtype: '{{ langtype }}' }
         });
 
         request.done(function(msg) {
             alert(msg);
-            $('#frm_' + key).remove();
+            $('#tr-' + key).remove();
         });
 
         request.fail(function( jqXHR, textStatus ) {

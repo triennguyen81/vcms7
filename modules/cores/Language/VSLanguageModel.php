@@ -16,10 +16,19 @@ class VSLanguageModel extends VSLanguage
         $this->_langItemModel = VSModel::getInstance()->load($this,"VSLanguageItemModel");
     }
 
-    public function saveItem($langItemKey, $langItemValue,$languageId, $languageType) {
+    public function deleteItem($langItemKey,$langType) {
+        if(empty($langItemKey) || empty($langType)) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - Language item key & type must be specified to delete: ".__LINE__);
+            return;
+        }
+
+        return $this->_langItemModel->deleteItem($langItemKey,$langType);
+    }
+
+    public function saveItem($langItemKey, $langItemValue,$languageId, $langType) {
         $language = $this->getLanguage($languageId);
 
-        return $this->_langItemModel->saveItem($langItemKey, $langItemValue,$languageType,$language);
+        return $this->_langItemModel->saveItem($langItemKey, $langItemValue,$langType,$language);
     }
 
     public function getItems($languageId,$langType,$langGroup) {

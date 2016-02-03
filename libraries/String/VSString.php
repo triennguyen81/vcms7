@@ -92,6 +92,10 @@ class VSString
         return '?vs=' . strtolower($moduleName);
     }
 
+    public static function getLibraryPath($libName="") {
+        return VS_LIBS_PATH . $libName.DS;
+    }
+
     public static function getLibraryName($className = '')
     {
         $libraryName = str_replace(array(
