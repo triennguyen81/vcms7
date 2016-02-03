@@ -80,13 +80,13 @@
                         {% for menu in menus %}<tr>
                             <td><b>{{ menu.getTitle() }}</b></td>
                             <td><a href="{{ MODULE_URL }}edit/{{ menu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                            <td><a href="{{ MODULE_URL }}delete/{{ menu.getId() }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                            <td><a data-objact="delete" data-objname="{{ menu.getTitle }}" data-objid="{{ menu.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                             </tr>
                             {% if menu.hasChild() %}
                                 {% for childmenu in menu.getChildren() %}<tr>
                                     <td><i class="fa fa-angle-double-right">&nbsp;</i> {{ childmenu.getTitle() }}</td>
                                     <td><a href="{{ MODULE_URL }}edit/{{ childmenu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                                    <td><a href="{{ MODULE_URL }}delete/{{ childmenu.getId() }}"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                                    <td><a data-objact="delete" data-objname="{{ childmenu.getTitle }}" data-objid="{{ childmenu.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
                                 </tr>{% endfor %}
                             {% endif %}
                         {% endfor %}
@@ -94,9 +94,9 @@
                 </div>
             </div>
         </div>
-
 {% endblock %}
 {% block custom_js %}
+{% include 'partials/confirm.tpl' %}
 <!-- Bootstrap-Iconpicker Iconset for Font Awesome -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/iconset/iconset-fontawesome-4.2.0.min.js"></script>
 <!-- Bootstrap-Iconpicker -->

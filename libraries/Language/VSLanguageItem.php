@@ -192,7 +192,7 @@ class VSLanguageItem extends VSModelBackend
                 $this->_fieldPrefix.'key'   => $key,
                 $this->_fieldPrefix.'value' => $value
             );
-ddd($itemData);
+// ddd($itemData);
             $langItemId = $this->insertItem($itemData);
 
             if(empty($langItemId)) {

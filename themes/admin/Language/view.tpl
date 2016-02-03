@@ -72,15 +72,15 @@ $(document).ready(function(){
         saveLangItem($(this));
     });
 
-    $('.btn-danger').click(function(){
+    $('#group-items').on('click','.btn-delete', function(){
         blockPage();
 
         var key = $(this).val();
 
         var request = $.ajax({
-            url: "{{ MODULE_URL }}DeleteSingle",
+            url: "{{ MODULE_URL }}deleteItem",
             method: "POST",
-            data: { key : key}
+            data: { key : key, langtype: '{{ langtype }}' }
         });
 
         request.done(function(msg) {
