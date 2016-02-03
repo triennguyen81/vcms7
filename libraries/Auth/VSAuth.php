@@ -229,8 +229,8 @@ class VSAuth
     {
         try {
             $data   = array('admin_last_login' => date('Y-m-d H:i:s'));
-            $where  = array('admin_failed_logins_admin_id' => $admin_id);
-            $result = $this->model_failed_login->update($where);
+            $where  = array('admin_id' => $admin_id);
+            $result = $this->model->update($data, $where);
         } catch (PDOException $ex) {
             return false;
         }
