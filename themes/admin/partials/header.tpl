@@ -25,11 +25,13 @@
                     <ul class="dropdown-menu">
                         <!-- Menu Footer-->
                         <li class="user-footer">
+                            {% if SESSION.get('admin_id') != 'root' %}
                             <div class="pull-left">
-                                <a href="#" class="btn btn-default btn-flat">Tài khoản</a>
+                                <a href="{{ MODULE_URL }}edit/{{ SESSION.get('admin_id') }}" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
                             </div>
+                            {% endif %}
                             <div class="pull-right">
-                                <a href="{{ BASE_URL }}{{ BASE_ADMIN }}{{ BASE_MODULE }}/logout" class="btn btn-default btn-flat">Thoát</a>
+                                <a href="{{ BASE_URL }}{{ BASE_ADMIN }}{{ BASE_MODULE }}/logout" class="btn btn-default btn-flat">{{ LANG.t('admin_logout','Thoát') }}</a>
                             </div>
                         </li>
                     </ul>
