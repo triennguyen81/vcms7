@@ -88,7 +88,7 @@
         </div><!-- .col-md-4 -->
         
         {% if listSetting %}
-            <form role="form" action="{{ MODULE_URL }}MultiUpdate" method="post">
+            <form id="frm_list_setting" role="form" action="{{ MODULE_URL }}MultiUpdate" method="post">
             <div class="col-md-8">
                 <div class="box box-info">
                     <div class="box-header width-border">
@@ -105,7 +105,7 @@
                                 {% if s.settings_description %}<p class="help-block">{{ s.settings_description }}</p>{% endif %}
                                 <div class="input-group">
                                     <div class="input-group-addon">
-                                        <input name="list_setting[]" class="minimal" type="checkbox" value="{{ s.settings_key }}">
+                                        <input name="list_setting[]" class="minimal chk_setting_item" type="checkbox" value="{{ s.settings_key }}">
                                     </div>
                                     {% if s.settings_field_type == 'text' %}
                                         <input id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">                         
@@ -228,6 +228,23 @@ $(document).ready(function(){
     });*/
 });
 
-function 
+function initCheckAll(frm, chkAll, chkItems) {
+    var $ChkAll = $(chkAll);
+    var $ChkItems = $(frm + ' ' + chkItems);
+
+    $ChkAll.on('ifChecked ifUnchecked', function(event) {
+        if (event.type == 'ifChecked') {
+            $ChkItems.iCheck('check');
+        } else {
+            $ChkItems.iCheck('uncheck');
+        }
+    });
+}
+
+{% if listSetting %}
+initCheckAll('#frm_list_setting', '#pick_all_setting', '.chk_setting_item');
+{% else %}
+
+{% endif %}
 </script>
 {% endblock custom_js %}

@@ -1,0 +1,99 @@
+{% extends 'layout.tpl' %}
+{% block header %}{{ LANG.t('language_index_header',"Quản lý ngôn ngữ") }}: <b>{{ language.getName }}</b> ({{ language.getNative }}){% endblock %}
+{% block body %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="box box-info">
+            <div class="box-header width-border">
+                <i class="fa fa-bars text-light-blue"></i>
+                <h3 class="box-title">{{ LANG.t('language_group_list',"Danh Sách Nhóm Từ") }}</h3>
+            </div>
+            <div class="box-body">
+                <p>{{ LANG.t('language_choose_group',"Chọn nhóm từ để chỉnh sửa hoặc dịch") }}</p>
+                <ul>
+                {% for group in groups %}
+                <li><a href="javascript:viewgroup('{{ group }}')">{{ group }}</a></li>
+                {% endfor %}
+                </ul>
+            </div>
+            <div class="box-footer"></div>
+        </div>
+    </div>
+    <div id="group-items" class="col-md-9">
+{% include 'Language/item.tpl' %}
+    </div>
+</div>
+{% endblock %}
+{% block custom_js %}
+<script>
+function viewgroup(group) {
+    url = '{{ MODULE_URL }}viewgroup/';// + group + '/{{ language.getId }}/{{ langtype }}';
+    $.get(url,{ group: group, languageid: '{{language.getId}}', langtype: '{{ langtype }}'})
+    .done(function(data) {
+        $("#group-items").html(data);
+    });
+}
+
+function saveLangItem(btn) {
+    blockPage();
+
+    var key = btn.val();
+    var value = $('#li-' + key).val();
+    var langid = {{ langid }};
+    var langtype = '{{ langtype }}';
+
+    var request = $.ajax({
+        url: "{{ MODULE_URL }}saveitem",
+        method: "POST",
+        data: { langid: langid, langtype: langtype, key : key, value : value }
+    });
+
+    request.done(function(msg) {
+        alert(msg);
+    });
+
+    request.fail(function( jqXHR, textStatus ) {
+        alert( "Request failed: " + textStatus );
+    });
+
+    unBlockPage();
+    btn.attr('disabled','disabled');
+}
+
+$(document).ready(function(){
+    $('#group-items').on('change','textarea', function() {
+        key = $(this).attr('id');
+        btnkey = key.replace("li-","btn-");
+        $('#'+btnkey).removeAttr('disabled');
+        saveLangItem($('#'+btnkey));
+    });
+
+    $('#group-items').on('click','.btn-save',function(){
+        saveLangItem($(this));
+    });
+
+    $('#group-items').on('click','.btn-delete', function(){
+        blockPage();
+
+        var key = $(this).val();
+
+        var request = $.ajax({
+            url: "{{ MODULE_URL }}deleteItem",
+            method: "POST",
+            data: { key : key, langtype: '{{ langtype }}' }
+        });
+
+        request.done(function(msg) {
+            alert(msg);
+            $('#frm_' + key).remove();
+        });
+
+        request.fail(function( jqXHR, textStatus ) {
+            alert( "Request failed: " + textStatus );
+        });
+
+        unBlockPage();
+    });
+});
+</script>
+{% endblock %}

@@ -23,14 +23,6 @@ class VSLanguageBackend extends VSLanguage
 
     public function __construct()
     {
-        /*$this->_config = VSConfig::getInstance();
-
-        // No language code from admin? Getting default config
-        if (!$langCode = $this->_config->getSetting('LANG_ADMIN')) {
-        // Even no language code in config?
-        $langCode = $this->__defaultLangCode;
-        // $this->_config->setSetting("LANG_ADMIN", $langCode, 'SITE');
-        }*/
         $this->_setLangCode(VSSettingBackend::s('global_admin_lang', $this->__defaultLangCode));
         $this->_setLangType("admin");
 

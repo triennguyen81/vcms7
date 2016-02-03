@@ -36,7 +36,7 @@ $(function() {
 
 function blockPage()
 {
-	$.blockUI({ 
+	$.blockUI({
         message: '<h1>{{ LANG.t("global_block_page_msg", "Processing...") }}</h1>',
         baseZ: 999999,
         css: {
