@@ -51,7 +51,10 @@ class VSString
 
     public static function getModulePath($className = '')
     {
-        $moduleName     = self::getModuleName($className);
+        $moduleName = self::getModuleName($className);
+        /*if (strpos($className, 'Failed')) {
+        s($moduleName);exit;
+        }*/
         $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
         $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
         if (!empty($coreModules) && is_array($coreModules) && in_array($moduleName, $coreModules)) {
@@ -95,7 +98,7 @@ class VSString
             BACKEND . CONTROLLER,
             FRONTEND . CONTROLLER,
             MODEL, BACKEND, FRONTEND,
-            VS, ENTITY,'Item'
+            VS, ENTITY, 'Item',
         ), '', $className);
         return $libraryName;
     }

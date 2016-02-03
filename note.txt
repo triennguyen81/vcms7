@@ -87,7 +87,6 @@
 - Example: PKT: 10 người - 2 design
                 - 8 lập trình -> 3 support
     => Group: NVKT
-    => Roles: NVKT
     => Roles: Support
 - Developer account có quyền super nhưng account khác
 - Menus

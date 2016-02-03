@@ -13,9 +13,36 @@ class VSLanguageModel extends VSLanguage
     public function __construct()
     {
         parent::__construct();
+        $this->_langItemModel = VSModel::getInstance()->load($this,"VSLanguageItemModel");
     }
 
-    public function getLanguageById($languageId=0) {
+    public function saveItem($langItemKey, $langItemValue,$languageId, $languageType) {
+        $language = $this->getLanguage($languageId);
+
+        return $this->_langItemModel->saveItem($langItemKey, $langItemValue,$languageType,$language);
+    }
+
+    public function getItems($languageId,$langType,$langGroup) {
+        return $this->_langItemModel->getItems($languageId,$langType,$langGroup);
+    }
+
+    /**
+     * Get group of lang items. Always get group of default language
+     * @param $languageId - Id of language want to get groups.
+     * @param $langType - Admin or public type.
+     * @return array - group of lang items.
+     */
+    public function getGroups($languageId,$langType) {
+        if(is_null($langType)) {
+            throw new Exception(__CLASS__."::".__FUNCTION__." - Language type must be specified to get language group");
+        }
+
+        $languageType = ($langType=='admin')?0:1;
+
+        return $this->_langItemModel->getGroups($languageId,$languageType);
+    }
+
+    public function getLanguage($languageId=0) {
         $languageId = intval($languageId);
 
         if(isset($this->__languages[$languageId])) return $this->__languages[$languageId];
