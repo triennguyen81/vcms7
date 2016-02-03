@@ -11,6 +11,7 @@ cho dữ liệu ra vào đối với get & set.
 * Các class thừa kế VSEntity đều phải được load thông qua class extends từ VSModel.
 Tham khảo /modules/cores/Adminmenu/VSAdminmenuEntity.php
 * Call:
+- Trường hợp load thông thường từ model của module.
 $this->entity = VSEntity::getInstance()->load($this);
 * Khi load Entity mà load thẳng VSEntity
 $this->_entity = clone VSEntity::getInstance()->load($this, 'VSEntity');
