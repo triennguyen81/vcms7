@@ -10,7 +10,7 @@ class VSDebug
 {
     public function __construct()
     {
-        if (VSConfig::getDebug('debug')) {
+        if (VSSettingBackend::s('global_debug', '1')) {
             Debugger::enable(Debugger::DEVELOPMENT, VS_LOGS_PATH);
         } else {
             Debugger::enable(Debugger::PRODUCTION, VS_LOGS_PATH);
