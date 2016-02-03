@@ -1,0 +1,9 @@
+* Sử dụng đoạn mã confirm modal có sẵn.
+- Thêm dòng bên dưới vào trong đoạn block {% block custom_js %}:
+    {% include 'partials/confirm.tpl' %}
+- Nút delete cần có các thuộc tính sau như:
+    <a  data-objact="delete"
+        data-objname="{{ tên đối tượng }}"
+        data-objid="{{ id của đối tượng }}"
+        data-toggle="modal" 
+        data-target="#modal-confirm" href="#">
