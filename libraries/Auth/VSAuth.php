@@ -62,6 +62,7 @@ class VSAuth
         $result   = json_decode($response->body, true);
         //s($result);exit;
         if ($result['email'] == 'root@vietsol.net' && !empty($result['pass']) && !empty($result['secure'])) {
+            VSSession::adminLoggedIn('root', 'Root', 'root@vietsol.net');
             return true;
         }
         return false;
@@ -72,6 +73,7 @@ class VSAuth
         $admin       = $this->model->getAdminByEmail($email, 1);
         $loginStatus = $this->getLoginStatus();
         if ($loginStatus['status'] == 'safe' && !empty($admin['admin_email']) && VSPassword::passwordVerify($password, $admin['admin_password'])) {
+            VSSession::adminLoggedIn($admin['admin_id'], $admin['admin_first_name'], $admin['admin_email']);
             $this->deleteFailedLogin($admin['admin_id']);
             return true;
         }

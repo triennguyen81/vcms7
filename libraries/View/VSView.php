@@ -50,11 +50,6 @@ class VSView
         self::$__templateEngine->addGlobal($key, $value);
     }
 
-    public function setGlobal($key, $group)
-    {
-        self::addGlobal('SETTING_' . $key, VSConfig::getSetting($key, $group));
-    }
-
     public function make($viewData = array())
     {
         $trace     = debug_backtrace();
