@@ -11,6 +11,7 @@ class VSLanguage extends VSModelBackend {
 	private $__langCode = "";
 	private $__langType = "";
 	private $__langPath = "";
+	private $__language = null;
 	protected $_languages = array();
 
 	private $_langItemModel = null;
@@ -52,9 +53,9 @@ class VSLanguage extends VSModelBackend {
 		// Setting language path for language item
 		$this->_langItemModel->setLangPath($this->__langPath);
 		// Getting language by code
-		$language = $this->getLanguageByCode($this->__langCode);
+		$this->__language = $this->getLanguageByCode($this->__langCode);
 		// Set language id for language item to pull data later
-		$this->_langItemModel->setLanguageId($language->getId());
+		$this->_langItemModel->setLanguageId($this->__language->getId());
 		// Set language type for language item to pull data later
 		$this->_langItemModel->setLangType($this->__langType);
 	}
@@ -80,5 +81,13 @@ class VSLanguage extends VSModelBackend {
 			throw new Exception(__CLASS__."::".__FUNCTION__." - Language item model isn't loaded");
 		}
 		return $this->_langItemModel->getItemValue($key,$defaultValue);
+	}
+
+	public function set($key, $value = "") {
+		if(empty($key)) {
+			throw new Exception(__CLASS__."::".__FUNCTION__." - Key must be specified to set language item");
+		}
+
+		return $this->_langItemModel->set($this->__language->getId(),$this->__langType,$key,$value);
 	}
 }
