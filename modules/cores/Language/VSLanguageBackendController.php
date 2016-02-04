@@ -25,6 +25,19 @@ class VSLanguageBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
+    public function postDeleteItem() {
+        $langItemKey = $this->request->post('key');
+        $langType = $this->request->post('langtype');
+        $result = $this->model->deleteItem($langItemKey,$langType);
+
+        if(empty($result)) {
+            echo $this->lang->t('language_delete_item_error',"Có lỗi xảy ra trong quá trình xoá đoạn văn bản");
+            return;
+        }
+
+        echo $this->lang->t('language_delete_item_success',"Xoá đoạn văn bản thành công: ").$langItemKey;
+    }
+
     public function postSaveItem() {
         $languageId = $this->request->post('langid');
         $langType = $this->request->post('langtype');
@@ -38,7 +51,7 @@ class VSLanguageBackendController extends VSControllerBackend
             return;
         }
 
-        echo $this->lang->t('language_save_item_success',"Đoạn văn bản đã được lưu thành công");
+        echo $this->lang->t('language_save_item_success',"Đoạn văn bản đã được lưu thành công: ").$langItemKey;
     }
 
     public function viewGroup() {

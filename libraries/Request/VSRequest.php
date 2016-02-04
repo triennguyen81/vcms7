@@ -8,7 +8,7 @@ Requests::register_autoloader();
 
 class VSRequest {
 	private static $__instance = null;
-	private static $__vs = array();
+	private static $__vs       = array();
 	/**
 	 * The key that indicates an 'overridden' request method.
 	 * Typically used to support methods over a REST API. e.g. PUT.
@@ -45,16 +45,16 @@ class VSRequest {
 	 */
 	protected static $formats = array(
 		'html' => array('text/html', 'application/xhtml+xml'),
-		'txt' => array('text/plain'),
-		'js' => array('application/javascript',
+		'txt'  => array('text/plain'),
+		'js'   => array('application/javascript',
 			'application/x-javascript', 'text/javascript'),
-		'css' => array('text/css'),
+		'css'  => array('text/css'),
 		'json' => array('application/json', 'application/x-json'),
-		'xml' => array('text/xml', 'application/xml',
+		'xml'  => array('text/xml', 'application/xml',
 			'application/x-xml'),
-		'rdf' => array('application/rdf+xml'),
+		'rdf'  => array('application/rdf+xml'),
 		'atom' => array('application/atom+xml'),
-		'rss' => array('application/rss+xml'),
+		'rss'  => array('application/rss+xml'),
 	);
 
 	/**
@@ -89,6 +89,9 @@ class VSRequest {
 		if (empty(self::$__vs[1])) {
 			self::$__vs[1] = DEFAULT_ADMIN_ACTION;
 		}
+		if (!array_key_exists($index, self::$__vs)) {
+			return null;
+		}
 		return self::$__vs[$index];
 	}
 
@@ -107,7 +110,7 @@ class VSRequest {
 		if (!empty(self::$__vs)) {
 			//$ex             = explode(SLASH, $vs);
 			//$moduleName     = !empty($ex[0]) ? $ex[0] : '';
-			$moduleName = self::vs(0) ? self::vs(0) : '';
+			$moduleName     = self::vs(0) ? self::vs(0) : '';
 			$controllerName = VS . ucfirst($moduleName) . BACKEND . CONTROLLER;
 			//echo $controllerName;exit;
 			return $controllerName;
@@ -125,7 +128,7 @@ class VSRequest {
 			//$ex         = explode(SLASH, $vs);
 			//$moduleName = !empty($ex[0]) ? $ex[0] : '';
 			$moduleName = self::vs(0) ? self::vs(0) : '';
-			$modelName = VS . ucfirst($moduleName) . BACKEND . MODEL;
+			$modelName  = VS . ucfirst($moduleName) . BACKEND . MODEL;
 			//echo $modelName;exit;
 			return $modelName;
 		}
@@ -649,7 +652,7 @@ class VSRequest {
 
 		foreach (array_reverse(explode(',', $terms)) as $part) {
 			if (preg_match("/{$regex}/", $part, $m)) {
-				$quality = isset($m['quality']) ? $m['quality'] : 1;
+				$quality            = isset($m['quality']) ? $m['quality'] : 1;
 				$result[$m['term']] = $quality;
 			}
 		}
