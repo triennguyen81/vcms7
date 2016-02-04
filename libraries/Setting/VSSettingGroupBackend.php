@@ -27,7 +27,7 @@ class VSSettingGroupBackend extends VSModelBackend
     {
         parent::__construct();
 
-        $this->_entity = clone VSEntity::getInstance()->load($this, 'VSSettingGroupEntity');
+        //$this->_entity = clone VSEntity::getInstance()->load($this, 'VSSettingGroupEntity');
     }
 
     /*public function __call($method, $args) {

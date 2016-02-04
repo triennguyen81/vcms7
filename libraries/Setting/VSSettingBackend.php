@@ -29,7 +29,7 @@ class VSSettingBackend extends VSModelBackend
     {
         parent::__construct();
 
-        $this->_entity = clone VSEntity::getInstance()->load($this, 'VSSettingEntity');
+        //$this->_entity = clone VSEntity::getInstance()->load($this, 'VSSettingEntity');
     }
 
     /**
