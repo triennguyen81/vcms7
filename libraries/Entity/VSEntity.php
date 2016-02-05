@@ -159,11 +159,11 @@ class VSEntity
     /**
      * Loading entity.
      * @param $object - Object inherit VSModel.
-     * @param $libName - Entity in library or library name, just use this when load entity in library.
+     * @param $folderName - Folder name to identity entity path.
      * @param $functionName (string) - function want to call after loading Model.
      * @return object - entity object.
      */
-    public function load($object, $libName = '', $functionName = 'index')
+    public function load($object, $folderName = '')
     {
         // Object must be passed to load entity
         if (!is_object($object)) {
@@ -177,11 +177,23 @@ class VSEntity
         // Getting entity path
         $entityClass = "";
         $entityPath  = "";
-        if (!empty($libName)) {
-            $entityClass = VSString::getEntityName($libName);
-            $entityPath  = VSString::getEntityPath($libName);
+        $callerClass = get_class($object);
+        if (!empty($folderName)) {
+            if($folderName == VS.ENTITY) {
+                $entityClass = VS.ENTITY;
+                $entityPath = VSString::getEntityPath($entityClass);
+            }
+            else {
+                $entityClass = VSString::getEntityName($callerClass);
+                $path = VSString::getModulePath($folderName).$entityClass.PHP_EXT;
+                if(file_exists($path)) {
+                    $entityPath = $path;
+                }
+                else {
+                    $entityPath = VSString::getLibraryPath($folderName).$entityClass.PHP_EXT;
+                }
+            }
         } else {
-            $callerClass = get_class($object);
             $entityClass = VSString::getEntityName($callerClass);
             $entityPath  = VSString::getEntityPath($callerClass);
         }
