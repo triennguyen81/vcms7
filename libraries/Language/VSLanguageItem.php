@@ -46,7 +46,7 @@ class VSLanguageItem extends VSModelBackend
 			$this->__loadLanguageFile($langGroup)->save();
 		} catch (Exception $e) {
 			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
-			return false;
+			// return false;
 		}
 
         $langItemData = $this->get(array(),array(
@@ -57,7 +57,7 @@ class VSLanguageItem extends VSModelBackend
         ));
 
         if(!empty($langItemData)) {
-            $langItem = $this->_entity->init($langItemData);
+            $langItem = $this->_entity->init(current($langItemData));
             if(!$this->delete($langItem->getId())) return false;
         }
 

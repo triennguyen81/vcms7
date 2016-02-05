@@ -10,6 +10,14 @@ class VSLanguageItemModel extends VSLanguageItem
         parent::__construct();
     }
 
+    public function deleteItem($key, $langType, $language) {
+        $this->_langPath = VS_LANG_PATH . $langType . DS . strtolower($language->getCode()) . DS;
+        $this->_langType = $langType;
+        $this->_languageId = $language->getId();
+
+        return $this->removeKey($key);
+    }
+
     public function getItemById($langItemId=0) {
         if(empty($langItemId)) {
             throw new Exception(__CLASS__."::".__FUNCTION__." - Language item id must be specified to get it");

@@ -28,10 +28,12 @@ class VSLanguageBackendController extends VSControllerBackend
     public function postDeleteItem() {
         $langItemKey = $this->request->post('key');
         $langType = $this->request->post('langtype');
-        $result = $this->model->deleteItem($langItemKey,$langType);
+        $languageId = $this->request->post('langid');
+
+        $result = $this->model->deleteItem($langItemKey,$langType,$languageId);
 
         if(empty($result)) {
-            echo $this->lang->t('language_delete_item_error',"Có lỗi xảy ra trong quá trình xoá đoạn văn bản");
+            echo 'false';
             return;
         }
 

@@ -203,9 +203,6 @@ class VSEntity
         }
 
         $entity = VSLoad::getInstance()->load($entityClass, $entityPath);
-        if (method_exists($entity, $functionName)) {
-            $entity->$functionName();
-        }
 
         $fieldMeta   = $object->query("SELECT column_name,column_type FROM information_schema.columns WHERE table_name = '" . $object->getTableName() . "'");
         $fieldPrefix = str_replace(TABLE_PREFIX, "", $object->getTableName());

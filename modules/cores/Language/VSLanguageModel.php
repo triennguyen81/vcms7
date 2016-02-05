@@ -16,13 +16,16 @@ class VSLanguageModel extends VSLanguage
         $this->_langItemModel = VSModel::getInstance()->load($this,"VSLanguageItemModel");
     }
 
-    public function deleteItem($langItemKey,$langType) {
-        if(empty($langItemKey) || empty($langType)) {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - Language item key & type must be specified to delete: ".__LINE__);
-            return;
+    public function deleteItem($langItemKey,$langType, $languageId) {
+        if(empty($langItemKey) || empty($langType) || empty($languageId)) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - Language id, type, item key must be specified to delete: ".__LINE__);
+            return false;
         }
 
-        return $this->_langItemModel->deleteItem($langItemKey,$langType);
+        $language = $this->getLanguage($languageId);
+        if(empty($language)) return false;
+
+        return $this->_langItemModel->deleteItem($langItemKey,$langType,$language);
     }
 
     public function saveItem($langItemKey, $langItemValue,$languageId, $langType) {
@@ -57,7 +60,10 @@ class VSLanguageModel extends VSLanguage
         if(isset($this->__languages[$languageId])) return $this->__languages[$languageId];
 
         $languageData = $this->get(array(),array($this->_primaryKey => $languageId));
-        if(empty($languageData)) return false;
+        if(empty($languageData)) {
+            VSDebug::log(__CLASS__."::".__FUNCTION__." - No language with specified id: ".__LINE__);
+            return false;
+        }
 
         $language = clone $this->_entity->init(current($languageData));
         $this->__languages[$language->getId()] = $language;

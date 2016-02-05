@@ -81,12 +81,17 @@ $(document).ready(function(){
         var request = $.ajax({
             url: "{{ MODULE_URL }}deleteitem",
             method: "POST",
-            data: { key : key, langtype: '{{ langtype }}' }
+            data: { key : key, langtype: '{{ langtype }}', langid: {{ langid }} }
         });
 
         request.done(function(msg) {
-            alert(msg);
-            $('#tr-' + key).remove();
+            if(msg == 'false') {
+                alert('{{ LANG.t('language_delete_item_error',"Có lỗi xảy ra trong quá trình xoá đoạn văn bản") }}');
+            }
+            else {
+                alert(msg);
+                $('#tr-' + key).remove();
+            }
         });
 
         request.fail(function( jqXHR, textStatus ) {
