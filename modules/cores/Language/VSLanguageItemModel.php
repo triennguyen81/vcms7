@@ -10,6 +10,35 @@ class VSLanguageItemModel extends VSLanguageItem
         parent::__construct();
     }
 
+    public function searchValue($keyword,$langType) {
+        if(empty($keyword) || empty($langType)) {
+            throw new Exception($this->lang->t('language_search_empty',"Bắt buộc phải truyền vào keyword, language type để tìm kiếm cụm từ"));
+        }
+
+        $checkString = preg_replace('~[^a-z0-9]+~i', '', $keyword);
+        if(strlen($checkString) < 3) {
+            throw new Exception($this->lang->t('language_search_length',"Từ khoá tìm kiếm phải có tối thiểu 3 ký tự thuộc Alphanumeric"));
+        }
+
+        $langType = $langType=='admin'?0:1;
+        // Filter keyword
+        $keyword = preg_replace('/[^a-zA-Z0-9 ]/','', $keyword);
+
+        $searchSql = "SELECT * FROM `".$this->_tableName.
+        "` WHERE MATCH(`".$this->_fieldPrefix."value`) AGAINST('".$keyword."')".
+        " AND `".$this->_fieldPrefix.'type`='.$langType.
+        " ORDER BY `".$this->_fieldPrefix.'key`,`'.$this->_fieldPrefix."languages_id`";
+
+        $langItemData = $this->query($searchSql);
+
+        $langItems = array();
+        foreach($langItemData as $langItem) {
+            $langItems[$langItem[$this->_fieldPrefix.'key']][$langItem[$this->_fieldPrefix.'languages_id']] = $langItem[$this->_fieldPrefix.'value'];
+        }
+
+        return $langItems;
+    }
+
     public function deleteItem($key, $langType, $language) {
         $this->_langPath = VS_LANG_PATH . $langType . DS . strtolower($language->getCode()) . DS;
         $this->_langType = $langType;

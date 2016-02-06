@@ -2,6 +2,14 @@
 
 class VSDir
 {
+    public static function getPath($fileName = "") {
+        return dirname($fileName);
+    }
+
+    public static function getClassPath($className="") {
+        $reflector = new ReflectionClass($className);
+        return self::getPath($reflector->getFileName());
+    }
 
     public static function md5($dir)
     {

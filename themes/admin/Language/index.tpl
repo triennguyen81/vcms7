@@ -48,6 +48,7 @@
                 </div>
             </div>
             <div class="col-md-8">
+                {% include 'Language/quicksearch.tpl' %}
                 <div class="box box-info">
                     <div class="box-header width-border">
                         <i class="fa fa-bars text-light-blue"></i>

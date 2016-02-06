@@ -16,6 +16,10 @@ class VSLanguageModel extends VSLanguage
         $this->_langItemModel = VSModel::getInstance()->load($this,"VSLanguageItemModel");
     }
 
+    public function searchValue($keyword,$langType) {
+        return $this->_langItemModel->searchValue($keyword,$langType);
+    }
+
     public function deleteItem($langItemKey,$langType, $languageId) {
         if(empty($langItemKey) || empty($langType) || empty($languageId)) {
             VSDebug::log(__CLASS__."::".__FUNCTION__." - Language id, type, item key must be specified to delete: ".__LINE__);
@@ -105,8 +109,11 @@ class VSLanguageModel extends VSLanguage
         return clone $this->_entity;
     }
 
-    public function getAll() {
-        $languagesData = $this->get(array(), array(), "ORDER BY ".$this->_primaryKey);
+    public function getAll($active=false) {
+        $condition = array();
+        if($active) $condition = array($this->_fieldPrefix.'status' => 1);
+
+        $languagesData = $this->get(array(), $condition, "ORDER BY ".$this->_primaryKey);
         foreach ($languagesData as $k => $v) {
             $languageItem = clone $this->_entity->init($v);
             $this->__languages[$languageItem->getId()] = $languageItem;

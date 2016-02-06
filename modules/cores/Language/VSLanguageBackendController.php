@@ -25,6 +25,31 @@ class VSLanguageBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
+    public function postSearch() {
+        $keyword = $this->request->post('lang_search_value');
+        $langType = $this->request->post('lang_search_type');
+        $langItems = array();
+
+        try {
+            $langItems = $this->model->searchValue($keyword,$langType);
+        }
+        catch (Exception $e) {
+            $this->setErrors($e->getMessage());
+            VSRedirect::to('language');
+            return;
+        }
+
+        $getActive = $langType=='admin'?false:true;
+
+        $languages = $this->model->getAll($getActive);
+
+        $this->view->render('language/search',array(
+            'languages' => $languages,
+            'langitems' => $langItems,
+            'keyword'   => $keyword
+        ));
+    }
+
     public function postDeleteItem() {
         $langItemKey = $this->request->post('key');
         $langType = $this->request->post('langtype');

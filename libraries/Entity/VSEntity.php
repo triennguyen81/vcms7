@@ -156,6 +156,14 @@ class VSEntity
         return $mappingData;
     }
 
+    public function getEntityName($entityPath="") {
+        $parts = explode("/",$entityPath);
+        $fileName = end($parts);
+        $entityName = strstr($fileName,".",true);
+
+        return $entityName;
+    }
+
     /**
      * Loading entity.
      * @param $object - Object inherit VSModel.
@@ -163,7 +171,7 @@ class VSEntity
      * @param $functionName (string) - function want to call after loading Model.
      * @return object - entity object.
      */
-    public function load($object, $folderName = '')
+    public function load($object)
     {
         // Object must be passed to load entity
         if (!is_object($object)) {
@@ -175,34 +183,11 @@ class VSEntity
         }
 
         // Getting entity path
-        $entityClass = "";
-        $entityPath  = "";
         $callerClass = get_class($object);
-        if (!empty($folderName)) {
-            if($folderName == VS.ENTITY) {
-                $entityClass = VS.ENTITY;
-                $entityPath = VSString::getEntityPath($entityClass);
-            }
-            else {
-                $entityClass = VSString::getEntityName($callerClass);
-                $path = VSString::getModulePath($folderName).$entityClass.PHP_EXT;
-                if(file_exists($path)) {
-                    $entityPath = $path;
-                }
-                else {
-                    $entityPath = VSString::getLibraryPath($folderName).$entityClass.PHP_EXT;
-                }
-            }
-        } else {
-            $entityClass = VSString::getEntityName($callerClass);
-            $entityPath  = VSString::getEntityPath($callerClass);
-        }
+        $entityPath  = VSFile::getEntityPath($callerClass);
+        $entityClass = $this->getEntityName($entityPath);
 
-        if (!file_exists($entityPath)) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not locate entity file: " . $entityPath);
-        }
-
-        $entity = VSLoad::getInstance()->load($entityClass, $entityPath);
+        $entity = clone VSLoad::getInstance()->load($entityClass, $entityPath);
 
         $fieldMeta   = $object->query("SELECT column_name,column_type FROM information_schema.columns WHERE table_name = '" . $object->getTableName() . "'");
         $fieldPrefix = str_replace(TABLE_PREFIX, "", $object->getTableName());
