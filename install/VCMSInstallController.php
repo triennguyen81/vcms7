@@ -100,6 +100,12 @@ class VCMSInstallController
         $this->$action();
     }
 
+    public function complete() {
+        $adminUrl = VSSettingBackend::s('global_base_url').BASE_ADMIN;
+
+        $this->view->render('Themes/complete',array('admin_url' => $adminURL));
+    }
+
     private function __validateInstaller($moduleName = "")
     {
         if(empty($moduleName)) {

@@ -40,7 +40,7 @@ class VSLanguageItem extends VSModelBackend
             throw new Exception("Language id, group, type, key must be specified to get its lang items");
         }
 
-        $langGroup = current(explode("_", $key));
+        $langGroup = strstr($key,"_",true);
 		try {
 			$this->__loadLanguageFile($langGroup)->remove(null, $key);
 			$this->__loadLanguageFile($langGroup)->save();
@@ -103,12 +103,13 @@ class VSLanguageItem extends VSModelBackend
     }
 
     public function getItemValue($key,$defaultValue="") {
-        if (!$key) {
+        if (empty($key)) {
 			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - no key specified to get lang item: " . __LINE__);
+            VSDebug::log("Returning default value: ".$defaultValue);
 			return $defaultValue;
 		}
 
-        $langGroup = current(explode("_", $key));
+        $langGroup = strstr($key,"_",true);
         try {
 			$value = $this->__loadLanguageFile($langGroup)->getString(null, $key);
 		} catch (Exception $e) {
@@ -180,7 +181,7 @@ class VSLanguageItem extends VSModelBackend
             throw new Exception(__CLASS__."::".__FUNCTION__." - Key must be specified to set language item");
         }
 
-        $langGroup = current(explode("_", $key));
+        $langGroup = strstr($key,"_",true);
         $langItem = $this->getItem($key,$langType,$languageId);
 
         // If this item not existed, insert it
@@ -224,7 +225,7 @@ class VSLanguageItem extends VSModelBackend
 	 * @return boolean - TRUE or FALSE
 	 */
 	protected function _writeFile($key, $value) {
-		$langGroup = current(explode("_", $key));
+		$langGroup = strstr($key,"_",true);
 
 		try {
 			$this->__loadLanguageFile($langGroup)->setString(null, $key, $value);

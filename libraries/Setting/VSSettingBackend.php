@@ -35,13 +35,11 @@ class VSSettingBackend extends VSModelBackend {
 	 * @param  [string] $value    [value of setting]
 	 * @return [string]           [return value of setting]
 	 */
-	public static function s($key, $value) {
+	public static function s($key = "", $value = "") {
 		if (empty($key)) {
-			throw new Exception(__METHOD__ . ': Setting key is empty.');
-		}
-
-		if (is_null($value)) {
-			throw new Exception(__METHOD__ . ': Setting value cannot be null.');
+			VSDebug::log(__METHOD__." - no key specified to get setting: " . __LINE__);
+            VSDebug::log("Returning default value: ".$value);
+			return $value;
 		}
 
 		// $type      = VS_ADMIN ? 0 : 2;
