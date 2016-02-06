@@ -2,6 +2,7 @@
 /**
  * Class VSInstallController
  */
+require VS_ROOT_PATH . "install/VCMSInstallerData.php";
 
 class VCMSInstallController
 {
@@ -167,19 +168,83 @@ class VCMSInstallController
             return false;
         }
 
+        if(method_exists($installer,'createData')) {
+            try {
+                $installer->createData();
+            }
+            catch (Exception $e) {
+                $installer->back();
+                $this->setErrors($e->getMessage());
+                $this->redirect('install');
+                return false;
+            }
+        }
+
         $installer->end();
-        $this->setMessage("Tạo schema cho module ".$installer->getClass()." thành công");
+        $this->setMessage("Tạo schema và data cho module ".$installer->getClass()." thành công...");
         $installer = null;
     }
 
+    public function registerModule() {
+        $checkedModules = $this->session->get('checked_modules');
+        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
+        foreach($checkedModules as $moduleName) {
+            $result = $moduleModel->install($moduleName);
+            if($result['type'] === false) {
+                $this->setErrors($result['msg']);
+                $this->redirect('install/registermodule');
+                return;
+            }
+            else {
+                $this->setMessage($result['msg']);
+            }
+        }
+
+        // Creating admin user
+        $adminData = array(
+            'admin_email'    => $this->session->get('admin_email'),
+            'admin_password' => $this->session->get('admin_password')
+        );
+        $adminModel = VSModel::getInstance()->load('VSAdminModel');
+        if(!$adminModel->insert($adminData)) {
+            $this->setErrors('Có lỗi xảy ra trong quá trình tạo tài khoản admin');
+            $this->redirect('install/registermodule');
+            return;
+        }
+
+        $this->setMessage('Tạo tài khoản admin thành công...');
+
+        $this->view->render('Themes/install',array('next' => 'complete'));
+    }
+
+    public function setting() {
+        $webName = $this->session->get('website_name');
+        $webAddress = $this->session->get('website_address');
+
+        $setting = VSSettingBackend::getInstance();
+        $setting->s('global_website_name',$webName);
+        $setting->s('global_base_url',$webAddress);
+        $setting->s('global_admin_lang','vi');
+        $setting->s('global_public_lang','vi');
+        $this->setMessage("Cài đặt setting thành công...");
+
+        $this->view->render('Themes/install',array('next' => 'registermodule'));
+    }
+
     public function install() {
-        $this->view->render('Themes/install',array());
+        $installPart = $this->request->vs(1);
+
+        if($installPart == 'index')
+            $this->view->render('Themes/install',array('next' => 'setting'));
+        else
+            $this->$installPart();
     }
 
     public function postModule()
     {
         $coreModules    = $this->__getCores();
         $checkedModules = $this->request->post('modules');
+        $this->session->set('checked_modules',$checkedModules);
 
         // Check if all core modules have been checked
         $intersectCores = array_intersect($coreModules, $checkedModules);
@@ -192,7 +257,6 @@ class VCMSInstallController
         }
 
         // First validate some necessary modules
-        require VS_ROOT_PATH . "install/VCMSInstallerData.php";
         $validCore = true;
 
         // Validate language module
@@ -246,7 +310,6 @@ class VCMSInstallController
         $nextStep  = true;
         $modules   = array();
 
-        require VS_ROOT_PATH . "install/VCMSInstallerData.php";
         $installer = VSInstaller::getInstance();
 
         $noInstaller = array();
@@ -447,10 +510,10 @@ class VCMSInstallController
         }
 
         // All valid? Just store to session for using later
-        $this->session->set('website_name', $valid['website_name']);
-        $this->session->set('website_address', $valid['website_address']);
-        $this->session->set('admin_email', $valid['admin_email']);
-        $this->session->set('admin_password', $valid['admin_password']);
+        $this->session->set('website_name', $webName);
+        $this->session->set('website_address', $webAddress);
+        $this->session->set('admin_email', $adminEmail);
+        $this->session->set('admin_password', $adminEmail);
 
         if ($valid === false) {
             $this->redirect();

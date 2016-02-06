@@ -4,4 +4,3 @@
 /logs/*.html
 /languages/*
 /config/*.ini
-!/config/database.ini

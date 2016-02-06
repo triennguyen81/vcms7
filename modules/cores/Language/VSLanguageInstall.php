@@ -76,4 +76,19 @@
         // ->setVersion("3.2")
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
      }
+
+     public function createData() {
+         $languageModel = VSModel::getInstance()->load('VSLanguageModel');
+         $data = array(
+             'languages_code'   => 'vi',
+             'languages_name'   => 'Vietnamese',
+             'languages_native' => 'Tiếng Việt',
+             'languages_status' => 1
+         );
+
+         if(!$languageModel->add($data))
+            throw new Exception("Có lỗi xảy ra trong quá trình tạo data cho ngôn ngữ");
+
+        return true;
+     }
  }

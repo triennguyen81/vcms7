@@ -40,8 +40,8 @@ class VSSettingBackend extends VSModelBackend {
 			throw new Exception(__METHOD__ . ': Setting key is empty.');
 		}
 
-		if ($value === '') {
-			throw new Exception(__METHOD__ . ': Setting value is empty.');
+		if (is_null($value)) {
+			throw new Exception(__METHOD__ . ': Setting value cannot be null.');
 		}
 
 		// $type      = VS_ADMIN ? 0 : 2;
@@ -96,7 +96,7 @@ class VSSettingBackend extends VSModelBackend {
 				// 'settings_module_class'      => $module,
 				// 'settings_type'              => $type,
 				'settings_key'               => $key,
-				'settings_value'             => $value,
+				'settings_value'             => $value
 			));
 		}
 

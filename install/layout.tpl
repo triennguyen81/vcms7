@@ -91,6 +91,7 @@
             });
         });
     </script>
+    {% block custom_js %}{% endblock %}
 </body>
 
 </html>
