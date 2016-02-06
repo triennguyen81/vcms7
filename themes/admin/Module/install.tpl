@@ -9,7 +9,7 @@
         <div class="box-header with-border">
             <h3 class="box-title">{{ module.getTitle }} - v{{ module.getVersion }}</h3>
             <div class="box-tools pull-right">
-                <button name="{{ module.getClass|lower }}" class="btn btn-block btn-success btn-sm">{{ LANG.t('module_install_btn',"Cài đặt") }}</button>
+                <button name="{{ module.getClass|lower }}" class="btn btn-block btn-success btn-sm btn-install">{{ LANG.t('module_install_btn',"Cài đặt") }}</button>
             </div>
         </div>
         <div class="box-body">
@@ -21,7 +21,7 @@
 {% endblock %}
 {% block custom_js %}
 <script>
-$( "button" ).click(function() {
+$( ".btn-install" ).click(function() {
   var url = '{{ MODULE_URL }}' + 'doinstall/' + $( this ).attr("name");
   $(location).attr('href',url);
 });

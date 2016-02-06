@@ -105,7 +105,7 @@
 
      protected function __construct()
      {
-         if(VS_INSTALL) {
+         if(defined('VS_INSTALL')) {
             $this->_installerData = VCMSInstallerData::getInstance();
          }
          else {
