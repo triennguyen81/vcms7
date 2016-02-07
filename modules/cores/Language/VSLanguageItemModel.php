@@ -139,7 +139,7 @@ class VSLanguageItemModel extends VSLanguageItem
         ), "ORDER BY ".$this->_fieldPrefix."group");
 
         if(empty($groupData)) {
-            throw new Exception(
+            throw new VSException(
                 "Chưa có group nào được khởi tạo cho ngôn ngữ",
                 'language_no_group'
             );
