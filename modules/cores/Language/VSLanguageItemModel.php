@@ -130,13 +130,20 @@ class VSLanguageItemModel extends VSLanguageItem
      */
     public function getGroups($languageId,$langType) {
         if(empty($languageId) || is_null($langType)) {
-            throw new VSException(__CLASS__."::".__FUNCTION__." - Language id and language type must be specified to get language group");
+            throw new VSException(__METHOD__." - Language id and language type must be specified to get language group");
         }
 
         $groupData = $this->get(array('DISTINCT('.$this->_fieldPrefix."group) as groupName"),array(
             $this->_fieldPrefix."languages_id"  => $languageId,
             $this->_fieldPrefix."type"          => $langType
         ), "ORDER BY ".$this->_fieldPrefix."group");
+
+        if(empty($groupData)) {
+            throw new Exception(
+                "Chưa có group nào được khởi tạo cho ngôn ngữ",
+                'language_no_group'
+            );
+        }
 
         $groups = array();
         foreach($groupData as $group) {

@@ -54,7 +54,11 @@ function saveLangItem(btn) {
     });
 
     request.done(function(msg) {
-        notie.alert(1, msg, 3);
+        if(msg=='true') {
+            successMsg = '{{ LANG.t("language_save_item_success","Đoạn văn bản đã được lưu thành công: ") }}' + key;
+            notie.alert(1, successMsg, 3);
+        }
+        else notie.alert(3,msg,3);
     });
 
     request.fail(function( jqXHR, textStatus ) {
@@ -89,12 +93,14 @@ $(document).ready(function(){
         });
 
         request.done(function(msg) {
-            if(msg == 'false') {
-                notie.alert(3,'{{ LANG.t('language_delete_item_error',"Có lỗi xảy ra trong quá trình xoá đoạn văn bản") }}',3);
+            if(msg == 'true') {
+                successMsg = '{{ LANG.t("language_delete_item_success","Xoá đoạn văn bản thành công: ") }}' + key;
+                notie.alert(1,successMsg,3);
+                $('#tr-' + key).remove();
+
             }
             else {
-                notie.alert(1,msg,3);
-                $('#tr-' + key).remove();
+                notie.alert(3,msg,3);
             }
         });
 

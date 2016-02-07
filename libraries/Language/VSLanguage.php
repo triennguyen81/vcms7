@@ -20,8 +20,7 @@ class VSLanguage extends VSModelBackend {
 		$languageData = $this->get(array(),array($this->_fieldPrefix."code" => $languageCode));
 
 		if(empty($languageData)) {
-			VSDebug::log(__CLASS__."::".__FUNCTION__." - There is no language by specified code: ".__LINE__);
-			return;
+			return false;
 		}
 
 		$this->_entity->init(current($languageData));
@@ -85,7 +84,7 @@ class VSLanguage extends VSModelBackend {
 
 	public function set($key, $value = "") {
 		if(empty($key)) {
-			throw new Exception(__CLASS__."::".__FUNCTION__." - Key must be specified to set language item");
+			throw new VSException(__METHOD__." - Key must be specified to set language item");
 		}
 
 		return $this->_langItemModel->set($this->__language->getId(),$this->__langType,$key,$value);

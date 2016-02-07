@@ -51,12 +51,10 @@ class VSLanguageModel extends VSLanguage
 
     public function deleteItem($langItemKey,$langType, $languageId) {
         if(empty($langItemKey) || empty($langType) || empty($languageId)) {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - Language id, type, item key must be specified to delete: ".__LINE__);
-            return false;
+            throw new VSException(__METHOD__." - Language id, type, item key must be specified to delete");
         }
 
         $language = $this->getLanguage($languageId);
-        if(empty($language)) return false;
 
         return $this->_langItemModel->deleteItem($langItemKey,$langType,$language);
     }
@@ -79,7 +77,7 @@ class VSLanguageModel extends VSLanguage
      */
     public function getGroups($languageId,$langType) {
         if(is_null($langType)) {
-            throw new VSException(__CLASS__."::".__FUNCTION__." - Language type must be specified to get language group");
+            throw new VSException(__METHOD__." - Language type must be specified to get language group");
         }
 
         $languageType = ($langType=='admin')?0:1;
