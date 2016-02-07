@@ -20,18 +20,22 @@
         </div>
     </div>
     <div id="group-items" class="col-md-9">
+{% include 'Language/quicksearch.tpl' %}
 {% include 'Language/item.tpl' %}
     </div>
 </div>
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-<script>
+<script type="text/javascript">
 function viewgroup(group) {
     url = '{{ MODULE_URL }}viewgroup/';// + group + '/{{ language.getId }}/{{ langtype }}';
     $.get(url,{ group: group, languageid: '{{language.getId}}', langtype: '{{ langtype }}'})
     .done(function(data) {
         $("#group-items").html(data);
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
     });
 }
 
@@ -50,11 +54,11 @@ function saveLangItem(btn) {
     });
 
     request.done(function(msg) {
-        alert(msg);
+        notie.alert(1, msg, 3);
     });
 
     request.fail(function( jqXHR, textStatus ) {
-        alert( "Request failed: " + textStatus );
+        notie.alert(3, "Request failed: " + textStatus,3 );
     });
 
     unBlockPage();
@@ -86,16 +90,16 @@ $(document).ready(function(){
 
         request.done(function(msg) {
             if(msg == 'false') {
-                alert('{{ LANG.t('language_delete_item_error',"Có lỗi xảy ra trong quá trình xoá đoạn văn bản") }}');
+                notie.alert(3,'{{ LANG.t('language_delete_item_error',"Có lỗi xảy ra trong quá trình xoá đoạn văn bản") }}',3);
             }
             else {
-                alert(msg);
+                notie.alert(1,msg,3);
                 $('#tr-' + key).remove();
             }
         });
 
         request.fail(function( jqXHR, textStatus ) {
-            alert( "Request failed: " + textStatus );
+            notie.alert(3, "Request failed: " + textStatus,3 );
         });
 
         unBlockPage();

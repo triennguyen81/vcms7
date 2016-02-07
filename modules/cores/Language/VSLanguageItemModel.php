@@ -10,24 +10,73 @@ class VSLanguageItemModel extends VSLanguageItem
         parent::__construct();
     }
 
+    public function deleteLanguage($language) {
+        // Starting transaction
+        $this->start();
+        // First deleting all items matched with specified language id in database
+        $result = $this->massDelete(array($this->_fieldPrefix.'languages_id' => $language->getId()));
+
+        if($result === false) {
+            $this->back();
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình xoá tất cả items của ngôn ngữ",
+                'language_item_delete_language_error'
+            );
+        }
+
+        // Now deleting language folder
+        $adminLangPath = VS_LANG_PATH.'admin'.DS.$language->getCode();
+        $publicLangPath = VS_LANG_PATH.'public'.DS.$language->getCode();
+
+
+        if(file_exists($adminLangPath)) {
+            if(!VSDir::remove($adminLangPath)) {
+                $this->back();
+                throw new VSException(
+                    "Có lỗi xảy ra trong quá trình xoá thư mục ngôn ngữ admin",
+                    'lang_item_delete_admin_folder_error'
+                );
+            }
+        }
+
+        if(file_exists($publicLangPath)) {
+            if(!VSDir::remove($publicLangPath)) {
+                $this->back();
+                throw new VSException(
+                    "Có lỗi xảy ra trong quá trình xoá thư mục ngôn ngữ public",
+                    'lang_item_delete_public_folder_error'
+                );
+            }
+        }
+
+        $this->end();
+    }
+
     public function searchValue($keyword,$langType) {
         if(empty($keyword) || empty($langType)) {
-            throw new Exception($this->lang->t('language_search_empty',"Bắt buộc phải truyền vào keyword, language type để tìm kiếm cụm từ"));
+            throw new VSException(
+                "Bắt buộc phải truyền vào keyword, language type để tìm kiếm cụm từ",
+                'language_search_empty'
+            );
         }
 
         $checkString = preg_replace('~[^a-z0-9]+~i', '', $keyword);
         if(strlen($checkString) < 3) {
-            throw new Exception($this->lang->t('language_search_length',"Từ khoá tìm kiếm phải có tối thiểu 3 ký tự thuộc Alphanumeric"));
+            throw new VSException(
+                "Từ khoá tìm kiếm phải có tối thiểu 3 ký tự thuộc Alphanumeric",
+                'language_search_length'
+            );
         }
 
         $langType = $langType=='admin'?0:1;
         // Filter keyword
-        $keyword = preg_replace('/[^a-zA-Z0-9 ]/','', $keyword);
+        $strSpecial = "~ ` ! @ # $ % ^ & * ( ) { } [ ] : ; \" ' , . / ? < >";
+        $arrSpecial = explode(" ",$strSpecial);
+        $keyword = str_replace($arrSpecial,'',$keyword);
 
         $searchSql = "SELECT * FROM `".$this->_tableName.
-        "` WHERE MATCH(`".$this->_fieldPrefix."value`) AGAINST('".$keyword."')".
-        " AND `".$this->_fieldPrefix.'type`='.$langType.
-        " ORDER BY `".$this->_fieldPrefix.'key`,`'.$this->_fieldPrefix."languages_id`";
+        "` WHERE MATCH(`".$this->_fieldPrefix."value`) AGAINST('".$keyword."' IN NATURAL LANGUAGE MODE)".
+        " AND `".$this->_fieldPrefix.'type`='.$langType;
 
         $langItemData = $this->query($searchSql);
 
@@ -49,7 +98,7 @@ class VSLanguageItemModel extends VSLanguageItem
 
     public function getItemById($langItemId=0) {
         if(empty($langItemId)) {
-            throw new Exception(__CLASS__."::".__FUNCTION__." - Language item id must be specified to get it");
+            throw new VSException(__CLASS__."::".__FUNCTION__." - Language item id must be specified to get it");
         }
 
         $langItemData = $this->get(array(),array(
@@ -81,7 +130,7 @@ class VSLanguageItemModel extends VSLanguageItem
      */
     public function getGroups($languageId,$langType) {
         if(empty($languageId) || is_null($langType)) {
-            throw new Exception(__CLASS__."::".__FUNCTION__." - Language id and language type must be specified to get language group");
+            throw new VSException(__CLASS__."::".__FUNCTION__." - Language id and language type must be specified to get language group");
         }
 
         $groupData = $this->get(array('DISTINCT('.$this->_fieldPrefix."group) as groupName"),array(

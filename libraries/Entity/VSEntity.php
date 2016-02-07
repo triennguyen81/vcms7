@@ -167,8 +167,6 @@ class VSEntity
     /**
      * Loading entity.
      * @param $object - Object inherit VSModel.
-     * @param $folderName - Folder name to identity entity path.
-     * @param $functionName (string) - function want to call after loading Model.
      * @return object - entity object.
      */
     public function load($object)

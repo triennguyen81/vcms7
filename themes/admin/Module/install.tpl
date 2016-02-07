@@ -20,7 +20,7 @@
 {% endfor %}</div>
 {% endblock %}
 {% block custom_js %}
-<script>
+<script type="text/javascript">
 $( ".btn-install" ).click(function() {
   var url = '{{ MODULE_URL }}' + 'doinstall/' + $( this ).attr("name");
   $(location).attr('href',url);

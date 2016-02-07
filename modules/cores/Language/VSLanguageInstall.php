@@ -61,6 +61,8 @@
                     ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
                 ->addColumn('updated_at')->setDateTime()->notNull()
                     ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
+                ->addIndex('languages_id')
+                ->addIndex('value')->fullText()
                 ->addForeignKey('languages_id','id','languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ;
         // Just sample functions
