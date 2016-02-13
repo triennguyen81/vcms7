@@ -2,6 +2,24 @@
 
 class VSDir
 {
+    /**
+     * Get the path to directory of a file.
+     * @param $filePath (string) - a path to file
+     * @return string - path of directory that hold the file
+     */
+    public static function getPath($filePath = "") {
+        return dirname($filePath);
+    }
+
+    /**
+     * Get path to directory that hold a class
+     * @param $className (string) - Class name to get directory path
+     * @return string - path to directory that hold class
+     */
+    public static function getClassPath($className="") {
+        $reflector = new ReflectionClass($className);
+        return self::getPath($reflector->getFileName());
+    }
 
     public static function md5($dir)
     {
@@ -59,17 +77,14 @@ class VSDir
 
         $path = preg_replace(array_keys($replaces), array_values($replaces), $path);
 
-        $lenroot = strlen(ROOT_PATH);
-
-        $lenpath = strlen($path);
-
-        $lenroot2 = (int) $lenroot + 4;
-
-        if ((int) $lenpath <= $lenroot || (int) $lenpath <= $lenroot2) {
+        if ($path == VS_ROOT_PATH) {
             return false;
         }
-
-        if ($path == ROOT_PATH) {
+        // Prevent to delete folder in root and out side of root
+        // Only can delete from 2nd level
+        $rootDepth = substr_count(VS_ROOT_PATH,"/");
+        $pathDepth = substr_count($path,"/");
+        if ($pathDepth <= ($rootDepth+1)) {
             return false;
         }
 

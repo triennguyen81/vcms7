@@ -105,7 +105,12 @@
 
      protected function __construct()
      {
-        $this->_installerData = VSInstallerData::getInstance();
+         if(defined('VS_INSTALL')) {
+            $this->_installerData = VCMSInstallerData::getInstance();
+         }
+         else {
+            $this->_installerData = VSInstallerData::getInstance();
+         }
      }
 
      public function isCompatible() {
@@ -145,6 +150,15 @@
 
      public function getClass() {
          return $this->__class;
+     }
+
+     public function isCore() {
+         $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
+         $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
+
+         if(in_array($this->getClass(),$coreModules)) return true;
+
+         return false;
      }
 
      protected function _setDependences() {

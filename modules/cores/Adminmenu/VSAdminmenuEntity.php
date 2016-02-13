@@ -55,21 +55,24 @@ class VSAdminmenuEntity extends VSEntity {
 
     public function addChild($child) {
         if(get_class($child)!="VSAdminmenuEntity") {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - child must be VSAdminmenuEntity object: ".__LINE__);
-            return;
+            throw new VSException(__METHOD__." - child must be VSAdminmenuEntity object");
         }
         $this->__children[$child->getId()] = $child;
     }
 
     public function setTitle($title = "") {
-        if(!$title) {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - Title can not be set to null: ".__LINE__);
-            return;
+        if(empty($title)) {
+            throw new VSException(
+                "Tiêu đề menu không được rỗng",
+                'adminmenu_null_title'
+            );
         }
 
         if(!$this->getId()) {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - Id must be set before setting title: ".__LINE__);
-            return;
+            throw new VSException(
+                "Menu id cần được xác định để thiết lập tiêu đề",
+                'adminmenu_set_title_no_id'
+            );
         }
 
         $this->__lang->set('adminmenu_item_'.$this->getId(),$title);

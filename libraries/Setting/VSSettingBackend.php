@@ -26,7 +26,7 @@ class VSSettingBackend extends VSModelBackend {
 	public function __construct() {
 		parent::__construct();
 
-		// $this->_entity = clone VSEntity::getInstance()->load($this, 'VSSettingEntity');
+		$this->_entity = clone VSEntity::getInstance()->load($this, 'Setting');
 	}
 
 	/**
@@ -35,13 +35,11 @@ class VSSettingBackend extends VSModelBackend {
 	 * @param  [string] $value    [value of setting]
 	 * @return [string]           [return value of setting]
 	 */
-	public static function s($key, $value) {
+	public static function s($key = "", $value = "") {
 		if (empty($key)) {
-			throw new Exception(__METHOD__ . ': Setting key is empty.');
-		}
-
-		if ($value === '') {
-			throw new Exception(__METHOD__ . ': Setting value is empty.');
+			VSDebug::log(__METHOD__." - no key specified to get setting: " . __LINE__);
+            VSDebug::log("Returning default value: ".$value);
+			return $value;
 		}
 
 		// $type      = VS_ADMIN ? 0 : 2;
@@ -96,7 +94,7 @@ class VSSettingBackend extends VSModelBackend {
 				// 'settings_module_class'      => $module,
 				// 'settings_type'              => $type,
 				'settings_key'               => $key,
-				'settings_value'             => $value,
+				'settings_value'             => $value
 			));
 		}
 
