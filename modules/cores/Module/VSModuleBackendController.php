@@ -27,60 +27,63 @@ class VSModuleBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
-    public function uninstall() {
+    public function uninstall()
+    {
         $moduleId = $this->request->vs(2);
 
         try {
             $installer = $this->model->uninstall($moduleId);
-            $msg = $this->__lang->t('module_uninstall_success', "Module %s đã được gỡ bỏ thành công");
-            $msg = sprintf($msg,$installer->getTitle());
+            $msg       = $this->__lang->t('module_uninstall_success', "Module %s đã được gỡ bỏ thành công");
+            $msg       = sprintf($msg, $installer->getTitle());
             $this->setMessage($msg);
-        } catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
         VSRedirect::to('module');
     }
 
-    public function upgrade() {
+    public function upgrade()
+    {
         $moduleId = $this->request->vs(2);
 
         try {
             $this->model->upgrade($moduleId);
-            $msg = $this->__lang->t('module_upgrade_success', "Module %s đã được nâng cấp thành công");
+            $msg = $this->lang->t('module_upgrade_success', "Module %s đã được nâng cấp thành công");
             $msg = sprintf($msg, $installer->getTitle());
             $this->setMessage($msg);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
         VSRedirect::to('module');
     }
 
-    public function doInstall() {
+    public function doInstall()
+    {
         $moduleClass = $this->request->vs(2);
 
         try {
             $installer = $this->model->install($moduleClass);
-            $msg = $this->__lang->t('module_install_success', "Module %s đã được cài đặt thành công");
-            $msg = sprintf($msg, $installer->getTitle());
+            $msg       = $this->lang->t('module_install_success', "Module %s đã được cài đặt thành công");
+            $msg       = sprintf($msg, $installer->getTitle());
             $this->setMessage($msg);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
         VSRedirect::to('module/install');
     }
 
-    public function install() {
+    public function install()
+    {
         $uninstalledModules = $this->model->getUninstalledModules();
         $this->view->make(array('umodules' => $uninstalledModules));
     }
 
-    public function postEdit() {
-        if($this->request->post('cancel')) {
+    public function postEdit()
+    {
+        if ($this->request->post('cancel')) {
             VSRedirect::to('module');
             return;
         }
@@ -90,154 +93,159 @@ class VSModuleBackendController extends VSControllerBackend
         // Get module item
         try {
             $moduleItem = $this->model->getModule($moduleId);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             VSRedirect::to('module');
             return;
         }
 
-        $moduleData = $moduleItem->getMappingData();
-        $moduleData['modules_id'] = $moduleItem->getId();
-        $moduleData['modules_title'] = $moduleItem->getTitle();
+        $moduleData                        = $moduleItem->getMappingData();
+        $moduleData['modules_id']          = $moduleItem->getId();
+        $moduleData['modules_title']       = $moduleItem->getTitle();
         $moduleData['modules_description'] = $moduleItem->getDescription();
 
         $postData = $this->validate->run($this->request->post(), array(
-			'modules_title' => 'required'
-		));
+            'modules_title' => 'required',
+        ));
 
-        $moduleData = array_merge($moduleData,$this->request->post());
+        $moduleData = array_merge($moduleData, $this->request->post());
 
-        if($postData === false) {
+        if ($postData === false) {
             $this->setErrors($this->validate->getErrors($this));
-			$this->view->render('module/index',array(
-                'moduledata'  => $moduleData,
-                'modules'     => $modules,
-                'edit'      => true
+            $this->view->render('module/index', array(
+                'moduledata' => $moduleData,
+                'modules'    => $modules,
+                'edit'       => true,
             ));
             return;
         }
 
         try {
-            $this->model->updateModule($moduleItem->getId(),$postData);
-            $msg = sprintf($this->lang->t('module_edit_success',"Module %s (#%d) được cập nhật thành công"),
-                    $moduleItem->getTitle(),$moduleItem->getId());
+            $this->model->updateModule($moduleItem->getId(), $postData);
+            $msg = sprintf($this->lang->t('module_edit_success', "Module %s (#%d) được cập nhật thành công"),
+                $moduleItem->getTitle(), $moduleItem->getId());
             $this->setMessage($msg);
             VSRedirect::to('module');
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->render('module/index',array(
-                'moduledata'  => $moduleData,
-                'modules'     => $modules,
-                'edit'      => true
+            $this->view->render('module/index', array(
+                'moduledata' => $moduleData,
+                'modules'    => $modules,
+                'edit'       => true,
             ));
         }
     }
 
-    public function edit() {
+    public function edit()
+    {
         $moduleId = $this->request->vs(2);
 
         try {
-            $modules = $this->model->getAll();
-            $moduleItem = $this->model->getModule($moduleId);
-            $moduleData = $moduleItem->getMappingData();
-            $moduleData['modules_id'] = $moduleItem->getId();
-            $moduleData['modules_title'] = $moduleItem->getTitle();
+            $modules                           = $this->model->getAll();
+            $moduleItem                        = $this->model->getModule($moduleId);
+            $moduleData                        = $moduleItem->getMappingData();
+            $moduleData['modules_id']          = $moduleItem->getId();
+            $moduleData['modules_title']       = $moduleItem->getTitle();
             $moduleData['modules_description'] = $moduleItem->getDescription();
-            $this->view->render('module/index',array(
-                'modules'     => $modules,
-                'moduledata'  => $moduleData,
-                'edit'      => true
+            $this->view->render('module/index', array(
+                'modules'    => $modules,
+                'moduledata' => $moduleData,
+                'edit'       => true,
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to('module');
         }
     }
 
-    public function postIndex() {
+    public function postIndex()
+    {
         $moduleData = $this->validate->run($this->request->post(), array(
-			'modules_title' => 'required',
-            'modules_class' => 'required'
-		));
+            'modules_title' => 'required',
+            'modules_class' => 'required',
+        ));
 
         $modules = $this->model->getAll();
 
         if ($moduleData === false) {
             $this->setErrors($this->validate->getErrors($this));
-			$this->view->make(array(
-                'moduledata'  => $this->request->post(),
-                'modules'     => $modules
+            $this->view->make(array(
+                'moduledata' => $this->request->post(),
+                'modules'    => $modules,
             ));
             return;
         }
 
         try {
             $this->model->createModule($moduleData);
-            $msg = $this->lang->t('module_add_success',"Thêm module mới thành công");
+            $msg = $this->lang->t('module_add_success', "Thêm module mới thành công");
             $this->setMessage($msg);
             VSRedirect::to('module');
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
-                'moduledata'  => $moduleData,
-                'modules'     => $modules
+                'moduledata' => $moduleData,
+                'modules'    => $modules,
             ));
         }
     }
 
-    public function index() {
+    public function index()
+    {
         $modules = $this->model->getAll();
         $this->view->make(array('modules' => $modules));
     }
 
-    private function __changeStatus($key='status',$status=false) {
+    private function __changeStatus($key = 'status', $status = false)
+    {
         $moduleId = $this->request->vs(2);
-        $modules = $this->model->getAll();
+        $modules  = $this->model->getAll();
 
         try {
-            $module = $this->model->getModule($moduleId);
+            $module     = $this->model->getModule($moduleId);
             $moduleName = $module->getTitle();
 
-            $action = $status?'enable':'disable';
-            $actionText = $status?'bật':'tắt';
-            $forText = ($key=='status')?'':' cho '.$key;
-            $field = ($key=='status')?$key:'is_'.$key;
+            $action     = $status ? 'enable' : 'disable';
+            $actionText = $status ? 'bật' : 'tắt';
+            $forText    = ($key == 'status') ? '' : ' cho ' . $key;
+            $field      = ($key == 'status') ? $key : 'is_' . $key;
 
-            $this->model->updateStatus($field,$status,$moduleId);
-            $msg = sprintf($this->lang->t('module_'.$action.'_'.$key.'_success',"Module [%s] được %s%s thành công."),
-                                $moduleName, $actionText, $forText);
+            $this->model->updateStatus($field, $status, $moduleId);
+            $msg = sprintf($this->lang->t('module_' . $action . '_' . $key . '_success', "Module [%s] được %s%s thành công."),
+                $moduleName, $actionText, $forText);
             $this->setMessage($msg);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
         }
         VSRedirect::to('module');
     }
 
-    public function disableAdmin() {
+    public function disableAdmin()
+    {
         $this->__changeStatus('admin');
     }
 
-    public function enableAdmin() {
-        $this->__changeStatus('admin',true);
+    public function enableAdmin()
+    {
+        $this->__changeStatus('admin', true);
     }
 
-    public function enablePublic() {
-        $this->__changeStatus('public',true);
+    public function enablePublic()
+    {
+        $this->__changeStatus('public', true);
     }
 
-    public function disablePublic() {
+    public function disablePublic()
+    {
         $this->__changeStatus('public');
     }
 
-    public function enable() {
-        $this->__changeStatus('status',true);
+    public function enable()
+    {
+        $this->__changeStatus('status', true);
     }
 
-    public function disable() {
+    public function disable()
+    {
         $this->__changeStatus();
     }
 }

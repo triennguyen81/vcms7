@@ -219,7 +219,7 @@ class VSAuth
     {
         try {
             $where  = array('admin_failed_logins_admin_id' => $admin_id);
-            $result = $this->model_failed_login->deleteByWhere($where);
+            $result = $this->model_failed_login->massDelete($where);
         } catch (PDOException $ex) {
             return false;
         }
