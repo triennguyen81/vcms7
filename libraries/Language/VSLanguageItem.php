@@ -19,7 +19,7 @@ class VSLanguageItem extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = clone VSEntity::getInstance()->load($this,"VSLanguageItemEntity");
+        $this->_entity = clone VSEntity::getInstance()->load($this);
     }
 
     public function setLangType($langType) {
@@ -37,17 +37,13 @@ class VSLanguageItem extends VSModelBackend
 
     public function removeKey($key) {
         if(empty($key) || empty($this->_languageId) || empty($this->_langType)) {
-            throw new Exception("Language id, group, type, key must be specified to get its lang items");
+            throw new VSException("Language id, group, type, key must be specified to get its lang items");
         }
 
-        $langGroup = current(explode("_", $key));
-		try {
-			$this->__loadLanguageFile($langGroup)->remove(null, $key);
-			$this->__loadLanguageFile($langGroup)->save();
-		} catch (Exception $e) {
-			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
-			return false;
-		}
+        $langGroup = strstr($key,"_",true);
+
+		$this->__loadLanguageFile($langGroup)->remove(null, $key);
+		$this->__loadLanguageFile($langGroup)->save();
 
         $langItemData = $this->get(array(),array(
             $this->_fieldPrefix."key" => $key,
@@ -57,8 +53,13 @@ class VSLanguageItem extends VSModelBackend
         ));
 
         if(!empty($langItemData)) {
-            $langItem = $this->_entity->init($langItemData);
-            if(!$this->delete($langItem->getId())) return false;
+            $langItem = $this->_entity->init(current($langItemData));
+            if(!$this->delete($langItem->getId())) {
+                throw new VSException(
+                    'Có lỗi xảy ra trong quá trình xoá language item',
+                    'language_delete_item_error'
+                );
+            }
         }
 
 		return true;
@@ -80,7 +81,7 @@ class VSLanguageItem extends VSModelBackend
 
     public function getItems($languageId, $langType, $langGroup) {
         if(empty($languageId) || empty($langGroup) || is_null($langType)) {
-            throw new Exception("Language id, group, type must be specified to get its lang items");
+            throw new VSException(__METHOD__." - Language id, group, type must be specified to get its lang items");
         }
 
         $langItemsData = $this->get(array(),array(
@@ -103,12 +104,13 @@ class VSLanguageItem extends VSModelBackend
     }
 
     public function getItemValue($key,$defaultValue="") {
-        if (!$key) {
+        if (empty($key)) {
 			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - no key specified to get lang item: " . __LINE__);
+            VSDebug::log("Returning default value: ".$defaultValue);
 			return $defaultValue;
 		}
 
-        $langGroup = current(explode("_", $key));
+        $langGroup = strstr($key,"_",true);
         try {
 			$value = $this->__loadLanguageFile($langGroup)->getString(null, $key);
 		} catch (Exception $e) {
@@ -155,7 +157,7 @@ class VSLanguageItem extends VSModelBackend
 
     public function getItem($langItemKey,$langItemType,$languageId) {
         if(empty($langItemKey) || empty($langItemType) || empty($languageId)) {
-            throw new Exception(__CLASS__."::".__FUNCTION__." - Language item key, type, language id must be specified to get it");
+            throw new VSException(__METHOD__." - Language item key, type, language id must be specified to get it");
         }
 
         $langItemData = $this->get(array(),array(
@@ -166,7 +168,7 @@ class VSLanguageItem extends VSModelBackend
 
         if(empty($langItemData)) {
             VSDebug::log(__CLASS__."::".__FUNCTION__." - There is no item with specified id");
-            return;
+            return false;
         }
 
         $langItem = $this->_entity->init(current($langItemData));
@@ -177,10 +179,10 @@ class VSLanguageItem extends VSModelBackend
 
     public function set($languageId,$langType,$key,$value="") {
         if(empty($key) || empty($languageId) || empty($langType)) {
-            throw new Exception(__CLASS__."::".__FUNCTION__." - Key must be specified to set language item");
+            throw new VSException(__METHOD__." - Key must be specified to set language item");
         }
 
-        $langGroup = current(explode("_", $key));
+        $langGroup = strstr($key,"_",true);
         $langItem = $this->getItem($key,$langType,$languageId);
 
         // If this item not existed, insert it
@@ -196,22 +198,28 @@ class VSLanguageItem extends VSModelBackend
             $langItemId = $this->insertItem($itemData);
 
             if(empty($langItemId)) {
-                VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while insert language item: ".__LINE__);
-                return false;
+                throw new VSException(
+                    "Có lỗi xảy ra trong quá trình thêm dữ liệu cho language item",
+                    'language_insert_item_error'
+                );
             }
         }
         else {
             $langItem->setValue($value);
             $result = $this->update($langItem->getMappingData(),array($this->_primaryKey => $langItem->getId()));
             if($result===false) {
-                VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while update language item: ".__LINE__);
-                return false;
+                throw new VSException(
+                    "Có lỗi xảy ra trong quá trình cập nhật dữ liệu cho language item",
+                    'language_update_item_error'
+                );
             }
         }
 
         if(!$this->_writeFile($key, $value)) {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while writing language item to file".__LINE__);
-            return false;
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình ghi dữ liệu cho language item vào file",
+                'language_item_write_error'
+            );
         }
 
         return true;
@@ -224,7 +232,7 @@ class VSLanguageItem extends VSModelBackend
 	 * @return boolean - TRUE or FALSE
 	 */
 	protected function _writeFile($key, $value) {
-		$langGroup = current(explode("_", $key));
+		$langGroup = strstr($key,"_",true);
 
 		try {
 			$this->__loadLanguageFile($langGroup)->setString(null, $key, $value);

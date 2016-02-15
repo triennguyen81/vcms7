@@ -156,14 +156,20 @@ class VSEntity
         return $mappingData;
     }
 
+    public function getEntityName($entityPath="") {
+        $parts = explode("/",$entityPath);
+        $fileName = end($parts);
+        $entityName = strstr($fileName,".",true);
+
+        return $entityName;
+    }
+
     /**
      * Loading entity.
      * @param $object - Object inherit VSModel.
-     * @param $libName - Entity in library or library name, just use this when load entity in library.
-     * @param $functionName (string) - function want to call after loading Model.
      * @return object - entity object.
      */
-    public function load($object, $libName = '', $functionName = 'index')
+    public function load($object)
     {
         // Object must be passed to load entity
         if (!is_object($object)) {
@@ -175,25 +181,11 @@ class VSEntity
         }
 
         // Getting entity path
-        $entityClass = "";
-        $entityPath  = "";
-        if (!empty($libName)) {
-            $entityClass = VSString::getEntityName($libName);
-            $entityPath  = VSString::getEntityPath($libName);
-        } else {
-            $callerClass = get_class($object);
-            $entityClass = VSString::getEntityName($callerClass);
-            $entityPath  = VSString::getEntityPath($callerClass);
-        }
+        $callerClass = get_class($object);
+        $entityPath  = VSFile::getEntityPath($callerClass);
+        $entityClass = $this->getEntityName($entityPath);
 
-        if (!file_exists($entityPath)) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not locate entity file: " . $entityPath);
-        }
-
-        $entity = VSLoad::getInstance()->load($entityClass, $entityPath);
-        if (method_exists($entity, $functionName)) {
-            $entity->$functionName();
-        }
+        $entity = clone VSLoad::getInstance()->load($entityClass, $entityPath);
 
         $fieldMeta   = $object->query("SELECT column_name,column_type FROM information_schema.columns WHERE table_name = '" . $object->getTableName() . "'");
         $fieldPrefix = str_replace(TABLE_PREFIX, "", $object->getTableName());

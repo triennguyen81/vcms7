@@ -1,0 +1,44 @@
+.install-page {
+    background: #ecf0f5;
+}
+.install-box {
+    width: 800px;
+    margin: 10px auto;
+}
+
+.install-box-body {
+    margin: 10px 0px;
+    background: #fff;
+    padding: 10px;
+}
+
+.install-box-body ol {
+    padding: 0 0 0 20px;
+}
+
+.step-list li {
+    padding: 5px 0px;
+}
+
+.install-step-header {
+    width: 200px;
+    font-size: 14px;
+    font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
+    background: #367fa9;
+    color: #fff;
+}
+
+.install-content-header {
+    background: #3c8dbc;
+    color: #fff;
+    font-size: 14px;
+    font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+
+.module-desc {
+    margin-left: 20px;
+}
+
+.module-sep {
+    border-bottom: 1px dashed #ccc;
+}

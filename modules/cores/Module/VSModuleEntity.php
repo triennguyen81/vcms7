@@ -110,8 +110,10 @@ class VSModuleEntity extends VSEntity {
 
     public function setTitle($title="") {
         if(!$this->getClass()) {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - Class must be set before setting title: ".__LINE__);
-            return;
+            throw new VSException(
+                "Không xác định được class để thiết lập title module",
+                'module_set_title_no_class'
+            );
         }
 
         $this->__lang->set('module_'.$this->getClass().'_title',$title);

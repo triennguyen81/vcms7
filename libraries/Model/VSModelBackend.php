@@ -100,13 +100,13 @@ class VSModelBackend extends VSModel
     }
 
     /**
-     * Delete by where method
+     * Mass delete by condition method
      * @param  string $where
      * @return integer
      */
-    public function deleteByWhere($where = array())
+    public function massDelete($where = array())
     {
-        return $this->__db->deleteByWhere($this->_tableName, $where);
+        return $this->__db->massDelete($this->_tableName, $where);
     }
 
 }

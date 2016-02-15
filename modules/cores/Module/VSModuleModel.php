@@ -33,19 +33,13 @@ class VSModuleModel extends VSModelBackend
     public function uninstall($moduleId=0) {
         $moduleId = intval($moduleId);
         if (empty($moduleId)) {
-            return array(
-                'type'  => FALSE,
-                'msg'   => array($this->__lang->t('module_uninstall_no_id',"Hệ thống không thể xác định được id của module để gỡ bỏ"))
+            throw new VSException(
+                "Hệ thống không thể xác định được id của module để gỡ bỏ",
+                'module_uninstall_no_id'
             );
         }
 
         $moduleItem = $this->getModule($moduleId);
-        if (!$moduleItem) {
-            return array(
-                'type'  => FALSE,
-                'msg'   => array($this->__lang->t('module_uninstall_no_module',"Hệ thống không thể xác định module với id được cung cấp để gỡ bỏ"))
-            );
-        }
 
         $moduleClass    = ucfirst($moduleItem->getClass());
         $modulePath     = VSString::getModulePath($moduleClass);
@@ -53,15 +47,14 @@ class VSModuleModel extends VSModelBackend
         $installerPath  = $modulePath . $installerClass . PHP_EXT;
 
         if (!file_exists($installerPath)) {
-            return array(
-                'type'  => FALSE,
-                'msg'   => array($this->__lang->t('module_uninstall_no_installer',"Hệ thống không tìm thấy installer để gỡ bỏ cài đặt"))
+            throw new VSException(
+                "Hệ thống không tìm thấy installer để gỡ bỏ cài đặt",
+                'module_uninstall_no_installer'
             );
         }
 
         $installer = VSInstaller::getInstance()->load($installerClass);
-        $result = $this->__validateInstaller($installer);
-        if($result['type'] === FALSE) return $result;
+        $this->__validateInstaller($installer);
 
         // Start installing module
         // Start installer data transaction
@@ -69,9 +62,9 @@ class VSModuleModel extends VSModelBackend
         if (!$installer->uninstall()) {
             // Rollback
             $installer->back();
-            return array(
-                'type' => false,
-                'msg'  => $installer->getErrors(),
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình gỡ bỏ module: %s",
+                'module_uninstall_error',implode(".",$installer->getErrors())
             );
         }
 
@@ -88,29 +81,20 @@ class VSModuleModel extends VSModelBackend
         $this->delete($moduleId);
 
         $installer->end();
-        return array(
-            'type' => true,
-            'msg'  => sprintf($this->__lang->t('module_uninstall_success', "Module %s đã được gỡ bỏ thành công"), $installer->getTitle()),
-        );
+        return $installer;
     }
 
     public function upgrade($moduleId = 0)
     {
         $moduleId = intval($moduleId);
         if (empty($moduleId)) {
-            return array(
-                'type'  => FALSE,
-                'msg'   => array($this->__lang->t('module_upgrade_no_id',"Hệ thống không thể xác định được id của module"))
+            throw new VSException(
+                "Hệ thống không thể xác định được id của module",
+                'module_upgrade_no_id'
             );
         }
 
         $moduleItem = $this->getModule($moduleId);
-        if (!$moduleItem) {
-            return array(
-                'type'  => FALSE,
-                'msg'   => array($this->__lang->t('module_upgrade_no_module',"Hệ thống không thể xác định module với id được cung cấp"))
-            );
-        }
 
         $moduleClass    = ucfirst($moduleItem->getClass());
         $modulePath     = VSString::getModulePath($moduleClass);
@@ -118,20 +102,19 @@ class VSModuleModel extends VSModelBackend
         $installerPath  = $modulePath . $installerClass . PHP_EXT;
 
         if (!file_exists($installerPath)) {
-            return array(
-                'type'  => FALSE,
-                'msg'   => array($this->__lang->t('module_upgrade_no_installer',"Hệ thống không tìm thấy installer"))
+            throw new VSException(
+                "Hệ thống không tìm thấy installer",
+                'module_upgrade_no_installer'
             );
         }
 
         $installer = VSInstaller::getInstance()->load($installerClass);
         $result = $this->__validateInstaller($installer);
-        if($result['type'] === FALSE) return $result;
 
         if (!$installer->validateUpgrade($moduleItem->getVersion())) {
-            return array(
-                'type' => false,
-                'msg'  => $installer->getErrors(),
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình kiểm tra chức năng upgrade: %s",
+                'module_upgrade_invalid', implode(".",$installer->getErrors())
             );
         }
 
@@ -141,9 +124,9 @@ class VSModuleModel extends VSModelBackend
         if (!$installer->upgrade()) {
             // Rollback
             $installer->back();
-            return array(
-                'type' => false,
-                'msg'  => $installer->getErrors(),
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình cập nhật module: %s",
+                'module_upgrade_error',implode(".",$installer->getErrors())
             );
         }
 
@@ -170,9 +153,9 @@ class VSModuleModel extends VSModelBackend
             $menuId = $menuModel->insertMenu($menuData);
             if (!$menuId) {
                 $installer->back();
-                return array(
-                    'type' => false,
-                    'msg'  => $this->__lang->t('module_upgrade_insert_menu_fail', "Có lỗi xảy ra trong quá trình thêm menu"),
+                throw new VSException(
+                    "Có lỗi xảy ra trong quá trình thêm menu",
+                    'module_upgrade_insert_menu_fail'
                 );
             }
         }
@@ -198,9 +181,9 @@ class VSModuleModel extends VSModelBackend
             if($menuResult < 1) {
                 if (!$menuModel->insertMenu($menuData)) {
                     $installer->back();
-                    return array(
-                        'type' => false,
-                        'msg'  => $this->__lang->t('module_upgrade_insert_submenu_fail', "Có lỗi xảy ra trong quá trình thêm menu item"),
+                    throw new VSException(
+                        "Có lỗi xảy ra trong quá trình thêm menu item",
+                        'module_upgrade_insert_submenu_fail'
                     );
                 }
             }
@@ -213,34 +196,31 @@ class VSModuleModel extends VSModelBackend
 
         $updateModuleResult = $this->update($moduleData,array($this->_fieldPrefix."class" => $installer->getClass()));
 
-        if (empty($updateModuleResult)) {
+        if ($updateModuleResult===false) {
             $installer->back();
-            return array(
-                'type' => false,
-                'msg'  => $this->__lang->t('module_upgrade_update_err', "Có lỗi xảy ra trong quá trình cập nhật dữ liệu module"),
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình cập nhật dữ liệu module",
+                'module_upgrade_update_err'
             );
         }
 
         $installer->end();
-        return array(
-            'type' => true,
-            'msg'  => sprintf($this->__lang->t('module_upgrade_success', "Module %s đã được nâng cấp thành công"), $installer->getTitle()),
-        );
+        return $installer;
     }
 
     private function __validateInstaller($installer) {
         if (!$installer instanceof VSInstallerInterface) {
-            return array(
-                'type' => false,
-                'msg'  => array($this->__lang->t('module_installer_interface', "Installer phải là class thừa kế VSIntallerInterface")),
+            throw new VSException(
+                "Installer phải là class thừa kế VSIntallerInterface",
+                'module_installer_interface'
             );
         }
 
         // Check if this module is compatible to VCMS version
         if ($installer->isCompatible() === false) {
-            return array(
-                'type' => false,
-                'msg'  => array(sprintf($this->__lang->t('module_installer_not_compatible', "Module %s không tương thích với version của VCMS"), $installer->getTitle())),
+            throw new VSException(
+                "Module %s không tương thích với version của VCMS",
+                'module_installer_not_compatible', $installer->getTitle()
             );
         }
 
@@ -256,9 +236,10 @@ class VSModuleModel extends VSModelBackend
         }
 
         if (count($uninstalledDeps) > 0) {
-            return array(
-                'type' => false,
-                'msg'  => array(sprintf($this->__lang->t('module_dependences_not_installed', "Module %s cần được cài đặt trước khi install %s"), implode(", ", $uninstalledDeps), $installer->getTitle())),
+            throw new VSException(
+                "Module %s cần được cài đặt trước khi install %s",
+                'module_dependences_not_installed',
+                implode(", ", $uninstalledDeps), $installer->getTitle()
             );
         }
 
@@ -271,9 +252,9 @@ class VSModuleModel extends VSModelBackend
     public function install($moduleClass = "")
     {
         if (empty($moduleClass)) {
-            return array(
-                'type' => false,
-                'msg'  => array($this->__lang->t('module_install_no_class', "Không thể xác định module class để tiến hành cài đặt")),
+            throw new VSException(
+                "Không thể xác định module class để tiến hành cài đặt",
+                'module_install_no_class'
             );
         }
 
@@ -283,23 +264,22 @@ class VSModuleModel extends VSModelBackend
         $installerPath  = $modulePath . $installerClass . PHP_EXT;
 
         if (!file_exists($installerPath)) {
-            return array(
-                'type' => false,
-                'msg'  => array($this->__lang->t('module_install_no_installer', "Không tìm thấy installer")),
+            throw new VSException(
+                "Không tìm thấy installer cho module %s",
+                'module_install_no_installer',$moduleClass
             );
         }
 
         $installer = VSInstaller::getInstance()->load($installerClass);
-        $result = $this->__validateInstaller($installer);
-        if($result['type'] === FALSE) return $result;
+        $this->__validateInstaller($installer);
 
         // // Init for installation
         // $installer->init();
         // Validate for installation
         if (!$installer->validateInstall()) {
-            return array(
-                'type' => false,
-                'msg'  => $installer->getErrors(),
+            throw new VSException(
+                "Data schema cho installer không hợp lệ: %s",
+                'module_install_schema_invalid', implode(".",$installer->getErrors())
             );
         }
 
@@ -309,9 +289,9 @@ class VSModuleModel extends VSModelBackend
         if (!$installer->install()) {
             // Rollback
             $installer->back();
-            return array(
-                'type' => false,
-                'msg'  => $installer->getErrors(),
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình cài đặt: %s",
+                'module_install_error', implode(".",$installer->getErrors())
             );
         }
 
@@ -336,9 +316,9 @@ class VSModuleModel extends VSModelBackend
         $menuId = $menuModel->insertMenu($menuData);
         if (!$menuId) {
             $installer->back();
-            return array(
-                'type' => false,
-                'msg'  => $this->__lang->t('module_install_insert_menu_fail', "Có lỗi xảy ra trong quá trình thêm menu"),
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình thêm menu",
+                'module_install_insert_menu_fail'
             );
         }
 
@@ -362,9 +342,9 @@ class VSModuleModel extends VSModelBackend
 
             if (!$menuModel->insertMenu($menuData)) {
                 $installer->back();
-                return array(
-                    'type' => false,
-                    'msg'  => $this->__lang->t('module_install_insert_submenu_fail', "Có lỗi xảy ra trong quá trình thêm menu item"),
+                throw new VSException(
+                    "Có lỗi xảy ra trong quá trình thêm menu item",
+                    'module_install_insert_submenu_fail'
                 );
             }
         }
@@ -378,43 +358,29 @@ class VSModuleModel extends VSModelBackend
 
         $this->_entity->init($moduleData);
 
-        if (!$this->_entity->setTitle($installer->getTitle())) {
-            $installer->back();
-            return array(
-                'type' => false,
-                'msg'  => $this->__lang->t('module_install_set_title_err', "Có lỗi xảy ra trong quá trình thiết lập tiêu đề cho module"),
-            );
+        try {
+            $this->_entity->setTitle($installer->getTitle());
+            $this->_entity->setDescription($installer->getDescription());
+            $moduleId = $this->insert($this->_entity->getMappingData());
+
+            if (!$moduleId) {
+                throw new VSException(
+                    "Có lỗi xảy ra trong quá trình insert module",
+                    'module_insert_error'
+                );
+            }
+
+            $this->_entity->setId($moduleId);
+            $installer->end();
         }
-
-        if (!$this->_entity->setDescription($installer->getDescription())) {
-            $this->_entity->removeTitle();
+        catch(VSException $e) {
             $installer->back();
-            return array(
-                'type' => false,
-                'msg'  => $this->__lang->t('module_install_set_desc_err', "Có lỗi xảy ra trong quá trình thiết lập mô tả cho module"),
-            );
-        }
-
-        $moduleId = $this->insert($this->_entity->getMappingData());
-
-        if (!$moduleId) {
             $this->_entity->removeTitle();
             $this->_entity->removeDescription();
-            $installer->back();
-            $this->back();
-            return array(
-                'type' => false,
-                'msg'  => $this->__lang->t('module_install_insert_err', "Có lỗi xảy ra trong quá trình cập nhật dữ liệu module"),
-            );
+            throw $e;
         }
 
-        $this->_entity->setId($moduleId);
-
-        $installer->end();
-        return array(
-            'type' => true,
-            'msg'  => sprintf($this->__lang->t('module_install_success', "Module %s đã được cài đặt thành công"), $installer->getTitle()),
-        );
+        return $installer;
     }
 
     private function __getInstallerClass($moduleName = "")
@@ -460,10 +426,6 @@ class VSModuleModel extends VSModelBackend
     public function updateModule($moduleId = 0, $data = array())
     {
         $moduleItem = $this->getModule($moduleId);
-        if (!$moduleItem) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - Module with specified id does not exist: " . __LINE__);
-            return;
-        }
         $moduleUpdateData = $this->_entity->init($data)->getMappingData();
 
         // Not allow update class and parent id
@@ -472,14 +434,14 @@ class VSModuleModel extends VSModelBackend
 
         $result = $this->update($moduleUpdateData, array($this->_primaryKey => $moduleItem->getId()));
         if ($result === false) {
-            return;
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình cập nhật dữ liệu module",
+                'module_update_error'
+            );
         }
 
-        if (!$moduleItem->setTitle($data['modules_title'])
-            || !$moduleItem->setDescription($data['modules_description'])) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - There was an error while set module title and description: " . __LINE__);
-            return;
-        }
+        $moduleItem->setTitle($data['modules_title']);
+        $moduleItem->setDescription($data['modules_description']);
 
         return true;
     }
@@ -490,32 +452,30 @@ class VSModuleModel extends VSModelBackend
         $data['modules_version'] = "1.0.0";
         $this->_entity->init($data);
 
-        if (!$this->_entity->setTitle($data['modules_title'])) {
-            return;
+        try {
+            $this->start();
+            $this->_entity->setTitle($data['modules_title']);
+            $this->_entity->setDescription($data['modules_description']);
+            $moduleId = $this->insert($this->_entity->getMappingData());
+
+            if (!$moduleId) {
+                throw new VSException(
+                    "Có lỗi xảy ra trong quá trình insert module",
+                    'module_insert_error'
+                );
+            }
+
+            $this->_entity->setId($moduleId);
+            $this->__createTemplate();
+            $this->__createMenu();
         }
-
-        if (!$this->_entity->setDescription($data['modules_description'])) {
-            $this->_entity->removeTitle();
-            return;
-        }
-
-        $moduleId = $this->insert($this->_entity->getMappingData());
-
-        if (!$moduleId) {
+        catch(VSException $e) {
+            $this->back();
             $this->_entity->removeTitle();
             $this->_entity->removeDescription();
-            return;
+            throw $e;
         }
-
-        $this->_entity->setId($moduleId);
-        if (!$this->__createTemplate()) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - There was an error while creating template for module: " . $this->_entity->getClass());
-        }
-
-        if (!$this->__createMenu()) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - There was an error while creating template for module: " . $this->_entity->getClass());
-        }
-
+        $this->end();
         return $moduleId;
     }
 
@@ -543,8 +503,10 @@ class VSModuleModel extends VSModelBackend
             );
 
             if (!$parentMenuId = $menuModel->insertMenu($parentMenuData)) {
-                VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - There was an error while creating VCMS Other menu: " . __LINE__);
-                return;
+                throw new VSException(
+                    "Có lỗi xảy ra trong quá trình thêm admin menu gốc cho module",
+                    'module_insert_vcmsother_error'
+                );
             }
 
             $parentMenu = $menuModel->getMenu($parentMenuId);
@@ -561,8 +523,10 @@ class VSModuleModel extends VSModelBackend
         );
 
         if (!$menuModel->insertMenu($menuData)) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - There was an error while creating menu for module: " . __LINE__);
-            return;
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình tạo menu cho module",
+                'module_insert_menu_error'
+            );
         }
 
         return true;
@@ -577,8 +541,10 @@ class VSModuleModel extends VSModelBackend
         $moduleTitle = $this->_entity->getTitle();
 
         if (empty($moduleName)) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - No module's class name to create its template: " . __LINE__);
-            return;
+            throw new VSException(
+                "Không tìm thấy module class để tạo template",
+                'module_create_template_no_class'
+            );
         }
 
         $this->__copy($moduleName, $moduleTitle, $this->__templateSource, $this->__rootPath);
@@ -628,8 +594,8 @@ class VSModuleModel extends VSModelBackend
     public function isInstalled($moduleClass = "")
     {
         if (empty($moduleClass)) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - No module with specified class: " . $moduleClass . __LINE__);
-            return;
+            VSDebug::log(__METHOD__. " - No module with specified class: " . $moduleClass . __LINE__);
+            return false;
         }
 
         $result = $this->count($this->_fieldPrefix . "class = '" . $moduleClass . "'");
@@ -645,14 +611,15 @@ class VSModuleModel extends VSModelBackend
     {
         $moduleId = intval($moduleId);
         if (empty($moduleId)) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - No module with specified id: " . __LINE__);
-            return;
+            throw new VSException("Module id không hợp lệ",'module_invalid_id');
         }
 
         $moduleData = $this->get(array(), array($this->_primaryKey => $moduleId));
         if (empty($moduleData)) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - No module with specified id: " . __LINE__);
-            return;
+            throw new VSException(
+                "Không tìm thấy module với module id được xác định",
+                'module_not_existed'
+            );
         }
 
         $module                           = clone $this->_entity->init(current($moduleData));
@@ -673,7 +640,10 @@ class VSModuleModel extends VSModelBackend
         $moduleId = intval($moduleId);
         $result   = $this->update(array($this->_fieldPrefix . $field => $status), array($this->_primaryKey => $moduleId));
         if ($result === false) {
-            return;
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình cập nhật trạng thái module",
+                'module_update_status_error'
+            );
         }
 
         return true;

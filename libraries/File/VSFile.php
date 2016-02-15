@@ -9,6 +9,32 @@ class VSFile
     //     mkdir($folder, $mode, $recursive);
     // }
 
+    public static function getEntityPath($className="") {
+        $entityName = VSString::getEntityName($className);
+
+        $reflector = new ReflectionClass($className);
+
+        // First check if entity is in same folder with model called it
+        $callerPath = VSDir::getPath($reflector->getFileName());
+        $entityPath = $callerPath.DS.$entityName.PHP_EXT;
+
+        if(file_exists($entityPath)) return $entityPath;
+
+        // If not, check if entity is in same folder with parent model
+        $parentClass = $reflector->getParentClass();
+        $parentPath = VSDir::getPath($parentClass->getFileName());
+        $entityPath = $parentPath.DS.$entityName.PHP_EXT;
+        if(file_exists($entityPath)) return $entityPath;
+
+        // Still not exists? Just gen VSEntity
+        return VS_LIBS_PATH.ENTITY.DS.VS.ENTITY.PHP_EXT;
+    }
+
+    public static function getClassPath($className) {
+        $reflector = new ReflectionClass($className);
+        return $reflector->getFileName();
+    }
+
     public static function read($file)
     {
         if (($handle = fopen($file, 'r')) == false) {

@@ -283,11 +283,11 @@ class VSDatabase
 
     /**
      * Delete by where method
-     * @param  string $table
-     * @param  string $where
+     * @param  $table (string) - Table name
+     * @param  $where (array) - Set of condition to delete
      * @return integer
      */
-    public function deleteByWhere($table, $where)
+    public function massDelete($table, $where)
     {
         return self::$__db->delete($table, $where)->affectedRows();
     }
