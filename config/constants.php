@@ -6,6 +6,7 @@
 define('VERSION', '1.0');
 //VietSol prefix
 define('VS', 'VS');
+define('DEBUG_BAR', true);
 //PHP extension constant
 define('PHP_EXT', '.php');
 //Ini extension constant
