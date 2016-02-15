@@ -8,10 +8,7 @@ cho dữ liệu ra vào đối với get & set.
     của VSEntity. Đặc biệt là các properties có liên quan đến các field trong database.
 * Tương tự như property, method cũng cần khai báo protected. Ngoại trừ các method chắc chắn không được gọi liên
     đới với VSEntity.
-* Các class thừa kế VSEntity đều phải được load thông qua Model hoặc class gọi buộc phải có method getTableName().
+* Các class thừa kế VSEntity đều phải được load thông qua class extends từ VSModel.
 Tham khảo /modules/cores/Adminmenu/VSAdminmenuEntity.php
 * Call:
-$this->entity = VSEntity::getInstance()->load($this, 'VSAdminEntity');
-* Khi load Entity mà load thẳng VSEntity
-$this->_entity = clone VSEntity::getInstance()->load($this, 'VSEntity');
-thì nhớ clone nhé, ko là bị đụng
+$this->entity = VSEntity::getInstance()->load($this);

@@ -74,17 +74,22 @@
                         <table class="table">
                             <tr>
                             <th>{{ LANG.t('adminmenu_title') }}</th>
+                            <th>{{ LANG.t('adminmenu_status',"Trạng thái") }}</th>
                             <th style="width: 40px">{{ LANG.t('adminmenu_edit_action',"Sửa") }}</th>
                             <th style="width: 40px">{{ LANG.t('adminmenu_delete_action',"Xoá") }}</th>
                         </tr>
                         {% for menu in menus %}<tr>
-                            <td><b>{{ menu.getTitle() }}</b></td>
+                            <td><b>{{ menu.getTitle }}</b></td>
+                            <td id="td-{{ menu.getId }}">{% if menu.getStatus %}<a href="javascript:setStatus({{ menu.getId }},'disable')" title="{{ LANG.t('adminmenu_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
+                                {% else %}<a href="javascript:setStatus({{ menu.getId }},'enable')" title="{{ LANG.t('adminmenu_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                             <td><a href="{{ MODULE_URL }}edit/{{ menu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                             <td><a data-objact="delete" data-objname="{{ menu.getTitle }}" data-objid="{{ menu.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                             </tr>
                             {% if menu.hasChild() %}
                                 {% for childmenu in menu.getChildren() %}<tr>
                                     <td><i class="fa fa-angle-double-right">&nbsp;</i> {{ childmenu.getTitle() }}</td>
+                                    <td id="td-{{ childmenu.getId }}">{% if childmenu.getStatus %}<a href="javascript:setStatus({{ childmenu.getId }},'disable')" title="{{ LANG.t('adminmenu_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
+                                        {% else %}<a href="javascript:setStatus({{ childmenu.getId }},'enable')" title="{{ LANG.t('adminmenu_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                                     <td><a href="{{ MODULE_URL }}edit/{{ childmenu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                                     <td><a data-objact="delete" data-objname="{{ childmenu.getTitle }}" data-objid="{{ childmenu.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
                                 </tr>{% endfor %}
@@ -104,5 +109,33 @@
 <script type="text/javascript">
     $('#admin_menus_icon').on('change',function(e) { $('input[name=admin_menus_icon]').val(e.icon); });
     {% if edit %}$('input[name=admin_menus_icon]').val('{{ menudata.admin_menus_icon }}');{% endif %}
+</script>
+<script type="text/javascript">
+function setStatus(menuId, status) {
+    var url = '{{ MODULE_URL }}' + status;
+    $.get(url,{ menu_id: menuId})
+    .done(function(data) {
+        if(data == 'true') {
+            var html = '';
+            var msg = '';
+            if(status=='disable') {
+                msg = '{{ LANG.t('adminmenu_disable_success',"Tắt menu thành công") }}';
+                html = '<a href="javascript:setStatus('+menuId+',\'enable\')" title="{{ LANG.t('adminmenu_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off"></i></a>';
+            }
+            else {
+                msg = '{{ LANG.t('adminmenu_enable_success',"Bật menu thành công") }}';
+                html = '<a href="javascript:setStatus('+menuId+',\'disable\')" title="{{ LANG.t('adminmenu_btn_active',"Menu này đang được bất, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on"></i></a>';
+            }
+            notie.alert(1,msg,3);
+            $('#td-'+menuId).html(html);
+        }
+        else {
+            notie.alert(3,data,3);
+        }
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+}
 </script>
 {% endblock %}

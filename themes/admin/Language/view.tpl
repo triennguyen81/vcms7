@@ -20,17 +20,22 @@
         </div>
     </div>
     <div id="group-items" class="col-md-9">
+{% include 'Language/quicksearch.tpl' %}
 {% include 'Language/item.tpl' %}
     </div>
 </div>
 {% endblock %}
 {% block custom_js %}
-<script>
+{% include 'partials/confirm.tpl' %}
+<script type="text/javascript">
 function viewgroup(group) {
     url = '{{ MODULE_URL }}viewgroup/';// + group + '/{{ language.getId }}/{{ langtype }}';
     $.get(url,{ group: group, languageid: '{{language.getId}}', langtype: '{{ langtype }}'})
     .done(function(data) {
         $("#group-items").html(data);
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
     });
 }
 
@@ -49,11 +54,15 @@ function saveLangItem(btn) {
     });
 
     request.done(function(msg) {
-        alert(msg);
+        if(msg=='true') {
+            successMsg = '{{ LANG.t("language_save_item_success","Đoạn văn bản đã được lưu thành công: ") }}' + key;
+            notie.alert(1, successMsg, 3);
+        }
+        else notie.alert(3,msg,3);
     });
 
     request.fail(function( jqXHR, textStatus ) {
-        alert( "Request failed: " + textStatus );
+        notie.alert(3, "Request failed: " + textStatus,3 );
     });
 
     unBlockPage();
@@ -78,18 +87,25 @@ $(document).ready(function(){
         var key = $(this).val();
 
         var request = $.ajax({
-            url: "{{ MODULE_URL }}deleteItem",
+            url: "{{ MODULE_URL }}deleteitem",
             method: "POST",
-            data: { key : key, langtype: '{{ langtype }}' }
+            data: { key : key, langtype: '{{ langtype }}', langid: {{ langid }} }
         });
 
         request.done(function(msg) {
-            alert(msg);
-            $('#frm_' + key).remove();
+            if(msg == 'true') {
+                successMsg = '{{ LANG.t("language_delete_item_success","Xoá đoạn văn bản thành công: ") }}' + key;
+                notie.alert(1,successMsg,3);
+                $('#tr-' + key).remove();
+
+            }
+            else {
+                notie.alert(3,msg,3);
+            }
         });
 
         request.fail(function( jqXHR, textStatus ) {
-            alert( "Request failed: " + textStatus );
+            notie.alert(3, "Request failed: " + textStatus,3 );
         });
 
         unBlockPage();

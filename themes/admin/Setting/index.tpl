@@ -18,44 +18,6 @@
                 </div><!-- .box-body -->
             </div><!-- .box-info -->
         </div><!-- .col-md-6 -->
-        <div class="col-md-6">
-            <div class="box box-info{% if not groupData %} collapsed-box{% endif %}">
-                <div class="box-header with-border">
-                    <h3 class="box-title"><i class="fa fa-plus-circle text-light-blue"></i> {{ LANG.t('setting_group_create',"Tạo nhanh nhóm cấu hình") }}</h3>
-                    <div class="box-tools pull-right">
-                        <button class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i></button>
-                    </div><!-- .box-tools -->
-                </div><!-- .box-header -->
-                <form role="form" action="{{ MODULE_URL }}Group" method="post">
-                    <div class="box-body">                    
-                        <div class="form-group">
-                            <label for="setting_group_key">{{ LANG.t('setting_group_key',"Khóa") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
-                            <input name="setting_groups_key" class="form-control" id="setting_group_key" type="text" placeholder="{{ LANG.t('setting_group_key_placeholder',"Nhập khóa đại diện cho nhóm") }}">
-                        </div>
-                        <div class="form-group">
-                            <label for="setting_group_name">{{ LANG.t('setting_group_name',"Tên nhóm") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
-                            <input name="setting_groups_name" class="form-control" id="setting_group_name" type="text" placeholder="{{ LANG.t('setting_group_name_placeholder',"Nhập tên nhóm") }}">
-                        </div>
-                        <div class="form-group">
-                            <label for="setting_group_parent">{{ LANG.t('setting_group_parent',"Nhóm cha") }}</label>
-                            <select name="setting_groups_parent_id" class="form-control" id="setting_group_parent">
-                                <optgroup label="{{ LANG.t('setting_group_parent_placeholder',"Chọn nhóm cha") }}">
-                                    <option value="0">-- {{ LANG.t('setting_group_root',"Nhóm gốc") }} --</option>
-                                    {% for group in listGroupLv1 %}
-                                        <option value="{{ group.setting_groups_id }}">
-                                            {{ group.setting_groups_name }}
-                                        </option>
-                                    {% endfor %}
-                                </optgroup>
-                            </select>
-                        </div>                    
-                    </div><!-- .box-body -->
-                    <div class="box-footer">
-                        <button class="btn btn-primary" type="submit"><i class="fa fa-save"></i> {{ LANG.t('global_button_save', 'Lưu') }}</button>
-                    </div><!-- .box-footer -->
-                </form>
-            </div><!-- .box-info -->
-        </div><!-- .col-md-6 -->        
     </div><!-- . row -->
     <div class="row">
         <div class="col-md-4">
@@ -75,8 +37,9 @@
                                 </td>
                                 <td>
                                     <div class="btn-group btn-group-xs pull-right">
-                                        <a href="{{ MODULE_URL }}groupEdit/{{ group.setting_groups_id }}" class="btn btn-info" type="button" title="{{ LANG.t('global_edit',"Sửa") }}"><i class="fa fa-edit"></i></a>
-                                        <a href="{{ MODULE_URL }}groupDelete/{{ group.setting_groups_id }}" class="btn btn-danger quick_delete_single" type="button" title="{{ LANG.t('global_delete',"Xóa") }}"><i class="fa fa-remove"></i></a>
+                                        <a href="{{ MODULE_URL }}addGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{{ LANG.t('global_add',"Thêm mới") }}"><i class="fa fa-plus"></i></a>
+                                        <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{{ LANG.t('global_edit',"Sửa") }}"><i class="fa fa-edit"></i></a>
+                                        <button value="{{ MODULE_URL }}deleteGroup/{{ group.setting_groups_id }}" class="btn btn-danger" type="button" title="{{ LANG.t('global_delete',"Xóa") }}"><i class="fa fa-remove"></i></button>
                                     </div>
                                 </td>
                             </tr>

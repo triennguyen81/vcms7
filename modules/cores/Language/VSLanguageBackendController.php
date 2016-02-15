@@ -25,20 +25,57 @@ class VSLanguageBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
+    public function postSearch() {
+        $keyword = $this->request->post('lang_search_value');
+        $langType = $this->request->post('lang_search_type');
+        $langItems = array();
+
+        try {
+            $langItems = $this->model->searchValue($keyword,$langType);
+            $getActive = $langType=='admin'?false:true;
+
+            $languages = $this->model->getAll($getActive);
+
+            $this->view->render('language/search',array(
+                'langtype'  => $langType,
+                'languages' => $languages,
+                'langitems' => $langItems,
+                'keyword'   => $keyword
+            ));
+        }
+        catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('language');
+        }
+    }
+
+    public function postDeleteItem() {
+        $langItemKey = $this->request->post('key');
+        $langType = $this->request->post('langtype');
+        $languageId = $this->request->post('langid');
+
+        try {
+            $this->model->deleteItem($langItemKey,$langType,$languageId);
+            echo 'true';
+        }
+        catch (VSException $e) {
+            echo $e->message();
+        }
+    }
+
     public function postSaveItem() {
         $languageId = $this->request->post('langid');
         $langType = $this->request->post('langtype');
         $langItemKey = $this->request->post('key');
         $langItemValue = $this->request->post('value');
 
-        $result = $this->model->saveItem($langItemKey,$langItemValue,$languageId,$langType);
-
-        if(empty($result)) {
-            echo $this->lang->t('language_save_item_error',"Có lỗi xảy ra trong quá trình lưu đoạn văn bản");
-            return;
+        try {
+            $this->model->saveItem($langItemKey,$langItemValue,$languageId,$langType);
+            echo 'true';
         }
-
-        echo $this->lang->t('language_save_item_success',"Đoạn văn bản đã được lưu thành công");
+        catch (VSException $e) {
+            echo $e->message();
+        }
     }
 
     public function viewGroup() {
@@ -46,87 +83,120 @@ class VSLanguageBackendController extends VSControllerBackend
         $languageId = $this->request->get('languageid');
         $langType = $this->request->get('langtype');
 
-        // Getting default language
-        $defaultLangCode = $this->setting->s('global_admin_lang','vi');
-        $defaultLanguage = $this->model->getLanguageByCode($defaultLangCode);
+        try {
+            // Getting default language
+            $defaultLangCode = $this->setting->s('global_admin_lang','vi');
+            $defaultLanguage = $this->model->getLanguageByCode($defaultLangCode);
 
-        if(empty($defaultLanguage)) {
-            $this->setErrors($this->lang->t('language_no_default',"Ngôn ngữ mặc định với mã %s chưa tồn tại, vui lòng thay đổi mã mặc định trong cấu hình hoặc tạo ngôn ngữ với mã này"),$defaultLangCode);
+            if(empty($defaultLanguage)) {
+                $msg = sprintf($this->lang->t('language_no_default',"Ngôn ngữ mặc định với mã %s chưa tồn tại, vui lòng thay đổi mã mặc định trong cấu hình hoặc tạo ngôn ngữ với mã này"),$defaultLangCode);
+                $this->view->render('language/error',array('error' => $msg));
+                return;
+            }
+
+            // Load language items of default language
+            $defaultLangItems = $this->model->getItems($defaultLanguage->getId(),$langType,$langGroup);
+            // Load language items of language want to edit
+            $langItems = $this->model->getItems($languageId,$langType,$langGroup);
+            $langItems = array_merge($defaultLangItems,$langItems);
+
+
+            $this->view->render('language/item',array(
+                'langgroup' => $langGroup,
+                'langid' => $languageId,
+                'langtype'  => $langType,
+                'langitems' => $langItems
+            ));
+        }
+        catch (VSException $e) {
+            $this->view->render('language/error',array('error' => $e->message()));
+        }
+    }
+
+    private function __viewLanguage($langType='admin') {
+        $languageId = $this->request->vs(2);
+
+        try {
+            $language = $this->model->getLanguage($languageId);
+
+            // Getting default language
+            $defaultLangCode = $this->setting->s('global_admin_lang','vi');
+            $defaultLanguage = $this->model->getLanguageByCode($defaultLangCode);
+
+            if(empty($defaultLanguage)) {
+                $this->setErrors($this->lang->t('language_no_default',"Ngôn ngữ mặc định với mã %s chưa tồn tại, vui lòng thay đổi mã mặc định trong cấu hình hoặc tạo ngôn ngữ với mã này"),$defaultLangCode);
+                VSRedirect::to('language');
+                return;
+            }
+
+            $langGroups = $this->model->getGroups($defaultLanguage->getId(),$langType);
+            // Load lang items of first group
+            $firstGroup = current($langGroups);
+
+            // Load language items of default language
+            $defaultLangItems = $this->model->getItems($defaultLanguage->getId(),$langType,$firstGroup);
+            // Load language items of language want to edit
+            $langItems = $this->model->getItems($languageId,$langType,$firstGroup);
+            $langItems = array_merge($defaultLangItems,$langItems);
+
+            $this->view->render('language/view',array(
+                'language' => $language,
+                'langtype' => $langType,
+                'groups'   => $langGroups,
+                'langitems'=> $langItems,
+                'langgroup'=> $firstGroup,
+                'langid'   => $languageId
+            ));
+        }
+        catch (VSException $e) {
+            $this->setErrors($e->message());
             VSRedirect::to('language');
         }
+    }
 
-        // Load language items of default language
-        $defaultLangItems = $this->model->getItems($defaultLanguage->getId(),$langType,$langGroup);
-        // Load language items of language want to edit
-        $langItems = $this->model->getItems($languageId,$langType,$langGroup);
-        $langItems = array_merge($defaultLangItems,$langItems);
-
-
-        $this->view->render('language/item',array(
-            'langgroup' => $langGroup,
-            'langid' => $languageId,
-            'langtype'  => $langType,
-            'langitems' => $langItems
-        ));
+    public function viewPublic() {
+        $this->__viewLanguage('public');
     }
 
     public function viewAdmin() {
-        $languageId = $this->request->vs(2);
-        $language = $this->model->getLanguage($languageId);
+        $this->__viewLanguage();
+    }
 
-        // Getting default language
-        $defaultLangCode = $this->setting->s('global_admin_lang','vi');
-        $defaultLanguage = $this->model->getLanguageByCode($defaultLangCode);
+    public function disable() {
+        $this->__setStatus();
+    }
 
-        if(empty($defaultLanguage)) {
-            $this->setErrors($this->lang->t('language_no_default',"Ngôn ngữ mặc định với mã %s chưa tồn tại, vui lòng thay đổi mã mặc định trong cấu hình hoặc tạo ngôn ngữ với mã này"),$defaultLangCode);
-            VSRedirect::to('language');
+    public function enable() {
+        $this->__setStatus(1);
+    }
+
+    private function __setStatus($status = 0) {
+        $languageId = $this->request->get('language_id');
+
+        try {
+            $this->model->setStatus($languageId, $status);
+            echo 'true';
         }
-
-        $langGroups = $this->model->getGroups($defaultLanguage->getId(),'admin');
-        // Load lang items of first group
-        $firstGroup = current($langGroups);
-        // Load language items of default language
-        $defaultLangItems = $this->model->getItems($defaultLanguage->getId(),'admin',$firstGroup);
-        // Load language items of language want to edit
-        $langItems = $this->model->getItems($languageId,'admin',$firstGroup);
-        $langItems = array_merge($defaultLangItems,$langItems);
-
-        $this->view->render('language/view',array(
-            'language' => $language,
-            'langtype' => 'admin',
-            'groups'   => $langGroups,
-            'langitems'=> $langItems,
-            'langgroup'=> $firstGroup,
-            'langid'   => $languageId
-        ));
+        catch (VSException $e) {
+            echo $e->message();
+        }
     }
 
     public function delete() {
         $languageId = $this->request->vs(2);
-        $languageItem = $this->model->getLanguage($languageId);
-        $languages = $this->model->getAll();
 
-        $errorMsg = "";
-        if(!$languageItem) {
-            $errorMsg = $this->lang->t('language_not_exist',"Ngôn ngữ mà bạn muốn thao tác không tồn tại");
-            $this->setErrors($errorMsg);
-            $this->view->render('language/index',array('languages' => $languages));
-            return;
+        try {
+            $languageItem = $this->model->getLanguage($languageId);
+            $langName = $languageItem->getName();
+            $this->model->deleteLanguage($languageId);
+            $msg = sprintf($this->lang->t('language_delete_success',"Ngôn ngữ %s (#%d) đã được xoá thành công"),
+                    $langName,$languageId);
+            $this->setMessage($msg);
+        }
+        catch (VSException $e) {
+            $this->setErrors($e->message());
         }
 
-        $menuTitle = $languageItem->getTitle();
-        if(!$this->model->deleteMenu($languageId)) {
-            $errorMsg = sprintf($this->lang->t('language_delete_error',"Có lỗi xảy ra trong quá trình xoá Ngôn ngữ %s (#%d)"),
-                        $menuTitle,$languageItem->getId());
-            $this->setErrors($errorMsg);
-            $this->view->render('language/index',array('languages' => $languages));
-            return;
-        }
-
-        $msg = sprintf($this->lang->t('language_delete_success',"Ngôn ngữ %s (#%d) đã được xoá thành công"),
-                $menuTitle,$languageItem->getId());
-        $this->setMessage($msg);
         VSRedirect::to('language');
     }
 
@@ -136,19 +206,7 @@ class VSLanguageBackendController extends VSControllerBackend
             return;
         }
 
-        $languageId = $this->request->post('languages_id');
         $languages = $this->model->getAll();
-        $languageItem = $this->model->getLanguage($languageId);
-
-        if(!$languageItem) {
-            $errorMsg = $this->lang->t('language_not_exist',"Ngôn ngữ mà bạn thao tác không tồn tại");
-            $this->setErrors($errorMsg);
-            $this->view->render('language/index',array(
-                            'languages'     => $languages
-                        ));
-            return;
-        }
-
         $languageData = $this->validate->run($this->request->post(), array(
             'languages_name' => 'required',
             'languages_code' => 'required',
@@ -164,40 +222,42 @@ class VSLanguageBackendController extends VSControllerBackend
             return;
         }
 
-        if(!$this->model->edit($languageItem->getId(),$languageData)) {
-            $errorMsg = $this->lang->t('language_update_error',"Có lỗi xảy ra trong quá trình cập nhật dữ liệu ngôn ngữ");
-            $this->setErrors($errorMsg);
+        $languageId = $this->request->post('languages_id');
+        try {
+            $languageItem = $this->model->getLanguage($languageId);
+            $this->model->edit($languageItem->getId(),$languageData);
+
+            $msg = sprintf($this->lang->t('language_edit_success',"Ngôn ngữ %s (#%d) được cập nhật thành công"),
+                    $languageItem->getName(),$languageItem->getId());
+            $this->setMessage($msg);
+            VSRedirect::to('language');
+        }
+        catch (VSException $e) {
+            $this->setErrors($e->message());
             $this->view->render('language/index',array(
                 'languagedata'  => $languageData,
                 'languages'     => $languages,
                 'edit'      => true
             ));
-            return;
         }
-
-        $msg = sprintf($this->lang->t('language_edit_success',"Ngôn ngữ %s (#%d) được cập nhật thành công"),
-                $languageItem->getName(),$languageItem->getId());
-        $this->setMessage($msg);
-        VSRedirect::to('language');
     }
 
     public function edit() {
         $languageId = $this->request->vs(2);
-        $languages = $this->model->getAll();
-        $languageItem = $this->model->getLanguage($languageId);
 
-        if(!$languageItem) {
-            $errorMsg = $this->lang->t('language_not_exist',"Language mà bạn thao tác không tồn tại");
-            $this->setErrors($errorMsg);
-            $this->view->render('language/index',array('languages' => $languges));
-            return;
+        try {
+            $languageItem = $this->model->getLanguage($languageId);
+            $languages = $this->model->getAll();
+            $this->view->render('language/index',array(
+                'languages'     => $languages,
+                'languagedata'  => $languageItem,
+                'edit'      => true
+            ));
         }
-
-        $this->view->render('language/index',array(
-            'languages'     => $languages,
-            'languagedata'  => $languageItem,
-            'edit'      => true
-        ));
+        catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('language');
+        }
     }
 
     public function index()
@@ -225,9 +285,12 @@ class VSLanguageBackendController extends VSControllerBackend
             return;
         }
 
-        if(!$languageId = $this->model->add($languageData)) {
-            $errorMsg = $this->lang->t('language_insert_error',"Có lỗi xảy ra trong quá trình thêm dữ liệu ngôn ngữ");
-            $this->setErrors($errorMsg);
+        try {
+            $languageId = $this->model->add($languageData);
+            $language = $this->model->getLanguage($languageId);
+        }
+        catch (VSException $e) {
+            $this->setErrors($e->message());
             $this->view->make(array(
                 'languagedata'  => $this->model->getEntity($languageData),
                 'languages'     => $languages
@@ -235,7 +298,8 @@ class VSLanguageBackendController extends VSControllerBackend
             return;
         }
 
-        $msg = sprintf($this->lang->t('language_add_success',"Thêm ngôn ngữ %s thành công"),$this->model->getLanguage($languageId)->getName());
+        $msg = sprintf($this->lang->t('language_add_success',"Thêm ngôn ngữ %s thành công"),
+            $language->getName());
         $this->setMessage($msg);
         VSRedirect::to('language');
     }

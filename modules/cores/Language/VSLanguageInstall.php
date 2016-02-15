@@ -61,6 +61,8 @@
                     ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
                 ->addColumn('updated_at')->setDateTime()->notNull()
                     ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
+                ->addIndex('languages_id')
+                ->addIndex('value')->fullText()
                 ->addForeignKey('languages_id','id','languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ;
         // Just sample functions
@@ -75,5 +77,20 @@
         //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
         // ->setVersion("3.2")
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
+     }
+
+     public function createData() {
+         $languageModel = VSModel::getInstance()->load('VSLanguageModel');
+         $data = array(
+             'languages_code'   => 'vi',
+             'languages_name'   => 'Vietnamese',
+             'languages_native' => 'Tiếng Việt',
+             'languages_status' => 1
+         );
+
+         if(!$languageModel->add($data))
+            throw new Exception("Có lỗi xảy ra trong quá trình tạo data cho ngôn ngữ");
+
+        return true;
      }
  }

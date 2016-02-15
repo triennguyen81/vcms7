@@ -92,31 +92,20 @@ class VSString
         return '?vs=' . strtolower($moduleName);
     }
 
+    public static function getLibraryPath($libName="") {
+        return VS_LIBS_PATH . $libName.DS;
+    }
+
     public static function getLibraryName($className = '')
     {
         $libraryName = str_replace(array(
             BACKEND . CONTROLLER,
             FRONTEND . CONTROLLER,
             MODEL, BACKEND, FRONTEND,
-            VS, ENTITY, 'Item',
+            VS, ENTITY, 'Item','Group'
         ), '', $className);
+
         return $libraryName;
-    }
-
-    public static function getEntityPath($className = '')
-    {
-        if ($className == VS . ENTITY) {
-            $path = VS_LIBS_PATH . ENTITY . DS;
-        } elseif (strpos($className, MODEL) === false) {
-            $libName = self::getLibraryName($className);
-            $path    = VS_LIBS_PATH . $libName . DS;
-        } else {
-            $moduleName = self::getModuleName($className);
-            $path       = self::getModulePath($moduleName);
-        }
-
-        $entityName = self::getEntityName($className);
-        return $path . $entityName . PHP_EXT;
     }
 
     /**

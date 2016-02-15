@@ -1,14 +1,10 @@
 {% if ERRORS %}
-<div class="alert alert-danger alert-dismissible">
-    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-    {% for error in ERRORS %}
-        <p>{{ error }}</p>
-    {% endfor %}
-</div>
+<script type="text/javascript">
+	notie.alert(3, '{% for error in ERRORS %}<p>{{ error }}</p>{% endfor %}', 5);
+</script>
 {% endif %}
 {% if MESSAGE %}
-<div class="alert alert-success alert-dismissible">
-    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-    <p>{{ MESSAGE }}</p>
-</div>
+<script type="text/javascript">
+	notie.alert(1, '{{ MESSAGE }}', 5);
+</script>
 {% endif %}
