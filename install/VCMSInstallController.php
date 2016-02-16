@@ -202,7 +202,7 @@ class VCMSInstallController {
 			);
 			$adminModel = VSModel::getInstance()->load('VSAdminModel');
 
-			$adminModel->insert($adminData);
+			$adminModel->insertAdmin($adminData);
 
 			$this->setMessage('Tạo tài khoản admin thành công...');
 
