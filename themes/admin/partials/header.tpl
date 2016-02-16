@@ -31,7 +31,7 @@
                             </div>
                             {% endif %}
                             <div class="pull-right">
-                                <a href="{{ BASE_URL }}{{ BASE_ADMIN }}{{ BASE_MODULE }}/logout" class="btn btn-default btn-flat">{{ LANG.t('admin_logout','Thoát') }}</a>
+                                <a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/logout" class="btn btn-default btn-flat">{{ LANG.t('admin_logout','Thoát') }}</a>
                             </div>
                         </li>
                     </ul>
