@@ -147,4 +147,8 @@ class VSAdminModel extends VSModelBackend
         return true;
     }
 
+    public function adminIsLoggedIn()
+    {
+        return VSSession::adminIsLoggedIn();
+    }
 }

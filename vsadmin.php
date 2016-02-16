@@ -29,11 +29,12 @@ $moduleName = VSString::getModuleName($controllerName);
 if (!$moduleModel->isInstalled($moduleName)
     && $controllerName != 'VSAdminBackendController'
     && $controllerName != 'VSModuleBackendController') {
-    $this->setErrors(sprintf($this->lang->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
+    VSControllerBackend::getInstance()->setErrors(sprintf(VSLanguageBackend::getInstance()->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
     VSRedirect::to('module/install');
 }
 
-if (empty(VSSession::adminIsLoggedIn()) && ($actionName != 'postLogin')) {
+$adminModel = VSModel::getInstance()->load('VSAdminModel');
+if (empty($adminModel->adminIsLoggedIn()) && ($actionName != 'postLogin')) {
     $controllerName = 'VSAdminBackendController';
     $actionName     = 'login';
 }
