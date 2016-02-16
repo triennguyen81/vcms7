@@ -6,9 +6,10 @@
 class VSMenuBackendController extends VSControllerBackend
 {
     private static $__instance = null;
+
     /**
-     * getInstance
-     * @return $instance
+     * GetInstance
+     * @return $__instance
      */
     public static function getInstance()
     {
@@ -22,64 +23,124 @@ class VSMenuBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this, 'VSMenuModel');
+        $this->model = VSModel::getInstance()->load($this);
     }
 
     public function index()
     {
-        $menus  = $this->model->getTree();
-        $levels = $this->model->getLevels();
-        // echo "<pre>";var_dump($menus);exit();
-        $this->view->make(array('menus' => $menus, 'levels' => $levels));
+        $list = $this->model->getAll();
+
+        $this->view->make(array(
+            'list' => $list,
+        ));
     }
 
-    // Add menu
-    public function add()
+    public function postIndex()
     {
-        // Just test array, this one will be pulled from Create new menu form later
-        $menuInputData = array(
-            'menus_parent_id'   => 10,
-            'menus_key'         => 'test_key',
-            'menus_object_type' => 'test_object_type',
-            'menus_item_id'     => 0,
-            'menus_title'       => 'Test',
-            'menus_url'         => 'test_url',
-            'menus_target'      => 'blank',
-            'menus_status'      => true,
-            'menus_created_at'  => '',
-            'menus_updated_at'  => '',
-        );
+        $data = $this->validate->run($this->request->post(), array(
+            'menus_title' => 'required',
+        ));
 
-        // This one for making sure data of menu item must be valid type
-        $menuItem = $this->model->makeMenuItem($menuInputData);
-        //echo "<pre>";var_dump($menuItem->getMappingData());exit();
-        $this->model->addMenu($menuItem);
+        $list = $this->model->getAll();
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->make(array(
+                'data' => $this->request->post(),
+                'list' => $list,
+            ));
+            return;
+        }
+
+        try {
+            $this->model->insertMenu($data);
+            $msg = $this->lang->t('menu_add_success', "Thêm menu mới thành công!");
+            $this->setMessage($msg);
+            VSRedirect::to('menu');
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->make(array(
+                'data' => $data,
+                'list' => $list,
+            ));
+        }
     }
 
     public function edit()
     {
-        $menuInputData = array(
-            'menus_id'          => 3,
-            'menus_parent_id'   => 2,
-            'menus_key'         => 'edit_test_key',
-            'menus_object_type' => 'edit_test_object_type',
-            'menus_item_id'     => 0,
-            'menus_title'       => 'Edit Test',
-            'menus_url'         => 'edit_test_url',
-            'menus_target'      => 'edit_blank',
-            'menus_status'      => true,
-            'menus_created_at'  => '',
-            'menus_updated_at'  => '',
-        );
+        $id = $this->request->vs(2);
 
-        // This one for making sure data of menu item must be valid type
-        $menuItem = $this->model->makeMenuItem($menuInputData);
-        // // echo "<pre>";var_dump($menuItem);exit();
-        $this->model->editMenu($menuItem);
+        try {
+            $item             = $this->model->getMenu($id);
+            $data             = $item->getMappingData();
+            $data['menus_id'] = $item->getId();
+            $list             = $this->model->getAll();
+
+            $this->view->render('menu/index', array(
+                'list' => $list,
+                'data' => $data,
+                'edit' => true,
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('menu');
+        }
+    }
+
+    public function postEdit()
+    {
+        if ($this->request->post('cancel')) {
+            VSRedirect::to('menu');
+            return;
+        }
+
+        $list = $this->model->getAll();
+        $data = $this->validate->run($this->request->post(), array(
+            'menus_title' => 'required',
+        ));
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->render('menu/index', array(
+                'data' => $this->request->post(),
+                'list' => $list,
+                'edit' => true,
+            ));
+            return;
+        }
+
+        $id    = $this->request->post('menus_id');
+        $title = $this->request->post('menus_title');
+
+        try {
+            $this->model->updateMenu($id, $data);
+            $msg = sprintf($this->lang->t('menu_edit_success', "Menu %s (#%d) được cập nhật thành công!"),
+                $title, $id);
+            $this->setMessage($msg);
+            VSRedirect::to('menu');
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('menu/index', array(
+                'data' => $data,
+                'list' => $list,
+                'edit' => true,
+            ));
+        }
     }
 
     public function delete()
     {
-        $this->model->deleteMenu(2);
+        $id = $this->request->vs(2);
+
+        try {
+            $title = $this->model->getMenu($id)->getTitle();
+            $this->model->deleteMenu($id);
+            $msg = sprintf($this->lang->t('menu_delete_success', "Menu %s (#%d) đã được xoá thành công!"), $title, $id);
+            $this->setMessage($msg);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+        VSRedirect::to('menu');
     }
+
 }

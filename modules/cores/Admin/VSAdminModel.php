@@ -10,8 +10,7 @@ class VSAdminModel extends VSModelBackend
     protected $_email      = 'admin_email';
     protected $_password   = 'admin_password';
     protected $_status     = 'admin_status';
-    protected $_data       = array();
-    protected $_entity     = array();
+    private $__data        = array();
 
     public function __construct()
     {
@@ -19,28 +18,23 @@ class VSAdminModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function reset()
-    {
-        $this->_data = array();
-    }
-
     public function getAll()
     {
         $results = $this->all();
         foreach ($results as $key => $value) {
-            $item                        = clone $this->_entity->init($value);
-            $this->_data[$item->getId()] = $item;
+            $item                         = clone $this->_entity->init($value);
+            $this->__data[$item->getId()] = $item;
         }
 
-        return $this->_data;
+        return $this->__data;
     }
 
     public function getAdmin($id = 0)
     {
         $id = intval($id);
 
-        if (isset($this->_data[$id])) {
-            return $this->_data[$id];
+        if (isset($this->__data[$id])) {
+            return $this->__data[$id];
         }
 
         $data = $this->get(array(), array($this->_primaryKey => $id));
@@ -50,8 +44,8 @@ class VSAdminModel extends VSModelBackend
             return;
         }
 
-        $item                        = clone $this->_entity->init(current($data));
-        $this->_data[$item->getId()] = $item;
+        $item                         = clone $this->_entity->init(current($data));
+        $this->__data[$item->getId()] = $item;
 
         return $item;
     }
@@ -125,7 +119,7 @@ class VSAdminModel extends VSModelBackend
             return;
         }
 
-        unset($this->_data[$item->getId()]);
+        unset($this->__data[$item->getId()]);
 
         return true;
     }

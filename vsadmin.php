@@ -9,4 +9,33 @@ define('VS_ADMIN', true);
 //Load file main
 require 'main.php';
 //Backend
-VSControllerBackend::getInstance()->start();
+//VSModel::getInstance()->load('VSSettingModel', null, 'init');
+// Load admin menu
+$moduleModel = VSModel::getInstance()->load('VSModuleModel');
+if ($moduleModel->isInstalled('Adminmenu')) {
+    $adminMenus = VSModel::getInstance()->load('VSAdminmenuModel')->getAll(true, true);
+    VSView::getInstance()->addGlobal('MENU', $adminMenus);
+}
+
+$controllerName = VSRequest::getInstance()->getControllerName();
+$actionName     = VSRequest::getInstance()->getActionName();
+
+$controllerName = $controllerName ? $controllerName : 'VSAdminBackendController';
+$actionName     = $actionName ? $actionName : 'index';
+//echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
+
+// Check if module is installed
+$moduleName = VSString::getModuleName($controllerName);
+if (!$moduleModel->isInstalled($moduleName)
+    && $controllerName != 'VSAdminBackendController'
+    && $controllerName != 'VSModuleBackendController') {
+    $this->setErrors(sprintf($this->lang->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
+    VSRedirect::to('module/install');
+}
+
+if (empty(VSSession::adminIsLoggedIn()) && ($actionName != 'postLogin')) {
+    $controllerName = 'VSAdminBackendController';
+    $actionName     = 'login';
+}
+//echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
+VSController::getInstance()->load($controllerName, $actionName);
