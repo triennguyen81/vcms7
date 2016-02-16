@@ -50,7 +50,7 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('key')->unique()
                 ->addIndex('parent_id')
             ->addTable('settings')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('setting_groups_id')->setInt(11)->unsigned()->addComment('ID của nhóm, là khóa phụ liên kết đến bảng setting_groups')
+                ->addColumn('setting_groups_id')->setInt(11)->unsigned()->addComment('ID của nhóm, là khóa phụ liên kết đến bảng setting_groups')->notNull()
                 ->addColumn('module_class')->setVarchar(255)->addComment('Tên module')->notNull()
                 ->addColumn('field_type')->setVarchar(10)->defaultValue('text')->addComment('Loại field (text | yesno | textarea)')
                 ->addColumn('type')->setTinyInt(1)->defaultValue(1)->addComment('Loại settings (0: admin | 1:both | 2: public)')
