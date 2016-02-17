@@ -142,6 +142,8 @@ class VSAdminModel extends VSModelBackend
         if (!empty($data[$this->_password])) {
             $hash   = VSPassword::passwordHash($data[$this->_password]);
             $result = $this->update(array($this->_password => $hash), array($this->_primaryKey => $id));
+        } else {
+            unset($data[$this->_password]);
         }
 
         return true;
