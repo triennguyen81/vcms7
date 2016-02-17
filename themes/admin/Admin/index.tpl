@@ -17,7 +17,7 @@
         <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
             <div class="box-body">
                 <div class="form-group">
-                <label for="admin_email">{{ LANG.t('admin_email','Email') }} <small class="label bg-red">{{ LANG.t('admin_required', 'Bắt buộc') }}</small></label>
+                    <label for="admin_email">{{ LANG.t('admin_email','Email') }} <small class="label bg-red">{{ LANG.t('admin_required', 'Bắt buộc') }}</small></label>
                     <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.admin_email }}" required>
                 </div>
                 <div class="form-group">

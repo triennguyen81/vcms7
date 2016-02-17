@@ -87,7 +87,7 @@ class VSMenuModel extends VSModelBackend
             throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu menu", 'menu_delete_error');
         }
 
-        unset($this->__data[$item->getId()]);
+        unset($this->__data[$id]);
 
         return true;
     }
