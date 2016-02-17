@@ -83,7 +83,8 @@ class VSAuth
             return $errorMsg;
         } else {
             $loginStatus = $this->addFailedLoginAttempt($admin['admin_id'], VSString::ipAddress());
-            $errorMsg    = VSLanguageBackend::getInstance()->t('admin_login_error', "Email hay mật khẩu không hợp lệ!");
+            $errorMsg    = "Email hay mật khẩu không hợp lệ!";
+            //$errorMsg    = VSLanguageBackend::getInstance()->t('admin_login_error', $errorMsg);
             return $errorMsg;
         }
 

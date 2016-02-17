@@ -3,14 +3,16 @@
  * Class VSBinaryTreeItem
  */
 
-class VSBinaryTreeItem {
+class VSBinaryTreeItem
+{
     protected $_id;
     protected $_parentId;
     protected $_left;
     protected $_right;
     protected $_data;
 
-    public function __construct()  {
+    public function __construct()
+    {
         // Initialize as root item
         $this->setId();
         $this->setParentId();
@@ -19,52 +21,65 @@ class VSBinaryTreeItem {
         $this->setData();
     }
 
-    public function init($data = array(), $fieldPrefix = "") {
-        $this->setId($data[$fieldPrefix."id"]);
-        $this->setParentId($data[$fieldPrefix."parent_id"]);
-        $this->setLeft($data[$fieldPrefix."left"]);
-        $this->setRight($data[$fieldPrefix."right"]);
+    public function init($data = array(), $fieldPrefix = "")
+    {
+        $this->setId($data[$fieldPrefix . "id"]);
+        $this->setParentId($data[$fieldPrefix . "parent_id"]);
+        $this->setLeft($data[$fieldPrefix . "left"]);
+        $this->setRight($data[$fieldPrefix . "right"]);
         $this->setData($data);
     }
 
-    public function setId($id=0) {
+    public function setId($id = 0)
+    {
         $this->_id = intval($id);
     }
 
-    public function setParentId($parentId = 0) {
+    public function setParentId($parentId = 0)
+    {
         $this->_parentId = intval($parentId);
     }
 
-    public function setLeft($left = 1) {
+    public function setLeft($left = 1)
+    {
         $this->_left = intval($left);
     }
 
-    public function setRight($right = 2) {
+    public function setRight($right = 2)
+    {
         $this->_right = intval($right);
     }
 
-    public function setData($data = array()) {
+    public function setData($data = array())
+    {
         $this->_data = $data;
     }
 
-    public function getId() {
+    public function getId()
+    {
         return $this->_id;
     }
 
-    public function getParentId() {
+    public function getParentId()
+    {
         return $this->_parentId;
     }
 
-    public function getLeft() {
+    public function getLeft()
+    {
         return $this->_left;
     }
 
-    public function getRight() {
+    public function getRight()
+    {
         return $this->_right;
     }
 
-    public function getData($key="") {
-        if($key) return $this->_data[$key];
+    public function getData($key = "")
+    {
+        if ($key) {
+            return $this->_data[$key];
+        }
 
         return $this->_data;
     }

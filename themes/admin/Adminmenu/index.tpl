@@ -11,7 +11,7 @@
                 <div class="box-header with-border">
                     {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
                     {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
-                    <h3 class="box-title">{% if not edit %}{{ LANG.t('adminmenu_create',"Tạo Menu Mới") }}
+                    <h3 class="box-title">{% if not edit %}{{ LANG.t('adminmenu_create',"Tạo Menu mới") }}
                         {% else %}{{ LANG.t('adminmenu_edit',"Chỉnh Sửa Menu: ") }}<b>{{ menudata.admin_menus_title }}</b>{% endif %}
                     </h3>
                 </div>
@@ -68,33 +68,34 @@
                 <div class="box box-info">
                     <div class="box-header width-border">
                         <i class="fa fa-bars text-light-blue"></i>
-                        <h3 class="box-title">{{ LANG.t('adminmenu_current_list',"Danh Sách Menu") }}</h3>
+                        <h3 class="box-title">{{ LANG.t('adminmenu_current_list',"Danh sách Menu") }}</h3>
                     </div>
-                    <div class="box-body no-padding">
-                        <table class="table">
+                    <div class="box-body table-responsive no-padding">
+                        <table class="table table-responsive table-hover table-striped">
                             <tr>
-                            <th>{{ LANG.t('adminmenu_title') }}</th>
-                            <th>{{ LANG.t('adminmenu_status',"Trạng thái") }}</th>
-                            <th style="width: 40px">{{ LANG.t('adminmenu_edit_action',"Sửa") }}</th>
-                            <th style="width: 40px">{{ LANG.t('adminmenu_delete_action',"Xoá") }}</th>
-                        </tr>
-                        {% for menu in menus %}<tr>
-                            <td><b>{{ menu.getTitle }}</b></td>
-                            <td id="td-{{ menu.getId }}">{% if menu.getStatus %}<a href="javascript:setStatus({{ menu.getId }},'disable')" title="{{ LANG.t('adminmenu_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
-                                {% else %}<a href="javascript:setStatus({{ menu.getId }},'enable')" title="{{ LANG.t('adminmenu_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
-                            <td><a href="{{ MODULE_URL }}edit/{{ menu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                            <td><a data-objact="delete" data-objname="{{ menu.getTitle }}" data-objid="{{ menu.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                                <th>{{ LANG.t('adminmenu_title') }}</th>
+                                <th>{{ LANG.t('adminmenu_status',"Trạng thái") }}</th>
+                                <th style="width: 40px">{{ LANG.t('adminmenu_edit_action',"Sửa") }}</th>
+                                <th style="width: 40px">{{ LANG.t('adminmenu_delete_action',"Xoá") }}</th>
                             </tr>
-                            {% if menu.hasChild() %}
-                                {% for childmenu in menu.getChildren() %}<tr>
-                                    <td><i class="fa fa-angle-double-right">&nbsp;</i> {{ childmenu.getTitle() }}</td>
-                                    <td id="td-{{ childmenu.getId }}">{% if childmenu.getStatus %}<a href="javascript:setStatus({{ childmenu.getId }},'disable')" title="{{ LANG.t('adminmenu_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
-                                        {% else %}<a href="javascript:setStatus({{ childmenu.getId }},'enable')" title="{{ LANG.t('adminmenu_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
-                                    <td><a href="{{ MODULE_URL }}edit/{{ childmenu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                                    <td><a data-objact="delete" data-objname="{{ childmenu.getTitle }}" data-objid="{{ childmenu.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
-                                </tr>{% endfor %}
-                            {% endif %}
-                        {% endfor %}
+                            {% for menu in menus %}<tr>
+                                <td><b>{{ menu.getTitle }}</b></td>
+                                <td id="td-{{ menu.getId }}">{% if menu.getStatus %}<a href="javascript:setStatus({{ menu.getId }},'disable')" title="{{ LANG.t('adminmenu_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
+                                    {% else %}<a href="javascript:setStatus({{ menu.getId }},'enable')" title="{{ LANG.t('adminmenu_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
+                                <td><a href="{{ MODULE_URL }}edit/{{ menu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                                <td><a data-objact="delete" data-objname="{{ menu.getTitle }}" data-objid="{{ menu.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                                </tr>
+                                {% if menu.hasChild() %}
+                                    {% for childmenu in menu.getChildren() %}<tr>
+                                        <td><i class="fa fa-angle-double-right">&nbsp;</i> {{ childmenu.getTitle() }}</td>
+                                        <td id="td-{{ childmenu.getId }}">{% if childmenu.getStatus %}<a href="javascript:setStatus({{ childmenu.getId }},'disable')" title="{{ LANG.t('adminmenu_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
+                                            {% else %}<a href="javascript:setStatus({{ childmenu.getId }},'enable')" title="{{ LANG.t('adminmenu_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
+                                        <td><a href="{{ MODULE_URL }}edit/{{ childmenu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                                        <td><a data-objact="delete" data-objname="{{ childmenu.getTitle }}" data-objid="{{ childmenu.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                                    </tr>{% endfor %}
+                                {% endif %}
+                            {% endfor %}
+                        </table>
                     </div>
                 </div>
             </div>

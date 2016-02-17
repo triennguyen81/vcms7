@@ -3,25 +3,27 @@
  * Class VSAdminmenuInstall
  */
 
- class VSAdminmenuInstall extends VSInstaller implements VSInstallerInterface {
-     private static $__instance = null;
+class VSAdminmenuInstall extends VSInstaller implements VSInstallerInterface
+{
+    private static $__instance = null;
 
-     /**
-      * GetInstance
-      * @return $__instance
-      */
-     public static function getInstance()
-     {
-         if (null === self::$__instance) {
-             self::$__instance = new self();
-         }
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
 
-         return self::$__instance;
-     }
+        return self::$__instance;
+    }
 
-     public function __construct() {
+    public function __construct()
+    {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản trị admin menu");
+        $this->_setTitle("Quản trị menu admin");
         $this->_setDescription("Module quản lý menu dành cho quản trị viên VCMS");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
@@ -29,30 +31,31 @@
         // $this->_setParentClass('SampleClass');
         // $this->_setDependencies(array('dep1','dep2'));
         parent::__construct();
-     }
+    }
 
-     public function init() {
-         // Adding menu
-         $this->addMenu('Quản trị admin menu')->setIcon('bars')
+    public function init()
+    {
+        // Adding menu
+        $this->addMenu('Quản trị menu admin')->setIcon('bars')
 //            ->addMenu('Menu con','actionname')->setIcon('list')
-            ;
+        ;
         // Adding settings
 
         // Table schema
-         $this->_installerData->setVersion("1.0")
+        $this->_installerData->setVersion("1.0")
             ->addTable('admin_menus')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('parent_id')->setInt(11)->notNull()->defaultValue(0)->addComment('Id cha')
-                ->addColumn('path')->setVarchar(255)->addComment('Đường dẫn admin menu')
-                ->addColumn('icon')->setVarchar(32)->addComment('Icon admin menu')
-                ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự admin menu')
-                ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng admin_menus (Bật | Tắt)')
-                ->addColumn('created_at')->setDateTime()->notNull()
-                    ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
-                ->addColumn('updated_at')->setDateTime()->notNull()
-                    ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
-                ->addIndex('path')//->unique()
-                // ->addForeignKey('test3_id','id','test3')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ;
+            ->addColumn('parent_id')->setInt(11)->notNull()->defaultValue(0)->addComment('Id cha')
+            ->addColumn('path')->setVarchar(255)->addComment('Đường dẫn menu admin')
+            ->addColumn('icon')->setVarchar(32)->addComment('Icon menu admin')
+            ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự menu admin')
+            ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng menu admin (Bật | Tắt)')
+            ->addColumn('created_at')->setDateTime()->notNull()
+            ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
+            ->addColumn('updated_at')->setDateTime()->notNull()
+            ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
+            ->addIndex('path') //->unique()
+        // ->addForeignKey('test3_id','id','test3')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ;
         // Just sample functions
         // ->setVersion("1.1")
         //     ->addTable('test4')->setPrimaryKey('id')->setInt(8)
@@ -65,5 +68,5 @@
         //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
         // ->setVersion("3.2")
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
-     }
- }
+    }
+}

@@ -30,7 +30,6 @@
         <div class="login-logo">
             {{ LANG.t('admin_panel','Trang Quản trị') }}
         </div>
-        {% include 'partials/notification.tpl' %}
         <!-- /.login-logo -->
         <div class="login-box-body">
             <form id="frm" name="frm" action="{{ MODULE_URL }}{{ BASE_ACTION }}" method="post">
@@ -54,16 +53,8 @@
         <!-- /.login-box-body -->
     </div>
     <!-- /.login-box -->
-    <!-- jQuery 2.1.4 -->
-    <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
-    <!-- Bootstrap 3.3.5 -->
-    <script src="{{ VENDOR_THEME_URL }}AdminLTE/bootstrap/js/bootstrap.min.js"></script>
-    <!-- iCheck -->
-    <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/iCheck/icheck.min.js"></script>
-    <!-- JqueryValidation -->
-    <script src="{{ VENDOR_THEME_URL }}jquery-validation/dist/jquery.validate.min.js"></script>
-    <script src="{{ VENDOR_THEME_URL }}jquery-validation/dist/additional-methods.min.js"></script>
-    <script src="{{ VENDOR_THEME_URL }}jquery-validation/dist/localization/messages_vi.min.js"></script>
+    {% include 'partials/footer.tpl' %}
+    {% include 'partials/notification.tpl' %}
     <script type="text/javascript">
     jQuery(function ($) {
         $(document).ready(function() {

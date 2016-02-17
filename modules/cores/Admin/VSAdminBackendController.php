@@ -9,7 +9,7 @@ class VSAdminBackendController extends VSControllerBackend
 
     /**
      * GetInstance
-     * @return $instance
+     * @return $__instance
      */
     public static function getInstance()
     {
