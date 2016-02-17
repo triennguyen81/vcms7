@@ -18,7 +18,7 @@
             <div class="box-body">
                 <div class="form-group">
                     <label for="admin_email">{{ LANG.t('admin_email','Email') }} <small class="label bg-red">{{ LANG.t('admin_required', 'Bắt buộc') }}</small></label>
-                    <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.admin_email }}" required>
+                    <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.admin_email }}">
                 </div>
                 <div class="form-group">
                     <label for="admin_password">{{ LANG.t('admin_password','Mật khẩu') }}{% if not edit %} <small class="label bg-red">{{ LANG.t('admin_required', 'Bắt buộc') }}</small>{% endif %}</label>

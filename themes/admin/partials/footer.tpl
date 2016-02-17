@@ -21,7 +21,7 @@
 <!-- Sweetalert -->
 <script src="{{ VENDOR_THEME_URL }}notie.js/notie.js"></script>
 <!-- Scripts -->
-<script src="{{ ADMIN_THEME_URL }}assets/js/scripts.js"></script>
+<script src="{{ ADMIN_THEME_URL }}assets/js/global.js"></script>
 <!-- AdminLTE App -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/dist/js/app.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}blockui/jquery.blockUI.min.js"></script>
