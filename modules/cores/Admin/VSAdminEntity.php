@@ -23,10 +23,6 @@ class VSAdminEntity extends VSEntity
 
     public function __construct()
     {
-        if (VS_ADMIN) {
-            $this->__lang = VSLanguageBackend::getInstance();
-        } else {
-            $this->__lang = VSLanguagePublic::getInstance();
-        }
+        $this->__lang = VSLanguageBackend::getInstance();
     }
 }

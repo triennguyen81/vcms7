@@ -31,7 +31,7 @@ class AdminMenusMigration extends AbstractMigration
         $tables = $this->table('vcms_admin_menus', array('id' => false, 'primary_key' => 'admin_menus_id'));
         $tables->addColumn('admin_menus_id', 'integer', array('identity' => true, 'limit' => MysqlAdapter::INT_REGULAR, 'signed' => false))
             ->addColumn('admin_menus_parent_id', 'integer', array('limit' => MysqlAdapter::INT_REGULAR, 'signed' => false, 'comment' => 'Id cha'))
-            ->addColumn('admin_menus_path', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Tên admin_menus'))
+            ->addColumn('admin_menus_path', 'string', array('limit' => 255, 'null' => false, 'comment' => 'Đường dẫn admin_menus'))
             ->addColumn('admin_menus_icon', 'string', array('limit' => 32, 'null' => false, 'comment' => 'Icon admin_menus'))
             ->addColumn('admin_menus_order', 'integer', array('limit' => 10, 'comment' => 'Thứ tự admin_menus'))
             ->addColumn('admin_menus_status', 'boolean', array('default' => 1, 'comment' => 'Tình trạng admin_menus (Bật | Tắt)'))
