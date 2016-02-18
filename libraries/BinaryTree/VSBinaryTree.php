@@ -779,7 +779,7 @@ class VSBinaryTree extends VSModelBackend
      */
     protected function _updateNode($nodeId = 0, $nodeData = array())
     {
-        $node = $this->getNode($nodeId);
+        $node = $this->_getNode($nodeId);
 
         if (!$node) {
             throw new VSException(__METHOD__ . " - No node with specified id");

@@ -28,12 +28,12 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function index()
     {
-        $menus = $this->model->getTree();
-        //s($menus);exit;
+        $list = $this->model->getTree();
+        //s($list);exit;
         $levels = $this->model->getLevels();
 
         $this->view->make(array(
-            'list'   => $menus,
+            'list'   => $list,
             'levels' => $levels,
         ));
     }
@@ -78,12 +78,14 @@ class VSMenuBackendController extends VSControllerBackend
             $item             = $this->model->getMenu($id);
             $data             = $item->getMappingData();
             $data['menus_id'] = $item->getId();
-            $list             = $this->model->getAll();
+            $list             = $this->model->getTree();
+            $levels           = $this->model->getLevels();
 
             $this->view->render('menu/index', array(
-                'list' => $list,
-                'data' => $data,
-                'edit' => true,
+                'list'   => $list,
+                'levels' => $levels,
+                'data'   => $data,
+                'edit'   => true,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -98,17 +100,20 @@ class VSMenuBackendController extends VSControllerBackend
             return;
         }
 
-        $list = $this->model->getAll();
-        $data = $this->validate->run($this->request->post(), array(
-            'menus_title' => 'required',
+        $list   = $this->model->getTree();
+        $levels = $this->model->getLevels();
+        $data   = $this->validate->run($this->request->post(), array(
+            'menus_title'     => 'required',
+            'menus_parent_id' => 'required',
         ));
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('menu/index', array(
-                'data' => $this->request->post(),
-                'list' => $list,
-                'edit' => true,
+                'data'   => $this->request->post(),
+                'list'   => $list,
+                'levels' => $levels,
+                'edit'   => true,
             ));
             return;
         }
@@ -118,8 +123,7 @@ class VSMenuBackendController extends VSControllerBackend
 
         try {
             $this->model->updateMenu($id, $data);
-            $msg = sprintf($this->lang->t('menu_edit_success', "Menu %s (#%d) được cập nhật thành công!"),
-                $title, $id);
+            $msg = sprintf($this->lang->t('menu_edit_success', "Menu %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
             VSRedirect::to('menu');
         } catch (VSException $e) {
