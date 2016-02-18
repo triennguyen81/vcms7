@@ -104,9 +104,18 @@ class VSMenuModel extends VSBinaryTree
             throw new VSException("Id menu và id cha menu không thể trùng nhau", 'menus_parent_error');
         }
 
-        $result = $this->_updateNode($item->getId(), $item->getMappingData());
-        if ($result === false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menus_update_error');
+        try
+        {
+            $result = $this->_updateNode($item->getId(), $item->getMappingData());
+            if ($result === false) {
+                throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menus_update_error');
+            }
+            $result = $this->_moveNodeAtIndex($item->getId(), $data[$this->_fieldPrefix . "parent_id"]);
+            if ($result === false) {
+                throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menus_update_error');
+            }
+        } catch (VSException $e) {
+            throw $e;
         }
 
         return true;
@@ -130,10 +139,7 @@ class VSMenuModel extends VSBinaryTree
         $result = $this->update(array($this->_fieldPrefix . 'status' => $status), array($this->_primaryKey => $item->getId()));
 
         if ($result === false) {
-            throw new VSException(
-                "Có lỗi xảy ra trong quá trình thay đổi tình trạng menu",
-                'menus_update_status_error'
-            );
+            throw new VSException("Có lỗi xảy ra trong quá trình thay đổi tình trạng menu", 'menus_update_status_error');
         }
 
         return true;
