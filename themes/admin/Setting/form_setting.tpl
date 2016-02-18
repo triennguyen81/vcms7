@@ -55,8 +55,8 @@
                     {% endfor %}
                     </select>
                     <div class="input-group-btn">
-                        <button type="submit" class="btn btn-success" title="{{ LANG.t('setting_button_move_group', "Chuyển nhóm") }}"><i class="fa fa-save"></i></button>
-                        <button class="btn btn-danger" type="button" title="{{ LANG.t('setting_button_multi_delete', "Xóa hết các cấu hình đã chọn") }}"><i class="fa fa-remove"></i></button>
+                        <button name="action_change_group" type="submit" class="btn btn-success" title="{{ LANG.t('setting_button_move_group', "Chuyển nhóm") }}" value="1"><i class="fa fa-save"></i></button>
+                        <button name="action_delete_multi_setting" class="btn btn-danger" type="button" title="{{ LANG.t('setting_button_multi_delete', "Xóa hết các cấu hình đã chọn") }}"><i class="fa fa-remove"></i></button>
                     </div>
                 </div><!-- .input-group -->
             </div><!-- .col-md-8 -->
