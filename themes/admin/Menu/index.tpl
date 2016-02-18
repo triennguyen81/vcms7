@@ -93,14 +93,24 @@
                     <th style="width: 40px">{{ LANG.t('menus_delete',"Xoá") }}</th>
                 </tr>
                 {% for key, row in list %}
-                <tr>
-                    <td>{{ row.getId }}</td>
-                    <td>{{ row.getTitle(levels[key]) }}</td>
-                    <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('menus_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
-                    {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('menus_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
-                    <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                    <td><a href="javascript:confirmDelete('{{ LANG.t('menus_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
-                </tr>
+                    {% if row.getTitle == 'Root' %}
+                    <tr>
+                        <td>{{ row.getId }}</td>
+                        <td>{{ row.getTitle(levels[key]) }}</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td>{{ row.getId }}</td>
+                        <td>{{ row.getTitle(levels[key]) }}</td>
+                        <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('menus_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
+                        {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('menus_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
+                        <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        <td><a href="javascript:confirmDelete('{{ LANG.t('menus_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                    </tr>
+                    {% endif %}
                 {% endfor %}
             </table>
         </div>

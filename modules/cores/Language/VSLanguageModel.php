@@ -133,11 +133,6 @@ class VSLanguageModel extends VSLanguage
         return $languageId;
     }
 
-    public function getEntity($data=array()) {
-        $this->_entity->init($data);
-        return clone $this->_entity;
-    }
-
     public function getAll($active=false) {
         $condition = array();
         if($active) $condition = array($this->_fieldPrefix.'status' => 1);
