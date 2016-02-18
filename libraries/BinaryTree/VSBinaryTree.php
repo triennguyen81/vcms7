@@ -915,8 +915,6 @@ class VSBinaryTree extends VSModelBackend
         if($parentNode->isLeaf()) {
             // Getting node
             $node = $this->_getNode($nodeId);
-            // Get new parent node size
-            $referNode = $this->_getNode($referNodeId);
 
             // Get node size
             $nodeSize = $this->_getSize($nodeId);

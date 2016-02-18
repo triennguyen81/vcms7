@@ -139,10 +139,10 @@ class VCMSInstallController
             return $moduleInstaller;
         }
 
-        // Checking dependences
-        $dependences     = $moduleInstaller->getDependences();
+        // Checking dependencies
+        $dependencies     = $moduleInstaller->getDependencies();
         $uninstalledDeps = array();
-        foreach ($dependences as $dependency) {
+        foreach ($dependencies as $dependency) {
             $depInstalled = $this->isInstalled($dependency);
             if ($depInstalled == false) {
                 $uninstalledDeps[] = $dependency;
