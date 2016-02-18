@@ -18,9 +18,27 @@ class VSInstallerData
     private $__foreignKeys      = array();
     private $__dropColumns      = array();
     private $__renameColumns    = array();
+    private $__dependentTables  = array();
 
     private $__queries   = array();
     private $__errorMsgs = array();
+
+    public function addDependentTables($tables = array()) {
+        if(count($tables) < 1) return;
+
+        $this->__dependentTables = array_merge($tables,$this->__dependentTables);
+    }
+
+    public function getTables() {
+        $tables = array();
+        foreach ($this->__tables as $version) {
+            $tables = array_merge($version, $tables);
+        }
+        // Remove duplicate tables
+        $tables = array_unique($tables);
+
+        return $tables;
+    }
 
     private function __connectDB()
     {
@@ -720,7 +738,7 @@ class VSInstallerData
             }
 
             // Check if reference table exist
-            if (!isset($this->__columns[$refTable])) {
+            if (!isset($this->__columns[$refTable]) && !isset($this->__dependentTables[$refTable])) {
                 $this->__errorMsgs[] = sprintf($this->__lang->t('install_ref_table_not_exist', "Bảng tham chiếu (Reference Table) %s không tồn tại"), $refTable);
                 $result              = false;
                 continue;
@@ -1270,7 +1288,7 @@ class VSInstallerData
 
     public function addUpdatedAt() {
         $this->addColumn('updated_at')->setDateTime()->notNull()
-            ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
+            ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật');
 
         return $this;
     }

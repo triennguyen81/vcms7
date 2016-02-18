@@ -224,10 +224,10 @@ class VSModuleModel extends VSModelBackend
             );
         }
 
-        // Checking dependences
-        $dependences     = $installer->getDependences();
+        // Checking dependencies
+        $dependencies     = $installer->getDependencies();
         $uninstalledDeps = array();
-        foreach ($dependences as $dependency) {
+        foreach ($dependencies as $dependency) {
             $depInstalled = $this->isInstalled($dependency);
             if ($depInstalled == false) {
                 $uninstalledDeps[] = $dependency;
@@ -238,7 +238,7 @@ class VSModuleModel extends VSModelBackend
         if (count($uninstalledDeps) > 0) {
             throw new VSException(
                 "Module %s cần được cài đặt trước khi install %s",
-                'module_dependences_not_installed',
+                'module_dependencies_not_installed',
                 implode(", ", $uninstalledDeps), $installer->getTitle()
             );
         }
@@ -260,7 +260,7 @@ class VSModuleModel extends VSModelBackend
 
         $moduleClass    = ucfirst($moduleClass);
         $modulePath     = VSString::getModulePath($moduleClass);
-        $installerClass = $this->__getInstallerClass($moduleClass);
+        $installerClass = VSInstaller::getInstallerClass($moduleClass);
         $installerPath  = $modulePath . $installerClass . PHP_EXT;
 
         if (!file_exists($installerPath)) {
@@ -279,7 +279,7 @@ class VSModuleModel extends VSModelBackend
         if (!$installer->validateInstall()) {
             throw new VSException(
                 "Data schema cho installer không hợp lệ: %s",
-                'module_install_schema_invalid', implode(".",$installer->getErrors())
+                'module_install_schema_invalid', implode(". ",$installer->getErrors())
             );
         }
 

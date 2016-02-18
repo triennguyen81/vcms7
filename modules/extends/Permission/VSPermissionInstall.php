@@ -90,6 +90,8 @@
              ->addForeignKey('groups_id','id','groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
              ->addForeignKey('roles_id','id','roles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ;
+
+        parent::_init();
         // Just sample functions
         // ->setVersion("1.1")
         //     ->addTable('test4')->setPrimaryKey('id')->setInt(8)
