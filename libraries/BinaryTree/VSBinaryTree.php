@@ -479,7 +479,7 @@ class VSBinaryTree extends VSModelBackend
             "ORDER BY " . $this->_fieldPrefix . "left"
         );
 
-        $tree[$rootId] = $root;
+        $tree[$rootId] = clone $root;
 
         foreach ($treeItemsData as $k => $v) {
             $treeItem                 = clone $this->_entity->init($v);
