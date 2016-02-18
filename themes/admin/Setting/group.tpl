@@ -20,7 +20,7 @@
 {% block header %}{{ LANG.t('setting_index_header',"Quản lý cấu hình") }} {% endblock %}
 {% block body %}
 <div class="row">
-	<form role="form" action="{{ MODULE_URL }}SaveGroup{{ group.setting_groups_id ? '/' ~ group.setting_groups_id }}" method="post">
+	<form role="form" action="{{ MODULE_URL }}SaveGroup{{ group.setting_groups_id ? '/' ~ group.setting_groups_id }}/{{ actionGroup ? actionGroup }}" method="post">
 	    <div class="col-md-12">
 	        <div class="box box-info">
 	            <div class="box-header with-border">

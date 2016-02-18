@@ -2,8 +2,10 @@
     <div class="box box-info">
         <div class="box-header width-border">
             <h3 class="box-title">{{ group.setting_groups_name }}</h3>
-            <div class="box-tools pull-right">
-                <button class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i></button>
+            <div class="btn-group btn-group-xs pull-right">
+                <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}/{{ actionGroup ? actionGroup }}" class="btn btn-info" title="{{ LANG.t('global_edit',"Sửa") }}"><i class="fa fa-edit"></i></a>
+                <a href="{{ MODULE_URL }}deleteGroup/{{ group.setting_groups_id }}/{{ actionGroup ? actionGroup }}" class="btn btn-danger" title="{{ LANG.t('global_delete',"Xóa") }}"><i class="fa fa-remove"></i></a>
+                <button class="btn btn-default" data-widget="collapse"><i class="fa fa-minus"></i></button>
             </div><!-- .box-tools -->
         </div>
         <div class="box-body">                        
@@ -56,7 +58,7 @@
                     </select>
                     <div class="input-group-btn">
                         <button name="action_change_group" type="submit" class="btn btn-success" title="{{ LANG.t('setting_button_move_group', "Chuyển nhóm") }}" value="1"><i class="fa fa-save"></i></button>
-                        <button name="action_delete_multi_setting" class="btn btn-danger" type="button" title="{{ LANG.t('setting_button_multi_delete', "Xóa hết các cấu hình đã chọn") }}"><i class="fa fa-remove"></i></button>
+                        <button name="action_delete_multi_setting" class="btn btn-danger" type="submit" title="{{ LANG.t('setting_button_multi_delete', "Xóa hết các cấu hình đã chọn") }}" value="1"><i class="fa fa-remove"></i></button>
                     </div>
                 </div><!-- .input-group -->
             </div><!-- .col-md-8 -->

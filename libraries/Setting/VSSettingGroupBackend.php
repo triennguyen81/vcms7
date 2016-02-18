@@ -41,6 +41,22 @@ class VSSettingGroupBackend extends VSModelBackend
         return $this->find($id);
     }
 
+    public function getByParentId($id, $fieldsOptimize = 1)
+    {
+        $arrSelect = array();
+        if ($fieldsOptimize) {
+            $arrSelect = array(
+                'setting_groups_id',
+                'setting_groups_name',
+            );
+        }
+
+        return $this->get(
+            $arrSelect,
+            array('setting_groups_parent_id' => $id)
+        );
+    }
+
     public function checkKeyExist($key)
     {
         return $this->firstByKey($key, array('setting_groups_id'));
@@ -77,4 +93,26 @@ class VSSettingGroupBackend extends VSModelBackend
         return $treeGroups;
     }
 
+    public function insertData($data = array())
+    {
+        if (empty($data)) {
+            return false;
+        }
+
+        return $this->insert($data);
+    }
+
+    public function updateDataById($id, $data = array())
+    {
+        if (empty($data)) {
+            return false;
+        }
+
+        return $this->update(
+            $data,
+            array(
+                'setting_groups_id' => $id,
+            )
+        );
+    }
 }

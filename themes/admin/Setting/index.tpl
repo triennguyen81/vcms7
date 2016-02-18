@@ -22,9 +22,9 @@
                                 </td>
                                 <td>
                                     <div class="btn-group btn-group-xs pull-right">
-                                        <a href="{{ MODULE_URL }}addGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{{ LANG.t('global_add',"Thêm mới") }}"><i class="fa fa-plus"></i></a>
-                                        <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{{ LANG.t('global_edit',"Sửa") }}"><i class="fa fa-edit"></i></a>
-                                        <button value="{{ MODULE_URL }}deleteGroup/{{ group.setting_groups_id }}" class="btn btn-danger" type="button" title="{{ LANG.t('global_delete',"Xóa") }}"><i class="fa fa-remove"></i></button>
+                                        <a href="{{ MODULE_URL }}addGroup/{{ group.setting_groups_id }}/{{ actionGroup ? actionGroup }}" class="btn btn-info" title="{{ LANG.t('global_add',"Thêm mới") }}"><i class="fa fa-plus"></i></a>
+                                        <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}/{{ actionGroup ? actionGroup }}" class="btn btn-info" title="{{ LANG.t('global_edit',"Sửa") }}"><i class="fa fa-edit"></i></a>
+                                        <a href="{{ MODULE_URL }}deleteGroup/{{ group.setting_groups_id }}/{{ actionGroup ? actionGroup }}" class="btn btn-danger" title="{{ LANG.t('global_delete',"Xóa") }}"><i class="fa fa-remove"></i></a>
                                     </div>
                                 </td>
                             </tr>

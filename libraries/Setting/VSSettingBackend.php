@@ -32,6 +32,16 @@ class VSSettingBackend extends VSModelBackend
         $this->_entity = clone VSEntity::getInstance()->load($this, 'Setting');
     }
 
+    public static function filterKey($key)
+    {
+        return preg_replace("/[^a-zA-Z0-9]+/", '_', $key);
+    }
+
+    public function findById($id)
+    {
+        return $this->find($id);
+    }
+
     /**
      * [get setting value, auto set new if setting not exists]
      * @param  [string] $key      [key of setting. Key = GroupKey_settingKey]
@@ -41,13 +51,11 @@ class VSSettingBackend extends VSModelBackend
     public static function s($key = "", $value = "")
     {
         if (empty($key)) {
-            VSDebug::log(__METHOD__ . " - no key specified to get setting: " . __LINE__);
-            VSDebug::log("Returning default value: " . $value);
             return $value;
         }
 
         // $type      = VS_ADMIN ? 0 : 2;
-        $key      = preg_replace("/[^a-zA-Z0-9]+/", '_', $key);
+        $key      = self::filterKey($key);
         $groupKey = strstr($key, '_', true);
         // $module    = VSRequest::vs(0) ? VSRequest::vs(0) : 'admin';
 
@@ -179,23 +187,55 @@ class VSSettingBackend extends VSModelBackend
         );
     }
 
+    public function updateSingle($key, $value)
+    {
+        return $this->model->update(
+            array('settings_value' => $value),
+            array('settings_key' => $key)
+        );
+    }
+
     public function changeGroup($groupId, $listSettingIds)
     {
         if (empty($groupId)) {
-            return;
+            return false;
         }
 
         if (empty($listSettingIds) || !is_array($listSettingIds)) {
-            return;
+            return false;
         }
-
-        $listSettingIds = array_map('intval', $listSettingIds);
 
         foreach ($listSettingIds as $k => $v) {
             $this->update(
                 array('settings_setting_groups_id' => $groupId),
-                array('settings_id', intval($v))
+                array('settings_id', $v)
             );
         }
+
+        return true;
+    }
+
+    public function multiDelete($listSettingIds)
+    {
+        if (empty($listSettingIds) || !is_array($listSettingIds)) {
+            return false;
+        }
+
+        foreach ($listSettingIds as $k => $v) {
+            $setting = $this->findById($v);
+
+            $this->delete($v);
+
+            $this->removeCacheFile($setting['settings_key']);
+        }
+
+        return true;
+    }
+
+    public function deleteByKey($key)
+    {
+        return $this->deleteByWhere(
+            array('settings_key' => $key)
+        );
     }
 }
