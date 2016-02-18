@@ -805,7 +805,7 @@ class VSBinaryTree extends VSModelBackend
             $this->_fieldPrefix . 'left',
             $this->_fieldPrefix . 'right',
         );
-        foreach ($protectedFields as $k => $v) {
+        foreach ($protectedFields as $v) {
             unset($data[$v]);
         }
 
