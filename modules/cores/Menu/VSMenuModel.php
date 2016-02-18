@@ -105,7 +105,7 @@ class VSMenuModel extends VSBinaryTree
             throw new VSException("Id menu và id cha menu không thể trùng nhau", 'menus_parent_error');
         }
 
-        $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
+        $result = $this->_updateNode($item->getId(), $item->getMappingData());
         if ($result === false) {
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menus_update_error');
         }
