@@ -2,9 +2,9 @@
 /**
  * Class VSMenuItem
  */
-require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeItem.php";
+require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 
-class VSMenuItem extends VSBinaryTreeItem
+class VSMenuItem extends VSBinaryTreeEntity
 {
     private $__key;
     private $__objectType;
