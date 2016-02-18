@@ -18,17 +18,35 @@ class VSInstallerData
     private $__foreignKeys      = array();
     private $__dropColumns      = array();
     private $__renameColumns    = array();
+    private $__dependentTables  = array();
 
     private $__queries   = array();
     private $__errorMsgs = array();
 
+    public function addDependentTables($tables = array()) {
+        if(count($tables) < 1) return;
+
+        $this->__dependentTables = array_merge($tables,$this->__dependentTables);
+    }
+
+    public function getTables() {
+        $tables = array();
+        foreach ($this->__tables as $version) {
+            $tables = array_merge($version, $tables);
+        }
+        // Remove duplicate tables
+        $tables = array_unique($tables);
+
+        return $tables;
+    }
+
     private function __connectDB()
     {
         // Get database connection info
-        $host       = VSConfig::getDatabase('host', 'backend');
-        $database   = VSConfig::getDatabase('database', 'backend');
-        $username   = VSConfig::getDatabase('username', 'backend');
-        $password   = VSConfig::getDatabase('password', 'backend');
+        $host     = VSConfig::getDatabase('host', 'backend');
+        $database = VSConfig::getDatabase('database', 'backend');
+        $username = VSConfig::getDatabase('username', 'backend');
+        $password = VSConfig::getDatabase('password', 'backend');
 
         // try catch block start
         try {
@@ -720,7 +738,7 @@ class VSInstallerData
             }
 
             // Check if reference table exist
-            if (!isset($this->__columns[$refTable])) {
+            if (!isset($this->__columns[$refTable]) && !isset($this->__dependentTables[$refTable])) {
                 $this->__errorMsgs[] = sprintf($this->__lang->t('install_ref_table_not_exist', "Bảng tham chiếu (Reference Table) %s không tồn tại"), $refTable);
                 $result              = false;
                 continue;
@@ -1256,21 +1274,24 @@ class VSInstallerData
         return $this;
     }
 
-    public function addStatus() {
+    public function addStatus()
+    {
         $this->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng (Bật | Tắt)');
         return $this;
     }
 
-    public function addCreatedAt() {
+    public function addCreatedAt()
+    {
         $this->addColumn('created_at')->setDateTime()->notNull()
             ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo');
 
         return $this;
     }
 
-    public function addUpdatedAt() {
+    public function addUpdatedAt()
+    {
         $this->addColumn('updated_at')->setDateTime()->notNull()
-            ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
+            ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật');
 
         return $this;
     }

@@ -2,7 +2,7 @@
 /**
  * Class VSBinaryTreeItem
  */
-require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeItem.php";
+// require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeItem.php";
 
 class VSBinaryTree extends VSModelBackend
 {
@@ -15,6 +15,7 @@ class VSBinaryTree extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 
     /**
@@ -72,7 +73,7 @@ class VSBinaryTree extends VSModelBackend
             return $rootId;
         }
 
-        $root                        = $this->_makeTreeItem(current($rootData));
+        $root                        = $this->_entity->init(current($rootData));
         $this->_tree[$root->getId()] = $root;
 
         return $root->getId();
@@ -94,7 +95,7 @@ class VSBinaryTree extends VSModelBackend
         // Make sure this node is int value
         $nodeId = intval($nodeId);
         if (!$nodeId) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Node with specified id does not exist in database: " . __LINE__);
+            throw new VSException(__METHOD__ . " - Node with specified id does not exist in database");
         }
 
         // If this node is already in tree, just get it from here
@@ -105,13 +106,13 @@ class VSBinaryTree extends VSModelBackend
         $nodeData = $this->get(array(), array($this->_primaryKey => $nodeId));
         // This node does not exist in the database
         if (empty($nodeData)) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Node with specified id does not exist in database: " . __LINE__);
+            throw new VSException(__METHOD__ . " - Node with specified id does not exist in database");
         }
 
-        $node = $this->_makeTreeItem(current($nodeData));
+        $node = $this->_entity->init(current($nodeData));
         // Is this one super root node?
         /*if ($node->getParentId() == 0) {
-        throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - VCMS does not allow to get super root node: " . __LINE__);
+        throw new VSException(__METHOD__ . " - VCMS does not allow to get super root node");
         // does not allow to get super root node
         }*/
 
@@ -128,12 +129,10 @@ class VSBinaryTree extends VSModelBackend
     protected function _getParent($nodeId = 0)
     {
         $node = $this->_getNode($nodeId);
-        if (!$node) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Node with specified id does not exist: " . __LINE__);
-        }
+
         // If node is root?
-        if (strstr($node->getData($this->_keyField), "@")) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Cannot get parent of root node: " . __LINE__);
+        if ($node->isRoot()) {
+            throw new VSException(__METHOD__ . " - Cannot get parent of root node");
         }
 
         $parent                        = $this->_getNode($node->getParentId());
@@ -157,11 +156,6 @@ class VSBinaryTree extends VSModelBackend
 
         $node = $this->_getNode($nodeId);
 
-        if (!$node) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - no node existed with specified id: " . __LINE__);
-            return 0;
-        }
-
         return ($node->getRight() - $node->getLeft() + 1) / 2;
     }
 
@@ -174,10 +168,6 @@ class VSBinaryTree extends VSModelBackend
     {
         $node = $this->_getNode($nodeId);
 
-        if (!$node) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - no node with specified id: " . __LINE__);
-        }
-
         $treeIds = array();
 
         // Now getting all children of root
@@ -189,14 +179,15 @@ class VSBinaryTree extends VSModelBackend
         );
 
         foreach ($treeItemsData as $k => $v) {
-            $treeItem                        = $this->_makeTreeItem($v);
+            $treeItem                        = $this->_entity->init($v);
             $treeIds[]                       = $treeItem->getId();
             $this->_tree[$treeItem->getId()] = $treeItem;
         }
 
-        if (count($treeIds) < 1) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Node with specified id has no descendants: " . __LINE__);
-        }
+        // Nam edited
+        /*if (count($treeIds) < 1) {
+        throw new VSException(__METHOD__ . " - Node with specified id has no descendants");
+        }*/
 
         return $treeIds;
     }
@@ -209,12 +200,9 @@ class VSBinaryTree extends VSModelBackend
     protected function _getLeaves($nodeId = null)
     {
         $node = $this->_getNode($nodeId);
-        if (!$node) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - no node with specified id: " . __LINE__);
-        }
 
-        if ($node->getRight() == ($node->getLeft() + 1)) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - node with specified is a leaf: " . __LINE__);
+        if ($node->isLeaf()) {
+            throw new VSException(__METHOD__ . " - node with specified is a leaf");
         }
 
         // Now getting all children of root
@@ -228,7 +216,7 @@ class VSBinaryTree extends VSModelBackend
 
         $treeIds = array();
         foreach ($treeItemsData as $k => $v) {
-            $treeItem                        = $this->_makeTreeItem($v);
+            $treeItem                        = $this->_entity->init($v);
             $treeIds[]                       = $treeItem->getId();
             $this->_tree[$treeItem->getId()] = $treeItem;
         }
@@ -244,9 +232,6 @@ class VSBinaryTree extends VSModelBackend
     protected function _getLevels($nodeId = null)
     {
         $node = $this->_getNode($nodeId);
-        if (!$node) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - no node with specified id: " . __LINE__);
-        }
 
         // First get all of its descendants
         $descendantIds = $this->_getDescendants($node->getId());
@@ -282,12 +267,9 @@ class VSBinaryTree extends VSModelBackend
     protected function _getPath($nodeId = 0, $fields = null, $squash = false)
     {
         $node = $this->_getNode($nodeId);
-        if (!$node) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - no node with specified id: " . __LINE__);
-        }
 
-        if (strstr($node->getData($this->_keyField), "@")) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - node with specified id might be a root: " . __LINE__);
+        if ($node->isRoot()) {
+            throw new VSException(__METHOD__ . " - node with specified id might be a root");
         }
 
         $itemsInPathData = $this->get(array(), array(
@@ -299,7 +281,7 @@ class VSBinaryTree extends VSModelBackend
 
         $itemsInPath = array();
         foreach ($itemsInPathData as $k => $v) {
-            $treeItem = $this->_makeTreeItem($v);
+            $treeItem = $this->_entity->init($v);
 
             // Just assign value of first field in $fields
             if ($squash) {
@@ -341,17 +323,14 @@ class VSBinaryTree extends VSModelBackend
     protected function _getFirstNChildren($parentId = 0, $amount = null, $fromLeftToRight = true)
     {
         $parentNode = $this->_getNode($parentId);
-        if (!$parentNode) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - parent node does not exist: " . __LINE__);
+
+        if ($parentNode->isLeaf()) {
+            throw new VSException(__METHOD__ . " - a leaf node don't have children");
         }
 
         // Check and adjust index
         // First count number of children
         $numberOfChildren = $this->_getSize($parentId) - 1; // Size of parent exclude parent
-        if ($numberOfChildren == 0) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - parent node have no children: " . __LINE__);
-            return; // No child to get
-        }
 
         $limit = "";
         if ($amount) {
@@ -368,7 +347,7 @@ class VSBinaryTree extends VSModelBackend
 
         $childrenIds = array();
         foreach ($childrenData as $k => $v) {
-            $node                        = $this->_makeTreeItem($v);
+            $node                        = $this->_entity->init($v);
             $this->_tree[$node->getId()] = $node;
             $childrenIds[]               = $node->getId();
         }
@@ -389,7 +368,7 @@ class VSBinaryTree extends VSModelBackend
     /**
      * Find the leftmost child of a node.
      * @param $parentId (int) - id of parent node
-     * @return id of the leftmost child node, or 0 if not found
+     * @return id of the leftmost child node, or FALSE if not found
      */
     protected function _getFirstChild($parentId = 0)
     {
@@ -399,14 +378,13 @@ class VSBinaryTree extends VSModelBackend
             return current($arrayId);
         }
 
-        throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - First child cannot be found: " . __LINE__);
-        return 0;
+        return false;
     }
 
     /**
      * Find the rightmost child of a node.
      * @param $parentId (int) - id of parent node
-     * @return id of the rightmost child of a node
+     * @return id of the rightmost child of a node, or false if not found
      */
     protected function _getLastChild($parentId = 0)
     {
@@ -416,8 +394,7 @@ class VSBinaryTree extends VSModelBackend
             return current($arrayId);
         }
 
-        throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - First child cannot be found: " . __LINE__);
-        return 0;
+        return false;
     }
 
     /**
@@ -429,17 +406,14 @@ class VSBinaryTree extends VSModelBackend
     protected function _getChildAtIndex($parentId = 0, $index = 0)
     {
         $parentNode = $this->_getNode($parentId);
-        if (!$parentNode) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - parent node does not exist: " . __LINE__);
+
+        if ($parentNode->isLeaf()) {
+            throw new VSException(__METHOD__ . " - a leaf node don't have children");
         }
 
         // Check and adjust index
         // First count number of children
         $numberOfChildren = $this->_getSize($parentId) - 1; // Size of parent exclude parent
-        if ($numberOfChildren == 0) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - parent node have no children: " . __LINE__);
-            // No child to get
-        }
 
         // Adjust the index
         // If index is negative number and outside of parent size
@@ -482,16 +456,14 @@ class VSBinaryTree extends VSModelBackend
             $superRootData = $this->get(array(), array($this->_fieldPrefix . "parent_id" => 0));
         }
 
-        return $this->_makeTreeItem(current($superRootData));
+        return $this->_entity->init(current($superRootData));
     }
 
     /**
      * Create a tree from the database data. It’s possible to use a default tree or use custom classes/functions (it must extends the class BinaryTreeItem)
-     * @param $className (string) – name of the class holding a node’s information
-     * @param $funcName (string) - function name to set data for node item
      * @return a tree array sorted by left
      */
-    protected function _getTree($className = "VSBinaryTreeItem", $funcName = "init")
+    protected function _getTree()
     {
         // Getting root menu if node id is null. In VCMS, root considered the language node
         $rootId = $this->_getRoot();
@@ -507,14 +479,11 @@ class VSBinaryTree extends VSModelBackend
             "ORDER BY " . $this->_fieldPrefix . "left"
         );
 
-        $item = new $className;
-        call_user_func(array($item, $funcName), $root->getData(), $this->_fieldPrefix);
-        $tree[$rootId] = $item;
+        $tree[$rootId] = clone $root;
 
         foreach ($treeItemsData as $k => $v) {
-            $item = new $className;
-            call_user_func(array($item, $funcName), $v, $this->_fieldPrefix);
-            $tree[$v[$this->_fieldPrefix . 'id']] = $item;
+            $treeItem                 = clone $this->_entity->init($v);
+            $tree[$treeItem->getId()] = $treeItem;
         }
 
         $this->_tree = $tree;
@@ -535,39 +504,6 @@ class VSBinaryTree extends VSModelBackend
     }
 
     /**
-     * Retrieve informations about a node.
-     * @param $nodeId (int) - id of node want to get data.
-     * @param $fields (array) - array of fields name
-     * @return array - the informations found
-     */
-    protected function _getNodeData($nodeId = 0, $fields = null)
-    {
-        $node = $this->getNode($nodeId);
-
-        if (!$node) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - No node with specified id: " . __LINE__);
-        }
-
-        if (strstr($node->getData($this->_keyField), "@")) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - This node is a rood, cannot update: " . __LINE__);
-        }
-
-        $nodeData = $node->getData();
-
-        // Return all data if $fields is null
-        if (is_null($fields) && count($fields) > 0) {
-            return $nodeData;
-        }
-
-        $returnData = array();
-        foreach ($fields as $k => $v) {
-            $returnData[$v] = $nodeData[$v];
-        }
-
-        return $returnData;
-    }
-
-    /**
      * Create and append a node as last child of a parent node. If no parent is given, the new node will become the root node.
      * @param $parent_id (int or NULL) - id of parent node
      * @param $data array
@@ -582,21 +518,23 @@ class VSBinaryTree extends VSModelBackend
             $superRoot   = $this->__getSuperRoot();
             $parentRight = $superRoot->getRight(); // This one is super root, so parent right default to 1
             // No root existed in database? Set root key field value
-            $data[$this->_keyField] = '@' . $this->_currentLang;
-            $parentId               = $superRoot->getParentId();
+            $data[$this->_keyField]              = '@' . $this->_currentLang;
+            $data[$this->_fieldPrefix . "title"] = "Root";
+            $parentId                            = $superRoot->getParentId();
         } else {
             // Parent Id not null, create last child of parent node
             // First get parent
             // If parent already in tree, just get it
             $parentNode = $this->_getNode($parentId);
             if (!$parentNode) {
-                throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - parent node with specified id does not exist: " . __LINE__);
+                throw new VSException(__METHOD__ . " - parent node with specified id does not exist");
             }
             $parentRight = $parentNode->getRight();
 
             // Parent is super root? Then this one should be language node
-            if ($parentNode->getParentId() == 0) {
-                $data[$this->_keyField] = "@" . $this->_currentLang;
+            if ($parentNode->isSuperRoot()) {
+                $data[$this->_keyField]              = "@" . $this->_currentLang;
+                $data[$this->_fieldPrefix . "title"] = "Root";
             }
         }
 
@@ -612,12 +550,12 @@ class VSBinaryTree extends VSModelBackend
         $treeItemData = array_merge($treeItemData, $data);
         $itemId       = $this->insert($treeItemData);
         if (!$itemId) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - there were an error while inserting new node: " . __LINE__);
+            throw new VSException(__METHOD__ . " - there were an error while inserting new node");
         }
 
         // Build item with full data to tree
         $treeItemData         = $this->get(array(), array($this->_primaryKey => $itemId));
-        $this->_tree[$itemId] = $this->_makeTreeItem(current($treeItemData));
+        $this->_tree[$itemId] = $this->_entity->init(current($treeItemData));
 
         // Update left & right of neccessary nodes
         $this->__updateLeftRightForNewNode($parentRight, $itemId);
@@ -636,15 +574,10 @@ class VSBinaryTree extends VSModelBackend
         $greater = intval($greater);
 
         if ($greater == 0 || $itemId == 0) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - \$greater and \$itemId is invalid and should be different than 0: " . __LINE__);
-            return false;
+            throw new VSException(__METHOD__ . " - \$greater and \$itemId is invalid and should be different than 0");
         }
 
         $node = $this->_getNode($itemId);
-        if (!$node) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - node with specified id does not exist: " . __LINE__);
-            return false;
-        }
 
         $updateLeftQuery = "UPDATE `" . $this->_tableName . "` SET `" .
         $this->_fieldPrefix . "left`=`" . $this->_fieldPrefix . "left`+2 " .
@@ -655,14 +588,12 @@ class VSBinaryTree extends VSModelBackend
 
         $result = $this->query($updateLeftQuery, array($greater, $node->getId()));
         if (!$result) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - there was an error while updating left+2: " . __LINE__);
-            return false;
+            throw new VSException(__METHOD__ . " - there was an error while updating left+2");
         }
 
         $result = $this->query($updateRightQuery, array($greater, $node->getId()));
         if (!$result) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - there was an error while updating right+2: " . __LINE__);
-            return false;
+            throw new VSException(__METHOD__ . " - there was an error while updating right+2");
         }
 
         return true;
@@ -678,12 +609,8 @@ class VSBinaryTree extends VSModelBackend
     {
         $node = $this->_getNode($nodeId);
 
-        if (!$node) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - No node with specified id: " . __LINE__);
-        }
-
-        if (strstr($node->getData($this->_keyField), "@")) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - System does not allow insert after a root: " . __LINE__);
+        if ($node->isRoot()) {
+            throw new VSException(__METHOD__ . " - System does not allow insert after a root");
         }
 
         $insertData                                    = $this->__protectFields($data);
@@ -693,17 +620,15 @@ class VSBinaryTree extends VSModelBackend
 
         $itemId = $this->insert($insertData);
         if (!$itemId) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - there were an error while inserting new node: " . __LINE__);
+            throw new VSException(__METHOD__ . " - there were an error while inserting new node");
         }
 
         $treeItemData         = $this->get(array(), array($this->_primaryKey => $itemId));
-        $insertedNode         = $this->_makeTreeItem(current($treeItemData));
+        $insertedNode         = $this->_entity->init(current($treeItemData));
         $this->_tree[$itemId] = $insertedNode;
 
         // Update left & right of neccessary nodes
-        if (!$this->__updateLeftRightForNewNode($insertedNode->getLeft(), $itemId)) {
-            return;
-        }
+        $this->__updateLeftRightForNewNode($insertedNode->getLeft(), $itemId);
 
         return $itemId;
     }
@@ -718,12 +643,8 @@ class VSBinaryTree extends VSModelBackend
     {
         $node = $this->_getNode($nodeId);
 
-        if (!$node) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - No node with specified id: " . __LINE__);
-        }
-
-        if (strstr($node->getData($this->_keyField), "@")) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - System does not allow insert before a root: " . __LINE__);
+        if ($node->isRoot()) {
+            throw new VSException(__METHOD__ . " - System does not allow insert before a root");
         }
 
         $insertData                                    = $this->__protectFields($data);
@@ -733,17 +654,15 @@ class VSBinaryTree extends VSModelBackend
 
         $itemId = $this->insert($insertData);
         if (!$itemId) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - there were an error while inserting new node: " . __LINE__);
+            throw new VSException(__METHOD__ . " - there were an error while inserting new node");
         }
 
         $treeItemData         = $this->get(array(), array($this->_primaryKey => $itemId));
-        $insertedNode         = $this->_makeTreeItem(current($treeItemData));
+        $insertedNode         = $this->_entity->init(current($treeItemData));
         $this->_tree[$itemId] = $insertedNode;
 
         // Update left & right of neccessary nodes
-        if (!$this->__updateLeftRightForNewNode($insertedNode->getLeft(), $itemId)) {
-            return;
-        }
+        $this->__updateLeftRightForNewNode($insertedNode->getLeft(), $itemId);
 
         return $itemId;
     }
@@ -760,12 +679,12 @@ class VSBinaryTree extends VSModelBackend
         $nodeId = $this->_getChildAtIndex($parentId, $index);
 
         if (!$nodeId) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - No node with specified id: " . __LINE__);
+            throw new VSException(__METHOD__ . " - No node with specified id");
         }
 
         $node = $this->_getNode($nodeId);
-        if (strstr($node->getData($this->_keyField), "@")) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - System does not allow insert node same level as root: " . __LINE__);
+        if ($node->isRoot()) {
+            throw new VSException(__METHOD__ . " - System does not allow insert node same level as root");
         }
 
         return $this->_insertBefore($node->getId(), $data);
@@ -778,14 +697,10 @@ class VSBinaryTree extends VSModelBackend
      */
     protected function _updateNode($nodeId = 0, $nodeData = array())
     {
-        $node = $this->getNode($nodeId);
+        $node = $this->_getNode($nodeId);
 
-        if (!$node) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - No node with specified id: " . __LINE__);
-        }
-
-        if (strstr($node->getData($this->_keyField), "@")) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - This node is a root, cannot update: " . __LINE__);
+        if ($node->isRoot()) {
+            throw new VSException(__METHOD__ . " - This node is a root, cannot update");
         }
 
         $updateData = $this->__protectFields($nodeData);
@@ -805,8 +720,8 @@ class VSBinaryTree extends VSModelBackend
             $this->_fieldPrefix . 'left',
             $this->_fieldPrefix . 'right',
         );
-        foreach ($protectedFields as $k => $v) {
-            unset($data[$value]);
+        foreach ($protectedFields as $v) {
+            unset($data[$v]);
         }
 
         return $data;
@@ -822,9 +737,6 @@ class VSBinaryTree extends VSModelBackend
         $pushingDistance = 10;
 
         $node = $this->_getNode($nodeId);
-        if (!$node) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Node with specified id does not exist: " . __LINE__);
-        }
 
         // Getting super root to know the
         $treeSize      = $this->_getSize();
@@ -840,7 +752,7 @@ class VSBinaryTree extends VSModelBackend
         $result = $this->query($updateQuery, array($node->getLeft(), $node->getRight()));
 
         if (!$result) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - An error ooccur while trying to pushing node: " . __LINE__);
+            throw new VSException(__METHOD__ . " - An error ooccur while trying to pushing node");
         }
         return $pushingNumber;
     }
@@ -861,7 +773,7 @@ class VSBinaryTree extends VSModelBackend
         $treeSize = $this->_getSize();
         $result   = $this->query($updateQuery, array($treeSize));
         if (!$result) {
-            throw new VSException("VSBinaryTree::_moveAfter() - An error ooccur while trying to pushing back: " . __LINE__);
+            throw new VSException("VSBinaryTree::_moveAfter() - An error ooccur while trying to pushing back");
             return false;
         }
 
@@ -871,32 +783,20 @@ class VSBinaryTree extends VSModelBackend
     /**
      * Move a node and all of his children as right sibling of another node.
      * @param $nodeId (int) - id of node in the tree
-     * @param $referNodeId (int) - if of node become left sibling of $moveNodeId
+     * @param $referNodeId (int) - id of node become left sibling of $moveNodeId
      * @return boolean - TRUE if successful, neither is FALSE.
      */
     protected function _moveAfter($nodeId = 0, $referNodeId = 0)
     {
         // Getting node
         $node = $this->_getNode($nodeId);
-        if (!$node) {
-            // size = 0, mean node does not exist
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Node with specified id does not exist: " . __LINE__);
-            return false;
-        }
         // Get new parent node size
         $referNode = $this->_getNode($referNodeId);
-        if (!$referNode) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Refer node with specified id to move to does not exist: " . __LINE__);
-            return false;
-        }
 
         // Get node size
         $nodeSize = $this->_getSize($nodeId);
         // First take all branch from node want to move out of tree
         $pushingNumber = $this->__pushBranch($nodeId);
-        if (!$pushingNumber) {
-            return false;
-        }
 
         $newLeft      = $referNode->getRight() + 1;
         $updateNumber = $nodeSize * 2;
@@ -920,21 +820,17 @@ class VSBinaryTree extends VSModelBackend
 
         $result = $this->query($updateLeftQuery, array($greater, $lesser));
         if (!$result) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - An error ooccur while trying shift left: " . __LINE__);
-            return false;
+            throw new VSException(__METHOD__ . " - An error ooccur while trying shift left");
         }
 
         $result = $this->query($updateRightQuery, array($greater, $lesser));
         if (!$result) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - An error ooccur while trying to shift right: " . __LINE__);
-            return false;
+            throw new VSException(__METHOD__ . " - An error ooccur while trying to shift right");
         }
 
         // Start moving branch to new position
         $pullingNumber = $pushingNumber + $newLeft - $node->getLeft();
-        if (!$this->__pullBranch($pullingNumber)) {
-            return false;
-        }
+        $this->__pullBranch($pullingNumber);
 
         if (!$this->update(array($this->_fieldPrefix . 'parent_id' => $referNode->getParentId()))) {
             return false;
@@ -952,27 +848,14 @@ class VSBinaryTree extends VSModelBackend
     {
         // Getting node
         $node = $this->_getNode($nodeId);
-        if (!$node) {
-            // size = 0, mean node does not exist
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Node with specified id does not exist: " . __LINE__);
-            return false;
-        }
         // Get new parent node size
         $referNode = $this->_getNode($referNodeId);
-        if (!$referNode) {
-            // size = 0, mean node does not exist
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Refer node with specified id to move to does not exist: " . __LINE__);
-            return false;
-        }
 
         // Get node size
         $nodeSize = $this->_getSize($nodeId);
 
         // First take all branch from node want to move out of tree
         $pushingNumber = $this->__pushBranch($nodeId);
-        if (!$pushingNumber) {
-            return false;
-        }
 
         $newLeft      = $referNode->getLeft();
         $updateNumber = $nodeSize * 2;
@@ -996,21 +879,19 @@ class VSBinaryTree extends VSModelBackend
 
         $result = $this->query($updateLeftQuery, array($greater, $lesser));
         if (!$result) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - An error ooccur while trying shift left: " . __LINE__);
+            throw new VSException(__METHOD__ . " - An error ooccur while trying shift left");
             return false;
         }
 
         $result = $this->query($updateRightQuery, array($greater, $lesser));
         if (!$result) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - An error ooccur while trying to shift right: " . __LINE__);
+            throw new VSException(__METHOD__ . " - An error ooccur while trying to shift right");
             return false;
         }
 
         // Start moving branch to new position
         $pullingNumber = $pushingNumber + $newLeft - $node->getLeft();
-        if (!$this->__pullBranch($pullingNumber)) {
-            return false;
-        }
+        $this->__pullBranch($pullingNumber);
 
         if (!$this->update(array($this->_fieldPrefix . 'parent_id' => $referNode->getParentId()))) {
             return false;
@@ -1031,17 +912,11 @@ class VSBinaryTree extends VSModelBackend
         // First getting child at specified index
         $childAtIndex = $this->_getChildAtIndex($parentId, $index);
         if (!$childAtIndex) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - There is no child at specified index: " . __LINE__);
+            throw new VSException(__METHOD__ . " - There is no child at specified index");
             return false;
         }
 
-        $result = $this->_moveBefore($nodeId, $childAtIndex->getId());
-        if (!$result) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - An error occure while moving node: " . __LINE__);
-            return false;
-        }
-
-        return true;
+        return $this->_moveBefore($nodeId, $childAtIndex->getId());
     }
 
     /**
@@ -1053,25 +928,17 @@ class VSBinaryTree extends VSModelBackend
     {
         $node = $this->_getNode($nodeId);
 
-        if (!$node) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - No node with specified id: " . __LINE__);
-            return false;
+        if ($node->isRoot()) {
+            throw new VSException(__METHOD__ . " - The node with specfied id are root");
         }
 
-        if (strstr($node->getData($this->_keyField), "@")) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - The node with specfied id are root: " . __LINE__);
-            return false;
-        }
-
-        if ($node->getRight() > ($node->getLeft() + 1)) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Node wanted to delete must be a leaf: " . __LINE__);
-            return false;
+        if ($node->isLeaf()) {
+            throw new VSException(__METHOD__ . " - Node wanted to delete must be a leaf");
         }
 
         $result = $this->delete($node->getId());
         if (!$result) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Error while deleting: " . __LINE__);
-            return false;
+            throw new VSException(__METHOD__ . " - Error while deleting");
         }
 
         // Update left & right of neccessary nodes
@@ -1084,14 +951,12 @@ class VSBinaryTree extends VSModelBackend
 
         $result = $this->query($updateLeftQuery, array($node->getLeft()));
         if (!$result) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Error while updating left: " . __LINE__);
-            return false;
+            throw new VSException(__METHOD__ . " - Error while updating left");
         }
 
         $result = $this->query($updateRightQuery, array($node->getRight()));
         if (!$result) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Error while updating right: " . __LINE__);
-            return false;
+            throw new VSException(__METHOD__ . " - Error while updating right");
         }
 
         return true;
@@ -1120,7 +985,7 @@ class VSBinaryTree extends VSModelBackend
         $currentNode  = $superRoot;
         $currentLevel = 0;
         foreach ($nodesData as $key => $value) {
-            $node      = $this->_makeTreeItem($value);
+            $node      = $this->_entity->init($value);
             $nodeLevel = $levels[$node->getParentId()] + 1;
             $setLeft   = $currentNode->getLeft() + ($currentLevel - $nodeLevel) + 2;
             if ($node->getParentId() == $currentNode->getId()
@@ -1159,7 +1024,7 @@ class VSBinaryTree extends VSModelBackend
         $currentNode  = $this->_tree[$superRoot->getId()];
         $currentLevel = 0;
         foreach ($nodesData as $key => $value) {
-            $node      = $this->_makeTreeItem($value);
+            $node      = $this->_entity->init($value);
             $nodeLevel = $levels[$node->getParentId()] + 1;
             $setRight  = $currentNode->getRight() - ($currentLevel - $nodeLevel + 2);
 
@@ -1194,22 +1059,5 @@ class VSBinaryTree extends VSModelBackend
             ),
                 array($this->_primaryKey => $v));
         }
-    }
-
-    /**
-     * Make tree item as BinaryTreeItem object
-     * @param $data (array) Data pull from database
-     * @return BinaryTreeItem object
-     */
-    protected function _makeTreeItem($data = array())
-    {
-        $treeItem = new VSBinaryTreeItem();
-        $treeItem->setId($data[$this->_fieldPrefix . "id"]);
-        $treeItem->setParentId($data[$this->_fieldPrefix . "parent_id"]);
-        $treeItem->setLeft($data[$this->_fieldPrefix . "left"]);
-        $treeItem->setRight($data[$this->_fieldPrefix . "right"]);
-        $treeItem->setData($data);
-
-        return $treeItem;
     }
 }

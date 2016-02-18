@@ -50,11 +50,8 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('title')->setVarchar(255)->addComment('Tên menu')
             ->addColumn('url')->setVarchar(1024)->addComment('Link menus')
             ->addColumn('target')->setInt(4)->addComment('Cách mở (1: New | 2: Same)')
-            ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng menu (Bật | Tắt)')
-            ->addColumn('created_at')->setDateTime()->notNull()
-            ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
-            ->addColumn('updated_at')->setDateTime()->notNull()
-            ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
-            ->addIndex(array('parent_id', 'left', 'right', 'key'));
+            ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ->addIndex(array('parent_id', 'left', 'right', 'key'))
+            ->addIndex(array('title'))->fullText();
     }
 }
