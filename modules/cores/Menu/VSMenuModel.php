@@ -2,7 +2,6 @@
 /**
  * Class VSMenuModel
  */
-require_once VS_CORE_PATH . "Menu/VSMenuEntity.php";
 
 class VSMenuModel extends VSBinaryTree
 {
