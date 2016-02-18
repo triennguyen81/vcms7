@@ -112,15 +112,6 @@ $(document).ready(function(){
         unBlockPage();
     });
 
-    /*var checkAll = $('#pick_all_setting');
-    var checkboxes = $("input[name*='chkId']");
-    checkAll.on('ifChecked ifUnchecked', function(event) {
-        if (event.type == 'ifChecked') {
-            checkboxes.iCheck('check');
-        } else {
-            checkboxes.iCheck('uncheck');
-        }
-    });*/
 });
 
 function initCheckAll(frm, chkAll, chkItems) {
