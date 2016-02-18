@@ -680,14 +680,28 @@ class PdoWrapper extends PDO
                 $sFields = implode(', ', $tmp);
                 // delete temp array from memory
                 unset($tmp);
-                // parse where array and store in temp array
-                foreach ($aWhere as $k => $v) {
-                    $tmp[] = "$k = :s_$k";
+
+                // parse where array and get in temp var with key name and val
+                if (strstr(key($aWhere), ' ')) {
+                    $tmp = $this->customWhere($aWhere);
+                    // get where syntax with namespace
+                    $sWhere = $tmp['where'];
+                } else {
+                    foreach ($aWhere as $k => $v) {
+                        $tmp[] = "$k = :s_$k";
+                    }
+                    // join temp array with AND condition
+                    $sWhere = implode(' AND ', $tmp);
                 }
+                // parse where array and store in temp array (old code)
+                /*foreach ($aWhere as $k => $v) {
+                $tmp[] = "$k = :s_$k";
+                }*/
+
                 $this->aData  = $aData;
                 $this->aWhere = $aWhere;
                 // join where array value with AND operator and create where condition
-                $sWhere = implode(' AND ', $tmp);
+                // $sWhere = implode(' AND ', $tmp);
                 // unset temp array
                 unset($tmp);
                 // make sql query to update
