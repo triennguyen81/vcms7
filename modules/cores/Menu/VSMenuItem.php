@@ -196,7 +196,7 @@ class VSMenuItem extends VSBinaryTreeItem
         return $this->__displayLevel;
     }
 
-    public function getTitle($displayLevel = 0, $levelShiftChar = "- ")
+    public function getTitle($displayLevel = 0, $levelShiftChar = "---")
     {
         if (strstr($this->__key, "@")) {
             return "Root";

@@ -110,6 +110,7 @@ class VSBinaryTree extends VSModelBackend
 
         $node = $this->_makeTreeItem(current($nodeData));
         // Is this one super root node?
+        // Nam edited
         /*if ($node->getParentId() == 0) {
         throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - VCMS does not allow to get super root node: " . __LINE__);
         // does not allow to get super root node
@@ -194,9 +195,10 @@ class VSBinaryTree extends VSModelBackend
             $this->_tree[$treeItem->getId()] = $treeItem;
         }
 
-        if (count($treeIds) < 1) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Node with specified id has no descendants: " . __LINE__);
-        }
+        // Nam edited
+        /*if (count($treeIds) < 1) {
+        throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Node with specified id has no descendants: " . __LINE__);
+        }*/
 
         return $treeIds;
     }
@@ -681,9 +683,9 @@ class VSBinaryTree extends VSModelBackend
         if (!$node) {
             throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - No node with specified id: " . __LINE__);
         }
-
+        // Nam edited
         if (strstr($node->getData($this->_keyField), "@")) {
-            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - System does not allow insert after a root: " . __LINE__);
+            //throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - System does not allow insert after a root: " . __LINE__);
         }
 
         $insertData                                    = $this->__protectFields($data);
