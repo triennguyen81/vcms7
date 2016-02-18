@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/bootstrap/css/bootstrap.min.css">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}font-awesome/css/font-awesome.min.css">
+    <!-- Select2 -->
+    <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/select2/select2.min.css">
     <!-- JqueryValidation -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jquery-validation/demo/css/cmxform.css">
     <!-- iCheck for checkboxes and radio inputs -->

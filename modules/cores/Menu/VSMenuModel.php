@@ -116,7 +116,7 @@ class VSMenuModel extends VSBinaryTree
     public function deleteMenu($id = 0)
     {
         // Error deleting?
-        if (!$this->delete($id)) {
+        if (!$this->_deleteNode($id)) {
             throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu menu", 'menus_delete_error');
         }
 

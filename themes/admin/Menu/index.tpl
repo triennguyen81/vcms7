@@ -22,7 +22,7 @@
                 </div>
                 <div class="form-group">
                     <label>{{ LANG.t('menus_parent',"Menu cha") }} <small class="label bg-red">{{ LANG.t('menus_required', 'Bắt buộc') }}</small></label>
-                    <select class="form-control" id="menus_parent_id" name="menus_parent_id">
+                    <select class="form-control select2" id="menus_parent_id" name="menus_parent_id">
                         {% for key, row in list %}
                         <option value="{{ row.getId }}"{% if row.getId == data.menus_parent_id %} selected{% endif %}>{{ row.getTitle(levels[key]) }}</option>
                         {% endfor %}
@@ -51,7 +51,7 @@
                 </div>
                 <div class="form-group">
                     <label for="menus_target">{{ LANG.t('menus_target','Cách mở') }}</label>
-                    <select class="form-control" id="menus_target" name="menus_target">
+                    <select class="form-control select2" id="menus_target" name="menus_target">
                         <option value="2">{{ LANG.t('menus_self','Cùng trang') }}</option>
                         <option value="1">{{ LANG.t('menus_blank','Trang mới') }}</option>
                     </select>
