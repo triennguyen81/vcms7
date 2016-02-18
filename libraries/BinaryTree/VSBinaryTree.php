@@ -907,14 +907,64 @@ class VSBinaryTree extends VSModelBackend
      */
     protected function _moveNodeAtIndex($nodeId = 0, $parentId = 0, $index = 0)
     {
-        // First getting child at specified index
-        $childAtIndex = $this->_getChildAtIndex($parentId, $index);
-        if (!$childAtIndex) {
-            throw new VSException(__METHOD__ . " - There is no child at specified index");
-            return false;
+        // Getting parent node
+        $parentNode = $this->_getNode($parentId);
+
+        if($parentNode->isLeaf()) {
+            // Getting node
+            $node = $this->_getNode($nodeId);
+            // Get new parent node size
+            $referNode = $this->_getNode($referNodeId);
+
+            // Get node size
+            $nodeSize = $this->_getSize($nodeId);
+            // First take all branch from node want to move out of tree
+            $pushingNumber = $this->__pushBranch($nodeId);
+
+            $newLeft      = $parentNode->getLeft() + 1;
+            $updateNumber = $nodeSize * 2;
+            $operator     = "+";
+            $greater      = $parentNode->getLeft() + 1;
+            $lesser       = $node->getRight();
+            // Moving to right/down
+            if ($node->getLeft() < $parentNode->getLeft()) {
+                $operator = "-";
+                $greater  = $node->getLeft();
+                $lesser   = $parent->getRight();
+            }
+            // Start updating all neccessary left & right
+            // Update left & right of neccessary nodes
+            $updateLeftQuery = "UPDATE " . $this->_tableName . " SET " .
+            $this->_fieldPrefix . "left=" . $this->_fieldPrefix . "left" . $operator . $updateNumber . " " .
+            "WHERE " . $this->_fieldPrefix . "left >= ? AND " . $this->_fieldPrefix . "left < ?"; // < new left and > node left
+            $updateRightQuery = "UPDATE " . $this->_tableName . " SET " .
+            $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right" . $operator . $updateNumber . " " .
+            "WHERE " . $THIS->_fieldPrefix . "right >= ? AND " . $THIS->_fieldPrefix . "right < ?"; // < new left and > node left
+
+            $result = $this->query($updateLeftQuery, array($greater, $lesser));
+            if (!$result) {
+                throw new VSException(__METHOD__ . " - An error ooccur while trying shift left");
+            }
+
+            $result = $this->query($updateRightQuery, array($greater, $lesser));
+            if (!$result) {
+                throw new VSException(__METHOD__ . " - An error ooccur while trying to shift right");
+            }
+
+            // Start moving branch to new position
+            $pullingNumber = $pushingNumber + $newLeft - $node->getLeft();
+            $this->__pullBranch($pullingNumber);
+
+            if (!$this->update(array($this->_fieldPrefix . 'parent_id' => $parentNode->getId()))) {
+                throw new VSException(__METHOD__ . " - An error ooccur while updating new parent id");
+            }
+        }
+        else {
+            $childAtIndex = $this->_getChildAtIndex($parentId, $index);
+            $this->_moveBefore($nodeId, $childAtIndex->getId());
         }
 
-        return $this->_moveBefore($nodeId, $childAtIndex->getId());
+        return true;
     }
 
     /**

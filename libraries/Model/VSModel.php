@@ -28,6 +28,11 @@ class VSModel {
 		$this->__db = $db;
 	}
 
+	public function getEntity($data=array()) {
+        $this->_entity->init($data);
+        return clone $this->_entity;
+    }
+
 	public function getColumns() {
 		$result = $this->__db->query("SELECT column_name AS name, column_type AS type FROM information_schema.columns WHERE table_name = '" . $this->getTableName() . "'");
 		return $result;
