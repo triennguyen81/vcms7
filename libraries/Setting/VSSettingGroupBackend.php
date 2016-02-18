@@ -3,64 +3,78 @@
  * Class VSSettingGroupBackend
  */
 
-class VSSettingGroupBackend extends VSModelBackend {
-	protected $_tableName      = TABLE_PREFIX . 'setting_groups';
-	protected $_primaryKey     = 'setting_groups_id';
-	private static $__settings = array();
-	private static $__instance = null;
+class VSSettingGroupBackend extends VSModelBackend
+{
+    protected $_tableName      = TABLE_PREFIX . 'setting_groups';
+    protected $_primaryKey     = 'setting_groups_id';
+    private static $__settings = array();
+    private static $__instance = null;
 
-	/**
-	 * getInstance
-	 * @return $instance
-	 */
-	public static function getInstance() {
-		if (self::$__instance === null) {
-			self::$__instance = new self();
-		}
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (self::$__instance === null) {
+            self::$__instance = new self();
+        }
 
-		return self::$__instance;
-	}
+        return self::$__instance;
+    }
 
-	public function __construct() {
-		parent::__construct();
+    public function __construct()
+    {
+        parent::__construct();
 
-		// $this->_entity = clone VSEntity::getInstance()->load($this, 'VSSettingGroupEntity');
-	}
+        // $this->_entity = clone VSEntity::getInstance()->load($this, 'VSSettingGroupEntity');
+    }
 
-	public function firstByKey($key, $columns) {
-		return $this->first($columns, array('setting_groups_key' => $key)
-		);
-	}
+    public function firstByKey($key, $columns)
+    {
+        return $this->first($columns, array('setting_groups_key' => $key)
+        );
+    }
 
-	public function checkKeyExist($key) {
-		return $this->firstByKey($key, array('setting_groups_id'));
-	}
+    public function findById($id)
+    {
+        return $this->find($id);
+    }
 
-	public function getAllABC() {
-		$arrSelect = array(
-			'setting_groups_id',
-			'setting_groups_parent_id',
-			'setting_groups_key',
-			'setting_groups_name',
-		);
+    public function checkKeyExist($key)
+    {
+        return $this->firstByKey($key, array('setting_groups_id'));
+    }
 
-		$listAllGroups = $this->get($arrSelect, array(), 'ORDER BY setting_groups_key');
+    public function getTree($fieldsOptimize = 1)
+    {
+        $arrSelect = array();
+        if ($fieldsOptimize) {
+            $arrSelect = array(
+                'setting_groups_id',
+                'setting_groups_parent_id',
+                'setting_groups_key',
+                'setting_groups_name',
+            );
+        }
 
-		$treeGroups = array();
-		foreach ($listAllGroups as $k => $v) {
-			if (!$v['setting_groups_parent_id']) {
-				$v['list_groups_lv2']                = array();
-				$treeGroups[$v['setting_groups_id']] = $v;
-			}
-		}
-		foreach ($listAllGroups as $k => $v) {
-			// If group is level 2
-			if ($v['setting_groups_parent_id'] && isset($treeGroups[$v['setting_groups_parent_id']])) {
-				$treeGroups[$v['setting_groups_parent_id']]['list_groups_lv2'][] = $v;
-			}
-		}
-		// ddd($treeGroups);
-		return $treeGroups;
-	}
+        $listAllGroups = $this->get($arrSelect, array(), 'ORDER BY setting_groups_key');
+
+        $treeGroups = array();
+        foreach ($listAllGroups as $k => $v) {
+            if (!$v['setting_groups_parent_id']) {
+                $v['list_groups_lv2']                = array();
+                $treeGroups[$v['setting_groups_id']] = $v;
+            }
+        }
+        foreach ($listAllGroups as $k => $v) {
+            // If group is level 2
+            if ($v['setting_groups_parent_id'] && isset($treeGroups[$v['setting_groups_parent_id']])) {
+                $treeGroups[$v['setting_groups_parent_id']]['list_groups_lv2'][] = $v;
+            }
+        }
+        // ddd($treeGroups);
+        return $treeGroups;
+    }
 
 }

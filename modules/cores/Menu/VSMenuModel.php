@@ -2,12 +2,28 @@
 /**
  * Class VSMenuModel
  */
-require_once VS_CORE_PATH."Menu/VSMenuItem.php";
 
 class VSMenuModel extends VSBinaryTree
 {
-    protected $_tableName = TABLE_PREFIX."menus";
+    private static $__instance = null;
+    protected $_tableName      = TABLE_PREFIX . 'menus';
+    protected $_primaryKey     = 'menus_id';
+    protected $_fieldPrefix    = 'menus_';
+    private $__data            = array();
     protected $_menuTree;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
 
     public function __construct()
     {
@@ -15,92 +31,112 @@ class VSMenuModel extends VSBinaryTree
         self::_setPrimaryKey("menus_id");
         self::_setKeyField("menus_key");
         self::_setFieldPrefix("menus_");
+
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getLevels() {
-        return $this->_getLevels();
-    }
-
-    public function getMenuDescendants($menuId=NULL)
+    public function getTree()
     {
-        $menuIds = $this->_getDescendants($menuId);
-        $this->_menuTree = $this->_tree;
-        return $menuIds;
-    }
-
-    public function getTree() {
-        $this->_menuTree = $this->_getTree("VSMenuItem");
+        $this->_menuTree = $this->_getTree();
         return $this->_menuTree;
     }
 
-    public function deleteMenu($menuId=0) {
-        echo $this->_getTreeHeight();
-        //$this->_deleteNode($menuId);
+    public function getLevels()
+    {
+        return $this->_getLevels();
     }
 
-    /**
-     * Add new menu item to database
-     * @param $menuItem MenuItem object
-     * @return $menuItemId int
-     */
-
-    public function addMenu($menuItem) {
-        if(get_class($menuItem) != "VSMenuItem") {
-            VSDebug::log("Invalid parameter for VSMenuModel::addMenu(). Parameter must be VSMenuItem object.");
-            return;
+    public function getAll($active = false)
+    {
+        $condition = array();
+        if ($active) {
+            $condition = array($this->_fieldPrefix . 'status' => 1);
         }
 
-        $menuItemId = $this->_appendChild($menuItem->getParentId(),$menuItem->getMappingData());
+        $data = $this->get(array(), $condition, "ORDER BY " . $this->_primaryKey);
+        foreach ($data as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $this->__data[$item->getId()] = $item;
+        }
 
-        return $menuItemId;
+        return $this->__data;
     }
 
-    /**
-     * Add new menu item to database
-     * @param $menuItem MenuItem object
-     * @return $menuItemId int
-     */
+    public function getMenu($id = 0)
+    {
+        $id = intval($id);
 
-    public function editMenu($menuItem) {
-        if(get_class($menuItem) != "VSMenuItem") {
-            VSDebug::log("Invalid parameter for VSMenuModel::editMenu(). Parameter must be VSMenuItem object.");
-            return;
+        if (isset($this->__data[$id])) {
+            return $this->__data[$id];
         }
 
-        if(!$menuItem->getId()) {
-            VSDebug::log("Call VSMenuModel::editMenu but Menu object have no ID.");
-            return;
+        $data = $this->get(array(), array($this->_primaryKey => $id));
+        if (empty($data)) {
+            throw new VSException("Không tìm thấy menu với id được cung cấp", 'menus_not_exist');
         }
-        echo $this->_getChildAtIndex(2,-1);
-        echo $this->_getChildAtIndex(2,1);exit();
-        // $this->_updateNode($menuItem->getId(),$menuItem->getMappingData());
+
+        $item                         = clone $this->_entity->init(current($data));
+        $this->__data[$item->getId()] = $item;
+
+        return $item;
+    }
+
+    public function insertMenu($data = array())
+    {
+        $item = clone $this->_entity->init($data);
+
+        $id = $this->_appendChild($item->getParentId(), $item->getMappingData());
+
+        if (!$id) {
+            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu menu", 'menus_insert_error');
+        }
+
+        $this->_entity->setId($id);
+
+        return $id;
+    }
+
+    public function updateMenu($id = 0, $data = array())
+    {
+        $item = $this->_entity->init($data);
+
+        if ($data[$this->_fieldPrefix . 'parent_id'] == $id) {
+            throw new VSException("Id menu và id cha menu không thể trùng nhau", 'menus_parent_error');
+        }
+
+        $result = $this->_updateNode($item->getId(), $item->getMappingData());
+        if ($result === false) {
+            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menus_update_error');
+        }
+
         return true;
     }
 
-    /**
-     * Make tree item as BinaryTreeItem object
-     * @param $data Data pull from database
-     * @return BinaryTreeItem object
-     */
-    public function makeMenuItem($data=array()) {
-        // Binary item part
-        $menuItem = new VSMenuItem();
-        $menuItem->setId($data['menus_id']);
-        $menuItem->setParentId($data['menus_parent_id']);
-        $menuItem->setLeft($data['menus_left']);
-        $menuItem->setRight($data['menus_right']);
-        $menuItem->setData($data);
-        // Menu item part
-        $menuItem->setKey($data['menus_key']);
-        $menuItem->setObjectType($data['menus_object_type']);
-        $menuItem->setItemId($data['menus_item_id']);
-        $menuItem->setTitle($data['menus_title']);
-        $menuItem->setUrl($data['menus_url']);
-        $menuItem->setTarget($data['menus_target']);
-        $menuItem->setStatus($data['menus_status']);
-        $menuItem->setCreatedAt($data['menus_created_at']);
-        $menuItem->setUpdatedAt($data['menus_updated_at']);
+    public function deleteMenu($id = 0)
+    {
+        // Error deleting?
+        if (!$this->_deleteNode($id)) {
+            throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu menu", 'menus_delete_error');
+        }
 
-        return $menuItem;
+        unset($this->__data[$id]);
+
+        return true;
     }
+
+    public function setStatus($id = 0, $status = 0)
+    {
+        $item   = $this->getMenu($id);
+        $result = $this->update(array($this->_fieldPrefix . 'status' => $status), array($this->_primaryKey => $item->getId()));
+
+        if ($result === false) {
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình thay đổi tình trạng menu",
+                'menus_update_status_error'
+            );
+        }
+
+        return true;
+    }
+
 }

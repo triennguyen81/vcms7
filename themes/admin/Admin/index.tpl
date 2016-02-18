@@ -10,15 +10,15 @@
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">
-                {% if not edit %}{{ LANG.t('admin_create_title',"Tạo Admin Mới") }}
+                {% if not edit %}{{ LANG.t('admin_create_title',"Tạo Admin mới") }}
                 {% else %}{{ LANG.t('admin_edit_title',"Chỉnh sửa Admin: ") }} <b>{{ data.admin_email }}</b>{% endif %}
             </h3>
         </div>
         <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
             <div class="box-body">
                 <div class="form-group">
-                <label for="admin_email">{{ LANG.t('admin_email','Email') }} <small class="label bg-red">{{ LANG.t('admin_required', 'Bắt buộc') }}</small></label>
-                    <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.admin_email }}" required>
+                    <label for="admin_email">{{ LANG.t('admin_email','Email') }} <small class="label bg-red">{{ LANG.t('admin_required', 'Bắt buộc') }}</small></label>
+                    <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.admin_email }}">
                 </div>
                 <div class="form-group">
                     <label for="admin_password">{{ LANG.t('admin_password','Mật khẩu') }}{% if not edit %} <small class="label bg-red">{{ LANG.t('admin_required', 'Bắt buộc') }}</small>{% endif %}</label>
@@ -76,8 +76,8 @@
                 <tr>
                     <td>{{ row.getId }}</td>
                     <td>{{ row.getEmail }}</td>
-                    <td>{% if row.getStatus %}<span class="label label-success">{{ LANG.t('admin_status_active',"Hoạt động") }}
-                        {% else %}<span class="label label-danger">{{ LANG.t('admin_status_disable',"Không koạt động") }}{% endif %}</span>
+                    <td>{% if row.getStatus %}<span class="label label-success">{{ LANG.t('admin_status_active',"Hoạt động") }}</span>
+                        {% else %}<span class="label label-danger">{{ LANG.t('admin_status_disable',"Không hoạt động") }}{% endif %}</span>
                     </td>
                     <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     <td><a href="javascript:confirmDelete('{{ LANG.t('admin_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>

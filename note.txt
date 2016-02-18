@@ -88,6 +88,8 @@
                 - 8 lập trình -> 3 support
     => Group: NVKT
     => Roles: Support
+- Admin - Group - Permission
+Admin - Role - Group - Permission
 - Developer account có quyền super nhưng account khác
 - Menus
     - Remove: depth, user_id, lang, order, has_sub, title -> deleted_at

@@ -47,7 +47,6 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('first_name')->setVarchar(32)->addComment('Tên admin')
             ->addColumn('last_name')->setVarchar(32)->addComment('Họ admin')
             ->addColumn('last_login')->setDateTime()->notNull()->addComment('Lần đăng nhập cuối')
-            ->addColumn('wrong_times')->setTinyInt(0)->notNull()->defaultValue(0)->addComment('Số lần đăng nhập sai')
             ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng admin (Bật | Tắt)')
             ->addColumn('created_at')->setDateTime()->notNull()
             ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')

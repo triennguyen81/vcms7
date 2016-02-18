@@ -42,6 +42,8 @@ class VSModelBackend extends VSModel
      */
     public function query($sql, $arrayBindWhere = array())
     {
+        $sql = str_replace('information_schema.','',$sql);
+
         return $this->__db->query($sql, $arrayBindWhere);
     }
 

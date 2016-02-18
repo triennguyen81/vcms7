@@ -11,13 +11,30 @@
      private $__version = "";
      private $__cmsVersion = "";
 
-     private $__dependences = array();
+     private $__dependencies = array();
 
      private static $__instance = null;
      protected $_installerData = null;
 
      private $__menuName = "";
      private $__menuItems = array();
+
+     public static function getInstallerClass($moduleName = "") {
+        return VS . ucfirst($moduleName) . INSTALL;
+     }
+
+     protected function _init() {
+         // Getting schema of dependencies
+         if(count($this->__dependencies)) {
+             foreach($this->__dependencies as $dependency) {
+                 $installerClass = self::getInstallerClass($dependency);
+                 $dep = $this->load($installerClass);
+                 $dep->init();
+                 $tables = $dep->_installerData->getTables();
+                 $this->_installerData->addDependentTables($tables);
+             }
+         }
+     }
 
      /**
       * Start installation processing including transaction.
@@ -128,8 +145,8 @@
          return $this->__cmsVersion;
      }
 
-     public function getDependences() {
-         return $this->__dependences;
+     public function getDependencies() {
+         return $this->__dependencies;
      }
 
      public function getParentClass() {
@@ -161,14 +178,14 @@
          return false;
      }
 
-     protected function _setDependences() {
+     protected function _setDependencies() {
          $args = func_get_args();
          foreach($args as $k => $arg) {
              if(is_array($arg))
-                $this->__dependences = array_merge($arg,$this->__dependences);
+                $this->__dependencies = array_merge($arg,$this->__dependencies);
              else {
-                if(in_array($arg,$this->__dependences)) return;
-                $this->__dependences[] = $arg;
+                if(in_array($arg,$this->__dependencies)) return;
+                $this->__dependencies[] = $arg;
              }
          }
      }

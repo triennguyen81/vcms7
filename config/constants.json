@@ -4,6 +4,8 @@
         "Adminmenu",
         "Setting",
         "Module",
-        "Language"
+        "Language",
+        "Menu",
+        "Category"
     ]
 }
