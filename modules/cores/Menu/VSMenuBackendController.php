@@ -28,17 +28,20 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function index()
     {
-        $list = $this->model->getAll();
+        $menus = $this->model->getTree();
+        //s($menus);exit;
+        //$levels = $this->model->getLevels();
 
         $this->view->make(array(
-            'list' => $list,
+            'list' => $menus,
         ));
     }
 
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'menus_title' => 'required',
+            'menus_title'     => 'required',
+            'menus_parent_id' => 'required',
         ));
 
         $list = $this->model->getAll();
@@ -141,6 +144,28 @@ class VSMenuBackendController extends VSControllerBackend
             $this->setErrors($e->message());
         }
         VSRedirect::to('menu');
+    }
+
+    public function disable()
+    {
+        $this->__setStatus();
+    }
+
+    public function enable()
+    {
+        $this->__setStatus(1);
+    }
+
+    private function __setStatus($status = 0)
+    {
+        $id = $this->request->get('id');
+
+        try {
+            $this->model->setStatus($id, $status);
+            echo 'true';
+        } catch (VSException $e) {
+            echo $e->message();
+        }
     }
 
 }

@@ -1256,6 +1256,25 @@ class VSInstallerData
         return $this;
     }
 
+    public function addStatus() {
+        $this->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng (Bật | Tắt)');
+        return $this;
+    }
+
+    public function addCreatedAt() {
+        $this->addColumn('created_at')->setDateTime()->notNull()
+            ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo');
+
+        return $this;
+    }
+
+    public function addUpdatedAt() {
+        $this->addColumn('updated_at')->setDateTime()->notNull()
+            ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
+
+        return $this;
+    }
+
     public function addColumn($field = "")
     {
         if (empty($field)) {

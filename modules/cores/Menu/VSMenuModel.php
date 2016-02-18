@@ -2,14 +2,16 @@
 /**
  * Class VSMenuModel
  */
+require_once VS_CORE_PATH . "Menu/VSMenuItem.php";
 
-class VSMenuModel extends VSModelBackend
+class VSMenuModel extends VSBinaryTree
 {
     private static $__instance = null;
     protected $_tableName      = TABLE_PREFIX . 'menus';
     protected $_primaryKey     = 'menus_id';
     protected $_fieldPrefix    = 'menus_';
     private $__data            = array();
+    protected $_menuTree;
 
     /**
      * GetInstance
@@ -27,7 +29,22 @@ class VSMenuModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
+        self::_setPrimaryKey("menus_id");
+        self::_setKeyField("menus_key");
+        self::_setFieldPrefix("menus_");
+
         $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    public function getTree()
+    {
+        $this->_menuTree = $this->_getTree("VSMenuItem");
+        return $this->_menuTree;
+    }
+
+    public function getLevels()
+    {
+        return $this->_getLevels();
     }
 
     public function getAll($active = false)
@@ -56,7 +73,7 @@ class VSMenuModel extends VSModelBackend
 
         $data = $this->get(array(), array($this->_primaryKey => $id));
         if (empty($data)) {
-            throw new VSException("Không tìm thấy menu với id được cung cấp", 'menu_not_exist');
+            throw new VSException("Không tìm thấy menu với id được cung cấp", 'menus_not_exist');
         }
 
         $item                         = clone $this->_entity->init(current($data));
@@ -67,12 +84,12 @@ class VSMenuModel extends VSModelBackend
 
     public function insertMenu($data = array())
     {
-        $this->_entity->init($data);
+        $item = clone $this->_entity->init($data);
 
-        $id = clone $this->insert($this->_entity->getMappingData());
+        $id = $this->_appendChild($item->getParentId(), $item->getMappingData());
 
         if (!$id) {
-            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu menu", 'menu_insert_error');
+            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu menu", 'menus_insert_error');
         }
 
         $this->_entity->setId($id);
@@ -80,29 +97,44 @@ class VSMenuModel extends VSModelBackend
         return $id;
     }
 
-    public function deleteMenu($id = 0)
-    {
-        // Error deleting?
-        if (!$this->delete($id)) {
-            throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu menu", 'menu_delete_error');
-        }
-
-        unset($this->__data[$item->getId()]);
-
-        return true;
-    }
-
     public function updateMenu($id = 0, $data = array())
     {
         $item = $this->_entity->init($data);
 
-        if ($data['menus_parent_id'] == $id) {
-            throw new VSException("Id menu và id cha menu không thể trùng nhau", 'menu_parent_error');
+        if ($data[$this->_fieldPrefix . 'parent_id'] == $id) {
+            throw new VSException("Id menu và id cha menu không thể trùng nhau", 'menus_parent_error');
         }
 
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
         if ($result === false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menu_update_error');
+            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menus_update_error');
+        }
+
+        return true;
+    }
+
+    public function deleteMenu($id = 0)
+    {
+        // Error deleting?
+        if (!$this->delete($id)) {
+            throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu menu", 'menus_delete_error');
+        }
+
+        unset($this->__data[$id]);
+
+        return true;
+    }
+
+    public function setStatus($id = 0, $status = 0)
+    {
+        $item   = $this->getMenu($id);
+        $result = $this->update(array($this->_fieldPrefix . 'status' => $status), array($this->_primaryKey => $item->getId()));
+
+        if ($result === false) {
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình thay đổi tình trạng menu",
+                'menus_update_status_error'
+            );
         }
 
         return true;
