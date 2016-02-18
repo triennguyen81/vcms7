@@ -25,14 +25,14 @@
 	        <div class="box box-info">
 	            <div class="box-header with-border">
 	                <h3 class="box-title">
-	                	{% if group.setting_groups_id %}	                		
-	                		<i class="fa fa-edit text-light-blue"></i> {{ LANG.t('setting_group_edit',"Sửa nhóm cấu hình") }}		
+	                	{% if group.setting_groups_id %}
+	                		<i class="fa fa-edit text-light-blue"></i> {{ LANG.t('setting_group_edit',"Sửa nhóm cấu hình") }}
 	                	{% else %}
-	                		<i class="fa fa-plus-circle text-light-blue"></i> {{ LANG.t('setting_group_create',"Thêm mới nhóm cấu hình") }}                		
+	                		<i class="fa fa-plus-circle text-light-blue"></i> {{ LANG.t('setting_group_create',"Thêm mới nhóm cấu hình") }}
 	                	{% endif %}
 	                </h3>
-	            </div><!-- .box-header -->            
-	            <div class="box-body">                    
+	            </div><!-- .box-header -->
+	            <div class="box-body">
 	                <div class="form-group">
 	                    <label for="setting_group_key">{{ LANG.t('setting_group_key',"Khóa") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
 	                    <input name="setting_groups_key" class="form-control" id="setting_group_key" type="text" placeholder="{{ LANG.t('setting_group_key_placeholder',"Nhập khóa đại diện cho nhóm") }}" value="{{ group.setting_groups_key }}">
@@ -44,30 +44,22 @@
 	                <div class="form-group">
 	                    <label for="setting_group_parent">{{ LANG.t('setting_group_parent',"Nhóm cha") }}</label>
 	                    <select name="setting_groups_parent_id" class="form-control" id="setting_group_parent">
-	                        <optgroup label="{{ LANG.t('setting_group_parent_placeholder',"Chọn nhóm cha") }}">
-	                            <option value="0">-- {{ LANG.t('setting_group_root',"Nhóm gốc") }} --</option>
-	                            {% for g in listGroupLv1 %}
-	                                <option value="{{ g.setting_groups_id }}"{% if group.setting_groups_parent_id == g.setting_groups_id or addGroupId == g.setting_groups_id %} selected="selected"{% endif %}>
-	                                    {{ g.setting_groups_name }}
-	                                </option>
-	                            {% endfor %}
-	                        </optgroup>
+                            <option value="0">--- {{ LANG.t('setting_group_root',"Nhóm gốc") }} ---</option>
+                            {% for g in listGroupLv1 %}
+                                <option value="{{ g.setting_groups_id }}"{% if group.setting_groups_parent_id == g.setting_groups_id or addGroupId == g.setting_groups_id %} selected="selected"{% endif %}>
+                                    {{ g.setting_groups_name }}
+                                </option>
+                            {% endfor %}
 	                    </select>
-	                </div>                    
+	                </div>
 	            </div><!-- .box-body -->
 	            <div class="box-footer">
 	                <button class="btn btn-primary" type="submit"><i class="fa fa-save"></i> {{ LANG.t('global_button_save', 'Lưu') }}</button>
-	            </div><!-- .box-footer -->            
+	            </div><!-- .box-footer -->
 	        </div><!-- .box-info -->
 	    </div><!-- .col-md-12 -->
     </form>
 </div><!-- .row -->
 {% endblock body %}
 {% block custom_js %}
-<script type="text/javascript">
-$(document).ready(function(){
-    
-});
-
-</script>
 {% endblock custom_js %}

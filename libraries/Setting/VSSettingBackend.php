@@ -32,6 +32,11 @@ class VSSettingBackend extends VSModelBackend
         $this->_entity = clone VSEntity::getInstance()->load($this, 'Setting');
     }
 
+    public function checkKeyExist($key)
+    {
+        return $this->first(array('settings_id'), array('settings_key' => $key));
+    }
+
     public static function filterKey($key)
     {
         return preg_replace("/[^a-zA-Z0-9]+/", '_', $key);
@@ -184,6 +189,29 @@ class VSSettingBackend extends VSModelBackend
         return $this->get(
             $arrSelect,
             array('settings_setting_groups_id' => $groupId)
+        );
+    }
+
+    public function insertData($data = array())
+    {
+        if (empty($data)) {
+            return false;
+        }
+
+        return $this->insert($data);
+    }
+
+    public function updateDataById($id, $data = array())
+    {
+        if (empty($data)) {
+            return false;
+        }
+
+        return $this->update(
+            $data,
+            array(
+                'settings_id' => $id,
+            )
         );
     }
 
