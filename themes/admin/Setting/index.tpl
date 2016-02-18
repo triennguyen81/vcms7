@@ -7,44 +7,46 @@
     <div class="row">
         <div class="col-md-4">
             <div class="box box-info">
-                <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit{% endif %}" method="post">
-                    <div class="box-header width-border">
-                        <h3 class="box-title">
-                            {{ LANG.t('setting_group_root_title',"Nhóm cấu hình gốc") }}
-                        </h3>
-                    </div>
-                    <div class="box-body no-padding">                    
-                        <table class="table table-hover">
-                        {% for group in treeGroup %}
-                            <tr id="setting_groups_{{ group.setting_groups_id }}">
-                                <td>
-                                    <a href="{{ MODULE_URL }}group/{{ group.setting_groups_id }}">{{ group.setting_groups_name }}</a>
-                                </td>
-                                <td>
-                                    <div class="btn-group btn-group-xs pull-right">
-                                        <a href="{{ MODULE_URL }}addGroup/{{ group.setting_groups_id }}/{{ actionGroup ? actionGroup }}" class="btn btn-info" title="{{ LANG.t('global_add',"Thêm mới") }}"><i class="fa fa-plus"></i></a>
-                                        <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}/{{ actionGroup ? actionGroup }}" class="btn btn-info" title="{{ LANG.t('global_edit',"Sửa") }}"><i class="fa fa-edit"></i></a>
-                                        <a href="{{ MODULE_URL }}deleteGroup/{{ group.setting_groups_id }}/{{ actionGroup ? actionGroup }}" class="btn btn-danger" title="{{ LANG.t('global_delete',"Xóa") }}"><i class="fa fa-remove"></i></a>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                        </table>
-                    </div>
-                </form>
+                <div class="box-header width-border">
+                    <h3 class="box-title">
+                        {{ LANG.t('setting_group_root_title',"Nhóm cấu hình gốc") }}
+                    </h3>
+                    <div class="btn-group btn-group-xs pull-right">
+                        <a href="{{ MODULE_URL }}add" class="btn btn-info" title="{{ LANG.t(REQUEST.vs(0) ~ '_create', "Thêm mới cấu hình") }}"><i class="fa fa-cog"></i> {{ LANG.t(REQUEST.vs(0) ~ '_create', "Thêm mới cấu hình") }}</a>
+                        <button class="btn btn-default" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                    </div><!-- .box-tools -->
+                </div>
+                <div class="box-body no-padding">
+                    <table class="table table-hover">
+                    {% for group in treeGroup %}
+                        <tr id="setting_groups_{{ group.setting_groups_id }}">
+                            <td>
+                                <a href="{{ MODULE_URL }}group/{{ group.setting_groups_id }}">{{ group.setting_groups_name }}</a>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-xs pull-right">
+                                    <a href="{{ MODULE_URL }}addGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{{ LANG.t('global_add',"Thêm mới") }}"><i class="fa fa-plus"></i></a>
+                                    <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{{ LANG.t('global_edit',"Sửa") }}"><i class="fa fa-edit"></i></a>
+                                    <a href="{{ MODULE_URL }}deleteGroup/{{ group.setting_groups_id }}" class="btn btn-danger" title="{{ LANG.t('global_delete',"Xóa") }}"><i class="fa fa-remove"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </table>
+                </div>
             </div><!-- .box -->
         </div><!-- .col-md-4 -->
-        
+
         <div class="col-md-8">
         {% if firstGroup %}
             {% set group = firstGroup %}
 
             {% if group.list_settings %}
-                {% include 'Setting/form_setting.tpl' %}
+                {% include 'Setting/form_multi_update.tpl' %}
             {% endif %}
 
             {% for group in firstGroup.list_groups_lv2 %}
-                {% include 'Setting/form_setting.tpl' %}
+                {% include 'Setting/form_multi_update.tpl' %}
             {% endfor %}
         {% endif %}
         </div><!-- .col-md-8 -->
@@ -55,7 +57,7 @@
 $(document).ready(function(){
     $('.quick_update_single').click(function(){
         blockPage();
-        
+
         var key = $(this).val();
         var value = $('#' + key).val();
 
@@ -71,14 +73,14 @@ $(document).ready(function(){
 
         request.fail(function( jqXHR, textStatus ) {
             alert( "Request failed: " + textStatus );
-        }); 
+        });
 
-        unBlockPage();       
+        unBlockPage();
     });
 
     $('.quick_delete_single').click(function(){
         blockPage();
-        
+
         var key = $(this).val();
 
         var request = $.ajax({
@@ -98,16 +100,6 @@ $(document).ready(function(){
 
         unBlockPage();
     });
-
-    /*var checkAll = $('#pick_all_setting');
-    var checkboxes = $("input[name*='chkId']");
-    checkAll.on('ifChecked ifUnchecked', function(event) {
-        if (event.type == 'ifChecked') {
-            checkboxes.iCheck('check');
-        } else {
-            checkboxes.iCheck('uncheck');
-        }
-    });*/
 });
 
 function initCheckAll(frm, chkAll, chkItems) {

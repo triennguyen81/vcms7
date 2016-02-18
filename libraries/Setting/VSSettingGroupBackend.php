@@ -30,12 +30,6 @@ class VSSettingGroupBackend extends VSModelBackend
         // $this->_entity = clone VSEntity::getInstance()->load($this, 'VSSettingGroupEntity');
     }
 
-    public function firstByKey($key, $columns)
-    {
-        return $this->first($columns, array('setting_groups_key' => $key)
-        );
-    }
-
     public function findById($id)
     {
         return $this->find($id);
@@ -59,7 +53,7 @@ class VSSettingGroupBackend extends VSModelBackend
 
     public function checkKeyExist($key)
     {
-        return $this->firstByKey($key, array('setting_groups_id'));
+        return $this->first(array('setting_groups_id'), array('setting_groups_key' => $key));
     }
 
     public function getTree($fieldsOptimize = 1)
@@ -114,5 +108,14 @@ class VSSettingGroupBackend extends VSModelBackend
                 'setting_groups_id' => $id,
             )
         );
+    }
+
+    public function deleteById($id)
+    {
+        if (empty($id)) {
+            return false;
+        }
+
+        return $this->delete($id);
     }
 }

@@ -47,11 +47,31 @@ class VSSettingBackendController extends VSControllerBackend
         ));
     }
 
+    public function add()
+    {
+        $this->view->render('Setting/form_setting', array(
+            'groupId'   => intval(VSRequest::vs(2)),
+            'treeGroup' => $this->groupModel->getTree(),
+        ));
+    }
+
+    public function edit()
+    {
+        $id = intval(VSRequest::vs(2));
+
+        $this->view->render('Setting/form_setting', array(
+            'setting'   => $this->model->findById($id),
+            'treeGroup' => $this->groupModel->getTree(),
+        ));
+    }
+
     public function group()
     {
         $id         = intval(VSRequest::vs(2));
         $treeGroup  = $this->groupModel->getTree();
         $firstGroup = $treeGroup[$id];
+
+        VSSession::set('url_group', "/group/$id");
 
         if (isset($firstGroup['setting_groups_id']) && !empty($firstGroup['setting_groups_id'])) {
             $firstGroup['list_settings'] = $this->model->getAll($firstGroup['setting_groups_id']);
@@ -62,10 +82,98 @@ class VSSettingBackendController extends VSControllerBackend
         }
 
         $this->view->render('Setting/index', array(
-            'treeGroup'   => $treeGroup,
-            'firstGroup'  => $firstGroup,
-            'actionGroup' => $id,
+            'treeGroup'  => $treeGroup,
+            'firstGroup' => $firstGroup,
         ));
+    }
+
+    public function addGroup()
+    {
+        $id           = intval(VSRequest::vs(2));
+        $listGroupLv1 = $this->groupModel->getByParentId(0);
+
+        $this->view->render('Setting/form_group', array(
+            'listGroupLv1' => $listGroupLv1,
+            'addGroupId'   => $id,
+        ));
+    }
+
+    public function editGroup()
+    {
+        $group        = $this->groupModel->findById(intval(VSRequest::vs(2)));
+        $listGroupLv1 = $this->groupModel->getByParentId(0);
+
+        $this->view->render('Setting/form_group', array(
+            'group'        => $group,
+            'listGroupLv1' => $listGroupLv1,
+        ));
+    }
+
+    public function postSave()
+    {
+        $id  = VSRequest::vs(2);
+        $url = VSRequest::vs(0) . ($id ? '/edit' : '/add') . ($id ? "/$id" : '');
+
+        $postData = $this->validate->run($this->request->post(), array(
+            'settings_key'   => 'required',
+            'settings_value' => 'required',
+        ));
+
+        $listGroupLv1 = $this->groupModel->getByParentId(0);
+
+        if ($postData === false) {
+            $this->setErrors($this->validate->getErrors($this));
+
+            VSRedirect::to(VSRequest::vs(0) . VSSession::get('url_group'));
+        }
+
+        if ($id) {
+            $settingEditing = $this->model->findById($id);
+
+            if ($settingEditing['settings_key'] != $postData['settings_key'] && $this->model->checkKeyExist($postData['settings_key'])) {
+                $this->setErrors($this->lang->t(VSRequest::vs(0) . '_error_key_exist', "Khóa đã tồn tại"));
+
+                VSRedirect::to($url);
+            }
+
+            // Save edit form
+            if ($this->model->updateDataById($id, $postData) === false) {
+                $this->setErrors($this->lang->t(VSRequest::vs(0) . '_edit_error', "Có lỗi xảy ra trong quá trình sửa cấu hình"));
+
+                VSRedirect::to($url);
+            }
+
+            $successMsg = $this->lang->t(VSRequest::vs(0) . '_edit_success', "Sửa nhóm cấu hình thành công");
+        } else {
+            if ($this->groupModel->checkKeyExist($postData['setting_groups_key'])) {
+                $errorMsg = $this->lang->t(VSRequest::vs(0) . '_groups_error_key_exist', "Khóa đã tồn tại");
+                $this->setErrors($errorMsg);
+                $this->view->render('Setting/form_group', array(
+                    'group'        => $postData,
+                    'listGroupLv1' => $listGroupLv1,
+                ));
+
+                return;
+            }
+
+            // Save create form
+            if (!$this->groupModel->insertData($postData)) {
+                $errorMsg = $this->lang->t(VSRequest::vs(0) . '_groups_insert_error', "Có lỗi xảy ra trong quá trình thêm nhóm cấu hình");
+                $this->setErrors($errorMsg);
+                $this->view->render('Setting/form_group', array(
+                    'group'        => $postData,
+                    'listGroupLv1' => $listGroupLv1,
+                ));
+
+                return;
+            }
+
+            $successMsg = $this->lang->t(VSRequest::vs(0) . '_groups_add_success', "Thêm nhóm cấu hình thành công");
+        }
+
+        $this->setMessage($successMsg);
+
+        VSRedirect::to(VSRequest::vs(0) . VSSession::get('url_group'));
     }
 
     public function postMultiUpdate()
@@ -111,42 +219,10 @@ class VSSettingBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0));
     }
 
-    public function addGroup()
-    {
-        $id           = intval(VSRequest::vs(2));
-        $listGroupLv1 = $this->groupModel->get(
-            array(
-                'setting_groups_id',
-                'setting_groups_name',
-            ),
-            array('setting_groups_parent_id' => '0')
-        );
-
-        $this->view->render('Setting/group', array(
-            'listGroupLv1' => $listGroupLv1,
-            'addGroupId'   => $id,
-            'actionGroup'  => intval(VSRequest::vs(3)),
-        ));
-    }
-
-    public function editGroup()
-    {
-        $id           = VSRequest::vs(2);
-        $group        = $this->groupModel->findById($id);
-        $listGroupLv1 = $this->groupModel->getByParentId(0);
-
-        $this->view->render('Setting/group', array(
-            'group'        => $group,
-            'listGroupLv1' => $listGroupLv1,
-            'actionGroup'  => intval(VSRequest::vs(3)),
-        ));
-    }
-
     public function postSaveGroup()
     {
-        $id          = VSRequest::vs(2);
-        $actionGroup = VSRequest::vs(3);
-        $url         = VSRequest::vs(0) . ($id ? '/edit' : '/add') . 'Group' . ($id ? "/$id" : '');
+        $id  = VSRequest::vs(2);
+        $url = VSRequest::vs(0) . ($id ? '/edit' : '/add') . 'Group' . ($id ? "/$id" : '');
 
         $groupData = $this->validate->run($this->request->post(), array(
             'setting_groups_key'  => 'required',
@@ -182,7 +258,7 @@ class VSSettingBackendController extends VSControllerBackend
             if ($this->groupModel->checkKeyExist($groupData['setting_groups_key'])) {
                 $errorMsg = $this->lang->t(VSRequest::vs(0) . '_groups_error_key_exist', "Khóa đã tồn tại");
                 $this->setErrors($errorMsg);
-                $this->view->render('Setting/group', array(
+                $this->view->render('Setting/form_group', array(
                     'group'        => $groupData,
                     'listGroupLv1' => $listGroupLv1,
                 ));
@@ -194,7 +270,7 @@ class VSSettingBackendController extends VSControllerBackend
             if (!$this->groupModel->insertData($groupData)) {
                 $errorMsg = $this->lang->t(VSRequest::vs(0) . '_groups_insert_error', "Có lỗi xảy ra trong quá trình thêm nhóm cấu hình");
                 $this->setErrors($errorMsg);
-                $this->view->render('Setting/group', array(
+                $this->view->render('Setting/form_group', array(
                     'group'        => $groupData,
                     'listGroupLv1' => $listGroupLv1,
                 ));
@@ -207,7 +283,7 @@ class VSSettingBackendController extends VSControllerBackend
 
         $this->setMessage($successMsg);
 
-        VSRedirect::to(VSRequest::vs(0) . ($actionGroup ? '/group/' . VSRequest::vs(3) : ''));
+        VSRedirect::to(VSRequest::vs(0) . VSSession::get('url_group'));
     }
 
     public function postUpdateSingle()
@@ -239,5 +315,18 @@ class VSSettingBackendController extends VSControllerBackend
         }
 
         echo $this->lang->t(VSRequest::vs(0) . '_delete_error', "Xóa cấu hình thất bại");
+    }
+
+    public function deleteGroup()
+    {
+        $id = intval(VSRequest::vs(2));
+
+        if ($this->groupModel->deleteById($id)) {
+            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_groups_delete_success', "Xóa nhóm cấu hình thành công"));
+        } else {
+            $this->setErrors($this->lang->t(VSRequest::vs(0) . '_groups_delete_error', "Xóa nhóm cấu hình thất bại"));
+        }
+
+        VSRedirect::to(VSRequest::vs(0) . VSSession::get('url_group'));
     }
 }
