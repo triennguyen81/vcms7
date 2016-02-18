@@ -482,7 +482,7 @@ class VSBinaryTree extends VSModelBackend
         $tree[$rootId] = $root;
 
         foreach ($treeItemsData as $k => $v) {
-            $treeItem = clone $this->_entity->init($v);
+            $treeItem                 = clone $this->_entity->init($v);
             $tree[$treeItem->getId()] = $treeItem;
         }
 
