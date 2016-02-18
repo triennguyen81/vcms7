@@ -29,7 +29,7 @@ class VSControllerBackend extends VSController
         $this->view->addGlobal('BASE_ADMIN', BASE_ADMIN);
         $this->view->addGlobal('LANG', $this->lang);
         $this->view->addGlobal('SETTING', $this->setting);
-        $this->view->addGlobal('THIS', $this);
+        $this->view->addGlobal('REQUEST', $this->request);
         $this->view->addGlobal('SESSION', VSSession::getInstance());
     }
 }
