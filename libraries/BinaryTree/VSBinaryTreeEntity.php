@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSBinaryTreeItem
+ * Class VSBinaryTreeEntity
  */
 
 class VSBinaryTreeEntity extends VSEntity
