@@ -229,7 +229,7 @@ class VSBinaryTree extends VSModelBackend
      * @param $nodeId (int or NULL) - id of a node or NULL to start from the tree root
      * @return associative arrays with id => level, the tree root is level 0.
      */
-    protected function _getLevels($nodeId = null)
+    protected function _getLevels($nodeId = 2)
     {
         $node = $this->_getNode($nodeId);
 

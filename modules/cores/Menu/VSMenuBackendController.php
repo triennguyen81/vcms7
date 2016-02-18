@@ -31,7 +31,7 @@ class VSMenuBackendController extends VSControllerBackend
         $list = $this->model->getTree();
         //s($list);exit;
         $levels = $this->model->getLevels();
-
+        //s($levels);exit;
         $this->view->make(array(
             'list'   => $list,
             'levels' => $levels,
