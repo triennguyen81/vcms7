@@ -194,9 +194,10 @@ class VSBinaryTree extends VSModelBackend
             $this->_tree[$treeItem->getId()] = $treeItem;
         }
 
-        if (count($treeIds) < 1) {
-            throw new VSException(__METHOD__ . " - Node with specified id has no descendants");
-        }
+        // Nam edited
+        /*if (count($treeIds) < 1) {
+        throw new VSException(__METHOD__ . " - Node with specified id has no descendants");
+        }*/
 
         return $treeIds;
     }
