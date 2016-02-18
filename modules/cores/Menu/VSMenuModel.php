@@ -2,7 +2,7 @@
 /**
  * Class VSMenuModel
  */
-require_once VS_CORE_PATH . "Menu/VSMenuItem.php";
+require_once VS_CORE_PATH . "Menu/VSMenuEntity.php";
 
 class VSMenuModel extends VSBinaryTree
 {
@@ -38,7 +38,7 @@ class VSMenuModel extends VSBinaryTree
 
     public function getTree()
     {
-        $this->_menuTree = $this->_getTree("VSMenuItem");
+        $this->_menuTree = $this->_getTree();
         return $this->_menuTree;
     }
 

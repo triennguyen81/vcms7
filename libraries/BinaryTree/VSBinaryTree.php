@@ -324,8 +324,8 @@ class VSBinaryTree extends VSModelBackend
     {
         $parentNode = $this->_getNode($parentId);
 
-        if($parentNode->isLeaf()) {
-            throw new VSException(__METHOD__." - a leaf node don't have children");
+        if ($parentNode->isLeaf()) {
+            throw new VSException(__METHOD__ . " - a leaf node don't have children");
         }
 
         // Check and adjust index
@@ -407,8 +407,8 @@ class VSBinaryTree extends VSModelBackend
     {
         $parentNode = $this->_getNode($parentId);
 
-        if($parentNode->isLeaf()) {
-            throw new VSException(__METHOD__." - a leaf node don't have children");
+        if ($parentNode->isLeaf()) {
+            throw new VSException(__METHOD__ . " - a leaf node don't have children");
         }
 
         // Check and adjust index

@@ -25,10 +25,10 @@ class VSInstallerData
     private function __connectDB()
     {
         // Get database connection info
-        $host       = VSConfig::getDatabase('host', 'backend');
-        $database   = VSConfig::getDatabase('database', 'backend');
-        $username   = VSConfig::getDatabase('username', 'backend');
-        $password   = VSConfig::getDatabase('password', 'backend');
+        $host     = VSConfig::getDatabase('host', 'backend');
+        $database = VSConfig::getDatabase('database', 'backend');
+        $username = VSConfig::getDatabase('username', 'backend');
+        $password = VSConfig::getDatabase('password', 'backend');
 
         // try catch block start
         try {
@@ -1256,21 +1256,24 @@ class VSInstallerData
         return $this;
     }
 
-    public function addStatus() {
+    public function addStatus()
+    {
         $this->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng (Bật | Tắt)');
         return $this;
     }
 
-    public function addCreatedAt() {
+    public function addCreatedAt()
+    {
         $this->addColumn('created_at')->setDateTime()->notNull()
             ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo');
 
         return $this;
     }
 
-    public function addUpdatedAt() {
+    public function addUpdatedAt()
+    {
         $this->addColumn('updated_at')->setDateTime()->notNull()
-            ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
+            ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật');
 
         return $this;
     }

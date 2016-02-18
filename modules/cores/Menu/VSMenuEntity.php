@@ -2,11 +2,14 @@
 /**
  * Class VSMenuEntity
  */
+require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 
-class VSMenuEntity extends VSEntity
+class VSMenuEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
-    private $__lang;
+    //protected $_key;
+    //protected $_objectType;
+    //protected $_title;
 
     /**
      * GetInstance
@@ -23,6 +26,35 @@ class VSMenuEntity extends VSEntity
 
     public function __construct()
     {
-        $this->__lang = VSLanguageBackend::getInstance();
+        // Initialize as root item
+        parent::__construct();
     }
+/*
+public function setKey($key = "menu_key")
+{
+$this->_key = $key;
+}
+
+public function setObjectType($objectType = "menus")
+{
+$this->_objectType = $objectType;
+}
+
+public function setUrl($url = "#")
+{
+if (!$url) {
+$url = "#";
+}
+$this->_url = $url;
+}*/
+
+/*    public function getTitle($displayLevel = 0, $levelShiftChar = "---")
+{
+s($this->getTitle());exit;
+if (strstr($this->getKey(), "@")) {
+return "Root";
+}
+return str_repeat($levelShiftChar, $displayLevel) . $this->getTitle();
+}*/
+
 }
