@@ -191,8 +191,11 @@ class VSSettingBackend extends VSModelBackend
 
         $listSettingIds = array_map('intval', $listSettingIds);
 
-        $sql = 'UPDATE `' . $this->_tableName . '` SET settings_setting_groups_id = ' . $groupId . ' WHERE settings_id IN (' . implode(',', $listSettingIds) . ')';
-        // ddd($sql);
-        $this->query($sql);
+        foreach ($listSettingIds as $k => $v) {
+            $this->update(
+                array('settings_setting_groups_id' => $groupId),
+                array('settings_id', intval($v))
+            );
+        }
     }
 }

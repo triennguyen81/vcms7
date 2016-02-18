@@ -77,6 +77,10 @@ class VSSettingBackendController extends VSControllerBackend
             $this->model->changeGroup($groupId, $postData['list_setting_ids']);
         }
 
+        $successMsg = $this->lang->t(VSRequest::vs(0) . '_change_group_success', "Chuyển nhóm cấu hình thành công");
+
+        $this->setMessage($successMsg);
+
         if (VSRequest::vs(2) == 'group' && VSRequest::vs(3) > 0) {
             VSRedirect::to(VSRequest::vs(0) . '/' . VSRequest::vs(2) . '/' . VSRequest::vs(3));
         }
