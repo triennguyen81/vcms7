@@ -7,9 +7,9 @@ require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 class VSMenuEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
-    //protected $_key;
-    //protected $_objectType;
-    //protected $_title;
+    protected $_key;
+    protected $_objectType;
+    protected $_title;
 
     /**
      * GetInstance
@@ -29,32 +29,40 @@ class VSMenuEntity extends VSBinaryTreeEntity
         // Initialize as root item
         parent::__construct();
     }
-/*
-public function setKey($key = "menu_key")
-{
-$this->_key = $key;
-}
 
-public function setObjectType($objectType = "menus")
-{
-$this->_objectType = $objectType;
-}
+    public function setKey($key = "menu_key")
+    {
+        $this->_key = $key;
+        return true;
+    }
 
-public function setUrl($url = "#")
-{
-if (!$url) {
-$url = "#";
-}
-$this->_url = $url;
-}*/
+    public function setObjectType($objectType = "menus")
+    {
+        $this->_objectType = $objectType;
+        return true;
+    }
 
-/*    public function getTitle($displayLevel = 0, $levelShiftChar = "---")
-{
-s($this->getTitle());exit;
-if (strstr($this->getKey(), "@")) {
-return "Root";
-}
-return str_repeat($levelShiftChar, $displayLevel) . $this->getTitle();
-}*/
+    public function setUrl($url = "#")
+    {
+        if (!$url) {
+            $url = "#";
+        }
+        $this->_url = $url;
+    }
+
+    public function setTitle($title)
+    {
+        $this->_title = $title;
+        return true;
+    }
+
+    public function getTitle($displayLevel = 0, $levelShiftChar = "---")
+    {
+        if (empty($this->_title)) {
+            return "Root";
+        }
+
+        return str_repeat($levelShiftChar, $displayLevel) . $this->_title;
+    }
 
 }

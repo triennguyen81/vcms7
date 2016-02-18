@@ -229,7 +229,7 @@ class VSBinaryTree extends VSModelBackend
      * @param $nodeId (int or NULL) - id of a node or NULL to start from the tree root
      * @return associative arrays with id => level, the tree root is level 0.
      */
-    protected function _getLevels($nodeId = null)
+    protected function _getLevels($nodeId = 2)
     {
         $node = $this->_getNode($nodeId);
 
@@ -482,7 +482,7 @@ class VSBinaryTree extends VSModelBackend
         $tree[$rootId] = clone $root;
 
         foreach ($treeItemsData as $k => $v) {
-            $treeItem = clone $this->_entity->init($v);
+            $treeItem                 = clone $this->_entity->init($v);
             $tree[$treeItem->getId()] = $treeItem;
         }
 
@@ -518,8 +518,9 @@ class VSBinaryTree extends VSModelBackend
             $superRoot   = $this->__getSuperRoot();
             $parentRight = $superRoot->getRight(); // This one is super root, so parent right default to 1
             // No root existed in database? Set root key field value
-            $data[$this->_keyField] = '@' . $this->_currentLang;
-            $parentId               = $superRoot->getParentId();
+            $data[$this->_keyField]              = '@' . $this->_currentLang;
+            $data[$this->_fieldPrefix . "title"] = "Root";
+            $parentId                            = $superRoot->getParentId();
         } else {
             // Parent Id not null, create last child of parent node
             // First get parent
@@ -532,7 +533,8 @@ class VSBinaryTree extends VSModelBackend
 
             // Parent is super root? Then this one should be language node
             if ($parentNode->isSuperRoot()) {
-                $data[$this->_keyField] = "@" . $this->_currentLang;
+                $data[$this->_keyField]              = "@" . $this->_currentLang;
+                $data[$this->_fieldPrefix . "title"] = "Root";
             }
         }
 
