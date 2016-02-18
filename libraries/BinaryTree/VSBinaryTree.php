@@ -2,7 +2,7 @@
 /**
  * Class VSBinaryTreeItem
  */
-require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeItem.php";
+// require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeItem.php";
 
 class VSBinaryTree extends VSModelBackend
 {
@@ -15,6 +15,7 @@ class VSBinaryTree extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 
     /**
@@ -72,7 +73,7 @@ class VSBinaryTree extends VSModelBackend
             return $rootId;
         }
 
-        $root                        = $this->_makeTreeItem(current($rootData));
+        $root                        = $this->_entity->init(current($rootData));
         $this->_tree[$root->getId()] = $root;
 
         return $root->getId();
@@ -108,7 +109,7 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException(__METHOD__ . " - Node with specified id does not exist in database");
         }
 
-        $node = $this->_makeTreeItem(current($nodeData));
+        $node = $this->_entity->init(current($nodeData));
         // Is this one super root node?
         /*if ($node->getParentId() == 0) {
         throw new VSException(__METHOD__ . " - VCMS does not allow to get super root node");
@@ -189,7 +190,7 @@ class VSBinaryTree extends VSModelBackend
         );
 
         foreach ($treeItemsData as $k => $v) {
-            $treeItem                        = $this->_makeTreeItem($v);
+            $treeItem                        = $this->_entity->init($v);
             $treeIds[]                       = $treeItem->getId();
             $this->_tree[$treeItem->getId()] = $treeItem;
         }
@@ -229,7 +230,7 @@ class VSBinaryTree extends VSModelBackend
 
         $treeIds = array();
         foreach ($treeItemsData as $k => $v) {
-            $treeItem                        = $this->_makeTreeItem($v);
+            $treeItem                        = $this->_entity->init($v);
             $treeIds[]                       = $treeItem->getId();
             $this->_tree[$treeItem->getId()] = $treeItem;
         }
@@ -300,7 +301,7 @@ class VSBinaryTree extends VSModelBackend
 
         $itemsInPath = array();
         foreach ($itemsInPathData as $k => $v) {
-            $treeItem = $this->_makeTreeItem($v);
+            $treeItem = $this->_entity->init($v);
 
             // Just assign value of first field in $fields
             if ($squash) {
@@ -369,7 +370,7 @@ class VSBinaryTree extends VSModelBackend
 
         $childrenIds = array();
         foreach ($childrenData as $k => $v) {
-            $node                        = $this->_makeTreeItem($v);
+            $node                        = $this->_entity->init($v);
             $this->_tree[$node->getId()] = $node;
             $childrenIds[]               = $node->getId();
         }
@@ -483,7 +484,7 @@ class VSBinaryTree extends VSModelBackend
             $superRootData = $this->get(array(), array($this->_fieldPrefix . "parent_id" => 0));
         }
 
-        return $this->_makeTreeItem(current($superRootData));
+        return $this->_entity->init(current($superRootData));
     }
 
     /**
@@ -618,7 +619,7 @@ class VSBinaryTree extends VSModelBackend
 
         // Build item with full data to tree
         $treeItemData         = $this->get(array(), array($this->_primaryKey => $itemId));
-        $this->_tree[$itemId] = $this->_makeTreeItem(current($treeItemData));
+        $this->_tree[$itemId] = $this->_entity->init(current($treeItemData));
 
         // Update left & right of neccessary nodes
         $this->__updateLeftRightForNewNode($parentRight, $itemId);
@@ -698,7 +699,7 @@ class VSBinaryTree extends VSModelBackend
         }
 
         $treeItemData         = $this->get(array(), array($this->_primaryKey => $itemId));
-        $insertedNode         = $this->_makeTreeItem(current($treeItemData));
+        $insertedNode         = $this->_entity->init(current($treeItemData));
         $this->_tree[$itemId] = $insertedNode;
 
         // Update left & right of neccessary nodes
@@ -738,7 +739,7 @@ class VSBinaryTree extends VSModelBackend
         }
 
         $treeItemData         = $this->get(array(), array($this->_primaryKey => $itemId));
-        $insertedNode         = $this->_makeTreeItem(current($treeItemData));
+        $insertedNode         = $this->_entity->init(current($treeItemData));
         $this->_tree[$itemId] = $insertedNode;
 
         // Update left & right of neccessary nodes
@@ -1121,7 +1122,7 @@ class VSBinaryTree extends VSModelBackend
         $currentNode  = $superRoot;
         $currentLevel = 0;
         foreach ($nodesData as $key => $value) {
-            $node      = $this->_makeTreeItem($value);
+            $node      = $this->_entity->init($value);
             $nodeLevel = $levels[$node->getParentId()] + 1;
             $setLeft   = $currentNode->getLeft() + ($currentLevel - $nodeLevel) + 2;
             if ($node->getParentId() == $currentNode->getId()
@@ -1160,7 +1161,7 @@ class VSBinaryTree extends VSModelBackend
         $currentNode  = $this->_tree[$superRoot->getId()];
         $currentLevel = 0;
         foreach ($nodesData as $key => $value) {
-            $node      = $this->_makeTreeItem($value);
+            $node      = $this->_entity->init($value);
             $nodeLevel = $levels[$node->getParentId()] + 1;
             $setRight  = $currentNode->getRight() - ($currentLevel - $nodeLevel + 2);
 
@@ -1197,20 +1198,20 @@ class VSBinaryTree extends VSModelBackend
         }
     }
 
-    /**
-     * Make tree item as BinaryTreeItem object
-     * @param $data (array) Data pull from database
-     * @return BinaryTreeItem object
-     */
-    protected function _makeTreeItem($data = array())
-    {
-        $treeItem = new VSBinaryTreeItem();
-        $treeItem->setId($data[$this->_fieldPrefix . "id"]);
-        $treeItem->setParentId($data[$this->_fieldPrefix . "parent_id"]);
-        $treeItem->setLeft($data[$this->_fieldPrefix . "left"]);
-        $treeItem->setRight($data[$this->_fieldPrefix . "right"]);
-        $treeItem->setData($data);
-
-        return $treeItem;
-    }
+    // /**
+    //  * Make tree item as BinaryTreeItem object
+    //  * @param $data (array) Data pull from database
+    //  * @return BinaryTreeItem object
+    //  */
+    // protected function _makeTreeItem($data = array())
+    // {
+    //     $treeItem = new VSBinaryTreeItem();
+    //     $treeItem->setId($data[$this->_fieldPrefix . "id"]);
+    //     $treeItem->setParentId($data[$this->_fieldPrefix . "parent_id"]);
+    //     $treeItem->setLeft($data[$this->_fieldPrefix . "left"]);
+    //     $treeItem->setRight($data[$this->_fieldPrefix . "right"]);
+    //     $treeItem->setData($data);
+    //
+    //     return $treeItem;
+    // }
 }
