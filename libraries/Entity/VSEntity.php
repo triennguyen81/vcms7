@@ -174,22 +174,22 @@ class VSEntity {
 
 		$entity = clone VSLoad::getInstance()->load($entityClass, $entityPath);
 
-		$fieldMeta   = $object->query("SELECT column_name,column_type FROM information_schema.columns WHERE table_name = '" . $object->getTableName() . "'");
+		$fieldMeta   = $object->getColumns();
 		$fieldPrefix = str_replace(TABLE_PREFIX, "", $object->getTableName());
 		$columns     = array();
 		$properties  = array();
 		foreach ($fieldMeta as $field) {
 			$type = "string";
-			if ($field['column_type'] == 'tinyint(1)') {
+			if ($field['type'] == 'tinyint(1)') {
 				$type = "bool";
-			} elseif (strpos($field['column_type'], 'int') !== false) {
+			} elseif (strpos($field['type'], 'int') !== false) {
 				$type = "number";
 			}
 
-			$propertyName                   = str_replace($fieldPrefix, "", $field['column_name']);
+			$propertyName                   = str_replace($fieldPrefix, "", $field['name']);
 			$propertyName                   = str_replace(" ", "", ucwords(str_replace("_", " ", $propertyName)));
 			$properties[$propertyName]      = $type;
-			$columns[$field['column_name']] = $propertyName;
+			$columns[$field['name']] = $propertyName;
 		}
 		$entity->__setFieldPrefix($fieldPrefix);
 		$entity->__setColumns($columns);
