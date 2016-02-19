@@ -34,13 +34,31 @@ class VSModelBackend extends VSModel
         parent::__construct($this->__db);
     }
 
+    public function edit($itemId = 0, $data = array()) {
+        $item = $this->getItem($itemId);
+
+        $item = $this->_entity->init($data);
+
+        $result = $this->update($itemId->getMappingData(),array($this->_primaryKey => $itemId->getId()));
+        if($result === false) {
+            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng",'global_update_item_error');
+        }
+
+        return true;
+    }
+
+    public function setStatus($itemId = 0, $status=0) {
+        $data = array($this->_fieldPrefix.'status' => $status);
+        $this->edit($itemId,$data);
+    }
+
     public function add($data = array()) {
         $this->_entity->init($data);
 
         $itemId = $this->insert($this->_entity->getMappingData());
 
         if (!$itemId) {
-            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng",'global_insert_error');
+            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng",'global_insert_item_error');
         }
 
         $this->_entity->setId($itemId);

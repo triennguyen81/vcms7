@@ -11,6 +11,7 @@ class VSModel {
 	protected $_variables;
 	protected static $loadPath = '';
 	protected $_entity;
+	protected $_items = array();
 
 	/**
 	 * GetInstance
@@ -26,6 +27,22 @@ class VSModel {
 
 	public function __construct($db = null) {
 		$this->__db = $db;
+	}
+
+	public function getItem($itemId = 0) {
+		$itemId = intval($itemId);
+
+        if(isset($this->_items[$itemId])) return $this->_items[$itemId];
+
+        $itemData = $this->get(array(),array($this->_primaryKey => $itemId));
+        if(empty($itemData)) {
+            throw new VSException("Không tìm thấy đối tượng với id được cung cấp",'global_item_not_exist');
+        }
+
+        $item = clone $this->_entity->init(current($itemData));
+        $this->_items[$item->getId()] = $item;
+
+        return $item;
 	}
 
 	public function getEntity($data=array()) {
