@@ -34,6 +34,20 @@ class VSModelBackend extends VSModel
         parent::__construct($this->__db);
     }
 
+    public function add($data = array()) {
+        $this->_entity->init($data);
+
+        $itemId = $this->insert($this->_entity->getMappingData());
+
+        if (!$itemId) {
+            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng",'global_insert_error');
+        }
+
+        $this->_entity->setId($itemId);
+
+        return $itemId;
+    }
+
     /**
      * Query method
      * @param  string $sql
@@ -42,6 +56,7 @@ class VSModelBackend extends VSModel
      */
     public function query($sql, $arrayBindWhere = array())
     {
+        // Does not allow to query to get schema info
         $sql = str_replace('information_schema.','',$sql);
 
         return $this->__db->query($sql, $arrayBindWhere);
