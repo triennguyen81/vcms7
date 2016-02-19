@@ -20,7 +20,7 @@
 {% block header %}{{ LANG.t('setting_index_header',"Quản lý cấu hình") }} {% endblock %}
 {% block body %}
 <div class="row">
-	<form role="form" action="{{ MODULE_URL }}Save/{{ groupId ? groupId }}" method="post">
+	<form role="form" action="{{ MODULE_URL }}Save/{{ setting.settings_id ? setting.settings_id }}" method="post">
 	    <div class="col-md-12">
 	        <div class="box box-info">
 	            <div class="box-header with-border">
@@ -59,16 +59,21 @@
 	                <div class="form-group">
 	                	<label for="settings_field_type">{{ LANG.t(REQUEST.vs(0) ~ '_field_type', "Loại dữ liệu cấu hình") }}</label>
 	                	<select id="settings_field_type" class="form-control" name="settings_field_type">
-                            <option value="text">
+                            <option value="text"{{ setting.settings_field_type == 'text' ? ' selected="selected"' }}>
                                 {{ LANG.t(REQUEST.vs(0) ~ '_field_type_text', "Text") }}
                             </option>
-                            <option value="radio">
+                            <option value="radio"{{ setting.settings_field_type in ['text', 'textarea', ''] ? '' : ' selected="selected"' }}>
                                 {{ LANG.t(REQUEST.vs(0) ~ '_field_type_radio', "Danh sách tùy chọn") }}
                             </option>
-                            <option value="textarea">
+                            <option value="textarea"{{ setting.settings_field_type == 'textarea' ? ' selected="selected"' }}>
                             	{{ LANG.t(REQUEST.vs(0) ~ '_field_type_textarea', "Textarea") }}
                             </option>
                         </select>
+	                </div>
+	                <div id="input_list_option" class="form-group">
+	                    <label for="settings_value">{{ LANG.t(REQUEST.vs(0) ~ '_field_type_radio', "Danh sách tùy chọn") }}</label>
+	                    <textarea name="settings_field_type" class="form-control">{{ setting.settings_field_type }}</textarea>
+	                    <p class="help-block">{{ LANG.t(REQUEST.vs(0) ~ '_list_option_desc', "Mỗi hàng chứa 1 cặp key value theo định dạng sau: key = value") }}</p>
 	                </div>
 	                <div class="form-group">
 	                    <label for="settings_description">{{ LANG.t('global_description',"Mô tả") }}</label>
@@ -84,4 +89,25 @@
 </div><!-- .row -->
 {% endblock body %}
 {% block custom_js %}
+<script type="text/javascript">
+$(document).ready(function(){
+	initSettingsFieldType();
+
+	$('#settings_field_type').change(function() {
+		initSettingsFieldType();
+	})
+});
+
+function initSettingsFieldType() {
+	var settings_field_type = $('#settings_field_type');
+
+	if (settings_field_type.val() == 'radio') {
+		$('#input_list_option textarea').attr('name', 'settings_field_type');
+		$('#input_list_option').show();
+	} else {
+		$('#input_list_option textarea').attr('name', '');
+		$('#input_list_option').hide();
+	}
+}
+</script>
 {% endblock custom_js %}

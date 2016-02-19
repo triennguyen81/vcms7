@@ -68,11 +68,11 @@ $(document).ready(function(){
         });
 
         request.done(function(msg) {
-            alert(msg);
+            notie.alert(1, msg, 3);
         });
 
         request.fail(function( jqXHR, textStatus ) {
-            alert( "Request failed: " + textStatus );
+            notie.alert(3, "Request failed: " + textStatus, 3);
         });
 
         unBlockPage();
@@ -90,12 +90,12 @@ $(document).ready(function(){
         });
 
         request.done(function(msg) {
-            alert(msg);
+            notie.alert(1, msg, 3);
             $('#frm_' + key).remove();
         });
 
         request.fail(function( jqXHR, textStatus ) {
-            alert( "Request failed: " + textStatus );
+            notie.alert(3, "Request failed: " + textStatus, 3);
         });
 
         unBlockPage();
