@@ -29,40 +29,40 @@ class VSMenuEntity extends VSBinaryTreeEntity
         // Initialize as root item
         parent::__construct();
     }
+/*
+public function setKey($key = "menu_key")
+{
+$this->_key = $key;
+return true;
+}
 
-    public function setKey($key = "menu_key")
-    {
-        $this->_key = $key;
-        return true;
-    }
+public function setObjectType($objectType = "menus")
+{
+$this->_objectType = $objectType;
+return true;
+}
 
-    public function setObjectType($objectType = "menus")
-    {
-        $this->_objectType = $objectType;
-        return true;
-    }
+public function setUrl($url = "#")
+{
+if (!$url) {
+$url = "#";
+}
+$this->_url = $url;
+}
 
-    public function setUrl($url = "#")
-    {
-        if (!$url) {
-            $url = "#";
-        }
-        $this->_url = $url;
-    }
+public function setTitle($title)
+{
+$this->_title = $title;
+return true;
+}
 
-    public function setTitle($title)
-    {
-        $this->_title = $title;
-        return true;
-    }
+public function getTitle($displayLevel = 0, $levelShiftChar = "---")
+{
+if (empty($this->_title)) {
+return "Root";
+}
 
-    public function getTitle($displayLevel = 0, $levelShiftChar = "---")
-    {
-        if (empty($this->_title)) {
-            return "Root";
-        }
-
-        return str_repeat($levelShiftChar, $displayLevel) . $this->_title;
-    }
-
+return str_repeat($levelShiftChar, $displayLevel) . $this->_title;
+}
+ */
 }
