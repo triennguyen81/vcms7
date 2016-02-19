@@ -31,11 +31,11 @@
                 </div>
                 <div class="form-group">
                     <label for="menus_key">{{ LANG.t('menus_key','Khóa') }}</label>
-                    <input type="text" class="form-control" id="menus_key" name="menus_key" placeholder="">
+                    <input type="text" class="form-control" id="menus_key" name="menus_key" placeholder="" value="{{ data.menus_key }}"/>
                 </div>
                 <div class="form-group">
                     <label for="menus_object_type">{{ LANG.t('menus_object_type','Loại đối tượng') }}</label>
-                    <input type="text" class="form-control" id="menus_object_type" name="menus_object_type" placeholder=""/>
+                    <input type="text" class="form-control" id="menus_object_type" name="menus_object_type" placeholder="" value="{{ data.menus_object_type }}"/>
                 </div>
                 <div class="form-group">
                     <label for="menus_item_id">{{ LANG.t('menus_item_id','Id đối tượng') }}</label>
@@ -43,17 +43,17 @@
                 </div>
                 <div class="form-group">
                     <label for="menus_display_level">{{ LANG.t('menus_display_level','Cấp hiển thị') }}</label>
-                    <input type="text" class="form-control" id="menus_display_level" name="menus_display_level" placeholder=""/>
+                    <input type="text" class="form-control" id="menus_display_level" name="menus_display_level" placeholder="" value="{{ data.menus_display_level }}"/>
                 </div>
                 <div class="form-group">
                     <label for="menus_url">{{ LANG.t('menus_url','Link') }}</label>
-                    <input type="text" class="form-control" id="menus_url" name="menus_url" placeholder=""/>
+                    <input type="text" class="form-control" id="menus_url" name="menus_url" placeholder="" value="{{ data.menus_url }}"/>
                 </div>
                 <div class="form-group">
                     <label for="menus_target">{{ LANG.t('menus_target','Cách mở') }}</label>
                     <select class="form-control select2" id="menus_target" name="menus_target">
-                        <option value="2">{{ LANG.t('menus_self','Cùng trang') }}</option>
-                        <option value="1">{{ LANG.t('menus_blank','Trang mới') }}</option>
+                        <option value="2" {% if data.menus_target == 2 %} selected{% endif %}>{{ LANG.t('menus_self','Cùng trang') }}</option>
+                        <option value="1" {% if data.menus_target == 1 %} selected{% endif %}>{{ LANG.t('menus_blank','Trang mới') }}</option>
                     </select>
                 </div>
                 <div class="row">

@@ -829,7 +829,7 @@ class VSBinaryTree extends VSModelBackend
         }
 
         // Start moving branch to new position
-        $pullingNumber = $pushingNumber + $newLeft - $node->getLeft();
+        $pullingNumber = $pushingNumber - ($newLeft - $node->getLeft());
         $this->__pullBranch($pullingNumber);
 
         $result = $this->update(
@@ -891,7 +891,7 @@ class VSBinaryTree extends VSModelBackend
         }
 
         // Start moving branch to new position
-        $pullingNumber = $pushingNumber + $newLeft - $node->getLeft();
+        $pullingNumber = $pushingNumber - ($newLeft - $node->getLeft());
         $this->__pullBranch($pullingNumber);
         // Update new parent id
         $result = $this->update(
