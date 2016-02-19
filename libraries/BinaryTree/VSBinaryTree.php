@@ -816,7 +816,7 @@ class VSBinaryTree extends VSModelBackend
         "WHERE " . $this->_fieldPrefix . "left >= ? AND " . $this->_fieldPrefix . "left < ?"; // < new left and > node left
         $updateRightQuery = "UPDATE " . $this->_tableName . " SET " .
         $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right" . $operator . $updateNumber . " " .
-        "WHERE " . $THIS->_fieldPrefix . "right >= ? AND " . $THIS->_fieldPrefix . "right < ?"; // < new left and > node left
+        "WHERE " . $this->_fieldPrefix . "right >= ? AND " . $this->_fieldPrefix . "right < ?"; // < new left and > node left
 
         $result = $this->query($updateLeftQuery, array($greater, $lesser));
         if (!$result) {
@@ -876,18 +876,16 @@ class VSBinaryTree extends VSModelBackend
         "WHERE " . $this->_fieldPrefix . "left >= ? AND " . $this->_fieldPrefix . "left < ?"; // < new left and > node left
         $updateRightQuery = "UPDATE " . $this->_tableName . " SET " .
         $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right" . $operator . $updateNumber . " " .
-        "WHERE " . $THIS->_fieldPrefix . "right >= ? AND " . $THIS->_fieldPrefix . "right < ?"; // < new left and > node left
+        "WHERE " . $this->_fieldPrefix . "right >= ? AND " . $this->_fieldPrefix . "right < ?"; // < new left and > node left
 
         $result = $this->query($updateLeftQuery, array($greater, $lesser));
         if (!$result) {
             throw new VSException(__METHOD__ . " - An error occur while trying shift left");
-            return false;
         }
 
         $result = $this->query($updateRightQuery, array($greater, $lesser));
         if (!$result) {
             throw new VSException(__METHOD__ . " - An error occur while trying to shift right");
-            return false;
         }
 
         // Start moving branch to new position
