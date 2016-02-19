@@ -123,7 +123,6 @@
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
-        $("#frm").sisyphus();
         $("#frm").validate({
             rules: {
                 menus_title: {

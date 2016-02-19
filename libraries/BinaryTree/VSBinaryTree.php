@@ -915,7 +915,7 @@ class VSBinaryTree extends VSModelBackend
     {
         // Getting parent node
         $parentNode = $this->_getNode($parentId);
-
+        //s($parentNode->isLeaf());exit;
         if ($parentNode->isLeaf()) {
             // Getting node
             $node = $this->_getNode($nodeId);
