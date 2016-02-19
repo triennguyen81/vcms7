@@ -3,8 +3,8 @@
  * Class VSString
  */
 
-require_once VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'StaticStringy' . PHP_EXT;
-use \Stringy\StaticStringy as S;
+require_once VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'Stringy' . PHP_EXT;
+use \Stringy\Stringy as S;
 
 class VSString
 {
@@ -25,7 +25,7 @@ class VSString
 
     public function __construct()
     {
-        parent::__construct();
+        // parent::__construct();
     }
 
     public static function getModelPath($className = '')
@@ -92,8 +92,9 @@ class VSString
         return '?vs=' . strtolower($moduleName);
     }
 
-    public static function getLibraryPath($libName="") {
-        return VS_LIBS_PATH . $libName.DS;
+    public static function getLibraryPath($libName = "")
+    {
+        return VS_LIBS_PATH . $libName . DS;
     }
 
     public static function getLibraryName($className = '')
@@ -102,7 +103,7 @@ class VSString
             BACKEND . CONTROLLER,
             FRONTEND . CONTROLLER,
             MODEL, BACKEND, FRONTEND,
-            VS, ENTITY, 'Item','Group'
+            VS, ENTITY, 'Item', 'Group',
         ), '', $className);
 
         return $libraryName;
@@ -145,6 +146,62 @@ class VSString
     {
         $object = 'vs' . substr($className, 2, strlen($className));
         return $object;
+    }
+
+    /**
+     * [filterDataKey Use for setting and language key]
+     * @param  string $key data key need filter
+     * @return string return data key safe
+     */
+    public static function filterDataKey($key)
+    {
+        return preg_replace("/[^a-zA-Z0-9]+/", '_', $key);
+    }
+
+    public static function convertDataKey2Humanize($s)
+    {
+        if (empty($s)) {
+            return '';
+        }
+
+        return S::create($s)->humanize()->__toString();
+    }
+
+    /**
+     * [convertStr2ListOption convert data string to array list option, use for setting]
+     * @param  string $s [string need convert, ex:
+     * "one = 1
+     * two = 2
+     * three = 3"]
+     * @return array    [array list option, ex:
+     * array(
+     *     'one' => 1,
+     *     'two' => 2,
+     *     'three' => 3
+     * )]
+     */
+    public static function convertStr2ListOption($s)
+    {
+        if (empty($s)) {
+            return '';
+        }
+
+        $arrList = explode('<br>', nl2br($s, false));
+        $arr     = array();
+
+        foreach ($arrList as $k => $v) {
+            if (empty($v)) {
+                unset($arrList[$k]);
+            } else {
+                $tmp = explode('=', str_replace(' ', '', trim($v)));
+
+                if (count($tmp) > 1) {
+                    $arr[$tmp[0]] = $tmp[1];
+                }
+            }
+        }
+
+        return $arr;
     }
 
     public static function matchUrls($str = '')
