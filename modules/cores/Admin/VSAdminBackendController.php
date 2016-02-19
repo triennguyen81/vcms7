@@ -166,7 +166,6 @@ class VSAdminBackendController extends VSControllerBackend
         $msg = sprintf($this->lang->t('admin_edit_success', "Admin %s (#%d) được cập nhật thành công"),
             $item->getEmail(), $item->getId());
         $this->setMessage($msg);
-        $this->model->reset();
         VSRedirect::to('admin');
     }
 
