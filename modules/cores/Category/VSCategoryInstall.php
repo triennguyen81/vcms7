@@ -42,10 +42,23 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData->setVersion("1.0")
             ->addTable('categories')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của Danh mục')
+            ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Menu trái')
+            ->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('Menu phải')
+            ->addColumn('modules_class')->setVarchar(32)->notNull()->addComment('Tên Class modules')
+            ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên Danh mục')
+            ->addColumn('slug')->setVarchar(128)->notNull()->addComment('Slug Danh mục')
+            ->addColumn('intro')->setVarchar(1024)->addComment('Intro Danh mục')
+            ->addColumn('title_tag')->setVarchar(128)->addComment('Tag tiêu đề Danh mục')
+            ->addColumn('keyword')->setVarchar(128)->addComment('Từ khóa Danh mục')
+            ->addColumn('description')->setVarchar(128)->addComment('Mô tả Danh mục')
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Danh mục')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex(array('parent_id', 'left', 'right', 'modules_class', 'slug'))
             ->addIndex('slug')->unique()
-            ->addIndex('title')->fullText();
+            ->addIndex('title')->fullText()
+            ->addTable('category_data')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('categories_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Danh mục')
+        ;
     }
 }
