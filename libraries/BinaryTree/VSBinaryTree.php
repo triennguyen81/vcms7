@@ -766,11 +766,11 @@ class VSBinaryTree extends VSModelBackend
     {
         // Update left & right of all nodes in branch
         $updateQuery = "UPDATE " . $this->_tableName . " SET " .
-        $this->_fieldPrefix . "left=" . $this->_fieldPrefix . "left-" . $pullDistance . "," .
-        $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right-" . $pullDistance . " " .
+        $this->_fieldPrefix . "left=" . $this->_fieldPrefix . "left-(" . $pullDistance . ")," .
+        $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right-(" . $pullDistance . ") " .
         "WHERE " . $this->_fieldPrefix . "left > ?";
 
-        $treeSize = $this->_getSize();
+        $treeSize = $this->_getSize()*2;
         $result   = $this->query($updateQuery, array($treeSize));
         if (!$result) {
             throw new VSException("VSBinaryTree::_moveAfter() - An error ooccur while trying to pushing back");
@@ -920,18 +920,18 @@ class VSBinaryTree extends VSModelBackend
             $nodeSize = $this->_getSize($nodeId);
             // First take all branch from node want to move out of tree
             $pushingNumber = $this->__pushBranch($nodeId);
-            s($this->_tree);
-            $newLeft      = $parentNode->getLeft() + 1;
+
             $updateNumber = $nodeSize * 2;
-            s($nodeSize);exit;
+            $newLeft      = $parentNode->getLeft() + 1;
             $operator = "+";
             $greater  = $parentNode->getLeft() + 1;
             $lesser   = $node->getRight();
             // Moving to right/down
             if ($node->getLeft() < $parentNode->getLeft()) {
+                $newLeft      = $parentNode->getRight() - $updateNumber;
                 $operator = "-";
                 $greater  = $node->getLeft();
-                $lesser   = $parent->getRight();
+                $lesser   = $parentNode->getRight();
             }
             // Start updating all neccessary left & right
             // Update left & right of neccessary nodes
@@ -944,16 +944,17 @@ class VSBinaryTree extends VSModelBackend
 
             $result = $this->query($updateLeftQuery, array($greater, $lesser));
             if (!$result) {
-                throw new VSException(__METHOD__ . " - An error ooccur while trying shift left");
+                throw new VSException(__METHOD__ . " - An error occur while trying shift left");
             }
 
             $result = $this->query($updateRightQuery, array($greater, $lesser));
             if (!$result) {
-                throw new VSException(__METHOD__ . " - An error ooccur while trying to shift right");
+                throw new VSException(__METHOD__ . " - An error occur while trying to shift right");
             }
 
             // Start moving branch to new position
-            $pullingNumber = $pushingNumber + $newLeft - $node->getLeft();
+            $pullingNumber = $pushingNumber - ($newLeft - $node->getLeft());
+
             $this->__pullBranch($pullingNumber);
 
             if (!$this->update(array($this->_fieldPrefix . 'parent_id' => $parentNode->getId()))) {

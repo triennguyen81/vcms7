@@ -116,8 +116,8 @@ class VSEntity
      */
     public function init($data = array())
     {
-        self::$__instance = null;
-        self::getInstance();
+        $this->vars = array();
+        
         foreach ($this->__columns as $k => $v) {
             if (isset($data[$k])) {
                 $this->{'set' . $v}($data[$k]);
