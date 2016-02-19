@@ -103,7 +103,7 @@ class VSLanguageItem extends VSModelBackend
         return $items;
     }
 
-    public function getItemValue($key,$defaultValue="") {
+    public function getText($key,$defaultValue="") {
         if (empty($key)) {
 			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - no key specified to get lang item: " . __LINE__);
             VSDebug::log("Returning default value: ".$defaultValue);
@@ -155,7 +155,7 @@ class VSLanguageItem extends VSModelBackend
         return $value;
     }
 
-    public function getItem($langItemKey,$langItemType,$languageId) {
+    public function getLangItem($langItemKey,$langItemType,$languageId) {
         if(empty($langItemKey) || empty($langItemType) || empty($languageId)) {
             throw new VSException(__METHOD__." - Language item key, type, language id must be specified to get it");
         }
@@ -183,7 +183,7 @@ class VSLanguageItem extends VSModelBackend
         }
 
         $langGroup = strstr($key,"_",true);
-        $langItem = $this->getItem($key,$langType,$languageId);
+        $langItem = $this->getLangItem($key,$langType,$languageId);
 
         // If this item not existed, insert it
         if(empty($langItem)) {
