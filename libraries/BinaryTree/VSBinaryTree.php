@@ -881,13 +881,11 @@ class VSBinaryTree extends VSModelBackend
         $result = $this->query($updateLeftQuery, array($greater, $lesser));
         if (!$result) {
             throw new VSException(__METHOD__ . " - An error occur while trying shift left");
-            return false;
         }
 
         $result = $this->query($updateRightQuery, array($greater, $lesser));
         if (!$result) {
             throw new VSException(__METHOD__ . " - An error occur while trying to shift right");
-            return false;
         }
 
         // Start moving branch to new position
