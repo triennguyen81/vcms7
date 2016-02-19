@@ -2,6 +2,7 @@
 /**
  * Class VSUrl
  */
+require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Url' . PHP_EXT;
 
 class VSUrl
 {

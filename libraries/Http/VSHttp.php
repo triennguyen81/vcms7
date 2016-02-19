@@ -2,6 +2,7 @@
 /**
  * Class VSHttp
  */
+require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Http' . PHP_EXT;
 
 class VSHttp
 {
