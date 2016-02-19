@@ -68,6 +68,8 @@ class VSSession
             // filter the value for XSS vulnerabilities
             return VSFilter::XSSFilter($value);
         }
+
+        return null;
     }
 
     /**

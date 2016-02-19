@@ -31,5 +31,6 @@ class VSControllerBackend extends VSController
         $this->view->addGlobal('SETTING', $this->setting);
         $this->view->addGlobal('REQUEST', $this->request);
         $this->view->addGlobal('SESSION', VSSession::getInstance());
+        $this->view->addGlobal('STRING', VSString::getInstance());
     }
 }

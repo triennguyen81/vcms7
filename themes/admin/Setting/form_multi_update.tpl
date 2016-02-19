@@ -22,14 +22,14 @@
                         {% if s.settings_field_type == 'text' %}
                             <input id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
                         {% endif %}
-                        {% if s.settings_field_type == "yesno" %}
+                        {% if s.settings_field_type not in ['text', 'textarea'] %}
+                            {% set list = STRING.convertStr2ListOption(s.settings_field_type) %}
                             <select id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">
-                                <option value="1">
-                                    {{ LANG.t('global_radio_yes', "Có") }}
-                                </option>
-                                <option value="0">
-                                    {{ LANG.t('global_radio_no', "Không") }}
-                                </option>
+                                {% for k, v in list %}
+                                    <option value="{{ v }}"{{ v == s.settings_value ? 'selected="selected"' }}>
+                                        {{ LANG.t(REQUEST.vs(0) ~ '_' ~ k, STRING.convertDataKey2Humanize(k)) }}
+                                    </option>
+                                {% endfor %}
                             </select>
                         {% endif %}
                         {% if s.settings_field_type == "textarea" %}
