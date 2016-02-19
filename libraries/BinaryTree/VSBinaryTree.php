@@ -431,7 +431,7 @@ class VSBinaryTree extends VSModelBackend
             $index = $numberOfChildren - 1;
         }
 
-        $nFirstChildren = $this->_getNFirstChildren($parentId, $index + 1);
+        $nFirstChildren = $this->_getFirstNChildren($parentId, $index + 1);
 
         return end($nFirstChildren);
     }
@@ -912,11 +912,9 @@ class VSBinaryTree extends VSModelBackend
         // Getting parent node
         $parentNode = $this->_getNode($parentId);
 
-        if($parentNode->isLeaf()) {
+        if ($parentNode->isLeaf()) {
             // Getting node
             $node = $this->_getNode($nodeId);
-            // Get new parent node size
-            $referNode = $this->_getNode($referNodeId);
 
             // Get node size
             $nodeSize = $this->_getSize($nodeId);
@@ -941,7 +939,7 @@ class VSBinaryTree extends VSModelBackend
             "WHERE " . $this->_fieldPrefix . "left >= ? AND " . $this->_fieldPrefix . "left < ?"; // < new left and > node left
             $updateRightQuery = "UPDATE " . $this->_tableName . " SET " .
             $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right" . $operator . $updateNumber . " " .
-            "WHERE " . $THIS->_fieldPrefix . "right >= ? AND " . $THIS->_fieldPrefix . "right < ?"; // < new left and > node left
+            "WHERE " . $this->_fieldPrefix . "right >= ? AND " . $this->_fieldPrefix . "right < ?"; // < new left and > node left
 
             $result = $this->query($updateLeftQuery, array($greater, $lesser));
             if (!$result) {
@@ -960,10 +958,9 @@ class VSBinaryTree extends VSModelBackend
             if (!$this->update(array($this->_fieldPrefix . 'parent_id' => $parentNode->getId()))) {
                 throw new VSException(__METHOD__ . " - An error ooccur while updating new parent id");
             }
-        }
-        else {
+        } else {
             $childAtIndex = $this->_getChildAtIndex($parentId, $index);
-            $this->_moveBefore($nodeId, $childAtIndex->getId());
+            $this->_moveBefore($nodeId, $childAtIndex);
         }
 
         return true;
