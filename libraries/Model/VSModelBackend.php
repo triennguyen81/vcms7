@@ -72,7 +72,7 @@ class VSModelBackend extends VSModel
      * @param  array  $arrayBindWhere
      * @return array
      */
-    public function query($sql, $arrayBindWhere = array())
+    protected function query($sql, $arrayBindWhere = array())
     {
         // Does not allow to query to get schema info
         $sql = str_replace('information_schema.','',$sql);
@@ -85,7 +85,7 @@ class VSModelBackend extends VSModel
      * @param  array $data
      * @return integer
      */
-    public function insert($data = array())
+    protected function insert($data = array())
     {
         return $this->__db->insert($this->_tableName, $data);
     }
@@ -97,7 +97,7 @@ class VSModelBackend extends VSModel
      * @param  string $sql
      * @return integer
      */
-    public function update($data = array(), $where = array(), $sql = '')
+    protected function update($data = array(), $where = array(), $sql = '')
     {
         return $this->__db->update($this->_tableName, $data, $where, $sql);
     }
@@ -107,7 +107,7 @@ class VSModelBackend extends VSModel
      * @param  array  $data
      * @return integer
      */
-    public function create()
+    protected function create()
     {
         return $this->__db->create($this->_tableName, $this->_variables, $this->_primaryKey);
     }
@@ -119,7 +119,7 @@ class VSModelBackend extends VSModel
      * @param  array   $where
      * @return integer
      */
-    public function save($id = 0)
+    protected function save($id = 0)
     {
         return $this->__db->save($this->_tableName, $this->_variables, $this->_primaryKey, $id);
     }
@@ -129,7 +129,7 @@ class VSModelBackend extends VSModel
      * @param  integer $id
      * @return integer
      */
-    public function delete($id = 0)
+    protected function delete($id = 0)
     {
         return $this->__db->delete($this->_tableName, $this->_primaryKey, $id);
     }
@@ -139,7 +139,7 @@ class VSModelBackend extends VSModel
      * @param  string $where
      * @return integer
      */
-    public function massDelete($where = array())
+    protected function massDelete($where = array())
     {
         return $this->__db->massDelete($this->_tableName, $where);
     }
