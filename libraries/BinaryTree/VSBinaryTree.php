@@ -816,7 +816,7 @@ class VSBinaryTree extends VSModelBackend
         "WHERE " . $this->_fieldPrefix . "left >= ? AND " . $this->_fieldPrefix . "left < ?"; // < new left and > node left
         $updateRightQuery = "UPDATE " . $this->_tableName . " SET " .
         $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right" . $operator . $updateNumber . " " .
-        "WHERE " . $THIS->_fieldPrefix . "right >= ? AND " . $THIS->_fieldPrefix . "right < ?"; // < new left and > node left
+        "WHERE " . $this->_fieldPrefix . "right >= ? AND " . $this->_fieldPrefix . "right < ?"; // < new left and > node left
 
         $result = $this->query($updateLeftQuery, array($greater, $lesser));
         if (!$result) {
@@ -876,7 +876,7 @@ class VSBinaryTree extends VSModelBackend
         "WHERE " . $this->_fieldPrefix . "left >= ? AND " . $this->_fieldPrefix . "left < ?"; // < new left and > node left
         $updateRightQuery = "UPDATE " . $this->_tableName . " SET " .
         $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right" . $operator . $updateNumber . " " .
-        "WHERE " . $THIS->_fieldPrefix . "right >= ? AND " . $THIS->_fieldPrefix . "right < ?"; // < new left and > node left
+        "WHERE " . $this->_fieldPrefix . "right >= ? AND " . $this->_fieldPrefix . "right < ?"; // < new left and > node left
 
         $result = $this->query($updateLeftQuery, array($greater, $lesser));
         if (!$result) {
@@ -917,7 +917,7 @@ class VSBinaryTree extends VSModelBackend
     {
         // Getting parent node
         $parentNode = $this->_getNode($parentId);
-
+        //s($parentNode->isLeaf());exit;
         if ($parentNode->isLeaf()) {
             // Getting node
             $node = $this->_getNode($nodeId);
