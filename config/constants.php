@@ -3,7 +3,7 @@
  * File constants, cau hinh
  */
 
-define('VERSION', '1.0');
+define('VERSION', '7.0');
 //VietSol prefix
 define('VS', 'VS');
 define('DEBUG_BAR', true);
