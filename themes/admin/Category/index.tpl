@@ -21,6 +21,10 @@
                     <input type="text" class="form-control" id="categories_title" name="categories_title" placeholder="" value="{{ data.categories_title }}">
                 </div>
                 <div class="form-group">
+                    <label for="categories_slug">{{ LANG.t('categories_slug','SEO link') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
+                    <input type="text" class="form-control" id="categories_slug" name="categories_slug" placeholder=""/>
+                </div>
+                <div class="form-group">
                     <label>{{ LANG.t('categories_parent',"Danh mục cha") }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
                     <select class="form-control select2" id="categories_parent_id" name="categories_parent_id">
                         {% for key, row in list %}
@@ -34,27 +38,24 @@
                     <input type="text" class="form-control" id="categories_key" name="categories_key" placeholder="" value="{{ data.categories_key }}"/>
                 </div>
                 <div class="form-group">
-                    <label for="categories_object_type">{{ LANG.t('categories_object_type','Loại đối tượng') }}</label>
-                    <input type="text" class="form-control" id="categories_object_type" name="categories_object_type" placeholder="" value="{{ data.categories_object_type }}"/>
+                    <label for="categories_modules_class">{{ LANG.t('categories_modules_class','Tên lớp module') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
+                    <input type="text" class="form-control" id="categories_modules_class" name="categories_modules_class" placeholder=""/>
                 </div>
                 <div class="form-group">
-                    <label for="categories_item_id">{{ LANG.t('categories_item_id','Id đối tượng') }}</label>
-                    <input type="text" class="form-control" id="categories_item_id" name="categories_item_id" placeholder=""/>
+                    <label for="categories_intro">{{ LANG.t('categories_intro','Intro') }}</label>
+                    <textarea rows="3" class="form-control" id="categories_intro" name="categories_intro" placeholder=""></textarea>
                 </div>
                 <div class="form-group">
-                    <label for="categories_display_level">{{ LANG.t('categories_display_level','Cấp hiển thị') }}</label>
-                    <input type="text" class="form-control" id="categories_display_level" name="categories_display_level" placeholder="" value="{{ data.categories_display_level }}"/>
+                    <label for="categories_title_tag">{{ LANG.t('categories_title_tag','Tag tiêu đề') }}</label>
+                    <input type="text" class="form-control" id="categories_title_tag" name="categories_title_tag" placeholder=""/>
                 </div>
                 <div class="form-group">
-                    <label for="categories_url">{{ LANG.t('categories_url','Link') }}</label>
-                    <input type="text" class="form-control" id="categories_url" name="categories_url" placeholder="" value="{{ data.categories_url }}"/>
+                    <label for="categories_keyword">{{ LANG.t('categories_keyword','Từ khóa') }}</label>
+                    <input type="text" class="form-control" id="categories_keyword" name="categories_keyword" placeholder=""/>
                 </div>
                 <div class="form-group">
-                    <label for="categories_target">{{ LANG.t('categories_target','Cách mở') }}</label>
-                    <select class="form-control select2" id="categories_target" name="categories_target">
-                        <option value="2" {% if data.categories_target == 2 %} selected{% endif %}>{{ LANG.t('categories_self','Cùng trang') }}</option>
-                        <option value="1" {% if data.categories_target == 1 %} selected{% endif %}>{{ LANG.t('categories_blank','Trang mới') }}</option>
-                    </select>
+                    <label for="categories_description">{{ LANG.t('categories_description','Mô tả') }}</label>
+                    <input type="text" class="form-control" id="categories_description" name="categories_description" placeholder=""/>
                 </div>
                 <div class="row">
                     <div class="col-xs-4"><label>{{ LANG.t('categories_status','Trạng thái') }}</label>
