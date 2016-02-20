@@ -28,9 +28,9 @@ class VSMenuModel extends VSBinaryTree
     public function __construct()
     {
         parent::__construct();
-        self::_setPrimaryKey("menus_id");
-        self::_setKeyField("menus_key");
-        self::_setFieldPrefix("menus_");
+        self::_setPrimaryKey($this->_primaryKey);
+        self::_setKeyField($this->_fieldPrefix . "key");
+        self::_setFieldPrefix($this->_fieldPrefix);
 
         $this->_entity = VSEntity::getInstance()->load($this);
     }
@@ -44,22 +44,6 @@ class VSMenuModel extends VSBinaryTree
     public function getLevels()
     {
         return $this->_getLevels();
-    }
-
-    public function getAll($active = false)
-    {
-        $condition = array();
-        if ($active) {
-            $condition = array($this->_fieldPrefix . 'status' => 1);
-        }
-
-        $data = $this->get(array(), $condition, "ORDER BY " . $this->_primaryKey);
-        foreach ($data as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->__data[$item->getId()] = $item;
-        }
-
-        return $this->__data;
     }
 
     public function getMenu($id = 0)
