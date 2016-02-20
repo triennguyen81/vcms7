@@ -59,6 +59,13 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex('title')->fullText()
             ->addTable('category_data')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('categories_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Danh mục')
+            ->addColumn('content')->setText()->addComment('Nội dung Danh mục')
+            ->addColumn('image')->setText()->addComment('Hình ảnh Danh mục')
+            ->addColumn('image_title')->setVarchar(128)->addComment('Tiêu đề Hình ảnh Danh mục')
+            ->addColumn('image_description')->setVarchar(255)->addComment('Mô tả Hình ảnh Danh mục')
+            ->addColumn('image_alt')->setVarchar(128)->addComment('Alt Hình ảnh Danh mục')
+            ->addCreatedAt()->addUpdatedAt()
+            ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
     }
 }

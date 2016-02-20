@@ -24,18 +24,18 @@
                     <label>{{ LANG.t('menus_parent',"Menu cha") }} <small class="label bg-red">{{ LANG.t('menus_required', 'Bắt buộc') }}</small></label>
                     <select class="form-control select2" id="menus_parent_id" name="menus_parent_id">
                         {% for key, row in list %}
-                        <option value="{{ row.getId }}"{% if row.getId == data.menus_parent_id %} selected{% endif %}>{{ row.getTitle(levels[key]) }}</option>
+                        <option value="{{ row.getId }}"{% if row.getId == data.menus_parent_id %} selected{% endif %}>{{ row.getMenuTitle(levels[key]) }}</option>
                         {% endfor %}
                     </select>
                     <p class="help-block">{{ LANG.t('menus_parent_help',"Chọn menu cha") }}</p>
                 </div>
                 <div class="form-group">
                     <label for="menus_key">{{ LANG.t('menus_key','Khóa') }}</label>
-                    <input type="text" class="form-control" id="menus_key" name="menus_key" placeholder="">
+                    <input type="text" class="form-control" id="menus_key" name="menus_key" placeholder="" value="{{ data.menus_key }}"/>
                 </div>
                 <div class="form-group">
                     <label for="menus_object_type">{{ LANG.t('menus_object_type','Loại đối tượng') }}</label>
-                    <input type="text" class="form-control" id="menus_object_type" name="menus_object_type" placeholder=""/>
+                    <input type="text" class="form-control" id="menus_object_type" name="menus_object_type" placeholder="" value="{{ data.menus_object_type }}"/>
                 </div>
                 <div class="form-group">
                     <label for="menus_item_id">{{ LANG.t('menus_item_id','Id đối tượng') }}</label>
@@ -43,17 +43,17 @@
                 </div>
                 <div class="form-group">
                     <label for="menus_display_level">{{ LANG.t('menus_display_level','Cấp hiển thị') }}</label>
-                    <input type="text" class="form-control" id="menus_display_level" name="menus_display_level" placeholder=""/>
+                    <input type="text" class="form-control" id="menus_display_level" name="menus_display_level" placeholder="" value="{{ data.menus_display_level }}"/>
                 </div>
                 <div class="form-group">
                     <label for="menus_url">{{ LANG.t('menus_url','Link') }}</label>
-                    <input type="text" class="form-control" id="menus_url" name="menus_url" placeholder=""/>
+                    <input type="text" class="form-control" id="menus_url" name="menus_url" placeholder="" value="{{ data.menus_url }}"/>
                 </div>
                 <div class="form-group">
                     <label for="menus_target">{{ LANG.t('menus_target','Cách mở') }}</label>
                     <select class="form-control select2" id="menus_target" name="menus_target">
-                        <option value="2">{{ LANG.t('menus_self','Cùng trang') }}</option>
-                        <option value="1">{{ LANG.t('menus_blank','Trang mới') }}</option>
+                        <option value="2" {% if data.menus_target == 2 %} selected{% endif %}>{{ LANG.t('menus_self','Cùng trang') }}</option>
+                        <option value="1" {% if data.menus_target == 1 %} selected{% endif %}>{{ LANG.t('menus_blank','Trang mới') }}</option>
                     </select>
                 </div>
                 <div class="row">
@@ -96,7 +96,7 @@
                     {% if row.getTitle == 'Root' %}
                     <tr>
                         <td>{{ row.getId }}</td>
-                        <td>{{ row.getTitle(levels[key]) }}</td>
+                        <td>{{ row.getMenuTitle(levels[key]) }}</td>
                         <td></td>
                         <td></td>
                         <td></td>
@@ -104,7 +104,7 @@
                     {% else %}
                     <tr>
                         <td>{{ row.getId }}</td>
-                        <td>{{ row.getTitle(levels[key]) }}</td>
+                        <td>{{ row.getMenuTitle(levels[key]) }}</td>
                         <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('menus_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('menus_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                         <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
@@ -123,7 +123,6 @@
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
-        $("#frm").sisyphus();
         $("#frm").validate({
             rules: {
                 menus_title: {

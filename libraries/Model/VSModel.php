@@ -3,15 +3,15 @@
  * Class VSModel
  */
 
-class VSModel
-{
-    private static $__instance = null;
-    private $__db;
-    protected $_tableName;
-    protected $_primaryKey;
-    protected $_variables;
-    protected static $loadPath = '';
-    protected $_entity;
+class VSModel {
+	private static $__instance = null;
+	private $__db;
+	protected $_tableName;
+	protected $_primaryKey;
+	protected $_variables;
+	protected static $loadPath = '';
+	protected $_entity;
+	protected $_items = array();
 
     /**
      * GetInstance
@@ -31,17 +31,31 @@ class VSModel
         $this->__db = $db;
     }
 
-    protected function getEntity($data = array())
-    {
+	public function getItem($itemId = 0) {
+		$itemId = intval($itemId);
+
+        if(isset($this->_items[$itemId])) return $this->_items[$itemId];
+
+        $itemData = $this->get(array(),array($this->_primaryKey => $itemId));
+        if(empty($itemData)) {
+            throw new VSException("Không tìm thấy đối tượng với id được cung cấp",'global_item_not_exist');
+        }
+
+        $item = clone $this->_entity->init(current($itemData));
+        $this->_items[$item->getId()] = $item;
+
+        return $item;
+	}
+
+	public function getEntity($data=array()) {
         $this->_entity->init($data);
         return clone $this->_entity;
     }
 
-    public function getColumns()
-    {
-        $result = $this->__db->query("SELECT column_name AS name, column_type AS type FROM information_schema.columns WHERE table_name = '" . $this->getTableName() . "'");
-        return $result;
-    }
+	public function getColumns() {
+		$result = $this->__db->query("SELECT column_name AS name, column_type AS type FROM information_schema.columns WHERE table_name = '" . $this->getTableName() . "'");
+		return $result;
+	}
 
     public function getTableName()
     {

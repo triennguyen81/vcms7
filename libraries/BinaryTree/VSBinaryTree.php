@@ -111,6 +111,7 @@ class VSBinaryTree extends VSModelBackend
 
         $node = clone $this->_entity->init(current($nodeData));
         // Is this one super root node?
+        // Nam edited
         /*if ($node->getParentId() == 0) {
         throw new VSException(__METHOD__ . " - VCMS does not allow to get super root node");
         // does not allow to get super root node
@@ -698,7 +699,7 @@ class VSBinaryTree extends VSModelBackend
     protected function _updateNode($nodeId = 0, $nodeData = array())
     {
         $node = $this->_getNode($nodeId);
-
+        //s($node);exit;
         if ($node->isRoot()) {
             throw new VSException(__METHOD__ . " - This node is a root, cannot update");
         }
@@ -770,10 +771,10 @@ class VSBinaryTree extends VSModelBackend
         $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right-" . $pullDistance . " " .
         "WHERE " . $this->_fieldPrefix . "left > ?";
 
-        $greater = $this->_getSize()*2;
-        $result   = $this->query($updateQuery, array($greater));
+        $greater = $this->_getSize() * 2;
+        $result  = $this->query($updateQuery, array($greater));
         if (!$result) {
-            throw new VSException(__METHOD__." - An error ooccur while trying to pushing back");
+            throw new VSException(__METHOD__ . " - An error ooccur while trying to pushing back");
         }
 
         return true;
@@ -815,7 +816,7 @@ class VSBinaryTree extends VSModelBackend
         "WHERE " . $this->_fieldPrefix . "left >= ? AND " . $this->_fieldPrefix . "left < ?"; // < new left and > node left
         $updateRightQuery = "UPDATE " . $this->_tableName . " SET " .
         $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right" . $operator . $updateNumber . " " .
-        "WHERE " . $THIS->_fieldPrefix . "right >= ? AND " . $THIS->_fieldPrefix . "right < ?"; // < new left and > node left
+        "WHERE " . $this->_fieldPrefix . "right >= ? AND " . $this->_fieldPrefix . "right < ?"; // < new left and > node left
 
         $result = $this->query($updateLeftQuery, array($greater, $lesser));
         if (!$result) {
@@ -828,7 +829,7 @@ class VSBinaryTree extends VSModelBackend
         }
 
         // Start moving branch to new position
-        $pullingNumber = $pushingNumber + $newLeft - $node->getLeft();
+        $pullingNumber = $pushingNumber - ($newLeft - $node->getLeft());
         $this->__pullBranch($pullingNumber);
 
         $result = $this->update(
@@ -875,31 +876,29 @@ class VSBinaryTree extends VSModelBackend
         "WHERE " . $this->_fieldPrefix . "left >= ? AND " . $this->_fieldPrefix . "left < ?"; // < new left and > node left
         $updateRightQuery = "UPDATE " . $this->_tableName . " SET " .
         $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right" . $operator . $updateNumber . " " .
-        "WHERE " . $THIS->_fieldPrefix . "right >= ? AND " . $THIS->_fieldPrefix . "right < ?"; // < new left and > node left
+        "WHERE " . $this->_fieldPrefix . "right >= ? AND " . $this->_fieldPrefix . "right < ?"; // < new left and > node left
 
         $result = $this->query($updateLeftQuery, array($greater, $lesser));
         if (!$result) {
             throw new VSException(__METHOD__ . " - An error occur while trying shift left");
-            return false;
         }
 
         $result = $this->query($updateRightQuery, array($greater, $lesser));
         if (!$result) {
             throw new VSException(__METHOD__ . " - An error occur while trying to shift right");
-            return false;
         }
 
         // Start moving branch to new position
-        $pullingNumber = $pushingNumber + $newLeft - $node->getLeft();
+        $pullingNumber = $pushingNumber - ($newLeft - $node->getLeft());
         $this->__pullBranch($pullingNumber);
         // Update new parent id
         $result = $this->update(
-                array($this->_fieldPrefix . 'parent_id' => $referNode->getParentId()),
-                array($this->_primaryKey => $node->getId())
-            );
+            array($this->_fieldPrefix . 'parent_id' => $referNode->getParentId()),
+            array($this->_primaryKey => $node->getId())
+        );
 
         if ($result === false) {
-            throw new VSException(__METHOD__. " - An error occur while updating parent id");
+            throw new VSException(__METHOD__ . " - An error occur while updating parent id");
         }
 
         return true;
@@ -916,7 +915,7 @@ class VSBinaryTree extends VSModelBackend
     {
         // Getting parent node
         $parentNode = $this->_getNode($parentId);
-
+        //s($parentNode->isLeaf());exit;
         if ($parentNode->isLeaf()) {
             // Getting node
             $node = $this->_getNode($nodeId);
@@ -928,12 +927,12 @@ class VSBinaryTree extends VSModelBackend
 
             $updateNumber = $nodeSize * 2;
             $newLeft      = $parentNode->getLeft() + 1;
-            $operator = "+";
-            $greater  = $parentNode->getLeft() + 1;
-            $lesser   = $node->getRight();
+            $operator     = "+";
+            $greater      = $parentNode->getLeft() + 1;
+            $lesser       = $node->getRight();
             // Moving to right/down
             if ($node->getLeft() < $parentNode->getLeft()) {
-                $newLeft      = $parentNode->getRight() - $updateNumber;
+                $newLeft  = $parentNode->getRight() - $updateNumber;
                 $operator = "-";
                 $greater  = $node->getLeft();
                 $lesser   = $parentNode->getRight();
@@ -963,10 +962,10 @@ class VSBinaryTree extends VSModelBackend
             $this->__pullBranch($pullingNumber);
             // Update new parent id
             $result = $this->update(
-                    array($this->_fieldPrefix . 'parent_id' => $parentNode->getId()),
-                    array($this->_primaryKey => $node->getId())
-                );
-            if ($result===false) {
+                array($this->_fieldPrefix . 'parent_id' => $parentNode->getId()),
+                array($this->_primaryKey => $node->getId())
+            );
+            if ($result === false) {
                 throw new VSException(__METHOD__ . " - An error ooccur while updating new parent id");
             }
         } else {
@@ -990,9 +989,9 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException(__METHOD__ . " - The node with specfied id are root");
         }
 
-        /*if ($node->isLeaf()) {
-        throw new VSException(__METHOD__ . " - Node wanted to delete must be a leaf");
-        }*/
+        if ($node->isLeaf()) {
+            throw new VSException(__METHOD__ . " - Node wanted to delete must be a leaf");
+        }
 
         $result = $this->delete($node->getId());
         if (!$result) {

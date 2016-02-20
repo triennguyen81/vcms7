@@ -4,6 +4,9 @@
  */
 
 require_once VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'Stringy' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Slug' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Str' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Ser' . PHP_EXT;
 use \Stringy\Stringy as S;
 
 class VSString

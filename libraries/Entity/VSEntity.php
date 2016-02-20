@@ -116,8 +116,8 @@ class VSEntity
      */
     public function init($data = array())
     {
-        $this->vars = array();
-        
+        $this->__vars = array();
+
         foreach ($this->__columns as $k => $v) {
             if (isset($data[$k])) {
                 $this->{'set' . $v}($data[$k]);
@@ -137,7 +137,8 @@ class VSEntity
         $ignoreProperties = array('Id', 'CreatedAt', 'UpdatedAt');
 
         foreach ($this->__columns as $k => $v) {
-            if (in_array($v, $ignoreProperties)) {
+
+            if (in_array($v, $ignoreProperties) || !in_array($v, array_keys($this->__vars))) {
                 continue;
             }
 
@@ -152,9 +153,8 @@ class VSEntity
             if (!is_null($this->__vars[$v])) {
                 $mappingData[$k] = $this->__vars[$v];
             }
-
         }
-//ddd($this->__vars);
+
         return $mappingData;
     }
 

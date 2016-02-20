@@ -2,6 +2,8 @@
 /**
  * Class VSFile
  */
+require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'FS' . PHP_EXT;
+
 class VSFile
 {
     // public static function create($folder, $mode = 0777, $recursive = true)
@@ -9,28 +11,34 @@ class VSFile
     //     mkdir($folder, $mode, $recursive);
     // }
 
-    public static function getEntityPath($className="") {
+    public static function getEntityPath($className = "")
+    {
         $entityName = VSString::getEntityName($className);
 
         $reflector = new ReflectionClass($className);
 
         // First check if entity is in same folder with model called it
         $callerPath = VSDir::getPath($reflector->getFileName());
-        $entityPath = $callerPath.DS.$entityName.PHP_EXT;
+        $entityPath = $callerPath . DS . $entityName . PHP_EXT;
 
-        if(file_exists($entityPath)) return $entityPath;
+        if (file_exists($entityPath)) {
+            return $entityPath;
+        }
 
         // If not, check if entity is in same folder with parent model
         $parentClass = $reflector->getParentClass();
-        $parentPath = VSDir::getPath($parentClass->getFileName());
-        $entityPath = $parentPath.DS.$entityName.PHP_EXT;
-        if(file_exists($entityPath)) return $entityPath;
+        $parentPath  = VSDir::getPath($parentClass->getFileName());
+        $entityPath  = $parentPath . DS . $entityName . PHP_EXT;
+        if (file_exists($entityPath)) {
+            return $entityPath;
+        }
 
         // Still not exists? Just gen VSEntity
-        return VS_LIBS_PATH.ENTITY.DS.VS.ENTITY.PHP_EXT;
+        return VS_LIBS_PATH . ENTITY . DS . VS . ENTITY . PHP_EXT;
     }
 
-    public static function getClassPath($className) {
+    public static function getClassPath($className)
+    {
         $reflector = new ReflectionClass($className);
         return $reflector->getFileName();
     }
@@ -102,11 +110,9 @@ class VSFile
 
     }
 
-
-    public static function md5($filePath='')
+    public static function md5($filePath = '')
     {
-        if(!file_exists($filePath))
-        {
+        if (!file_exists($filePath)) {
             return false;
         }
 
@@ -116,34 +122,32 @@ class VSFile
 
     public function cleanTmpFiles($path)
     {
-        $listFiles=Dir::all($path);
+        $listFiles = Dir::all($path);
 
-        $total=count($listFiles);
+        $total = count($listFiles);
 
-        if(isset($listFiles[0]))
-        for ($i=0; $i < $total; $i++) {
-            $theName=$listFiles[$i];
+        if (isset($listFiles[0])) {
+            for ($i = 0; $i < $total; $i++) {
+                $theName = $listFiles[$i];
 
-            if(preg_match('/.*?\.(txt|zip|rar|jpg|bmp|png|gif)/i', $theName))
-            {
-                unlink($path.$theName);
+                if (preg_match('/.*?\.(txt|zip|rar|jpg|bmp|png|gif)/i', $theName)) {
+                    unlink($path . $theName);
+                }
+
             }
-
         }
 
-        if(is_dir($path.'thumbnail'))
-        {
-            Dir::remove($path.'thumbnail');
+        if (is_dir($path . 'thumbnail')) {
+            Dir::remove($path . 'thumbnail');
 
-            mkdir($path.'thumbnail');
+            mkdir($path . 'thumbnail');
         }
 
     }
 
-    public static function unzipModule($fullPath,$remove='no')
+    public static function unzipModule($fullPath, $remove = 'no')
     {
-        if(!preg_match('/.*?\.(zip|rar)/i', $fullPath))
-        {
+        if (!preg_match('/.*?\.(zip|rar)/i', $fullPath)) {
             return false;
         }
 
@@ -151,56 +155,52 @@ class VSFile
 
         $zip->extract();
 
-        if($remove!='no')
-        {
+        if ($remove != 'no') {
             unlink($fullPath);
         }
 
-        $dirPath=dirname($fullPath).'/';
+        $dirPath = dirname($fullPath) . '/';
 
-        $listFiles=Dir::listFiles($dirPath);
+        $listFiles = Dir::listFiles($dirPath);
 
         return $listFiles;
 
     }
-    public static function downloadModule($fileUrl,$savePath,$unzip='no')
+    public static function downloadModule($fileUrl, $savePath, $unzip = 'no')
     {
         // self::uploadFromUrl($fileUrl,$savePath);
 
-        $imgData=Http::getDataUrl($fileUrl);
+        $imgData = Http::getDataUrl($fileUrl);
 
         // $fileName=basename($fileUrl);
 
-        $fileName=PluginStoreApi::getFileName($fileUrl);
+        $fileName = PluginStoreApi::getFileName($fileUrl);
 
-        $fullPath=ROOT_PATH.$savePath.$fileName;
+        $fullPath = ROOT_PATH . $savePath . $fileName;
 
-        File::create($fullPath,$imgData);
+        File::create($fullPath, $imgData);
 
-        if($unzip!='no')
-        {
-            $listFiles=self::unzipModule($fullPath,'yes');
+        if ($unzip != 'no') {
+            $listFiles = self::unzipModule($fullPath, 'yes');
 
             return $listFiles;
         }
 
-        return $savePath.$fileName;
+        return $savePath . $fileName;
 
     }
 
-    public static function uploadMultiModule($keyName='theFile',$savePath='contents/plugins/')
+    public static function uploadMultiModule($keyName = 'theFile', $savePath = 'contents/plugins/')
     {
-        $resultData=self::uploadMultiple($keyName,$savePath);
+        $resultData = self::uploadMultiple($keyName, $savePath);
 
-        $total=count($resultData);
+        $total = count($resultData);
 
-        for($i=0;$i<$total;$i++)
-        {
-            if(isset($resultData[$i][4]))
-            {
-                $thisPath=ROOT_PATH.$resultData[$i];
+        for ($i = 0; $i < $total; $i++) {
+            if (isset($resultData[$i][4])) {
+                $thisPath = ROOT_PATH . $resultData[$i];
 
-                self::unzipModule($thisPath,'yes');
+                self::unzipModule($thisPath, 'yes');
             }
 
         }
@@ -217,18 +217,15 @@ class VSFile
 
     public static function create($filePath = '', $fileData = '', $writeMode = 'w')
     {
-        $path=dirname($filePath);
+        $path = dirname($filePath);
 
-        if(!is_dir($path))
-        {
+        if (!is_dir($path)) {
             VSDir::create($path);
         }
 
-        if(file_exists($filePath))
-        {
+        if (file_exists($filePath)) {
             chmod($filePath, 0666);
         }
-
 
         $fp = fopen($filePath, $writeMode);
         fwrite($fp, $fileData);
@@ -276,65 +273,63 @@ class VSFile
         /*
         'application/octet-stream'
 
-         $mime_types = array(
+        $mime_types = array(
 
-                    'txt' => 'text/plain',
-                    'htm' => 'text/html',
-                    'html' => 'text/html',
-                    'php' => 'text/html',
-                    'css' => 'text/css',
-                    'js' => 'application/javascript',
-                    'json' => 'application/json',
-                    'xml' => 'application/xml',
-                    'swf' => 'application/x-shockwave-flash',
-                    'flv' => 'video/x-flv',
+        'txt' => 'text/plain',
+        'htm' => 'text/html',
+        'html' => 'text/html',
+        'php' => 'text/html',
+        'css' => 'text/css',
+        'js' => 'application/javascript',
+        'json' => 'application/json',
+        'xml' => 'application/xml',
+        'swf' => 'application/x-shockwave-flash',
+        'flv' => 'video/x-flv',
 
-                    // images
-                    'png' => 'image/png',
-                    'jpe' => 'image/jpeg',
-                    'jpeg' => 'image/jpeg',
-                    'jpg' => 'image/jpeg',
-                    'gif' => 'image/gif',
-                    'bmp' => 'image/bmp',
-                    'ico' => 'image/vnd.microsoft.icon',
-                    'tiff' => 'image/tiff',
-                    'tif' => 'image/tiff',
-                    'svg' => 'image/svg+xml',
-                    'svgz' => 'image/svg+xml',
+        // images
+        'png' => 'image/png',
+        'jpe' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'jpg' => 'image/jpeg',
+        'gif' => 'image/gif',
+        'bmp' => 'image/bmp',
+        'ico' => 'image/vnd.microsoft.icon',
+        'tiff' => 'image/tiff',
+        'tif' => 'image/tiff',
+        'svg' => 'image/svg+xml',
+        'svgz' => 'image/svg+xml',
 
-                    // archives
-                    'zip' => 'application/zip',
-                    'rar' => 'application/x-rar-compressed',
-                    'exe' => 'application/x-msdownload',
-                    'msi' => 'application/x-msdownload',
-                    'cab' => 'application/vnd.ms-cab-compressed',
+        // archives
+        'zip' => 'application/zip',
+        'rar' => 'application/x-rar-compressed',
+        'exe' => 'application/x-msdownload',
+        'msi' => 'application/x-msdownload',
+        'cab' => 'application/vnd.ms-cab-compressed',
 
-                    // audio/video
-                    'mp3' => 'audio/mpeg',
-                    'qt' => 'video/quicktime',
-                    'mov' => 'video/quicktime',
+        // audio/video
+        'mp3' => 'audio/mpeg',
+        'qt' => 'video/quicktime',
+        'mov' => 'video/quicktime',
 
-                    // adobe
-                    'pdf' => 'application/pdf',
-                    'psd' => 'image/vnd.adobe.photoshop',
-                    'ai' => 'application/postscript',
-                    'eps' => 'application/postscript',
-                    'ps' => 'application/postscript',
+        // adobe
+        'pdf' => 'application/pdf',
+        'psd' => 'image/vnd.adobe.photoshop',
+        'ai' => 'application/postscript',
+        'eps' => 'application/postscript',
+        'ps' => 'application/postscript',
 
-                    // ms office
-                    'doc' => 'application/msword',
-                    'rtf' => 'application/rtf',
-                    'xls' => 'application/vnd.ms-excel',
-                    'ppt' => 'application/vnd.ms-powerpoint',
+        // ms office
+        'doc' => 'application/msword',
+        'rtf' => 'application/rtf',
+        'xls' => 'application/vnd.ms-excel',
+        'ppt' => 'application/vnd.ms-powerpoint',
 
-                    // open office
-                    'odt' => 'application/vnd.oasis.opendocument.text',
-                    'ods' => 'application/vnd.oasis.opendocument.spreadsheet',
-                );
+        // open office
+        'odt' => 'application/vnd.oasis.opendocument.text',
+        'ods' => 'application/vnd.oasis.opendocument.spreadsheet',
+        );
 
-
-
-        */
+         */
 
         if (file_exists($filePath)) {
             return mime_content_type($filePath);
@@ -380,22 +375,19 @@ class VSFile
 
     }
 
-    public static function download($filePath,$fileName='')
+    public static function download($filePath, $fileName = '')
     {
-        if(isset($fileName[2]))
-        {
-            preg_match('/\.(\w+)$/i', $filePath,$matches);
+        if (isset($fileName[2])) {
+            preg_match('/\.(\w+)$/i', $filePath, $matches);
 
-            $fileName=Url::makeFriendly($fileName).'.'.$matches[1];
-        }
-        else
-        {
-            $fileName=basename($filePath);
+            $fileName = Url::makeFriendly($fileName) . '.' . $matches[1];
+        } else {
+            $fileName = basename($filePath);
         }
 
         header('Content-Description: File Transfer');
         header('Content-Type: application/octet-stream');
-        header('Content-Disposition: attachment; filename='.$fileName);
+        header('Content-Disposition: attachment; filename=' . $fileName);
         header('Content-Transfer-Encoding: binary');
         header('Expires: 0');
         header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
@@ -441,25 +433,26 @@ class VSFile
 
     }
 
-    public static function fullCopy( $source, $target ) {
-        if ( is_dir( $source ) ) {
-            @mkdir( $target );
-            $d = dir( $source );
-            while ( FALSE !== ( $entry = $d->read() ) ) {
-                if ( $entry == '.' || $entry == '..' ) {
+    public static function fullCopy($source, $target)
+    {
+        if (is_dir($source)) {
+            @mkdir($target);
+            $d = dir($source);
+            while (false !== ($entry = $d->read())) {
+                if ($entry == '.' || $entry == '..') {
                     continue;
                 }
                 $Entry = $source . '/' . $entry;
-                if ( is_dir( $Entry ) ) {
-                    self::fullCopy( $Entry, $target . '/' . $entry );
+                if (is_dir($Entry)) {
+                    self::fullCopy($Entry, $target . '/' . $entry);
                     continue;
                 }
-                copy( $Entry, $target . '/' . $entry );
+                copy($Entry, $target . '/' . $entry);
             }
 
             $d->close();
-        }else {
-            copy( $source, $target );
+        } else {
+            copy($source, $target);
         }
     }
 
@@ -482,82 +475,73 @@ class VSFile
         return basename($Url);
     }
 
-
-    public static function upload($keyName='image',$shortPath='uploads/files/')
+    public static function upload($keyName = 'image', $shortPath = 'uploads/files/')
     {
-        $name=$_FILES[$keyName]['name'];
+        $name = $_FILES[$keyName]['name'];
 
-        if(!preg_match('/^.*?\.(\w+)$/i', $name,$match))
-        {
+        if (!preg_match('/^.*?\.(\w+)$/i', $name, $match)) {
             return false;
         }
 
-        $shortPath.=Http::get('host').'/';
+        $shortPath .= Http::get('host') . '/';
 
-        $newName=String::randNumber(10);
+        $newName = String::randNumber(10);
 
+        $shortPath .= $newName;
 
-        $shortPath.=$newName;
-
-        if(!is_dir($shortPath))
-        {
-            Dir::create(ROOT_PATH.$shortPath);
+        if (!is_dir($shortPath)) {
+            Dir::create(ROOT_PATH . $shortPath);
         }
 
-        $shortPath.='/'.$name;
+        $shortPath .= '/' . $name;
 
-        $fullPath=ROOT_PATH.$shortPath;
+        $fullPath = ROOT_PATH . $shortPath;
 
         move_uploaded_file($_FILES[$keyName]['tmp_name'], $fullPath);
 
         return $shortPath;
     }
 
-
-    public static function uploadMultiple($keyName='image',$shortPath='uploads/files/')
+    public static function uploadMultiple($keyName = 'image', $shortPath = 'uploads/files/')
     {
-        $name=$_FILES[$keyName]['name'][0];
+        $name = $_FILES[$keyName]['name'][0];
 
-        $resultData=array();
+        $resultData = array();
 
-        if(!preg_match('/^.*?\.\w+$/i', $name))
-        {
+        if (!preg_match('/^.*?\.\w+$/i', $name)) {
             return false;
         }
 
-        $shortPath.=Http::get('host').'/';
+        $shortPath .= Http::get('host') . '/';
 
-        if(!is_dir($shortPath))
-        {
-            Dir::create(ROOT_PATH.$shortPath);
+        if (!is_dir($shortPath)) {
+            Dir::create(ROOT_PATH . $shortPath);
         }
 
-        $total=count($_FILES[$keyName]['name']);
+        $total = count($_FILES[$keyName]['name']);
 
-        $tmpShortPath='';
+        $tmpShortPath = '';
 
-        for($i=0;$i<$total;$i++)
-        {
-            $tmpShortPath=$shortPath;
+        for ($i = 0; $i < $total; $i++) {
+            $tmpShortPath = $shortPath;
 
-            if(!preg_match('/.*?\.(\w+)/i', $_FILES[$keyName]['name'][$i],$matchName))
-            {
+            if (!preg_match('/.*?\.(\w+)/i', $_FILES[$keyName]['name'][$i], $matchName)) {
                 continue;
             }
 
-            $newName=String::randNumber(10);
+            $newName = String::randNumber(10);
 
-            $theName=$_FILES[$keyName]['name'][$i];
+            $theName = $_FILES[$keyName]['name'][$i];
 
-            $tmpShortPath.=$newName;
+            $tmpShortPath .= $newName;
 
-            mkdir(ROOT_PATH.$tmpShortPath);
+            mkdir(ROOT_PATH . $tmpShortPath);
 
-            $tmpShortPath.='/'.$theName;
+            $tmpShortPath .= '/' . $theName;
 
-            $resultData[$i]=$tmpShortPath;
+            $resultData[$i] = $tmpShortPath;
 
-            $fullPath=ROOT_PATH.$tmpShortPath;
+            $fullPath = ROOT_PATH . $tmpShortPath;
 
             move_uploaded_file($_FILES[$keyName]['tmp_name'][$i], $fullPath);
         }
@@ -565,50 +549,46 @@ class VSFile
         return $resultData;
     }
 
-    public static function uploadFromUrl($imgUrl,$shortPath='uploads/files/')
+    public static function uploadFromUrl($imgUrl, $shortPath = 'uploads/files/')
     {
-        $imgUrl=trim($imgUrl);
+        $imgUrl = trim($imgUrl);
 
-        if(!preg_match('/^http.*?\.(\w+)/i', $imgUrl,$match))
-        {
+        if (!preg_match('/^http.*?\.(\w+)/i', $imgUrl, $match)) {
             return false;
         }
 
-        $shortPath.=Http::get('host').'/';
+        $shortPath .= Http::get('host') . '/';
 
-        if(!is_dir($shortPath))
-        {
-            Dir::create(ROOT_PATH.$shortPath);
+        if (!is_dir($shortPath)) {
+            Dir::create(ROOT_PATH . $shortPath);
         }
 
-        $newName=String::randNumber(10);
+        $newName = String::randNumber(10);
 
-        $shortPath.=$newName;
+        $shortPath .= $newName;
 
-        mkdir(ROOT_PATH.$shortPath);
+        mkdir(ROOT_PATH . $shortPath);
 
-        $shortPath.='/'.basename($imgUrl);
+        $shortPath .= '/' . basename($imgUrl);
 
-        $fullPath=ROOT_PATH.$shortPath;
+        $fullPath = ROOT_PATH . $shortPath;
 
-        $imgData=Http::getDataUrl($imgUrl);
+        $imgData = Http::getDataUrl($imgUrl);
 
-        File::create($fullPath,$imgData);
+        File::create($fullPath, $imgData);
 
         return $shortPath;
     }
 
     public static function remove($filePath)
     {
-        if(preg_match('/.*?\.\w+/i', $filePath) && file_exists($filePath))
-        {
+        if (preg_match('/.*?\.\w+/i', $filePath) && file_exists($filePath)) {
             unlink($filePath);
 
-            $filePath=dirname($filePath);
+            $filePath = dirname($filePath);
 
-            if(file_exists($filePath.'/index.html'))
-            {
-                unlink($filePath.'/index.html');
+            if (file_exists($filePath . '/index.html')) {
+                unlink($filePath . '/index.html');
             }
 
             rmdir($filePath);
@@ -617,8 +597,7 @@ class VSFile
 
     public static function removeOnly($filePath)
     {
-        if(preg_match('/.*?\.\w+/i', $filePath) && file_exists($filePath))
-        {
+        if (preg_match('/.*?\.\w+/i', $filePath) && file_exists($filePath)) {
             unlink($filePath);
         }
     }
