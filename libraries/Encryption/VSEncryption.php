@@ -1,9 +1,9 @@
 <?php
-
 /**
- * Encryption and Decryption Class
- *
+ * VSEncryption
  */
+require_once VS_VENDOR_PATH . 'phpcrypt' . DS . 'phpCrypt' . PHP_EXT;
+
 class VSEncryption
 {
 

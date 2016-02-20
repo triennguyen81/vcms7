@@ -1,10 +1,9 @@
 <?php
-
 /**
  * Class VSFilter
- *
- * This is the place to put filters, usually methods that cleans, sorts and, well, filters stuff.
  */
+require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Filter' . PHP_EXT;
+
 class VSFilter
 {
     /**

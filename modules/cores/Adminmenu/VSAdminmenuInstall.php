@@ -27,7 +27,7 @@ class VSAdminmenuInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Module quản lý menu dành cho quản trị viên VCMS");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("1.0"); // Compatible version of CMS
+        $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         // $this->_setDependencies(array('dep1','dep2'));
         parent::__construct();

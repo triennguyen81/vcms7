@@ -27,7 +27,7 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Chức năng quản lý ngôn ngữ dành cho admin & public, công cụ hỗ trợ dịch ngôn ngữ đối với website sử dụng nhiều ngôn ngữ");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("1.0"); // Compatible version of CMS
+        $this->_setCMSVersion("7.0"); // Compatible version of CMS
         parent::__construct();
     }
 
