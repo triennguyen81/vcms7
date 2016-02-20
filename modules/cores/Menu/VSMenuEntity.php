@@ -7,9 +7,7 @@ require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 class VSMenuEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
-    protected $_key;
-    protected $_objectType;
-    protected $_title;
+    private $__url;
 
     /**
      * GetInstance
@@ -30,39 +28,21 @@ class VSMenuEntity extends VSBinaryTreeEntity
         parent::__construct();
     }
 
-    public function setKey($key = "menu_key")
-    {
-        $this->_key = $key;
-        return true;
-    }
-
-    public function setObjectType($objectType = "menus")
-    {
-        $this->_objectType = $objectType;
-        return true;
-    }
-
     public function setUrl($url = "#")
     {
         if (!$url) {
             $url = "#";
         }
-        $this->_url = $url;
+        $this->__url = $url;
     }
 
-    public function setTitle($title)
+    public function getMenuTitle($displayLevel = 0, $levelShiftChar = "---")
     {
-        $this->_title = $title;
-        return true;
-    }
-
-    public function getTitle($displayLevel = 0, $levelShiftChar = "---")
-    {
-        if (empty($this->_title)) {
+        if (empty($this->getTitle())) {
             return "Root";
         }
 
-        return str_repeat($levelShiftChar, $displayLevel) . $this->_title;
+        return str_repeat($levelShiftChar, $displayLevel) . $this->getTitle();
     }
 
 }

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Class VSDir
+ */
+require_once VS_VENDOR_PATH . 'path-util' . DS . 'src' . DS . 'Url' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'path-util' . DS . 'src' . DS . 'Path' . PHP_EXT;
+use Webmozart\PathUtil\Path;
 
 class VSDir
 {
@@ -7,7 +13,8 @@ class VSDir
      * @param $filePath (string) - a path to file
      * @return string - path of directory that hold the file
      */
-    public static function getPath($filePath = "") {
+    public static function getPath($filePath = "")
+    {
         return dirname($filePath);
     }
 
@@ -16,7 +23,8 @@ class VSDir
      * @param $className (string) - Class name to get directory path
      * @return string - path to directory that hold class
      */
-    public static function getClassPath($className="") {
+    public static function getClassPath($className = "")
+    {
         $reflector = new ReflectionClass($className);
         return self::getPath($reflector->getFileName());
     }
@@ -82,9 +90,9 @@ class VSDir
         }
         // Prevent to delete folder in root and out side of root
         // Only can delete from 2nd level
-        $rootDepth = substr_count(VS_ROOT_PATH,"/");
-        $pathDepth = substr_count($path,"/");
-        if ($pathDepth <= ($rootDepth+1)) {
+        $rootDepth = substr_count(VS_ROOT_PATH, "/");
+        $pathDepth = substr_count($path, "/");
+        if ($pathDepth <= ($rootDepth + 1)) {
             return false;
         }
 

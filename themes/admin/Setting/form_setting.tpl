@@ -1,67 +1,113 @@
-<form id="frm_list_setting_{{ group.setting_groups_key }}" role="form" action="{{ MODULE_URL }}MultiUpdate{{ REQUEST.vs(1) == 'group' ? '/group/' ~ REQUEST.vs(2) }}" method="post">
-    <div class="box box-info">
-        <div class="box-header width-border">
-            <h3 class="box-title">{{ group.setting_groups_name }}</h3>
-            <div class="btn-group btn-group-xs pull-right">
-                <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}/{{ actionGroup ? actionGroup }}" class="btn btn-info" title="{{ LANG.t('global_edit',"Sửa") }}"><i class="fa fa-edit"></i></a>
-                <a href="{{ MODULE_URL }}deleteGroup/{{ group.setting_groups_id }}/{{ actionGroup ? actionGroup }}" class="btn btn-danger" title="{{ LANG.t('global_delete',"Xóa") }}"><i class="fa fa-remove"></i></a>
-                <button class="btn btn-default" data-widget="collapse"><i class="fa fa-minus"></i></button>
-            </div><!-- .box-tools -->
-        </div>
-        <div class="box-body">                        
-            {% for s in group.list_settings %}
-                <div class="form-group" id="frm_{{ s.settings_key }}">
-                    <label for="{{ s.settings_key }}" class="control-label">
-                    {{ s.settings_key }}</label>
-                    {% if s.settings_description %}<p class="help-block">{{ s.settings_description }}</p>{% endif %}
-                    <div class="input-group">
-                        <div class="input-group-addon">
-                            <input name="list_setting_ids[]" class="minimal chk_setting_item" type="checkbox" value="{{ s.settings_id }}">
-                        </div>
-                        {% if s.settings_field_type == 'text' %}
-                            <input id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">                         
-                        {% endif %}
-                        {% if s.settings_field_type == "yesno" %}
-                            <select id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">
-                                <option value="1">
-                                    {{ LANG.t('global_radio_yes', "Có") }}
+{% extends 'layout.tpl' %}
+{% block custom_css %}
+
+{% endblock custom_css %}
+{% block breadcrumb %}
+	<li>
+		<a href="{{ BASE_ADMIN }}" title="{{ LANG.t('global_home', 'Home') }}">
+			<i class="fa fa-dashboard"></i> {{ LANG.t('global_home', 'Home') }}
+		</a>
+	</li>
+	<li>
+		<a href="{{ MODULE_URL }}" title="{{ LANG.t('setting_index_header',"Quản lý cấu hình") }}">
+			{{ LANG.t('setting_index_header',"Quản lý cấu hình") }}
+		</a>
+	</li>
+	<li class="active">
+		{{ setting.settings_id ? LANG.t(REQUEST.vs(0) ~ '_edit',"Sửa cấu hình") : LANG.t(REQUEST.vs(0) ~ '_create', "Thêm mới cấu hình") }}
+	</li>
+{% endblock breadcrumb %}
+{% block header %}{{ LANG.t('setting_index_header',"Quản lý cấu hình") }} {% endblock %}
+{% block body %}
+<div class="row">
+	<form role="form" action="{{ MODULE_URL }}Save/{{ setting.settings_id ? setting.settings_id }}" method="post">
+	    <div class="col-md-12">
+	        <div class="box box-info">
+	            <div class="box-header with-border">
+	                <h3 class="box-title">
+	                	{% if setting.settings_id %}
+	                		<i class="fa fa-edit text-light-blue"></i> {{ LANG.t(REQUEST.vs(0) ~ '_edit', "Sửa cấu hình") }}
+	                	{% else %}
+	                		<i class="fa fa-plus-circle text-light-blue"></i> {{ LANG.t(REQUEST.vs(0) ~ '_create', "Thêm mới cấu hình") }}
+	                	{% endif %}
+	                </h3>
+	            </div><!-- .box-header -->
+	            <div class="box-body">
+	                <div class="form-group">
+	                    <label for="settings_key">{{ LANG.t(REQUEST.vs(0) ~ '_key',"Khóa cấu hình") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
+	                    <input name="settings_key" class="form-control" id="settings_key" type="text" value="{{ setting.settings_key }}">
+	                </div>
+	                <div class="form-group">
+	                    <label for="settings_value">{{ LANG.t(REQUEST.vs(0) ~ '_value', "Nội dung cấu hình") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
+	                    <textarea name="settings_value" class="form-control" id="settings_value">{{ setting.settings_value }}</textarea>
+	                </div>
+	                <div class="form-group">
+	                    <label for="settings_setting_groups_id">{{ LANG.t(REQUEST.vs(0) ~ '_group', "Nhóm cấu hình") }}</label>
+	                    <select name="settings_setting_groups_id" class="form-control" id="settings_setting_groups_id">
+                            {% for g1 in treeGroup %}
+                                <option value="{{ g1.setting_groups_id }}"{{ setting.settings_setting_groups_id == g1.setting_groups_id or groupId == g1.setting_groups_id ? ' selected="selected"' }}>
+                                    {{ g1.setting_groups_name }}
                                 </option>
-                                <option value="0">
-                                    {{ LANG.t('global_radio_no', "Không") }}
-                                </option>
-                            </select>
-                        {% endif %}
-                        {% if s.settings_field_type == "textarea" %}
-                            <textarea id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">{{ s.settings_value }}</textarea>
-                        {% endif %}
-                        <div class="input-group-btn">
-                            <button class="btn btn-success quick_update_single" type="button" value="{{ s.settings_key }}" title="{{ LANG.t('setting_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
-                            <button class="btn btn-info" type="button" value="{{ s.settings_key }}"><i class="fa fa-edit"></i></button>
-                            <button class="btn btn-danger quick_delete_single" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_quick_delete', "Xóa nhanh cấu hình này") }}"><i class="fa fa-remove"></i></button>
-                        </div>
-                    </div><!-- .input-group -->
-                </div><!-- .form-group -->
-            {% endfor %}                                                    
-        </div><!-- .box-body -->
-        <div class="box-footer">
-            <div class="col-md-8 no-padding">
-                <div class="input-group">
-                    <div class="input-group-addon">
-                        <input id="pick_all_setting_{{ group.setting_groups_key }}" class="minimal" type="checkbox" value="{{ s.settings_key }}">
-                    </div>
-                    <select name="to_group_id" class="form-control">
-                    {% for g in firstGroup.list_groups_lv2 %}
-                        <option value="{{ g.setting_groups_id }}">
-                            {{ g.setting_groups_name }}
-                        </option>
-                    {% endfor %}
-                    </select>
-                    <div class="input-group-btn">
-                        <button name="action_change_group" type="submit" class="btn btn-success" title="{{ LANG.t('setting_button_move_group', "Chuyển nhóm") }}" value="1"><i class="fa fa-save"></i></button>
-                        <button name="action_delete_multi_setting" class="btn btn-danger" type="submit" title="{{ LANG.t('setting_button_multi_delete', "Xóa hết các cấu hình đã chọn") }}" value="1"><i class="fa fa-remove"></i></button>
-                    </div>
-                </div><!-- .input-group -->
-            </div><!-- .col-md-8 -->
-        </div><!-- .box-footer -->                    
-    </div><!-- .box.box-info -->
-</form>
+                                {% for g2 in g1.list_groups_lv2 %}
+                                	<option value="{{ g2.setting_groups_id }}"{{ setting.settings_setting_groups_id == g2.setting_groups_id or groupId == g2.setting_groups_id ? ' selected="selected"' }}>
+	                                    --- {{ g2.setting_groups_name }}
+	                                </option>
+                            	{% endfor %}
+                            {% endfor %}
+	                    </select>
+	                </div>
+	                <div class="form-group">
+	                	<label for="settings_field_type">{{ LANG.t(REQUEST.vs(0) ~ '_field_type', "Loại dữ liệu cấu hình") }}</label>
+	                	<select id="settings_field_type" class="form-control" name="settings_field_type">
+                            <option value="text"{{ setting.settings_field_type == 'text' ? ' selected="selected"' }}>
+                                {{ LANG.t(REQUEST.vs(0) ~ '_field_type_text', "Text") }}
+                            </option>
+                            <option value="radio"{{ setting.settings_field_type in ['text', 'textarea', ''] ? '' : ' selected="selected"' }}>
+                                {{ LANG.t(REQUEST.vs(0) ~ '_field_type_radio', "Danh sách tùy chọn") }}
+                            </option>
+                            <option value="textarea"{{ setting.settings_field_type == 'textarea' ? ' selected="selected"' }}>
+                            	{{ LANG.t(REQUEST.vs(0) ~ '_field_type_textarea', "Textarea") }}
+                            </option>
+                        </select>
+	                </div>
+	                <div id="input_list_option" class="form-group">
+	                    <label for="settings_value">{{ LANG.t(REQUEST.vs(0) ~ '_field_type_radio', "Danh sách tùy chọn") }}</label>
+	                    <textarea name="settings_field_type" class="form-control">{{ setting.settings_field_type }}</textarea>
+	                    <p class="help-block">{{ LANG.t(REQUEST.vs(0) ~ '_list_option_desc', "Mỗi hàng chứa 1 cặp key value theo định dạng sau: key = value") }}</p>
+	                </div>
+	                <div class="form-group">
+	                    <label for="settings_description">{{ LANG.t('global_description',"Mô tả") }}</label>
+	                    <textarea name="settings_description" class="form-control" id="settings_description">{{ setting.settings_description }}</textarea>
+	                </div>
+	            </div><!-- .box-body -->
+	            <div class="box-footer">
+	                <button class="btn btn-primary" type="submit"><i class="fa fa-save"></i> {{ LANG.t('global_button_save', 'Lưu') }}</button>
+	            </div><!-- .box-footer -->
+	        </div><!-- .box-info -->
+	    </div><!-- .col-md-12 -->
+    </form>
+</div><!-- .row -->
+{% endblock body %}
+{% block custom_js %}
+<script type="text/javascript">
+$(document).ready(function(){
+	initSettingsFieldType();
+
+	$('#settings_field_type').change(function() {
+		initSettingsFieldType();
+	})
+});
+
+function initSettingsFieldType() {
+	var settings_field_type = $('#settings_field_type');
+
+	if (settings_field_type.val() == 'radio') {
+		$('#input_list_option textarea').attr('name', 'settings_field_type');
+		$('#input_list_option').show();
+	} else {
+		$('#input_list_option textarea').attr('name', '');
+		$('#input_list_option').hide();
+	}
+}
+</script>
+{% endblock custom_js %}

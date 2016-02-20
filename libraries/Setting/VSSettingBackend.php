@@ -32,9 +32,9 @@ class VSSettingBackend extends VSModelBackend
         $this->_entity = clone VSEntity::getInstance()->load($this, 'Setting');
     }
 
-    public static function filterKey($key)
+    public function checkKeyExist($key)
     {
-        return preg_replace("/[^a-zA-Z0-9]+/", '_', $key);
+        return $this->first(array('settings_id'), array('settings_key' => $key));
     }
 
     public function findById($id)
@@ -55,7 +55,7 @@ class VSSettingBackend extends VSModelBackend
         }
 
         // $type      = VS_ADMIN ? 0 : 2;
-        $key      = self::filterKey($key);
+        $key      = VSString::filterDataKey($key);
         $groupKey = strstr($key, '_', true);
         // $module    = VSRequest::vs(0) ? VSRequest::vs(0) : 'admin';
 
@@ -187,9 +187,32 @@ class VSSettingBackend extends VSModelBackend
         );
     }
 
+    public function insertData($data = array())
+    {
+        if (empty($data)) {
+            return false;
+        }
+
+        return $this->insert($data);
+    }
+
+    public function updateDataById($id, $data = array())
+    {
+        if (empty($data)) {
+            return false;
+        }
+
+        return $this->update(
+            $data,
+            array(
+                'settings_id' => $id,
+            )
+        );
+    }
+
     public function updateSingle($key, $value)
     {
-        return $this->model->update(
+        return $this->update(
             array('settings_value' => $value),
             array('settings_key' => $key)
         );

@@ -45,7 +45,7 @@ class VSMenuBackendController extends VSControllerBackend
             'menus_parent_id' => 'required',
         ));
 
-        $list = $this->model->getAll();
+        $list = $this->model->getTree();
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -58,7 +58,7 @@ class VSMenuBackendController extends VSControllerBackend
 
         try {
             $this->model->insertMenu($data);
-            $msg = $this->lang->t('menu_add_success', "Thêm menu mới thành công!");
+            $msg = $this->lang->t('menus_add_success', "Thêm menu mới thành công!");
             $this->setMessage($msg);
             VSRedirect::to('menu');
         } catch (VSException $e) {
@@ -123,7 +123,7 @@ class VSMenuBackendController extends VSControllerBackend
 
         try {
             $this->model->updateMenu($id, $data);
-            $msg = sprintf($this->lang->t('menu_edit_success', "Menu %s (#%d) được cập nhật thành công!"), $title, $id);
+            $msg = sprintf($this->lang->t('menus_edit_success', "Menu %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
             VSRedirect::to('menu');
         } catch (VSException $e) {
@@ -143,7 +143,7 @@ class VSMenuBackendController extends VSControllerBackend
         try {
             $title = $this->model->getMenu($id)->getTitle();
             $this->model->deleteMenu($id);
-            $msg = sprintf($this->lang->t('menu_delete_success', "Menu %s (#%d) đã được xoá thành công!"), $title, $id);
+            $msg = sprintf($this->lang->t('menus_delete_success', "Menu %s (#%d) đã được xoá thành công!"), $title, $id);
             $this->setMessage($msg);
         } catch (VSException $e) {
             $this->setErrors($e->message());

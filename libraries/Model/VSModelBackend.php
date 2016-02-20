@@ -34,14 +34,47 @@ class VSModelBackend extends VSModel
         parent::__construct($this->__db);
     }
 
+    public function edit($itemId = 0, $data = array()) {
+        $item = $this->getItem($itemId);
+
+        $item = $this->_entity->init($data);
+
+        $result = $this->update($item->getMappingData(),array($this->_primaryKey => $item->getId()));
+        if($result === false) {
+            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng",'global_update_item_error');
+        }
+
+        return true;
+    }
+
+    public function setStatus($itemId = 0, $status=0) {
+        $data = array($this->_fieldPrefix.'status' => $status);
+        $this->edit($itemId,$data);
+    }
+
+    public function add($data = array()) {
+        $this->_entity->init($data);
+
+        $itemId = $this->insert($this->_entity->getMappingData());
+
+        if (!$itemId) {
+            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng",'global_insert_item_error');
+        }
+
+        $this->_entity->setId($itemId);
+
+        return $itemId;
+    }
+
     /**
      * Query method
      * @param  string $sql
      * @param  array  $arrayBindWhere
      * @return array
      */
-    public function query($sql, $arrayBindWhere = array())
+    protected function query($sql, $arrayBindWhere = array())
     {
+        // Does not allow to query to get schema info
         $sql = str_replace('information_schema.','',$sql);
 
         return $this->__db->query($sql, $arrayBindWhere);
@@ -52,7 +85,7 @@ class VSModelBackend extends VSModel
      * @param  array $data
      * @return integer
      */
-    public function insert($data = array())
+    protected function insert($data = array())
     {
         return $this->__db->insert($this->_tableName, $data);
     }
@@ -64,7 +97,7 @@ class VSModelBackend extends VSModel
      * @param  string $sql
      * @return integer
      */
-    public function update($data = array(), $where = array(), $sql = '')
+    protected function update($data = array(), $where = array(), $sql = '')
     {
         return $this->__db->update($this->_tableName, $data, $where, $sql);
     }
@@ -74,7 +107,7 @@ class VSModelBackend extends VSModel
      * @param  array  $data
      * @return integer
      */
-    public function create()
+    protected function create()
     {
         return $this->__db->create($this->_tableName, $this->_variables, $this->_primaryKey);
     }
@@ -86,7 +119,7 @@ class VSModelBackend extends VSModel
      * @param  array   $where
      * @return integer
      */
-    public function save($id = 0)
+    protected function save($id = 0)
     {
         return $this->__db->save($this->_tableName, $this->_variables, $this->_primaryKey, $id);
     }
@@ -96,7 +129,7 @@ class VSModelBackend extends VSModel
      * @param  integer $id
      * @return integer
      */
-    public function delete($id = 0)
+    protected function delete($id = 0)
     {
         return $this->__db->delete($this->_tableName, $this->_primaryKey, $id);
     }
@@ -106,7 +139,7 @@ class VSModelBackend extends VSModel
      * @param  string $where
      * @return integer
      */
-    public function massDelete($where = array())
+    protected function massDelete($where = array())
     {
         return $this->__db->massDelete($this->_tableName, $where);
     }

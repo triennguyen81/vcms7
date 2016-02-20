@@ -95,7 +95,6 @@
 jQuery(function ($) {
     $(document).ready(function() {
         //$("#admin_email").inputmask("email");
-        $("#frm").sisyphus();
         $("#frm").validate({
             rules: {
                 admin_email: {

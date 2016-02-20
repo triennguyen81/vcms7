@@ -11,21 +11,40 @@ class VSModel {
 	protected $_variables;
 	protected static $loadPath = '';
 	protected $_entity;
+	protected $_items = array();
 
-	/**
-	 * GetInstance
-	 * @return $instance
-	 */
-	public static function getInstance() {
-		if (null === self::$__instance) {
-			self::$__instance = new self();
-		}
+    /**
+     * GetInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
 
-		return self::$__instance;
-	}
+        return self::$__instance;
+    }
 
-	public function __construct($db = null) {
-		$this->__db = $db;
+    public function __construct($db = null)
+    {
+        $this->__db = $db;
+    }
+
+	public function getItem($itemId = 0) {
+		$itemId = intval($itemId);
+
+        if(isset($this->_items[$itemId])) return $this->_items[$itemId];
+
+        $itemData = $this->get(array(),array($this->_primaryKey => $itemId));
+        if(empty($itemData)) {
+            throw new VSException("Không tìm thấy đối tượng với id được cung cấp",'global_item_not_exist');
+        }
+
+        $item = clone $this->_entity->init(current($itemData));
+        $this->_items[$item->getId()] = $item;
+
+        return $item;
 	}
 
 	public function getEntity($data=array()) {
@@ -38,233 +57,256 @@ class VSModel {
 		return $result;
 	}
 
-	public function getTableName() {
-		return $this->_tableName;
-	}
+    public function getTableName()
+    {
+        return $this->_tableName;
+    }
 
-	/**
-	 * Start transaction
-	 */
-	public function start() {
-		$this->__db->start();
-	}
+    /**
+     * Start transaction
+     */
+    protected function start()
+    {
+        $this->__db->start();
+    }
 
-	/**
-	 * Commit the transaction
-	 */
-	public function end() {
-		$this->__db->end();
-	}
+    /**
+     * Commit the transaction
+     */
+    protected function end()
+    {
+        $this->__db->end();
+    }
 
-	/**
-	 * Start PDO Rollback
-	 */
-	public function back() {
-		$this->__db->back();
-	}
+    /**
+     * Start PDO Rollback
+     */
+    protected function back()
+    {
+        $this->__db->back();
+    }
 
-	/**
-	 * All method
-	 * @param  string $_tableName
-	 * @return array
-	 */
-	public function all() {
-		return $this->__db->all($this->_tableName);
-	}
+    /**
+     * All method
+     * @param  string $_tableName
+     * @return array
+     */
+    protected function all()
+    {
+        return $this->__db->all($this->_tableName);
+    }
 
-	/**
-	 * Get method
-	 * @param  array  $columns
-	 * @param  array  $where
-	 * @param  string $sql
-	 * @return array
-	 */
-	public function get($columns = array(), $where = array(), $sql = '') {
-		return $this->__db->get($this->_tableName, $columns, $where, $sql);
-	}
+    /**
+     * Get method
+     * @param  array  $columns
+     * @param  array  $where
+     * @param  string $sql
+     * @return array
+     */
+    protected function get($columns = array(), $where = array(), $sql = '')
+    {
+        return $this->__db->get($this->_tableName, $columns, $where, $sql);
+    }
 
-	/**
-	 * Get Last Insert id by Insert query
-	 * @param  string $_primaryKey
-	 * @return integer
-	 */
-	public function getLastRowId() {
-		return $this->__db->getLastRowId($this->_tableName, $this->_primaryKey);
-	}
+    /**
+     * Get Last Insert id by Insert query
+     * @param  string $_primaryKey
+     * @return integer
+     */
+    protected function getLastRowId()
+    {
+        return $this->__db->getLastRowId($this->_tableName, $this->_primaryKey);
+    }
 
-	/**
-	 * Get Last Insert id by Insert query
-	 * @return integer
-	 */
-	public function getLastInsertId() {
-		return $this->__db->getLastInsertId();
-	}
+    /**
+     * Get Last Insert id by Insert query
+     * @return integer
+     */
+    protected function getLastInsertId()
+    {
+        return $this->__db->getLastInsertId();
+    }
 
-	/**
-	 * Get all last insert id by insert batch query
-	 * @return array
-	 */
-	public function getAllLastInsertId() {
-		return $this->__db->getAllLastInsertId();
-	}
+    /**
+     * Get all last insert id by insert batch query
+     * @return array
+     */
+    protected function getAllLastInsertId()
+    {
+        return $this->__db->getAllLastInsertId();
+    }
 
-	/**
-	 * First method
-	 * @param  array  $columns
-	 * @param  array  $where
-	 * @return array
-	 */
-	public function first($columns = array(), $where = array()) {
-		return $this->__db->first($this->_tableName, $this->_primaryKey, $columns, $where);
-	}
+    /**
+     * First method
+     * @param  array  $columns
+     * @param  array  $where
+     * @return array
+     */
+    protected function first($columns = array(), $where = array())
+    {
+        return $this->__db->first($this->_tableName, $this->_primaryKey, $columns, $where);
+    }
 
-	/**
-	 * Find method
-	 * @param  integer $id
-	 * @return array
-	 */
-	public function find($id = 0) {
-		$result = $this->__db->find($this->_tableName, $this->_primaryKey, $id);
+    /**
+     * Find method
+     * @param  integer $id
+     * @return array
+     */
+    public function find($id = 0)
+    {
+        $result = $this->__db->find($this->_tableName, $this->_primaryKey, $id);
 
-		if (array_key_exists(0, $result)) {
-			return $result[0];
-		}
+        if (array_key_exists(0, $result)) {
+            return $result[0];
+        }
 
-		return array();
-	}
+        return array();
+    }
 
-	/**
-	 * Min method
-	 * @param  string $field
-	 * @return array
-	 */
-	public function min($field) {
-		return $this->__db->min($this->_tableName, $field);
-	}
+    /**
+     * Min method
+     * @param  string $field
+     * @return array
+     */
+    protected function min($field)
+    {
+        return $this->__db->min($this->_tableName, $field);
+    }
 
-	/**
-	 * Max method
-	 * @param  string $field
-	 * @return array
-	 */
-	public function max($field) {
-		return $this->__db->max($this->_tableName, $field);
-	}
+    /**
+     * Max method
+     * @param  string $field
+     * @return array
+     */
+    protected function max($field)
+    {
+        return $this->__db->max($this->_tableName, $field);
+    }
 
-	/**
-	 * AVG method
-	 * @param  string $field
-	 * @return array
-	 */
-	public function avg($field) {
-		return $this->__db->avg($this->_tableName, $field);
-	}
+    /**
+     * AVG method
+     * @param  string $field
+     * @return array
+     */
+    protected function avg($field)
+    {
+        return $this->__db->avg($this->_tableName, $field);
+    }
 
-	/**
-	 * Sum method
-	 * @param  string $field
-	 * @return array
-	 */
-	public function sum($field) {
-		return $this->__db->sum($this->_tableName, $field);
-	}
+    /**
+     * Sum method
+     * @param  string $field
+     * @return array
+     */
+    protected function sum($field)
+    {
+        return $this->__db->sum($this->_tableName, $field);
+    }
 
-	/**
-	 * Count method
-	 * @param  string $where
-	 * @return array
-	 */
-	public function count($where) {
-		return $this->__db->count($this->_tableName, $where);
-	}
+    /**
+     * Count method
+     * @param  string $where
+     * @return array
+     */
+    protected function count($where)
+    {
+        return $this->__db->count($this->_tableName, $where);
+    }
 
-	/**
-	 * Show Query method
-	 * @return string
-	 */
-	public function showQuery() {
-		return $this->__db->showQuery();
-	}
+    /**
+     * Show Query method
+     * @return string
+     */
+    protected function showQuery()
+    {
+        return $this->__db->showQuery();
+    }
 
-	public static function setPath($path) {
-		$path = !isset($path[2]) ? MODELS_PATH : $path;
+    public static function setPath($path)
+    {
+        $path = !isset($path[2]) ? MODELS_PATH : $path;
 
-		self::$loadPath = $path;
-	}
+        self::$loadPath = $path;
+    }
 
-	public static function resetPath() {
-		self::$loadPath = MODELS_PATH;
-	}
+    public static function resetPath()
+    {
+        self::$loadPath = MODELS_PATH;
+    }
 
-	public static function getPath() {
-		$path = !isset(self::$loadPath[2]) ? MODELS_PATH : self::$loadPath;
+    public static function getPath()
+    {
+        $path = !isset(self::$loadPath[2]) ? MODELS_PATH : self::$loadPath;
 
-		self::$loadPath = $path;
+        self::$loadPath = $path;
 
-		return $path;
-	}
-	public static function loadWithPath($modelName = '', $path) {
-		self::setPath($path);
+        return $path;
+    }
 
-		self::load($modelName);
+    public static function loadWithPath($modelName = '', $path)
+    {
+        self::setPath($path);
 
-		self::resetPath();
-	}
+        self::load($modelName);
 
-	/**
-	 * Load VCMS Model.
-	 * @param $argument (mixed) - String or object to identify model to load.
-	 * @param $extendModel (string) - Extend model want to load.
-	 * @param $functionName (string) - function want to call after loading Model.
-	 */
-	public function load($argument, $className = '', $functionName = 'index') {
-		// Argument must be pass to this method
-		if (empty($argument)) {
-			throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not identify object for loading Model");
-		}
+        self::resetPath();
+    }
 
-		// Argument must be string or object
-		if (!is_string($argument) && !is_object($argument)) {
-			throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Argument to load module must be called object or string of model name to identify module path");
-		}
+    /**
+     * Load VCMS Model.
+     * @param $argument (mixed) - String or object to identify model to load.
+     * @param $extendModel (string) - Extend model want to load.
+     * @param $functionName (string) - function want to call after loading Model.
+     */
+    public function load($argument, $className = '', $functionName = 'index')
+    {
+        // Argument must be pass to this method
+        if (empty($argument)) {
+            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not identify object for loading Model");
+        }
 
-		// First identify model path
-		$modelPath = "";
-		$loadClass = "";
-		// Loading extend model
-		if (!empty($className)) {
-			$callerClass = is_object($argument) ? get_class($argument) : $argument;
-			if (strpos($callerClass, MODEL) === false
-				&& strpos($callerClass, CONTROLLER) === false) {
-				$libName = VSString::getLibraryName($callerClass);
-				$path    = VS_LIBS_PATH . $libName . DS;
-			} else {
-				$path = VSString::getModulePath($callerClass);
-			}
-			$modelPath = $path . $className . PHP_EXT;
-			$loadClass = $className;
-		} else {
-			// Load main model
-			if (is_string($argument)) {
-				$modelPath = VSString::getModelPath($argument);
-				$loadClass = $argument;
-			} else {
-				$callerClass = get_class($argument);
-				$loadClass   = VSString::getModelName($callerClass);
-				$modelPath   = VSString::getModelPath($loadClass);
-			}
-		}
+        // Argument must be string or object
+        if (!is_string($argument) && !is_object($argument)) {
+            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Argument to load module must be called object or string of model name to identify module path");
+        }
 
-		if (!file_exists($modelPath)) {
-			throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not locate model file: " . $modelPath);
-		}
+        // First identify model path
+        $modelPath = "";
+        $loadClass = "";
+        // Loading extend model
+        if (!empty($className)) {
+            $callerClass = is_object($argument) ? get_class($argument) : $argument;
+            if (strpos($callerClass, MODEL) === false
+                && strpos($callerClass, CONTROLLER) === false) {
+                $libName = VSString::getLibraryName($callerClass);
+                $path    = VS_LIBS_PATH . $libName . DS;
+            } else {
+                $path = VSString::getModulePath($callerClass);
+            }
+            $modelPath = $path . $className . PHP_EXT;
+            $loadClass = $className;
+        } else {
+            // Load main model
+            if (is_string($argument)) {
+                $modelPath = VSString::getModelPath($argument);
+                $loadClass = $argument;
+            } else {
+                $callerClass = get_class($argument);
+                $loadClass   = VSString::getModelName($callerClass);
+                $modelPath   = VSString::getModelPath($loadClass);
+            }
+        }
 
-		$model = VSLoad::getInstance()->load($loadClass, $modelPath);
-		if (method_exists($model, $functionName)) {
-			//s($functionName);exit;
-			$model->$functionName();
-			//s($model);exit;
-		}
-		return $model;
-	}
+        if (!file_exists($modelPath)) {
+            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not locate model file: " . $modelPath);
+        }
+
+        $model = VSLoad::getInstance()->load($loadClass, $modelPath);
+        if (method_exists($model, $functionName)) {
+            //s($functionName);exit;
+            $model->$functionName();
+            //s($model);exit;
+        }
+        return $model;
+    }
 }
