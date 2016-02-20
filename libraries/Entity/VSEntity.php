@@ -137,7 +137,7 @@ class VSEntity
         $ignoreProperties = array('Id', 'CreatedAt', 'UpdatedAt');
 
         foreach ($this->__columns as $k => $v) {
-            if (in_array($v, $ignoreProperties) || !in_array($v,array_keys($this->__vars))) {
+            if (in_array($v, $ignoreProperties) || !isset($this->__vars[$v])) {
                 continue;
             }
 
