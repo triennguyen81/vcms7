@@ -24,7 +24,7 @@
                     <label>{{ LANG.t('menus_parent',"Menu cha") }} <small class="label bg-red">{{ LANG.t('menus_required', 'Bắt buộc') }}</small></label>
                     <select class="form-control select2" id="menus_parent_id" name="menus_parent_id">
                         {% for key, row in list %}
-                        <option value="{{ row.getId }}"{% if row.getId == data.menus_parent_id %} selected{% endif %}>{{ row.getTitle(levels[key]) }}</option>
+                        <option value="{{ row.getId }}"{% if row.getId == data.menus_parent_id %} selected{% endif %}>{{ row.getMenuTitle(levels[key]) }}</option>
                         {% endfor %}
                     </select>
                     <p class="help-block">{{ LANG.t('menus_parent_help',"Chọn menu cha") }}</p>
@@ -96,7 +96,7 @@
                     {% if row.getTitle == 'Root' %}
                     <tr>
                         <td>{{ row.getId }}</td>
-                        <td>{{ row.getTitle(levels[key]) }}</td>
+                        <td>{{ row.getMenuTitle(levels[key]) }}</td>
                         <td></td>
                         <td></td>
                         <td></td>
@@ -104,7 +104,7 @@
                     {% else %}
                     <tr>
                         <td>{{ row.getId }}</td>
-                        <td>{{ row.getTitle(levels[key]) }}</td>
+                        <td>{{ row.getMenuTitle(levels[key]) }}</td>
                         <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('menus_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('menus_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                         <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
