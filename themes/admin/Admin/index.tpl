@@ -3,7 +3,7 @@
 {% endblock custom_css %}
 {% block header %}{{ LANG.t('admin_header',"Quản lý Admin") }}{% endblock %}
 {% block body %}
-<div class="col-md-6">
+<div class="col-md-4">
     <!-- Default box -->
     <div class="box">
         <div class="box-header with-border">
@@ -18,7 +18,7 @@
             <div class="box-body">
                 <div class="form-group">
                     <label for="admin_email">{{ LANG.t('admin_email','Email') }} <small class="label bg-red">{{ LANG.t('admin_required', 'Bắt buộc') }}</small></label>
-                    <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.admin_email }}">
+                    <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.getEmail }}">
                 </div>
                 <div class="form-group">
                     <label for="admin_password">{{ LANG.t('admin_password','Mật khẩu') }}{% if not edit %} <small class="label bg-red">{{ LANG.t('admin_required', 'Bắt buộc') }}</small>{% endif %}</label>
@@ -30,23 +30,43 @@
                 </div>
                 <div class="form-group">
                     <label for="admin_first_name">{{ LANG.t('admin_first_name','Tên') }} <small class="label bg-red">{{ LANG.t('admin_required', 'Bắt buộc') }}</small></label>
-                    <input type="text" class="form-control" id="admin_first_name" name="admin_first_name" placeholder="" value="{{ data.admin_first_name }}" required>
+                    <input type="text" class="form-control" id="admin_first_name" name="admin_first_name" placeholder="" value="{{ data.getFirstName }}" required>
                 </div>
                 <div class="form-group">
                     <label for="admin_last_name">{{ LANG.t('admin_last_name','Họ') }}</label>
-                    <input type="text" class="form-control" id="admin_last_name" name="admin_last_name" placeholder="" value="{{ data.admin_last_name }}">
+                    <input type="text" class="form-control" id="admin_last_name" name="admin_last_name" placeholder="" value="{{ data.getLastName }}">
                 </div>
+                {% if groups %}
+                <div class="form-group">
+                    <label for="group_ids[]">{{ LANG.t('admin_group','Nhóm') }}</label>
+                    <select class="form-control" name="group_ids[]" multiple="multiple">
+                    {% for group in groups %}
+                        <option value="{{ group.getId }}"{% if data.isInGroup(group.getId) %} selected{% endif %}>{{ group.getTitle }}</option>
+                    {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                {% if roles %}
+                <div class="form-group">
+                    <label for="group_ids[]">{{ LANG.t('admin_roles','Nhóm quyền') }}</label>
+                    <select class="form-control" name="role_ids[]" multiple="multiple">
+                    {% for role in roles %}
+                        <option value="{{ role.getId }}"{% if data.hasRole(role.getId) %} selected{% endif %}>{{ role.getTitle }}</option>
+                    {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
                 <div class="row">
                     <div class="col-xs-4"><label>{{ LANG.t('admin_status','Trạng thái') }}</label>
                         <div class="checkbox">
                             <input type="hidden" name="admin_status" value="0">
-                            <input type="checkbox" id="admin_status" name="admin_status" class="minimal" value="1" {% if not data or data.admin_status %} checked {% endif %}> {{ LANG.t('admin_active',"Kích hoạt") }}
+                            <input type="checkbox" id="admin_status" name="admin_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {{ LANG.t('admin_active',"Kích hoạt") }}
                         </div>
                     </div>
                 </div>
             </div>
             <!-- /.box-body -->
-            {% if data.admin_id %}<input type="hidden" id="admin_id" name="admin_id" value="{{ data.admin_id }}" />{% endif %}
+            {% if data.getId %}<input type="hidden" id="admin_id" name="admin_id" value="{{ data.getId }}" />{% endif %}
             <div class="box-footer">
                 <button type="submit" class="btn btn-primary">{{ LANG.t('admin_save','Lưu') }}</button>
                 <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{{ LANG.t('admin_cancel',"Bỏ qua") }}</button>
@@ -56,7 +76,7 @@
     </div>
     <!-- /.box -->
 </div>
-<div class="col-md-6">
+<div class="col-md-8">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>

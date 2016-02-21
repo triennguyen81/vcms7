@@ -173,7 +173,7 @@ class VSEntity
      * @param $object - Object inherit VSModel.
      * @return object - entity object.
      */
-    public function load($object)
+    public function load($object,$customEntity="")
     {
         // Object must be passed to load entity
         if (!is_object($object)) {
@@ -187,7 +187,8 @@ class VSEntity
         // Getting entity path
         $callerClass = get_class($object);
         $entityPath  = VSFile::getEntityPath($callerClass);
-        $entityClass = $this->getEntityName($entityPath);
+        if(!empty($customEntity)) $entityClass = $customEntity;
+        else $entityClass = $this->getEntityName($entityPath);
 
         $entity = clone VSLoad::getInstance()->load($entityClass, $entityPath);
 

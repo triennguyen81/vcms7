@@ -34,10 +34,31 @@ class VSModelBackend extends VSModel
         parent::__construct($this->__db);
     }
 
+    public function remove($itemId = 0) {
+        // Just make sure item exist
+		$item = $this->getItem($itemId);
+
+        if(!$this->delete($itemId)) {
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình xoá đối tượng",
+                'global_item_delete_error'
+            );
+        }
+
+		return true;
+	}
+
     public function edit($itemId = 0, $data = array()) {
         $item = $this->getItem($itemId);
 
-        $item = $this->_entity->init($data);
+        if(count($data) < 0) {
+            throw new VSException(
+                "Không nhận được dữ liệu để cập nhật",
+                'global_item_update_no_data'
+            );
+        }
+
+        $item->init($data);
 
         $result = $this->update($item->getMappingData(),array($this->_primaryKey => $item->getId()));
         if($result === false) {
