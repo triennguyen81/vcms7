@@ -3,15 +3,16 @@
  * Class VSModel
  */
 
-class VSModel {
-	private static $__instance = null;
-	private $__db;
-	protected $_tableName;
-	protected $_primaryKey;
-	protected $_variables;
-	protected static $loadPath = '';
-	protected $_entity;
-	protected $_items = array();
+class VSModel
+{
+    private static $__instance = null;
+    private $__db;
+    protected $_tableName;
+    protected $_primaryKey;
+    protected $_variables;
+    protected static $loadPath = '';
+    protected $_entity;
+    protected $_items = array();
 
     /**
      * GetInstance
@@ -31,32 +32,55 @@ class VSModel {
         $this->__db = $db;
     }
 
-	public function getItem($itemId = 0) {
-		$itemId = intval($itemId);
+    /**
+     * GetItem
+     * @param  integer $itemId
+     * @return array
+     */
+    public function getItem($itemId = 0)
+    {
+        $itemId = intval($itemId);
 
-        if(isset($this->_items[$itemId])) return $this->_items[$itemId];
-
-        $itemData = $this->get(array(),array($this->_primaryKey => $itemId));
-        if(empty($itemData)) {
-            throw new VSException("Không tìm thấy đối tượng với id được cung cấp",'global_item_not_exist');
+        if (isset($this->_items[$itemId])) {
+            return $this->_items[$itemId];
         }
 
-        $item = clone $this->_entity->init(current($itemData));
+        $itemData = $this->get(array(), array($this->_primaryKey => $itemId));
+        if (empty($itemData)) {
+            throw new VSException("Không tìm thấy đối tượng với id được cung cấp", 'global_item_not_exist');
+        }
+
+        $item                         = clone $this->_entity->init(current($itemData));
         $this->_items[$item->getId()] = $item;
 
         return $item;
-	}
+    }
 
-	public function getEntity($data=array()) {
+    /**
+     * GetEntity
+     * @param  array  $data
+     * @return VSEntity
+     */
+    public function getEntity($data = array())
+    {
         $this->_entity->init($data);
         return clone $this->_entity;
     }
 
-	public function getColumns() {
-		$result = $this->__db->query("SELECT column_name AS name, column_type AS type FROM information_schema.columns WHERE table_name = '" . $this->getTableName() . "'");
-		return $result;
-	}
+    /**
+     * GetColumns
+     * @return string
+     */
+    public function getColumns()
+    {
+        $result = $this->__db->query("SELECT column_name AS name, column_type AS type FROM information_schema.columns WHERE table_name = '" . $this->getTableName() . "'");
+        return $result;
+    }
 
+    /**
+     * GetTableName
+     * @return string
+     */
     public function getTableName()
     {
         return $this->_tableName;
@@ -276,9 +300,9 @@ class VSModel {
         // Loading extend model
         if (!empty($className)) {
             $callerClass = is_object($argument) ? get_class($argument) : $argument;
-            $path = VSDir::getClassPath($callerClass);
-            $modelPath = $path . DS .$className . PHP_EXT;
-            $loadClass = $className;
+            $path        = VSDir::getClassPath($callerClass);
+            $modelPath   = $path . DS . $className . PHP_EXT;
+            $loadClass   = $className;
         } else {
             // Load main model
             if (is_string($argument)) {

@@ -116,17 +116,4 @@ class VSMenuModel extends VSBinaryTree
 
         return true;
     }
-
-    public function setStatus($id = 0, $status = 0)
-    {
-        $item   = $this->getMenu($id);
-        $result = $this->update(array($this->_fieldPrefix . 'status' => $status), array($this->_primaryKey => $item->getId()));
-
-        if ($result === false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình thay đổi tình trạng menu", 'menus_update_status_error');
-        }
-
-        return true;
-    }
-
 }

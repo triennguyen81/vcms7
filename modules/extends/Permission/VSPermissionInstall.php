@@ -27,7 +27,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Chức năng phân quyền quản trị viên theo nhóm, vai trò, quyền đặc biệt cho từng quản trị viên.");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("1.0"); // Compatible version of CMS
+        $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         $this->_setDependencies('Admin');
         parent::__construct();
@@ -37,9 +37,9 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Quản trị phân quyền')->setIcon('key')
-            ->addMenu('Danh sách quyền','index')->setIcon('list')
-            ->addMenu('Quản lý nhóm','group')->setIcon('group')
-            ->addMenu('Quản trị nhóm quyền','role')->setIcon('user-md')
+            ->addMenu('Danh sách quyền', 'index')->setIcon('list')
+            ->addMenu('Quản lý nhóm', 'group')->setIcon('group')
+            ->addMenu('Quản trị nhóm quyền', 'role')->setIcon('user-md')
         ;
         // Adding settings
 

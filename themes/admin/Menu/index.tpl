@@ -11,62 +11,62 @@
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">
                 {% if not edit %}{{ LANG.t('menus_create_title',"Tạo Menu mới") }}
-                {% else %}{{ LANG.t('menus_edit_title',"Chỉnh sửa Menu: ") }} <b>{{ data.menus_title }}</b>{% endif %}
+                {% else %}{{ LANG.t('menus_edit_title',"Chỉnh sửa Menu: ") }} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
         </div>
         <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
             <div class="box-body">
                 <div class="form-group">
                     <label for="menus_title">{{ LANG.t('menus_title','Tiêu đề') }} <small class="label bg-red">{{ LANG.t('menus_required', 'Bắt buộc') }}</small></label>
-                    <input type="text" class="form-control" id="menus_title" name="menus_title" placeholder="" value="{{ data.menus_title }}">
+                    <input type="text" class="form-control" id="menus_title" name="menus_title" placeholder="" value="{{ data.getTitle }}">
                 </div>
                 <div class="form-group">
                     <label>{{ LANG.t('menus_parent',"Menu cha") }} <small class="label bg-red">{{ LANG.t('menus_required', 'Bắt buộc') }}</small></label>
                     <select class="form-control select2" id="menus_parent_id" name="menus_parent_id">
                         {% for key, row in list %}
-                        <option value="{{ row.getId }}"{% if row.getId == data.menus_parent_id %} selected{% endif %}>{{ row.getMenuTitle(levels[key]) }}</option>
+                        <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getMenuTitle(levels[key]) }}</option>
                         {% endfor %}
                     </select>
                     <p class="help-block">{{ LANG.t('menus_parent_help',"Chọn menu cha") }}</p>
                 </div>
                 <div class="form-group">
                     <label for="menus_key">{{ LANG.t('menus_key','Khóa') }}</label>
-                    <input type="text" class="form-control" id="menus_key" name="menus_key" placeholder="" value="{{ data.menus_key }}"/>
+                    <input type="text" class="form-control" id="menus_key" name="menus_key" placeholder="" value="{{ data.getKey }}"/>
                 </div>
                 <div class="form-group">
                     <label for="menus_object_type">{{ LANG.t('menus_object_type','Loại đối tượng') }}</label>
-                    <input type="text" class="form-control" id="menus_object_type" name="menus_object_type" placeholder="" value="{{ data.menus_object_type }}"/>
+                    <input type="text" class="form-control" id="menus_object_type" name="menus_object_type" placeholder="" value="{{ data.getObjectType }}"/>
                 </div>
                 <div class="form-group">
                     <label for="menus_item_id">{{ LANG.t('menus_item_id','Id đối tượng') }}</label>
-                    <input type="text" class="form-control" id="menus_item_id" name="menus_item_id" placeholder=""/>
+                    <input type="text" class="form-control" id="menus_item_id" name="menus_item_id" placeholder="{{ data.getItemId }}"/>
                 </div>
                 <div class="form-group">
                     <label for="menus_display_level">{{ LANG.t('menus_display_level','Cấp hiển thị') }}</label>
-                    <input type="text" class="form-control" id="menus_display_level" name="menus_display_level" placeholder="" value="{{ data.menus_display_level }}"/>
+                    <input type="text" class="form-control" id="menus_display_level" name="menus_display_level" placeholder="" value="{{ data.getDisplayLevel }}"/>
                 </div>
                 <div class="form-group">
                     <label for="menus_url">{{ LANG.t('menus_url','Link') }}</label>
-                    <input type="text" class="form-control" id="menus_url" name="menus_url" placeholder="" value="{{ data.menus_url }}"/>
+                    <input type="text" class="form-control" id="menus_url" name="menus_url" placeholder="" value="{{ data.getUrl }}"/>
                 </div>
                 <div class="form-group">
                     <label for="menus_target">{{ LANG.t('menus_target','Cách mở') }}</label>
                     <select class="form-control select2" id="menus_target" name="menus_target">
-                        <option value="2" {% if data.menus_target == 2 %} selected{% endif %}>{{ LANG.t('menus_self','Cùng trang') }}</option>
-                        <option value="1" {% if data.menus_target == 1 %} selected{% endif %}>{{ LANG.t('menus_blank','Trang mới') }}</option>
+                        <option value="2" {% if data.getTarget == 2 %} selected{% endif %}>{{ LANG.t('menus_self','Cùng trang') }}</option>
+                        <option value="1" {% if data.getTarget == 1 %} selected{% endif %}>{{ LANG.t('menus_blank','Trang mới') }}</option>
                     </select>
                 </div>
                 <div class="row">
                     <div class="col-xs-4"><label>{{ LANG.t('menus_status','Trạng thái') }}</label>
                         <div class="checkbox">
                             <input type="hidden" name="menus_status" value="0">
-                            <input type="checkbox" id="menus_status" name="menus_status" class="minimal" value="1" {% if not data or data.menus_status %} checked {% endif %}> {{ LANG.t('menus_active',"Kích hoạt") }}
+                            <input type="checkbox" id="menus_status" name="menus_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {{ LANG.t('menus_active',"Kích hoạt") }}
                         </div>
                     </div>
                 </div>
             </div>
             <!-- /.box-body -->
-            {% if data.menus_id %}<input type="hidden" id="menus_id" name="menus_id" value="{{ data.menus_id }}" />{% endif %}
+            {% if data.getId %}<input type="hidden" id="menus_id" name="menus_id" value="{{ data.getId }}" />{% endif %}
             <div class="box-footer">
                 <button type="submit" class="btn btn-primary">{{ LANG.t('menus_save','Lưu') }}</button>
                 <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{{ LANG.t('menus_cancel',"Bỏ qua") }}</button>

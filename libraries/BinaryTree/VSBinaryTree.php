@@ -989,9 +989,9 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException(__METHOD__ . " - The node with specfied id are root");
         }
 
-        if ($node->isLeaf()) {
-            throw new VSException(__METHOD__ . " - Node wanted to delete must be a leaf");
-        }
+        /*if ($node->isLeaf()) {
+        throw new VSException(__METHOD__ . " - Node wanted to delete must be a leaf");
+        }*/
 
         $result = $this->delete($node->getId());
         if (!$result) {

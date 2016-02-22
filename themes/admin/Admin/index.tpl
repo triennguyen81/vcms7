@@ -11,7 +11,7 @@
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">
                 {% if not edit %}{{ LANG.t('admin_create_title',"Tạo Admin mới") }}
-                {% else %}{{ LANG.t('admin_edit_title',"Chỉnh sửa Admin: ") }} <b>{{ data.admin_email }}</b>{% endif %}
+                {% else %}{{ LANG.t('admin_edit_title',"Chỉnh sửa Admin: ") }} <b>{{ data.getEmail }}</b>{% endif %}
             </h3>
         </div>
         <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">

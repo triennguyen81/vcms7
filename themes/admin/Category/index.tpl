@@ -11,14 +11,14 @@
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">
                 {% if not edit %}{{ LANG.t('categories_create_title',"Tạo Danh mục mới") }}
-                {% else %}{{ LANG.t('categories_edit_title',"Chỉnh sửa Danh mục: ") }} <b>{{ data.categories_title }}</b>{% endif %}
+                {% else %}{{ LANG.t('categories_edit_title',"Chỉnh sửa Danh mục: ") }} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
         </div>
         <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
             <div class="box-body">
                 <div class="form-group">
                     <label for="categories_title">{{ LANG.t('categories_title','Tiêu đề') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
-                    <input type="text" class="form-control" id="categories_title" name="categories_title" placeholder="" value="{{ data.categories_title }}">
+                    <input type="text" class="form-control" id="categories_title" name="categories_title" placeholder="" value="{{ data.getTitle }}">
                 </div>
                 <div class="form-group">
                     <label for="categories_slug">{{ LANG.t('categories_slug','SEO link') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
@@ -28,46 +28,51 @@
                     <label>{{ LANG.t('categories_parent',"Danh mục cha") }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
                     <select class="form-control select2" id="categories_parent_id" name="categories_parent_id">
                         {% for key, row in list %}
-                        <option value="{{ row.getId }}"{% if row.getId == data.categories_parent_id %} selected{% endif %}>{{ row.getCategoryTitle(levels[key]) }}</option>
+                        <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getCategoryTitle(levels[key]) }}</option>
                         {% endfor %}
                     </select>
                     <p class="help-block">{{ LANG.t('categories_parent_help',"Chọn menu cha") }}</p>
                 </div>
                 <div class="form-group">
                     <label for="categories_key">{{ LANG.t('categories_key','Khóa') }}</label>
-                    <input type="text" class="form-control" id="categories_key" name="categories_key" placeholder="" value="{{ data.categories_key }}"/>
+                    <input type="text" class="form-control" id="categories_key" name="categories_key" placeholder="" value="{{ data.getKey }}"/>
                 </div>
                 <div class="form-group">
                     <label for="categories_modules_class">{{ LANG.t('categories_modules_class','Tên lớp module') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
-                    <input type="text" class="form-control" id="categories_modules_class" name="categories_modules_class" placeholder=""/>
+                    <input type="text" class="form-control" id="categories_modules_class" name="categories_modules_class" placeholder="" value="{{ data.getModuleClass }}"/>
                 </div>
                 <div class="form-group">
                     <label for="categories_intro">{{ LANG.t('categories_intro','Intro') }}</label>
-                    <textarea rows="3" class="form-control" id="categories_intro" name="categories_intro" placeholder=""></textarea>
+                    <textarea rows="3" class="form-control" id="categories_intro" name="categories_intro" placeholder="">{{ data.getIntro }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="category_data_content">{{ LANG.t('category_data_content','Nội dung') }}</label>
+                    <textarea rows="3" class="form-control" id="category_data_content" name="category_data_content" placeholder="">{{ categoryData.getContent }}</textarea>
                 </div>
                 <div class="form-group">
                     <label for="categories_title_tag">{{ LANG.t('categories_title_tag','Tag tiêu đề') }}</label>
-                    <input type="text" class="form-control" id="categories_title_tag" name="categories_title_tag" placeholder=""/>
+                    <input type="text" class="form-control" id="categories_title_tag" name="categories_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
                 </div>
                 <div class="form-group">
                     <label for="categories_keyword">{{ LANG.t('categories_keyword','Từ khóa') }}</label>
-                    <input type="text" class="form-control" id="categories_keyword" name="categories_keyword" placeholder=""/>
+                    <input type="text" class="form-control" id="categories_keyword" name="categories_keyword" placeholder="" value="{{ data.getKeyword }}"/>
                 </div>
                 <div class="form-group">
                     <label for="categories_description">{{ LANG.t('categories_description','Mô tả') }}</label>
-                    <input type="text" class="form-control" id="categories_description" name="categories_description" placeholder=""/>
+                    <input type="text" class="form-control" id="categories_description" name="categories_description" placeholder="" value="{{ data.getDescription }}"/>
                 </div>
                 <div class="row">
                     <div class="col-xs-4"><label>{{ LANG.t('categories_status','Trạng thái') }}</label>
                         <div class="checkbox">
                             <input type="hidden" name="categories_status" value="0">
-                            <input type="checkbox" id="categories_status" name="categories_status" class="minimal" value="1" {% if not data or data.categories_status %} checked {% endif %}> {{ LANG.t('categories_active',"Kích hoạt") }}
+                            <input type="checkbox" id="categories_status" name="categories_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {{ LANG.t('categories_active',"Kích hoạt") }}
                         </div>
                     </div>
                 </div>
             </div>
             <!-- /.box-body -->
-            {% if data.categories_id %}<input type="hidden" id="categories_id" name="categories_id" value="{{ data.categories_id }}" />{% endif %}
+            {% if data.getId %}<input type="hidden" id="categories_id" name="categories_id" value="{{ data.getId }}" />{% endif %}
+            {% if categoryData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryData.getId }}" />{% endif %}
             <div class="box-footer">
                 <button type="submit" class="btn btn-primary">{{ LANG.t('categories_save','Lưu') }}</button>
                 <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{{ LANG.t('categories_cancel',"Bỏ qua") }}</button>

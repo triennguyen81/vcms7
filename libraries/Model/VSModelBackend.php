@@ -34,57 +34,75 @@ class VSModelBackend extends VSModel
         parent::__construct($this->__db);
     }
 
-    public function remove($itemId = 0) {
-        // Just make sure item exist
-		$item = $this->getItem($itemId);
-
-        if(!$this->delete($itemId)) {
-            throw new VSException(
-                "Có lỗi xảy ra trong quá trình xoá đối tượng",
-                'global_item_delete_error'
-            );
-        }
-
-		return true;
-	}
-
-    public function edit($itemId = 0, $data = array()) {
-        $item = $this->getItem($itemId);
-
-        if(count($data) < 0) {
-            throw new VSException(
-                "Không nhận được dữ liệu để cập nhật",
-                'global_item_update_no_data'
-            );
-        }
-
-        $item->init($data);
-
-        $result = $this->update($item->getMappingData(),array($this->_primaryKey => $item->getId()));
-        if($result === false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng",'global_update_item_error');
-        }
-
-        return true;
-    }
-
-    public function setStatus($itemId = 0, $status=0) {
-        $data = array($this->_fieldPrefix.'status' => $status);
-        $this->edit($itemId,$data);
-    }
-
-    public function add($data = array()) {
+    /**
+     * Add
+     * @param array $data
+     */
+    public function add($data = array())
+    {
         $this->_entity->init($data);
 
         $itemId = $this->insert($this->_entity->getMappingData());
 
         if (!$itemId) {
-            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng",'global_insert_item_error');
+            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng", 'global_insert_item_error');
         }
 
         $this->_entity->setId($itemId);
 
         return $itemId;
+    }
+
+    /**
+     * Edit
+     * @param  integer $itemId
+     * @param  array   $data
+     * @return boolean
+     */
+    public function edit($itemId = 0, $data = array())
+    {
+        $item = $this->getItem($itemId);
+
+        if (count($data) < 0) {
+            throw new VSException("Không nhận được dữ liệu để cập nhật", 'global_item_update_no_data');
+        }
+
+        $item->init($data);
+
+        $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
+        if ($result === false) {
+            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
+        }
+
+        return true;
+    }
+
+    /**
+     * SetStatus
+     * @param integer $itemId
+     * @param integer $status
+     */
+    public function setStatus($itemId = 0, $status = 0)
+    {
+        $data = array($this->_fieldPrefix . 'status' => $status);
+        $this->edit($itemId, $data);
+    }
+
+    /**
+     * Remove
+     * @param  integer $itemId
+     * @return boolean
+     */
+    public function remove($itemId = 0)
+    {
+        // Just make sure item exist
+        $item = $this->getItem($itemId);
+
+        if (!$this->delete($itemId)) {
+            throw new VSException("Có lỗi xảy ra trong quá trình xoá đối tượng", 'global_item_delete_error');
+        }
+
+        return true;
     }
 
     /**
@@ -96,7 +114,7 @@ class VSModelBackend extends VSModel
     protected function query($sql, $arrayBindWhere = array())
     {
         // Does not allow to query to get schema info
-        $sql = str_replace('information_schema.','',$sql);
+        $sql = str_replace('information_schema.', '', $sql);
 
         return $this->__db->query($sql, $arrayBindWhere);
     }

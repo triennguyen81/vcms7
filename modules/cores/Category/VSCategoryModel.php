@@ -105,7 +105,7 @@ class VSCategoryModel extends VSBinaryTree
         return true;
     }
 
-    public function deleteMenu($id = 0)
+    public function deleteCategory($id = 0)
     {
         // Error deleting?
         if (!$this->_deleteNode($id)) {
@@ -113,18 +113,6 @@ class VSCategoryModel extends VSBinaryTree
         }
 
         unset($this->__data[$id]);
-
-        return true;
-    }
-
-    public function setStatus($id = 0, $status = 0)
-    {
-        $item   = $this->getCategory($id);
-        $result = $this->update(array($this->_fieldPrefix . 'status' => $status), array($this->_primaryKey => $item->getId()));
-
-        if ($result === false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình thay đổi tình trạng Danh mục", 'categories_update_status_error');
-        }
 
         return true;
     }
