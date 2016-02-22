@@ -61,8 +61,11 @@ class VSCategoryDataModel extends VSModelBackend
     public function insertCategoryData($categoryId = 0, $data = array())
     {
         $arr = array(
-            'category_data_categories_id' => $categoryId,
-            'category_data_content'       => $data['category_data_content'],
+            'category_data_categories_id'     => $categoryId,
+            'category_data_content'           => $data['category_data_content'],
+            'category_data_image'             => $data['category_data_image'],
+            'category_data_image_title'       => $data['category_data_image_title'],
+            'category_data_image_description' => $data['category_data_image_description'],
         );
 
         $id = $this->add($arr);
@@ -73,7 +76,10 @@ class VSCategoryDataModel extends VSModelBackend
     public function updateCategoryData($id = 0, $data = array())
     {
         $arr = array(
-            'category_data_content' => $data['category_data_content'],
+            'category_data_content'           => $data['category_data_content'],
+            'category_data_image'             => $data['category_data_image'],
+            'category_data_image_title'       => $data['category_data_image_title'],
+            'category_data_image_description' => $data['category_data_image_description'],
         );
 
         return $this->edit($id, $arr);

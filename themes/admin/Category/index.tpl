@@ -50,6 +50,19 @@
                     <textarea rows="3" class="form-control" id="category_data_content" name="category_data_content" placeholder="">{{ categoryData.getContent }}</textarea>
                 </div>
                 <div class="form-group">
+                    <label for="category_data_image">{{ LANG.t('category_data_image','Hình ảnh') }}</label>
+                    <input type="file" id="category_data_image" name="category_data_image" placeholder=""/>
+                    {% if categoryData.getImage %}{{ categoryData.getImage }}{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="category_data_image_title">{{ LANG.t('category_data_image_title','Tiêu đề Hình ảnh') }}</label>
+                    <input type="text" class="form-control" id="category_data_image_title" name="category_data_image_title" placeholder="" value="{{ categoryData.getImageTitle }}" />
+                </div>
+                <div class="form-group">
+                    <label for="category_data_image_description">{{ LANG.t('category_data_image_description','Mô tả Hình ảnh') }}</label>
+                    <textarea rows="3" class="form-control" id="category_data_image_description" name="category_data_image_description" placeholder="">{{ categoryData.getImageDescription }}</textarea>
+                </div>
+                <div class="form-group">
                     <label for="categories_title_tag">{{ LANG.t('categories_title_tag','Tag tiêu đề') }}</label>
                     <input type="text" class="form-control" id="categories_title_tag" name="categories_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
                 </div>
