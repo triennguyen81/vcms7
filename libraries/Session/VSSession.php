@@ -163,14 +163,4 @@ class VSSession
     {
         return (self::get('user_logged_in') ? true : false);
     }
-
-    /**
-     * Checks if the admin is logged in or not
-     *
-     * @return bool admin's login status
-     */
-    public static function adminIsLoggedIn()
-    {
-        return (self::get('admin_logged_in') ? true : false);
-    }
 }

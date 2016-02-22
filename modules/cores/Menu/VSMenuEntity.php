@@ -8,7 +8,6 @@ class VSMenuEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
     private $__url;
-    private $__title;
 
     /**
      * GetInstance

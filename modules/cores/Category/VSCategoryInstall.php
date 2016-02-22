@@ -27,7 +27,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
         $this->_setDescription("Module quản lý Danh mục dành cho quản trị viên VCMS");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-        $this->_setCMSVersion("1.0"); // Compatible version of CMS
+        $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // ->_setParentClass('SampleClass');
         // ->_setDependencies(array('dep1','dep2'));
         parent::__construct();
@@ -43,19 +43,18 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
         $this->_installerData->setVersion("1.0")
             ->addTable('categories')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của Danh mục')
-            ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Menu trái')
-            ->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('Menu phải')
-            ->addColumn('modules_class')->setVarchar(32)->notNull()->addComment('Tên Class modules')
+            ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Danh mục trái')
+            ->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('Danh mục phải')
+            ->addColumn('key')->setVarchar(32)->addComment('Khóa Danh mục')
+            ->addColumn('modules_class')->setVarchar(32)->notNull()->addComment('Tên lớp modules')
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên Danh mục')
             ->addColumn('slug')->setVarchar(128)->notNull()->addComment('Slug Danh mục')
             ->addColumn('intro')->setVarchar(1024)->addComment('Intro Danh mục')
             ->addColumn('title_tag')->setVarchar(128)->addComment('Tag tiêu đề Danh mục')
             ->addColumn('keyword')->setVarchar(128)->addComment('Từ khóa Danh mục')
             ->addColumn('description')->setVarchar(128)->addComment('Mô tả Danh mục')
-            ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Danh mục')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex(array('parent_id', 'left', 'right', 'modules_class', 'slug'))
-            ->addIndex('slug')->unique()
             ->addIndex('title')->fullText()
             ->addTable('category_data')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('categories_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Danh mục')

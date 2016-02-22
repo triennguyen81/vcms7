@@ -92,6 +92,7 @@ class VSLoad
         VSDebug::log('Loaded: ' . $this->__className);
         require_once $this->__classPath;
         $className = $this->__className;
+        
         return new $className();
     }
 }

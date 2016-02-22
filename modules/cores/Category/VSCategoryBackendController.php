@@ -22,26 +22,28 @@ class VSCategoryBackendController extends VSControllerBackend
 
     public function __construct()
     {
-    	parent::__construct();
+        parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
     }
 
     public function index()
     {
-        $list = $this->model->getAll();
-
+        $list   = $this->model->getTree();
+        $levels = $this->model->getLevels();
         $this->view->make(array(
-            'list' => $list,
+            'list'   => $list,
+            'levels' => $levels,
         ));
     }
 
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'categories_title' => 'required',
+            'categories_title'     => 'required',
+            'categories_parent_id' => 'required',
         ));
 
-        $list = $this->model->getAll();
+        $list = $this->model->getTree();
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -56,7 +58,7 @@ class VSCategoryBackendController extends VSControllerBackend
             $this->model->insertCategory($data);
             $msg = $this->lang->t('categories_add_success', "Thêm Danh mục mới thành công!");
             $this->setMessage($msg);
-            VSRedirect::to('categories');
+            VSRedirect::to('category');
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
@@ -71,15 +73,17 @@ class VSCategoryBackendController extends VSControllerBackend
         $id = $this->request->vs(2);
 
         try {
-            $item             = $this->model->getCategory($id);
-            $data             = $item->getMappingData();
+            $item                  = $this->model->getCategory($id);
+            $data                  = $item->getMappingData();
             $data['categories_id'] = $item->getId();
-            $list             = $this->model->getAll();
+            $list                  = $this->model->getTree();
+            $levels                = $this->model->getLevels();
 
-            $this->view->render('menu/index', array(
-                'list' => $list,
-                'data' => $data,
-                'edit' => true,
+            $this->view->render('category/index', array(
+                'list'   => $list,
+                'levels' => $levels,
+                'data'   => $data,
+                'edit'   => true,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -94,14 +98,16 @@ class VSCategoryBackendController extends VSControllerBackend
             return;
         }
 
-        $list = $this->model->getAll();
-        $data = $this->validate->run($this->request->post(), array(
-            'menus_title' => 'required',
+        $list   = $this->model->getTree();
+        $levels = $this->model->getLevels();
+        $data   = $this->validate->run($this->request->post(), array(
+            'categories_title'     => 'required',
+            'categories_parent_id' => 'required',
         ));
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('menu/index', array(
+            $this->view->render('category/index', array(
                 'data' => $this->request->post(),
                 'list' => $list,
                 'edit' => true,
@@ -114,12 +120,12 @@ class VSCategoryBackendController extends VSControllerBackend
 
         try {
             $this->model->updateCategory($id, $data);
-            $msg = sprintf($this->lang->t('menu_edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
+            $msg = sprintf($this->lang->t('categories_edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
             VSRedirect::to('category');
         } catch (VSException $e) {
-            $this->setErrors(->message());
-            $this->view->render('menu/index', array(
+            $this->setErrors($e->message());
+            $this->view->render('category/index', array(
                 'data' => $data,
                 'list' => $list,
                 'edit' => true,
@@ -134,7 +140,7 @@ class VSCategoryBackendController extends VSControllerBackend
         try {
             $title = $this->model->getCategory($id)->getTitle();
             $this->model->deleteMenu($id);
-            $msg = sprintf(->lang->t('menu_delete_success', "Danh mục %s (#%d) đã được xoá thành công!"), $title, $id);
+            $msg = sprintf($this->lang->t('categories_delete_success', "Danh mục %s (#%d) đã được xoá thành công!"), $title, $id);
             $this->setMessage($msg);
         } catch (VSException $e) {
             $this->setErrors($e->message());

@@ -65,7 +65,7 @@ class VSLanguage extends VSModelBackend {
 		$this->_entity = VSEntity::getInstance()->load($this);
 	}
 
-	public function remove($key) {
+	public function removeItem($key) {
 		return $this->_langItemModel->removeKey($key);
 	}
 

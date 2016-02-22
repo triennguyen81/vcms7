@@ -71,9 +71,42 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $list = $this->model->getAll();
 
+        $groups = $this->__getGroups();
+        $roles = $this->__getRoles();
+
         $this->view->make(array(
             'list' => $list,
+            'groups'    => $groups,
+            'roles' => $roles
         ));
+    }
+
+    private function __getRoles() {
+        $roles = array();
+
+        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
+
+        if($moduleModel->isInstalled('Permission')) {
+            $permissionModel = VSModel::getInstance()->load('VSPermissionModel');
+            $roleModel = VSModel::getInstance()->load($permissionModel,'VSPermissionRoleModel');
+            $roles = $roleModel->getAll(true);
+        }
+
+        return $roles;
+    }
+
+    private function __getGroups() {
+        $groups = array();
+
+        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
+
+        if($moduleModel->isInstalled('Permission')) {
+            $permissionModel = VSModel::getInstance()->load('VSPermissionModel');
+            $groupModel = VSModel::getInstance()->load($permissionModel,'VSPermissionGroupModel');
+            $groups = $groupModel->getAll(true);
+        }
+
+        return $groups;
     }
 
     public function postIndex()
@@ -86,112 +119,125 @@ class VSAdminBackendController extends VSControllerBackend
         ));
 
         $list = $this->model->getAll();
+        $groups = $this->__getGroups();
+        $roles = $this->__getRoles();
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
-            VSRedirect::to('admin');
+            $this->render('admin/index',array(
+                'data'  => $this->model->getEntity($this->request->post()),
+                'list'  => $list,
+                'groups'=> $groups,
+                'roles' => $roles
+            ));
+            return;
         }
 
-        if (!empty($this->model->getAdminByEmail($data['admin_email']))) {
-            $errorMsg = $this->lang->t('admin_exist_error', "Admin này đã tồn tại!");
-            $this->setErrors($errorMsg);
+        try {
+            $data['group_ids'] = $this->request->post('group_ids');
+            $data['role_ids'] = $this->request->post('role_ids');
+            $this->model->insertAdmin($data);
+            $msg = $this->lang->t('admin_add_success', "Thêm Admin mới thành công!");
+            $this->setMessage($msg);
             VSRedirect::to('admin');
         }
-
-        if (!$this->model->insertAdmin($data)) {
-            $errorMsg = $this->lang->t('admin_insert_error', "Có lỗi xảy ra trong quá trình thêm dữ liệu Admin!");
-            $this->setErrors($errorMsg);
-            VSRedirect::to('admin');
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('admin/index',array(
+                'data'  => $this->model->getEntity($data),
+                'list'  => $list,
+                'groups'=> $groups,
+                'roles' => $roles
+            ));
         }
-
-        $msg = $this->lang->t('admin_add_success', "Thêm Admin mới thành công!");
-        $this->setMessage($msg);
-        VSRedirect::to('admin');
     }
 
     public function edit()
     {
         $id   = $this->request->vs(2);
         $list = $this->model->getAll();
-        $item = $this->model->getAdmin($id);
 
-        if (!$item) {
-            $errorMsg = $this->lang->t('admin_insert_error', "Admin mà bạn thao tác không tồn tại!");
-            $this->setErrors($errorMsg);
+        try {
+            $item = $this->model->getAdmin($id);
+            $groups = $this->__getGroups();
+            $roles = $this->__getRoles();
+            $this->view->render('admin/index', array(
+                'list' => $list,
+                'data' => $item,
+                'edit' => true,
+                'groups' => $groups,
+                'roles' => $roles
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
             VSRedirect::to('admin');
         }
-
-        $data             = $item->getMappingData();
-        $data['admin_id'] = $item->getId();
-        $this->view->render('admin/index', array(
-            'list' => $list,
-            'data' => $data,
-            'edit' => true,
-        ));
     }
 
     public function postEdit()
     {
         $id   = $this->request->post('admin_id');
         $list = $this->model->getAll();
-        $item = $this->model->getAdmin($id);
 
-        if (!$item) {
-            $errorMsg = $this->lang->t('admin_insert_error', "Admin mà bạn thao tác không tồn tại!");
-            $this->setErrors($errorMsg);
-            VSRedirect::to('admin' . SLASH . 'edit' . SLASH . $id);
+        try {
+            $item = $this->model->getAdmin($id);
+            $groups = $this->__getGroups();
+            $roles = $this->__getRoles();
+
+            $data = $this->validate->run($this->request->post(), array(
+                'admin_email'      => 'required|valid_email',
+                'admin_first_name' => 'required',
+            ));
+
+            if ($data === false) {
+                $this->setErrors($this->validate->getErrors($this));
+                $this->render('admin/index',array(
+                    'list' => $list,
+                    'data' => $this->model->getEntity($this->request->post()),
+                    'edit' => true,
+                    'groups' => $groups,
+                    'roles'=> $roles
+                ));
+                return;
+            }
+
+            $data['group_ids'] = $this->request->post('group_ids');
+            $data['role_ids'] = $this->request->post('role_ids');
+            $this->model->updateAdmin($id, $data);
+            $msg = sprintf($this->lang->t('admin_edit_success', "Admin %s (#%d) được cập nhật thành công"),
+                $item->getEmail(), $item->getId());
+            $this->setMessage($msg);
+            VSRedirect::to('admin');
         }
-
-        $data = $this->validate->run($this->request->post(), array(
-            'admin_email'      => 'required|valid_email',
-            'admin_first_name' => 'required',
-        ));
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            VSRedirect::to('admin' . SLASH . 'edit' . SLASH . $id);
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('admin/index',array(
+                'list' => $list,
+                'data' => $item,
+                'edit' => true,
+                'groups' => $groups,
+                'roles' => $roles
+            ));
         }
-
-        if (!empty($this->model->getOthersAdminByEmail($data['admin_email'], $item->getId()))) {
-            $errorMsg = $this->lang->t('admin_exist_error', "Admin này đã tồn tại!");
-            $this->setErrors($errorMsg);
-            VSRedirect::to('admin' . SLASH . 'edit' . SLASH . $id);
-        }
-
-        if (!$this->model->updateAdmin($item->getId(), $data)) {
-            $errorMsg = $this->lang->t('admin_update_error', "Có lỗi xảy ra trong quá trình cập nhật dữ liệu Admin!");
-            $this->setErrors($errorMsg);
-            VSRedirect::to('admin' . SLASH . 'edit' . SLASH . $id);
-        }
-
-        $msg = sprintf($this->lang->t('admin_edit_success', "Admin %s (#%d) được cập nhật thành công"),
-            $item->getEmail(), $item->getId());
-        $this->setMessage($msg);
-        VSRedirect::to('admin');
     }
 
     public function delete()
     {
         $id       = $this->request->vs(2);
-        $item     = $this->model->getAdmin($id);
-        $list     = $this->model->getAll();
-        $errorMsg = "";
-        if (!$item) {
-            $errorMsg = $this->lang->t('admin_not_exist', "Admin mà bạn muốn thao tác không tồn tại!");
-            $this->setErrors($errorMsg);
-            VSRedirect::to('admin');
-        }
 
-        $adminEmail = $item->getEmail();
-        if (!$this->model->deleteAdmin($id)) {
-            $errorMsg = sprintf($this->lang->t('admin_delete_error', "Có lỗi xảy ra trong quá trình xoá Admin %s (#%d)!"),
+        try {
+            $item     = $this->model->getAdmin($id);
+            $adminEmail = $item->getEmail();
+            $this->model->deleteAdmin($id);
+            $msg = sprintf($this->lang->t('admin_delete_success', "Admin %s (#%d) đã được xoá thành công!"),
                 $adminEmail, $item->getId());
-            $this->setErrors($errorMsg);
-            VSRedirect::to('admin');
+            $this->setMessage($msg);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
         }
 
-        $msg = sprintf($this->lang->t('admin_delete_success', "Admin %s (#%d) đã được xoá thành công!"),
-            $adminEmail, $item->getId());
-        $this->setMessage($msg);
         VSRedirect::to('admin');
     }
 

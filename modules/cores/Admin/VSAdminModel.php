@@ -11,11 +11,20 @@ class VSAdminModel extends VSModelBackend
     protected $_password   = 'admin_password';
     protected $_status     = 'admin_status';
     private $__data        = array();
+    private $__moduleModel;
+    private $__permissionModel;
+    private $__groupModel;
 
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+        $this->__moduleModel = VSModel::getInstance()->load('VSModuleModel');
+        if($this->__moduleModel->isInstalled('Permission')) {
+            $this->__permissionModel = VSModel::getInstance()->load('VSPermissionModel');
+            $this->__groupModel = VSModel::getInstance()->load($this->__permissionModel,'VSPermissionGroupModel');
+            $this->__roleModel = VSModel::getInstance()->load($this->__permissionModel,'VSPermissionRoleModel');
+        }
     }
 
     public function getAll()
@@ -31,23 +40,31 @@ class VSAdminModel extends VSModelBackend
 
     public function getAdmin($id = 0)
     {
-        $id = intval($id);
+        $admin = $this->getItem($id);
 
-        if (isset($this->__data[$id])) {
-            return $this->__data[$id];
+        if(!$this->__moduleModel->isInstalled('Permission')) return $admin;
+
+        $sql =  "SELECT g.* FROM ".TABLE_PREFIX."admin_groups ag ".
+                "LEFT JOIN ".TABLE_PREFIX."groups g ".
+                "ON g.groups_id=ag.admin_groups_groups_id ".
+                "WHERE ag.admin_groups_admin_id=".$id;
+        $groupData = $this->query($sql);
+        foreach($groupData as $data) {
+            $group = $this->__groupModel->getEntity($data);
+            $admin->addGroup($group);
         }
 
-        $data = $this->get(array(), array($this->_primaryKey => $id));
-
-        if (empty($data)) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - Admin with specified id does not exist: " . __LINE__);
-            return;
+        $sql =  "SELECT r.* FROM ".TABLE_PREFIX."admin_roles ar ".
+                "LEFT JOIN ".TABLE_PREFIX."roles r ".
+                "ON r.roles_id=ar.admin_roles_roles_id ".
+                "WHERE ar.admin_roles_admin_id=".$id;
+        $roleData = $this->query($sql);
+        foreach($roleData as $data) {
+            $role = $this->__roleModel->getEntity($data);
+            $admin->addRole($role);
         }
 
-        $item                         = clone $this->_entity->init(current($data));
-        $this->__data[$item->getId()] = $item;
-
-        return $item;
+        return $admin;
     }
 
     public function getAdminByEmail($email, $status = '')
@@ -59,98 +76,166 @@ class VSAdminModel extends VSModelBackend
         $data = $this->get(array(), $where);
 
         if (empty($data)) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - Admin with specified email does not exist: " . __LINE__);
-            return;
+            return false;
         }
+
         return current($data);
     }
 
-    public function getOthersAdminByEmail($email, $id, $status = '')
+    public function isExisted($email, $id, $status = '')
     {
-        $where = array(
-            $this->_primaryKey . ' <>'    => $id,
-            'AND ' . $this->_email . ' =' => $email,
-        );
+        $where = $this->_primaryKey."<>".intval($id)." AND ".$this->_email."='".$email."'";
         if ($status != '') {
-            $where = array_merge($where, array($this->_status => $status));
+            $where .= " AND ".$this->_status."=".intval($status);
         }
-        $data = $this->get(array(), $where);
 
-        if (empty($data)) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - Admin with specified email does not exist: " . __LINE__);
-            return;
+        $result = $this->count($where);
+
+        if ($result < 1) {
+            return false;
         }
-        return current($data);
+
+        return true;
     }
 
     public function insertAdmin($data = array())
     {
         $item = $this->getAdminByEmail($data[$this->_email]);
+
         if ($item) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - Admin with specified id exist: " . __LINE__);
-            return;
+            throw new VSException("Admin này đã tồn tại!",'admin_exist_error');
         }
 
+        $data[$this->_password] = VSPassword::passwordHash($data[$this->_password]);
         $item = $this->_entity->init($data);
+
+        // Starting transaction
+        $this->start();
         $id   = $this->insert($item->getMappingData());
 
         if (!$id) {
-            return;
+            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu Admin!",'admin_insert_error');
         }
 
-        //Password
-        if (!empty($data[$this->_password])) {
-            $hash   = VSPassword::passwordHash($data[$this->_password]);
-            $result = $this->update(array($this->_password => $hash), array($this->_primaryKey => $id));
+        if(!$this->__moduleModel->isInstalled('Permission')) {
+            $this->end();
+            return $id;
         }
 
+        $this->__addGroups($id, $data['group_ids']);
+        $this->__addRoles($id,$data['role_ids']);
+
+        $this->end();
         return $id;
     }
 
     public function deleteAdmin($id = 0)
     {
-        $item = $this->getAdmin($id);
-        if (!$item) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - Admin with specified id does not exist: " . __LINE__);
-            return;
-        }
-
+        $id = intval($id);
+        // Starting transaction
+        $this->start();
         if (!$this->delete($id)) {
-            return;
+            throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu Admin",'admin_delete_error');
         }
 
-        unset($this->__data[$item->getId()]);
+        if(!$this->__moduleModel->isInstalled('Permission')) {
+            unset($this->__data[$id]);
+            $this->end();
+            return true;
+        }
 
+        $this->__cleanGroups($id);
+        unset($this->__data[$id]);
         return true;
+    }
+
+    private function __addRoles($adminId = 0, $roleIds=array()) {
+        if(count($roleIds) < 1) return; // Do nothing if no group ids
+
+        $sql = "INSERT INTO ".TABLE_PREFIX."admin_roles (admin_roles_admin_id,admin_roles_roles_id) VALUES ";
+        $values = array();
+        foreach($roleIds as $v) {
+            $sql .= "(?,?),";
+            $values[] = $adminId;
+            $values[] = intval($v);
+        }
+
+        $sql = rtrim($sql,",");
+        $result = $this->query($sql,$values);
+        if(!$result) {
+            $this->back();
+            throw new VSException("Có lỗi xảy ra trong quá trình thêm nhóm quyền cho Admin",'admin_insert_role_error');
+        }
+    }
+
+    private function __addGroups($adminId = 0, $groupIds=array()) {
+        if(count($groupIds) < 1) return; // Do nothing if no group ids
+
+        $sql = "INSERT INTO ".TABLE_PREFIX."admin_groups (admin_groups_admin_id,admin_groups_groups_id) VALUES ";
+        $values = array();
+        foreach($groupIds as $v) {
+            $sql .= "(?,?),";
+            $values[] = $adminId;
+            $values[] = intval($v);
+        }
+
+        $sql = rtrim($sql,",");
+        $result = $this->query($sql,$values);
+        if(!$result) {
+            $this->back();
+            throw new VSException("Có lỗi xảy ra trong quá trình thêm Admin vào nhóm",'admin_insert_group_error');
+        }
+    }
+
+    private function __cleanGroups($adminId=0) {
+        $adminId = intval($adminId);
+        // First deleting all admin & group relationship
+        $sqlDelete = "DELETE FROM ".TABLE_PREFIX."admin_groups WHERE admin_groups_admin_id=?";
+        $this->query($sqlDelete,array($adminId));
+    }
+
+    private function __cleanRoles($adminId=0) {
+        $adminId = intval($adminId);
+        // First deleting all admin & group relationship
+        $sqlDelete = "DELETE FROM ".TABLE_PREFIX."admin_roles WHERE admin_roles_admin_id=?";
+        $this->query($sqlDelete,array($adminId));
     }
 
     public function updateAdmin($id = 0, $data = array())
     {
-        $item = $this->getAdmin($id);
-        if (!$item) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - Admin with specified id does not exist: " . __LINE__);
-            return;
+        $id = intval($id);
+        if($this->isExisted($data['admin_email'],$id)) {
+            throw new VSException("Địa chỉ email mà bạn thay đổi trùng với một Admin khác đã tồn tại",'admin_update_duplicate_email');
         }
 
+
+        $item = $this->getAdmin($id);
+        $data[$this->_password] = VSPassword::passwordHash($data[$this->_password]);
         $item   = $this->_entity->init($data);
+        // Starting transaction
+        $this->start();
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
         if ($result === false) {
-            return;
+            $this->back();
+            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Admin",'admin_update_error');
         }
 
-        //Password
-        if (!empty($data[$this->_password])) {
-            $hash   = VSPassword::passwordHash($data[$this->_password]);
-            $result = $this->update(array($this->_password => $hash), array($this->_primaryKey => $id));
-        } else {
-            unset($data[$this->_password]);
+        if(!$this->__moduleModel->isInstalled('Permission')) {
+            $this->end();
+            return true;
         }
 
+        $this->__cleanGroups($id);
+        $this->__addGroups($id, $data['group_ids']);
+        $this->__cleanRoles($id);
+        $this->__addRoles($id, $data['role_ids']);
+
+        $this->end();
         return true;
     }
 
-    public function adminIsLoggedIn()
+    public function isLoggedIn()
     {
-        return VSSession::adminIsLoggedIn();
+        return (VSSession::get('admin_logged_in') ? true : false);
     }
 }

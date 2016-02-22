@@ -29,7 +29,7 @@ class VSSettingBackend extends VSModelBackend
     {
         parent::__construct();
 
-        $this->_entity = clone VSEntity::getInstance()->load($this, 'Setting');
+        $this->_entity = clone VSEntity::getInstance()->load($this);
     }
 
     public function checkKeyExist($key)

@@ -29,7 +29,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("1.0"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
-        //$this->_setDependencies('Admin');
+        $this->_setDependencies('Admin');
         parent::__construct();
     }
 
@@ -37,7 +37,9 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Quản trị phân quyền')->setIcon('key')
-//            ->addMenu('Menu con','actionname')->setIcon('list')
+            ->addMenu('Danh sách quyền','index')->setIcon('list')
+            ->addMenu('Quản lý nhóm','group')->setIcon('group')
+            ->addMenu('Quản trị nhóm quyền','role')->setIcon('user-md')
         ;
         // Adding settings
 
@@ -59,7 +61,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('groups_permissions')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
             ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
             ->addColumn('permissions_id')->setSmallInt(6)->unsigned()->addComment('Id permission')
-            ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ->addCreatedAt()->addUpdatedAt()
             ->addIndex(array('groups_id', 'permissions_id'))
             ->addForeignKey('groups_id', 'id', 'groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addForeignKey('permissions_id', 'id', 'permissions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
@@ -67,8 +69,8 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('admin_groups')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
             ->addColumn('admin_id')->setInt(11)->unsigned()->addComment('Id admin')
             ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
-            ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('admin_id', 'groups_id'))
+            ->addCreatedAt()->addUpdatedAt()
+            ->addIndex(array('admin_id', 'groups_id'))->unique()
             ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addForeignKey('groups_id', 'id', 'groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         // Role schema
@@ -80,7 +82,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('admin_roles')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
             ->addColumn('admin_id')->setInt(11)->unsigned()->addComment('Id admin')
             ->addColumn('roles_id')->setSmallInt(3)->unsigned()->addComment('Id role')
-            ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ->addCreatedAt()->addUpdatedAt()
             ->addIndex(array('admin_id', 'roles_id'))
             ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addForeignKey('roles_id', 'id', 'roles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
@@ -88,7 +90,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('groups_roles')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
             ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
             ->addColumn('roles_id')->setSmallInt(6)->unsigned()->addComment('Id permission')
-            ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ->addCreatedAt()->addUpdatedAt()
             ->addIndex(array('groups_id', 'roles_id'))
             ->addForeignKey('groups_id', 'id', 'groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addForeignKey('roles_id', 'id', 'roles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
