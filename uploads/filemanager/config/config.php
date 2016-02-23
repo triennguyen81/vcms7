@@ -76,7 +76,7 @@ $config = array(
     | with final /
     |
      */
-    'current_path'                            => '/../uploads/editor/',
+    'current_path'                            => '../editor/',
 
     /*
     |--------------------------------------------------------------------------
@@ -87,7 +87,7 @@ $config = array(
     | DO NOT put inside upload folder
     |
      */
-    'thumbs_base_path'                        => '../../uploads/thumbs/',
+    'thumbs_base_path'                        => '../thumbs/',
 
     /*
     |--------------------------------------------------------------------------
