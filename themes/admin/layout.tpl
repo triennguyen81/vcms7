@@ -63,7 +63,9 @@
             </section>
             <!-- Main content -->
             <section class="content">
+                <div class="row">
                 {% block body %}{% endblock %}
+                </div>
             </section>
             <!-- /.content -->
         </div>

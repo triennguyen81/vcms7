@@ -20,40 +20,16 @@
 <script src="{{ VENDOR_THEME_URL }}sisyphus/sisyphus.min.js"></script>
 <!-- Sweetalert -->
 <script src="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.min.js"></script>
-<!-- Sweetalert -->
+<!-- Notie -->
 <script src="{{ VENDOR_THEME_URL }}notie.js/notie.js"></script>
-<!-- Scripts -->
-<script src="{{ ADMIN_THEME_URL }}assets/js/global.js"></script>
 <!-- AdminLTE App -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/dist/js/app.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}blockui/jquery.blockUI.min.js"></script>
-<script>
-$(function() {
-    //iCheck for checkbox and radio inputs
-    $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
-        checkboxClass: 'icheckbox_minimal-blue',
-        radioClass: 'iradio_minimal-blue'
-    });
-    $(".select2").select2();
-    jQuery(function ($) {
-    	$(document).ready(function() {
-    	});
-    });
-});
-
-function blockPage()
-{
-	$.blockUI({
-        message: '<h1>{{ LANG.t("global_block_page_msg", "Processing...") }}</h1>',
-        baseZ: 999999,
-        css: {
-            paddingBottom: '15px'
-        }
-    });
-}
-
-function unBlockPage()
-{
-	$.unblockUI();
-}
+<!-- Tinymce -->
+<script src="{{ VENDOR_THEME_URL }}tinymce/tinymce.min.js"></script>
+<!-- Global -->
+<script src="{{ ADMIN_THEME_URL }}assets/js/global.js"></script>
+<script type="text/javascript">
+	var admin_id 		= "{{ SESSION.get('admin_id') }}";
+	var external_filemanager_path = "{{ BASE_URL }}uploads/filemanager/";
 </script>
