@@ -430,7 +430,7 @@ class VSString
         return $str;
     }
 
-    public static function randText($len = 10)
+    public static function randomText($len = 10)
     {
         $str = 'abcdefghijkl0123456789mnopqrstuvwxyzhijklmnopqrs0123456789tuvwxyzABCDEFGHIJKLM0123456789NOPQRSTUVWXYZ01234567ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 

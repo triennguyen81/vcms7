@@ -24,13 +24,12 @@ class VSAdminBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model              = VSModel::getInstance()->load($this);
-        $this->model_failed_login = VSModel::getInstance()->load($this, 'VSAdminFailedLoginModel');
-        VSAuth::getInstance()->init($this->model, $this->model_failed_login);
     }
 
     public function login()
     {
-        $this->view->make(array());
+        $currentURL = VSSession::get('current_url');
+        $this->view->make(array('current_url' => $currentURL));
     }
 
     public function postLogin()
@@ -41,29 +40,27 @@ class VSAdminBackendController extends VSControllerBackend
         ));
         if ($valid === false) {
             $this->setErrors($this->validate->getErrors($this));
-            VSRedirect::to('admin');
+            VSRedirect::to('admin/login');
         }
         $email    = $this->request->post('email');
         $password = $this->request->post('password');
-        //Root login
-        if (VSAuth::getInstance()->checkRootAuth($email, $password)) {
-            VSRedirect::to('admin');
-        }
-        //Admin login
-        $statusLogin = VSAuth::getInstance()->checkAdminAuth($email, $password);
-        if ($statusLogin === true) {
-            VSRedirect::to('admin');
-        } else {
-            $errorMsg = $statusLogin;
-        }
 
-        $this->setErrors($errorMsg);
-        VSRedirect::to('admin' . SLASH . 'login');
+        try {
+            // If login successfully
+            $this->model->login($email,$password);
+            $currentURL = VSSession::get('current_url');
+            VSSession::forget('current_url');
+            VSRedirect::to($currentURL);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('admin' . SLASH . 'login');
+        }
     }
 
-    public static function logout()
+    public function logout()
     {
-        VSSession::adminLoggedOut();
+        $this->model->logout();
         VSRedirect::to('admin' . SLASH . 'login');
     }
 

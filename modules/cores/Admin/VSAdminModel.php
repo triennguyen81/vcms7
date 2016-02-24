@@ -10,21 +10,99 @@ class VSAdminModel extends VSModelBackend
     protected $_email      = 'admin_email';
     protected $_password   = 'admin_password';
     protected $_status     = 'admin_status';
+    protected $_fieldPrefix = 'admin_';
+
     private $__data        = array();
     private $__moduleModel;
     private $__permissionModel;
     private $__groupModel;
+    private $__loginModel;
 
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
         $this->__moduleModel = VSModel::getInstance()->load('VSModuleModel');
+        $this->__loginModel = VSModel::getInstance()->load($this,'VSAdminLoginModel');
+
         if($this->__moduleModel->isInstalled('Permission')) {
             $this->__permissionModel = VSModel::getInstance()->load('VSPermissionModel');
             $this->__groupModel = VSModel::getInstance()->load($this->__permissionModel,'VSPermissionGroupModel');
             $this->__roleModel = VSModel::getInstance()->load($this->__permissionModel,'VSPermissionRoleModel');
         }
+    }
+
+    public function logout() {
+        $adminId = VSSession::get('admin_id');
+
+        VSSession::forget('admin_id');
+        VSSession::forget('admin_login_token');
+
+        $this->__loginModel->removeLogin($adminId);
+    }
+
+    public function authenticate()
+    {
+        $adminId = VSSession::get('admin_id');
+        $token = VSSession::get('admin_login_token');
+
+        return $this->__loginModel->validate($adminId,$token);
+    }
+
+    private function __createSession($adminId=0) {
+        $randomText = VSString::randomText();
+        $this->__loginModel->addLogin($adminId,$randomText);
+
+        VSSession::set('admin_id', $adminId);
+        VSSession::set('admin_login_token', $randomText);
+    }
+
+    public function login($email, $password) {
+        //Root login
+        if (VSAuth::getInstance()->checkRoot($email, $password)) {
+            $this->__createSession();
+            return true;
+        }
+
+        //Admin login
+        $admin       = $this->getAdminByEmail($email, 1);
+        if(empty($admin))
+            throw new VSException("Admin với email mà bạn cung cấp không tồn tại",'admin_email_not_exist');
+
+        $failedLoginModel = VSModel::getInstance()->load($this,'VSAdminFailedLoginModel');
+        $lastFailedLogin = $failedLoginModel->getLast($admin->getId());
+        if(!empty($lastFailedLogin)) {
+            $lockUntil = strtotime($lastFailedLogin->getLockUntil());
+            $currentTime = time();
+            if($lockUntil > $currentTime) {
+                // Add more failed login
+                $failedLoginModel->addFailedLogin($admin->getId(),$lockUntil);
+                $timeLeft = ceil(($lockUntil - $currentTime)/60); // in minute
+                throw new VSException(
+                    "Tài khoản của bạn đang bị khoá. Vui lòng thử lại trong vòng %d phút",
+                    'admin_locked',
+                    $timeLeft
+                );
+            }
+        }
+
+        if (!VSPassword::verify($password, $admin->getPassword())) {
+            $failedLoginModel->addFailedLogin($admin->getId());
+            throw new VSException("Mật khẩu không đúng. Vui lòng thử lại!","admin_password_incorrect");
+        }
+
+        $this->__createSession($admin->getId());
+        $failedLoginModel->deleteFailedLogin($admin->getId());
+        $this->updateLastLogin($admin['admin_id']);
+    }
+
+    public function updateLastLogin($adminId=0) {
+        if(empty($adminId)) return;
+
+        $this->update(
+            array($this->_fieldPrefix.'last_login' => date('Y-m-d H:i:s')),
+            array($this->_primaryKey => intval($adminId))
+                    );
     }
 
     public function getAll()
@@ -79,10 +157,13 @@ class VSAdminModel extends VSModelBackend
             return false;
         }
 
-        return current($data);
+        $admin = $this->getEntity(current($data));
+        $this->_items[$admin->getId()] = $admin;
+
+        return $admin;
     }
 
-    public function isExisted($email, $id, $status = '')
+    public function checkExist($email, $id, $status = '')
     {
         $where = $this->_primaryKey."<>".intval($id)." AND ".$this->_email."='".$email."'";
         if ($status != '') {
@@ -106,7 +187,7 @@ class VSAdminModel extends VSModelBackend
             throw new VSException("Admin này đã tồn tại!",'admin_exist_error');
         }
 
-        $data[$this->_password] = VSPassword::passwordHash($data[$this->_password]);
+        $data[$this->_password] = VSPassword::hash($data[$this->_password]);
         $item = $this->_entity->init($data);
 
         // Starting transaction
@@ -204,13 +285,13 @@ class VSAdminModel extends VSModelBackend
     public function updateAdmin($id = 0, $data = array())
     {
         $id = intval($id);
-        if($this->isExisted($data['admin_email'],$id)) {
+        if($this->checkExist($data['admin_email'],$id)) {
             throw new VSException("Địa chỉ email mà bạn thay đổi trùng với một Admin khác đã tồn tại",'admin_update_duplicate_email');
         }
 
 
         $item = $this->getAdmin($id);
-        $data[$this->_password] = VSPassword::passwordHash($data[$this->_password]);
+        $data[$this->_password] = VSPassword::hash($data[$this->_password]);
         $item   = $this->_entity->init($data);
         // Starting transaction
         $this->start();
@@ -232,10 +313,5 @@ class VSAdminModel extends VSModelBackend
 
         $this->end();
         return true;
-    }
-
-    public function isLoggedIn()
-    {
-        return (VSSession::get('admin_logged_in') ? true : false);
     }
 }
