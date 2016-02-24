@@ -24,6 +24,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model              = VSModel::getInstance()->load($this);
+        $this->modelPasswordResets = VSModel::getInstance()->load($this->model, 'VSAdminPasswordResetModel');
     }
 
     public function login()
@@ -62,6 +63,70 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $this->model->logout();
         VSRedirect::to('admin' . SLASH . 'login');
+    }
+
+    public function forgotpass()
+    {
+        $this->view->make(array());
+    }
+
+    public function postExisted()
+    {
+        $email  = $this->request->post('email');
+        $result = $this->model->existEmail($this->request->post('email'));
+        echo $result ? 'true' : 'false';
+    }
+
+    public function postForgotpass()
+    {
+        $email = $this->request->post('email');
+        $token = VSString::random(64);
+
+        $result = $this->modelPasswordResets->insertPasswordReset($email, $token);
+        if (empty($result)) {
+            throw new VSException("Có lỗi xảy ra trong quá trình khôi phục mật khẩu!");
+        }
+
+        $mail = new VSMail();
+        $mail->setTo($email)
+            ->setSubject($this->lang->t('admin_forgotpass_email_subject', 'Phục hồi mật khẩu'))
+            ->setMessage("<p>Bạn vui lòng click <a href='" . BASE_URL . BASE_ADMIN . "?vs=admin/resetpass/" . $email . "/" . $token . "' target='_blank'>đường dẫn sau</a> để phục hồi mật khẩu mới!</p>");
+        $mail->send();
+        $msg = $this->lang->t('admin_forgotpass_email_send_success', 'Bạn vui lòng kiểm tra email để phục hồi mật khẩu!');
+        $this->setMessage($msg);
+
+        VSRedirect::to('admin' . SLASH . 'login');
+    }
+
+    public function resetpass()
+    {
+        $email  = $this->request->vs(2);
+        $token  = $this->request->vs(3);
+        $result = $this->modelPasswordResets->existPasswordReset($email, $token);
+        if ($result == false) {
+            $msg = $this->lang->t('admin_resetpass_not_exist_password_reset', 'Mật khẩu khôi phục không tồn tại, bạn vui lòng khôi phục lại!');
+            $this->setMessage($msg);
+            VSRedirect::to('admin' . SLASH . 'login');
+        }
+
+        $this->view->make(array(
+            'email' => $email,
+            'token' => $token,
+        ));
+    }
+
+    public function postResetpass()
+    {
+        $email    = $this->request->post('email');
+        $password = $this->request->post('password');
+
+        $result = $this->model->updatePassword($email, $password);
+        if ($result) {
+            $this->modelPasswordResets->removePasswordReset($email);
+            $msg = $this->lang->t('admin_resetpass_password_success', 'Mật khẩu khôi phục thành công!');
+            $this->setMessage($msg);
+            VSRedirect::to('admin' . SLASH . 'login');
+        }
     }
 
     public function index()

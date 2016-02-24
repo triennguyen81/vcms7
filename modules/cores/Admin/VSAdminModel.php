@@ -163,6 +163,18 @@ class VSAdminModel extends VSModelBackend
         return $admin;
     }
 
+    public function existEmail($email)
+    {
+        $where  = $this->_email . "='" . $email . "' AND " . $this->_status . "=1";
+        $result = $this->count($where);
+
+        if ($result < 1) {
+            return false;
+        }
+
+        return true;
+    }
+
     public function checkExist($email, $id, $status = '')
     {
         $where = $this->_primaryKey."<>".intval($id)." AND ".$this->_email."='".$email."'";
@@ -313,5 +325,13 @@ class VSAdminModel extends VSModelBackend
 
         $this->end();
         return true;
+    }
+
+    public function updatePassword($email, $password)
+    {
+        $newPassword = VSPassword::hash($password);
+        $result      = $this->update(array($this->_password => $newPassword), array($this->_email => $email));
+
+        return $result;
     }
 }

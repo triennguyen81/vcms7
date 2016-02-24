@@ -60,7 +60,15 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('attempted_at')->setDateTime()->notNull()
                     ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian đăng nhập fail')
                 ->addColumn('lock_until')->setDateTime()->notNull()->addComment()
+                ->addCreatedAt()
                 ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                //Password Resets
+            ->addTable('admin_password_resets')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('email')->setVarchar(128)->notNull()->addComment('Email admin')
+                ->addColumn('token')->setVarchar(64)->notNull()->addComment('Token')
+                ->addCreatedAt()
+                ->addIndex('email')
+                ->addForeignKey('email', 'email', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
     }
 }
