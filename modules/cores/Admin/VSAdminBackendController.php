@@ -70,6 +70,12 @@ class VSAdminBackendController extends VSControllerBackend
 
     public function forgotpass()
     {
+        $emailTemplate = VS_ADMIN_THEME_PATH . 'forgotpass' . EMAIL_TPL_EXT;
+        $emailHtml     = new VSMailTemplateParser($emailTemplate);
+        $emailHtml->setVar('email', 'JasonDavis');
+        $emailHtml->setVar('token', 'hfgjhfghsh');
+        echo $emailHtml->output();exit;
+
         $this->view->make(array());
     }
 
