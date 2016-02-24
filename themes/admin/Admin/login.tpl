@@ -4,11 +4,12 @@
 {% block body %}
 <div class="login-box">
     <div class="login-logo">
-        {{ LANG.t('admin_panel','Trang Quản trị') }}
+        {{ LANG.t('admin_panel','Trang Quản Trị') }}
     </div>
     <!-- /.login-logo -->
     <div class="login-box-body">
         <form id="frm" name="frm" action="{{ MODULE_URL }}{{ BASE_ACTION }}" method="post">
+            <input type="hidden" name="current_url" value="{{ current_url }}">
             <div class="form-group has-feedback">
                 <input type="email" class="form-control" id="email" name="email" placeholder="{{ LANG.t('admin_email','Email') }}" autofocus>
                 <span class="glyphicon glyphicon-envelope form-control-feedback"></span>

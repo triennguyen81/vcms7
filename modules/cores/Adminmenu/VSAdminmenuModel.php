@@ -31,8 +31,8 @@ class VSAdminmenuModel extends VSModelBackend
 
     public function setStatus($menuId = 0, $status = 0)
     {
-        $menuItem = $this->getMenu($menuId);
-        $result   = $this->update(array($this->_fieldPrefix . 'status' => $status),
+        $menuItem   = $this->getItem($menuId);
+        $result = $this->update(array($this->_fieldPrefix . 'status' => $status),
             array($this->_primaryKey => $menuItem->getId()));
 
         if ($result === false) {
@@ -71,7 +71,7 @@ class VSAdminmenuModel extends VSModelBackend
 
     public function deleteMenu($menuId = 0)
     {
-        $menuItem = $this->getMenu($menuId);
+        $menuItem = $this->getItem($menuId);
 
         // Saving title so that we can set it back if deleting error later
         $menuTitle = $menuItem->getTitle();
@@ -100,29 +100,6 @@ class VSAdminmenuModel extends VSModelBackend
             throw new VSException(
                 "Không tìm thấy menu với đường dẫn được xác định",
                 'adminmenu_path_not_exist'
-            );
-        }
-
-        $menuItem                        = clone $this->_entity->init(current($menuData));
-        $this->_menu[$menuItem->getId()] = $menuItem;
-
-        return $menuItem;
-    }
-
-    public function getMenu($menuId = 0)
-    {
-        $menuId = intval($menuId);
-
-        if (isset($this->_menu[$menuId])) {
-            return $this->_menu[$menuId];
-        }
-
-        $menuData = $this->get(array(), array($this->_primaryKey => $menuId));
-
-        if (empty($menuData)) {
-            throw new VSException(
-                "Không tìm thấy menu với id được xác định",
-                'adminmenu_not_exist'
             );
         }
 

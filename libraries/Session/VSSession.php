@@ -136,17 +136,6 @@ class VSSession
     }
 
     /**
-     * AdminLoggedIn
-     */
-    public static function adminLoggedIn($id, $name, $email)
-    {
-        self::set('admin_id', $id);
-        self::set('admin_first_name', $name);
-        self::set('admin_email', $email);
-        self::set('admin_logged_in', true);
-    }
-
-    /**
      * AdminLoggedOut
      */
     public static function adminLoggedOut()

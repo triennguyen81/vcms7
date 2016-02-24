@@ -1,7 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block header %}{{ LANG.t('permission_assign_group_index_header',"Phân quyền cho nhóm: ") }} <b>{{ group.getTitle }}</b>{% endblock %}
 {% block body %}
-<div class="row">
 <div class="col-md-4">
     <div class="box box-info">
         <div class="box-header with-border">
@@ -26,41 +25,40 @@
                 <p class="help-block">{{ LANG.t('permission_path_help',"Đường dẫn hệ thống. Ví dụ: controllername/action") }}</p>
             </div>
         </div>
-            <div class="box-footer">
-                <button type="submit" name="submit" class="btn btn-primary">
-                    {{ LANG.t('permission_group_assign_add_btn',"Thêm") }}
-                </button>
-                <button type="reset" class="btn btn-default pull-right">{{ LANG.t('permission_cancel_btn',"Bỏ qua") }}</button>
-            </div>
-        </form>
+        <div class="box-footer">
+            <button type="submit" name="submit" class="btn btn-primary">
+                {{ LANG.t('permission_group_assign_add_btn',"Thêm") }}
+            </button>
+            <button type="reset" class="btn btn-default pull-right">{{ LANG.t('permission_cancel_btn',"Bỏ qua") }}</button>
         </div>
+        </form>
     </div>
-    <div class="col-md-8">
-        <div class="box box-info">
-            <div class="box-header width-border">
-                <i class="fa fa-bars text-light-blue"></i>
-                <h3 class="box-title">{{ LANG.t('permission_current_list',"Danh Sách Quyền") }}</h3>
-            </div>
-            <div class="box-body no-padding">
-                <table class="table">
-                    <tr>
-                    <th style="width: 240px">{{ LANG.t('permission_title') }}</th>
-                    <th>{{ LANG.t('permission_desc') }}</th>
-                    <th style="width: 40px">{{ LANG.t('permission_edit_action',"Sửa") }}</th>
+</div>
+<div class="col-md-8">
+    <div class="box box-info">
+        <div class="box-header width-border">
+            <i class="fa fa-bars text-light-blue"></i>
+            <h3 class="box-title">{{ LANG.t('permission_current_list',"Danh Sách Quyền") }}</h3>
+        </div>
+        <div class="box-body no-padding">
+            <table class="table">
+                <tr>
+                <th style="width: 240px">{{ LANG.t('permission_title') }}</th>
+                <th>{{ LANG.t('permission_desc') }}</th>
+                <th style="width: 40px">{{ LANG.t('permission_edit_action',"Sửa") }}</th>
+            </tr>
+            {% for permission in permissions %}<tr>
+                <td>{% if permission.isRoot %}<b>{{ permission.getTitle }}</b>
+                    {% else %}<i class="fa fa-angle-double-right">&nbsp;</i>{{ permission.getTitle }}{% endif %}</td>
+                <td>{{ permission.getDescription }}</td>
+                <td>
+                    <div class="checkbox">
+                      <input value="{{ permission.getId }}" class="minimal" type="checkbox"{% if group.hasPermissionId(permission.getId) %}checked{% endif %} />
+                  </div>
+                </td>
                 </tr>
-                {% for permission in permissions %}<tr>
-                    <td>{% if permission.isRoot %}<b>{{ permission.getTitle }}</b>
-                        {% else %}<i class="fa fa-angle-double-right">&nbsp;</i>{{ permission.getTitle }}{% endif %}</td>
-                    <td>{{ permission.getDescription }}</td>
-                    <td>
-                        <div class="checkbox">
-                          <input value="{{ permission.getId }}" class="minimal" type="checkbox"{% if group.hasPermissionId(permission.getId) %}checked{% endif %} />
-                      </div>
-                    </td>
-                    </tr>
-                {% endfor %}
-            </table>
-            </div>
+            {% endfor %}
+        </table>
         </div>
     </div>
 </div>
