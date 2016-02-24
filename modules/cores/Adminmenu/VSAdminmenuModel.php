@@ -31,13 +31,8 @@ class VSAdminmenuModel extends VSModelBackend
 
     public function setStatus($menuId = 0, $status = 0)
     {
-<<<<<<< HEAD
         $menuItem   = $this->getItem($menuId);
         $result = $this->update(array($this->_fieldPrefix . 'status' => $status),
-=======
-        $menuItem = $this->getMenu($menuId);
-        $result   = $this->update(array($this->_fieldPrefix . 'status' => $status),
->>>>>>> b8be29e41c262b4384c7f65b1b1af63a045b246b
             array($this->_primaryKey => $menuItem->getId()));
 
         if ($result === false) {
