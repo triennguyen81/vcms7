@@ -2,7 +2,6 @@
 {% block header %}{{ LANG.t('module_install_header',"Module chưa cài đặt") }} {% endblock %}
 {% block body %}
 {% include 'Module/quickcreate.tpl' %}
-<div class="row">
 {% for key, module in umodules %}
 <div class="col-md-4">
     <div class="box box-default">
@@ -17,7 +16,7 @@
         </div>
     </div>
 </div>
-{% endfor %}</div>
+{% endfor %}
 {% endblock %}
 {% block custom_js %}
 <script type="text/javascript">
