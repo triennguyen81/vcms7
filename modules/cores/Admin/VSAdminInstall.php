@@ -42,23 +42,27 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData->setVersion("1.0")
             ->addTable('admin')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('email')->setVarchar(128)->addComment('Email admin')
+            ->addColumn('email')->setVarchar(128)->notNull()->addComment('Email admin')
             ->addColumn('password')->setVarchar(255)->addComment('Mật khẩu admin')
-            ->addColumn('first_name')->setVarchar(32)->addComment('Tên admin')
+            ->addColumn('first_name')->setVarchar(32)->notNull()->addComment('Tên admin')
             ->addColumn('last_name')->setVarchar(32)->addComment('Họ admin')
             ->addColumn('last_login')->setDateTime()->notNull()->addComment('Lần đăng nhập cuối')
-            ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng admin (Bật | Tắt)')
-            ->addColumn('created_at')->setDateTime()->notNull()
-            ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
-            ->addColumn('updated_at')->setDateTime()->notNull()
-            ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
+            ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('email')->unique()
+        //Failed Logins
             ->addTable('admin_failed_logins')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('admin_id')->setInt(11)->unsigned()->notNull()->addComment('Admin Id')
             ->addColumn('ip_address')->setVarchar(255)->notNull()->addComment('Địa chỉ IP')
             ->addColumn('attempted_at')->setDateTime()->notNull()
-            ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
+            ->addCreatedAt()
             ->addForeignKey('admin_id', 'id', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        //Password Resets
+            ->addTable('admin_password_resets')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('email')->setVarchar(128)->notNull()->addComment('Email admin')
+            ->addColumn('token')->setVarchar(64)->notNull()->addComment('Token')
+            ->addCreatedAt()
+            ->addIndex('email')
+            ->addForeignKey('email', 'email', 'admin')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
     }
 }

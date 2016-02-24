@@ -3,7 +3,7 @@
  * Class VSAuth
  */
 
-class VSAuth
+class VSAuth extends VSModelBackend
 {
     private static $__instance = null;
 
@@ -37,12 +37,12 @@ class VSAuth
     /**
      * Init
      * @param  VSModel $model
-     * @param  VSModel $model_failed_login
+     * @param  VSModel $modelFailedLogin
      */
-    public function init($model, $model_failed_login)
+    public function init(&$model, &$modelFailedLogin)
     {
-        $this->model              = $model;
-        $this->model_failed_login = $model_failed_login;
+        $this->model            = $model;
+        $this->modelFailedLogin = $modelFailedLogin;
     }
 
     /**
@@ -56,7 +56,7 @@ class VSAuth
         $data = array(
             'email'  => $email,
             'pass'   => $password,
-            'secure' => sha1(md5($password . 'vs@2014(^!^)')),
+            'secure' => sha1(md5($password . VSSettingBackend::s('global_vcms_key', 'vs@2014(^!^)'))),
         );
         $response = VSRequest::getInstance()->doPost($data, VS_REST_URL . 'user/');
         $result   = json_decode($response->body, true);
@@ -72,7 +72,7 @@ class VSAuth
     {
         $admin       = $this->model->getAdminByEmail($email, 1);
         $loginStatus = $this->getLoginStatus();
-        if ($loginStatus['status'] == 'safe' && !empty($admin['admin_email']) && VSPassword::passwordVerify($password, $admin['admin_password'])) {
+        if ($loginStatus['status'] == 'safe' && !empty($admin['admin_email']) && VSPassword::verify($password, $admin['admin_password'])) {
             VSSession::adminLoggedIn($admin['admin_id'], $admin['admin_first_name'], $admin['admin_email']);
             $this->deleteFailedLogin($admin['admin_id']);
             $this->updateLastLogin($admin['admin_id']);
@@ -105,7 +105,7 @@ class VSAuth
                     'admin_failed_logins_admin_id'   => $admin_id,
                     'admin_failed_logins_ip_address' => $ip_address,
                 );
-                $result = $this->model_failed_login->insert($arr);
+                $result = $this->modelFailedLogin->insert($arr);
                 return true;
             }
         } catch (PDOException $ex) {
@@ -131,8 +131,9 @@ class VSAuth
         $row                            = null;
         $latest_failed_attempt_datetime = null;
         try {
-            $sql     = "SELECT MAX(admin_failed_logins_attempted_at) AS admin_failed_logins_attempted_at FROM vcms_admin_failed_logins";
-            $results = $this->model_failed_login->query($sql);
+            $sql = "SELECT MAX(admin_failed_logins_attempted_at) AS admin_failed_logins_attempted_at FROM vcms_admin_failed_logins";
+            //s($this->modelFailedLogin);exit;
+            $results = $this->modelFailedLogin->query($sql);
             if (!empty($results[0]['admin_failed_logins_attempted_at'])) {
                 //s(current($results));exit;
                 $latest_failed_logins = current($results);
@@ -162,7 +163,7 @@ class VSAuth
         try {
             //get all failed attempst within time frame
             $sql                  = "SELECT * FROM vcms_admin_failed_logins WHERE admin_failed_logins_attempted_at > DATE_SUB(NOW(), INTERVAL " . self::$time_frame_minutes . " MINUTE)";
-            $results              = $this->model_failed_login->query($sql);
+            $results              = $this->modelFailedLogin->query($sql);
             $number_recent_failed = count($results);
             //s($number_recent_failed);exit;
             //reverse order of settings, for iteration
@@ -220,7 +221,7 @@ class VSAuth
     {
         try {
             $where  = array('admin_failed_logins_admin_id' => $admin_id);
-            $result = $this->model_failed_login->massDelete($where);
+            $result = $this->modelFailedLogin->massDelete($where);
         } catch (PDOException $ex) {
             return false;
         }

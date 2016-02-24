@@ -35,7 +35,7 @@ if (!$moduleModel->isInstalled($moduleName)
 
 // Check admin login
 $adminModel = VSModel::getInstance()->load('VSAdminModel');
-if (empty($adminModel->isLoggedIn()) && ($actionName != 'postLogin')) {
+if (empty($adminModel->isLoggedIn()) && (!in_array($actionName, array('postLogin', 'forgotpass', 'postExisted', 'postForgotpass', 'resetpass', 'postResetpass')))) {
     $controllerName = 'VSAdminBackendController';
     $actionName     = 'login';
 }

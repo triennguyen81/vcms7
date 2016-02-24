@@ -8,6 +8,7 @@ class VSAdminFailedLoginModel extends VSModelBackend
     private static $__instance = null;
     protected $_tableName      = TABLE_PREFIX . 'admin_failed_logins';
     protected $_primaryKey     = 'admin_failed_logins_id';
+    protected $_fieldPrefix    = 'admin_failed_logins_';
 
     /**
      * GetInstance
@@ -25,5 +26,7 @@ class VSAdminFailedLoginModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
+
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 }
