@@ -29,6 +29,10 @@ class VSPermissionBackendController extends VSControllerBackend
         $this->roleModel = VSModel::getInstance()->load($this,'VSPermissionRoleModel');
     }
 
+    public function denied() {
+        $this->view->make();
+    }
+
     public function deleteRole() {
         $roleId = $this->request->vs(2);
 

@@ -4,6 +4,8 @@
  */
 
 class VSPermissionEntity extends VSEntity {
+	private $__path = "";
+
     /**
 	 * GetInstance
 	 * @return $__instance
@@ -19,6 +21,14 @@ class VSPermissionEntity extends VSEntity {
     public function __construct()  {
         parent::__construct();
     }
+
+	public function setPath($path="") {
+		$this->__path = trim($path,"/");
+	}
+
+	public function getPath() {
+		return $this->__path;
+	}
 
     public function isRoot() {
         if(strstr(trim($this->getPath(),"/"),"/")) return false;

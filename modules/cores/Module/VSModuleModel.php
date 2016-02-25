@@ -39,7 +39,7 @@ class VSModuleModel extends VSModelBackend
             );
         }
 
-        $moduleItem = $this->getModule($moduleId);
+        $moduleItem = $this->getItem($moduleId);
 
         $moduleClass    = ucfirst($moduleItem->getClass());
         $modulePath     = VSString::getModulePath($moduleClass);
@@ -94,7 +94,7 @@ class VSModuleModel extends VSModelBackend
             );
         }
 
-        $moduleItem = $this->getModule($moduleId);
+        $moduleItem = $this->getItem($moduleId);
 
         $moduleClass    = ucfirst($moduleItem->getClass());
         $modulePath     = VSString::getModulePath($moduleClass);
@@ -228,7 +228,7 @@ class VSModuleModel extends VSModelBackend
         $dependencies     = $installer->getDependencies();
         $uninstalledDeps = array();
         foreach ($dependencies as $dependency) {
-            $depInstalled = $this->isInstalled($dependency);
+            $depInstalled = $this->checkInstall($dependency);
             if ($depInstalled == false) {
                 $uninstalledDeps[] = $dependency;
             }
@@ -425,7 +425,7 @@ class VSModuleModel extends VSModelBackend
 
     public function updateModule($moduleId = 0, $data = array())
     {
-        $moduleItem = $this->getModule($moduleId);
+        $moduleItem = $this->getItem($moduleId);
         $moduleUpdateData = $this->_entity->init($data)->getMappingData();
 
         // Not allow update class and parent id
@@ -591,10 +591,10 @@ class VSModuleModel extends VSModelBackend
         closedir($dir_handle);
     }
 
-    public function isInstalled($moduleClass = "")
+    public function checkInstall($moduleClass = "")
     {
         if (empty($moduleClass)) {
-            VSDebug::log(__METHOD__. " - No module with specified class: " . $moduleClass . __LINE__);
+            VSDebug::log(__METHOD__. " - Module class cannot be empty: " . $moduleClass . __LINE__);
             return false;
         }
 

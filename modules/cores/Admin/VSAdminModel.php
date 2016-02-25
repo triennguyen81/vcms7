@@ -18,6 +18,8 @@ class VSAdminModel extends VSModelBackend
     private $__groupModel;
     private $__loginModel;
 
+    private $__authenticatedAdmin = null;
+
     public function __construct()
     {
         parent::__construct();
@@ -25,7 +27,7 @@ class VSAdminModel extends VSModelBackend
         $this->__moduleModel = VSModel::getInstance()->load('VSModuleModel');
         $this->__loginModel = VSModel::getInstance()->load($this,'VSAdminLoginModel');
 
-        if($this->__moduleModel->isInstalled('Permission')) {
+        if($this->__moduleModel->checkInstall('Permission')) {
             $this->__permissionModel = VSModel::getInstance()->load('VSPermissionModel');
             $this->__groupModel = VSModel::getInstance()->load($this->__permissionModel,'VSPermissionGroupModel');
             $this->__roleModel = VSModel::getInstance()->load($this->__permissionModel,'VSPermissionRoleModel');
@@ -41,12 +43,78 @@ class VSAdminModel extends VSModelBackend
         $this->__loginModel->removeLogin($adminId);
     }
 
+    public function getAuthenticatedAdmin() {
+        return $this->__authenticatedAdmin;
+    }
+
+    private function __loadPermissions() {
+        $admin = $this->__authenticatedAdmin;
+        $adminId = $admin->getId();
+
+        $permissionType = VSSettingBackend::s('permission_type',"Allow");
+        $defaultType = false;
+        $setType = true;
+
+        $permissions = $this->__permissionModel->getAll(true);
+        foreach($permissions as $permission) {
+            $admin->setPermission($permission->getPath(),$defaultType);
+        }
+
+        $agPrefix = "admin_groups_";
+        $gpPrefix = 'groups_permissions_';
+        $pPrefix = 'permissions_';
+        $sql =  "SELECT p.".$pPrefix."path AS path,p.".$pPrefix."id AS id FROM ".TABLE_PREFIX."admin_groups ag ".
+                "LEFT JOIN ".TABLE_PREFIX."groups_permissions gp ON ag.".$agPrefix."groups_id=gp.".$gpPrefix."groups_id ".
+                "LEFT JOIN ".TABLE_PREFIX."permissions p ON gp.".$gpPrefix."permissions_id=p.".$pPrefix."id ".
+                "WHERE ag.".$agPrefix."admin_id=".$adminId." AND p.".$pPrefix.'status=1';
+        $pData1 = $this->query($sql);
+        foreach($pData1 as $data) {
+            $admin->setPermission($data['path'],$setType);
+        }
+
+        $arPrefix = "admin_roles_";
+        $grPrefix = "groups_roles_";
+        $sql =  "SELECT p.".$pPrefix."path AS path,p.".$pPrefix."id AS id FROM ".TABLE_PREFIX."admin_roles ar ".
+                "LEFT JOIN ".TABLE_PREFIX."groups_roles gr ON gr.".$grPrefix."roles_id=ar.".$arPrefix."roles_id ".
+                "LEFT JOIN ".TABLE_PREFIX."groups_permissions gp ON gp.".$gpPrefix."groups_id=gr.".$grPrefix."groups_id ".
+                "LEFT JOIN ".TABLE_PREFIX."permissions p ON p.".$pPrefix."id=gp.".$gpPrefix."permissions_id ".
+                "WHERE ar.".$arPrefix."admin_id=".$adminId." AND p.".$pPrefix.'status=1';
+        $pData2 = $this->query($sql);
+        foreach($pData2 as $data) {
+            $admin->addPermission($data['path'],$setType);
+        }
+    }
+
+    private function __loadAdmin() {
+        $adminId = intval(VSSession::get('admin_id'));
+
+        if($adminId == 0) {
+            $adminData = array(
+                'admin_id' => $adminId,
+                'admin_email' => 'root@vietsol.net',
+                'admin_first_name' => 'Root'
+            );
+            $this->__authenticatedAdmin = $this->getEntity($adminData);
+            return;
+        }
+
+        $this->__authenticatedAdmin = $this->getItem($adminId);
+        if(!$this->__moduleModel->checkInstall('Permission')) {
+            return;
+        }
+
+        $this->__loadPermissions();
+    }
+
     public function authenticate()
     {
         $adminId = VSSession::get('admin_id');
         $token = VSSession::get('admin_login_token');
 
-        return $this->__loginModel->validate($adminId,$token);
+        $result = $this->__loginModel->validate($adminId,$token);
+        if($result === true) $this->__loadAdmin();
+
+        return $result;
     }
 
     private function __createSession($adminId=0) {
@@ -93,7 +161,7 @@ class VSAdminModel extends VSModelBackend
 
         $this->__createSession($admin->getId());
         $failedLoginModel->deleteFailedLogin($admin->getId());
-        $this->updateLastLogin($admin['admin_id']);
+        $this->updateLastLogin($admin->getId());
     }
 
     public function updateLastLogin($adminId=0) {
@@ -120,7 +188,7 @@ class VSAdminModel extends VSModelBackend
     {
         $admin = $this->getItem($id);
 
-        if(!$this->__moduleModel->isInstalled('Permission')) return $admin;
+        if(!$this->__moduleModel->checkInstall('Permission')) return $admin;
 
         $sql =  "SELECT g.* FROM ".TABLE_PREFIX."admin_groups ag ".
                 "LEFT JOIN ".TABLE_PREFIX."groups g ".
@@ -210,7 +278,7 @@ class VSAdminModel extends VSModelBackend
             throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu Admin!",'admin_insert_error');
         }
 
-        if(!$this->__moduleModel->isInstalled('Permission')) {
+        if(!$this->__moduleModel->checkInstall('Permission')) {
             $this->end();
             return $id;
         }
@@ -231,7 +299,7 @@ class VSAdminModel extends VSModelBackend
             throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu Admin",'admin_delete_error');
         }
 
-        if(!$this->__moduleModel->isInstalled('Permission')) {
+        if(!$this->__moduleModel->checkInstall('Permission')) {
             unset($this->__data[$id]);
             $this->end();
             return true;
@@ -313,7 +381,7 @@ class VSAdminModel extends VSModelBackend
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Admin",'admin_update_error');
         }
 
-        if(!$this->__moduleModel->isInstalled('Permission')) {
+        if(!$this->__moduleModel->checkInstall('Permission')) {
             $this->end();
             return true;
         }

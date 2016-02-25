@@ -6,9 +6,9 @@
 class VSAdminEntity extends VSEntity
 {
     private static $__instance = null;
-    private $__lang;
     private $__groups = array();
     private $__roles = array();
+    private $__permissions = array();
 
     /**
      * GetInstance
@@ -25,7 +25,42 @@ class VSAdminEntity extends VSEntity
 
     public function __construct()
     {
-        $this->__lang = VSLanguageBackend::getInstance();
+    }
+
+    public function setPermission($path,$type) {
+        if(empty($path))
+            throw new VSException(__METHOD__." - Path cannot be empty to add permission");
+
+        $this->__permissions[$path] = $type;
+    }
+
+    public function hasPermission($path) {
+        if($this->__isRoot()) return true;
+
+        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
+        if(!$moduleModel->checkInstall('Permission')) return true;
+
+        $pathParts = explode("/",$path);
+        $permissionType = VSSettingBackend::s('permission_type',"Allow");
+        if($permissionType == 'Allow') $notDefine = true;
+        else $notDefine = false;
+
+        // Not set permission case
+        if(!isset($this->__permissions[$pathParts[0]])) return $notDefine;
+
+        // Checking first level (permission for controller)
+        if($this->__permissions[$pathParts[0]] === false) return false;
+
+        // Checking detail permission
+        if(!isset($this->__permissions[$path])) return $notDefine;
+
+        return $this->__permissions[$path];
+    }
+
+    private function __isRoot() {
+        if($this->getEmail() == 'root@vietsol.net' && $this->getFirstName() == 'Root') return true;
+
+        return false;
     }
 
     public function hasRole($roleId) {

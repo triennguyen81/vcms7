@@ -4,6 +4,7 @@
         <!-- sidebar menu: : style can be found in sidebar.less -->
         <ul class="sidebar-menu">
             {% for menu in MENU %}
+            {% if ADMIN.hasPermission(menu.getPath) %}
             <li class="{% if not menu.getPath() %}treeview{% endif %}{%if menu.isActive() %}active{% endif %}">
                 <a href="{% if not menu.getPath() %}#{% else %}{{ BASE_URL }}{{ BASE_ADMIN }}?vs={{ menu.getPath() }}{% endif %}">
                     <i class="fa {{ menu.getIcon() }}"></i> <span>{{ menu.getTitle() }}</span>
@@ -15,6 +16,7 @@
                 {% endfor %}</ul>
                 {% endif %}
             </li>
+            {% endif %}
             {% endfor %}
         </ul>
     </section>
