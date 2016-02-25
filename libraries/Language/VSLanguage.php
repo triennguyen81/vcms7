@@ -59,6 +59,10 @@ class VSLanguage extends VSModelBackend {
 		$this->_langItemModel->setLangType($this->__langType);
 	}
 
+	public function getLanguage() {
+		return $this->__language;
+	}
+
 	public function __construct() {
 		parent::__construct();
 

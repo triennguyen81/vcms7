@@ -50,7 +50,7 @@
             </div>
             <div class="form-group">
                 <label>{{ LANG.t('helper_content',"Nội dung") }}</label>
-                <textarea></textarea>
+                <textarea name="helpers_content">{{ helperdata.getContent }}</textarea>
             </div>
         </div>
         <div class="box-footer">

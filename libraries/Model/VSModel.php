@@ -126,7 +126,7 @@ class VSModel
      * @return dataset (array) - same as VSModel::get() data type.
      */
     protected function getPaging($elms = array()) {
-        $pageSize = intval($elms['pagesize']);
+        $pageSize = empty($elms['pagesize'])?null:intval($elms['pagesize']);
         if(empty($pageSize)) {
             $pageSize = VSSettingBackend::s('global_default_pagesize',15);
         }

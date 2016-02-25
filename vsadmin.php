@@ -34,7 +34,8 @@ if ($adminLoginStatus === true) {
     }
 
     if(is_null(VSSession::get('admin_language_id'))) {
-        VSSession::set('admin_language_id',$admin->getLanguagesId());
+        $languageId = $admin->isRoot()?0:$admin->getLanguagesId();
+        VSSession::set('admin_language_id',$languageId);
     }
 
     // Check if module is installed

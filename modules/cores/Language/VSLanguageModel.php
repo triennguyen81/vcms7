@@ -18,7 +18,7 @@ class VSLanguageModel extends VSLanguage
     }
 
     public function deleteLanguage($languageId = 0) {
-        $language = $this->getLanguage($languageId);
+        $language = $this->getItem($languageId);
         // Check if this one is default language
         if($language->isDefault()) {
             throw new VSException(
@@ -54,13 +54,13 @@ class VSLanguageModel extends VSLanguage
             throw new VSException(__METHOD__." - Language id, type, item key must be specified to delete");
         }
 
-        $language = $this->getLanguage($languageId);
+        $language = $this->getItem($languageId);
 
         return $this->_langItemModel->deleteItem($langItemKey,$langType,$language);
     }
 
     public function saveItem($langItemKey, $langItemValue,$languageId, $langType) {
-        $language = $this->getLanguage($languageId);
+        $language = $this->getItem($languageId);
 
         return $this->_langItemModel->saveItem($langItemKey, $langItemValue,$langType,$language);
     }
@@ -85,29 +85,13 @@ class VSLanguageModel extends VSLanguage
         return $this->_langItemModel->getGroups($languageId,$languageType);
     }
 
-    public function getLanguage($languageId=0) {
-        $languageId = intval($languageId);
-
-        if(isset($this->__languages[$languageId])) return $this->__languages[$languageId];
-
-        $languageData = $this->get(array(),array($this->_primaryKey => $languageId));
-        if(empty($languageData)) {
-            throw new VSException("Không tìm thấy ngôn ngữ với id được cung cấp",'language_not_exist');
-        }
-
-        $language = clone $this->_entity->init(current($languageData));
-        $this->__languages[$language->getId()] = $language;
-
-        return $language;
-    }
-
     public function setStatus($languageId = 0, $status=0) {
         $data = array($this->_fieldPrefix.'status' => $status);
         $this->edit($languageId,$data);
     }
 
     public function edit($languageId = 0, $data=array()) {
-        $languageItem = $this->getLanguage($languageId);
+        $languageItem = $this->getItem($languageId);
 
         $languageItem = $this->_entity->init($data);
 

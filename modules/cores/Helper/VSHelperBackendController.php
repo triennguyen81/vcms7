@@ -34,10 +34,10 @@ class VSHelperBackendController extends VSControllerBackend
     }
 
     private function __setStatus($status = 0) {
-        $menuId = $this->request->get('menu_id');
+        $helperId = $this->request->get('item_id');
 
         try {
-            $this->model->setStatus($menuId, $status);
+            $this->model->setStatus($helperId, $status);
             echo 'true';
         }
         catch (VSException $e) {
@@ -46,80 +46,80 @@ class VSHelperBackendController extends VSControllerBackend
     }
 
     public function delete() {
-        $menuId = $this->request->vs(2);
+        $helperId = $this->request->vs(2);
 
         try {
-            $menuTitle = $this->model->getItem($menuId)->getTitle();
-            $this->model->deleteMenu($menuId);
-            $msg = sprintf($this->lang->t('adminmenu_delete_success',"Menu %s (#%d) đã được xoá thành công"),
-                    $menuTitle,$menuId);
+            $menuTitle = $this->model->getItem($helperId)->getTitle();
+            $this->model->deleteMenu($helperId);
+            $msg = sprintf($this->lang->t('helper_delete_success',"Menu %s (#%d) đã được xoá thành công"),
+                    $menuTitle,$helperId);
             $this->setMessage($msg);
         }
         catch(VSException $e) {
             $this->setErrors($e->message());
         }
-        VSRedirect::to('adminmenu');
+        VSRedirect::to('helper');
     }
 
     public function postEdit() {
         if($this->request->post('cancel')) {
-            VSRedirect::to('adminmenu');
+            VSRedirect::to('helper');
             return;
         }
 
         $helpers = $this->model->getAll();
-        $menuData = $this->validate->run($this->request->post(), array(
-            'admin_menus_title' => 'required',
+        $this->validate->filter_rules(array(
+        	'helpers_content' => 'basic_tags'
         ));
-        if($menuData === false) {
+        $helperData = $this->validate->run($this->request->post(), array(
+            'helpers_title' => 'required',
+            'helpers_path' => 'required'
+        ));
+        if($helperData === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('adminmenu/index',array(
-                'menudata'  => $this->request->post(),
-                'menus'     => $helpers,
+            $this->view->render('helper/index',array(
+                'helperdata'  => $this->model->getEntity($this->request->post()),
+                'helpers'     => $helpers,
                 'edit'      => true
             ));
             return;
         }
 
-        $menuId = $this->request->post('admin_menus_id');
-        $menuTitle = $this->request->post('admin_menus_title');
+        $helperId = $this->request->post('helpers_id');
 
         try {
-            $this->model->updateMenu($menuId,$menuData);
-            $msg = sprintf($this->lang->t('adminmenu_edit_success',"Menu %s (#%d) được cập nhật thành công"),
-                    $menuTitle,$menuId);
+            $helper = $this->model->getItem($helperId);
+            $this->model->edit($helperId,$helperData);
+            $msg = sprintf($this->lang->t('helper_edit_success',"Nội dung hướng dẫn %s (#%d) được cập nhật thành công"),
+                    $helper->getTitle(),$helperId);
             $this->setMessage($msg);
-            VSRedirect::to('adminmenu');
+            VSRedirect::to('helper');
         }
         catch(VSException $e) {
             $this->setErrors($e->message());
-            $this->view->render('adminmenu/index',array(
-                'menudata'  => $menuData,
-                'menus'     => $helpers,
+            $this->view->render('helper/index',array(
+                'helperdata'  => $helperData,
+                'helpers'     => $helpers,
                 'edit'      => true
             ));
         }
     }
 
     public function edit() {
-        $menuId = $this->request->vs(2);
+        $helperId = $this->request->vs(2);
 
         try {
-            $menuItem = $this->model->getItem($menuId);
-            $menuData = $menuItem->getMappingData();
-            $menuData['admin_menus_title'] = $menuItem->getTitle();
-            $menuData['admin_menus_id'] = $menuItem->getId();
-
+            $helper = $this->model->getItem($helperId);
             $helpers = $this->model->getAll();
-            $this->view->render('adminmenu/index',array(
-                'menus'     => $helpers,
-                'menudata'  => $menuData,
+            $this->view->render('helper/index',array(
+                'helpers'     => $helpers,
+                'helperdata'  => $helper,
                 'edit'      => true
             ));
         }
         catch(VSException $e) {
             $this->setErrors($e->message());
-            VSRedirect::to('adminmenu');
+            VSRedirect::to('helper');
         }
     }
 
@@ -131,32 +131,36 @@ class VSHelperBackendController extends VSControllerBackend
     }
 
     public function postIndex() {
-        $menuData = $this->validate->run($this->request->post(), array(
-			'admin_menus_title' => 'required',
+        $helperData = $this->validate->run($this->request->post(), array(
+			'helpers_title' => 'required',
+            'helpers_path' => 'required'
 		));
 
         $helpers = $this->model->getAll();
 
-        if ($menuData === false) {
+        if ($helperData === false) {
             $this->setErrors($this->validate->getErrors($this));
 			$this->view->make(array(
-                'menudata'  => $this->request->post(),
-                'menus'     => $helpers
+                'helperdata'  => $this->getEntity($this->request->post()),
+                'helpers'     => $helpers
             ));
             return;
         }
 
         try {
-            $this->model->insertMenu($menuData);
-            $msg = $this->lang->t('adminmenu_add_success',"Thêm menu mới thành công");
+            $helperData['helpers_languages_id'] = $this->lang->getLanguage()->getId();
+            $helperData['helpers_status'] = 'on';
+
+            $this->model->add($helperData);
+            $msg = $this->lang->t('helper_add_success',"Thêm hướng dẫn mới thành công");
             $this->setMessage($msg);
-            VSRedirect::to('adminmenu');
+            VSRedirect::to('helper');
         }
         catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
-                'menudata'  => $menuData,
-                'menus'     => $helpers
+                'helperdata'  => $helperData,
+                'helpers'     => $helpers
             ));
         }
     }

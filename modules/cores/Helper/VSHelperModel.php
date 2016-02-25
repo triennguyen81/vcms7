@@ -28,22 +28,6 @@ class VSHelperModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function setStatus($menuId = 0, $status = 0)
-    {
-        $helper   = $this->getItem($menuId);
-        $result = $this->update(array($this->_fieldPrefix . 'status' => $status),
-            array($this->_primaryKey => $helper->getId()));
-
-        if ($result === false) {
-            throw new VSException(
-                "Có lỗi xảy ra trong quá trình thay đổi tình trạng menu",
-                'adminmenu_update_status_error'
-            );
-        }
-
-        return true;
-    }
-
     public function updateMenu($menuId = 0, $data = array())
     {
         $helper = $this->_entity->init($data);
