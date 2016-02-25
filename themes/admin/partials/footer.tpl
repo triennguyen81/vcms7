@@ -27,6 +27,8 @@
 <script src="{{ VENDOR_THEME_URL }}blockui/jquery.blockUI.min.js"></script>
 <!-- Tinymce -->
 <script src="{{ VENDOR_THEME_URL }}tinymce/tinymce.min.js"></script>
+<!-- Dropzone -->
+<script src="{{ VENDOR_THEME_URL }}dropzone/dist/min/dropzone.min.js"></script>
 <!-- Global -->
 <script src="{{ ADMIN_THEME_URL }}assets/js/global.js"></script>
 <script type="text/javascript">

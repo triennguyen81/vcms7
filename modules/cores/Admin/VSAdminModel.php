@@ -54,14 +54,16 @@ class VSAdminModel extends VSModelBackend
 
     private function __createSession($adminId = 0)
     {
-        $admin      = $this->getItem($adminId);
         $randomText = VSString::randomText();
         $this->__loginModel->addLogin($adminId, $randomText);
 
         VSSession::set('admin_id', $adminId);
         VSSession::set('admin_login_token', $randomText);
-        VSSession::set('admin_first_name', $admin->getFirstName());
-        VSSession::set('admin_email', $admin->getEmail());
+        if (!empty($adminId)) {
+            $admin = $this->getItem($adminId);
+            VSSession::set('admin_first_name', $admin->getFirstName());
+            VSSession::set('admin_email', $admin->getEmail());
+        }
     }
 
     public function login($email, $password)
