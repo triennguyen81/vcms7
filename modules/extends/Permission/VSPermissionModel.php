@@ -15,6 +15,15 @@
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function checkExist($path="") {
+        if(empty($path)) throw new VSException("Path cannot be empty to check exist");
+
+        $result = $this->count($this->_fieldPrefix."path='".$path."'");
+        if($result > 0) return true;
+
+        return false;
+    }
+
     public function getAll($active=false)
     {
         $where = array();

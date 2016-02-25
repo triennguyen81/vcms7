@@ -29,6 +29,32 @@ class VSPermissionBackendController extends VSControllerBackend
         $this->roleModel = VSModel::getInstance()->load($this,'VSPermissionRoleModel');
     }
 
+    public function add() {
+        try {
+            $URL = $this->request->get('url');
+            if(empty($URL)) throw new VSException("Không xác định được URL để thiết lập phân quyền",'permission_add_empty_url');
+
+            $permissionData = array(
+                'permissions_title' => $URL,
+                'permissions_path'   => $URL,
+                'permissions_status'   => 'on'
+            );
+
+            if($this->model->checkExist($URL)) throw new VSException("Đường dẫn này đã được thiết lập phân quyền",'permission_add_exist');
+
+            $this->model->add($permissionData);
+            $msg = $this->lang->t('permission_add_success', "Phân quyền mới được thiết lập thành công");
+            $this->setMessage($msg);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+        VSRedirect::to($URL);
+    }
+
+    public function denied() {
+        $this->view->make();
+    }
+
     public function deleteRole() {
         $roleId = $this->request->vs(2);
 
