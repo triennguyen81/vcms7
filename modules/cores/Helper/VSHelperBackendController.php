@@ -74,7 +74,7 @@ class VSHelperBackendController extends VSControllerBackend
         $helperData = $this->validate->run($this->request->post(), array(
             'helpers_title' => 'required',
             'helpers_path' => 'required'
-        ));
+        ),false);
         if($helperData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('helper/index',array(
@@ -131,10 +131,14 @@ class VSHelperBackendController extends VSControllerBackend
     }
 
     public function postIndex() {
+        $this->validate->filter_rules(array(
+        	'helpers_content' => 'basic_tags'
+        ));
+
         $helperData = $this->validate->run($this->request->post(), array(
 			'helpers_title' => 'required',
             'helpers_path' => 'required'
-		));
+		),false);
 
         $helpers = $this->model->getAll();
 
