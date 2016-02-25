@@ -20,7 +20,8 @@ $actionName     = $actionName ? $actionName : 'index';
 // Check admin login
 $adminModel       = VSModel::getInstance()->load('VSAdminModel');
 $adminLoginStatus = $adminModel->authenticate();
-if ($adminLoginStatus === false && ($actionName != 'postLogin') && (!in_array($actionName, array('postLogin', 'forgotpass', 'postExisted', 'postForgotpass', 'resetpass', 'postResetpass')))) {
+$noLoginRequired = array('login','postLogin', 'forgotpass', 'postExisted', 'postForgotpass', 'resetpass', 'postResetpass');
+if ($adminLoginStatus === false && (!in_array($actionName,$noLoginRequired))) {
     VSSession::set('current_url', VSRequest::vs());
     VSRedirect::to('admin/login');
 }
@@ -30,6 +31,10 @@ if ($adminLoginStatus === true) {
     if (empty($admin)) {
         VSSession::set('current_url', VSRequest::vs());
         VSRedirect::to('admin/login');
+    }
+
+    if(is_null(VSSession::get('admin_language_id'))) {
+        VSSession::set('admin_language_id',$admin->getLanguagesId());
     }
 
     // Check if module is installed

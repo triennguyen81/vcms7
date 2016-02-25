@@ -37,7 +37,13 @@ class VSAuth
             'pass'   => $password,
             'secure' => sha1(md5($password . 'vs@2014(^!^)')),
         );
-        $response = VSRequest::getInstance()->doPost($data, VS_REST_URL . 'user/');
+        try {
+            $response = VSRequest::getInstance()->doPost($data, VS_REST_URL . 'user/');
+        }
+        catch(Exception $e) {
+            return false;
+        }
+
         $result   = json_decode($response->body, true);
         //s($result);exit;
         if ($result['email'] == 'root@vietsol.net' && !empty($result['pass']) && !empty($result['secure'])) {
