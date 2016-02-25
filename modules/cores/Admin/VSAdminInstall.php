@@ -50,7 +50,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('languages_id')->setTinyInt(3)->unsigned()
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('email')->unique()
-            ->addForeignKey('languages_id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE');
+            ->addForeignKey('languages_id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         //Logins
             ->addTable('admin_logins')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('admin_id')->setInt(11)->unsigned()->notNull()->addComment('Admin Id')

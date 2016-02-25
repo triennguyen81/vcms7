@@ -161,7 +161,7 @@ class VSAdminBackendController extends VSControllerBackend
         $groups = $this->__getGroups();
         $roles  = $this->__getRoles();
         $languages = $this->__getLanguages();
-        
+
         $this->view->make(array(
             'list'   => $list,
             'groups' => $groups,
@@ -259,12 +259,15 @@ class VSAdminBackendController extends VSControllerBackend
             $item   = $this->model->getAdmin($id);
             $groups = $this->__getGroups();
             $roles  = $this->__getRoles();
+            $languages = $this->__getLanguages();
+
             $this->view->render('admin/index', array(
                 'list'   => $list,
                 'data'   => $item,
                 'edit'   => true,
                 'groups' => $groups,
                 'roles'  => $roles,
+                'languages' => $languages
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
