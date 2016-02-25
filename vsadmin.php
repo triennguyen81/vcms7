@@ -20,7 +20,7 @@ $actionName     = $actionName ? $actionName : 'index';
 // Check admin login
 $adminModel = VSModel::getInstance()->load('VSAdminModel');
 $adminLoginStatus = $adminModel->authenticate();
-if ($adminLoginStatus === false && ($actionName != 'postLogin') && ($actionName != 'login')) {
+if ($adminLoginStatus === false && ($actionName != 'postLogin') && && (!in_array($actionName, array('postLogin', 'forgotpass', 'postExisted', 'postForgotpass', 'resetpass', 'postResetpass')))) {
     VSSession::set('current_url',VSRequest::vs());
     VSRedirect::to('admin/login');
 }
