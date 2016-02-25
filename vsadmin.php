@@ -18,30 +18,33 @@ $actionName     = $actionName ? $actionName : 'index';
 //echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
 
 // Check admin login
-$adminModel = VSModel::getInstance()->load('VSAdminModel');
+$adminModel       = VSModel::getInstance()->load('VSAdminModel');
 $adminLoginStatus = $adminModel->authenticate();
-if ($adminLoginStatus === false && ($actionName != 'postLogin') && && (!in_array($actionName, array('postLogin', 'forgotpass', 'postExisted', 'postForgotpass', 'resetpass', 'postResetpass')))) {
-    VSSession::set('current_url',VSRequest::vs());
+if ($adminLoginStatus === false && ($actionName != 'postLogin') && (!in_array($actionName, array('postLogin', 'forgotpass', 'postExisted', 'postForgotpass', 'resetpass', 'postResetpass')))) {
+    VSSession::set('current_url', VSRequest::vs());
     VSRedirect::to('admin/login');
 }
 
-if($adminLoginStatus === true) {
+if ($adminLoginStatus === true) {
     $admin = $adminModel->getAuthenticatedAdmin();
-    if(empty($admin)) {
-        VSSession::set('current_url',VSRequest::vs());
+    if (empty($admin)) {
+        VSSession::set('current_url', VSRequest::vs());
         VSRedirect::to('admin/login');
     }
 
     // Check if module is installed
     $moduleModel = VSModel::getInstance()->load('VSModuleModel');
-    $moduleName = VSString::getModuleName($controllerName);
+    $moduleName  = VSString::getModuleName($controllerName);
     if (!$moduleModel->checkInstall($moduleName)
         && $controllerName != 'VSAdminBackendController'
         && $controllerName != 'VSModuleBackendController') {
         VSControllerBackend::getInstance()->setErrors(sprintf(VSLanguageBackend::getInstance()->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
-        if($admin->hasPermission('module/install'))
+        if ($admin->hasPermission('module/install')) {
             VSRedirect::to('module/install');
-        else VSRedirect::to('admin');
+        } else {
+            VSRedirect::to('admin');
+        }
+
     }
     // Load admin menu
     if ($moduleModel->checkInstall('Adminmenu')) {
@@ -50,10 +53,10 @@ if($adminLoginStatus === true) {
     }
 
     $requestPath = VSRequest::getInstance()->vs();
-    $requestPath = trim($requestPath,"/");
-    if(!$admin->hasPermission($requestPath)) {
+    $requestPath = trim($requestPath, "/");
+    if (!$admin->hasPermission($requestPath)) {
         $controllerName = "VSPermissionBackendController";
-        $actionName = "denied";
+        $actionName     = "denied";
     }
 }
 
