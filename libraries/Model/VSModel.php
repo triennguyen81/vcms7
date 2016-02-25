@@ -121,6 +121,31 @@ class VSModel
     }
 
     /**
+     * Get paging dataset
+     * @param $elms (array) - element array with keys: columns, where, order
+     * @return dataset (array) - same as VSModel::get() data type.
+     */
+    protected function getPaging($elms = array()) {
+        $pageSize = intval($elms['pagesize']);
+        if(empty($pageSize)) {
+            $pageSize = VSSettingBackend::s('global_default_pagesize',15);
+        }
+
+        $currentPage = intval(VSRequest::get('page'));
+        if($currentPage < 1) $currentPage = 1;
+
+        $startRow = ($currentPage-1)*$pageSize;
+
+        $columns = empty($elms['columns'])?array():$elms['columns'];
+        $where = empty($elms['where'])?array():$elms['where'];
+        $order = empty($elms['order'])?"":"ORDER BY ".$elms['order'];
+
+        $sql = $order." LIMIT ".$startRow.",".$pageSize;
+
+        return $this->get($columns,$where,$sql);
+    }
+
+    /**
      * Get method
      * @param  array  $columns
      * @param  array  $where

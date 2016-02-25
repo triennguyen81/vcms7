@@ -25,8 +25,6 @@
 <!-- AdminLTE App -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/dist/js/app.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}blockui/jquery.blockUI.min.js"></script>
-<!-- Tinymce -->
-<script src="{{ VENDOR_THEME_URL }}tinymce/tinymce.min.js"></script>
 <!-- Dropzone -->
 <script src="{{ VENDOR_THEME_URL }}dropzone/dist/min/dropzone.min.js"></script>
 <!-- Global -->
