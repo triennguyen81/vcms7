@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/iCheck/all.css">
     <!-- Sweetalert -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.css">
+    <!-- Dropzone -->
+    <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}sweetalert/dist/min/dropzone.min.css">
     <!-- Theme style -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/dist/css/AdminLTE.min.css">
     <!-- AdminLTE Skins. Choose a skin from the css/skins
