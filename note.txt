@@ -41,7 +41,6 @@
 - redirects
     - id, old_url: 1024, new_url: 1024, lang_id
 - admin
-    - add: wrong_times, blocked_time
     - Bật / Tắt
 - admin_logs
     - id, admin_id

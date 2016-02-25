@@ -160,12 +160,22 @@ class VSAdminBackendController extends VSControllerBackend
 
         $groups = $this->__getGroups();
         $roles  = $this->__getRoles();
-
+        $languages = $this->__getLanguages();
+        
         $this->view->make(array(
             'list'   => $list,
             'groups' => $groups,
             'roles'  => $roles,
+            'languages' => $languages
         ));
+    }
+
+    private function __getLanguages() {
+        $languages = array();
+        $languageModel = VSModel::getInstance()->load('VSLanguageModel');
+        $languages = $languageModel->getAll(true);
+
+        return $languages;
     }
 
     private function __getRoles()

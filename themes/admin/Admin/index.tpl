@@ -36,6 +36,16 @@
                     <label for="admin_last_name">{{ LANG.t('admin_last_name','Họ') }}</label>
                     <input type="text" class="form-control" id="admin_last_name" name="admin_last_name" placeholder="" value="{{ data.getLastName }}">
                 </div>
+                {% if languages %}
+                <div class="form-group">
+                    <label for="admin_languages_id">{{ LANG.t('admin_language',"Ngôn ngữ sử dụng") }}</label>
+                    <select class="form-control" name="admin_languages_id">
+                        {% for language in languages %}
+                        <option value="{{ language.getId }}"{% if language.getId == data.getLanguagesId %} selected{% endif %}>{{ language.getNative }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
                 {% if groups %}
                 <div class="form-group">
                     <label for="group_ids[]">{{ LANG.t('admin_group','Nhóm') }}</label>

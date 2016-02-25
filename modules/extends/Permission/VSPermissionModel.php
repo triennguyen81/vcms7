@@ -16,7 +16,7 @@
     }
 
     public function checkExist($path="") {
-        if(empty($path)) throw new VSException("Path cannot be empty to check exist");
+        if(empty($path)) return true;
 
         $result = $this->count($this->_fieldPrefix."path='".$path."'");
         if($result > 0) return true;
