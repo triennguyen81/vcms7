@@ -37,8 +37,10 @@ class VSPermissionBackendController extends VSControllerBackend
             $permissionData = array(
                 'permissions_title' => $URL,
                 'permissions_path'   => $URL,
-                'permissions_path'   => 1
+                'permissions_status'   => 'on'
             );
+
+            if($this->model->checkExist($URL)) throw new VSException("Đường dẫn này đã được thiết lập phân quyền",'permission_add_exist');
 
             $this->model->add($permissionData);
             $msg = $this->lang->t('permission_add_success', "Phân quyền mới được thiết lập thành công");
