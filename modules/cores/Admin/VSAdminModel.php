@@ -160,10 +160,10 @@ class VSAdminModel extends VSModelBackend
 
         $this->__createSession($admin->getId());
         $failedLoginModel->deleteFailedLogin($admin->getId());
-        $this->updateLastLogin($admin->getId());
+        $this->__updateLastLogin($admin->getId());
     }
 
-    public function updateLastLogin($adminId=0) {
+    private function __updateLastLogin($adminId=0) {
         if(empty($adminId)) return;
 
         $this->update(
