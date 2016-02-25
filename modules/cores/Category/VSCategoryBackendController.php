@@ -115,6 +115,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $id     = $this->request->post('categories_id');
         $title  = $this->request->post('categories_title');
         $dataId = $this->request->post('category_data_id');
+        s($_FILES);exit;
 
         try {
             $this->model->updateCategory($id, $data);
