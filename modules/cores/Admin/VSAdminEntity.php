@@ -34,8 +34,17 @@ class VSAdminEntity extends VSEntity
         $this->__permissions[$path] = $type;
     }
 
+    public function isPermissionSetup($path) {
+        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
+        if(!$moduleModel->checkInstall('Permission')) return true;
+
+        $permissionModel = VSModel::getInstance()->load('VSPermissionModel');
+
+        return $permissionModel->checkExist($path);
+    }
+
     public function hasPermission($path) {
-        if($this->__isRoot()) return true;
+        if($this->isRoot()) return true;
 
         $moduleModel = VSModel::getInstance()->load('VSModuleModel');
         if(!$moduleModel->checkInstall('Permission')) return true;
@@ -56,7 +65,7 @@ class VSAdminEntity extends VSEntity
         return $this->__permissions[$path];
     }
 
-    private function __isRoot() {
+    public function isRoot() {
         if($this->getEmail() == 'root@vietsol.net' && $this->getFirstName() == 'Root') return true;
 
         return false;
