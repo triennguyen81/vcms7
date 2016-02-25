@@ -47,7 +47,6 @@ if($adminLoginStatus === true) {
     if ($moduleModel->checkInstall('Adminmenu')) {
         $adminMenus = VSModel::getInstance()->load('VSAdminmenuModel')->getAll(true, true);
         VSView::getInstance()->addGlobal('MENU', $adminMenus);
-        VSView::getInstance()->addGlobal('ADMIN', $admin);
     }
 
     $requestPath = VSRequest::getInstance()->vs();
