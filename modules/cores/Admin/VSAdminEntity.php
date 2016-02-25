@@ -41,8 +41,7 @@ class VSAdminEntity extends VSEntity
         if(!$moduleModel->checkInstall('Permission')) return true;
 
         $pathParts = explode("/",$path);
-        $permissionType = VSSettingBackend::s('permission_type',"Allow");
-        if($permissionType == 'Allow') $notDefine = true;
+        if(PERMISSION_TYPE == 'Allow') $notDefine = true;
         else $notDefine = false;
 
         // Not set permission case

@@ -37,6 +37,8 @@ define('FRONTEND', 'Public');
 define('BACKEND', 'Backend');
 //Install constant
 define('INSTALL', 'Install');
+// Permission type
+define('PERMISSION_TYPE', 'Allow');
 //Get constant
 define('GET', 'GET');
 //Post constant

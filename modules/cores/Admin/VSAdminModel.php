@@ -51,7 +51,6 @@ class VSAdminModel extends VSModelBackend
         $admin = $this->__authenticatedAdmin;
         $adminId = $admin->getId();
 
-        $permissionType = VSSettingBackend::s('permission_type',"Allow");
         $defaultType = false;
         $setType = true;
 
