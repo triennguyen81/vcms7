@@ -3,15 +3,10 @@
  * Class VSMailTemplateParser
  *
  * Create HTML email body while replacing variable placeholders with content using a PHP Array.
- * @package
- * @author Jason Davis
- * @version 1.0
- * @copyright 2015
  */
 
 class VSMailTemplateParser
 {
-
     protected $_openingTag = '{{';
     protected $_closingTag = '}}';
     protected $_emailValues;
@@ -32,7 +27,6 @@ class VSMailTemplateParser
      */
     protected function _setTemplate($emailTemplate)
     {
-
         try
         {
             // Template HTML is stored in a File
@@ -57,7 +51,6 @@ class VSMailTemplateParser
      */
     public function setVar($var_name, $var_value)
     {
-
         try
         {
             // If a key and value are passed in, add it to our $_emailValues Array
@@ -77,7 +70,6 @@ class VSMailTemplateParser
      */
     public function setVars(array $var_array)
     {
-
         try
         {
             if (is_array($var_array)) {
@@ -98,7 +90,6 @@ class VSMailTemplateParser
      */
     public function output()
     {
-
         $html = $this->_emailTemplate;
         foreach ($this->_emailValues as $key => $value) {
             if (isset($value) && $value != '') {
