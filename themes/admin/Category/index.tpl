@@ -47,7 +47,7 @@
                 </div>
                 <div class="form-group">
                     <label for="category_data_content">{{ LANG.t('categories_data_content','Nội dung') }}</label>
-                    <textarea rows="3" class="form-control vcms_tinymce" id="category_data_content" name="category_data_content" placeholder="">{{ categoryData.getContent }}</textarea>
+                    <textarea rows="3" class="form-control vcms-rte" id="category_data_content" name="category_data_content" placeholder="">{{ categoryData.getContent }}</textarea>
                 </div>
                 <div id="actions">
                 <div class="form-group">

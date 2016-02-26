@@ -1,5 +1,5 @@
 Cách sử dụng
-<textarea class="vcms_tinymce"></textarea>
+<textarea class="vcms-rte"></textarea>
 
 <script type="text/javascript">
 var rteHeight = 200;
