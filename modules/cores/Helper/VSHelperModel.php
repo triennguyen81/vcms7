@@ -34,7 +34,10 @@ class VSHelperModel extends VSModelBackend
         if(!empty($this->__helper)) return $this->__helper;
 
         $helperPath = $this->__getHelperPath();
-        $helperData = $this->get(array(),array($this->_fieldPrefix.'path' => $helperPath));
+        $helperData = $this->get(array(),array(
+            $this->_fieldPrefix.'path' => $helperPath,
+            $this->_fieldPrefix.'status' => 1
+        ));
 
         $helper = $this->_entity->init(current($helperData));
         $this->__helper = $helper;
@@ -55,12 +58,12 @@ class VSHelperModel extends VSModelBackend
     }
 
     public function hasContent() {
-        if(!empty($this->__helperPath)) return true;
-        
+        if(!empty($this->__helper)) return true;
+
         $helperPath = $this->__getHelperPath();
 
         try {
-            $result = $this->count($this->_fieldPrefix."path='".$helperPath."'");
+            $result = $this->count($this->_fieldPrefix."path='".$helperPath."' AND ".$this->_fieldPrefix.'status=1');
             if($result > 0) return true;
             return false;
         }
