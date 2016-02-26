@@ -15,6 +15,8 @@ define('INI_EXT', '.ini');
 define('JSON_EXT', '.json');
 //View extension constant
 define('VIEW_EXT', '.tpl');
+//Email template extension constant
+define('EMAIL_TPL_EXT', '.html');
 //Devide constant
 define('SLASH', '/');
 //Table prefix
@@ -35,6 +37,8 @@ define('FRONTEND', 'Public');
 define('BACKEND', 'Backend');
 //Install constant
 define('INSTALL', 'Install');
+// Permission type
+define('PERMISSION_TYPE', 'Allow');
 //Get constant
 define('GET', 'GET');
 //Post constant
@@ -70,19 +74,17 @@ define('VS_VIEWS_CACHE_PATH', VS_CACHE_PATH . 'views' . DS);
 //View Settings path constant
 define('VS_SETTINGS_CACHE_PATH', VS_CACHE_PATH . 'settings' . DS);
 //Theme path constant
-define('VS_THEME_PATH', VS_ROOT_PATH . 'themes' . SLASH);
+define('VS_THEME_PATH', VS_ROOT_PATH . 'themes' . DS);
 //Admin theme path constant
-define('VS_ADMIN_THEME_PATH', VS_THEME_PATH . 'admin' . SLASH);
+define('VS_ADMIN_THEME_PATH', VS_THEME_PATH . 'admin' . DS);
 //Public theme path constant
-define('VS_PUBLIC_THEME_PATH', VS_THEME_PATH . 'public' . SLASH);
+define('VS_PUBLIC_THEME_PATH', VS_THEME_PATH . 'public' . DS);
 //Vendor theme path constant
-define('VS_VENDOR_THEME_PATH', VS_THEME_PATH . 'vendor' . SLASH);
+define('VS_VENDOR_THEME_PATH', VS_THEME_PATH . 'vendor' . DS);
 //Please do not change this value
 define('VS_REST_URL', 'http://rest.vietsol.net/');
 //Vardump library file
 define('VARDUMP_LIBS_PATH', VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT);
-//FCRUD library file
-define('FRUD_LIBS_PATH', VS_VENDOR_PATH . 'fcrud' . DS . 'fcrud' . DS . 'fcrud-class' . PHP_EXT);
 //Error log
 /*
  * E_ALL - All errors and warnings (doesn't include E_STRICT) E_ERROR - fatal run-time errors E_WARNING - run-time warnings (non-fatal errors) E_PARSE - compile-time parse errors E_NOTICE - run-time notices (these are warnings which often result from a bug in your code, but it's possible that it was intentional (e.g., using an uninitialized variable and relying on the fact it's automatically initialized to an empty string) E_STRICT            - run-time notices, enable to have PHP suggest changes to your code which will ensure the best interoperability and forward compatibility of your code E_CORE_ERROR - fatal errors that occur during PHP's initial startup E_CORE_WARNING - warnings (non-fatal errors) that occur during PHP's initial startup E_COMPILE_ERROR - fatal compile-time errors E_COMPILE_WARNING - compile-time warnings (non-fatal errors) E_USER_ERROR - user-generated error message E_USER_WARNING - user-generated warning message E_USER_NOTICE - user-generated notice message Examples: -

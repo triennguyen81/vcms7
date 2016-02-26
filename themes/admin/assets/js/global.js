@@ -24,7 +24,7 @@ function checkAll() {
     });
 }
 
-function submit_form(frm, action, str) {
+function submitForm(frm, action, str) {
     var flag = 1;
     var upd = document.getElementById('selUpdate').value;
     if (upd == 'del' || upd == 'delAll') {
@@ -48,10 +48,35 @@ function doUpdate(url) {
     }
 }
 
-function open_popup(url) {
+function openPopup(url) {
     var w = 880;
     var h = 570;
     var l = Math.floor((screen.width - w) / 2);
     var t = Math.floor((screen.height - h) / 2);
     var win = window.open(url, 'ResponsiveFilemanager', "scrollbars=1,width=" + w + ",height=" + h + ",top=" + t + ",left=" + l);
 }
+
+function blockPage()
+{
+    $.blockUI({
+        message: '<h1>{{ LANG.t("global_block_page_msg", "Processing...") }}</h1>',
+        baseZ: 999999,
+        css: {
+            paddingBottom: '15px'
+        }
+    });
+}
+
+function unBlockPage()
+{
+    $.unblockUI();
+}
+
+jQuery(function ($) {
+    //iCheck for checkbox and radio inputs
+    $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
+        checkboxClass: 'icheckbox_minimal-blue',
+        radioClass: 'iradio_minimal-blue'
+    });
+    $(".select2").select2();
+});

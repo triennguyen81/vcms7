@@ -50,7 +50,7 @@ class VSMenuBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'data' => $this->request->post(),
+                'data' => $this->model->getEntity($this->request->post()),
                 'list' => $list,
             ));
             return;
@@ -64,7 +64,7 @@ class VSMenuBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
-                'data' => $data,
+                'data' => $this->model->getEntity($data),
                 'list' => $list,
             ));
         }
@@ -75,11 +75,9 @@ class VSMenuBackendController extends VSControllerBackend
         $id = $this->request->vs(2);
 
         try {
-            $item             = $this->model->getMenu($id);
-            $data             = $item->getMappingData();
-            $data['menus_id'] = $item->getId();
-            $list             = $this->model->getTree();
-            $levels           = $this->model->getLevels();
+            $data   = $this->model->getItem($id);
+            $list   = $this->model->getTree();
+            $levels = $this->model->getLevels();
 
             $this->view->render('menu/index', array(
                 'list'   => $list,
@@ -95,11 +93,6 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function postEdit()
     {
-        if ($this->request->post('cancel')) {
-            VSRedirect::to('menu');
-            return;
-        }
-
         $list   = $this->model->getTree();
         $levels = $this->model->getLevels();
         $data   = $this->validate->run($this->request->post(), array(
@@ -110,7 +103,7 @@ class VSMenuBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('menu/index', array(
-                'data'   => $this->request->post(),
+                'data'   => $this->model->getEntity($this->request->post()),
                 'list'   => $list,
                 'levels' => $levels,
                 'edit'   => true,
@@ -129,7 +122,7 @@ class VSMenuBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('menu/index', array(
-                'data' => $data,
+                'data' => $this->model->getEntity($data),
                 'list' => $list,
                 'edit' => true,
             ));

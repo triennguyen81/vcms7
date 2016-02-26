@@ -41,7 +41,7 @@ class VSAdminmenuEntity extends VSEntity {
     }
 
     public function removeTitle() {
-        return $this->__lang->remove('adminmenu_item_'.$this->getId());
+        return $this->__lang->removeItem('adminmenu_item_'.$this->getId());
     }
 
     public function hasChild() {

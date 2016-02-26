@@ -23,11 +23,15 @@ class VSLanguageBackend extends VSLanguage
 
     public function __construct()
     {
-        $this->_setLangCode(VSSettingBackend::s('global_admin_lang', $this->__defaultLangCode));
-        $this->_setLangType("admin");
-
         parent::__construct();
+        $languageCode = VSSettingBackend::s('global_admin_lang', $this->__defaultLangCode);
+        $languageId = VSSession::get('admin_language_id');
+        if(!empty($languageId)) {
+            $languageCode = $this->getItem($languageId)->getCode();
+        }
 
+        $this->_setLangCode($languageCode);
+        $this->_setLangType("admin");
         $this->_init();
     }
 }

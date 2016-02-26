@@ -49,7 +49,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
         $menuId = $this->request->vs(2);
 
         try {
-            $menuTitle = $this->model->getMenu($menuId)->getTitle();
+            $menuTitle = $this->model->getItem($menuId)->getTitle();
             $this->model->deleteMenu($menuId);
             $msg = sprintf($this->lang->t('adminmenu_delete_success',"Menu %s (#%d) đã được xoá thành công"),
                     $menuTitle,$menuId);
@@ -105,7 +105,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
         $menuId = $this->request->vs(2);
 
         try {
-            $menuItem = $this->model->getMenu($menuId);
+            $menuItem = $this->model->getItem($menuId);
             $menuData = $menuItem->getMappingData();
             $menuData['admin_menus_title'] = $menuItem->getTitle();
             $menuData['admin_menus_id'] = $menuItem->getId();

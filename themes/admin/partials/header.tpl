@@ -18,16 +18,17 @@
         <div class="navbar-custom-menu">
             <ul class="nav navbar-nav">
                 <!-- User Account: style can be found in dropdown.less -->
+                {% if ADMIN.hasPermission('permission/add') and not ADMIN.isPermissionSetup(REQUEST.vs) %}<li class="dropdown"><a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=permission/add&url={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a></li>{% endif %}
                 <li class="dropdown user user-menu">
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                        <span class="hidden-xs">{{ SESSION.get('admin_first_name') }}</span>
+                        <span class="hidden-xs">{{ ADMIN.getFirstName }}</span>
                     </a>
                     <ul class="dropdown-menu">
                         <!-- Menu Footer-->
                         <li class="user-footer">
-                            {% if SESSION.get('admin_id') != 'root' %}
+                            {% if not ADMIN.isRoot %}
                             <div class="pull-left">
-                                <a href="{{ MODULE_URL }}edit/{{ SESSION.get('admin_id') }}" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
+                                <a href="{{ MODULE_URL }}edit/{{ ADMIN.getId }}" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
                             </div>
                             {% endif %}
                             <div class="pull-right">

@@ -27,14 +27,14 @@ class VSPassword
 
     }
 
-    public static function passwordHash($password)
+    public static function hash($password)
     {
         $hash = password_hash($password, PASSWORD_DEFAULT);
         //s(password_verify($password, $hash) . ' ' . $hash);exit;
         return $hash;
     }
 
-    public static function passwordVerify($password, $hash)
+    public static function verify($password, $hash)
     {
         /*$hash = substr($hash, 0, 60);
         s(password_verify($password, $hash));

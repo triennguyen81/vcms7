@@ -430,13 +430,25 @@ class VSString
         return $str;
     }
 
-    public static function randText($len = 10)
+    public static function randomText($len = 10)
     {
         $str = 'abcdefghijkl0123456789mnopqrstuvwxyzhijklmnopqrs0123456789tuvwxyzABCDEFGHIJKLM0123456789NOPQRSTUVWXYZ01234567ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
         $str = substr(str_shuffle($str), 0, $len);
 
         return $str;
+    }
+
+    public function random($length = 10)
+    {
+        $key  = '';
+        $keys = array_merge(range(0, 9), range('a', 'z'));
+
+        for ($i = 0; $i < $length; $i++) {
+            $key .= $keys[array_rand($keys)];
+        }
+
+        return $key;
     }
 
     public static function moneyToText($number)

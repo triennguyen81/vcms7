@@ -2,7 +2,6 @@
 {% block header %}{{ LANG.t('module_index_header',"Quản lý module") }} {% endblock %}
 {% block body %}
 {% include 'Module/quickcreate.tpl' %}
-<div class="row">
 {% for key, module in modules %}
 <div class="col-md-4"><a name="{{ module.getClass }}"></a>
     <div class="box box-default">
@@ -40,7 +39,7 @@
         </div>
     </div>
 </div>
-{% endfor %}</div>
+{% endfor %}
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}

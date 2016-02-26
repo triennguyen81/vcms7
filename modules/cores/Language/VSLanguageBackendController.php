@@ -117,7 +117,7 @@ class VSLanguageBackendController extends VSControllerBackend
         $languageId = $this->request->vs(2);
 
         try {
-            $language = $this->model->getLanguage($languageId);
+            $language = $this->model->getItem($languageId);
 
             // Getting default language
             $defaultLangCode = $this->setting->s('global_admin_lang','vi');
@@ -186,7 +186,7 @@ class VSLanguageBackendController extends VSControllerBackend
         $languageId = $this->request->vs(2);
 
         try {
-            $languageItem = $this->model->getLanguage($languageId);
+            $languageItem = $this->model->getItem($languageId);
             $langName = $languageItem->getName();
             $this->model->deleteLanguage($languageId);
             $msg = sprintf($this->lang->t('language_delete_success',"Ngôn ngữ %s (#%d) đã được xoá thành công"),
@@ -224,7 +224,7 @@ class VSLanguageBackendController extends VSControllerBackend
 
         $languageId = $this->request->post('languages_id');
         try {
-            $languageItem = $this->model->getLanguage($languageId);
+            $languageItem = $this->model->getItem($languageId);
             $this->model->edit($languageItem->getId(),$languageData);
 
             $msg = sprintf($this->lang->t('language_edit_success',"Ngôn ngữ %s (#%d) được cập nhật thành công"),
@@ -246,7 +246,7 @@ class VSLanguageBackendController extends VSControllerBackend
         $languageId = $this->request->vs(2);
 
         try {
-            $languageItem = $this->model->getLanguage($languageId);
+            $languageItem = $this->model->getItem($languageId);
             $languages = $this->model->getAll();
             $this->view->render('language/index',array(
                 'languages'     => $languages,
@@ -287,7 +287,7 @@ class VSLanguageBackendController extends VSControllerBackend
 
         try {
             $languageId = $this->model->add($languageData);
-            $language = $this->model->getLanguage($languageId);
+            $language = $this->model->getItem($languageId);
         }
         catch (VSException $e) {
             $this->setErrors($e->message());

@@ -10,21 +10,166 @@ class VSAdminModel extends VSModelBackend
     protected $_email      = 'admin_email';
     protected $_password   = 'admin_password';
     protected $_status     = 'admin_status';
+    protected $_fieldPrefix = 'admin_';
+
     private $__data        = array();
     private $__moduleModel;
     private $__permissionModel;
     private $__groupModel;
+    private $__loginModel;
+
+    private $__authenticatedAdmin = null;
 
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
         $this->__moduleModel = VSModel::getInstance()->load('VSModuleModel');
-        if($this->__moduleModel->isInstalled('Permission')) {
+        $this->__loginModel = VSModel::getInstance()->load($this,'VSAdminLoginModel');
+
+        if($this->__moduleModel->checkInstall('Permission')) {
             $this->__permissionModel = VSModel::getInstance()->load('VSPermissionModel');
             $this->__groupModel = VSModel::getInstance()->load($this->__permissionModel,'VSPermissionGroupModel');
             $this->__roleModel = VSModel::getInstance()->load($this->__permissionModel,'VSPermissionRoleModel');
         }
+    }
+
+    public function logout() {
+        $adminId = VSSession::get('admin_id');
+
+        VSSession::forget('admin_id');
+        VSSession::forget('admin_login_token');
+
+        $this->__loginModel->removeLogin($adminId);
+    }
+
+    public function getAuthenticatedAdmin() {
+        return $this->__authenticatedAdmin;
+    }
+
+    private function __loadPermissions() {
+        $admin = $this->__authenticatedAdmin;
+        $adminId = $admin->getId();
+
+        $defaultType = false;
+        $setType = true;
+
+        $permissions = $this->__permissionModel->getAll(true);
+        foreach($permissions as $permission) {
+            $admin->setPermission($permission->getPath(),$defaultType);
+        }
+
+        $agPrefix = "admin_groups_";
+        $gpPrefix = 'groups_permissions_';
+        $pPrefix = 'permissions_';
+        $sql =  "SELECT p.".$pPrefix."path AS path,p.".$pPrefix."id AS id FROM ".TABLE_PREFIX."admin_groups ag ".
+                "LEFT JOIN ".TABLE_PREFIX."groups_permissions gp ON ag.".$agPrefix."groups_id=gp.".$gpPrefix."groups_id ".
+                "LEFT JOIN ".TABLE_PREFIX."permissions p ON gp.".$gpPrefix."permissions_id=p.".$pPrefix."id ".
+                "WHERE ag.".$agPrefix."admin_id=".$adminId." AND p.".$pPrefix.'status=1';
+        $pData1 = $this->query($sql);
+        foreach($pData1 as $data) {
+            $admin->setPermission($data['path'],$setType);
+        }
+
+        $arPrefix = "admin_roles_";
+        $grPrefix = "groups_roles_";
+        $sql =  "SELECT p.".$pPrefix."path AS path,p.".$pPrefix."id AS id FROM ".TABLE_PREFIX."admin_roles ar ".
+                "LEFT JOIN ".TABLE_PREFIX."groups_roles gr ON gr.".$grPrefix."roles_id=ar.".$arPrefix."roles_id ".
+                "LEFT JOIN ".TABLE_PREFIX."groups_permissions gp ON gp.".$gpPrefix."groups_id=gr.".$grPrefix."groups_id ".
+                "LEFT JOIN ".TABLE_PREFIX."permissions p ON p.".$pPrefix."id=gp.".$gpPrefix."permissions_id ".
+                "WHERE ar.".$arPrefix."admin_id=".$adminId." AND p.".$pPrefix.'status=1';
+        $pData2 = $this->query($sql);
+        foreach($pData2 as $data) {
+            $admin->addPermission($data['path'],$setType);
+        }
+    }
+
+    private function __loadAdmin() {
+        $adminId = intval(VSSession::get('admin_id'));
+
+        if($adminId == 0) {
+            $adminData = array(
+                'admin_id' => $adminId,
+                'admin_email' => 'root@vietsol.net',
+                'admin_first_name' => 'Root'
+            );
+            $this->__authenticatedAdmin = $this->getEntity($adminData);
+            return;
+        }
+
+        $this->__authenticatedAdmin = $this->getItem($adminId);
+        if(!$this->__moduleModel->checkInstall('Permission')) {
+            return;
+        }
+
+        $this->__loadPermissions();
+    }
+
+    public function authenticate()
+    {
+        $adminId = VSSession::get('admin_id');
+        $token = VSSession::get('admin_login_token');
+
+        $result = $this->__loginModel->validate($adminId,$token);
+        if($result === true) $this->__loadAdmin();
+
+        return $result;
+    }
+
+    private function __createSession($adminId=0) {
+        $randomText = VSString::randomText();
+        $this->__loginModel->addLogin($adminId,$randomText);
+
+        VSSession::set('admin_id', $adminId);
+        VSSession::set('admin_login_token', $randomText);
+    }
+
+    public function login($email, $password) {
+        //Root login
+        if (VSAuth::getInstance()->checkRoot($email, $password)) {
+            $this->__createSession();
+            return true;
+        }
+
+        //Admin login
+        $admin       = $this->getAdminByEmail($email, 1);
+        if(empty($admin))
+            throw new VSException("Admin với email mà bạn cung cấp không tồn tại",'admin_email_not_exist');
+
+        $failedLoginModel = VSModel::getInstance()->load($this,'VSAdminFailedLoginModel');
+        $lastFailedLogin = $failedLoginModel->getLast($admin->getId());
+        if(!empty($lastFailedLogin)) {
+            $lockUntil = strtotime($lastFailedLogin->getLockUntil());
+            $currentTime = time();
+            if($lockUntil > $currentTime) {
+                // Add more failed login
+                $failedLoginModel->addFailedLogin($admin->getId(),$lockUntil);
+                $timeLeft = ceil(($lockUntil - $currentTime)/60); // in minute
+                throw new VSException(
+                    "Tài khoản của bạn đang bị khoá. Vui lòng thử lại trong vòng %d phút",
+                    'admin_locked',
+                    $timeLeft
+                );
+            }
+        }
+
+        if (!VSPassword::verify($password, $admin->getPassword())) {
+            $failedLoginModel->addFailedLogin($admin->getId());
+            throw new VSException("Mật khẩu không đúng. Vui lòng thử lại!","admin_password_incorrect");
+        }
+
+        $this->__createSession($admin->getId());
+        $failedLoginModel->deleteFailedLogin($admin->getId());
+        $this->__updateLastLogin($admin->getId());
+    }
+
+    private function __updateLastLogin($adminId=0) {
+        if(empty($adminId)) return;
+
+        $this->update(
+            array($this->_fieldPrefix.'last_login' => date('Y-m-d H:i:s')),
+            array($this->_primaryKey => intval($adminId))
+                    );
     }
 
     public function getAll()
@@ -42,7 +187,7 @@ class VSAdminModel extends VSModelBackend
     {
         $admin = $this->getItem($id);
 
-        if(!$this->__moduleModel->isInstalled('Permission')) return $admin;
+        if(!$this->__moduleModel->checkInstall('Permission')) return $admin;
 
         $sql =  "SELECT g.* FROM ".TABLE_PREFIX."admin_groups ag ".
                 "LEFT JOIN ".TABLE_PREFIX."groups g ".
@@ -79,10 +224,25 @@ class VSAdminModel extends VSModelBackend
             return false;
         }
 
-        return current($data);
+        $admin = $this->getEntity(current($data));
+        $this->_items[$admin->getId()] = $admin;
+
+        return $admin;
     }
 
-    public function isExisted($email, $id, $status = '')
+    public function existEmail($email)
+    {
+        $where  = $this->_email . "='" . $email . "' AND " . $this->_status . "=1";
+        $result = $this->count($where);
+
+        if ($result < 1) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public function checkExist($email, $id, $status = '')
     {
         $where = $this->_primaryKey."<>".intval($id)." AND ".$this->_email."='".$email."'";
         if ($status != '') {
@@ -106,7 +266,7 @@ class VSAdminModel extends VSModelBackend
             throw new VSException("Admin này đã tồn tại!",'admin_exist_error');
         }
 
-        $data[$this->_password] = VSPassword::passwordHash($data[$this->_password]);
+        $data[$this->_password] = VSPassword::hash($data[$this->_password]);
         $item = $this->_entity->init($data);
 
         // Starting transaction
@@ -117,7 +277,7 @@ class VSAdminModel extends VSModelBackend
             throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu Admin!",'admin_insert_error');
         }
 
-        if(!$this->__moduleModel->isInstalled('Permission')) {
+        if(!$this->__moduleModel->checkInstall('Permission')) {
             $this->end();
             return $id;
         }
@@ -138,7 +298,7 @@ class VSAdminModel extends VSModelBackend
             throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu Admin",'admin_delete_error');
         }
 
-        if(!$this->__moduleModel->isInstalled('Permission')) {
+        if(!$this->__moduleModel->checkInstall('Permission')) {
             unset($this->__data[$id]);
             $this->end();
             return true;
@@ -204,13 +364,13 @@ class VSAdminModel extends VSModelBackend
     public function updateAdmin($id = 0, $data = array())
     {
         $id = intval($id);
-        if($this->isExisted($data['admin_email'],$id)) {
+        if($this->checkExist($data['admin_email'],$id)) {
             throw new VSException("Địa chỉ email mà bạn thay đổi trùng với một Admin khác đã tồn tại",'admin_update_duplicate_email');
         }
 
 
         $item = $this->getAdmin($id);
-        $data[$this->_password] = VSPassword::passwordHash($data[$this->_password]);
+        $data[$this->_password] = VSPassword::hash($data[$this->_password]);
         $item   = $this->_entity->init($data);
         // Starting transaction
         $this->start();
@@ -220,7 +380,7 @@ class VSAdminModel extends VSModelBackend
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Admin",'admin_update_error');
         }
 
-        if(!$this->__moduleModel->isInstalled('Permission')) {
+        if(!$this->__moduleModel->checkInstall('Permission')) {
             $this->end();
             return true;
         }
@@ -234,8 +394,11 @@ class VSAdminModel extends VSModelBackend
         return true;
     }
 
-    public function isLoggedIn()
+    public function updatePassword($email, $password)
     {
-        return (VSSession::get('admin_logged_in') ? true : false);
+        $newPassword = VSPassword::hash($password);
+        $result      = $this->update(array($this->_password => $newPassword), array($this->_email => $email));
+
+        return $result;
     }
 }

@@ -1,3 +1,3 @@
-$hash   = VSPassword::passwordHash($data[$this->_password]);
+$hash   = VSPassword::hash($data[$this->_password]);
 
-VSPassword::passwordVerify($password, $admin['admin_password'])
+VSPassword::verify($password, $admin['admin_password'])

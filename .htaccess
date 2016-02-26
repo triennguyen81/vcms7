@@ -38,3 +38,9 @@ allow from all
 <Files vsadmin.php>
 allow from all
 </Files>
+<Files dialog.php>
+allow from all
+</Files>
+<Files upload.php>
+allow from all
+</Files>
