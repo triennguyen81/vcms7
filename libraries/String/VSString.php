@@ -3,6 +3,7 @@
  * Class VSString
  */
 
+require_once VS_VENDOR_PATH . 'funct' . DS . 'src' . DS . 'Strings' . PHP_EXT;
 require_once VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'Stringy' . PHP_EXT;
 require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Slug' . PHP_EXT;
 require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Str' . PHP_EXT;
@@ -161,6 +162,11 @@ class VSString
         return preg_replace("/[^a-zA-Z0-9]+/", '_', $key);
     }
 
+    /**
+     * ConvertDataKey2Humanize
+     * @param  string $s
+     * @return string
+     */
     public static function convertDataKey2Humanize($s)
     {
         if (empty($s)) {
@@ -205,6 +211,32 @@ class VSString
         }
 
         return $arr;
+    }
+
+    /**
+     * Converts the string into an URL slug. This includes replacing non-ASCII
+     * characters with their closest ASCII equivalents, removing remaining
+     * non-ASCII and non-alphanumeric characters, and replacing whitespace with
+     * $replacement. The replacement defaults to a single dash, and the string
+     * is also converted to lowercase.
+     *
+     * @param  string  $replacement The string used to replace whitespace
+     * @return Stringy Object whose $str has been converted to an URL slug
+     */
+    public static function slugify($string, $replacement = '-')
+    {
+        return S::create($string)->slugify($replacement);
+    }
+
+    /**
+     * RemoveLeft
+     * @param  string $string
+     * @param  string $substring
+     * @return string
+     */
+    public static function removeLeft($string = '', $substring = '')
+    {
+        return S::create($string)->removeLeft($substring);
     }
 
     public static function matchUrls($str = '')

@@ -13,7 +13,7 @@ tinymce.init({
     toolbar: 'styleselect | fontselect | fontsizeselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent code | responsivefilemanager link unlink image media | print preview fullpage | forecolor backcolor',
     toolbar_items_size: 'small',
     image_advtab: true,
-    external_filemanager_path: external_filemanager_path,
+    external_filemanager_path: rteExternalFileManagerPath,
     filemanager_access_key: "LTT2y7K8eDg0Xsh",
     filemanager_title: 'Upload',
     relative_urls: false,

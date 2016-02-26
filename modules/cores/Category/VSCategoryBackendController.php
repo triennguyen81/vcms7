@@ -37,11 +37,19 @@ class VSCategoryBackendController extends VSControllerBackend
         ));
     }
 
+    private function __uploadImage()
+    {
+        $imagePath = VSImageUpload::upload('category_data_image', VS_UPLOAD_PATH . 'category' . DS . VSDatetime::getNowPath() . DS);
+        return $imagePath;
+    }
+
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'categories_title'     => 'required',
-            'categories_parent_id' => 'required',
+            'categories_title'         => 'required',
+            'categories_slug'          => 'required',
+            'categories_parent_id'     => 'required',
+            'categories_modules_class' => 'required',
         ));
 
         $list = $this->model->getTree();
@@ -56,7 +64,8 @@ class VSCategoryBackendController extends VSControllerBackend
         }
 
         try {
-            $id = $this->model->insertCategory($data);
+            $id                          = $this->model->insertCategory($data);
+            $data['category_data_image'] = $this->__uploadImage();
             $this->dataModel->insertCategoryData($id, $data);
             $msg = $this->lang->t('categories_add_success', "Thêm Danh mục mới thành công!");
             $this->setMessage($msg);
@@ -98,8 +107,10 @@ class VSCategoryBackendController extends VSControllerBackend
         $list   = $this->model->getTree();
         $levels = $this->model->getLevels();
         $data   = $this->validate->run($this->request->post(), array(
-            'categories_title'     => 'required',
-            'categories_parent_id' => 'required',
+            'categories_title'         => 'required',
+            'categories_slug'          => 'required',
+            'categories_parent_id'     => 'required',
+            'categories_modules_class' => 'required',
         ));
 
         if ($data === false) {
@@ -115,11 +126,15 @@ class VSCategoryBackendController extends VSControllerBackend
         $id     = $this->request->post('categories_id');
         $title  = $this->request->post('categories_title');
         $dataId = $this->request->post('category_data_id');
-        s($_FILES);exit;
 
         try {
             $this->model->updateCategory($id, $data);
-            $this->dataModel->updateCategoryData($dataId, $data);
+            $data['category_data_image'] = $this->__uploadImage();
+            if (empty($dataId)) {
+                $this->dataModel->insertCategoryData($id, $data);
+            } else {
+                $this->dataModel->updateCategoryData($dataId, $data);
+            }
             $msg = sprintf($this->lang->t('categories_edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
             VSRedirect::to('category');
