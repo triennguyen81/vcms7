@@ -190,6 +190,7 @@
     </div>
 {% endblock %}
 {% block custom_js %}
+{% include 'partials/rte.tpl' %}
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {

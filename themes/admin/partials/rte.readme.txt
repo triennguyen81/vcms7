@@ -1,0 +1,9 @@
+Cách sử dụng
+<script type="text/javascript">
+var rteHeight = 200;
+</script>
+{% include 'partials/rte.tpl' %}
+Có thể bỏ đoạn này nếu muốn dùng height default
+<script type="text/javascript">
+var rteHeight = 200;
+</script>

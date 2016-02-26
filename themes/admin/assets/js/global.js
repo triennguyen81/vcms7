@@ -73,24 +73,6 @@ function unBlockPage()
 }
 
 jQuery(function ($) {
-    tinymce.init({
-        selector: 'textarea.vcms_tinymce',
-        height: '500',
-        plugins: [
-            'advlist autolink link image lists charmap print preview hr anchor pagebreak',
-            'searchreplace wordcount visualblocks visualchars code fullscreen insertdatetime media nonbreaking',
-            'save table contextmenu directionality emoticons template paste textcolor responsivefilemanager'
-        ],
-        toolbar: 'styleselect | fontselect | fontsizeselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent code | responsivefilemanager link unlink image media | print preview fullpage | forecolor backcolor',
-        toolbar_items_size: 'small',
-        image_advtab: true,
-        external_filemanager_path: external_filemanager_path,
-        filemanager_access_key: "LTT2y7K8eDg0Xsh",
-        filemanager_title: 'Upload',
-        relative_urls: false,
-        convert_urls : false,
-        image_dimensions: true,
-    });
     //iCheck for checkbox and radio inputs
     $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
         checkboxClass: 'icheckbox_minimal-blue',
