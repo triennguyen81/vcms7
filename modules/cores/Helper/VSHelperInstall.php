@@ -47,7 +47,7 @@ class VSHelperInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('languages_id')->setTinyInt(3)->unsigned()->notNull()->defaultValue(0)->addComment('Id ngôn ngữ')
             ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề hướng dẫn')
             ->addColumn('path')->setVarchar(255)->addComment('Đường dẫn chức năng')
-            ->addColumn('content')->setText(10)->defaultValue(0)->addComment('Nội dung hướng dẫn')
+            ->addColumn('content')->setText()->defaultValue(0)->addComment('Nội dung hướng dẫn')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex(array('languages_id','path'))->unique()
             ->addIndex(array('title','content'))->fullText()

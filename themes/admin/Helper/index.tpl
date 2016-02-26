@@ -16,7 +16,9 @@
                     <th style="width: 40px">{{ LANG.t('helper_delete_action',"Xoá") }}</th>
                 </tr>
                 {% for helper in helpers %}<tr>
-                    <td><b>{{ helper.getTitle }}</b></td>
+                    <td>{% if helper.isRoot %}<b>{{ helper.getTitle }}</b>
+                        {% else %}<i class="fa fa-angle-double-right">&nbsp;</i>{{ helper.getTitle }}{% endif %}
+                    </td>
                     <td id="td-{{ helper.getId }}">{% if helper.getStatus %}<a href="javascript:setStatus({{ helper.getId }},'disable')" title="{{ LANG.t('global_btn_active',"Trạng thái đang bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ helper.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Trạng thái đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                     <td><a href="{{ MODULE_URL }}edit/{{ helper.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
@@ -50,7 +52,7 @@
             </div>
             <div class="form-group">
                 <label>{{ LANG.t('helper_content',"Nội dung") }}</label>
-                <textarea name="helpers_content">{{ helperdata.getContent }}</textarea>
+                <textarea class="vcms-rte" name="helpers_content">{{ helperdata.getContent }}</textarea>
             </div>
         </div>
         <div class="box-footer">

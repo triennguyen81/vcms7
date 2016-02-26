@@ -3,7 +3,7 @@
 <script type="text/javascript">
 if(typeof rteHeight === 'undefined') { var rteHeight = 500; }
 tinymce.init({
-    selector: 'textarea.vcms_tinymce',
+    selector: 'textarea.vcms-rte',
     height: rteHeight,
     plugins: [
         'advlist autolink link image lists charmap print preview hr anchor pagebreak',

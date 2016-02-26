@@ -73,6 +73,8 @@ class VSEntity
                 return $this->$propertyName;
             }
 
+            if(!isset($this->__vars[$property])) return null;
+
             return $this->__vars[$property];
         }
         if (substr($method, 0, 3) == 'set') {

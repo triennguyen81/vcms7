@@ -75,6 +75,7 @@
         <!-- /.content-wrapper -->
     </div>
     <!-- ./wrapper -->
+    {% include 'partials/helper.tpl' %}
     {% include 'partials/footer.tpl' %}
     {% include 'partials/notification.tpl' %}
     {% block custom_js %}{% endblock %}

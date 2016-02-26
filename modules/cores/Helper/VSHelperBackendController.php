@@ -49,10 +49,10 @@ class VSHelperBackendController extends VSControllerBackend
         $helperId = $this->request->vs(2);
 
         try {
-            $menuTitle = $this->model->getItem($helperId)->getTitle();
-            $this->model->deleteMenu($helperId);
-            $msg = sprintf($this->lang->t('helper_delete_success',"Menu %s (#%d) đã được xoá thành công"),
-                    $menuTitle,$helperId);
+            $helper = $this->model->getItem($helperId);
+            $this->model->remove($helperId);
+            $msg = sprintf($this->lang->t('helper_delete_success',"Nội dung hướng dẫn %s (#%d) đã được xoá thành công"),
+                    $helper->getTitle(),$helperId);
             $this->setMessage($msg);
         }
         catch(VSException $e) {
