@@ -186,4 +186,13 @@ class VSCategoryBackendController extends VSControllerBackend
         }
     }
 
+    public function doSlug()
+    {
+        $slug = $this->request->get('slug');
+
+        $newSlug = VSString::slugify($slug);
+
+        echo $newSlug;
+        exit;
+    }
 }

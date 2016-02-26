@@ -18,11 +18,11 @@
             <div class="box-body">
                 <div class="form-group">
                     <label for="categories_title">{{ LANG.t('categories_title','Tiêu đề') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
-                    <input type="text" class="form-control" id="categories_title" name="categories_title" placeholder="" value="{{ data.getTitle }}">
+                    <input type="text" class="form-control inputSlug" id="categories_title" name="categories_title" placeholder="" value="{{ data.getTitle }}">
                 </div>
                 <div class="form-group">
                     <label for="categories_slug">{{ LANG.t('categories_slug','SEO link') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
-                    <input type="text" class="form-control" id="categories_slug" name="categories_slug" placeholder="" value="{{ data.getSlug }}"/>
+                    <input type="text" class="form-control returnSlug" id="categories_slug" name="categories_slug" placeholder="" value="{{ data.getSlug }}"/>
                 </div>
                 <div class="form-group">
                     <label>{{ LANG.t('categories_parent',"Danh mục cha") }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
@@ -145,6 +145,7 @@
 {% block custom_js %}
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
+{% include 'partials/slug.tpl' %}
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
