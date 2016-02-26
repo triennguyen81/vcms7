@@ -1,6 +1,7 @@
 <?php
 $config = include 'config/config.php';
-if (empty($_SESSION['admin_logged_in'])) {
+//var_dump($_SESSION);
+if (empty($_SESSION['admin_login_token'])) {
     die('Access Denied!');
 }
 //TODO switch to array
@@ -442,7 +443,8 @@ foreach ($aviary_defaults_config as $aopt_key => $aopt_val) {
 	<input type="hidden" id="convert_spaces" value="<?php echo $convert_spaces ? "true" : "false"; ?>" />
     <input type="hidden" id="replace_with" value="<?php echo $convert_spaces ? $replace_with : ""; ?>" />
     <input type="hidden" id="lower_case" value="<?php echo $lower_case ? "true" : "false"; ?>" />
-<?php if ($upload_files) {?>
+<?php if ($upload_files) {
+        ?>
 <!-- uploader div start -->
 <div class="uploader">
     <div class="text-center">
@@ -736,7 +738,8 @@ $bc       = explode("/", $subdir);
 		<div class="alert alert-block"><?php echo $folder_message; ?></div>
 	    <?php }
         ?>
-	    <?php if ($show_sorting_bar) {?>
+	    <?php if ($show_sorting_bar) {
+            ?>
 	    <!-- sorter -->
 	    <div class="sorter-container <?php echo "list-view" . $view; ?>">
 		<div class="file-name"><a class="sorter sort-name <?php if ($sort_by == "name") {echo ($descending) ? "descending" : "ascending";}
@@ -1048,7 +1051,8 @@ $file_prevent_rename = false;
 				    <a title="<?php echo trans('Download'); ?>" class="tip-right" href="javascript:void('')" onclick="$('#form<?php echo $nu; ?>').submit();"><i class="icon-download"></i></a>
 				    <?php if ($is_img && $src_thumb != "" && $extension_lower != "tiff" && $extension_lower != "tif") {?>
 				    <a class="tip-right preview" title="<?php echo trans('Preview'); ?>" data-url="<?php echo $src; ?>" data-toggle="lightbox" href="#previewLightbox"><i class=" icon-eye-open"></i></a>
-				    <?php } elseif (($is_video || $is_audio) && in_array($extension_lower, $jplayer_ext)) {?>
+				    <?php } elseif (($is_video || $is_audio) && in_array($extension_lower, $jplayer_ext)) {
+                    ?>
 				    <a class="tip-right modalAV <?php if ($is_audio) {echo "audio";} else {echo "video";}
                     ?>"
 					title="<?php echo trans('Preview'); ?>" data-url="ajax_calls.php?action=media_preview&title=<?php echo $filename; ?>&file=<?php echo $rfm_subfolder . $subdir . $file; ?>"
