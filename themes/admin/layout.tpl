@@ -77,6 +77,7 @@
     <!-- ./wrapper -->
     {% include 'partials/footer.tpl' %}
     {% include 'partials/notification.tpl' %}
+    {% include 'Helper/helperview.tpl' %}
     {% block custom_js %}{% endblock %}
 </body>
 </html>

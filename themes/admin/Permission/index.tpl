@@ -1,7 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block header %}{{ LANG.t('permission_index_header',"Phân quyền nhóm & người dùng") }} {% endblock %}
 {% block body %}
-<div class="col-md-4">
+{% if ADMIN.hasPermission('permission/add') %}<div class="col-md-4">
 <div class="box box-info">
     <div class="box-header with-border">
         {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
@@ -44,6 +44,7 @@
     </form>
     </div>
 </div>
+{% endif %}
 <div class="col-md-8">
     <div class="box box-info">
         <div class="box-header width-border">

@@ -8,6 +8,8 @@ class VSHelperModel extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . "helpers";
     protected $_primaryKey  = "helpers_id";
     protected $_fieldPrefix = "helpers_";
+    private $__helperPath = "";
+    private $__helper = null;
 
     /**
      * GetInstance
@@ -28,96 +30,46 @@ class VSHelperModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function updateMenu($menuId = 0, $data = array())
-    {
-        $helper = $this->_entity->init($data);
+    public function getHelper() {
+        if(!empty($this->__helper)) return $this->__helper;
 
-        if ($data['admin_menus_parent_id'] == $menuId) {
-            throw new VSException(
-                "Menu id và parent id không thể trùng nhau",
-                'adminmenu_parent_error'
-            );
-        }
+        $helperPath = $this->__getHelperPath();
+        $helperData = $this->get(array(),array(
+            $this->_fieldPrefix.'path' => $helperPath,
+            $this->_fieldPrefix.'status' => 1
+        ));
 
-        $result = $this->update($helper->getMappingData(), array($this->_primaryKey => $helper->getId()));
-        if ($result === false) {
-            throw new VSException(
-                "Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu",
-                'adminmenu_update_error'
-            );
-        }
-
-        $helper->setTitle($data['admin_menus_title']);
-
-        return true;
-    }
-
-    public function deleteMenu($menuId = 0)
-    {
-        $helper = $this->getItem($menuId);
-
-        // Saving title so that we can set it back if deleting error later
-        $menuTitle = $helper->getTitle();
-        $helper->removeTitle();
-
-        // Error deleting?
-        if (!$this->delete($menuId)) {
-            // Set back the menu title
-            $helper->setTitle($menuTitle);
-            throw new VSException(
-                "Có lỗi xảy ra trong quá trình xoá dữ liệu menu",
-                'adminmenu_delete_error'
-            );
-        }
-
-        unset($this->_menu[$helper->getId()]);
-
-        return true;
-    }
-
-    public function getMenuByPath($path = "")
-    {
-        $helperData = $this->get(array(), array('admin_menus_path' => $path));
-
-        if (empty($helperData)) {
-            throw new VSException(
-                "Không tìm thấy menu với đường dẫn được xác định",
-                'adminmenu_path_not_exist'
-            );
-        }
-
-        $helper                        = clone $this->_entity->init(current($helperData));
-        $this->_menu[$helper->getId()] = $helper;
+        $helper = $this->_entity->init(current($helperData));
+        $this->__helper = $helper;
 
         return $helper;
     }
 
-    public function insertMenu($data = array())
-    {
-        $helper = clone $this->_entity->init($data);
+    private function __getHelperPath() {
+        if(!empty($this->__helperPath)) return $this->__helperPath;
 
-        // Start transaction
-        $this->start();
-        $menuId = $this->insert($helper->getMappingData());
+        $vsPath = trim(VSRequest::vs(),"/");
+        $pathParts = array_slice(explode("/",$vsPath),0,2);
+        $helperPath = implode("/",$pathParts);
 
-        if (!$menuId) {
-            $this->back();
-            throw new VSException(
-                "Có lỗi xảy ra trong quá trình insert menu",
-                'adminmenu_insert_error'
-            );
-        }
+        $this->__helperPath = $helperPath;
 
-        $helper->setId($menuId);
+        return $helperPath;
+    }
+
+    public function hasContent() {
+        if(!empty($this->__helper)) return true;
+
+        $helperPath = $this->__getHelperPath();
+
         try {
-            $helper->setTitle($data['admin_menus_title']);
-        } catch (VSException $e) {
-            $this->back(); // Transaction rollback
-            throw $e;
+            $result = $this->count($this->_fieldPrefix."path='".$helperPath."' AND ".$this->_fieldPrefix.'status=1');
+            if($result > 0) return true;
+            return false;
         }
-
-        $this->end(); // Commit transaction
-        return $menuId;
+        catch(Exception $e) {
+            return false;
+        }
     }
 
     public function getAll($getActive = false)
