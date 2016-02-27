@@ -489,6 +489,7 @@ class VSModuleModel extends VSModelBackend
         $menuOrder = $this->_entity->getId();
 
         $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
+
         // First checking if there is parent menu
         $parentMenu = $menuModel->getMenuByPath('vcmsothers');
         if (empty($parentMenu)) {
@@ -509,7 +510,7 @@ class VSModuleModel extends VSModelBackend
                 );
             }
 
-            $parentMenu = $menuModel->getMenu($parentMenuId);
+            $parentMenu = $menuModel->getItem($parentMenuId);
         }
 
         // Creating menu for this module
