@@ -6,10 +6,10 @@
     {% if paging.last %}&nbsp;&nbsp;<a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs={{ REQUEST.vs }}&page={{ paging.last }}">Last&gt;&gt;</a>{% endif %}
 {% else %}
     {% for key,page in paging %}
-        {% if page=='first' %}
+        {% if key=='first' %}
             <a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs={{ REQUEST.vs }}&page=1">&lt;&lt;</a>
-        {% elseif page=='last' %}
-            <a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs={{ REQUEST.vs }}&page={{ key }}">&gt;&gt;</a>
+        {% elseif key=='last' %}
+            <a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs={{ REQUEST.vs }}&page={{ page }}">&gt;&gt;</a>
         {% elseif page=='...' %}...
         {% else %}
             <a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs={{ REQUEST.vs }}&page={{ page }}">{{ page }}</a>

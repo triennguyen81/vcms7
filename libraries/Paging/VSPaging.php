@@ -27,19 +27,16 @@ class VSPaging extends VSModelBackend {
 
         $halfDisplayPage = floor(self::$__maxDisplayPage/2);
         if($currentPage <= ($halfDisplayPage+1)) {
-            $count = 0;
             for($i = 1; $i <= self::$__maxDisplayPage; $i++) {
                 self::$__pagingElements[$i] = $i;
-                $count = $i;
             }
-            self::$__pagingElements[++$count] = '...';
-            self::$__pagingElements[$totalPage] = 'last';
+            self::$__pagingElements['dot'] = '...';
+            self::$__pagingElements['last'] = $totalPage;
             return;
         }
 
-        $count = 1;
-        self::$__pagingElements[$count] = "first";
-        self::$__pagingElements[++$count] = "...";
+        self::$__pagingElements['first'] = 1;
+        self::$__pagingElements['dot0'] = "...";
 
         $pageAfter = $totalPage - $currentPage;
         $pageBefore = 0;
@@ -48,23 +45,22 @@ class VSPaging extends VSModelBackend {
         else $pageBefore = $halfDisplayPage;
 
         for($i=$pageBefore;$i>=0;$i--) {
-            $count++;
-            self::$__pagingElements[$count] = $currentPage-$i;
+			$page = $currentPage - $i;
+            self::$__pagingElements[$page] = $page;
         }
 
         if(($currentPage+$halfDisplayPage) < $totalPage) {
             for($i=1; $i <= $halfDisplayPage; $i++) {
-                $count++;
-                self::$__pagingElements[$count] = $currentPage+$i;
+				$page = $currentPage+$i;
+                self::$__pagingElements[$page] = $page;
             }
-            self::$__pagingElements[++$count] = "...";
-            self::$__pagingElements[$totalPage] = "last";
+            self::$__pagingElements['dot1'] = "...";
+            self::$__pagingElements['last'] = $totalPage;
             return;
         }
 
         for($i = $currentPage+1; $i <= $totalPage; $i++) {
-            $count++;
-            self::$__pagingElements[$count] = $i;
+            self::$__pagingElements[$i] = $i;
         }
     }
 
