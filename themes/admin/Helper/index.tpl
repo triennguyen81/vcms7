@@ -27,6 +27,7 @@
                 {% endfor %}
             </table>
         </div>
+        <div class="box-footer">{% include 'partials/paging.tpl' %}</div>
     </div>
 </div>
 <div class="col-md-8">

@@ -78,7 +78,7 @@ class VSHelperModel extends VSModelBackend
         if ($getActive) {
             $elms['where'] = array('admin_menus_status' => 1);
         }
-
+        $elms['pagesize'] = 1;
         $elms['order'] = $this->_fieldPrefix.'path';
 
         $helperData = $this->getPaging($elms);
