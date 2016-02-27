@@ -9,6 +9,7 @@ class VCMSInstallController
     private static $__instance = null;
     private $__pdo             = null;
     private $__version         = "8.0";
+    private $__modules         = array();
 
     /**
      * GetInstance
@@ -143,8 +144,7 @@ class VCMSInstallController
         $dependencies    = $moduleInstaller->getDependencies();
         $uninstalledDeps = array();
         foreach ($dependencies as $dependency) {
-            $depInstalled = $this->isInstalled($dependency);
-            if ($depInstalled == false) {
+            if (!isset($this->__modules[$dependency])) {
                 $uninstalledDeps[] = $dependency;
             }
 
@@ -288,6 +288,7 @@ class VCMSInstallController
             if ($result === false) {
                 $validCore = false;
             } else {
+                $this->__modules[$moduleName] = $result;
                 $coreInstaller[$moduleName] = $result;
             }
         }
