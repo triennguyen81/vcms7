@@ -114,7 +114,7 @@ class VSModuleModel extends VSModelBackend
         if (!$installer->validateUpgrade($moduleItem->getVersion())) {
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình kiểm tra chức năng upgrade: %s",
-                'module_upgrade_invalid', implode(".",$installer->getErrors())
+                'module_upgrade_invalid', "<br />".implode("<br />",$installer->getErrors())
             );
         }
 
@@ -279,7 +279,7 @@ class VSModuleModel extends VSModelBackend
         if (!$installer->validateInstall()) {
             throw new VSException(
                 "Data schema cho installer không hợp lệ: %s",
-                'module_install_schema_invalid', implode(". ",$installer->getErrors())
+                'module_install_schema_invalid', "<br /> ".implode("<br /> ",$installer->getErrors())
             );
         }
 

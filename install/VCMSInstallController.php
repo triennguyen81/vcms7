@@ -2,7 +2,6 @@
 /**
  * Class VSInstallController
  */
-require VS_ROOT_PATH . "install/VCMSInstallerData.php";
 
 class VCMSInstallController
 {
@@ -109,15 +108,29 @@ class VCMSInstallController
         $this->view->render('Themes/complete', array('admin_url' => $adminUrl));
     }
 
+    private function __loadInstaller($className="") {
+        if (empty($className)) {
+            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not identify the entity to load: " . __LINE__);
+        }
+
+        $installerPath = VSString::getModulePath($className).$className.PHP_EXT;
+
+        if (file_exists($installerPath)) {
+            require_once $installerPath;
+            $installer     = new $className;
+
+            return $installer;
+        }
+    }
+
     private function __validateInstaller($moduleName = "")
     {
         if (empty($moduleName)) {
             throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Module name must be specified to validate");
         }
 
-        $installer       = VSInstaller::getInstance();
         $installerClass  = $this->__getInstallerClass($moduleName);
-        $moduleInstaller = $installer->load($installerClass);
+        $moduleInstaller = $this->__loadInstaller($installerClass);
 
         if (!$moduleInstaller instanceof VSInstallerInterface) {
             $this->setErrors("Installer phải là class thừa kế VSIntallerInterface");
@@ -280,8 +293,6 @@ class VCMSInstallController
 
         // First validate some necessary modules
         $validCore = true;
-
-        // Validate language module
         $coreInstaller = array();
         foreach ($coreModules as $moduleName) {
             $result = $this->__validateInstaller($moduleName);

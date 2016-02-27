@@ -31,7 +31,8 @@
                  $dep = $this->load($installerClass);
                  $dep->init();
                  $tables = $dep->_installerData->getTables();
-                 $this->_installerData->addDependentTables($tables);
+                 $columns = $dep->_installerData->getColumns();
+                 $this->_installerData->addDependentData($tables,$columns);
              }
          }
      }
@@ -120,14 +121,10 @@
          return self::$__instance;
      }
 
-     protected function __construct()
+     public function __construct()
      {
-         if(defined('VS_INSTALL')) {
-            $this->_installerData = VCMSInstallerData::getInstance();
-         }
-         else {
-            $this->_installerData = VSInstallerData::getInstance();
-         }
+        if(defined('VS_INSTALL')) $this->_installerData = new VSInstallerData();
+        else $this->_installerData = VSInstallerData::getInstance();
      }
 
      public function isCompatible() {
