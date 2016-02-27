@@ -68,61 +68,45 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
     public function createData()
     {
         $languageModel = VSModel::getInstance()->load('VSLanguageModel');
-        $data          = array(
-            'languages_code'   => 'vi',
-            'languages_name'   => 'Vietnamese',
-            'languages_native' => 'Tiếng Việt',
-            'languages_status' => 1,
+        $languages     = array(
+            array(
+                'languages_code'   => 'vi',
+                'languages_name'   => 'Vietnamese',
+                'languages_native' => 'Tiếng Việt',
+                'languages_status' => 1,
+            ),
+            array(
+                'languages_code'   => 'en',
+                'languages_name'   => 'English',
+                'languages_native' => 'English',
+                'languages_status' => 1,
+            ),
+            array(
+                'languages_code'   => 'ja',
+                'languages_name'   => 'Japanese',
+                'languages_native' => '日本語',
+                'languages_status' => 1,
+            ),
+            array(
+                'languages_code'   => 'ko',
+                'languages_name'   => 'Korean',
+                'languages_native' => '한국어',
+                'languages_status' => 1,
+            ),
+            array(
+                'languages_code'   => 'zh',
+                'languages_name'   => 'Chinese',
+                'languages_native' => '简体中文',
+                'languages_status' => 1,
+            )
         );
 
-        if (!$languageModel->add($data)) {
-            throw new Exception("Có lỗi xảy ra trong quá trình tạo data cho ngôn ngữ");
+        foreach($languages as $data) {
+            if (!$languageModel->add($data)) {
+                throw new Exception("Có lỗi xảy ra trong quá trình tạo data cho ngôn ngữ");
+            }
         }
-
-        $data = array(
-            'languages_code'   => 'en',
-            'languages_name'   => 'English',
-            'languages_native' => 'English',
-            'languages_status' => 1,
-        );
-
-        if (!$languageModel->add($data)) {
-            throw new Exception("Có lỗi xảy ra trong quá trình tạo data cho ngôn ngữ");
-        }
-
-        $data = array(
-            'languages_code'   => 'ja',
-            'languages_name'   => 'Japanese',
-            'languages_native' => '日本語',
-            'languages_status' => 1,
-        );
-
-        if (!$languageModel->add($data)) {
-            throw new Exception("Có lỗi xảy ra trong quá trình tạo data cho ngôn ngữ");
-        }
-
-        $data = array(
-            'languages_code'   => 'ko',
-            'languages_name'   => 'Korean',
-            'languages_native' => '한국어',
-            'languages_status' => 1,
-        );
-
-        if (!$languageModel->add($data)) {
-            throw new Exception("Có lỗi xảy ra trong quá trình tạo data cho ngôn ngữ");
-        }
-
-        $data = array(
-            'languages_code'   => 'zh',
-            'languages_name'   => 'Chinese',
-            'languages_native' => '简体中文',
-            'languages_status' => 1,
-        );
-
-        if (!$languageModel->add($data)) {
-            throw new Exception("Có lỗi xảy ra trong quá trình tạo data cho ngôn ngữ");
-        }
-
+        
         return true;
     }
 }

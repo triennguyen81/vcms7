@@ -243,21 +243,9 @@ class VCMSInstallController
         $webName    = $this->session->get('website_name');
         $webAddress = $this->session->get('website_address');
 
-        VSSettingBackend::s('global_vcms_key', 'smtp');
         VSSettingBackend::s('global_website_name', $webName);
         VSSettingBackend::s('global_base_url', $webAddress);
-        VSSettingBackend::s('global_admin_lang', 'vi');
-        VSSettingBackend::s('global_public_lang', 'vi');
-        VSSettingBackend::s('global_public_email_driver', 'smtp');
-        VSSettingBackend::s('global_public_email_host', 'smtp.gmail.com');
-        VSSettingBackend::s('global_public_email_port', '587');
-        VSSettingBackend::s('global_public_email_from_address', 'cms@vietsol.net');
-        VSSettingBackend::s('global_public_email_from_name', 'Admin');
-        VSSettingBackend::s('global_public_email_encryption', 'tls');
-        VSSettingBackend::s('global_public_email_username', 'cms@vietsol.net');
-        VSSettingBackend::s('global_public_email_password', 'csm@kt2015');
-        VSSettingBackend::s('global_public_email_sendmail', '/usr/sbin/sendmail -bs');
-        VSSettingBackend::s('global_public_email_pretend', 'false');
+
         $this->setMessage("Cài đặt setting thành công...");
 
         $this->view->render('Themes/install', array('next' => 'registermodule'));
