@@ -23,17 +23,21 @@ class VSCategoryBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model     = VSModel::getInstance()->load($this);
-        $this->dataModel = VSModel::getInstance()->load($this, "VSCategoryDataModel");
+        $this->model       = VSModel::getInstance()->load($this);
+        $this->dataModel   = VSModel::getInstance()->load($this, "VSCategoryDataModel");
+        $this->moduleModel = VSModel::getInstance()->load("VSModuleModel");
     }
 
     public function index()
     {
-        $list   = $this->model->getTree();
-        $levels = $this->model->getLevels();
+        $list    = $this->model->getTree();
+        $levels  = $this->model->getLevels();
+        $modules = $this->moduleModel->getAll();
+
         $this->view->make(array(
-            'list'   => $list,
-            'levels' => $levels,
+            'list'    => $list,
+            'levels'  => $levels,
+            'modules' => $modules,
         ));
     }
 
@@ -88,10 +92,12 @@ class VSCategoryBackendController extends VSControllerBackend
             $categoryData = $this->dataModel->getCategoryData($id);
             $list         = $this->model->getTree();
             $levels       = $this->model->getLevels();
+            $modules      = $this->moduleModel->getAll();
 
             $this->view->render('category/index', array(
                 'list'         => $list,
                 'levels'       => $levels,
+                'modules'      => $modules,
                 'data'         => $data,
                 'categoryData' => $categoryData,
                 'edit'         => true,
