@@ -179,11 +179,11 @@ function setStatus(id, status) {
             var html = '';
             var msg = '';
             if(status=='disable') {
-                msg = '{{ LANG.t('categories_disable_success',"Tắt menu thành công") }}';
+                msg = '{{ LANG.t('categories_disable_success',"Tắt Danh mục thành công") }}';
                 html = '<a href="javascript:setStatus('+id+',\'enable\')" title="{{ LANG.t('categories_btn_disable',"Danh mục này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off"></i></a>';
             }
             else {
-                msg = '{{ LANG.t('categories_enable_success',"Bật menu thành công") }}';
+                msg = '{{ LANG.t('categories_enable_success',"Bật Danh mục thành công") }}';
                 html = '<a href="javascript:setStatus('+id+',\'disable\')" title="{{ LANG.t('categories_btn_active',"Danh mục này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on"></i></a>';
             }
             notie.alert(1,msg,3);

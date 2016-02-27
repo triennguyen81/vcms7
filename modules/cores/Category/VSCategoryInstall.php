@@ -56,6 +56,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex(array('parent_id', 'left', 'right', 'modules_class', 'slug'))
             ->addIndex('title')->fullText()
+        //Data
             ->addTable('category_data')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('categories_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Danh mục')
             ->addColumn('content')->setText()->addComment('Nội dung Danh mục')
