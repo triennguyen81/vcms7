@@ -50,7 +50,7 @@ class VSCategoryDataModel extends VSModelBackend
     {
         $data = $this->get(array(), array($this->_fieldPrefix . 'categories_id' => $categoryId));
         if (empty($data)) {
-            throw new VSException("Không tìm thấy đối tượng với id được cung cấp", 'global_item_not_exist');
+            return false;
         }
 
         $item = clone $this->_entity->init(current($data));

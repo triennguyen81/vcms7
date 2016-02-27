@@ -25,11 +25,9 @@
 <!-- AdminLTE App -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/dist/js/app.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}blockui/jquery.blockUI.min.js"></script>
-<!-- Dropzone -->
-<script src="{{ VENDOR_THEME_URL }}dropzone/dist/min/dropzone.min.js"></script>
 <!-- Global -->
 <script src="{{ ADMIN_THEME_URL }}assets/js/global.js"></script>
 <script type="text/javascript">
 	var admin_id 		= "{{ SESSION.get('admin_id') }}";
-	var external_filemanager_path = "{{ BASE_URL }}uploads/filemanager/";
+	var rteExternalFileManagerPath = "{{ BASE_URL }}uploads/filemanager/";
 </script>
