@@ -146,14 +146,17 @@ class VSModel
         $where = empty($elms['where'])?array():$elms['where'];
         $order = empty($elms['order'])?"":"ORDER BY ".$elms['order'];
 
-        $sql = $order." LIMIT ".$startRow.",".$pageSize;
-
         $whereSQL = "";
         foreach($where as $k => $v) {
             $whereSQL .= "`".$k."`=";
             $whereSQL .= is_int($v)?$v:PDO::quote($v);
         }
         $totalRow = $this->count($whereSQL);
+
+        if($startRow > $totalRow) $startRow = $totalRow - $pageSize;
+        if($startRow < 0) $startRow = 0;
+
+        $sql = $order." LIMIT ".$startRow.",".$pageSize;
 
         $paging = VSPaging::getInstance();
         $this->_pagingElements = $paging->build($totalRow,$pageSize);
