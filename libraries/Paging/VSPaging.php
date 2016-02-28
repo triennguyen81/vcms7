@@ -8,7 +8,7 @@ class VSPaging extends VSModelBackend {
     private static $__defaultPageSize = 20;
     private static $__pagingStyle = "number";
     private static $__pagingElements = array();
-    private static $__maxDisplayPage = 3;
+    private static $__maxDisplayPage = 5;
 
     public function setPagingStyle($style='number') {
         $this->__pagingStyle = $style;
