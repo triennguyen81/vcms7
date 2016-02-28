@@ -28,6 +28,10 @@ class VSAdminmenuModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
     }
+    
+    public function getLastId() {
+        return $this->getLastRowId();
+    }
 
     public function setStatus($menuId = 0, $status = 0)
     {

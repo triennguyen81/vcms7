@@ -127,6 +127,11 @@
         else $this->_installerData = VSInstallerData::getInstance();
      }
 
+     public function hasDependencies() {
+        if(count($this->__dependencies) > 0) return true;
+        return false;
+     }
+
      public function isCompatible() {
          list($cMajor,$cMinor) = VSArray::getVersion(VERSION);
          list($iMajor,$iMinor) = VSArray::getVersion($this->getCMSVersion());
