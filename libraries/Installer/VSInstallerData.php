@@ -118,11 +118,7 @@ class VSInstallerData
     public function uninstall()
     {
         // Getting tables
-        $tables = array();
-        foreach ($this->__tables as $version) {
-            $tables = array_merge($tables, $version);
-        }
-        $tables = array_unique($tables);
+        $tables = $this->getTables();
 
         // No table? Nothing to do
         if (count($tables) < 1) {
@@ -130,7 +126,6 @@ class VSInstallerData
         }
 
         // First getting reference tables in foreign key
-
         $refTables = array();
         $keyTables = array();
         foreach ($this->__foreignKeys as $table => $foreignKey) {
@@ -139,6 +134,7 @@ class VSInstallerData
                 $refTables[] = $refTable;
             }
         }
+        $refTables = array_unique($refTables);
 
         // Start drop tables that have no table reference to them first
         $noRefTables   = array_diff($tables, $refTables);
@@ -158,6 +154,8 @@ class VSInstallerData
         }
 
         $refNoKeyTables = array_diff($refTables, $keyTables);
+        $refNoKeyTables = array_intersect($refNoKeyTables,$tables);
+
         $strDropTables  = "`" . TABLE_PREFIX . implode("`,`" . TABLE_PREFIX, $refNoKeyTables) . "`";
         try {
             $this->__pdo->query(sprintf($this->__getQuery('drop_table'), $strDropTables));
@@ -174,8 +172,9 @@ class VSInstallerData
         if (count($this->__foreignKeys) < 1) {
             return true;
         }
-
+        $tables = array();
         foreach ($this->__foreignKeys as $keyTable => $refs) {
+            // Unset table that have been dropped
             if (!in_array($keyTable, $refKeyTables)) {
                 unset($this->__foreignKeys[$keyTable]);
                 continue;
@@ -187,7 +186,8 @@ class VSInstallerData
                     continue;
                 }
 
-                if (in_array($keyTable, $refs1)) {
+                if (in_array($keyTable, $refs1['table'])) {
+                    $tables[] = $keyTable;
                     $hasRef = true;
                 }
 
@@ -202,6 +202,9 @@ class VSInstallerData
                 }
             }
         }
+
+        $this->__dropRefTables($tables);
+        return true;
     }
 
     public function runQueries()

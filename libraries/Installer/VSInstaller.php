@@ -27,7 +27,7 @@
          // Getting schema of dependencies
          if(count($this->__dependencies)) {
              foreach($this->__dependencies as $dependency) {
-                 $installerClass = self::getInstallerClass($dependency);
+                 $installerClass = $this->getInstallerClass($dependency);
                  $dep = $this->load($installerClass);
                  $dep->init();
                  $tables = $dep->_installerData->getTables();
@@ -123,8 +123,7 @@
 
      public function __construct()
      {
-        if(defined('VS_INSTALL')) $this->_installerData = new VSInstallerData();
-        else $this->_installerData = VSInstallerData::getInstance();
+        $this->_installerData = new VSInstallerData();
      }
 
      public function hasDependencies() {
@@ -236,17 +235,17 @@
       */
      public function load($installerClass) {
          if (empty($installerClass)) {
-             throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not identify the entity to load: " . __LINE__);
+             throw new Exception(__METHOD__." - Could not identify the entity to load");
          }
 
          $installerPath = VSString::getModulePath($installerClass).$installerClass.PHP_EXT;
-
-         if (file_exists($installerPath)) {
-             $installer     = VSLoad::getInstance()->load($installerClass, $installerPath);
-
-             return $installer;
+         if (!file_exists($installerPath)) {
+             throw new VSException(__METHOD__." - Could not load installer: ".$installerClass);
          }
 
-         throw new Exception(__CLASS__."::".__FUNCTION__." - Could not load installer: ".$installerClass);
+         require_once $installerPath;
+         $installer = new $installerClass();
+
+         return $installer;
      }
  }

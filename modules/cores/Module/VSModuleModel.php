@@ -54,7 +54,7 @@ class VSModuleModel extends VSModelBackend
         }
 
         $installer = VSInstaller::getInstance()->load($installerClass);
-        $this->__validateInstaller($installer);
+        $installer->init();
 
         // Start installing module
         // Start installer data transaction

@@ -58,6 +58,7 @@ class VSVcontactInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('title')->setVarchar(32)->addComment('Tên field')
                 ->addColumn('value')->setVarchar(128)->addComment('Dữ liệu field')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addForeignKey('vcontacts_id', 'id', 'vcontacts')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
 
         parent::_init();
