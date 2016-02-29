@@ -51,7 +51,7 @@ class VSHelperInstall extends VSInstaller implements VSInstallerInterface
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex(array('languages_id','path'))->unique()
             ->addIndex(array('title','content'))->fullText()
-            ->addForeignKey('languages_id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE');
+            ->addForeignKey('languages_id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ;
         parent::_init();
     }

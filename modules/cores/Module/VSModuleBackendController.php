@@ -33,7 +33,7 @@ class VSModuleBackendController extends VSControllerBackend
 
         try {
             $installer = $this->model->uninstall($moduleId);
-            $msg       = $this->__lang->t('module_uninstall_success', "Module %s đã được gỡ bỏ thành công");
+            $msg       = $this->lang->t('module_uninstall_success', "Module %s đã được gỡ bỏ thành công");
             $msg       = sprintf($msg, $installer->getTitle());
             $this->setMessage($msg);
         } catch (VSException $e) {

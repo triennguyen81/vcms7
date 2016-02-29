@@ -15,10 +15,9 @@ class VSException extends Exception {
 
         $numArgument = func_num_args();
         if($numArgument > 2) {
-            $arguments = func_get_args();
-            for($i = 0;$i < $numArgument;$i++) {
-                if($i <= 1) continue;
-                $this->__vars[] = $arguments[$i];
+            $arguments = array_slice(func_get_args(),2);
+            foreach($arguments as $argument) {
+                $this->__vars[] = $argument;
             }
         }
     }
