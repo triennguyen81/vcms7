@@ -14,6 +14,12 @@ class VSModel
     protected $_entity;
     protected $_items = array();
 
+    protected $_pagingElements = array();
+
+    public function getPagingElements() {
+        return $this->_pagingElements;
+    }
+
     /**
      * GetInstance
      * @return $instance
@@ -122,7 +128,7 @@ class VSModel
 
     /**
      * Get paging dataset
-     * @param $elms (array) - element array with keys: columns, where, order
+     * @param $elms (array) - element array with keys: pagesize,columns, where, order
      * @return dataset (array) - same as VSModel::get() data type.
      */
     protected function getPaging($elms = array()) {
@@ -140,7 +146,20 @@ class VSModel
         $where = empty($elms['where'])?array():$elms['where'];
         $order = empty($elms['order'])?"":"ORDER BY ".$elms['order'];
 
+        $whereSQL = "";
+        foreach($where as $k => $v) {
+            $whereSQL .= "`".$k."`=";
+            $whereSQL .= is_int($v)?$v:PDO::quote($v);
+        }
+        $totalRow = $this->count($whereSQL);
+
+        if($startRow > $totalRow) $startRow = $totalRow - $pageSize;
+        if($startRow < 0) $startRow = 0;
+
         $sql = $order." LIMIT ".$startRow.",".$pageSize;
+
+        $paging = VSPaging::getInstance();
+        $this->_pagingElements = $paging->build($totalRow,$pageSize);
 
         return $this->get($columns,$where,$sql);
     }

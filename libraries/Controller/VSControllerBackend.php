@@ -7,6 +7,7 @@ class VSControllerBackend extends VSController
 {
     private static $__instance = null;
     public $admin;
+    public $helper;
 
     /**
      * GetInstance
@@ -24,6 +25,7 @@ class VSControllerBackend extends VSController
     public function __construct()
     {
         parent::__construct();
+        $this->module = VSModel::getInstance()->load('VSModuleModel');
         $this->admin = VSModel::getInstance()->load('VSAdminModel')->getAuthenticatedAdmin();
         $this->lang    = VSLanguageBackend::getInstance();
         $this->setting = VSSettingBackend::getInstance();
@@ -36,5 +38,10 @@ class VSControllerBackend extends VSController
         $this->view->addGlobal('SESSION', VSSession::getInstance());
         $this->view->addGlobal('STRING', VSString::getInstance());
         $this->view->addGlobal('ADMIN', $this->admin);
+
+        if($this->module->checkInstall('Helper')) {
+            $this->helper = VSModel::getInstance()->load('VSHelperModel');
+            $this->view->addGlobal('HELPER', $this->helper);
+        }
     }
 }

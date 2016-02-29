@@ -62,19 +62,22 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex('key')->unique()
             ->addIndex(array('setting_groups_id', 'module_class', 'type'))
             ->addForeignKey('setting_groups_id', 'id', 'setting_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        // ->addForeignKey('test3_id','id','test3')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
-        // Just sample functions
-        // ->setVersion("1.1")
-        //     ->addTable('test4')->setPrimaryKey('id')->setInt(8)
-        //     ->dropColumn('col_2','test3_groups')
-        //     ->dropColumn('col_3','test3_groups')
-        // ->setVersion("1.2")
-        //      ->dropColumn('col_4','test3_groups')
-        //      ->renameColumn('col_5','col_6','test3_groups')
-        // ->setVersion("2.1")
-        //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
-        // ->setVersion("3.2")
-        //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
+    }
+
+    public function createData() {
+        VSSettingBackend::s('global_vcms_key', 'smtp');
+        VSSettingBackend::s('global_admin_lang', 'vi');
+        VSSettingBackend::s('global_public_lang', 'vi');
+        VSSettingBackend::s('global_public_email_driver', 'smtp');
+        VSSettingBackend::s('global_public_email_host', 'smtp.gmail.com');
+        VSSettingBackend::s('global_public_email_port', '587');
+        VSSettingBackend::s('global_public_email_from_address', 'cms@vietsol.net');
+        VSSettingBackend::s('global_public_email_from_name', 'Admin');
+        VSSettingBackend::s('global_public_email_encryption', 'tls');
+        VSSettingBackend::s('global_public_email_username', 'cms@vietsol.net');
+        VSSettingBackend::s('global_public_email_password', 'csm@kt2015');
+        VSSettingBackend::s('global_public_email_sendmail', '/usr/sbin/sendmail -bs');
+        VSSettingBackend::s('global_public_email_pretend', 'false');
     }
 }

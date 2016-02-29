@@ -19,9 +19,9 @@
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/iCheck/all.css">
     <!-- Sweetalert -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.css">
-    <!-- Dropzone -->
-    <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}dropzone/dist/min/dropzone.min.css">
-    <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}dropzone/dist/min/basic.min.css">
+    <!-- jQuery.filer -->
+    <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jQuery.filer/css/jquery.filer.css">
+    <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jQuery.filer/css/themes/jquery.filer-dragdropbox-theme.css">
     <!-- Theme style -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/dist/css/AdminLTE.min.css">
     <!-- AdminLTE Skins. Choose a skin from the css/skins
@@ -77,6 +77,7 @@
     <!-- ./wrapper -->
     {% include 'partials/footer.tpl' %}
     {% include 'partials/notification.tpl' %}
+    {% include 'Helper/helperview.tpl' %}
     {% block custom_js %}{% endblock %}
 </body>
 </html>

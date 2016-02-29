@@ -2,13 +2,14 @@
 /**
  * Class VSInstallController
  */
-require VS_ROOT_PATH . "install/VCMSInstallerData.php";
 
 class VCMSInstallController
 {
     private static $__instance = null;
     private $__pdo             = null;
-    private $__version         = "8.0";
+    private $__version         = "7.0";
+    private $__modules         = array();
+    private $__loadedInstaller = array();
 
     /**
      * GetInstance
@@ -108,15 +109,91 @@ class VCMSInstallController
         $this->view->render('Themes/complete', array('admin_url' => $adminUrl));
     }
 
+    public function registerModule()
+    {
+        try {
+            $coreModules = $this->__getCores();
+            $checkedModules = $this->session->get('checked_modules');
+            $extendModules = array_diff($checkedModules,$coreModules);
+
+            $moduleModel    = VSModel::getInstance()->load('VSModuleModel');
+            foreach ($extendModules as $moduleName) {
+                $moduleModel->install($moduleName);
+                $this->setMessage("Đăng ký module ".$moduleName." thành công...");
+            }
+
+            // Creating admin user
+            $adminData = array(
+                'admin_email'      => $this->session->get('admin_email'),
+                'admin_password'   => $this->session->get('admin_password'),
+                'admin_first_name' => 'Admin',
+                'admin_status'     => '1',
+            );
+            $adminModel = VSModel::getInstance()->load('VSAdminModel');
+
+            $adminModel->insertAdmin($adminData);
+
+            $this->setMessage('Tạo tài khoản admin thành công...');
+
+            $this->view->render('Themes/install', array('next' => 'complete'));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('Themes/install');
+        }
+    }
+
+    public function setting()
+    {
+        $webName    = $this->session->get('website_name');
+        $webAddress = $this->session->get('website_address');
+
+        VSSettingBackend::s('global_website_name', $webName);
+        VSSettingBackend::s('global_base_url', $webAddress);
+
+        $this->setMessage("Cài đặt setting thành công...");
+
+        $this->view->render('Themes/install', array('next' => 'registermodule'));
+    }
+
+    public function install()
+    {
+        $installPart = $this->request->vs(1);
+
+        if ($installPart == 'index') {
+            $this->view->render('Themes/install', array('next' => 'setting'));
+        } else {
+            $this->$installPart();
+        }
+
+    }
+
+    private function __loadInstaller($className="") {
+        if (empty($className)) {
+            throw new Exception(__METHOD__." - Could not identify the entity to load: " . __LINE__);
+        }
+
+        if(isset($this->__loadedInstaller[$className])) return $this->__loadedInstaller[$className];
+
+        $installerPath = VSString::getModulePath($className).$className.PHP_EXT;
+
+        if (file_exists($installerPath)) {
+            require_once $installerPath;
+            $installer     = new $className;
+            $this->__loadedInstaller[$className] = $installer;
+
+            return $installer;
+        }
+    }
+
     private function __validateInstaller($moduleName = "")
     {
         if (empty($moduleName)) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Module name must be specified to validate");
+            throw new Exception(__METHOD__." - Module name must be specified to validate");
         }
 
-        $installer       = VSInstaller::getInstance();
         $installerClass  = $this->__getInstallerClass($moduleName);
-        $moduleInstaller = $installer->load($installerClass);
+        $moduleInstaller = $this->__loadInstaller($installerClass);
+        $checkedModules = VSSession::get('checked_modules');
 
         if (!$moduleInstaller instanceof VSInstallerInterface) {
             $this->setErrors("Installer phải là class thừa kế VSIntallerInterface");
@@ -126,32 +203,6 @@ class VCMSInstallController
         // Check if this module is compatible to VCMS version
         if ($moduleInstaller->isCompatible() === false) {
             $this->setErrors(sprintf("Module %s không tương thích với version của VCMS", $moduleInstaller->getTitle()));
-            return false;
-        }
-
-        if ($moduleInstaller->getClass() == 'Module') {
-            $moduleInstaller->init();
-            if (!$moduleInstaller->validateInstall()) {
-                $this->setErrors("LỖI " . strtoupper($moduleName) . " INSTALLER:");
-                $this->setErrors($moduleInstaller->getErrors());
-                return false;
-            }
-            return $moduleInstaller;
-        }
-
-        // Checking dependencies
-        $dependencies    = $moduleInstaller->getDependencies();
-        $uninstalledDeps = array();
-        foreach ($dependencies as $dependency) {
-            $depInstalled = $this->isInstalled($dependency);
-            if ($depInstalled == false) {
-                $uninstalledDeps[] = $dependency;
-            }
-
-        }
-
-        if (count($uninstalledDeps) > 0) {
-            $this->setErrors(sprintf("Module %s cần được cài đặt trước khi install %s", implode(", ", $uninstalledDeps), $moduleInstaller->getTitle()));
             return false;
         }
 
@@ -190,83 +241,114 @@ class VCMSInstallController
 
         $installer->end();
         $this->setMessage("Tạo schema và data cho module " . $installer->getClass() . " thành công...");
-        $installer = null;
     }
 
-    public function registerModule()
-    {
-        try {
+    private function __addModuleDependencies($installer) {
+        $dependencies = $installer->getDependencies();
+        foreach($dependencies as $moduleName) {
+            if(isset($this->__modules[$moduleName])) continue;
+            $installerClass = $this->__getInstallerClass($moduleName);
+            $dep = $this->__loadInstaller($installerClass);
+            if($dep->hasDependencies()) $this->__addModuleDependencies($dep);
+            $this->__modules[$moduleName] = $moduleName;
+        }
+    }
 
-            $checkedModules = $this->session->get('checked_modules');
-            $moduleModel    = VSModel::getInstance()->load('VSModuleModel');
-            foreach ($checkedModules as $moduleName) {
-                $moduleModel->install($moduleName);
+    private function __sortModules($checkedModules) {
+        foreach($checkedModules as $moduleName) {
+            $installerClass = $this->__getInstallerClass($moduleName);
+            $installer = $this->__loadInstaller($installerClass);
+            if($installer->hasDependencies())
+                $this->__addModuleDependencies($installer);
+            $this->__modules[$moduleName] = $moduleName;
+        }
 
-                $this->setMessage($result['msg']);
-            }
+        $this->session->set('checked_modules',$this->__modules);
+    }
 
-            // Creating admin user
-            $adminData = array(
-                'admin_email'      => $this->session->get('admin_email'),
-                'admin_password'   => $this->session->get('admin_password'),
-                'admin_first_name' => 'Admin',
-                'admin_status'     => '1',
+    private function __addMenus($installer) {
+        // Creating menu for this module
+        // Getting menu model
+        $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
+        $menuItems = $installer->getMenuItems();
+        $menuTitle = $menuItems['title'][0];
+        $menuIcon  = 'fa-' . $menuItems['icon'][0];
+        $menuPath  = strtolower($installer->getClass());
+        $menuOrder = $menuModel->getLastId()+1;
+
+        $menuData = array(
+            'admin_menus_title'     => $menuTitle,
+            'admin_menus_parent_id' => 0,
+            'admin_menus_path'      => $menuPath,
+            'admin_menus_icon'      => $menuIcon,
+            'admin_menus_order'     => $menuOrder,
+            'admin_menus_status'    => 1,
+        );
+
+
+        $menuId = $menuModel->insertMenu($menuData);
+        if (!$menuId) {
+            $this->setErrors("Có lỗi xảy ra trong quá trình thêm menu");
+            return false;
+        }
+
+        $count = 1;
+        foreach (array_slice($menuItems['title'],1) as $key => $title) {
+            $count++;
+            $menuData = array(
+                'admin_menus_title'     => $title,
+                'admin_menus_parent_id' => $menuId,
+                'admin_menus_path'      => $menuPath . "/" . $menuItems['path'][$key],
+                'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key],
+                'admin_menus_order'     => ($count - 1),
+                'admin_menus_status'    => 1,
             );
-            $adminModel = VSModel::getInstance()->load('VSAdminModel');
 
-            $adminModel->insertAdmin($adminData);
-
-            $this->setMessage('Tạo tài khoản admin thành công...');
-
-            $this->view->render('Themes/install', array('next' => 'complete'));
-        } catch (VSException $e) {
-            $this->setErrors($result['msg']);
-            $this->redirect('install/registermodule');
-        }
-    }
-
-    public function setting()
-    {
-        $webName    = $this->session->get('website_name');
-        $webAddress = $this->session->get('website_address');
-
-        VSSettingBackend::s('global_vcms_key', 'smtp');
-        VSSettingBackend::s('global_website_name', $webName);
-        VSSettingBackend::s('global_base_url', $webAddress);
-        VSSettingBackend::s('global_admin_lang', 'vi');
-        VSSettingBackend::s('global_public_lang', 'vi');
-        VSSettingBackend::s('global_public_email_driver', 'smtp');
-        VSSettingBackend::s('global_public_email_host', 'smtp.gmail.com');
-        VSSettingBackend::s('global_public_email_port', '587');
-        VSSettingBackend::s('global_public_email_from_address', 'cms@vietsol.net');
-        VSSettingBackend::s('global_public_email_from_name', 'Admin');
-        VSSettingBackend::s('global_public_email_encryption', 'tls');
-        VSSettingBackend::s('global_public_email_username', 'cms@vietsol.net');
-        VSSettingBackend::s('global_public_email_password', 'csm@kt2015');
-        VSSettingBackend::s('global_public_email_sendmail', '/usr/sbin/sendmail -bs');
-        VSSettingBackend::s('global_public_email_pretend', 'false');
-        $this->setMessage("Cài đặt setting thành công...");
-
-        $this->view->render('Themes/install', array('next' => 'registermodule'));
-    }
-
-    public function install()
-    {
-        $installPart = $this->request->vs(1);
-
-        if ($installPart == 'index') {
-            $this->view->render('Themes/install', array('next' => 'setting'));
-        } else {
-            $this->$installPart();
+            if (!$menuModel->insertMenu($menuData)) {
+                $this->setErrors("Có lỗi xảy ra trong quá trình thêm menu item");
+                return false;
+            }
         }
 
+        return true;
+    }
+
+    private function __registerModule($installer) {
+        // Insert module data
+        $moduleData = array(
+            'modules_class'        => $installer->getClass(),
+            'modules_parent_class' => $installer->getParentClass(),
+            'modules_version'      => $installer->getVersion(),
+        );
+
+        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
+        $module = $moduleModel->getEntity($moduleData);
+
+        $module->setTitle($installer->getTitle());
+        $module->setDescription($installer->getDescription());
+        $moduleId = $moduleModel->insertModule($module->getMappingData());
+
+        if (empty($moduleId)) {
+            $this->setErrors("Có lỗi xảy ra trong quá trình insert module");
+            $module->removeTitle();
+            $module->removeDescription();
+            return false;
+        }
+
+        return true;
+    }
+
+    private function __addModule($installer) {
+        if(!$this->__addMenus($installer)) return false;
+        if(!$this->__registerModule($installer)) return false;
+
+        return true;
     }
 
     public function postModule()
     {
         $coreModules    = $this->__getCores();
         $checkedModules = $this->request->post('modules');
-        $this->session->set('checked_modules', $checkedModules);
 
         // Check if all core modules have been checked
         $intersectCores = array_intersect($coreModules, $checkedModules);
@@ -277,11 +359,11 @@ class VCMSInstallController
             $this->redirect('module');
             return;
         }
+        // Sorting module to make dependencies valid
+        $this->__sortModules($checkedModules);
 
         // First validate some necessary modules
         $validCore = true;
-
-        // Validate language module
         $coreInstaller = array();
         foreach ($coreModules as $moduleName) {
             $result = $this->__validateInstaller($moduleName);
@@ -304,6 +386,13 @@ class VCMSInstallController
             if ($result === false) {
                 $this->redirect('install');
                 return;
+            }
+        }
+
+        foreach($coreModules as $moduleName) {
+            $result = $this->__addModule($coreInstaller[$moduleName]);
+            if($result === false) {
+                $this->redirect('install');
             }
         }
 

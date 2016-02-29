@@ -247,6 +247,8 @@ class PdoWrapper extends PDO {
 	 */
 	public function start() {
 		/*** begin the transaction ***/
+		if($this->inTransaction()) return;
+
 		$this->beginTransaction();
 	}
 	/**
@@ -254,6 +256,9 @@ class PdoWrapper extends PDO {
 	 */
 	public function end() {
 		/*** commit the transaction ***/
+
+		if(!$this->inTransaction()) return;
+		
 		$this->commit();
 	}
 	/**

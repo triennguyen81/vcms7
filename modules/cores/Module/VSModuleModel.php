@@ -54,7 +54,7 @@ class VSModuleModel extends VSModelBackend
         }
 
         $installer = VSInstaller::getInstance()->load($installerClass);
-        $this->__validateInstaller($installer);
+        $installer->init();
 
         // Start installing module
         // Start installer data transaction
@@ -114,7 +114,7 @@ class VSModuleModel extends VSModelBackend
         if (!$installer->validateUpgrade($moduleItem->getVersion())) {
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình kiểm tra chức năng upgrade: %s",
-                'module_upgrade_invalid', implode(".",$installer->getErrors())
+                'module_upgrade_invalid', "<br />".implode("<br />",$installer->getErrors())
             );
         }
 
@@ -249,52 +249,7 @@ class VSModuleModel extends VSModelBackend
         return TRUE;
     }
 
-    public function install($moduleClass = "")
-    {
-        if (empty($moduleClass)) {
-            throw new VSException(
-                "Không thể xác định module class để tiến hành cài đặt",
-                'module_install_no_class'
-            );
-        }
-
-        $moduleClass    = ucfirst($moduleClass);
-        $modulePath     = VSString::getModulePath($moduleClass);
-        $installerClass = VSInstaller::getInstallerClass($moduleClass);
-        $installerPath  = $modulePath . $installerClass . PHP_EXT;
-
-        if (!file_exists($installerPath)) {
-            throw new VSException(
-                "Không tìm thấy installer cho module %s",
-                'module_install_no_installer',$moduleClass
-            );
-        }
-
-        $installer = VSInstaller::getInstance()->load($installerClass);
-        $this->__validateInstaller($installer);
-
-        // // Init for installation
-        // $installer->init();
-        // Validate for installation
-        if (!$installer->validateInstall()) {
-            throw new VSException(
-                "Data schema cho installer không hợp lệ: %s",
-                'module_install_schema_invalid', implode(". ",$installer->getErrors())
-            );
-        }
-
-        // Start installing module
-        // Start installer data transaction
-        $installer->start();
-        if (!$installer->install()) {
-            // Rollback
-            $installer->back();
-            throw new VSException(
-                "Có lỗi xảy ra trong quá trình cài đặt: %s",
-                'module_install_error', implode(".",$installer->getErrors())
-            );
-        }
-
+    private function __addMenus($installer) {
         // Creating menu for this module
         // Getting menu model
         $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
@@ -348,7 +303,77 @@ class VSModuleModel extends VSModelBackend
                 );
             }
         }
+    }
 
+    public function install($moduleClass = "")
+    {
+        if (empty($moduleClass)) {
+            throw new VSException(
+                "Không thể xác định module class để tiến hành cài đặt",
+                'module_install_no_class'
+            );
+        }
+
+        $moduleClass    = ucfirst($moduleClass);
+        $modulePath     = VSString::getModulePath($moduleClass);
+        $installerClass = VSInstaller::getInstallerClass($moduleClass);
+        $installerPath  = $modulePath . $installerClass . PHP_EXT;
+
+        if (!file_exists($installerPath)) {
+            throw new VSException(
+                "Không tìm thấy installer cho module %s",
+                'module_install_no_installer',$moduleClass
+            );
+        }
+
+        $installer = VSInstaller::getInstance()->load($installerClass);
+        $this->__validateInstaller($installer);
+
+        // // Init for installation
+        // $installer->init();
+        // Validate for installation
+        if (!$installer->validateInstall()) {
+            throw new VSException(
+                "Data schema cho installer không hợp lệ: %s",
+                'module_install_schema_invalid', "<br /> ".implode("<br /> ",$installer->getErrors())
+            );
+        }
+
+        // Start installing module
+        // Start installer data transaction
+        $installer->start();
+        if (!$installer->install()) {
+            // Rollback
+            $installer->back();
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình cài đặt: %s",
+                'module_install_error', "<br /> ".implode("<br /> ",$installer->getErrors())
+            );
+        }
+
+        if (method_exists($installer, 'createData')) {
+            try {
+                $installer->createData();
+            } catch (VSException $e) {
+                $installer->back();
+                throw $e;
+            }
+        }
+
+        $this->__addMenus($installer);
+        $this->__register($installer);
+
+        return $installer;
+    }
+
+    /**
+     * For VCMSInstaller
+     */
+    public function insertModule($data) {
+        return $this->insert($data);
+    }
+
+    private function __register($installer) {
         // Insert module data
         $moduleData = array(
             'modules_class'        => $installer->getClass(),
@@ -379,8 +404,6 @@ class VSModuleModel extends VSModelBackend
             $this->_entity->removeDescription();
             throw $e;
         }
-
-        return $installer;
     }
 
     private function __getInstallerClass($moduleName = "")
@@ -489,6 +512,7 @@ class VSModuleModel extends VSModelBackend
         $menuOrder = $this->_entity->getId();
 
         $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
+
         // First checking if there is parent menu
         $parentMenu = $menuModel->getMenuByPath('vcmsothers');
         if (empty($parentMenu)) {
@@ -509,7 +533,7 @@ class VSModuleModel extends VSModelBackend
                 );
             }
 
-            $parentMenu = $menuModel->getMenu($parentMenuId);
+            $parentMenu = $menuModel->getItem($parentMenuId);
         }
 
         // Creating menu for this module

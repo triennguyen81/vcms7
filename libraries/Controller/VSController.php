@@ -12,6 +12,7 @@ class VSController
     public $lang;
     public $validate;
     public $request;
+    public $module;
 
     /**
      * GetInstance

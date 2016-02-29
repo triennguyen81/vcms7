@@ -18,11 +18,11 @@
             <div class="box-body">
                 <div class="form-group">
                     <label for="categories_title">{{ LANG.t('categories_title','Tiêu đề') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
-                    <input type="text" class="form-control" id="categories_title" name="categories_title" placeholder="" value="{{ data.getTitle }}">
+                    <input type="text" class="form-control inputSlug" id="categories_title" name="categories_title" placeholder="" value="{{ data.getTitle }}">
                 </div>
                 <div class="form-group">
                     <label for="categories_slug">{{ LANG.t('categories_slug','SEO link') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
-                    <input type="text" class="form-control" id="categories_slug" name="categories_slug" placeholder=""/>
+                    <input type="text" class="form-control returnSlug" id="categories_slug" name="categories_slug" placeholder="" value="{{ data.getSlug }}"/>
                 </div>
                 <div class="form-group">
                     <label>{{ LANG.t('categories_parent',"Danh mục cha") }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
@@ -39,7 +39,11 @@
                 </div>
                 <div class="form-group">
                     <label for="categories_modules_class">{{ LANG.t('categories_modules_class','Tên lớp module') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
-                    <input type="text" class="form-control" id="categories_modules_class" name="categories_modules_class" placeholder="" value="{{ data.getModuleClass }}"/>
+                    <select class="form-control select2" id="categories_modules_class" name="categories_modules_class">
+                        {% for key, row in modules %}
+                        <option value="{{ row.getClass }}"{% if row.getClass == data.getModulesClass %} selected{% endif %}>{{ row.getClass }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
                 <div class="form-group">
                     <label for="categories_intro">{{ LANG.t('categories_intro','Intro') }}</label>
@@ -49,61 +53,14 @@
                     <label for="category_data_content">{{ LANG.t('categories_data_content','Nội dung') }}</label>
                     <textarea rows="3" class="form-control vcms-rte" id="category_data_content" name="category_data_content" placeholder="">{{ categoryData.getContent }}</textarea>
                 </div>
-                <div id="actions">
                 <div class="form-group">
                     <label for="category_data_image">{{ LANG.t('categories_image','Hình ảnh') }}</label>
-                    <input type="file" id="category_data_image" name="category_data_image" class="dropzone" placeholder=""/>
-                    {% if categoryData.getImage %}{{ categoryData.getImage }}{% endif %}
-                    <!-- The fileinput-button span is used to style the file input field as button -->
-                    <span class="btn btn-success fileinput-button">
-                        <i class="glyphicon glyphicon-plus"></i>
-                        <span>{{ LANG.t('categories_image_choose','Chọn hình ảnh...') }}</span>
-                    </span>
-                    <button type="submit" class="btn btn-primary start">
-                        <i class="glyphicon glyphicon-upload"></i>
-                        <span>{{ LANG.t('categories_image_start','Tải lên') }}</span>
-                    </button>
-                    <button type="reset" class="btn btn-warning cancel">
-                        <i class="glyphicon glyphicon-ban-circle"></i>
-                        <span>{{ LANG.t('categories_image_cancel','Hủy') }}</span>
-                    </button>
-                </div>
-                <div class="form-group">
-                    <!-- HTML heavily inspired by http://blueimp.github.io/jQuery-File-Upload/ -->
-                    <div class="table table-striped" class="files" id="previews">
-                        <div id="template" class="file-row">
-                            <!-- This is used as the file preview template -->
-                            <div>
-                                <span class="preview"><img data-dz-thumbnail /></span>
-                            </div>
-                            <div>
-                                <p class="name" data-dz-name></p>
-                                <strong class="error text-danger" data-dz-errormessage></strong>
-                            </div>
-                            <!-- The global file processing state -->
-                            <div>
-                                <p class="size" data-dz-size></p>
-                                <div id="total-progress" class="progress progress-striped active" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                                    <div class="progress-bar progress-bar-success" style="width:0%;" data-dz-uploadprogress></div>
-                                </div>
-                            </div>
-                            <div>
-                                <button class="btn btn-primary start">
-                                    <i class="glyphicon glyphicon-upload"></i>
-                                    <span>{{ LANG.t('categories_image_start','Tải lên') }}</span>
-                                </button>
-                                <button data-dz-remove class="btn btn-warning cancel">
-                                    <i class="glyphicon glyphicon-ban-circle"></i>
-                                    <span>{{ LANG.t('categories_image_cancel','Hủy') }}</span>
-                                </button>
-                                <button data-dz-remove class="btn btn-danger delete">
-                                    <i class="glyphicon glyphicon-trash"></i>
-                                    <span>{{ LANG.t('categories_image_delete','Xóa') }}</span>
-                                </button>
-                            </div>
-                        </div>
+                    <input type="file" id="category_data_image" name="category_data_image" class="vcms-filer" placeholder=""/>
+                    <div class="">
+                    {% if categoryData.getImage %}
+                    <img src="{{ BASE_URL }}{{ categoryData.getImage }}" class="img-thumbnail" style="height: 100px;">
+                    {% endif %}
                     </div>
-                </div>
                 </div>
                 <div class="form-group">
                     <label for="category_data_image_title">{{ LANG.t('categories_data_image_title','Tiêu đề Hình ảnh') }}</label>
@@ -154,7 +111,7 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            <table class="table table-responsive table-hover table-striped">
+            <table id="treetable" class="table table-responsive table-hover table-striped">
                 <tr>
                     <th>ID</th>
                     <th>{{ LANG.t('categories_title',"Tiêu đề") }}</th>
@@ -191,6 +148,8 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/rte.tpl' %}
+{% include 'partials/filer.tpl' %}
+{% include 'partials/slug.tpl' %}
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
@@ -199,7 +158,13 @@ jQuery(function ($) {
                 categories_title: {
                     required: true
                 },
+                categories_slug: {
+                    required: true
+                },
                 categories_parent_id: {
+                    required: true
+                },
+                categories_modules_class: {
                     required: true
                 }
             }
@@ -232,52 +197,5 @@ function setStatus(id, status) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
 }
-// Get the template HTML and remove it from the doumenthe template HTML and remove it from the doument
-var previewNode = document.querySelector("#template");
-previewNode.id = "";
-var previewTemplate = previewNode.parentNode.innerHTML;
-previewNode.parentNode.removeChild(previewNode);
-
-var myDropzone = new Dropzone("#frm", { // Make the whole body a dropzone
-    thumbnailWidth: 80,
-    thumbnailHeight: 80,
-    parallelUploads: 20,
-    previewTemplate: previewTemplate,
-    autoQueue: false, // Make sure the files aren't queued until manually added
-    previewsContainer: "#previews", // Define the container to display the previews
-    clickable: ".fileinput-button" // Define the element that should be used as click trigger to select files.
-});
-
-myDropzone.on("addedfile", function(file) {
-    // Hookup the start button
-    file.previewElement.querySelector(".start").onclick = function() { myDropzone.enqueueFile(file); };
-});
-
-// Update the total progress bar
-myDropzone.on("totaluploadprogress", function(progress) {
-    document.querySelector("#total-progress .progress-bar").style.width = progress + "%";
-});
-
-myDropzone.on("sending", function(file) {
-    // Show the total progress bar when upload starts
-    document.querySelector("#total-progress").style.opacity = "1";
-    // And disable the start button
-    file.previewElement.querySelector(".start").setAttribute("disabled", "disabled");
-});
-
-// Hide the total progress bar when nothing's uploading anymore
-myDropzone.on("queuecomplete", function(progress) {
-    document.querySelector("#total-progress").style.opacity = "0";
-});
-
-// Setup the buttons for all transfers
-// The "add files" button doesn't need to be setup because the config
-// `clickable` has already been specified.
-document.querySelector("#actions .start").onclick = function() {
-    myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED));
-};
-document.querySelector("#actions .cancel").onclick = function() {
-    myDropzone.removeAllFiles(true);
-};
 </script>
 {% endblock custom_js %}

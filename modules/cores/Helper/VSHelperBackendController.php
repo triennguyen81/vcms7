@@ -49,10 +49,10 @@ class VSHelperBackendController extends VSControllerBackend
         $helperId = $this->request->vs(2);
 
         try {
-            $menuTitle = $this->model->getItem($helperId)->getTitle();
-            $this->model->deleteMenu($helperId);
-            $msg = sprintf($this->lang->t('helper_delete_success',"Menu %s (#%d) đã được xoá thành công"),
-                    $menuTitle,$helperId);
+            $helper = $this->model->getItem($helperId);
+            $this->model->remove($helperId);
+            $msg = sprintf($this->lang->t('helper_delete_success',"Nội dung hướng dẫn %s (#%d) đã được xoá thành công"),
+                    $helper->getTitle(),$helperId);
             $this->setMessage($msg);
         }
         catch(VSException $e) {
@@ -80,7 +80,8 @@ class VSHelperBackendController extends VSControllerBackend
             $this->view->render('helper/index',array(
                 'helperdata'  => $this->model->getEntity($this->request->post()),
                 'helpers'     => $helpers,
-                'edit'      => true
+                'edit'      => true,
+                'paging'      => $paging
             ));
             return;
         }
@@ -100,7 +101,8 @@ class VSHelperBackendController extends VSControllerBackend
             $this->view->render('helper/index',array(
                 'helperdata'  => $helperData,
                 'helpers'     => $helpers,
-                'edit'      => true
+                'edit'      => true,
+                'paging'      => $paging
             ));
         }
     }
@@ -111,10 +113,12 @@ class VSHelperBackendController extends VSControllerBackend
         try {
             $helper = $this->model->getItem($helperId);
             $helpers = $this->model->getAll();
+            $paging = $this->model->getPagingElements();
             $this->view->render('helper/index',array(
                 'helpers'     => $helpers,
                 'helperdata'  => $helper,
-                'edit'      => true
+                'edit'      => true,
+                'paging'    => $paging
             ));
         }
         catch(VSException $e) {
@@ -126,8 +130,9 @@ class VSHelperBackendController extends VSControllerBackend
     public function index()
     {
         $helpers = $this->model->getAll();
+        $paging = $this->model->getPagingElements();
 
-        $this->view->make(array('helpers' => $helpers));
+        $this->view->make(array('helpers' => $helpers,'paging'=> $paging));
     }
 
     public function postIndex() {
@@ -141,12 +146,14 @@ class VSHelperBackendController extends VSControllerBackend
 		),false);
 
         $helpers = $this->model->getAll();
+        $paging = $this->model->getPagingElements();
 
         if ($helperData === false) {
             $this->setErrors($this->validate->getErrors($this));
 			$this->view->make(array(
                 'helperdata'  => $this->getEntity($this->request->post()),
-                'helpers'     => $helpers
+                'helpers'     => $helpers,
+                'paging'      => $paging
             ));
             return;
         }
@@ -158,13 +165,16 @@ class VSHelperBackendController extends VSControllerBackend
             $this->model->add($helperData);
             $msg = $this->lang->t('helper_add_success',"Thêm hướng dẫn mới thành công");
             $this->setMessage($msg);
-            VSRedirect::to('helper');
+            $helperURL = $this->request->post('helper_url');
+            if(empty($helperURL)) VSRedirect::to('helper');
+            else VSRedirect::to($helperURL);
         }
         catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
                 'helperdata'  => $helperData,
-                'helpers'     => $helpers
+                'helpers'     => $helpers,
+                'paging'      => $paging
             ));
         }
     }

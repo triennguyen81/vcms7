@@ -28,6 +28,10 @@ class VSAdminmenuModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
     }
+    
+    public function getLastId() {
+        return $this->getLastRowId();
+    }
 
     public function setStatus($menuId = 0, $status = 0)
     {
@@ -97,10 +101,7 @@ class VSAdminmenuModel extends VSModelBackend
         $menuData = $this->get(array(), array('admin_menus_path' => $path));
 
         if (empty($menuData)) {
-            throw new VSException(
-                "Không tìm thấy menu với đường dẫn được xác định",
-                'adminmenu_path_not_exist'
-            );
+            return false;
         }
 
         $menuItem                        = clone $this->_entity->init(current($menuData));

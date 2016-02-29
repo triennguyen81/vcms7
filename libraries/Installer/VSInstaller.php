@@ -27,11 +27,12 @@
          // Getting schema of dependencies
          if(count($this->__dependencies)) {
              foreach($this->__dependencies as $dependency) {
-                 $installerClass = self::getInstallerClass($dependency);
+                 $installerClass = $this->getInstallerClass($dependency);
                  $dep = $this->load($installerClass);
                  $dep->init();
                  $tables = $dep->_installerData->getTables();
-                 $this->_installerData->addDependentTables($tables);
+                 $columns = $dep->_installerData->getColumns();
+                 $this->_installerData->addDependentData($tables,$columns);
              }
          }
      }
@@ -120,14 +121,14 @@
          return self::$__instance;
      }
 
-     protected function __construct()
+     public function __construct()
      {
-         if(defined('VS_INSTALL')) {
-            $this->_installerData = VCMSInstallerData::getInstance();
-         }
-         else {
-            $this->_installerData = VSInstallerData::getInstance();
-         }
+        $this->_installerData = new VSInstallerData();
+     }
+
+     public function hasDependencies() {
+        if(count($this->__dependencies) > 0) return true;
+        return false;
      }
 
      public function isCompatible() {
@@ -234,17 +235,17 @@
       */
      public function load($installerClass) {
          if (empty($installerClass)) {
-             throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not identify the entity to load: " . __LINE__);
+             throw new Exception(__METHOD__." - Could not identify the entity to load");
          }
 
          $installerPath = VSString::getModulePath($installerClass).$installerClass.PHP_EXT;
-
-         if (file_exists($installerPath)) {
-             $installer     = VSLoad::getInstance()->load($installerClass, $installerPath);
-
-             return $installer;
+         if (!file_exists($installerPath)) {
+             throw new VSException(__METHOD__." - Could not load installer: ".$installerClass);
          }
 
-         throw new Exception(__CLASS__."::".__FUNCTION__." - Could not load installer: ".$installerClass);
+         require_once $installerPath;
+         $installer = new $installerClass();
+
+         return $installer;
      }
  }

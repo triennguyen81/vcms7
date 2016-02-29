@@ -1,6 +1,6 @@
 {% if ERRORS %}
 <script type="text/javascript">
-	notie.alert(3, '{% for error in ERRORS %}<p>{{ error }}</p>{% endfor %}', 5);
+	notie.alert(3, '{% for error in ERRORS %}<p>{{ error | raw }}</p>{% endfor %}', 5);
 </script>
 {% endif %}
 {% if MESSAGE %}

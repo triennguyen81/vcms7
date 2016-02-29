@@ -12,7 +12,9 @@
                 </a>
                 {% if menu.hasChild() %}<ul class="treeview-menu">
                 {% for childmenu in menu.getChildren() %}
+                {% if ADMIN.hasPermission(childmenu.getPath) %}
                 <li{% if childmenu.isActive() %} class="active"{% endif %}><a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs={{ childmenu.getPath() }}"><i class="fa {{ childmenu.getIcon() }}"></i> {{ childmenu.getTitle() }}</a></li>
+                {% endif %}
                 {% endfor %}</ul>
                 {% endif %}
             </li>
