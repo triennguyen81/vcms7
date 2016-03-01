@@ -74,6 +74,10 @@
     - tùy theo settings
         - disallow (có là chặn -> mở quyền):
         - allow (không có là chặn -> phân quyền):
+    - Allow | Disallow
+    -> Default: Allow | Disallow
+    -> Có: Disallow | Disallow
+    -> Phân ra: Allow | Allow -> Disallow
 - groups_roles
     - id, group_id, role_id
     - unique (group_id, role_id)

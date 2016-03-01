@@ -147,11 +147,20 @@ class VSCategoryBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('category/index', array(
-                'data' => $this->model->getEntity($data),
+                'data' => $data,
                 'list' => $list,
                 'edit' => true,
             ));
         }
+    }
+
+    public function postUpdateField()
+    {
+        $id    = $this->request->post('pk');
+        $name  = $this->request->post('name');
+        $value = $this->request->post('value');
+
+        return $this->model->updateField($id, $name, $value);
     }
 
     public function delete()
@@ -182,7 +191,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
     private function __setStatus($status = 0)
     {
-        $id = $this->request->get('id');
+        $id = $this->request->get('item_id');
 
         try {
             $this->model->setStatus($id, $status);

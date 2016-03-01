@@ -28,7 +28,7 @@ class VSDatetime
         return Carbon::now()->day;
     }
 
-    public function getNowPath()
+    public static function getNowPath()
     {
         return VSDatetime::getYearNow() . DS . VSDatetime::getMonthNow() . DS . VSDatetime::getDayNow();
     }

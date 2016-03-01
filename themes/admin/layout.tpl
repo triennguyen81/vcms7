@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/iCheck/all.css">
     <!-- Sweetalert -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.css">
+    <!-- x-editable -->
+    <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}x-editable/dist/bootstrap3-editable/css/bootstrap-editable.css">
     <!-- jQuery.filer -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jQuery.filer/css/jquery.filer.css">
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}jQuery.filer/css/themes/jquery.filer-dragdropbox-theme.css">
