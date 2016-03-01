@@ -12,25 +12,23 @@
         <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <meta name="author" content="Viet Solution">
-        <meta name="google-site-verification" content="{{ SettinggetGOOGLE_SITE_VERIFICATION }}" bd-if="SettinggetGOOGLE_SITE_VERIFICATION"/>
+        <meta name="google-site-verification" content="{{ GOOGLE_SITE_VERIFICATION }}" bd-if="GOOGLE_SITE_VERIFICATION"/>
         <meta name="SKYPE_TOOLBAR" content="SKYPE_TOOLBAR_PARSER_COMPATIBLE" />
         <meta http-equiv="Content-Language" content="vi" />
         <link rel="alternate" href="http://{{ SERVER['SERVER_NAME'] }}/" hreflang="vn-vi" />
         <!-- Place favicon.ico and apple-touch-icon.png in the root directory -->
-        {{ Themeassetcontainerheader_cssstyles }}
-        {{ Themeassetqueueheader_cssstyles }}
-        {{ Themepartialjs }}
+        {% block custom_css %}{% endblock %}
+        {% include 'partials/header_js.tpl' %}
+        {% include 'partials/js.tpl' %}
     </head>
     <body dir='{{ LocalizationgetCurrentLocaleDirection }}'>
-        {{ Themepartialheader }}
+        {% include 'partials/header.tpl' %}
+        {% block body %}{% endblock %}
+        {% include 'partials/footer.tpl' %}
 
-        {% block content %}{% endblock %}
-
-        {{ Themepartialfooter }}
-
-        {{ Themeassetqueuefooter_jsscriptsarrayasync}}
-        {{ Themeassetcontainerfooter_jsscripts }}
-        {{ Themepartialnotifications }}
-        {{ Themepartialga }}
+        {% include 'partials/footer_js.tpl' %}
+        {% block custom_js %}{% endblock %}
+        {% include 'partials/notification.tpl' %}
+        {% include 'partials/ga.tpl' %}
     </body>
 </html>
