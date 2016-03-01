@@ -122,11 +122,20 @@ class VSMenuBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('menu/index', array(
-                'data' => $this->model->getEntity($data),
+                'data' => $data,
                 'list' => $list,
                 'edit' => true,
             ));
         }
+    }
+
+    public function postUpdateField()
+    {
+        $id    = $this->request->post('pk');
+        $name  = $this->request->post('name');
+        $value = $this->request->post('value');
+
+        return $this->model->updateField($id, $name, $value);
     }
 
     public function delete()
@@ -134,9 +143,9 @@ class VSMenuBackendController extends VSControllerBackend
         $id = $this->request->vs(2);
 
         try {
-            $title = $this->model->getMenu($id)->getTitle();
+            $item = $this->model->getMenu($id);
             $this->model->deleteMenu($id);
-            $msg = sprintf($this->lang->t('menus_delete_success', "Menu %s (#%d) đã được xoá thành công!"), $title, $id);
+            $msg = sprintf($this->lang->t('menus_delete_success', "Menu %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
             $this->setMessage($msg);
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -156,7 +165,7 @@ class VSMenuBackendController extends VSControllerBackend
 
     private function __setStatus($status = 0)
     {
-        $id = $this->request->get('id');
+        $id = $this->request->get('item_id');
 
         try {
             $this->model->setStatus($id, $status);

@@ -89,6 +89,18 @@ class VSModelBackend extends VSModel
     }
 
     /**
+     * UpdateField
+     * @param  integer $itemId
+     * @param  string  $field
+     * @param  string  $value
+     */
+    public function updateField($itemId = 0, $field = '', $value = '')
+    {
+        $data = array($field => $value);
+        $this->edit($itemId, $data);
+    }
+
+    /**
      * Remove
      * @param  integer $itemId
      * @return boolean

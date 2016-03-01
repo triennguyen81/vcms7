@@ -43,7 +43,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         $this->_installerData->setVersion("1.0")
             ->addTable('articles')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('categories_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Danh mục')
-            ->addColumn('image_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Hình ảnh')
+            ->addColumn('images_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Hình ảnh')
             ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
             ->addColumn('slug')->setVarchar(128)->addComment('Slug Bài viết')
             ->addColumn('intro')->setVarchar(128)->addComment('Intro Bài viết')
@@ -58,10 +58,12 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Bài viết')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('categories_id', 'image_id'))
+            ->addIndex(array('categories_id', 'images_id'))
             ->addIndex('title')->fullText()
             ->addIndex('slug')->unique()
-        //->addForeignKey('categories_id', 'id', 'categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        /*->addForeignKey('categories_id', 'id', 'categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->addForeignKey('images_id', 'id', 'images')->fkDelete('CASCADE')->fkUpdate('CASCADE')*/
         ;
+        parent::_init();
     }
 }

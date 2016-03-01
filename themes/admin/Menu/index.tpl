@@ -21,13 +21,12 @@
                     <input type="text" class="form-control" id="menus_title" name="menus_title" placeholder="" value="{{ data.getTitle }}">
                 </div>
                 <div class="form-group">
-                    <label>{{ LANG.t('menus_parent',"Menu cha") }} <small class="label bg-red">{{ LANG.t('menus_required', 'Bắt buộc') }}</small></label>
+                    <label>{{ LANG.t('menus_parent_id',"Menu cha") }} <small class="label bg-red">{{ LANG.t('menus_required', 'Bắt buộc') }}</small></label>
                     <select class="form-control select2" id="menus_parent_id" name="menus_parent_id">
                         {% for key, row in list %}
                         <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getMenuTitle(levels[key]) }}</option>
                         {% endfor %}
                     </select>
-                    <p class="help-block">{{ LANG.t('menus_parent_help',"Chọn menu cha") }}</p>
                 </div>
                 <div class="form-group">
                     <label for="menus_key">{{ LANG.t('menus_key','Khóa') }}</label>
@@ -104,7 +103,7 @@
                     {% else %}
                     <tr>
                         <td>{{ row.getId }}</td>
-                        <td>{{ row.getMenuTitle(levels[key]) }}</td>
+                        <td><a href="#" id="menus_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getMenuTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getMenuTitle(levels[key]) }}</a></td>
                         <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('menus_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('menus_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                         <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
@@ -120,6 +119,8 @@
     </div>
 {% endblock %}
 {% block custom_js %}
+{% include 'partials/setStatus.tpl' %}
+{% include 'partials/editable.tpl' %}
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
@@ -135,31 +136,5 @@ jQuery(function ($) {
         });
     });
 });
-function setStatus(id, status) {
-    var url = '{{ MODULE_URL }}' + status;
-    $.get(url,{ id: id})
-    .done(function(data) {
-        if(data == 'true') {
-            var html = '';
-            var msg = '';
-            if(status=='disable') {
-                msg = '{{ LANG.t('menus_disable_success',"Tắt menu thành công") }}';
-                html = '<a href="javascript:setStatus('+id+',\'enable\')" title="{{ LANG.t('menus_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off"></i></a>';
-            }
-            else {
-                msg = '{{ LANG.t('menus_enable_success',"Bật menu thành công") }}';
-                html = '<a href="javascript:setStatus('+id+',\'disable\')" title="{{ LANG.t('menus_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on"></i></a>';
-            }
-            notie.alert(1,msg,3);
-            $('#td-'+id).html(html);
-        }
-        else {
-            notie.alert(3,data,3);
-        }
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
-    });
-}
 </script>
 {% endblock custom_js %}
