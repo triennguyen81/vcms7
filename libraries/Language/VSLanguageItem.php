@@ -105,7 +105,7 @@ class VSLanguageItem extends VSModelBackend
 
     public function getText($key,$defaultValue="") {
         if (empty($key)) {
-			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - no key specified to get lang item: " . __LINE__);
+			VSDebug::log(__METHOD__." - no key specified to get lang item: " . __LINE__);
             VSDebug::log("Returning default value: ".$defaultValue);
 			return $defaultValue;
 		}
@@ -114,7 +114,7 @@ class VSLanguageItem extends VSModelBackend
         try {
 			$value = $this->__loadLanguageFile($langGroup)->getString(null, $key);
 		} catch (Exception $e) {
-			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
+			VSDebug::log(__METHOD__." - " . $e->getMessage() . ": " . __LINE__);
 			$value = null;
 		}
 
@@ -125,9 +125,9 @@ class VSLanguageItem extends VSModelBackend
         // Double check to make sure data is in database
         if(!isset($this->_items[$key])) {
             // Key not exist in items array? Getting it from database
-            $this->getItems($this->_languageId, $this->_langType, $langGroup);
+            $items = $this->getItems($this->_languageId, $this->_langType, $langGroup);
             // Check key again
-            if(!isset($this->_items[$key])) {
+            if(!isset($items[$key])) {
                 $itemData = array(
                     $this->_fieldPrefix.'languages_id' => $this->_languageId,
                     $this->_fieldPrefix.'group' => $langGroup,
@@ -144,11 +144,9 @@ class VSLanguageItem extends VSModelBackend
                 }
             }
         }
-
-        // If key is not in file
-        if($keyInFile === false) {
-            // Write it to file
+        elseif($keyInFile === false) {
             $value = $this->_items[$key]->getValue();
+            // Write it to file
             $this->_writeFile($key, $value);
         }
 
@@ -238,7 +236,7 @@ class VSLanguageItem extends VSModelBackend
 			$this->__loadLanguageFile($langGroup)->setString(null, $key, $value);
 			$this->__loadLanguageFile($langGroup)->save();
 		} catch (Exception $e) {
-			VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
+			VSDebug::log(__METHOD__." - " . $e->getMessage() . ": " . __LINE__);
 			return false;
 		}
 
@@ -261,7 +259,7 @@ class VSLanguageItem extends VSModelBackend
 				$filePath = $this->_langPath . $group . INI_EXT;
 				$this->__configs[$group] = new ConfigLite($filePath);
 			} catch (Exception $e) {
-				throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage());
+				throw new Exception(__METHOD__." - " . $e->getMessage());
 			}
 		}
 
