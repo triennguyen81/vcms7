@@ -3,9 +3,16 @@
  * @Project VCMS
  * @CreatedDate 2015-11
  */
+
 //Define CMS
 define('VS_VCMS', true);
 //Load main file
 require 'main.php';
 //Public
-VSControllerPublic::getInstance()->home();
+$controllerName = VSRequest::getInstance()->getControllerName();
+$actionName     = VSRequest::getInstance()->getActionName();
+
+$controllerName = $controllerName ? $controllerName : 'VSControllerPublic';
+$actionName     = $actionName ? $actionName : 'index';
+//echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
+VSController::getInstance()->load($controllerName, $actionName);

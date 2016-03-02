@@ -25,13 +25,12 @@
                     <input type="text" class="form-control returnSlug" id="categories_slug" name="categories_slug" placeholder="" value="{{ data.getSlug }}"/>
                 </div>
                 <div class="form-group">
-                    <label>{{ LANG.t('categories_parent',"Danh mục cha") }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
+                    <label>{{ LANG.t('categories_parent_id',"Danh mục cha") }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
                     <select class="form-control select2" id="categories_parent_id" name="categories_parent_id">
                         {% for key, row in list %}
                         <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getCategoryTitle(levels[key]) }}</option>
                         {% endfor %}
                     </select>
-                    <p class="help-block">{{ LANG.t('categories_parent_help',"Chọn menu cha") }}</p>
                 </div>
                 <div class="form-group">
                     <label for="categories_key">{{ LANG.t('categories_key','Khóa') }}</label>
@@ -50,7 +49,7 @@
                     <textarea rows="3" class="form-control" id="categories_intro" name="categories_intro" placeholder="">{{ data.getIntro }}</textarea>
                 </div>
                 <div class="form-group">
-                    <label for="category_data_content">{{ LANG.t('categories_data_content','Nội dung') }}</label>
+                    <label for="category_data_content">{{ LANG.t('category_data_content','Nội dung') }}</label>
                     <textarea rows="3" class="form-control vcms-rte" id="category_data_content" name="category_data_content" placeholder="">{{ categoryData.getContent }}</textarea>
                 </div>
                 <div class="form-group">
@@ -63,11 +62,15 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="category_data_image_title">{{ LANG.t('categories_data_image_title','Tiêu đề Hình ảnh') }}</label>
+                    <label for="category_data_image_title">{{ LANG.t('category_data_image_title','Tiêu đề Hình ảnh') }}</label>
                     <input type="text" class="form-control" id="category_data_image_title" name="category_data_image_title" placeholder="" value="{{ categoryData.getImageTitle }}" />
                 </div>
                 <div class="form-group">
-                    <label for="category_data_image_description">{{ LANG.t('categories_data_image_description','Mô tả Hình ảnh') }}</label>
+                    <label for="category_data_image_alt">{{ LANG.t('category_data_image_alt','Tiêu đề Hình ảnh') }}</label>
+                    <input type="text" class="form-control" id="category_data_image_alt" name="category_data_image_alt" placeholder="" value="{{ categoryData.getImageAlt }}" />
+                </div>
+                <div class="form-group">
+                    <label for="category_data_image_description">{{ LANG.t('category_data_image_description','Mô tả Hình ảnh') }}</label>
                     <textarea rows="3" class="form-control" id="category_data_image_description" name="category_data_image_description" placeholder="">{{ categoryData.getImageDescription }}</textarea>
                 </div>
                 <div class="form-group">
@@ -131,7 +134,7 @@
                     {% else %}
                     <tr>
                         <td>{{ row.getId }}</td>
-                        <td>{{ row.getCategoryTitle(levels[key]) }}</td>
+                        <td><a href="#" id="categories_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getCategoryTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getCategoryTitle(levels[key]) }}</a></td>
                         <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('categories_btn_active',"Danh mục này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('categories_btn_disable',"Danh mục này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                         <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
@@ -150,6 +153,8 @@
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
 {% include 'partials/slug.tpl' %}
+{% include 'partials/setStatus.tpl' %}
+{% include 'partials/editable.tpl' %}
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
@@ -171,31 +176,5 @@ jQuery(function ($) {
         });
     });
 });
-function setStatus(id, status) {
-    var url = '{{ MODULE_URL }}' + status;
-    $.get(url,{ id: id})
-    .done(function(data) {
-        if(data == 'true') {
-            var html = '';
-            var msg = '';
-            if(status=='disable') {
-                msg = '{{ LANG.t('categories_disable_success',"Tắt menu thành công") }}';
-                html = '<a href="javascript:setStatus('+id+',\'enable\')" title="{{ LANG.t('categories_btn_disable',"Danh mục này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off"></i></a>';
-            }
-            else {
-                msg = '{{ LANG.t('categories_enable_success',"Bật menu thành công") }}';
-                html = '<a href="javascript:setStatus('+id+',\'disable\')" title="{{ LANG.t('categories_btn_active',"Danh mục này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on"></i></a>';
-            }
-            notie.alert(1,msg,3);
-            $('#td-'+id).html(html);
-        }
-        else {
-            notie.alert(3,data,3);
-        }
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
-    });
-}
 </script>
 {% endblock custom_js %}

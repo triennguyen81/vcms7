@@ -359,7 +359,7 @@ class ConfigLite implements ArrayAccess, IteratorAggregate, Countable, Serializa
         if ((null === $sec) && array_key_exists($key, $this->sections)) {
             return stripslashes($this->sections[$key]);
         }
-        if (array_key_exists($key, $this->sections[$sec])) {
+        if (isset($this->sections[$sec]) && array_key_exists($key, $this->sections[$sec])) {
             return stripslashes($this->sections[$sec][$key]);
         }
         if (null !== $default) {

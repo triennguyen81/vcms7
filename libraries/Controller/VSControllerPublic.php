@@ -3,28 +3,42 @@
  * Class VSControllerPublic
  */
 
-class VSControllerPublic extends VSController {
-	private static $__instance = null;
+class VSControllerPublic extends VSController
+{
+    private static $__instance = null;
 
-	/**
-	 * GetInstance
-	 * @return $instance
-	 */
-	public static function getInstance() {
-		if (null === self::$__instance) {
-			self::$__instance = new self();
-		}
+    /**
+     * GetInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
 
-		return self::$__instance;
-	}
+        return self::$__instance;
+    }
 
-	public function __construct() {
-		parent::__construct();
-		$this->lang = VSLanguagePublic::getInstance();
-		$this->view = VSView::getInstance($this, VS_PUBLIC_THEME_PATH);
-	}
+    public function __construct()
+    {
+        parent::__construct();
+        $this->module = VSModel::getInstance()->load('VSModuleModel');
+        $this->lang   = VSLanguagePublic::getInstance();
+        //$this->setting = VSSettingBackend::getInstance();
+        $this->lang = VSLanguagePublic::getInstance();
 
-	public function home() {
-		$this->view->render('home/index', array());
-	}
+        $this->view = VSView::getInstance($this, VS_PUBLIC_THEME_PATH);
+        $this->view->addGlobal('LANG', $this->lang);
+        //$this->view->addGlobal('SETTING', $this->setting);
+        $this->view->addGlobal('REQUEST', $this->request);
+        $this->view->addGlobal('SESSION', VSSession::getInstance());
+        $this->view->addGlobal('STRING', VSString::getInstance());
+    }
+
+    public function index()
+    {
+        echo 'hi';exit;
+        $this->view->render('home/index', array());
+    }
 }

@@ -7,6 +7,7 @@
         "Module",
         "Menu",
         "Category",
-        "Helper"
+        "Helper",
+        "Article"
     ]
 }

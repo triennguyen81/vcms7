@@ -8,6 +8,7 @@
 define('VS_ADMIN', true);
 //Load file main
 require 'main.php';
+
 //Backend
 //VSModel::getInstance()->load('VSSettingModel', null, 'init');
 $controllerName = VSRequest::getInstance()->getControllerName();
@@ -20,8 +21,8 @@ $actionName     = $actionName ? $actionName : 'index';
 // Check admin login
 $adminModel       = VSModel::getInstance()->load('VSAdminModel');
 $adminLoginStatus = $adminModel->authenticate();
-$noLoginRequired = array('login','postLogin', 'forgotpass', 'postExisted', 'postForgotpass', 'resetpass', 'postResetpass');
-if ($adminLoginStatus === false && (!in_array($actionName,$noLoginRequired))) {
+$noLoginRequired  = array('login', 'postLogin', 'forgotpass', 'postExisted', 'postForgotpass', 'resetpass', 'postResetpass');
+if ($adminLoginStatus === false && (!in_array($actionName, $noLoginRequired))) {
     VSSession::set('current_url', VSRequest::vs());
     VSRedirect::to('admin/login');
 }
@@ -33,9 +34,9 @@ if ($adminLoginStatus === true) {
         VSRedirect::to('admin/login');
     }
 
-    if(is_null(VSSession::get('admin_language_id'))) {
-        $languageId = $admin->isRoot()?0:$admin->getLanguagesId();
-        VSSession::set('admin_language_id',$languageId);
+    if (is_null(VSSession::get('admin_language_id'))) {
+        $languageId = $admin->isRoot() ? 0 : $admin->getLanguagesId();
+        VSSession::set('admin_language_id', $languageId);
     }
 
     // Check if module is installed
