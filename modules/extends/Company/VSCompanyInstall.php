@@ -41,6 +41,7 @@ class VSCompanyInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData->setVersion("1.0")
+        // Chia ngành nghề
             ->addTable('companies')->setPrimaryKey('id')->setMediumInt(8)->unsigned()
                 ->addColumn('name')->setVarchar(128)->notNull()->addComment('Tên công ty')
                 ->addColumn('brandname')->setVarchar(32)->notNull()->addComment('Tên rút gọn/thương hiệu')
@@ -62,6 +63,8 @@ class VSCompanyInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('companies_contacts')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('companies_id')->setMediumInt(8)->unsigned()
                 ->addColumn('vcontacts_id')->setInt(11)->unsigned()
+                ->addColumn('primary')->setTinyInt(1)->addComment('GĐ hay người chịu trách nhiệm chính')
+                ->addColumn('represent')->setTinyInt(1)->addComment('Người đại diện')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex(array('companies_id','vcontacts_id'))
                 ->addForeignKey('companies_id', 'id', 'companies')->fkDelete('CASCADE')->fkUpdate('CASCADE')

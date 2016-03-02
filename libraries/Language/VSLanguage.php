@@ -81,7 +81,7 @@ class VSLanguage extends VSModelBackend {
 	 */
 	public function t($key = "", $defaultValue = "") {
 		if(empty($this->_langItemModel)) {
-			throw new Exception(__METHOD__." - Language item model isn't loaded");
+			throw new VSException(__METHOD__." - Language item model isn't loaded");
 		}
 		return $this->_langItemModel->getText($key,$defaultValue);
 	}

@@ -3,7 +3,7 @@
  * Class VSAdminInstall
  */
 
-class VSVcontactInstall extends VSInstaller implements VSInstallerInterface
+class VSVContactInstall extends VSInstaller implements VSInstallerInterface
 {
     private static $__instance = null;
 
@@ -42,8 +42,8 @@ class VSVcontactInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData->setVersion("1.0")
             ->addTable('vcontacts')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('first_name')->setVarchar(32)->addComment('Tên')
-                ->addColumn('last_name')->setVarchar(32)->addComment('Họ')
+                ->addColumn('firstname')->setVarchar(32)->addComment('Tên')
+                ->addColumn('lastname')->setVarchar(32)->addComment('Họ')
                 ->addColumn('gender')->setTinyInt(1)->addComment('Giới tính')
                 ->addColumn('birthday')->setDateTime()->addComment('Ngày sinh')
                 ->addColumn('personal_id')->setVarchar(12)->notNull()->addComment('ID, CMND')
