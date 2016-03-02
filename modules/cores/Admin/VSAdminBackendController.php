@@ -100,7 +100,6 @@ class VSAdminBackendController extends VSControllerBackend
         $emailHtml->setVar('baseURL', BASE_URL . BASE_ADMIN);
         $emailHtml->setVar('email', $email);
         $emailHtml->setVar('token', $token);
-        echo $emailHtml->output();exit;
 
         //Send email
         $mail = new VSMail();
@@ -158,22 +157,23 @@ class VSAdminBackendController extends VSControllerBackend
     {
         $list = $this->model->getAll();
 
-        $groups = $this->__getGroups();
-        $roles  = $this->__getRoles();
+        $groups    = $this->__getGroups();
+        $roles     = $this->__getRoles();
         $languages = $this->__getLanguages();
 
         $this->view->make(array(
-            'list'   => $list,
-            'groups' => $groups,
-            'roles'  => $roles,
-            'languages' => $languages
+            'list'      => $list,
+            'groups'    => $groups,
+            'roles'     => $roles,
+            'languages' => $languages,
         ));
     }
 
-    private function __getLanguages() {
-        $languages = array();
+    private function __getLanguages()
+    {
+        $languages     = array();
         $languageModel = VSModel::getInstance()->load('VSLanguageModel');
-        $languages = $languageModel->getAll(true);
+        $languages     = $languageModel->getAll(true);
 
         return $languages;
     }
@@ -256,18 +256,18 @@ class VSAdminBackendController extends VSControllerBackend
         $list = $this->model->getAll();
 
         try {
-            $item   = $this->model->getAdmin($id);
-            $groups = $this->__getGroups();
-            $roles  = $this->__getRoles();
+            $item      = $this->model->getAdmin($id);
+            $groups    = $this->__getGroups();
+            $roles     = $this->__getRoles();
             $languages = $this->__getLanguages();
 
             $this->view->render('admin/index', array(
-                'list'   => $list,
-                'data'   => $item,
-                'edit'   => true,
-                'groups' => $groups,
-                'roles'  => $roles,
-                'languages' => $languages
+                'list'      => $list,
+                'data'      => $item,
+                'edit'      => true,
+                'groups'    => $groups,
+                'roles'     => $roles,
+                'languages' => $languages,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());

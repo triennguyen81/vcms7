@@ -31,8 +31,16 @@ class VSRedirect
     {
         if (strpos($path, VSRequest::scheme(), 0)) {
             header("location: " . $path);
+            die();
+        }
+        $uri = '';
+        if ($path != '/') {
+            $uri = VSString::getModuleURI($path);
+        }
+        if (defined('VS_ADMIN')) {
+            header("location: " . BASE_URL . BASE_ADMIN . $uri);
         } else {
-            header("location: " . BASE_URL . BASE_ADMIN . VSString::getModuleURI($path));
+            header("location: " . BASE_URL . BASE_INDEX . $uri);
         }
         die();
     }

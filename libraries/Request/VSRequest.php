@@ -122,12 +122,13 @@ class VSRequest
      */
     public function getControllerName()
     {
-        //$vs = self::get('vs');
         if (!empty(self::$__vs)) {
-            //$ex             = explode(SLASH, $vs);
-            //$moduleName     = !empty($ex[0]) ? $ex[0] : '';
-            $moduleName     = self::vs(0) ? self::vs(0) : '';
-            $controllerName = VS . ucfirst($moduleName) . BACKEND . CONTROLLER;
+            $moduleName = self::vs(0) ? self::vs(0) : '';
+            if (defined('VS_ADMIN')) {
+                $controllerName = VS . ucfirst($moduleName) . BACKEND . CONTROLLER;
+            } else {
+                $controllerName = VS . ucfirst($moduleName) . FRONTEND . CONTROLLER;
+            }
             //echo $controllerName;exit;
             return $controllerName;
         }

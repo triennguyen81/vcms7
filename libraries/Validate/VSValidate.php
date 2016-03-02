@@ -28,7 +28,7 @@ class VSValidate
     {
         self::$__validator = new GUMP();
 
-        if (empty(VS_ADMIN)) {
+        if (defined('VS_ADMIN')) {
             self::$__lang = VSLanguageBackend::getInstance();
         } else {
             self::$__lang = VSLanguagePublic::getInstance();

@@ -3,7 +3,8 @@
  * Class VSModuleEntity
  */
 
-class VSModuleEntity extends VSEntity {
+class VSModuleEntity extends VSEntity
+{
     private $__lang;
     private $__upToDate;
     private $__installer;
@@ -11,136 +12,168 @@ class VSModuleEntity extends VSEntity {
 
     protected $_class;
 
-    private $__corePath = VS_CORE_PATH;
+    private $__corePath   = VS_CORE_PATH;
     private $__extendPath = VS_EXTEND_PATH;
 
-    public function __construct()  {
-        if(VS_ADMIN) $this->__lang = VSLanguageBackend::getInstance();
-        else $this->__lang = VSLanguagePublic::getInstance();
+    public function __construct()
+    {
+        if (defined('VS_ADMIN')) {
+            $this->__lang = VSLanguageBackend::getInstance();
+        } else {
+            $this->__lang = VSLanguagePublic::getInstance();
+        }
+
     }
 
-    public function getSettingURL() {
+    public function getSettingURL()
+    {
         $settingURI = VSString::getModuleURI('Setting');
         return BASE_URL . BASE_ADMIN . $settingURI . SLASH . strtolower($this->getClass());
     }
 
-    public function isUpToDate() {
+    public function isUpToDate()
+    {
         return $this->__upToDate;
     }
 
-    private function __getInstallerClass() {
-        return VS.ucfirst($this->getClass()).INSTALL;
+    private function __getInstallerClass()
+    {
+        return VS . ucfirst($this->getClass()) . INSTALL;
     }
 
-    public function isCore() {
+    public function isCore()
+    {
         $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
         $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
 
-        if(in_array($this->getClass(),$coreModules)) return true;
+        if (in_array($this->getClass(), $coreModules)) {
+            return true;
+        }
 
         return false;
     }
 
-    private function __getInstallerPath() {
-        $moduleName = ucfirst($this->getClass());
+    private function __getInstallerPath()
+    {
+        $moduleName     = ucfirst($this->getClass());
         $installerClass = $this->__getInstallerClass();
 
-        if($this->isCore())
-            return $this->__corePath.$moduleName.DS.$installerClass.PHP_EXT;
+        if ($this->isCore()) {
+            return $this->__corePath . $moduleName . DS . $installerClass . PHP_EXT;
+        }
 
-        return $this->__extendPath.$moduleName.DS.$installerClass.PHP_EXT;
+        return $this->__extendPath . $moduleName . DS . $installerClass . PHP_EXT;
     }
 
     /**
      * Check if this module is up to date and set its status.
      * @return $this (VSModuleEntity) - Module entity.
      */
-    public function checkUpdate() {
+    public function checkUpdate()
+    {
         // Checking update from REST
-        $data = array('version' => $this->getVersion());
-		$response = VSRequest::getInstance()->doPost($data, VS_REST_URL . 'module/');
-		$resultREST = json_decode($response->body, true)['up_to_date'];
+        $data               = array('version' => $this->getVersion());
+        $response           = VSRequest::getInstance()->doPost($data, VS_REST_URL . 'module/');
+        $resultREST         = json_decode($response->body, true)['up_to_date'];
         $this->__updateType = 'REST';
 
         // Checking update from module source
         $installerClass = $this->__getInstallerClass();
-        $installerPath = $this->__getInstallerPath();
-        $resultSource = FALSE;
-        if(file_exists($installerPath)) {
+        $installerPath  = $this->__getInstallerPath();
+        $resultSource   = false;
+        if (file_exists($installerPath)) {
             $installer = VSInstaller::getInstance()->load($installerClass);
 
-            list($cMajor,$cMinor) = VSArray::getVersion($this->getVersion());
-            list($iMajor,$iMinor) = VSArray::getVersion($installer->getVersion());
+            list($cMajor, $cMinor) = VSArray::getVersion($this->getVersion());
+            list($iMajor, $iMinor) = VSArray::getVersion($installer->getVersion());
 
-            if($cMajor > $iMajor) $resultSource = TRUE;
-            if($cMajor == $iMajor && $cMinor >= $iMinor) $resultSource = TRUE;
+            if ($cMajor > $iMajor) {
+                $resultSource = true;
+            }
+
+            if ($cMajor == $iMajor && $cMinor >= $iMinor) {
+                $resultSource = true;
+            }
+
         }
 
-        if($resultSource === FALSE) $this->__updateType = 'SOURCE';
+        if ($resultSource === false) {
+            $this->__updateType = 'SOURCE';
+        }
 
         $this->__upToDate = ($resultREST && $resultSource);
 
         return $this;
     }
 
-    public function isAdmin() {
+    public function isAdmin()
+    {
         return $this->getIsAdmin();
     }
 
-    public function isPublic() {
+    public function isPublic()
+    {
         return $this->getIsPublic();
     }
 
-    public function isActive() {
+    public function isActive()
+    {
         return $this->getStatus();
     }
 
-    public function setClass($class="") {
-        $class = preg_replace('~[^a-z0-9]+~i', '', $class);
+    public function setClass($class = "")
+    {
+        $class        = preg_replace('~[^a-z0-9]+~i', '', $class);
         $this->_class = ucfirst(strtolower($class));
     }
 
-    public function removeTitle() {
-        return $this->__lang->remove('module_'.$this->getClass().'_description');
+    public function removeTitle()
+    {
+        return $this->__lang->remove('module_' . $this->getClass() . '_description');
     }
 
-    public function removeDescription() {
-        return $this->__lang->remove('module_'.$this->getClass().'_title');
+    public function removeDescription()
+    {
+        return $this->__lang->remove('module_' . $this->getClass() . '_title');
     }
 
-    public function setTitle($title="") {
-        if(!$this->getClass()) {
+    public function setTitle($title = "")
+    {
+        if (!$this->getClass()) {
             throw new VSException(
                 "Không xác định được class để thiết lập title module",
                 'module_set_title_no_class'
             );
         }
 
-        $this->__lang->set('module_'.$this->getClass().'_title',$title);
+        $this->__lang->set('module_' . $this->getClass() . '_title', $title);
         return true;
     }
 
-    public function setDescription($description = "") {
-        if(!$this->getClass()) {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - Class must be set before setting description: ".__LINE__);
+    public function setDescription($description = "")
+    {
+        if (!$this->getClass()) {
+            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - Class must be set before setting description: " . __LINE__);
             return;
         }
 
-        $this->__lang->set('module_'.$this->getClass().'_description',$description);
+        $this->__lang->set('module_' . $this->getClass() . '_description', $description);
         return true;
     }
 
-    public function getTitle() {
-        if(!$this->getClass()) {
+    public function getTitle()
+    {
+        if (!$this->getClass()) {
             throw new Exception("Getting title of undefined module's class.");
         }
-        return $this->__lang->t('module_'.$this->getClass().'_title',"Module ".$this->getClass());
+        return $this->__lang->t('module_' . $this->getClass() . '_title', "Module " . $this->getClass());
     }
 
-    public function getDescription() {
-        if(!$this->getClass()) {
+    public function getDescription()
+    {
+        if (!$this->getClass()) {
             throw new Exception("Getting description of undefined module's class.");
         }
-        return $this->__lang->t('module_'.$this->getClass().'_description',"Description of ".$this->getClass());
+        return $this->__lang->t('module_' . $this->getClass() . '_description', "Description of " . $this->getClass());
     }
 }

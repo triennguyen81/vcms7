@@ -12,7 +12,7 @@ require 'main.php';
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
 
-$controllerName = $controllerName ? $controllerName : 'VSControllerPublic';
-$actionName     = $actionName ? $actionName : 'index';
+$controllerName = $controllerName ? $controllerName : 'VSArticlePublicController';
+$actionName     = $actionName ? $actionName : 'home';
 //echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
 VSController::getInstance()->load($controllerName, $actionName);

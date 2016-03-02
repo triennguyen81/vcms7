@@ -20,7 +20,7 @@ class SettingSeeder extends AbstractSeed
                 'settings_module_class'      => '',
                 'settings_type'              => 1,
                 'settings_key'               => 'CMS',
-                'settings_value'             => 'VSCMS 6.1',
+                'settings_value'             => 'VSCMS 7',
             ),
             array(
                 'settings_setting_groups_id' => 1,

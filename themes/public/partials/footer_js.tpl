@@ -1,1 +1,10 @@
-Footer js
+<script src="{{ PUBLIC_THEME_URL }}assets/js/jquery-1.11.3.js"></script>
+<script src="{{ PUBLIC_THEME_URL }}assets/js/jasny-bootstrap.min.js"></script>
+<script src="{{ PUBLIC_THEME_URL }}assets/js/bootstrap-toolkit.js"></script>
+<script src="{{ PUBLIC_THEME_URL }}assets/js/jquery.hoverIntent.js"></script>
+<script src="{{ PUBLIC_THEME_URL }}assets/js/numeral.js"></script>
+<script src="{{ PUBLIC_THEME_URL }}assets/js/form/cart_dropdown.js"></script>
+<script src="{{ PUBLIC_THEME_URL }}assets/js/form/cart.js"></script>
+<script src="{{ PUBLIC_THEME_URL }}assets/js/jquery.sticky.js"></script>
+<script src="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.min.js"></script>
+<script src="{{ PUBLIC_THEME_URL }}assets/js/main.js"></script>
