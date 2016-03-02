@@ -62,7 +62,7 @@
                             <option value="text"{{ setting.settings_field_type == 'text' ? ' selected="selected"' }}>
                                 {{ LANG.t(REQUEST.vs(0) ~ '_field_type_text', "Text") }}
                             </option>
-                            <option value="radio"{{ setting.settings_field_type in ['text', 'textarea', ''] ? '' : ' selected="selected"' }}>
+                            <option value="list_option"{{ setting.settings_field_type in ['text', 'textarea', ''] ? '' : ' selected="selected"' }}>
                                 {{ LANG.t(REQUEST.vs(0) ~ '_field_type_radio', "Danh sách tùy chọn") }}
                             </option>
                             <option value="textarea"{{ setting.settings_field_type == 'textarea' ? ' selected="selected"' }}>
