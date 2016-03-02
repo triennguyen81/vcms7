@@ -628,7 +628,7 @@ class VCMSInstallController
         $this->session->set('admin_password', $adminPassword);
 
         if ($valid === false) {
-            $this->redirect();
+            $this->redirect('index');
         }
 
         $this->redirect('database');
