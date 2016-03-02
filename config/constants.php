@@ -48,13 +48,9 @@ define('DEFAULT_ADMIN_ACTION', 'index');
 //Local dir
 define('LOCAL_DIR', 'vcms/');
 //Base URL
-<<<<<<< HEAD
-define('BASE_URL', 'http://' . $_SERVER['SERVER_NAME'] . '/' . LOCAL_DIR);
+define('BASE_URL', 'http://' . $_SERVER['HTTP_HOST'] . '/' . LOCAL_DIR);
 //Base Public
 define('BASE_INDEX', 'vsindex.php');
-=======
-define('BASE_URL', 'http://' . $_SERVER['HTTP_HOST'] . '/' . LOCAL_DIR);
->>>>>>> bccb25c8099836a99dc1a7e29f5a2cf1dd93d6c2
 //Base Admin
 define('BASE_ADMIN', 'vsadmin.php');
 //Base Admin Url
