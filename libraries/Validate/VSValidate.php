@@ -38,7 +38,7 @@ class VSValidate
 
     public static function filterRules($rules = array())
     {
-        self::$__validator->filterRules($rules);
+        self::$__validator->filter_rules($rules);
     }
 
     public static function run($data, $rules, $sanitize = true)
