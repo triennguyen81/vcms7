@@ -1,4 +1,4 @@
 <script type="text/javascript">
-	var baseURL			= {{ BASE_URL }};
-	var lang 			= '{{ BASE_LANG }}';
+	var baseURL			= "{{ BASE_URL }}";
+	var lang 			= "{{ BASE_LANG }}";
 </script>

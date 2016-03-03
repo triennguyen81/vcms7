@@ -752,7 +752,7 @@ body.canvas-slid:before{
 #wrap-slider{
     border:3px solid #fff;
     position: relative;
-    max-height: 600px;
+    max-height: 366px;
 }
 #slider article{
     width: 100%;

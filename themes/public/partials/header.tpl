@@ -67,7 +67,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-2 col-lg-2">
-                    <a id="logo" href="?p=home"><img class="img-responsive" src="img/logo.png" alt=""/></a>
+                    <a id="logo" href="?p=home"><img class="img-responsive" src="{{ PUBLIC_ASSETS_URL }}img/logo.png" alt=""/></a>
                 </div>
 
                 <div class="col-md-4 col-lg-5 wrap-search">
@@ -97,7 +97,7 @@
                                 <div class="item">
                                     <a class="delete" href=""><i class="fa fa-remove"></i></a>
                                     <a class="img" href="?p=product-detail">
-                                        <img class="img-responsive" src="<?php thumb('img/product/01.jpg',70,70);?>" alt=""/>
+                                        <img class="img-responsive" src="{{ PUBLIC_ASSETS_URL }}img/product/01.jpg" alt=""/>
                                     </a>
 
                                     <div class="info">
@@ -111,7 +111,7 @@
                                 <div class="item">
                                     <a class="delete" href=""><i class="fa fa-remove"></i></a>
                                     <a class="img" href="?p=product-detail">
-                                        <img class="img-responsive" src="<?php thumb('img/product/02.jpg',70,70);?>" alt=""/>
+                                        <img class="img-responsive" src="{{ PUBLIC_ASSETS_URL }}img/product/02.jpg" alt=""/>
                                     </a>
 
                                     <div class="info">
