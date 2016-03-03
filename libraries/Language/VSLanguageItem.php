@@ -118,13 +118,29 @@ class VSLanguageItem extends VSModelBackend
 			$value = null;
 		}
 
-        // Check if key is in file
-        $keyInFile = false;
-        if(!empty($value)) $keyInFile = true;
+        if(!empty($value)) {
+            // Double check to make sure data is in database
+            if(!isset($this->_items[$key])) {
+                // Key not exist in items array? Getting it from database
+                $items = $this->getItems($this->_languageId, $this->_langType, $langGroup);
+                // Check key again
+                if(!isset($items[$key])) {
+                    $itemData = array(
+                        $this->_fieldPrefix.'languages_id' => $this->_languageId,
+                        $this->_fieldPrefix.'group' => $langGroup,
+                        $this->_fieldPrefix.'type'  => $this->_langType,
+                        $this->_fieldPrefix.'key'   => $key,
+                        $this->_fieldPrefix.'value' => empty($value)?$defaultValue:$value
+                    );
 
-        // Double check to make sure data is in database
+                    $this->insertItem($itemData);
+                }
+            }
+
+            return $value;
+        }
+
         if(!isset($this->_items[$key])) {
-            // Key not exist in items array? Getting it from database
             $items = $this->getItems($this->_languageId, $this->_langType, $langGroup);
             // Check key again
             if(!isset($items[$key])) {
@@ -133,23 +149,22 @@ class VSLanguageItem extends VSModelBackend
                     $this->_fieldPrefix.'group' => $langGroup,
                     $this->_fieldPrefix.'type'  => $this->_langType,
                     $this->_fieldPrefix.'key'   => $key,
-                    $this->_fieldPrefix.'value' => empty($value)?$defaultValue:$value
+                    $this->_fieldPrefix.'value' => $defaultValue;
                 );
 
-                $langItemId = $this->insertItem($itemData);
+                $this->insertItem($itemData);
+                $value = $defaultValue;
+            }
+            else {
+                $value = $this->_items[$key]->getValue();
 
-                if(empty($langItemId)) {
-                    if($keyInFile === false) return $defaultValue;
-                    else return $value;
-                }
             }
         }
-        elseif($keyInFile === false) {
+        else {
             $value = $this->_items[$key]->getValue();
-            // Write it to file
-            $this->_writeFile($key, $value);
         }
 
+        $this->_writeFile($key, $value);
         return $value;
     }
 
