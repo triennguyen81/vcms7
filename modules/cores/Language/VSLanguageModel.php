@@ -8,8 +8,6 @@ class VSLanguageModel extends VSLanguage
     protected $_tableName  = TABLE_PREFIX . 'languages';
     protected $_primaryKey = 'languages_id';
     protected $_fieldPrefix = 'languages_';
-    private $__languages = array();
-    private $__lang = null;
 
     public function __construct()
     {
@@ -85,38 +83,6 @@ class VSLanguageModel extends VSLanguage
         return $this->_langItemModel->getGroups($languageId,$languageType);
     }
 
-    public function setStatus($languageId = 0, $status=0) {
-        $data = array($this->_fieldPrefix.'status' => $status);
-        $this->edit($languageId,$data);
-    }
-
-    public function edit($languageId = 0, $data=array()) {
-        $languageItem = $this->getItem($languageId);
-
-        $languageItem = $this->_entity->init($data);
-
-        $result = $this->update($languageItem->getMappingData(),array($this->_primaryKey => $languageItem->getId()));
-        if($result === false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật ngôn ngữ",'language_update_error');
-        }
-
-        return true;
-    }
-
-    public function add($data=array()) {
-        $this->_entity->init($data);
-
-        $languageId = $this->insert($this->_entity->getMappingData());
-
-        if (!$languageId) {
-            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu ngôn ngữ",'language_insert_error');
-        }
-
-        $this->_entity->setId($languageId);
-
-        return $languageId;
-    }
-
     public function getAll($active=false) {
         $condition = array();
         if($active) $condition = array($this->_fieldPrefix.'status' => 1);
@@ -124,9 +90,9 @@ class VSLanguageModel extends VSLanguage
         $languagesData = $this->get(array(), $condition, "ORDER BY ".$this->_primaryKey);
         foreach ($languagesData as $k => $v) {
             $languageItem = clone $this->_entity->init($v);
-            $this->__languages[$languageItem->getId()] = $languageItem;
+            $this->_items[$languageItem->getId()] = $languageItem;
         }
 
-        return $this->__languages;
+        return $this->_items;
     }
 }

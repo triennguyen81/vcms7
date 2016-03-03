@@ -12,7 +12,6 @@ class VSLanguage extends VSModelBackend {
 	private $__langType = "";
 	private $__langPath = "";
 	private $__language = null;
-	protected $_languages = array();
 
 	private $_langItemModel = null;
 
@@ -25,7 +24,7 @@ class VSLanguage extends VSModelBackend {
 
 		$this->_entity->init(current($languageData));
 		$language = clone $this->_entity;
-		$this->_languages[$language->getId()] = $language;
+		$this->_items[$language->getId()] = $language;
 
 		return $language;
 	}
@@ -42,11 +41,17 @@ class VSLanguage extends VSModelBackend {
 		$this->__langType = $langType;
 	}
 
+	private function __getLangPath($langCode="") {
+		if(empty($langCode)) throw new VSException(__METHOD__." - Language code cannot be empty");
+
+		return VS_LANG_PATH . $this->__langType . DS . strtolower($langCode) . DS;
+	}
+
 	protected function _init() {
 		if (!$this->__langCode || !$this->__langType) {
 			throw new Exception(__CLASS__ . " - Languages code & type must be set to init");
 		}
-		$this->__langPath = VS_LANG_PATH . $this->__langType . DS . strtolower($this->__langCode) . DS;
+		$this->__langPath = $this->__getLangPath($this->__langCode);
 		// Load language item model
 		$this->_langItemModel = VSModel::getInstance()->load($this,"VSLanguageItem");
 		// Setting language path for language item
@@ -91,6 +96,6 @@ class VSLanguage extends VSModelBackend {
 			throw new VSException(__METHOD__." - Key must be specified to set language item");
 		}
 
-		return $this->_langItemModel->set($this->__language->getId(),$this->__langType,$key,$value);
+		return $this->_langItemModel->set($key,$value);
 	}
 }
