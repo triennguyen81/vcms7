@@ -63,5 +63,7 @@ spl_autoload_register(function ($className) {
         }
     }
 });
+
 $vsDebug = new VSDebug();
+
 VSSession::init();

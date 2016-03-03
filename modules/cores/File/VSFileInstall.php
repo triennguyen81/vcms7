@@ -36,32 +36,17 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Quản lý file')->setIcon('file');
+        $this->addMenu('Quản lý file')->setIcon('file')
+            ->addMenu('Loại file', 'types')->setIcon('list');
         // Adding settings
 
         // Table schema
         $this->_installerData->setVersion("1.0")
-            ->addTable('setting_groups')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('parent_id')->setInt(11)->unsigned()->defaultValue(0)->notNull()->addComment('ID cha')
-            ->addColumn('key')->setVarchar(64)->addComment('Mã khóa của nhóm, không có 2 khóa trùng nhau')->notNull()
-            ->addColumn('name')->setVarchar(255)->addComment('Tên setting_groups')
-            ->addColumn('created_at')->setDateTime()->notNull()->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
-            ->addColumn('updated_at')->setDateTime()->notNull()->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
-            ->addIndex('key')->unique()
-            ->addIndex('parent_id')
-            ->addTable('settings')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('setting_groups_id')->setInt(11)->unsigned()->addComment('ID của nhóm, là khóa phụ liên kết đến bảng setting_groups')->notNull()
-            ->addColumn('module_class')->setVarchar(255)->addComment('Tên module')->notNull()
-            ->addColumn('field_type')->setText()->addComment('Loại field (text | textarea | list option)')
-            ->addColumn('type')->setTinyInt(1)->defaultValue(1)->addComment('Loại settings (0: admin | 1:both | 2: public)')
-            ->addColumn('key')->setVarchar(64)->addComment('Mã khóa của cấu hình, không có 2 khóa trùng nhau')->notNull()
-            ->addColumn('value')->setText()->addComment('Giá trị của cấu hình')
-            ->addColumn('description')->setVarchar(255)->addComment('Mô tả thông tin cấu hình')
-            ->addColumn('created_at')->setDateTime()->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')->notNull()
-            ->addColumn('updated_at')->setDateTime()->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')->notNull()
-            ->addIndex('key')->unique()
-            ->addIndex(array('setting_groups_id', 'module_class', 'type'))
-            ->addForeignKey('setting_groups_id', 'id', 'setting_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('file_types')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('name')->setVarchar(50)->addComment('Tên loại file')
+            ->addColumn('icon')->setVarchar(100)->addComment('Icon loại file')
+            ->addColumn('extensions')->setVarchar(255)->addComment('Danh sách các phần đuôi mở rộng của file, được viết cách nhau bằng dấu phẩy')
+            ->addCreatedAt()->addUpdatedAt()
         // ->addForeignKey('test3_id','id','test3')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         // Just sample functions
