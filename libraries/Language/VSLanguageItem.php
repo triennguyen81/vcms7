@@ -149,7 +149,7 @@ class VSLanguageItem extends VSModelBackend
                     $this->_fieldPrefix.'group' => $langGroup,
                     $this->_fieldPrefix.'type'  => $this->_langType,
                     $this->_fieldPrefix.'key'   => $key,
-                    $this->_fieldPrefix.'value' => $defaultValue;
+                    $this->_fieldPrefix.'value' => $defaultValue
                 );
 
                 $this->insertItem($itemData);
@@ -157,7 +157,6 @@ class VSLanguageItem extends VSModelBackend
             }
             else {
                 $value = $this->_items[$key]->getValue();
-
             }
         }
         else {
