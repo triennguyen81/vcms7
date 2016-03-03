@@ -65,7 +65,11 @@ class VSView
         $baseModule = VSString::getModuleURI($moduleName);
         VSSession::set('MODULE_NAME', strtolower($moduleName));
         self::addGlobal('BASE_MODULE', $baseModule);
-        self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
+        if (defined('VS_ADMIN')) {
+            self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
+        } else {
+            self::addGlobal('MODULE_URL', BASE_URL . BASE_INDEX . $baseModule . SLASH);
+        }
         self::addGlobal('BASE_ACTION', $functionName);
 
         // Check if there is any message need to render
@@ -88,8 +92,11 @@ class VSView
         $views = explode("/", $viewFile);
 
         $baseModule = VSString::getModuleURI(VSRequest::vs(0));
-        self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
-
+        if (defined('VS_ADMIN')) {
+            self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
+        } else {
+            self::addGlobal('MODULE_URL', BASE_URL . BASE_INDEX . $baseModule . SLASH);
+        }
         // Check if there is any message need to render
         if ($errors = VSSessionFlash::get('errors')) {
             self::addGlobal('ERRORS', $errors);

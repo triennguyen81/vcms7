@@ -7,7 +7,7 @@
                     <ul class="lv1">
                         <li class="active"><a href="?p=home">Trang chủ</a></li>
                         <li>|</li>
-                        <li><a href="?p=article">Giới thiệu</a></li>
+                        <li><a href="{{ REQUEST.r('article/detail/2') }}">Giới thiệu</a></li>
                         <li><a href="?p=news">Tin tức</a></li>
                             <li>|</li>
                             <li><a href="?p=register">Đăng ký</a></li>

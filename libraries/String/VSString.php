@@ -96,11 +96,21 @@ class VSString
         return '?vs=' . strtolower($moduleName);
     }
 
+    /**
+     * GetLibraryPath
+     * @param  string $libName
+     * @return string
+     */
     public static function getLibraryPath($libName = "")
     {
         return VS_LIBS_PATH . $libName . DS;
     }
 
+    /**
+     * GetLibraryName
+     * @param  string $className
+     * @return string
+     */
     public static function getLibraryName($className = '')
     {
         $libraryName = str_replace(array(
@@ -349,7 +359,6 @@ class VSString
 
     public static function encrypt($pure_string, $secretKey = '')
     {
-
         $secretKey = isset($secretKey[5]) ? $secretKey : ENCRYPT_SECRET_KEY;
 
         $iv_size          = mcrypt_get_iv_size(MCRYPT_BLOWFISH, MCRYPT_MODE_ECB);
@@ -404,7 +413,6 @@ class VSString
         }
 
         return $strResult;
-
     }
 
     public static function clearSpace($Str = '')
@@ -418,7 +426,6 @@ class VSString
         }
 
         return $Str;
-
     }
 
     public static function utf8ToLower($inputData)
@@ -485,7 +492,6 @@ class VSString
 
     public static function moneyToText($number)
     {
-
         $hyphen      = ' ';
         $conjunction = '  ';
         $separator   = ' ';
@@ -728,7 +734,6 @@ class VSString
 
     public static function removeAccent($strAccent = "", $sepchar = "", $remove_special = true)
     {
-
         //Charachters must be in ASCII and certain ones aint allowed
         $text        = html_entity_decode($strAccent);
         $specialchar = ", . ? : ! < > & * ^ % $ # @ ; ' ( ) { } [ ] + ~ = - 39 /";

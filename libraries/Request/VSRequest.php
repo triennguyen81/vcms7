@@ -174,6 +174,20 @@ class VSRequest
     }
 
     /**
+     * r
+     * @param string $path
+     * @return string
+     */
+    public static function r($path = '')
+    {
+        if (defined('VS_ADMIN')) {
+            return BASE_URL . BASE_ADMIN . '?vs=' . $path;
+        } else {
+            return BASE_URL . BASE_INDEX . '?vs=' . $path;
+        }
+    }
+
+    /**
      * isGET
      * @return boolean
      */

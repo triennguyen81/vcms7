@@ -4,7 +4,3 @@
 /logs/*.html
 /languages/*
 /config/*.ini
-/uploads/editor
-/uploads/thumbs
-/uploads/category
-/uploads/article

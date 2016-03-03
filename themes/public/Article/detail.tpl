@@ -2,53 +2,33 @@
 {% block custom_css %}
 {% endblock custom_css %}
 {% block body %}
-<section id="page-title">
-    <div class="container">
-        <h2 class="title">{{ data.getTitle }}</h2>
-    </div>
-</section><!-- #page-title -->
-
-{{ breadcrumb }}
-</header><!-- #header -->
-
-<div class="page">
+<section id="wrap-breadcrumb">
 <div class="container">
     <div class="row">
-        <div class="sidebar col-md-3">
-            <div class="row">
-                <div class="col-sm-6 col-md-12">
-                    <section class="module" id="md-page">
-                        <header>
-                            <h3 class="title">{{ data.getTitle }}</h3>
-                        </header>
-                        <main>
-                            <nav class="list">
-                                <a bd-class="active"><i class="fa fa-caret-right"></i>{{ data.getTitle }}</a>
-                            </nav><!-- .menu -->
-                        </main>
-                    </section><!-- #md-page -->
-                </div>
-            </div><!-- .row -->
-        </div><!-- .sidebar -->
+        <div class="col-md-3">
+        </div>
 
         <div class="col-md-9">
-            <section class="field">
-                <header>
-                    <h2 class="title">{{ data.getTitle }}</h2>
-                </header>
-                <main class="content editor">
-                    {{ data.getContent }}
-                </main>
-            </section><!-- .field -->
-        </div><!-- .col-md-9 -->
+        </div>
     </div><!-- .row -->
 </div><!-- .container -->
-</div><!-- .page -->
-<script type="text/javascript">
-    var page_title = "{{ data.getTitle }}";
-</script>
-{{ article.js }}
+</section><!-- #wrap-breadcrumb -->
 
+<div id="article-page" class="page">
+<div class="container">
+    <header class="page-head spec-head">
+        <h2 class="title">{{ data.getTitle }}</h2>
+    </header><!-- .page-head -->
+    <main>
+        <section id="article">
+            <h1 class="title">{{ data.getTitle }}</h1>
+            <div class="content editor">
+                {{ data.getContent }}
+            </div>
+        </section><!-- #article --> 
+    </main>
+</div><!-- .container -->
+</div><!-- #article-page -->
 {% endblock %}
 {% block custom_js %}
 {% endblock custom_js %}
