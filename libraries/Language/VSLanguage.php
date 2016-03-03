@@ -98,29 +98,4 @@ class VSLanguage extends VSModelBackend {
 
 		return $this->_langItemModel->set($key,$value);
 	}
-
-	public function getItemFromDefaultLanguage($key="") {
-		if(empty($key)) {
-			throw new VSException(__METHOD__." - Key must be specified to get item");
-		}
-
-		if($this->__language->isDefault()) return $this->t($key);
-
-		// Set path and id to default one
-		$defaultLangCode = VSSettingBackend::s('global_admin_lang','vi');
-		$defaultLangPath = $this->__getLangPath($defaultLangCode);
-		$this->_langItemModel->setLangPath($defaultLangPath);
-
-		$defaultLanguage = $this->getLanguageByCode($defaultLangCode);
-		$this->_langItemModel->setLanguageId($defaultLanguage->getId());
-		$value = $this->_langItemModel->getText($key,"test");
-
-		// Reset path and id to current one
-		$this->_langItemModel->setLangPath($this->__langPath);
-		$this->_langItemModel->setLanguageId($this->__language->getId());
-
-		$this->set($key,$value);
-
-		return $value;
-	}
 }
