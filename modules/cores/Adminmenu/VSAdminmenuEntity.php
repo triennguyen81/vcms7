@@ -90,6 +90,9 @@ class VSAdminmenuEntity extends VSEntity {
         if($this->_parentId) $level = 2;
         $title = $this->__lang->t('adminmenu_item_'.$this->getId());
 
+        if(empty($title) && !$this->__lang->getLanguage()->isDefault())
+            $title = $this->__lang->getItemFromDefaultLanguage('adminmenu_item_'.$this->getId());
+
         if($shiftChar) return str_repeat($shiftChar,$level).$title;
 
         return $title;
