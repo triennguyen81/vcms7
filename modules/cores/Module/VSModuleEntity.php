@@ -123,8 +123,7 @@ class VSModuleEntity extends VSEntity
 
     public function setClass($class = "")
     {
-        $class        = preg_replace('~[^a-z0-9]+~i', '', $class);
-        $this->_class = ucfirst(strtolower($class));
+        $this->_class = preg_replace('~[^a-z0-9]+~i', '', $class);
     }
 
     public function removeTitle()
