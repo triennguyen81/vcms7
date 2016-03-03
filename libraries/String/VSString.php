@@ -93,7 +93,7 @@ class VSString
      */
     public static function getModuleURI($moduleName = '')
     {
-        return '?vs=' . strtolower($moduleName);
+        return VS_URI . strtolower($moduleName);
     }
 
     /**

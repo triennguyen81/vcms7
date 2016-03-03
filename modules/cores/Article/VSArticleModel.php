@@ -48,6 +48,28 @@ class VSArticleModel extends VSModelBackend
         return $this->__data;
     }
 
+    public static function getByCategory($id = 0, $active = false)
+    {
+        $elements = array();
+        $where    = array();
+        if ($id) {
+            $where = array_merge($where, array($this->_fieldPrefix . 'categories_id' => $id));
+        }
+        if ($active) {
+            $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        }
+        $elements['where'] = $where;
+
+        $data         = $this->getPaging($elements);
+        $this->__data = array();
+        foreach ($data as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $this->__data[$item->getId()] = $item;
+        }
+
+        return $this->__data;
+    }
+
     public function searchArticle($keyword)
     {
         $searchSql = "SELECT * FROM `" . $this->_tableName .

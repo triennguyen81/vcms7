@@ -181,9 +181,9 @@ class VSRequest
     public static function r($path = '')
     {
         if (defined('VS_ADMIN')) {
-            return BASE_URL . BASE_ADMIN . '?vs=' . $path;
+            return BASE_URL . BASE_ADMIN . VS_URI . $path;
         } else {
-            return BASE_URL . BASE_INDEX . '?vs=' . $path;
+            return BASE_URL . BASE_INDEX . VS_URI . $path;
         }
     }
 

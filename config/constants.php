@@ -1,6 +1,6 @@
 <?php
 /**
- * File constants, cau hinh
+ * File constants
  */
 
 define('VERSION', '7.0');
@@ -53,6 +53,8 @@ define('BASE_URL', 'http://' . $_SERVER['HTTP_HOST'] . '/' . LOCAL_DIR);
 define('BASE_INDEX', 'vsindex.php');
 //Base Admin
 define('BASE_ADMIN', 'vsadmin.php');
+//VS URI
+define('VS_URI', '?vs=');
 //Base Admin Url
 define('BASE_ADMIN_URL', BASE_URL . BASE_ADMIN);
 //Vendor path constant

@@ -1,0 +1,1 @@
+{{ REQUEST.r('article/detail/2') }} -> http://localhost/vcms/vsindex.php?vs=article/detail/2

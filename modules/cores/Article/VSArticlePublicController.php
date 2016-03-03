@@ -32,10 +32,12 @@ class VSArticlePublicController extends VSControllerPublic
         $this->view->render('article/home', array());
     }
 
-    public function index()
+    public function category()
     {
+        $id = $this->request->vs(2);
+
         try {
-            $list   = $this->model->getAll();
+            $list   = $this->model->getByCategory($id, 1);
             $paging = $this->model->getPagingElements();
 
             $this->view->render('article/article', array(
