@@ -1,0 +1,44 @@
+<?php
+/**
+ * Class VSHelperModel
+ */
+
+class VSFileTypeModel extends VSModelBackend
+{
+    protected $_tableName   = TABLE_PREFIX . "file_types";
+    protected $_primaryKey  = "file_types_id";
+    protected $_fieldPrefix = "file_types_";
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    public function getAll()
+    {
+        $list = $this->all();
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $item;
+        }
+
+        return $data;
+    }
+
+}
