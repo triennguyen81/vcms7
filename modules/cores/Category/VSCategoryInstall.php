@@ -36,7 +36,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Quản trị Danh mục')->setIcon('bars');
+        $this->addMenu('Danh mục')->setIcon('bars');
         // Adding settings
 
         // Table schema

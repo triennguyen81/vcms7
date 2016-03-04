@@ -36,7 +36,7 @@ class VSModuleInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Quản trị module')->setIcon('user')
+        $this->addMenu('Module')->setIcon('user')
             ->addMenu('Danh sách module', 'index')->setIcon('bars')
             ->addMenu('Cài đặt module', 'install')->setIcon('cogs')
         ;

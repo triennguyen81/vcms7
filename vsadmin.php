@@ -16,7 +16,7 @@ $actionName     = VSRequest::getInstance()->getActionName();
 
 $controllerName = $controllerName ? $controllerName : 'VSAdminBackendController';
 $actionName     = $actionName ? $actionName : 'index';
-//echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
+// echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
 
 // Check admin login
 $adminModel       = VSModel::getInstance()->load('VSAdminModel');
@@ -72,5 +72,5 @@ if ($adminLoginStatus === true) {
     }
 }
 
-//echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
+// echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
 VSController::getInstance()->load($controllerName, $actionName);

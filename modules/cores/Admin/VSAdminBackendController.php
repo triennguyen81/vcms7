@@ -339,4 +339,26 @@ class VSAdminBackendController extends VSControllerBackend
         VSRedirect::to('admin');
     }
 
+    public function disable()
+    {
+        $this->__setStatus();
+    }
+
+    public function enable()
+    {
+        $this->__setStatus(1);
+    }
+
+    private function __setStatus($status = 0)
+    {
+        $id = $this->request->get('item_id');
+
+        try {
+            $this->model->setStatus($id, $status);
+            echo 'true';
+        } catch (VSException $e) {
+            echo $e->message();
+        }
+    }
+
 }

@@ -36,7 +36,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Quản trị Bài viết')->setIcon('newspaper-o');
+        $this->addMenu('Bài viết')->setIcon('newspaper-o');
         // Adding settings
 
         // Table schema

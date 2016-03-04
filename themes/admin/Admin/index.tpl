@@ -3,6 +3,7 @@
 {% endblock custom_css %}
 {% block header %}{{ LANG.t('admin_header',"Quản lý Admin") }}{% endblock %}
 {% block body %}
+{% if ADMIN.hasPermission('admin/index') %}
 <div class="col-md-4">
     <!-- Default box -->
     <div class="box">
@@ -39,7 +40,7 @@
                 {% if languages %}
                 <div class="form-group">
                     <label for="admin_languages_id">{{ LANG.t('admin_language',"Ngôn ngữ sử dụng") }}</label>
-                    <select class="form-control" name="admin_languages_id">
+                    <select class="form-control select2" name="admin_languages_id">
                         {% for language in languages %}
                         <option value="{{ language.getId }}"{% if language.getId == data.getLanguagesId %} selected{% endif %}>{{ language.getNative }}</option>
                         {% endfor %}
@@ -86,6 +87,7 @@
     </div>
     <!-- /.box -->
 </div>
+{% endif %}
 <div class="col-md-8">
     <div class="box">
         <div class="box-header">
@@ -98,19 +100,26 @@
                 <tr>
                     <th>ID</th>
                     <th>Email</th>
-                    <th>{{ LANG.t('admin_status',"Trạng thái") }}</th>
+                    {% if ADMIN.hasPermission('admin/edit') %}
+                    <th style="width: 80px">{{ LANG.t('admin_status',"Trạng thái") }}</th>
                     <th style="width: 40px">{{ LANG.t('admin_edit',"Sửa") }}</th>
+                    {% endif %}
+                    {% if ADMIN.hasPermission('admin/delete') %}
                     <th style="width: 40px">{{ LANG.t('admin_delete',"Xoá") }}</th>
+                    {% endif %}
                 </tr>
                 {% for row in list %}
                 <tr>
                     <td>{{ row.getId }}</td>
                     <td>{{ row.getEmail }}</td>
-                    <td>{% if row.getStatus %}<span class="label label-success">{{ LANG.t('admin_status_active',"Hoạt động") }}</span>
-                        {% else %}<span class="label label-danger">{{ LANG.t('admin_status_disable',"Không hoạt động") }}{% endif %}</span>
-                    </td>
+                    {% if ADMIN.hasPermission('admin/edit') %}
+                    <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('global_btn_active',"Trạng thái đang bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
+                        {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Trạng thái đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                     <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                    {% endif %}
+                    {% if ADMIN.hasPermission('admin/delete') %}
                     <td><a href="javascript:confirmDelete('{{ LANG.t('admin_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                    {% endif %}
                 </tr>
                 {% endfor %}
             </table>
@@ -121,6 +130,7 @@
     </div>
 {% endblock %}
 {% block custom_js %}
+{% include 'partials/setStatus.tpl' %}
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {

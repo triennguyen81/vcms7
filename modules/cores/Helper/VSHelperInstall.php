@@ -36,7 +36,7 @@ class VSHelperInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Quản lý hướng dẫn')->setIcon('question-circle')
+        $this->addMenu('Hướng dẫn')->setIcon('question-circle')
 //            ->addMenu('Menu con','actionname')->setIcon('list')
         ;
         // Adding settings
@@ -49,10 +49,10 @@ class VSHelperInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('path')->setVarchar(255)->addComment('Đường dẫn chức năng')
             ->addColumn('content')->setText()->defaultValue(0)->addComment('Nội dung hướng dẫn')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('languages_id','path'))->unique()
-            ->addIndex(array('title','content'))->fullText()
+            ->addIndex(array('languages_id', 'path'))->unique()
+            ->addIndex(array('title', 'content'))->fullText()
             ->addForeignKey('languages_id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ;
+        ;
         parent::_init();
     }
 }
