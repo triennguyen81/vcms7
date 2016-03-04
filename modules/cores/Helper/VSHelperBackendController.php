@@ -25,44 +25,6 @@ class VSHelperBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
-    public function disable()
-    {
-        $this->__setStatus();
-    }
-
-    public function enable()
-    {
-        $this->__setStatus(1);
-    }
-
-    private function __setStatus($status = 0)
-    {
-        $helperId = $this->request->get('item_id');
-
-        try {
-            $this->model->setStatus($helperId, $status);
-            echo 'true';
-        } catch (VSException $e) {
-            echo $e->message();
-        }
-    }
-
-    public function delete()
-    {
-        $helperId = $this->request->vs(2);
-
-        try {
-            $helper = $this->model->getItem($helperId);
-            $this->model->remove($helperId);
-            $msg = sprintf($this->lang->t('helper_delete_success', "Nội dung hướng dẫn %s (#%d) đã được xoá thành công"),
-                $helper->getTitle(), $helperId);
-            $this->setMessage($msg);
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-        }
-        VSRedirect::to('helper');
-    }
-
     public function postEdit()
     {
         if ($this->request->post('cancel')) {
