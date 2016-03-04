@@ -28,4 +28,17 @@ class VSFileTypeModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function getAll()
+    {
+        $list = $this->all();
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $item;
+        }
+
+        return $data;
+    }
+
 }

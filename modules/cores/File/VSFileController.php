@@ -6,6 +6,7 @@
 class VSFileController extends VSControllerBackend
 {
     private static $__instance = null;
+
     /**
      * getInstance
      * @return $instance
@@ -22,12 +23,14 @@ class VSFileController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
+
         $this->model = VSModel::getInstance()->load($this);
     }
 
     public function types()
     {
-        $listTypes = $this->model->all();
+        echo 'test';
+        $listTypes = $this->model->getAll();
 
         $this->view->make(array('listTypes' => $listTypes));
     }
