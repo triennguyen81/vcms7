@@ -25,26 +25,6 @@ class VSAdminmenuBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
-    public function disable() {
-        $this->__setStatus();
-    }
-
-    public function enable() {
-        $this->__setStatus(1);
-    }
-
-    private function __setStatus($status = 0) {
-        $menuId = $this->request->get('menu_id');
-
-        try {
-            $this->model->setStatus($menuId, $status);
-            echo 'true';
-        }
-        catch (VSException $e) {
-            echo $e->message();
-        }
-    }
-
     public function delete() {
         $menuId = $this->request->vs(2);
 
@@ -121,13 +101,6 @@ class VSAdminmenuBackendController extends VSControllerBackend
             $this->setErrors($e->message());
             VSRedirect::to('adminmenu');
         }
-    }
-
-    public function index()
-    {
-        $menus = $this->model->getAll();
-
-        $this->view->make(array('menus' => $menus));
     }
 
     public function postIndex() {

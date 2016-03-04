@@ -45,4 +45,32 @@ class VSControllerBackend extends VSController
             $this->view->addGlobal('HELPER', $this->helper);
         }
     }
+
+    public function disable() {
+        $this->__setStatus();
+    }
+
+    public function enable() {
+        $this->__setStatus(1);
+    }
+
+    private function __setStatus($status = 0) {
+        $itemId = $this->request->get('item_id');
+
+        try {
+            $this->model->setStatus($itemId, $status);
+            echo 'true';
+        }
+        catch (VSException $e) {
+            echo $e->message();
+        }
+    }
+
+    public function index() {
+        $callerClass = get_class($this);
+        $moduleName = VSString::getModuleName($callerClass);
+
+        $items = $this->model->getAll();
+        $this->view->render($moduleName."/index",array('items' => $items));
+    }
 }
