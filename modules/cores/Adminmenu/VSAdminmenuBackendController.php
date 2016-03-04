@@ -25,22 +25,6 @@ class VSAdminmenuBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
-    public function delete() {
-        $menuId = $this->request->vs(2);
-
-        try {
-            $menuTitle = $this->model->getItem($menuId)->getTitle();
-            $this->model->deleteMenu($menuId);
-            $msg = sprintf($this->lang->t('adminmenu_delete_success',"Menu %s (#%d) đã được xoá thành công"),
-                    $menuTitle,$menuId);
-            $this->setMessage($msg);
-        }
-        catch(VSException $e) {
-            $this->setErrors($e->message());
-        }
-        VSRedirect::to('adminmenu');
-    }
-    
     public function postEdit() {
         if($this->request->post('cancel')) {
             VSRedirect::to('adminmenu');

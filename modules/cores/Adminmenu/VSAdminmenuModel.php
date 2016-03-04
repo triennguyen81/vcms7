@@ -57,7 +57,7 @@ class VSAdminmenuModel extends VSModelBackend
         return true;
     }
 
-    public function deleteMenu($menuId = 0)
+    public function remove($menuId = 0)
     {
         $menuItem = $this->getItem($menuId);
 
