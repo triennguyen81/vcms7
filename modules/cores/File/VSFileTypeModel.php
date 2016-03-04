@@ -30,7 +30,7 @@ class VSFileTypeModel extends VSModelBackend
 
     public function getAll()
     {
-        $list = $this->all();
+        $list = $this->get(array(), array(), 'ORDER BY file_types_order');
         $data = array();
 
         foreach ($list as $k => $v) {
