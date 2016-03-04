@@ -45,4 +45,51 @@ class VSControllerBackend extends VSController
             $this->view->addGlobal('HELPER', $this->helper);
         }
     }
+
+    public function delete() {
+        $itemId = $this->request->vs(2);
+
+        try {
+            $item = $this->model->getItem($itemId);
+            $this->model->remove($itemId);
+            $msg = sprintf($this->lang->t('global_delete_success',"Đối tượng (#%d) đã được xoá thành công"),
+                    $item->getId());
+            $this->setMessage($msg);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $callerClass = get_class($this);
+        $moduleName = strtolower(VSString::getModuleName($callerClass));
+        VSRedirect::to($moduleName);
+    }
+
+    public function disable() {
+        $this->__setStatus();
+    }
+
+    public function enable() {
+        $this->__setStatus(1);
+    }
+
+    private function __setStatus($status = 0) {
+        $itemId = $this->request->get('item_id');
+
+        try {
+            $this->model->setStatus($itemId, $status);
+            echo 'true';
+        }
+        catch (VSException $e) {
+            echo $e->message();
+        }
+    }
+
+    public function index() {
+        $callerClass = get_class($this);
+        $moduleName = VSString::getModuleName($callerClass);
+
+        $items = $this->model->getAll();
+        $this->view->render($moduleName."/index",array('items' => $items));
+    }
 }

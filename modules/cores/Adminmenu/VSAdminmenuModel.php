@@ -28,25 +28,9 @@ class VSAdminmenuModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
     }
-    
+
     public function getLastId() {
         return $this->getLastRowId();
-    }
-
-    public function setStatus($menuId = 0, $status = 0)
-    {
-        $menuItem   = $this->getItem($menuId);
-        $result = $this->update(array($this->_fieldPrefix . 'status' => $status),
-            array($this->_primaryKey => $menuItem->getId()));
-
-        if ($result === false) {
-            throw new VSException(
-                "Có lỗi xảy ra trong quá trình thay đổi tình trạng menu",
-                'adminmenu_update_status_error'
-            );
-        }
-
-        return true;
     }
 
     public function updateMenu($menuId = 0, $data = array())
@@ -73,7 +57,7 @@ class VSAdminmenuModel extends VSModelBackend
         return true;
     }
 
-    public function deleteMenu($menuId = 0)
+    public function remove($menuId = 0)
     {
         $menuItem = $this->getItem($menuId);
 

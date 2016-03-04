@@ -3,12 +3,9 @@
  * Class VSMenuModel
  */
 
-class VSMenuModel extends VSBinaryTree
+class VSMenuModel extends VSMenu
 {
     private static $__instance = null;
-    protected $_tableName      = TABLE_PREFIX . 'menus';
-    protected $_primaryKey     = 'menus_id';
-    protected $_fieldPrefix    = 'menus_';
     private $__data            = array();
     protected $_menuTree;
 

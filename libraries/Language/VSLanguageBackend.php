@@ -5,7 +5,7 @@
 
 class VSLanguageBackend extends VSLanguage
 {
-    private $__defaultLangCode = "vi";
+    private $__defaultLangCode = DEFAULT_LANGUAGE;
     private static $__instance = null;
 
     /**
@@ -33,5 +33,13 @@ class VSLanguageBackend extends VSLanguage
         $this->_setLangCode($languageCode);
         $this->_setLangType("admin");
         $this->_init();
+
+        // Init content language
+        $contentLanguageCode = VSSession::get('content_language_code');
+        // No language defined in session? Getting default
+        if(empty($contentLanguageCode))
+            $contentLanguageCode = VSSettingBackend::s('global_public_lang',$this->__defaultLangCode);
+        $contentLanguage = $this->getLanguageByCode($contentLanguageCode);
+        $this->_setContentLanguage($contentLanguage);
     }
 }

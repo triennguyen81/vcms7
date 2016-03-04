@@ -39,6 +39,11 @@ if ($adminLoginStatus === true) {
         VSSession::set('admin_language_id', $languageId);
     }
 
+    if(is_null(VSSession::get('content_language_code'))) {
+        $languageCode = VSSettingBackend::s('global_public_lang','vi');
+        VSSession::set('content_language_code',$languageCode);
+    }
+
     // Check if module is installed
     $moduleModel = VSModel::getInstance()->load('VSModuleModel');
     $moduleName  = VSString::getModuleName($controllerName);

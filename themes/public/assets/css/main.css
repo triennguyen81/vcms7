@@ -43,11 +43,11 @@ a:hover,a:active,a:focus{
 }
 .btn-primary:hover,.btn-primary:focus,.btn-primary:active,.btn-primary:active:focus{
     background:#ffc000;
-    border-color:#edb301;   
+    border-color:#edb301;
 }
 .radio,.checkbox{margin-top: 0px;}
 .radio input,.checkbox input{
-    margin-top: 3px;  
+    margin-top: 3px;
 }
 
 /* ---------------- Menu Page ---------------- */
@@ -65,9 +65,9 @@ a:hover,a:active,a:focus{
     padding: 0px 5px;
     line-height: 40px;
 }
-#max-menu-page .lv1 > li:last-child{
+/*#max-menu-page .lv1 > li:last-child{
     display: none;
-}
+}*/
 #max-menu-page .lv1 > li > a{
     color:#616161;
 }
@@ -513,7 +513,7 @@ a:hover,a:active,a:focus{
 /* -- lv1 -- */
 #max-menu-cate .lv1{
     display: none;
-    background:#fff; 
+    background:#fff;
     list-style: none;
     position: absolute;
     z-index:150;
@@ -949,7 +949,7 @@ header.spec-head .title{
 .news-item .img{
     display: block;
     position: relative;
-   
+
 }
 .news-item .img img{
     transition: 0.3s
@@ -1108,14 +1108,14 @@ header.spec-head .title{
     font-size: 12px;
     line-height: 18px;
 }
-#combo-product > header{ 
+#combo-product > header{
     border-bottom: 1px dotted #eee;
     padding-bottom: 5px;
     margin-bottom: 10px;
     position: relative;
 }
-#combo-product > header .title{ 
-    font-size: 14px; 
+#combo-product > header .title{
+    font-size: 14px;
     text-transform: uppercase;
     font-weight: 600;
 }
@@ -1153,7 +1153,7 @@ header.spec-head .title{
     font-size: 13px;
     font-weight: 600;
     margin-bottom: 3px;
-} 
+}
 .combo-item .title a{
     display: block;
 }
@@ -1204,7 +1204,7 @@ header.spec-head .title{
     top:-5px;
 }
 /* -- quantity -- */
-.info-item.quantity .lbl{vertical-align: top;} 
+.info-item.quantity .lbl{vertical-align: top;}
 .info-item.quantity .val .form-control{
     width: 70px;
     margin-right: -4px;
@@ -1244,8 +1244,8 @@ header.spec-head .title{
 }
 .info-item .sale-item .percent{
     text-align: right;
-    display: inline-block;  
-    font-weight: 600; 
+    display: inline-block;
+    font-weight: 600;
 }
 /* -------- Product info manager -------- */
 /* -- cart -- */
@@ -1567,7 +1567,7 @@ header.spec-head .title{
     #checkout .submit{
         text-align: left;
         margin-bottom: 30px;
-    }   
+    }
 }
 
 
