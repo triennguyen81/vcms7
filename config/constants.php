@@ -45,6 +45,8 @@ define('GET', 'GET');
 define('POST', 'POST');
 //Default Admin Action
 define('DEFAULT_ADMIN_ACTION', 'index');
+// Default Language
+define('DEFAULT_LANGUAGE','vi');
 //Local dir
 define('LOCAL_DIR', 'vcms/');
 //Base URL

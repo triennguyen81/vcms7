@@ -76,7 +76,7 @@ class VSHelperModel extends VSModelBackend
     {
         $elms = array();
         if ($getActive) {
-            $elms['where'] = array('admin_menus_status' => 1);
+            $elms['where'] = array($this->_fieldPrefix.'status' => 1);
         }
         $elms['order'] = $this->_fieldPrefix.'path';
 
