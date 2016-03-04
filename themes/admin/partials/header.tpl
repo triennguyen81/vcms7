@@ -17,10 +17,20 @@
         </a>
         <div class="navbar-custom-menu">
             <ul class="nav navbar-nav">
-                <!-- User Account: style can be found in dropdown.less -->
+                <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('global_content_language',"Bạn đang quản trị nội dung với ngôn ngữ") }} {{ LANG.getContentLanguage.getNative }}" class="dropdown-toggle">{{ LANG.getContentLanguage.getNative }}</a>
+                    <ul class="dropdown-menu">
+                    <li class="header">{{ LANG.t('global_choose_content_language',"Chuyển ngôn ngữ quản trị") }}:</li>
+                    {% for language in LANG.getAll(true) %}
+                    <li><a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=language/change/{{ language.getId }}&url={{ REQUEST.vs() }}">{{ language.getName }} - {{ language.getNative }}</a></li>
+                    {% endfor %}
+                    </ul>
+                </li>
+                <!-- Quick permission setup -->
                 {% if ADMIN.hasPermission('permission/add') and not ADMIN.isPermissionSetup(REQUEST.vs) %}<li class="dropdown"><a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=permission/add&url={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a></li>{% endif %}
+                <!-- Helper function -->
                 {% if HELPER.hasContent %}<li class="dropdown"><a title="{{ LANG.t('global_helper_view',"Xem hướng dẫn sử dụng") }}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa fa-question-circle"></i></a></li>
                 {% elseif ADMIN.hasPermission('helper/add') %}<li class="dropdown"><a title="{{ LANG.t('global_no_helper',"Trang này chưa có hướng dẫn sử dụng, bạn muốn tạo nội dung hướng dẫn?") }}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa text-red fa-question-circle"></i></a></li>{% endif %}
+                <!-- User Account: style can be found in dropdown.less -->
                 <li class="dropdown user user-menu">
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown">
                         <span class="hidden-xs">{{ ADMIN.getFirstName }}</span>

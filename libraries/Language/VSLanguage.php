@@ -12,8 +12,17 @@ class VSLanguage extends VSModelBackend {
 	private $__langType = "";
 	private $__langPath = "";
 	private $__language = null;
+	private $__contentLanguage = null;
 
 	private $_langItemModel = null;
+
+	public function getContentLanguage() {
+		return $this->__contentLanguage;
+	}
+
+	protected function _setContentLanguage($language) {
+		$this->__contentLanguage = $language;
+	}
 
 	public function getLanguageByCode($languageCode = "") {
 		$languageData = $this->get(array(),array($this->_fieldPrefix."code" => $languageCode));
@@ -98,4 +107,17 @@ class VSLanguage extends VSModelBackend {
 
 		return $this->_langItemModel->set($key,$value);
 	}
+
+	public function getAll($active=false) {
+        $condition = array();
+        if($active) $condition = array($this->_fieldPrefix.'status' => 1);
+
+        $languagesData = $this->get(array(), $condition, "ORDER BY ".$this->_primaryKey);
+        foreach ($languagesData as $k => $v) {
+            $languageItem = clone $this->_entity->init($v);
+            $this->_items[$languageItem->getId()] = $languageItem;
+        }
+
+        return $this->_items;
+    }
 }

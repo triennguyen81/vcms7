@@ -15,6 +15,7 @@ class VSBinaryTree extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+        $this->_currentLang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
     }
 
     /**

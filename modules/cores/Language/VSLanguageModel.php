@@ -82,17 +82,4 @@ class VSLanguageModel extends VSLanguage
 
         return $this->_langItemModel->getGroups($languageId,$languageType);
     }
-
-    public function getAll($active=false) {
-        $condition = array();
-        if($active) $condition = array($this->_fieldPrefix.'status' => 1);
-
-        $languagesData = $this->get(array(), $condition, "ORDER BY ".$this->_primaryKey);
-        foreach ($languagesData as $k => $v) {
-            $languageItem = clone $this->_entity->init($v);
-            $this->_items[$languageItem->getId()] = $languageItem;
-        }
-
-        return $this->_items;
-    }
 }
