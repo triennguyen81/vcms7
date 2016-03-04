@@ -103,43 +103,17 @@
 </div>
 {% endblock %}
 {% block custom_js %}
+{% include 'partials/setStatus.tpl' %}
 {% include 'partials/confirm.tpl' %}
 <!-- Bootstrap-Iconpicker Iconset for Font Awesome -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/iconset/iconset-fontawesome-4.2.0.min.js"></script>
 <!-- Bootstrap-Iconpicker -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
 <script type="text/javascript">
-    $('#file_types_icon').on('change',function(e) { $('input[name=file_types_icon]').val(e.icon); });
-    {% if fileType.getId %}$('input[name=file_types_icon]').val('{{ fileType.getIcon }}');{% endif %}
-</script>
-<script type="text/javascript">
-checkAll();
+$('#file_types_icon').on('change',function(e) { $('input[name=file_types_icon]').val(e.icon); });
 
-function setStatus(id, status) {
-    var url = '{{ MODULE_URL }}' + status;
-    $.get(url,{ item_id: id })
-    .done(function(data) {
-        if(data == 'true') {
-            var html = '';
-            var msg = '';
-            if(status=='disable') {
-                msg = '{{ LANG.t(REQUEST.vs(0) ~ '_types_disable_success',"Vô hiệu hóa loại file thành công") }}';
-                html = '<a href="javascript:setStatus(' + id + ',\'enable\')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_disable',"Loại file này đang bị vô hiệu hóa, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off"></i></a>';
-            }
-            else {
-                msg = '{{ LANG.t(REQUEST.vs(0) ~ '_types_enable_success',"Kích hoạt loại file thành công") }}';
-                html = '<a href="javascript:setStatus(' + id + ',\'disable\')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_active',"Loại file này đang được kích hoạt, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on"></i></a>';
-            }
-            notie.alert(1,msg,3);
-            $('#td-'+id).html(html);
-        }
-        else {
-            notie.alert(3,data,3);
-        }
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
-    });
-}
+{% if fileType.getId %}$('input[name=file_types_icon]').val('{{ fileType.getIcon }}');{% endif %}
+
+checkAll();
 </script>
 {% endblock %}

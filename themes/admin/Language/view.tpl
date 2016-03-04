@@ -9,9 +9,11 @@
         </div>
         <div class="box-body">
             <p>{{ LANG.t('language_choose_group',"Chọn nhóm từ để chỉnh sửa hoặc dịch") }}</p>
-            <ul>
+            <ul class="list-group">
             {% for group in groups %}
-            <li><a href="javascript:viewgroup('{{ group }}')">{{ group }}</a></li>
+                <li class="list-group-item">
+                        <a href="javascript:viewgroup('{{ group }}')">{{ group }}</a>
+                    </li>
             {% endfor %}
             </ul>
         </div>
