@@ -71,7 +71,7 @@ class VSHelperBackendController extends VSControllerBackend
         }
 
         $helpers = $this->model->getAll();
-        $this->validate->filter_rules(array(
+        $this->validate->filterRules(array(
             'helpers_content' => 'basic_tags',
         ));
         $helperData = $this->validate->run($this->request->post(), array(
@@ -139,7 +139,7 @@ class VSHelperBackendController extends VSControllerBackend
 
     public function postIndex()
     {
-        $this->validate->filter_rules(array(
+        $this->validate->filterRules(array(
             'helpers_content' => 'basic_tags',
         ));
 

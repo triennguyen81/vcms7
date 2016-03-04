@@ -4,27 +4,15 @@
         <div class="row ">
             <div class="col-md-8 col-sm-12 wrap-menu-page">
                 <nav id="max-menu-page" class="hidden-xs hidden-sm">
-                    <ul class="lv1">
-                        <li class="active"><a href="?p=home">Trang chủ</a></li>
-                        <li>|</li>
-                        <li><a href="{{ REQUEST.r('article/detail/2') }}">Giới thiệu</a></li>
-                        <li><a href="{{ REQUEST.r('article/category/6') }}">Tin tức</a></li>
-                            <li>|</li>
-                            <li><a href="?p=register">Đăng ký</a></li>
-                            <li>|</li>
-                            <li><a href="?p=login">Đăng nhập</a></li>
-                        <li>|</li>
-                        <li><a href="?p=contact">Liên hệ</a></li>
-                        <li>|</li>
-                    </ul><!-- .lv1 -->
+                    {{ MENU.render('topmenu') }}
                 </nav><!-- #max-menu-page -->
 
-                
+
                 <nav id="nav-menu-page" class="visible-sm visible-xs">
                     <div class="but" data-toggle="offcanvas" data-target="#min-menu-page" data-canvas="body">
-                        <i class="fa fa-navicon"></i> Menu trang   
+                        <i class="fa fa-navicon"></i> Menu trang
                     </div>
-                </nav><!-- #nav-menu-page -->  
+                </nav><!-- #nav-menu-page -->
 
                 <nav id="min-menu-page" class="navmenu navmenu-fixed-left offcanvas">
                     <ul class="lv1">

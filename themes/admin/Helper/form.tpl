@@ -16,7 +16,8 @@
         </div>
         <div class="form-group">
             <label>{{ LANG.t('helper_path',"Đường dẫn") }}</label>
-            <input type="text" class="form-control" name="helpers_path" value="{{ helperdata.getPath }}" />
+            {% if helper_url %}<input type="text" class="form-control" name="helpers_path" value="{{ helper_url }}" />
+            {% else %}<input type="text" class="form-control" name="helpers_path" value="{{ helperdata.getPath }}" />{% endif %}
             <p class="help-block">{{ LANG.t('helper_path_help',"Nhập vào đường dẫn bắt đầu bằng tên Controller. Ví dụ: Adminmenu/index") }}</p>
         </div>
         <div class="form-group">
@@ -29,8 +30,10 @@
             {% if not edit %}{{ LANG.t('helper_add_btn',"Thêm mới") }}
             {% else %}{{ LANG.t('helper_edit_btn',"Sửa") }}{% endif %}
         </button>
-        {% if not edit %}<button type="reset" class="btn btn-default pull-right">{{ LANG.t('helper_cancel_btn',"Bỏ qua") }}</button>
-        {% else %}<button type="submit" name="cancel" value="1" class="btn btn-default pull-right">{{ LANG.t('helper_cancel_btn',"Bỏ qua") }}</button>{% endif %}
+        {% if not helper_url %}
+            {% if not edit %}<button type="reset" class="btn btn-default pull-right">{{ LANG.t('helper_cancel_btn',"Bỏ qua") }}</button>
+            {% else %}<button type="submit" name="cancel" value="1" class="btn btn-default pull-right">{{ LANG.t('helper_cancel_btn',"Bỏ qua") }}</button>{% endif %}
+        {% endif %}
     </div>
     </form>
 </div>

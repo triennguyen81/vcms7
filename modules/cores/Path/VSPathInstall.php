@@ -1,0 +1,54 @@
+<?php
+/**
+ * Class VSPathInstall
+ */
+
+class VSPathInstall extends VSInstaller implements VSInstallerInterface
+{
+    private static $__instance = null;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        // These must be declared, the latest info of module
+        $this->_setTitle("Path");
+        $this->_setDescription("Module quản lý đường dẫn, tạo alias cho hệ thống VCMS");
+        $this->_setClass($this);
+        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        // $this->_setParentClass('SampleClass');
+        // $this->_setDependencies(array('dep1','dep2'));
+        parent::__construct();
+    }
+
+    public function init()
+    {
+        // Adding menu
+        $this->addMenu('Đường dẫn hệ thống')->setIcon('code-fork')
+//            ->addMenu('Menu con','actionname')->setIcon('list')
+        ;
+        // Adding settings
+
+        // Table schema
+        $this->_installerData->setVersion("1.0")
+            ->addTable('paths')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('languages_id')->setTinyInt(3)->notNull()->addComment('Id ngôn ngữ')
+            ->addColumn('real')->setVarchar(1024)->addComment('Đường dẫn thực')
+            ->addColumn('alias')->setVarchar(1024)->addComment('Đường dẫn thay thế')
+            ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ->addIndex(array('languages_id', 'real', 'alias'))
+        ;
+    }
+}

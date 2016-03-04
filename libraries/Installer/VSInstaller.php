@@ -18,6 +18,7 @@
 
      private $__menuName = "";
      private $__menuItems = array();
+     private $__loadedClass = array();
 
      public static function getInstallerClass($moduleName = "") {
         return VS . ucfirst($moduleName) . INSTALL;
@@ -243,8 +244,11 @@
              throw new VSException(__METHOD__." - Could not load installer: ".$installerClass);
          }
 
+         if(isset($this->__loadedClass[$installerClass])) return $this->__loadedClass[$installerClass];
+
          require_once $installerPath;
          $installer = new $installerClass();
+         $this->__loadedClass[$installer->getClass()] = $installer;
 
          return $installer;
      }

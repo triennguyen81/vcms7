@@ -9,7 +9,6 @@ class VSLanguageItem extends VSModelBackend
     protected $_primaryKey = 'lang_items_id';
     protected $_fieldPrefix = 'lang_items_';
 
-    protected $_items = array();
     private $__configs = array();
 
     protected $_languageId = 0;
@@ -42,8 +41,8 @@ class VSLanguageItem extends VSModelBackend
 
         $langGroup = strstr($key,"_",true);
 
-		$this->__loadLanguageFile($langGroup)->remove(null, $key);
-		$this->__loadLanguageFile($langGroup)->save();
+		$this->__loadFile($langGroup)->remove(null, $key);
+		$this->__loadFile($langGroup)->save();
 
         $langItemData = $this->get(array(),array(
             $this->_fieldPrefix."key" => $key,
@@ -110,47 +109,35 @@ class VSLanguageItem extends VSModelBackend
 			return $defaultValue;
 		}
 
+        $needToSet = false;
         $langGroup = strstr($key,"_",true);
         try {
-			$value = $this->__loadLanguageFile($langGroup)->getString(null, $key);
+			$value = $this->__loadFile($langGroup)->getString(null, $key);
 		} catch (Exception $e) {
 			VSDebug::log(__METHOD__." - " . $e->getMessage() . ": " . __LINE__);
 			$value = null;
 		}
 
-        // Check if key is in file
-        $keyInFile = false;
-        if(!empty($value)) $keyInFile = true;
+        if(!empty($value)) return $value;
 
-        // Double check to make sure data is in database
-        if(!isset($this->_items[$key])) {
-            // Key not exist in items array? Getting it from database
-            $items = $this->getItems($this->_languageId, $this->_langType, $langGroup);
-            // Check key again
-            if(!isset($items[$key])) {
-                $itemData = array(
-                    $this->_fieldPrefix.'languages_id' => $this->_languageId,
-                    $this->_fieldPrefix.'group' => $langGroup,
-                    $this->_fieldPrefix.'type'  => $this->_langType,
-                    $this->_fieldPrefix.'key'   => $key,
-                    $this->_fieldPrefix.'value' => empty($value)?$defaultValue:$value
-                );
-
-                $langItemId = $this->insertItem($itemData);
-
-                if(empty($langItemId)) {
-                    if($keyInFile === false) return $defaultValue;
-                    else return $value;
-                }
-            }
-        }
-        elseif($keyInFile === false) {
+        // Value is not in file
+        if(isset($this->_items[$key])) {
             $value = $this->_items[$key]->getValue();
-            // Write it to file
-            $this->_writeFile($key, $value);
+            $this->_writeFile($key,$value);
+            return $value;
         }
 
-        return $value;
+        // Key not exist in items array? Getting it from database
+        $items = $this->getItems($this->_languageId, $this->_langType, $langGroup);
+        // Check key again
+        if(isset($items[$key])) {
+            $value = $items[$key]->getValue();
+            $this->_writeFile($key, $value);
+            return $value;
+        }
+
+        $this->set($key,$defaultValue);
+        return $defaultValue;
     }
 
     public function getLangItem($langItemKey,$langItemType,$languageId) {
@@ -175,24 +162,24 @@ class VSLanguageItem extends VSModelBackend
         return $langItem;
     }
 
-    public function set($languageId,$langType,$key,$value="") {
-        if(empty($key) || empty($languageId) || empty($langType)) {
-            throw new VSException(__METHOD__." - Key must be specified to set language item");
+    public function set($key,$value="") {
+        if(empty($key)) {
+            throw new VSException(__METHOD__." - Key, language id, language type must be specified to set language item");
         }
 
         $langGroup = strstr($key,"_",true);
-        $langItem = $this->getLangItem($key,$langType,$languageId);
+        $langItem = $this->getLangItem($key,$this->_langType,$this->_languageId);
 
         // If this item not existed, insert it
         if(empty($langItem)) {
             $itemData = array(
-                $this->_fieldPrefix.'languages_id' => $languageId,
+                $this->_fieldPrefix.'languages_id' => $this->_languageId,
                 $this->_fieldPrefix.'group' => $langGroup,
-                $this->_fieldPrefix.'type'  => $langType=='admin'?0:1,
+                $this->_fieldPrefix.'type'  => $this->_langType=='admin'?0:1,
                 $this->_fieldPrefix.'key'   => $key,
                 $this->_fieldPrefix.'value' => $value
             );
-// ddd($itemData);
+
             $langItemId = $this->insertItem($itemData);
 
             if(empty($langItemId)) {
@@ -233,8 +220,8 @@ class VSLanguageItem extends VSModelBackend
 		$langGroup = strstr($key,"_",true);
 
 		try {
-			$this->__loadLanguageFile($langGroup)->setString(null, $key, $value);
-			$this->__loadLanguageFile($langGroup)->save();
+			$this->__loadFile($langGroup)->setString(null, $key, $value);
+			$this->__loadFile($langGroup)->save();
 		} catch (Exception $e) {
 			VSDebug::log(__METHOD__." - " . $e->getMessage() . ": " . __LINE__);
 			return false;
@@ -248,8 +235,8 @@ class VSLanguageItem extends VSModelBackend
 	 * @param $group (string) - language group.
 	 * @return ConfigLite object - or null if error.
 	 */
-	private function __loadLanguageFile($group) {
-		if (!isset($this->__configs[$group])) {
+	private function __loadFile($group) {
+		if (!isset($this->__configs[$this->_languageId][$group])) {
 			try {
 				// Check if the languages code folder exist
 				if (!VSFile::exists($this->_langPath)) {
@@ -257,12 +244,12 @@ class VSLanguageItem extends VSModelBackend
 				}
 
 				$filePath = $this->_langPath . $group . INI_EXT;
-				$this->__configs[$group] = new ConfigLite($filePath);
+				$this->__configs[$this->_languageId][$group] = new ConfigLite($filePath);
 			} catch (Exception $e) {
 				throw new Exception(__METHOD__." - " . $e->getMessage());
 			}
 		}
 
-		return $this->__configs[$group];
+		return $this->__configs[$this->_languageId][$group];
 	}
 }

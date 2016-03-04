@@ -417,10 +417,10 @@ class VSModuleModel extends VSModelBackend
     public function getUninstalledModules()
     {
         // Get all installed module
-        $this->getAll();
+        $installedModules = $this->getAll();
         // Set array of installed class
         $installedClass = array();
-        foreach ($this->_modules as $module) {
+        foreach ($installedModules as $module) {
             $installedClass[] = $module->getClass();
         }
 
@@ -429,7 +429,7 @@ class VSModuleModel extends VSModelBackend
         $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
         // Getting extends modules
         $moduleDirs = VSDir::all($this->__extendPath);
-        $modules    = array_merge($coreModules, $moduleDirs);
+        $modules    = array_diff(array_merge($coreModules, $moduleDirs),$installedClass);
 
         $uninstalledModules = array();
         foreach ($modules as $moduleName) {
@@ -440,7 +440,7 @@ class VSModuleModel extends VSModelBackend
 
             $installerClass = $this->__getInstallerClass($moduleName);
             $installerPath  = $path . $installerClass . PHP_EXT;
-            if (!in_array($moduleName, $installedClass) && file_exists($installerPath)) {
+            if (file_exists($installerPath)) {
                 $uninstalledModules[] = VSInstaller::getInstance()->load($installerClass);
             }
 
@@ -675,15 +675,16 @@ class VSModuleModel extends VSModelBackend
         return true;
     }
 
-    public function getAll()
+    public function getAll($checkUpdate = true)
     {
         $modulesData = $this->get(array(), array(), "ORDER BY modules_class");
+
         foreach ($modulesData as $k => $v) {
             $moduleItem = clone $this->_entity->init($v);
-            $moduleItem->checkUpdate();
-            $this->_modules[$moduleItem->getId()] = $moduleItem;
+            if($checkUpdate) $moduleItem->checkUpdate();
+            $this->_items[$moduleItem->getId()] = $moduleItem;
         }
 
-        return $this->_modules;
+        return $this->_items;
     }
 }

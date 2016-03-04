@@ -11,7 +11,7 @@ define('VS_INSTALL', true);
 require '../main.php';
 
 define('VS_INSTALL_PATH',VS_ROOT_PATH.'install'.DS);
-define('INSTALL_URL',BASE_URL.'install/?vs=');
+define('INSTALL_URL',BASE_URL.'install/vsindex.php?vs=');
 
 require './VCMSInstallController.php';
 //Backend

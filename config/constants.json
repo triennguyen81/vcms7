@@ -1,5 +1,6 @@
 {
     "modules_cores": [
+        "File",
         "Language",
         "Admin",
         "Adminmenu",
@@ -8,6 +9,7 @@
         "Menu",
         "Category",
         "Helper",
-        "Article"
+        "Article",
+        "Path"
     ]
 }
