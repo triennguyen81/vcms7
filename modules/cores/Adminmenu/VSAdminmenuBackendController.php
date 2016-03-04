@@ -40,7 +40,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
         }
         VSRedirect::to('adminmenu');
     }
-
+    
     public function postEdit() {
         if($this->request->post('cancel')) {
             VSRedirect::to('adminmenu');

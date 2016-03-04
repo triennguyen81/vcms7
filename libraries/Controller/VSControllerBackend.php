@@ -46,6 +46,25 @@ class VSControllerBackend extends VSController
         }
     }
 
+    public function delete() {
+        $itemId = $this->request->vs(2);
+
+        try {
+            $item = $this->model->getItem($itemId);
+            $this->model->remove($itemId);
+            $msg = sprintf($this->lang->t('global_delete_success',"Đối tượng (#%d) đã được xoá thành công"),
+                    $item->getId());
+            $this->setMessage($msg);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $callerClass = get_class($this);
+        $moduleName = strtolower(VSString::getModuleName($callerClass));
+        VSRedirect::to($moduleName);
+    }
+
     public function disable() {
         $this->__setStatus();
     }
