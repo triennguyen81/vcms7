@@ -11,24 +11,64 @@ class VSEntity
     private $__fieldPrefix = "";
     private $__columns     = array();
     private $__properties  = array();
+    private $__moduleName = "";
 
     protected $_id = null;
 
-    /**
-     * GetInstance
-     * @return $__instance
-     */
-    public static function getInstance()
-    {
-        if (null === self::$__instance) {
-            self::$__instance = new self();
-        }
+    public function getItemSlug() {
+        $slugFormat = VSSettingBackend::s('seo_slug_format',"%detail%/%itemname%");
 
-        return self::$__instance;
+        return $this->__buildSlug($slugFormat);
     }
 
-    public function __construct()
-    {
+    public function getCategorySlug() {
+        $categoryId = 0;
+        if(isset($this->__vars['categoriesId'])) $categoryId = $this->__vars['categoriesId'];
+        if(isset($this->_categoriesId)) $categoryId = $this->_categoriesId;
+
+        if(empty($categoryId)) return;
+
+        try {
+            $category = VSModel::getInstance()->load("VSCategoryModel")->getItem($categoryId);
+        }
+        catch(VSException $e) {
+            return;
+        }
+
+        return VSString::slugify($category->getTitle());
+    }
+
+    private function __buildSlug($slugFormat="") {
+        // Module name
+        $moduleName = strtolower($this->__moduleName);
+        // Item name
+        $itemSlug = $this->getSlug();
+        // Category name
+        $categorySlug = $this->getCategorySlug();
+        // Setting date, month, day, year
+        $currentTime = time();
+        $date = date("Y/m/d",$currentTime);
+        $year = date("Y",$currentTime);
+        $month = date("m",$currentTime);
+        $day = date("d",$currentTime);
+
+        $replaceFormat = array(
+            '%detail%' => $moduleName."/detail",
+            '%date%'   => $date,
+            '%year%'   => $year,
+            '%month%'  => $month,
+            '%day%'    => $day,
+            '%itemname%'=> $itemSlug,
+            '%category%'=> $categorySlug
+        );
+
+        $slug = strtr($slugFormat,$replaceFormat);
+
+        return $slug;
+    }
+
+    private function __setModuleName($className="") {
+        $this->__moduleName = VSString::getModuleName($className);
     }
 
     private function __setFieldPrefix($fieldPrefix = '')
@@ -214,7 +254,26 @@ class VSEntity
         $entity->__setFieldPrefix($fieldPrefix);
         $entity->__setColumns($columns);
         $entity->__setProperties($properties);
+        $entity->__setModuleName($callerClass);
 
         return $entity;
     }
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+    }
+
 }
