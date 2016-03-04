@@ -3,7 +3,7 @@
  * Class VSFileController
  */
 
-class VSFileController extends VSControllerBackend
+class VSFileBackendController extends VSControllerBackend
 {
     private static $__instance = null;
 
@@ -24,7 +24,7 @@ class VSFileController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model = VSModel::getInstance()->load($this, 'VSFileTypeModel');
     }
 
     public function types()

@@ -71,7 +71,10 @@ class VSSettingBackendController extends VSControllerBackend
     {
         VSRequest::saveVSBack();
 
-        $id         = intval(VSRequest::vs(2));
+        $key   = VSString::filterDataKey(VSRequest::vs(2));
+        $group = $this->groupModel->checkKeyExist($key);
+
+        $id         = isset($group['setting_groups_id']) ? $group['setting_groups_id'] : '';
         $treeGroup  = $this->groupModel->getTree();
         $firstGroup = $treeGroup[$id];
 

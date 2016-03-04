@@ -21,7 +21,7 @@
                     {% for group in treeGroup %}
                         <tr id="setting_groups_{{ group.setting_groups_id }}">
                             <td>
-                                <a href="{{ MODULE_URL }}group/{{ group.setting_groups_id }}">{{ group.setting_groups_name }}</a>
+                                <a href="{{ MODULE_URL }}group/{{ group.setting_groups_key }}">{{ group.setting_groups_name }}</a>
                             </td>
                             <td>
                                 <div class="btn-group btn-group-xs pull-right">

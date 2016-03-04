@@ -169,7 +169,7 @@ class VSString
      */
     public static function filterDataKey($key)
     {
-        return preg_replace("/[^a-zA-Z0-9]+/", '_', $key);
+        return preg_replace("/[^a-zA-Z0-9_]+/", '_', $key);
     }
 
     /**
