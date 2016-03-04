@@ -117,7 +117,7 @@ checkAll();
 
 function setStatus(id, status) {
     var url = '{{ MODULE_URL }}' + status;
-    $.get(url,{ menu_id: id})
+    $.get(url,{ item_id: id })
     .done(function(data) {
         if(data == 'true') {
             var html = '';
