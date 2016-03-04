@@ -100,8 +100,8 @@
                 <tr>
                     <th>ID</th>
                     <th>Email</th>
-                    <th style="width: 80px">{{ LANG.t('admin_status',"Trạng thái") }}</th>
                     {% if ADMIN.hasPermission('admin/edit') %}
+                    <th style="width: 80px">{{ LANG.t('admin_status',"Trạng thái") }}</th>
                     <th style="width: 40px">{{ LANG.t('admin_edit',"Sửa") }}</th>
                     {% endif %}
                     {% if ADMIN.hasPermission('admin/delete') %}
@@ -112,9 +112,9 @@
                 <tr>
                     <td>{{ row.getId }}</td>
                     <td>{{ row.getEmail }}</td>
+                    {% if ADMIN.hasPermission('admin/edit') %}
                     <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('global_btn_active',"Trạng thái đang bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Trạng thái đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
-                    {% if ADMIN.hasPermission('admin/edit') %}
                     <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     {% endif %}
                     {% if ADMIN.hasPermission('admin/delete') %}
