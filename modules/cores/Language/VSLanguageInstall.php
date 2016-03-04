@@ -34,35 +34,35 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Quản lý ngôn ngữ')->setIcon('language');
+        $this->addMenu('Ngôn ngữ')->setIcon('language');
         // Adding settings
 
         // Table schema
         $this->_installerData->setVersion("1.0")
             ->addTable('languages')->setPrimaryKey('id')->setTinyInt(3)->unsigned()
-                ->addColumn('code')->setVarchar(8)->notNull()->addComment('Mã languages')
-                ->addColumn('name')->setVarchar(64)->addComment('Tên languages')
-                ->addColumn('native')->setVarchar(64)->addComment('Tên gốc languages')
-                ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng (Bật | Tắt)')
-                ->addColumn('created_at')->setDateTime()->notNull()
-                ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
-                ->addColumn('updated_at')->setDateTime()->notNull()
-                ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
-                ->addIndex('code')->unique()
+            ->addColumn('code')->setVarchar(8)->notNull()->addComment('Mã languages')
+            ->addColumn('name')->setVarchar(64)->addComment('Tên languages')
+            ->addColumn('native')->setVarchar(64)->addComment('Tên gốc languages')
+            ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng (Bật | Tắt)')
+            ->addColumn('created_at')->setDateTime()->notNull()
+            ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
+            ->addColumn('updated_at')->setDateTime()->notNull()
+            ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
+            ->addIndex('code')->unique()
             ->addTable('lang_items')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('languages_id')->setTinyInt(3)->notNull()->unsigned()->addComment('Id language')
-                ->addColumn('module_class')->setVarchar(32)->notNull()->addComment('Module class')
-                ->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm lang items')
-                ->addColumn('type')->setTinyInt(4)->defaultValue(1)->notNull()->addComment('Loại lang items (0: admin | 1: both | 2: public)')
-                ->addColumn('key')->setVarchar(255)->notNull()->addComment('Key lang items')
-                ->addColumn('value')->setText()->addComment('Giá trị lang items')
-                ->addColumn('created_at')->setDateTime()->notNull()
-                ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
-                ->addColumn('updated_at')->setDateTime()->notNull()
-                ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
-                ->addIndex('languages_id')
-                ->addIndex('value')->fullText()
-                ->addForeignKey('languages_id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE');
+            ->addColumn('languages_id')->setTinyInt(3)->notNull()->unsigned()->addComment('Id language')
+            ->addColumn('module_class')->setVarchar(32)->notNull()->addComment('Module class')
+            ->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm lang items')
+            ->addColumn('type')->setTinyInt(4)->defaultValue(1)->notNull()->addComment('Loại lang items (0: admin | 1: both | 2: public)')
+            ->addColumn('key')->setVarchar(255)->notNull()->addComment('Key lang items')
+            ->addColumn('value')->setText()->addComment('Giá trị lang items')
+            ->addColumn('created_at')->setDateTime()->notNull()
+            ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
+            ->addColumn('updated_at')->setDateTime()->notNull()
+            ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
+            ->addIndex('languages_id')
+            ->addIndex('value')->fullText()
+            ->addForeignKey('languages_id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE');
     }
 
     public function createData()
@@ -98,15 +98,15 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
                 'languages_name'   => 'Chinese',
                 'languages_native' => '简体中文',
                 'languages_status' => 1,
-            )
+            ),
         );
 
-        foreach($languages as $data) {
+        foreach ($languages as $data) {
             if (!$languageModel->add($data)) {
                 throw new Exception("Có lỗi xảy ra trong quá trình tạo data cho ngôn ngữ");
             }
         }
-        
+
         return true;
     }
 }

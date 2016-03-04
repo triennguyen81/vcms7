@@ -30,7 +30,7 @@
     - type (0: admin | 1:public), tinyint: 1
     - module -> module_class: 32
     - group: 32
-- seo -> paths
+- seo -> paths: Mỗi bảng của các module mà nội dung có đường dẫn ở public cần có seo path trong bảng để get đường dẫn.
     - remove: title -> description, order -> deleted_at
     - lang -> lang_id
     - http://php.net/manual/en/function.strtr.php

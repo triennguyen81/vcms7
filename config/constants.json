@@ -9,6 +9,7 @@
         "Menu",
         "Category",
         "Helper",
-        "Article"
+        "Article",
+        "Path"
     ]
 }

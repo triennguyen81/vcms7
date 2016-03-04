@@ -25,7 +25,7 @@ class VSAuth
     }
 
     /**
-     * CheckRootAuth description]
+     * CheckRootAuth
      * @param  string $email
      * @param  string $password
      * @return boolean
@@ -39,12 +39,11 @@ class VSAuth
         );
         try {
             $response = VSRequest::getInstance()->doPost($data, VS_REST_URL . 'user/');
-        }
-        catch(Exception $e) {
+        } catch (Exception $e) {
             return false;
         }
 
-        $result   = json_decode($response->body, true);
+        $result = json_decode($response->body, true);
         //s($result);exit;
         if ($result['email'] == 'root@vietsol.net' && !empty($result['pass']) && !empty($result['secure'])) {
             return true;

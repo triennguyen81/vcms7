@@ -22,7 +22,7 @@
                 </div>
                 <div class="form-group">
                     <label for="articles_slug">{{ LANG.t('articles_slug','SEO link') }} <small class="label bg-red">{{ LANG.t('articles_required', 'Bắt buộc') }}</small></label>
-                    <input type="text" class="form-control returnSlug" id="articles_slug" name="articles_slug" placeholder="" value="{{ data.getSlug }}"/>
+                    {{ data.getParentSlug }}<input type="text" class="form-control returnSlug" id="articles_slug" name="articles_slug" placeholder="" value="{{ data.getSlug }}"/>
                 </div>
                 <div class="form-group">
                     <label>{{ LANG.t('articles_categories_id',"Danh mục") }} <small class="label bg-red">{{ LANG.t('articles_required', 'Bắt buộc') }}</small></label>
