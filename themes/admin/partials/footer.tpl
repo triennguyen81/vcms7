@@ -27,8 +27,8 @@
 <!-- AdminLTE App -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/dist/js/app.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}blockui/jquery.blockUI.min.js"></script>
-<!-- Global -->
-<script src="{{ ADMIN_THEME_URL }}assets/js/global.js"></script>
+<!-- Global js -->
+{% include 'partials/global_js.tpl' %}
 <script type="text/javascript">
 	var admin_id 		= "{{ SESSION.get('admin_id') }}";
 	var rteExternalFileManagerPath = "{{ BASE_URL }}uploads/filemanager/";
