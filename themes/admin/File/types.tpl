@@ -31,14 +31,22 @@
                 <div id="file_types_icon" data-icon="{{ fileType.getIcon }}" role="iconpicker" data-footer="false" name="file_types_icon" data-iconset="fontawesome" data-rows="2" data-cols="12" data-unselected-class="btn-info">
                 </div>
             </div>
-            <div class="row">
-                <div class="col-xs-2"><label>{{ LANG.t(REQUEST.vs(0) ~ '_types_order',"Thứ tự") }}</label>
-                <input type="text" class="form-control" name="file_types_order" value="{{ fileType.getOrder }}" /></div>
-                <div class="col-xs-1">&nbsp;</div>
-                <div class="col-xs-4"><label>{{ LANG.t(REQUEST.vs(0) ~ '_types_status',"Trạng thái") }}</label>
-                    <div class="checkbox">
-                      <input class="minimal" type="checkbox" name="file_types_status"{{ fileType.getStatus ? ' checked="checked"' }}> {{ LANG.t('global_active',"Kích hoạt") }}
-                  </div></div>
+            <div class="form-group">
+                <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_order',"Thứ tự") }}</label>
+                <input type="text" class="form-control" name="file_types_order" value="{{ fileType.getOrder }}" />
+            </div>
+            <div class="form-group">
+                <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_status',"Trạng thái") }}</label>
+                <div class="radio">
+                    <label>
+                        <input type="radio" name="file_types_status" value="1"{{ fileType.getStatus ? 'checked="checked"' }} /> {{ LANG.t('global_enable',"Kích hoạt") }}</label>
+                    </label>
+                </div>
+                <div class="radio">
+                    <label>
+                        <input type="radio" name="file_types_status" value="0"{{ fileType.getStatus ? '' : 'checked="checked"' }} /> {{ LANG.t('global_disable',"Vô hiệu hóa") }}</label>
+                    </label>
+                </div>
             </div>
         </div>
         <div class="box-footer">
