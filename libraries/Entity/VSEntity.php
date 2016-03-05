@@ -17,13 +17,13 @@ class VSEntity
 
     public function getItemSlug() {
         $slugFormat = VSSettingBackend::s('seo_slug_format',"%detail%/%itemname%");
-
+        
         return $this->__buildSlug($slugFormat);
     }
 
     public function getCategorySlug() {
         $categoryId = 0;
-        if(isset($this->__vars['categoriesId'])) $categoryId = $this->__vars['categoriesId'];
+        if(isset($this->__vars['CategoriesId'])) $categoryId = $this->__vars['CategoriesId'];
         if(isset($this->_categoriesId)) $categoryId = $this->_categoriesId;
 
         if(empty($categoryId)) return;
@@ -46,7 +46,7 @@ class VSEntity
         // Category name
         $categorySlug = $this->getCategorySlug();
         // Setting date, month, day, year
-        $currentTime = time();
+        $currentTime = strtotime($this->getCreatedAt());
         $date = date("Y/m/d",$currentTime);
         $year = date("Y",$currentTime);
         $month = date("m",$currentTime);
