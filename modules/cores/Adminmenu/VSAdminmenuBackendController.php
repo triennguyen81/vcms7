@@ -39,7 +39,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('adminmenu/index',array(
                 'menudata'  => $this->request->post(),
-                'menus'     => $menus,
+                'items'     => $menus,
                 'edit'      => true
             ));
             return;
@@ -59,7 +59,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
             $this->setErrors($e->message());
             $this->view->render('adminmenu/index',array(
                 'menudata'  => $menuData,
-                'menus'     => $menus,
+                'items'     => $menus,
                 'edit'      => true
             ));
         }
@@ -76,7 +76,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
 
             $menus = $this->model->getAll();
             $this->view->render('adminmenu/index',array(
-                'menus'     => $menus,
+                'items'     => $menus,
                 'menudata'  => $menuData,
                 'edit'      => true
             ));
@@ -98,7 +98,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
             $this->setErrors($this->validate->getErrors($this));
 			$this->view->make(array(
                 'menudata'  => $this->request->post(),
-                'menus'     => $menus
+                'items'     => $menus
             ));
             return;
         }
@@ -113,7 +113,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
             $this->setErrors($e->message());
             $this->view->make(array(
                 'menudata'  => $menuData,
-                'menus'     => $menus
+                'items'     => $menus
             ));
         }
     }
