@@ -15,16 +15,38 @@ class VSEntity
 
     protected $_id = null;
 
+    public function getModuleName() {
+        return $this->__moduleName;
+    }
+
+    /**
+     * Check if entity has a field
+     * @param $fieldName (string) - column name in database
+     * @return boolean
+     */
+    public function hasField($fieldName="") {
+        $fieldName = $this->__fieldPrefix."_".strtolower($fieldName);
+        if(isset($this->__columns[$fieldName])) return true;
+
+        return false;
+    }
+
     public function getItemSlug() {
+        // If this item have no slug, return detail slug
+        if(empty($this->getSlug())) {
+            $slug = strtolower($this->__moduleName).'/detail/'.$this->getId();
+            return $slug;
+        }
+
         $slugFormat = VSSettingBackend::s('seo_slug_format',"%detail%/%itemname%");
-        
+
         return $this->__buildSlug($slugFormat);
     }
 
     public function getCategorySlug() {
-        $categoryId = 0;
-        if(isset($this->__vars['CategoriesId'])) $categoryId = $this->__vars['CategoriesId'];
-        if(isset($this->_categoriesId)) $categoryId = $this->_categoriesId;
+        if(!$this->hasField('categories_id')) return;
+
+        $categoryId = $this->getCategoriesId();
 
         if(empty($categoryId)) return;
 

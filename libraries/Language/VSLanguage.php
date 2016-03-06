@@ -12,17 +12,8 @@ class VSLanguage extends VSModelBackend {
 	private $__langType = "";
 	private $__langPath = "";
 	private $__language = null;
-	private $__contentLanguage = null;
 
 	private $_langItemModel = null;
-
-	public function getContentLanguage() {
-		return $this->__contentLanguage;
-	}
-
-	protected function _setContentLanguage($language) {
-		$this->__contentLanguage = $language;
-	}
 
 	public function getLanguageByCode($languageCode = "") {
 		$languageData = $this->get(array(),array($this->_fieldPrefix."code" => $languageCode));
