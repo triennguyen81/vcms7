@@ -70,11 +70,12 @@ class VSAdminmenuBackendController extends VSControllerBackend
 
         try {
             $menuItem = $this->model->getItem($menuId);
+            $menus = $this->model->getAll();
             $menuData = $menuItem->getMappingData();
             $menuData['admin_menus_title'] = $menuItem->getTitle();
             $menuData['admin_menus_id'] = $menuItem->getId();
 
-            $menus = $this->model->getAll();
+
             $this->view->render('adminmenu/index',array(
                 'items'     => $menus,
                 'menudata'  => $menuData,
