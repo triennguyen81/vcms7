@@ -109,7 +109,7 @@ class VSControllerBackend extends VSController
     {
         $slug = $this->request->get('slug');
 
-        $newSlug = VSString::slugify($slug);
+        $newSlug = VSPath::getInstance()->doSlug($slug);
 
         echo $newSlug;
         exit;

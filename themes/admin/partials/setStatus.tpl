@@ -4,7 +4,7 @@ function setStatus(itemId, status, suffix) {
 
     var url = '{{ MODULE_URL }}' + status;
     if(typeof suffix !== 'undefined') url += suffix;
-    $.post(url,{ item_id: itemId })
+    $.get(url,{ item_id: itemId })
     .done(function(data) {
         if(data == 'true') {
             var html = '';

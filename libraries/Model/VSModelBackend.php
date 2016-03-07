@@ -43,32 +43,32 @@ class VSModelBackend extends VSModel
         $this->_entity->init($data);
         $this->start();
         $itemId = $this->insert($this->_entity->getMappingData());
+        $itemId = intval($itemId);
 
-        if (!$itemId) {
+        if ($itemId <= 0) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng", 'global_insert_item_error');
+            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng" . $itemId, 'global_insert_item_error');
         }
 
         $this->_entity->setId($itemId);
 
         // Check if this entity has slug field, insert to path
-        if($this->_entity->hasField('slug')) {
+        if ($this->_entity->hasField('slug')) {
             try {
                 $languageId = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
-                $realPath = strtolower($this->_entity->getModuleName())."/detail/".$itemId;
-                $aliasPath = $this->_entity->getItemSlug();
+                $realPath   = strtolower($this->_entity->getModuleName()) . "/detail/" . $itemId;
+                $aliasPath  = $this->_entity->getItemSlug();
 
                 $pathData = array(
-                    'paths_languages_id'    => $languageId,
-                    'paths_real'            => $realPath,
-                    'paths_alias'           => $aliasPath,
-                    'paths_status'          => 1
+                    'paths_languages_id' => $languageId,
+                    'paths_real'         => $realPath,
+                    'paths_alias'        => $aliasPath,
+                    'paths_status'       => 1,
                 );
                 $vsPath = VSPath::getInstance();
                 $vsPath->add($pathData);
-            }
-            catch(VSException $e) {
-                $this->back();
+            } catch (VSException $e) {
+                //$this->back();
                 throw $e;
             }
         }

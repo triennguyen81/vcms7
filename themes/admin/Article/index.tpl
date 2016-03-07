@@ -170,7 +170,9 @@
 {% block custom_js %}
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
+{% if not edit %}
 {% include 'partials/slug.tpl' %}
+{% endif %}
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript">

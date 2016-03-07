@@ -28,14 +28,17 @@ class VSArticleModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+        $this->__lang  = VSLanguageBackend::getInstance();
     }
 
     public function getAll($active = false)
     {
         $elements = array();
+        $where    = array($this->_fieldPrefix . 'lang' => $this->__lang->getContentLanguage()->getCode());
         if ($active) {
-            $elements['where'] = array($this->_fieldPrefix . 'status' => 1);
+            $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
         }
+        $elements['where'] = $where;
         //$elements['pagesize'] = 1;
 
         $data         = $this->getPaging($elements);
