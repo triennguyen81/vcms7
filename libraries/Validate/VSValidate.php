@@ -69,10 +69,11 @@ class VSValidate
         $errorsResult = array();
 
         foreach ($errors as $k => $v) {
-            $key            = $langGroup . "_" . str_replace($langGroup . 's', '', strtolower(str_replace(' ', '', $k))) . '_error';
+            // $key            = $langGroup . "_" . str_replace($langGroup . 's', '', strtolower(str_replace(' ', '', $k))) . '_error';
+            $key            = $langGroup . "_" . strtolower(str_replace(' ', '_', $v));
             $errorsResult[] = self::$__lang->t($key, $v);
         }
-        // d($errorsResult);exit();
+        // ddd($errorsResult);
         return $errorsResult;
     }
 

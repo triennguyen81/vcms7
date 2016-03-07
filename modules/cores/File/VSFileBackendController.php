@@ -45,7 +45,7 @@ class VSFileBackendController extends VSControllerBackend
         $fileType = $id ? $this->model->getItem($id) : array();
         $postData = $this->validate->run($this->request->post(), array(
             'file_types_name'       => 'required',
-            'file_types_extensions' => 'required',
+            'file_types_extensions' => 'required|regex,/[a-zA-Z0-9,]/',
             'file_types_icon'       => 'required',
         ));
 
