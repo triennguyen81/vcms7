@@ -34,6 +34,9 @@
         h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6{
             font-family: Calibri, Arial, Candara, Segoe, 'Segoe UI', Optima, Arial, sans-serif;
         }
+        .mce-tinymce.mce-fullscreen{
+            z-index: 9999
+        }
     </style>
     {% block custom_css %}{% endblock %}
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->

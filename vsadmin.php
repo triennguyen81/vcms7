@@ -65,7 +65,6 @@ if ($adminLoginStatus === true) {
     }
 
     $requestPath = VSRequest::getInstance()->vs();
-    $requestPath = implode('/', $requestPath);
     if (!$admin->hasPermission($requestPath)) {
         $controllerName = "VSPermissionBackendController";
         $actionName     = "denied";

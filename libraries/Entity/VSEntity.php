@@ -11,12 +11,11 @@ class VSEntity
     private $__fieldPrefix = "";
     private $__columns     = array();
     private $__properties  = array();
-    private $__moduleName  = "";
+    private $__moduleName = "";
 
     protected $_id = null;
 
-    public function getModuleName()
-    {
+    public function getModuleName() {
         return $this->__moduleName;
     }
 
@@ -25,82 +24,18 @@ class VSEntity
      * @param $fieldName (string) - column name in database
      * @return boolean
      */
-    public function hasField($fieldName = "")
-    {
-        $fieldName = $this->__fieldPrefix . "_" . strtolower($fieldName);
-        if (isset($this->__columns[$fieldName])) {
-            return true;
-        }
+    public function hasField($fieldName="") {
+        $fieldName = $this->__fieldPrefix."_".strtolower($fieldName);
+        if(isset($this->__columns[$fieldName])) return true;
 
         return false;
     }
 
-    public function getItemSlug()
-    {
-        // If this item have no slug, return detail slug
-        if (empty($this->getSlug())) {
-            $slug = strtolower($this->__moduleName) . '/detail/' . $this->getId();
-            return $slug;
-        }
-
-        $slugFormat = VSSettingBackend::s('seo_slug_format', "%detail%/%itemname%");
-
-        return $this->__buildSlug($slugFormat);
+    public function getItemSlug() {
+        return VSPath::getInstance()->buildSlug($this);
     }
 
-    public function getCategorySlug()
-    {
-        if (!$this->hasField('categories_id')) {
-            return;
-        }
-
-        $categoryId = $this->getCategoriesId();
-
-        if (empty($categoryId)) {
-            return;
-        }
-
-        try {
-            $category = VSModel::getInstance()->load("VSCategoryModel")->getItem($categoryId);
-        } catch (VSException $e) {
-            return;
-        }
-
-        return VSString::slugify($category->getTitle());
-    }
-
-    private function __buildSlug($slugFormat = "")
-    {
-        // Module name
-        $moduleName = strtolower($this->__moduleName);
-        // Item name
-        $itemSlug = $this->getSlug();
-        // Category name
-        $categorySlug = $this->getCategorySlug();
-        // Setting date, month, day, year
-        $currentTime = strtotime($this->getCreatedAt());
-        $date        = date("Y/m/d", $currentTime);
-        $year        = date("Y", $currentTime);
-        $month       = date("m", $currentTime);
-        $day         = date("d", $currentTime);
-
-        $replaceFormat = array(
-            '%detail%'   => $moduleName . "/detail",
-            '%date%'     => $date,
-            '%year%'     => $year,
-            '%month%'    => $month,
-            '%day%'      => $day,
-            '%itemname%' => $itemSlug,
-            '%category%' => $categorySlug,
-        );
-
-        $slug = strtr($slugFormat, $replaceFormat);
-
-        return $slug;
-    }
-
-    private function __setModuleName($className = "")
-    {
+    private function __setModuleName($className="") {
         $this->__moduleName = VSString::getModuleName($className);
     }
 
@@ -140,19 +75,13 @@ class VSEntity
         // Identify the declared property in child class
         $propertyName = '_' . lcfirst($property);
 
-        if (array_key_exists('Lang', $this->__properties)) {
-            $this->__vars['Lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-        }
-
         if (substr($method, 0, 3) == 'get') {
             // Priority setting to declared property in child class
             if (isset($this->$propertyName)) {
                 return $this->$propertyName;
             }
 
-            if (!isset($this->__vars[$property])) {
-                return null;
-            }
+            if(!isset($this->__vars[$property])) return null;
 
             return $this->__vars[$property];
         }
@@ -230,12 +159,10 @@ class VSEntity
                 continue;
             }
 
-            if (!isset($this->__vars[$v])) {
-                continue;
-            }
+            if(!isset($this->__vars[$v])) continue;
 
             if (!is_null($this->__vars[$v])) {
-                $mappingData[$k] = $this->__vars[$v];
+                    $mappingData[$k] = $this->__vars[$v];
             }
         }
 
@@ -256,7 +183,7 @@ class VSEntity
      * @param $object - Object inherit VSModel.
      * @return object - entity object.
      */
-    public function load($object, $customEntity = "")
+    public function load($object,$customEntity="")
     {
         // Object must be passed to load entity
         if (!is_object($object)) {
@@ -270,11 +197,8 @@ class VSEntity
         // Getting entity path
         $callerClass = get_class($object);
         $entityPath  = VSFile::getEntityPath($callerClass);
-        if (!empty($customEntity)) {
-            $entityClass = $customEntity;
-        } else {
-            $entityClass = $this->getEntityName($entityPath);
-        }
+        if(!empty($customEntity)) $entityClass = $customEntity;
+        else $entityClass = $this->getEntityName($entityPath);
 
         $entity = clone VSLoad::getInstance()->load($entityClass, $entityPath);
 

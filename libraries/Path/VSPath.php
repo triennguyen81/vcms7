@@ -10,16 +10,110 @@ class VSPath extends VSModelBackend {
     protected $_primaryKey = "paths_id";
 	protected $_fieldPrefix = "paths_";
 
-	public function getReal($alias = "") {
-		if(empty($alias)) return;
-		
-		$pathData = $this->get(array(),array($this->_fieldPrefix.'alias' => $alias));
+	public function getOriginalSlug($slug="") {
+		if(empty($slug)) return;
 
-		if(empty($pathData)) return $alias;
+		// Identify duplicate slug
+		$lastValue = substr($slug,strrpos($slug,"-")+1);
+		if(is_numeric($lastValue)) $slug = substr($slug,0,strrpos($slug,"-"));
+
+		return $slug;
+	}
+
+	public function getPathByAlias($alias="") {
+		$pathData = $this->get(array(),array($this->_fieldPrefix."alias" => $alias));
+
+		if(empty($pathData)) {
+			throw new VSException(
+				"Không tìm thấy path với alias được truyền vào",
+				'path_no_path_by_alias'
+			);
+		}
 
 		$path = $this->_entity->init(current($pathData));
 
-		return $path->getReal();
+		return $path;
+	}
+
+	public function getCategorySlug($entity) {
+        if(!$entity->hasField('categories_id')) return;
+
+        $categoryId = $entity->getCategoriesId();
+
+        if(empty($categoryId)) return;
+
+        try {
+            $category = VSModel::getInstance()->load("VSCategoryModel")->getItem($categoryId);
+        }
+        catch(VSException $e) {
+            return;
+        }
+
+        return VSString::slugify($category->getTitle());
+    }
+
+	public function buildSlug($entity) {
+		if(!$entity instanceof VSEntity) {
+			throw new VSException(__METHOD__." - Argument must be an instance of VSEntity to build slug");
+		}
+
+		// If this item have no slug, return detail slug
+        if(empty($entity->getSlug())) {
+            $slug = strtolower($entity->getModuleName()).'/detail/'.$entity->getId();
+            return $slug;
+        }
+
+		// Module name
+        $moduleSlug = VSString::slugify($entity->getModuleName());
+        // Item name
+        $itemSlug = $entity->getSlug();
+        // Category name
+        $categorySlug = $this->getCategorySlug($entity);
+        // Setting date, month, day, year
+        $currentTime = strtotime($entity->getCreatedAt());
+        $date = date("Y/m/d",$currentTime);
+        $year = date("Y",$currentTime);
+        $month = date("m",$currentTime);
+        $day = date("d",$currentTime);
+
+        $replaceFormat = array(
+            '%detail%' => $moduleSlug."/detail",
+            '%date%'   => $date,
+            '%year%'   => $year,
+            '%month%'  => $month,
+            '%day%'    => $day,
+            '%itemname%'=> $itemSlug,
+            '%category%'=> $categorySlug
+        );
+
+		$slugFormat = VSSettingBackend::s('seo_slug_format',"%detail%/%itemname%");
+        $slug = strtr($slugFormat,$replaceFormat);
+
+        return $slug;
+	}
+
+	private function __countSameSlug($slug="") {
+		return $this->count($this->_fieldPrefix."item_slug='".$slug."'");
+	}
+
+	public function doSlug($text="") {
+		$itemSlug = VSString::slugify($text);
+		$sameSlugNumber = $this->__countSameSlug($itemSlug);
+		if($sameSlugNumber > 0) $itemSlug .= "-".$sameSlugNumber;
+
+		return $itemSlug;
+	}
+
+	public function getReal($alias = "") {
+		if(empty($alias)) return;
+
+		try {
+			$path = $this->getPathByAlias($alias);
+			return $path->getReal();
+		}
+		catch(VSException $e) {
+			return $alias;
+		}
 	}
 
     /**

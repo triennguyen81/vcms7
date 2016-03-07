@@ -72,8 +72,8 @@
                 <td>{{ language.getNative }}</td>
                 <td><a href="{{ MODULE_URL }}export/{{ language.getId }}"<i class="fa fa-2x fa-arrow-circle-up text-green"></i></a> &nbsp;
                 <i class="fa fa-2x fa-arrow-circle-down text-green"></i></td>
-                <td id="td-{{ language.getId }}">{% if language.getStatus %}<a href="javascript:setStatus({{ language.getId }},'disable')" title="{{ LANG.t('language_btn_active',"Ngôn ngữ này đang hoạt động, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
-                    {% else %}<a href="javascript:setStatus({{ language.getId }},'enable')" title="{{ LANG.t('language_btn_disable',"Ngôn ngữ này không hoạt động, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
+                <td id="td-{{ language.getId }}">{% if language.getStatus %}<a href="javascript:setStatus({{ language.getId }},'disable')" title="{{ LANG.t('global_btn_active',"Trạng thái đang bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
+                    {% else %}<a href="javascript:setStatus({{ language.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Trạng thái đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                 <td class="text-center"><a title="{{ LANG.t('language_view_admin_title','Xem và chỉnh sủa ngôn ngữ Admin') }}" href="{{ MODULE_URL }}viewadmin/{{ language.getId() }}"><i class="fa fa-2x fa-bars">&nbsp;</i></a></td>
                 <td class="text-center"><a title="{{ LANG.t('language_view_public_title','Xem và chỉnh sủa ngôn ngữ Public') }}" href="{{ MODULE_URL }}viewpublic/{{ language.getId() }}"><i class="text-green fa fa-2x fa-bars">&nbsp;</i></a></td>
                 <td><a href="{{ MODULE_URL }}edit/{{ language.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
@@ -85,32 +85,5 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-<script type="text/javascript">
-function setStatus(languageId, status) {
-    var url = '{{ MODULE_URL }}' + status;
-    $.get(url,{ language_id: languageId})
-    .done(function(data) {
-        if(data == 'true') {
-            var html = '';
-            var msg = '';
-            if(status=='disable') {
-                msg = '{{ LANG.t('language_disable_success',"Tắt ngôn ngữ thành công") }}';
-                html = '<a href="javascript:setStatus('+languageId+',\'enable\')" title="{{ LANG.t('language_btn_disable',"Ngôn ngữ này không hoạt động, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off"></i></a>';
-            }
-            else {
-                msg = '{{ LANG.t('language_enable_success',"Bật ngôn ngữ thành công") }}';
-                html = '<a href="javascript:setStatus('+languageId+',\'disable\')" title="{{ LANG.t('language_btn_active',"Ngôn ngữ này đang hoạt động, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on"></i></a>';
-            }
-            notie.alert(1,msg,3);
-            $('#td-'+languageId).html(html);
-        }
-        else {
-            notie.alert(3,data,3);
-        }
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
-    });
-}
-</script>
+{% include 'partials/setStatus.tpl' %}
 {% endblock %}

@@ -22,6 +22,15 @@ class VSRedirect
     {
         header("location: " . BASE_ADMIN);
     }
+
+    /**
+     * Just 301 redirect
+     */
+    public static function 301($path) {
+        header("HTTP/1.1 301 Moved Permanently");
+        self::to($path);
+    }
+
     /**
      * To the defined page
      *
@@ -31,7 +40,7 @@ class VSRedirect
     {
         if (strpos($path, VSRequest::scheme(), 0)) {
             header("location: " . $path);
-            die();
+            exit();
         }
         $uri = '';
         if ($path != '/') {
@@ -42,6 +51,6 @@ class VSRedirect
         } else {
             header("location: " . BASE_URL . BASE_INDEX . $uri);
         }
-        die();
+        exit();
     }
 }

@@ -28,7 +28,8 @@
             <div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_icon',"Biểu tượng") }}</label>
                 <!-- Button tag -->
-                <div id="file_types_icon" data-icon="{{ fileType.getIcon }}" role="iconpicker" data-footer="false" name="file_types_icon" data-iconset="fontawesome" data-rows="2" data-cols="12" data-unselected-class="btn-info">
+                <!--<div id="file_types_icon" data-icon="{{ fileType.getIcon }}" role="iconpicker" data-footer="false" name="file_types_icon" data-iconset="fontawesome" data-rows="2" data-cols="6" data-unselected-class="btn-info"></div>-->
+                <div class="button"><button id="file_types_icon" class="btn btn-info" role="iconpicker" data-icon="" name="file_types_icon" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
                 </div>
             </div>
             <div class="form-group">
@@ -54,7 +55,7 @@
                 {% if not fileType.getId %}{{ LANG.t('global_add',"Thêm mới") }}
                 {% else %}{{ LANG.t('global_edit',"Sửa") }}{% endif %}
             </button>
-            {% if not fileType.getId %}<button type="reset" class="btn btn-default pull-right">{{ LANG.t('global_cancel_button',"Bỏ qua") }}</button>
+            {% if not fileType.getId %}<button type="reset" class="btn btn-default pull-right">{{ LANG.t('global_reset_button',"Nhập lại") }}</button>
             {% else %}<button type="submit" name="cancel" value="1" class="btn btn-default pull-right">{{ LANG.t('global_cancel_button',"Bỏ qua") }}</button>{% endif %}
         </div>
     </div>
@@ -95,7 +96,7 @@
                             <a href="{{ MODULE_URL }}types/{{ type.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                         </td>
                         <td>
-                            <a data-objact="delete" data-objname="{{ type.getTitle }}" data-objid="{{ type.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                            <a data-objact="delete" data-objname="{{ type.getName }}" data-objid="{{ type.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                         </td>
                     </tr>
                 {% endfor %}
@@ -118,10 +119,8 @@
 <!-- Bootstrap-Iconpicker -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
 <script type="text/javascript">
-$('#file_types_icon').on('change',function(e) { $('input[name=file_types_icon]').val(e.icon); });
-
-{% if fileType.getId %}$('input[name=file_types_icon]').val('{{ fileType.getIcon }}');{% endif %}
-
 checkAll();
+
+$('#file_types_icon').iconpicker('setIcon', '{{ fileType.getIcon }}');
 </script>
 {% endblock %}

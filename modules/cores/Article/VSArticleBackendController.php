@@ -203,4 +203,28 @@ class VSArticleBackendController extends VSControllerBackend
             ));
         }
     }
+
+    public function postUpdateField()
+    {
+        $id    = $this->request->post('pk');
+        $name  = $this->request->post('name');
+        $value = $this->request->post('value');
+
+        return $this->model->updateField($id, $name, $value);
+    }
+
+    public function delete()
+    {
+        $id = $this->request->vs(2);
+
+        try {
+            $item = $this->model->getItem($id);
+            $this->model->remove($id);
+            $msg = sprintf($this->lang->t('articles_delete_success', "Bài viết %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
+            $this->setMessage($msg);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+        VSRedirect::to('article');
+    }
 }
