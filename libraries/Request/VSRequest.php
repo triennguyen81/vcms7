@@ -10,6 +10,8 @@ class VSRequest
 {
     private static $__instance = null;
     private static $__vs       = null;
+    private static $__vsString = "";
+
     /**
      * The key that indicates an 'overridden' request method.
      * Typically used to support methods over a REST API. e.g. PUT.
@@ -90,7 +92,7 @@ class VSRequest
             self::$__vs[1] = DEFAULT_ADMIN_ACTION;
         }
         if (is_null($index)) {
-            return self::$__vs;
+            return self::$__vsString;
         }
         if (!array_key_exists($index, self::$__vs)) {
             return null;
@@ -101,9 +103,15 @@ class VSRequest
     private static function __setVS()
     {
         $vsParam = self::get('vs');
-        $vsParam = VSPath::getInstance()->getReal($vsParam);
-        if (empty($vsParam)) self::$__vs = array();
-        else self::$__vs = explode(SLASH, $vsParam);
+        if(!defined('VS_ADMIN')) $vsParam = VSPath::getInstance()->getReal($vsParam);
+        if (empty($vsParam)) {
+            self::$__vsString = "";
+            self::$__vs = array();
+        }
+        else {
+            self::$__vsString = $vsParam;
+            self::$__vs = explode(SLASH, $vsParam);
+        }
     }
 
     public static function saveVSBack()

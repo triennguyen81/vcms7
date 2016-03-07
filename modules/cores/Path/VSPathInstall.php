@@ -47,6 +47,7 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('languages_id')->setTinyInt(3)->notNull()->addComment('Id ngôn ngữ')
                 ->addColumn('real')->setVarchar(1024)->addComment('Đường dẫn thực')
                 ->addColumn('alias')->setVarchar(1024)->addComment('Đường dẫn thay thế')
+                ->addColumn('item_slug')->setVarchar(1024)->addComment('Slug item')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex(array('languages_id', 'real', 'alias'))
         ;

@@ -62,6 +62,7 @@ class VSModelBackend extends VSModel
                     'paths_languages_id'    => $languageId,
                     'paths_real'            => $realPath,
                     'paths_alias'           => $aliasPath,
+                    'paths_item_slug'       => $this->_entity->getSlug(),
                     'paths_status'          => 1
                 );
                 $vsPath = VSPath::getInstance();
