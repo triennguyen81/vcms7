@@ -3,6 +3,7 @@
 {% endblock custom_css %}
 {% block header %}{{ LANG.t('menus_header',"Quản lý Menu") }}{% endblock %}
 {% block body %}
+{% if ADMIN.hasPermission('menu/index') %}
 <div class="col-md-6">
     <!-- Default box -->
     <div class="box">
@@ -75,6 +76,7 @@
     </div>
     <!-- /.box -->
 </div>
+{% endif %}
 <div class="col-md-6">
     <div class="box">
         <div class="box-header">
@@ -87,9 +89,13 @@
                 <tr>
                     <th>ID</th>
                     <th>{{ LANG.t('menus_title',"Tiêu đề") }}</th>
+                    {% if ADMIN.hasPermission('menu/edit') %}
                     <th style="width: 80px">{{ LANG.t('menus_status',"Trạng thái") }}</th>
                     <th style="width: 40px">{{ LANG.t('menus_edit',"Sửa") }}</th>
+                    {% endif %}
+                    {% if ADMIN.hasPermission('menu/delete') %}
                     <th style="width: 40px">{{ LANG.t('menus_delete',"Xoá") }}</th>
+                    {% endif %}
                 </tr>
                 {% for key, row in list %}
                     {% if row.getTitle == 'Root' %}
@@ -104,10 +110,14 @@
                     <tr>
                         <td>{{ row.getId }}</td>
                         <td><a href="#" id="menus_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getMenuTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getMenuTitle(levels[key]) }}</a></td>
+                        {% if ADMIN.hasPermission('menu/edit') %}
                         <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('menus_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('menus_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                         <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        {% endif %}
+                        {% if ADMIN.hasPermission('menu/delete') %}
                         <td><a href="javascript:confirmDelete('{{ LANG.t('menus_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                        {% endif %}
                     </tr>
                     {% endif %}
                 {% endfor %}

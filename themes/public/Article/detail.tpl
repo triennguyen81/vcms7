@@ -17,7 +17,7 @@
 <div id="article-page" class="page">
 <div class="container">
     <header class="page-head spec-head">
-        <h2 class="title">{{ data.getTitle }}</h2>
+    <h2 class="title">{{ data.getTitle }}</h2>
     </header><!-- .page-head -->
     <main>
         <section id="article">

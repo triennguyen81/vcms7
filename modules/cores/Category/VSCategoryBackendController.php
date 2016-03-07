@@ -154,15 +154,6 @@ class VSCategoryBackendController extends VSControllerBackend
         }
     }
 
-    public function postUpdateField()
-    {
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
-
-        return $this->model->updateField($id, $name, $value);
-    }
-
     public function delete()
     {
         $id = $this->request->vs(2);
@@ -177,37 +168,5 @@ class VSCategoryBackendController extends VSControllerBackend
             $this->setErrors($e->message());
         }
         VSRedirect::to('category');
-    }
-
-    public function disable()
-    {
-        $this->__setStatus();
-    }
-
-    public function enable()
-    {
-        $this->__setStatus(1);
-    }
-
-    private function __setStatus($status = 0)
-    {
-        $id = $this->request->get('item_id');
-
-        try {
-            $this->model->setStatus($id, $status);
-            echo 'true';
-        } catch (VSException $e) {
-            echo $e->message();
-        }
-    }
-
-    public function doSlug()
-    {
-        $slug = $this->request->get('slug');
-
-        $newSlug = VSString::slugify($slug);
-
-        echo $newSlug;
-        exit;
     }
 }

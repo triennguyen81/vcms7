@@ -46,50 +46,72 @@ class VSControllerBackend extends VSController
         }
     }
 
-    public function delete() {
+    public function delete()
+    {
         $itemId = $this->request->vs(2);
 
         try {
             $item = $this->model->getItem($itemId);
             $this->model->remove($itemId);
-            $msg = sprintf($this->lang->t('global_delete_success',"Đối tượng (#%d) đã được xoá thành công"),
-                    $item->getId());
+            $msg = sprintf($this->lang->t('global_delete_success', "Đối tượng (#%d) đã được xoá thành công"),
+                $item->getId());
             $this->setMessage($msg);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
         $callerClass = get_class($this);
-        $moduleName = strtolower(VSString::getModuleName($callerClass));
+        $moduleName  = strtolower(VSString::getModuleName($callerClass));
         VSRedirect::to($moduleName);
     }
 
-    public function disable() {
+    public function disable()
+    {
         $this->__setStatus();
     }
 
-    public function enable() {
+    public function enable()
+    {
         $this->__setStatus(1);
     }
 
-    private function __setStatus($status = 0) {
+    private function __setStatus($status = 0)
+    {
         $itemId = $this->request->get('item_id');
 
         try {
             $this->model->setStatus($itemId, $status);
             echo 'true';
-        }
-        catch (VSException $e) {
+        } catch (VSException $e) {
             echo $e->message();
         }
     }
 
-    public function index() {
+    public function index()
+    {
         $callerClass = get_class($this);
-        $moduleName = VSString::getModuleName($callerClass);
+        $moduleName  = VSString::getModuleName($callerClass);
 
         $items = $this->model->getAll();
-        $this->view->render($moduleName."/index",array('items' => $items));
+        $this->view->render($moduleName . "/index", array('items' => $items));
+    }
+
+    public function postUpdateField()
+    {
+        $id    = $this->request->post('pk');
+        $name  = $this->request->post('name');
+        $value = $this->request->post('value');
+
+        return $this->model->updateField($id, $name, $value);
+    }
+
+    public function doSlug()
+    {
+        $slug = $this->request->get('slug');
+
+        $newSlug = VSPath::getInstance()->doSlug($slug);
+
+        echo $newSlug;
+        exit;
     }
 }
