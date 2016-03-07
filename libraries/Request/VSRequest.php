@@ -9,7 +9,7 @@ Requests::register_autoloader();
 class VSRequest
 {
     private static $__instance = null;
-    private static $__vs       = array();
+    private static $__vs       = null;
     /**
      * The key that indicates an 'overridden' request method.
      * Typically used to support methods over a REST API. e.g. PUT.
@@ -83,15 +83,14 @@ class VSRequest
      */
     public static function vs($index = null)
     {
-        if (is_null($index)) {
-            return self::get('vs');
-        }
-
-        if (empty(self::$__vs)) {
+        if (is_null(self::$__vs)) {
             self::__setVS();
         }
         if (empty(self::$__vs[1])) {
             self::$__vs[1] = DEFAULT_ADMIN_ACTION;
+        }
+        if (is_null($index)) {
+            return self::$__vs;
         }
         if (!array_key_exists($index, self::$__vs)) {
             return null;
@@ -101,9 +100,10 @@ class VSRequest
 
     private static function __setVS()
     {
-        if ($vsParam = self::get('vs')) {
-            self::$__vs = explode(SLASH, $vsParam);
-        }
+        $vsParam = self::get('vs');
+        $vsParam = VSPath::getInstance()->getReal($vsParam);
+        if (empty($vsParam)) self::$__vs = array();
+        else self::$__vs = explode(SLASH, $vsParam);
     }
 
     public static function saveVSBack()

@@ -25,7 +25,7 @@
                 <label>{{ LANG.t('adminmenu_parent',"Menu cha") }}</label>
                 <select class="form-control" name="admin_menus_parent_id">
                     <option value="0">{{ LANG.t('adminmenu_root',"Root") }}</option>
-                    {% for key, menu in menus %}
+                    {% for key, menu in items %}
                     <option value="{{ menu.getId }}"{% if menu.getId == menudata.admin_menus_parent_id %} selected{% endif %}>{{ menu.getTitle('- ') }}</option>
                     {% endfor %}
                 </select>
