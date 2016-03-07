@@ -176,44 +176,6 @@ class VSLanguageBackendController extends VSControllerBackend
         $this->__viewLanguage();
     }
 
-    public function disable() {
-        $this->__setStatus();
-    }
-
-    public function enable() {
-        $this->__setStatus(1);
-    }
-
-    private function __setStatus($status = 0) {
-        $languageId = $this->request->get('language_id');
-
-        try {
-            $this->model->setStatus($languageId, $status);
-            echo 'true';
-        }
-        catch (VSException $e) {
-            echo $e->message();
-        }
-    }
-
-    public function delete() {
-        $languageId = $this->request->vs(2);
-
-        try {
-            $languageItem = $this->model->getItem($languageId);
-            $langName = $languageItem->getName();
-            $this->model->deleteLanguage($languageId);
-            $msg = sprintf($this->lang->t('language_delete_success',"Ngôn ngữ %s (#%d) đã được xoá thành công"),
-                    $langName,$languageId);
-            $this->setMessage($msg);
-        }
-        catch (VSException $e) {
-            $this->setErrors($e->message());
-        }
-
-        VSRedirect::to('language');
-    }
-
     public function postEdit() {
         if($this->request->post('cancel')) {
             VSRedirect::to('language');
