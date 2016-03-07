@@ -10,6 +10,16 @@ class VSPath extends VSModelBackend {
     protected $_primaryKey = "paths_id";
 	protected $_fieldPrefix = "paths_";
 
+	public function getOriginalSlug($slug="") {
+		if(empty($slug)) return;
+
+		// Identify duplicate slug
+		$lastValue = substr($slug,strrpos($slug,"-")+1);
+		if(is_numeric($lastValue)) $slug = substr($slug,0,strrpos($slug,"-"));
+
+		return $slug;
+	}
+
 	public function getPathByAlias($alias="") {
 		$pathData = $this->get(array(),array($this->_fieldPrefix."alias" => $alias));
 
