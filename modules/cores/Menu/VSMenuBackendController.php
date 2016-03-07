@@ -129,15 +129,6 @@ class VSMenuBackendController extends VSControllerBackend
         }
     }
 
-    public function postUpdateField()
-    {
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
-
-        return $this->model->updateField($id, $name, $value);
-    }
-
     public function delete()
     {
         $id = $this->request->vs(2);
@@ -152,27 +143,4 @@ class VSMenuBackendController extends VSControllerBackend
         }
         VSRedirect::to('menu');
     }
-
-    public function disable()
-    {
-        $this->__setStatus();
-    }
-
-    public function enable()
-    {
-        $this->__setStatus(1);
-    }
-
-    private function __setStatus($status = 0)
-    {
-        $id = $this->request->get('item_id');
-
-        try {
-            $this->model->setStatus($id, $status);
-            echo 'true';
-        } catch (VSException $e) {
-            echo $e->message();
-        }
-    }
-
 }

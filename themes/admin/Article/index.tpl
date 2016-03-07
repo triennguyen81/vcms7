@@ -3,6 +3,7 @@
 {% endblock custom_css %}
 {% block header %}{{ LANG.t('articles_header',"Quản lý Bài viết") }}{% endblock %}
 {% block body %}
+{% if ADMIN.hasPermission('article/index') %}
 <div class="col-md-6">
     <!-- Default box -->
     <div class="box">
@@ -98,6 +99,7 @@
     </div>
     <!-- /.box -->
 </div>
+{% endif %}
 <div class="col-md-6">
     <div class="box box-info">
         <div class="box-header with-border">
@@ -135,18 +137,26 @@
                 <tr>
                     <th>ID</th>
                     <th>{{ LANG.t('articles_title',"Tiêu đề") }}</th>
+                    {% if ADMIN.hasPermission('article/edit') %}
                     <th style="width: 80px">{{ LANG.t('articles_status',"Trạng thái") }}</th>
                     <th style="width: 40px">{{ LANG.t('articles_edit',"Sửa") }}</th>
+                    {% endif %}
+                    {% if ADMIN.hasPermission('article/delete') %}
                     <th style="width: 40px">{{ LANG.t('articles_delete',"Xoá") }}</th>
+                    {% endif %}
                 </tr>
                 {% for key, row in list %}
                     <tr>
                         <td>{{ row.getId }}</td>
                         <td><a href="#" id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                        {% if ADMIN.hasPermission('article/edit') %}
                         <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('global_btn_active',"Trạng thái đang bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Trạng thái đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                         <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        {% endif %}
+                        {% if ADMIN.hasPermission('article/delete') %}
                         <td><a href="javascript:confirmDelete('{{ LANG.t('articles_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                        {% endif %}
                     </tr>
                 {% endfor %}
             </table>
