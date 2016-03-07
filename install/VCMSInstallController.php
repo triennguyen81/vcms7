@@ -225,7 +225,6 @@ class VCMSInstallController
             $installer->back();
             $this->setErrors($installer->getErrors());
             $this->redirect('install');
-            return false;
         }
 
         if (method_exists($installer, 'createData')) {
@@ -235,7 +234,6 @@ class VCMSInstallController
                 $installer->back();
                 $this->setErrors($e->getMessage());
                 $this->redirect('install');
-                return false;
             }
         }
 
@@ -357,7 +355,6 @@ class VCMSInstallController
             $this->setErrors("NHỮNG MODULE SAU BẮT BUỘC PHẢI ĐƯỢC CHỌN ĐỂ TIẾN HÀNH CÀI ĐẶT");
             $this->setErrors(implode(", ", $diffCores));
             $this->redirect('module');
-            return;
         }
         // Sorting module to make dependencies valid
         $this->__sortModules($checkedModules);
@@ -533,7 +530,6 @@ class VCMSInstallController
 
         if ($testDB === false) {
             $this->redirect('database');
-            return;
         }
 
         // Database information validated
@@ -628,7 +624,7 @@ class VCMSInstallController
         $this->session->set('admin_password', $adminPassword);
 
         if ($valid === false) {
-            $this->redirect('index');
+            $this->redirect();
         }
 
         $this->redirect('database');
@@ -666,6 +662,7 @@ class VCMSInstallController
     public function redirect($action = 'index')
     {
         header("location: " . INSTALL_URL . $action);
+        exit();
     }
 
     /**
