@@ -91,14 +91,16 @@ class VSModelBackend extends VSModel
     public function edit($itemId = 0, $data = array())
     {
         $item = $this->getItem($itemId);
-        // Get old slug, old item slug to compare and update later
-        $oldSlug = $item->getSlug();
-        $oldItemSlug = $item->getItemSlug();
-
         if (count($data) < 0) {
             throw new VSException("Không nhận được dữ liệu để cập nhật", 'global_item_update_no_data');
         }
 
+        // Get old slug, old item slug to compare and update later
+        if($this->_entity->hasField('slug')) {
+            $oldSlug = $item->getSlug();
+            $oldItemSlug = $item->getItemSlug();
+        }
+        
         $item->init($data);
 
         $this->start();
