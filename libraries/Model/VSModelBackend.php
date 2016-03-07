@@ -57,12 +57,16 @@ class VSModelBackend extends VSModel
                 $languageId = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
                 $realPath = strtolower($this->_entity->getModuleName())."/detail/".$itemId;
                 $aliasPath = $this->_entity->getItemSlug();
+                $itemSlug = $this->_entity->getSlug();
+                // Identify duplicate slug
+                $lastValue = substr($itemSlug,strrpos($itemSlug,"-")+1);
+                if(is_numeric($lastValue)) $itemSlug = substr($itemSlug,0,strrpos($itemSlug,"-"));
 
                 $pathData = array(
                     'paths_languages_id'    => $languageId,
                     'paths_real'            => $realPath,
                     'paths_alias'           => $aliasPath,
-                    'paths_item_slug'       => $this->_entity->getSlug(),
+                    'paths_item_slug'       => $itemSlug,
                     'paths_status'          => 1
                 );
                 $vsPath = VSPath::getInstance();
