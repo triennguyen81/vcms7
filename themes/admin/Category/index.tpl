@@ -129,15 +129,7 @@
                     {% endif %}
                 </tr>
                 {% for key, row in list %}
-                    {% if row.getTitle == 'Root' %}
-                    <tr>
-                        <td>{{ row.getId }}</td>
-                        <td>{{ row.getCategoryTitle(levels[key]) }}</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-                    {% else %}
+                    {% if row.getTitle != 'Root' %}
                     <tr>
                         <td>{{ row.getId }}</td>
                         <td><a href="#" id="categories_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getCategoryTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getCategoryTitle(levels[key]) }}</a></td>
