@@ -23,6 +23,9 @@ class VSRedirect
         header("location: " . BASE_ADMIN);
     }
 
+    /**
+     * Just 301 redirect
+     */
     public static function 301($path) {
         header("HTTP/1.1 301 Moved Permanently");
         self::to($path);
