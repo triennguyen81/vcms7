@@ -10,22 +10,49 @@ class VSPath extends VSModelBackend {
     protected $_primaryKey = "paths_id";
 	protected $_fieldPrefix = "paths_";
 
-	private function __buildSlug($moduleName="",$itemName="") {
+	public function getCategorySlug($entity) {
+        if(!$entity->hasField('categories_id')) return;
+
+        $categoryId = $entity->getCategoriesId();
+
+        if(empty($categoryId)) return;
+
+        try {
+            $category = VSModel::getInstance()->load("VSCategoryModel")->getItem($categoryId);
+        }
+        catch(VSException $e) {
+            return;
+        }
+
+        return VSString::slugify($category->getTitle());
+    }
+
+	public function buildSlug($entity) {
+		if(!$entity instanceof VSEntity) {
+			throw new VSException(__METHOD__." - Argument must be an instance of VSEntity to build slug");
+		}
+		
+		// If this item have no slug, return detail slug
+        if(empty($entity->getSlug())) {
+            $slug = strtolower($entity->getModuleName()).'/detail/'.$this->getId();
+            return $slug;
+        }
+
 		// Module name
-        $moduleSlug = VSString::slugify($moduleName);
+        $moduleSlug = VSString::slugify($entity->getModuleName());
         // Item name
-        $itemSlug = VSString::slugify($itemName);
+        $itemSlug = $entity->getSlug();
         // Category name
-        $categorySlug = $this->getCategorySlug();
+        $categorySlug = $this->getCategorySlug($entity);
         // Setting date, month, day, year
-        $currentTime = strtotime($this->getCreatedAt());
+        $currentTime = strtotime($entity->getCreatedAt());
         $date = date("Y/m/d",$currentTime);
         $year = date("Y",$currentTime);
         $month = date("m",$currentTime);
         $day = date("d",$currentTime);
 
         $replaceFormat = array(
-            '%detail%' => $moduleName."/detail",
+            '%detail%' => $moduleSlug."/detail",
             '%date%'   => $date,
             '%year%'   => $year,
             '%month%'  => $month,
