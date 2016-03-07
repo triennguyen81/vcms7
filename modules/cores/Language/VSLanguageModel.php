@@ -15,7 +15,7 @@ class VSLanguageModel extends VSLanguage
         $this->_langItemModel = VSModel::getInstance()->load($this,"VSLanguageItemModel");
     }
 
-    public function deleteLanguage($languageId = 0) {
+    public function remove($languageId = 0) {
         $language = $this->getItem($languageId);
         // Check if this one is default language
         if($language->isDefault()) {
