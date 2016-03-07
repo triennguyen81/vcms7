@@ -3,6 +3,7 @@
 {% endblock custom_css %}
 {% block header %}{{ LANG.t('categories_header',"Quản lý Danh mục") }}{% endblock %}
 {% block body %}
+{% if ADMIN.hasPermission('category/index') %}
 <div class="col-md-6">
     <!-- Default box -->
     <div class="box">
@@ -106,6 +107,7 @@
     </div>
     <!-- /.box -->
 </div>
+{% endif %}
 <div class="col-md-6">
     <div class="box">
         <div class="box-header">
@@ -118,9 +120,13 @@
                 <tr>
                     <th>ID</th>
                     <th>{{ LANG.t('categories_title',"Tiêu đề") }}</th>
+                    {% if ADMIN.hasPermission('category/edit') %}
                     <th style="width: 80px">{{ LANG.t('categories_status',"Trạng thái") }}</th>
                     <th style="width: 40px">{{ LANG.t('categories_edit',"Sửa") }}</th>
+                    {% endif %}
+                    {% if ADMIN.hasPermission('category/delete') %}
                     <th style="width: 40px">{{ LANG.t('categories_delete',"Xoá") }}</th>
+                    {% endif %}
                 </tr>
                 {% for key, row in list %}
                     {% if row.getTitle == 'Root' %}
@@ -135,10 +141,14 @@
                     <tr>
                         <td>{{ row.getId }}</td>
                         <td><a href="#" id="categories_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getCategoryTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getCategoryTitle(levels[key]) }}</a></td>
+                        {% if ADMIN.hasPermission('category/edit') %}
                         <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('categories_btn_active',"Danh mục này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('categories_btn_disable',"Danh mục này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
+                        {% endif %}
+                        {% if ADMIN.hasPermission('category/delete') %}
                         <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         <td><a href="javascript:confirmDelete('{{ LANG.t('categories_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                        {% endif %}
                     </tr>
                     {% endif %}
                 {% endfor %}
