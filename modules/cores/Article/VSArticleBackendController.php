@@ -227,14 +227,4 @@ class VSArticleBackendController extends VSControllerBackend
         }
         VSRedirect::to('article');
     }
-
-    public function doSlug()
-    {
-        $slug = $this->request->get('slug');
-
-        $newSlug = VSPath::getInstance()->doSlug($slug);
-
-        echo $newSlug;
-        exit;
-    }
 }
