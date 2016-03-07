@@ -373,7 +373,6 @@ class VCMSInstallController
 
         if ($validCore === false) {
             $this->redirect('module');
-            return;
         }
 
         // No neccessary core invalid? Start installing
@@ -382,7 +381,6 @@ class VCMSInstallController
             $result = $this->__createTableSchema($coreInstaller[$moduleName]);
             if ($result === false) {
                 $this->redirect('install');
-                return;
             }
         }
 
