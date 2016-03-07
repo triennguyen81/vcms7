@@ -10,6 +10,21 @@ class VSPath extends VSModelBackend {
     protected $_primaryKey = "paths_id";
 	protected $_fieldPrefix = "paths_";
 
+	public function getPathByAlias($alias="") {
+		$pathData = $this->get(array(),array($this->_fieldPrefix."alias" => $alias));
+
+		if(empty($pathData)) {
+			throw new VSException(
+				"Không tìm thấy path với alias được truyền vào",
+				'path_no_path_by_alias'
+			);
+		}
+
+		$path = $this->_entity->init(current($pathData));
+
+		return $path;
+	}
+
 	public function getCategorySlug($entity) {
         if(!$entity->hasField('categories_id')) return;
 
@@ -31,10 +46,10 @@ class VSPath extends VSModelBackend {
 		if(!$entity instanceof VSEntity) {
 			throw new VSException(__METHOD__." - Argument must be an instance of VSEntity to build slug");
 		}
-		
+
 		// If this item have no slug, return detail slug
         if(empty($entity->getSlug())) {
-            $slug = strtolower($entity->getModuleName()).'/detail/'.$this->getId();
+            $slug = strtolower($entity->getModuleName()).'/detail/'.$entity->getId();
             return $slug;
         }
 
@@ -82,13 +97,13 @@ class VSPath extends VSModelBackend {
 	public function getReal($alias = "") {
 		if(empty($alias)) return;
 
-		$pathData = $this->get(array(),array($this->_fieldPrefix.'alias' => $alias));
-
-		if(empty($pathData)) return $alias;
-
-		$path = $this->_entity->init(current($pathData));
-
-		return $path->getReal();
+		try {
+			$path = $this->getPathByAlias($alias);
+			return $path->getReal();
+		}
+		catch(VSException $e) {
+			return $alias;
+		}
 	}
 
     /**
