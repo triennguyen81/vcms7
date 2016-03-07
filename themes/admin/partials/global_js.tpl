@@ -1,3 +1,4 @@
+<script type="text/javascript">
 function confirmDelete(msg, url) {
     swal({
         title: msg,
@@ -80,3 +81,4 @@ jQuery(function ($) {
     });
     $(".select2").select2();
 });
+</script>

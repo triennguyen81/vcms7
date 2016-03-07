@@ -31,14 +31,22 @@
                 <div id="file_types_icon" data-icon="{{ fileType.getIcon }}" role="iconpicker" data-footer="false" name="file_types_icon" data-iconset="fontawesome" data-rows="2" data-cols="12" data-unselected-class="btn-info">
                 </div>
             </div>
-            <div class="row">
-                <div class="col-xs-2"><label>{{ LANG.t(REQUEST.vs(0) ~ '_types_order',"Thứ tự") }}</label>
-                <input type="text" class="form-control" name="file_types_order" value="{{ fileType.getOrder }}" /></div>
-                <div class="col-xs-1">&nbsp;</div>
-                <div class="col-xs-4"><label>{{ LANG.t(REQUEST.vs(0) ~ '_types_status',"Trạng thái") }}</label>
-                    <div class="checkbox">
-                      <input class="minimal" type="checkbox" name="file_types_status"{{ fileType.getStatus ? ' checked="checked"' }}> {{ LANG.t('global_active',"Kích hoạt") }}
-                  </div></div>
+            <div class="form-group">
+                <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_order',"Thứ tự") }}</label>
+                <input type="text" class="form-control" name="file_types_order" value="{{ fileType.getOrder }}" />
+            </div>
+            <div class="form-group">
+                <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_status',"Trạng thái") }}</label>
+                <div class="radio">
+                    <label>
+                        <input type="radio" name="file_types_status" value="1"{{ fileType.getStatus ? 'checked="checked"' }} /> {{ LANG.t('global_enable',"Kích hoạt") }}</label>
+                    </label>
+                </div>
+                <div class="radio">
+                    <label>
+                        <input type="radio" name="file_types_status" value="0"{{ fileType.getStatus ? '' : 'checked="checked"' }} /> {{ LANG.t('global_disable',"Vô hiệu hóa") }}</label>
+                    </label>
+                </div>
             </div>
         </div>
         <div class="box-footer">
@@ -103,43 +111,17 @@
 </div>
 {% endblock %}
 {% block custom_js %}
+{% include 'partials/setStatus.tpl' %}
 {% include 'partials/confirm.tpl' %}
 <!-- Bootstrap-Iconpicker Iconset for Font Awesome -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/iconset/iconset-fontawesome-4.2.0.min.js"></script>
 <!-- Bootstrap-Iconpicker -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
 <script type="text/javascript">
-    $('#file_types_icon').on('change',function(e) { $('input[name=file_types_icon]').val(e.icon); });
-    {% if fileType.getId %}$('input[name=file_types_icon]').val('{{ fileType.getIcon }}');{% endif %}
-</script>
-<script type="text/javascript">
-checkAll();
+$('#file_types_icon').on('change',function(e) { $('input[name=file_types_icon]').val(e.icon); });
 
-function setStatus(id, status) {
-    var url = '{{ MODULE_URL }}' + status;
-    $.get(url,{ menu_id: id})
-    .done(function(data) {
-        if(data == 'true') {
-            var html = '';
-            var msg = '';
-            if(status=='disable') {
-                msg = '{{ LANG.t(REQUEST.vs(0) ~ '_types_disable_success',"Vô hiệu hóa loại file thành công") }}';
-                html = '<a href="javascript:setStatus(' + id + ',\'enable\')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_disable',"Loại file này đang bị vô hiệu hóa, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off"></i></a>';
-            }
-            else {
-                msg = '{{ LANG.t(REQUEST.vs(0) ~ '_types_enable_success',"Kích hoạt loại file thành công") }}';
-                html = '<a href="javascript:setStatus(' + id + ',\'disable\')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_active',"Loại file này đang được kích hoạt, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on"></i></a>';
-            }
-            notie.alert(1,msg,3);
-            $('#td-'+id).html(html);
-        }
-        else {
-            notie.alert(3,data,3);
-        }
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
-    });
-}
+{% if fileType.getId %}$('input[name=file_types_icon]').val('{{ fileType.getIcon }}');{% endif %}
+
+checkAll();
 </script>
 {% endblock %}

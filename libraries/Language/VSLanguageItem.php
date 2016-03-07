@@ -41,8 +41,13 @@ class VSLanguageItem extends VSModelBackend
 
         $langGroup = strstr($key,"_",true);
 
-		$this->__loadFile($langGroup)->remove(null, $key);
-		$this->__loadFile($langGroup)->save();
+        try {
+		    $this->__loadFile($langGroup)->remove(null, $key);
+		    $this->__loadFile($langGroup)->save();
+        }
+        catch(Exception $e) {
+            // Nothing to do, just ignore in case no key in file
+        }
 
         $langItemData = $this->get(array(),array(
             $this->_fieldPrefix."key" => $key,

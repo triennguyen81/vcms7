@@ -7,6 +7,15 @@ class VSLanguageBackend extends VSLanguage
 {
     private $__defaultLangCode = DEFAULT_LANGUAGE;
     private static $__instance = null;
+    private $__contentLanguage = null;
+
+    public function getContentLanguage() {
+		return $this->__contentLanguage;
+	}
+
+	protected function _setContentLanguage($language) {
+		$this->__contentLanguage = $language;
+	}
 
     /**
      * GetInstance

@@ -44,11 +44,11 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData->setVersion("1.0")
             ->addTable('paths')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('languages_id')->setTinyInt(3)->notNull()->addComment('Id ngôn ngữ')
-            ->addColumn('real')->setVarchar(1024)->addComment('Đường dẫn thực')
-            ->addColumn('alias')->setVarchar(1024)->addComment('Đường dẫn thay thế')
-            ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('languages_id', 'real', 'alias'))
+                ->addColumn('languages_id')->setTinyInt(3)->notNull()->addComment('Id ngôn ngữ')
+                ->addColumn('real')->setVarchar(1024)->addComment('Đường dẫn thực')
+                ->addColumn('alias')->setVarchar(1024)->addComment('Đường dẫn thay thế')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex(array('languages_id', 'real', 'alias'))
         ;
     }
 }
