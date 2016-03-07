@@ -57,10 +57,7 @@ class VSModelBackend extends VSModel
                 $languageId = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
                 $realPath = strtolower($this->_entity->getModuleName())."/detail/".$itemId;
                 $aliasPath = $this->_entity->getItemSlug();
-                $itemSlug = $this->_entity->getSlug();
-                // Identify duplicate slug
-                $lastValue = substr($itemSlug,strrpos($itemSlug,"-")+1);
-                if(is_numeric($lastValue)) $itemSlug = substr($itemSlug,0,strrpos($itemSlug,"-"));
+                $itemSlug = VSPath::getInstance()->getOriginalSlug($this->_entity->getSlug());
 
                 $pathData = array(
                     'paths_languages_id'    => $languageId,
@@ -69,8 +66,7 @@ class VSModelBackend extends VSModel
                     'paths_item_slug'       => $itemSlug,
                     'paths_status'          => 1
                 );
-                $vsPath = VSPath::getInstance();
-                $vsPath->add($pathData);
+                VSPath::getInstance()->add($pathData);
             }
             catch(VSException $e) {
                 $this->back();
@@ -100,7 +96,7 @@ class VSModelBackend extends VSModel
             $oldSlug = $item->getSlug();
             $oldItemSlug = $item->getItemSlug();
         }
-        
+
         $item->init($data);
 
         $this->start();
@@ -119,9 +115,7 @@ class VSModelBackend extends VSModel
                 $newItemSlug = $item->getItemSlug();
                 // Do new slug to make sure new one won't duplicate
                 $newSlug = VSPath::getInstance()->doSlug($currentSlug);
-                // Identify duplicate slug
-                $lastValue = substr($newSlug,strrpos($newSlug,"-")+1);
-                if(is_numeric($lastValue)) $newSlug = substr($newSlug,0,strrpos($newSlug,"-"));
+                $newSlug = VSPath::getInstance()->getOriginalSlug($newSlug);
 
                 $pathData = array(
                     'paths_alias' => $newItemSlug,
