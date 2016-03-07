@@ -32,61 +32,7 @@ class VSEntity
     }
 
     public function getItemSlug() {
-        // If this item have no slug, return detail slug
-        if(empty($this->getSlug())) {
-            $slug = strtolower($this->__moduleName).'/detail/'.$this->getId();
-            return $slug;
-        }
-
-        $slugFormat = VSSettingBackend::s('seo_slug_format',"%detail%/%itemname%");
-
-        return $this->__buildSlug($slugFormat);
-    }
-
-    public function getCategorySlug() {
-        if(!$this->hasField('categories_id')) return;
-
-        $categoryId = $this->getCategoriesId();
-
-        if(empty($categoryId)) return;
-
-        try {
-            $category = VSModel::getInstance()->load("VSCategoryModel")->getItem($categoryId);
-        }
-        catch(VSException $e) {
-            return;
-        }
-
-        return VSString::slugify($category->getTitle());
-    }
-
-    private function __buildSlug($slugFormat="") {
-        // Module name
-        $moduleName = strtolower($this->__moduleName);
-        // Item name
-        $itemSlug = $this->getSlug();
-        // Category name
-        $categorySlug = $this->getCategorySlug();
-        // Setting date, month, day, year
-        $currentTime = strtotime($this->getCreatedAt());
-        $date = date("Y/m/d",$currentTime);
-        $year = date("Y",$currentTime);
-        $month = date("m",$currentTime);
-        $day = date("d",$currentTime);
-
-        $replaceFormat = array(
-            '%detail%' => $moduleName."/detail",
-            '%date%'   => $date,
-            '%year%'   => $year,
-            '%month%'  => $month,
-            '%day%'    => $day,
-            '%itemname%'=> $itemSlug,
-            '%category%'=> $categorySlug
-        );
-
-        $slug = strtr($slugFormat,$replaceFormat);
-
-        return $slug;
+        return VSPath::getInstance()->buildSlug($this);
     }
 
     private function __setModuleName($className="") {

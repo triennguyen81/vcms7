@@ -10,22 +10,64 @@ class VSPath extends VSModelBackend {
     protected $_primaryKey = "paths_id";
 	protected $_fieldPrefix = "paths_";
 
-	private function __buildSlug($moduleName="",$itemName="") {
+	public function getPathByAlias($alias="") {
+		$pathData = $this->get(array(),array($this->_fieldPrefix."alias" => $alias));
+
+		if(empty($pathData)) {
+			throw new VSException(
+				"Không tìm thấy path với alias được truyền vào",
+				'path_no_path_by_alias'
+			);
+		}
+
+		$path = $this->_entity->init(current($pathData));
+
+		return $path;
+	}
+
+	public function getCategorySlug($entity) {
+        if(!$entity->hasField('categories_id')) return;
+
+        $categoryId = $entity->getCategoriesId();
+
+        if(empty($categoryId)) return;
+
+        try {
+            $category = VSModel::getInstance()->load("VSCategoryModel")->getItem($categoryId);
+        }
+        catch(VSException $e) {
+            return;
+        }
+
+        return VSString::slugify($category->getTitle());
+    }
+
+	public function buildSlug($entity) {
+		if(!$entity instanceof VSEntity) {
+			throw new VSException(__METHOD__." - Argument must be an instance of VSEntity to build slug");
+		}
+
+		// If this item have no slug, return detail slug
+        if(empty($entity->getSlug())) {
+            $slug = strtolower($entity->getModuleName()).'/detail/'.$entity->getId();
+            return $slug;
+        }
+
 		// Module name
-        $moduleSlug = VSString::slugify($moduleName);
+        $moduleSlug = VSString::slugify($entity->getModuleName());
         // Item name
-        $itemSlug = VSString::slugify($itemName);
+        $itemSlug = $entity->getSlug();
         // Category name
-        $categorySlug = $this->getCategorySlug();
+        $categorySlug = $this->getCategorySlug($entity);
         // Setting date, month, day, year
-        $currentTime = strtotime($this->getCreatedAt());
+        $currentTime = strtotime($entity->getCreatedAt());
         $date = date("Y/m/d",$currentTime);
         $year = date("Y",$currentTime);
         $month = date("m",$currentTime);
         $day = date("d",$currentTime);
 
         $replaceFormat = array(
-            '%detail%' => $moduleName."/detail",
+            '%detail%' => $moduleSlug."/detail",
             '%date%'   => $date,
             '%year%'   => $year,
             '%month%'  => $month,
@@ -55,13 +97,13 @@ class VSPath extends VSModelBackend {
 	public function getReal($alias = "") {
 		if(empty($alias)) return;
 
-		$pathData = $this->get(array(),array($this->_fieldPrefix.'alias' => $alias));
-
-		if(empty($pathData)) return $alias;
-
-		$path = $this->_entity->init(current($pathData));
-
-		return $path->getReal();
+		try {
+			$path = $this->getPathByAlias($alias);
+			return $path->getReal();
+		}
+		catch(VSException $e) {
+			return $alias;
+		}
 	}
 
     /**

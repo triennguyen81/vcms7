@@ -52,4 +52,8 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex(array('languages_id', 'real', 'alias'))
         ;
     }
+
+    public function createData() {
+        VSSettingBackend::s('seo_slug_format',"%detail%/%itemname%");
+    }
 }
