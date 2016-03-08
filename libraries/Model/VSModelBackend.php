@@ -66,8 +66,8 @@ class VSModelBackend extends VSModel
                     'paths_alias'            => $aliasPath,
                     'paths_item_slug'        => $itemSlug,
                     'paths_duplicated_count' => ($duplicatedCount + 1),
->>>>>>> ee39d44cc4f4a7a8c2978aaf10a7420bcbe8ca18
                 );
+
                 VSPath::getInstance()->add($pathData);
             } catch (VSException $e) {
                 $this->back();
