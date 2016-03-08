@@ -16,7 +16,8 @@ class VSModel
 
     protected $_pagingElements = array();
 
-    public function getPagingElements() {
+    public function getPagingElements()
+    {
         return $this->_pagingElements;
     }
 
@@ -131,37 +132,45 @@ class VSModel
      * @param $elms (array) - element array with keys: pagesize,columns, where, order
      * @return dataset (array) - same as VSModel::get() data type.
      */
-    protected function getPaging($elms = array()) {
-        $pageSize = empty($elms['pagesize'])?null:intval($elms['pagesize']);
-        if(empty($pageSize)) {
-            $pageSize = VSSettingBackend::s('global_default_pagesize',15);
+    protected function getPaging($elms = array())
+    {
+        $pageSize = empty($elms['pagesize']) ? null : intval($elms['pagesize']);
+        if (empty($pageSize)) {
+            $pageSize = VSSettingBackend::s('global_default_pagesize', 15);
         }
 
         $currentPage = intval(VSRequest::get('page'));
-        if($currentPage < 1) $currentPage = 1;
+        if ($currentPage < 1) {
+            $currentPage = 1;
+        }
 
-        $startRow = ($currentPage-1)*$pageSize;
+        $startRow = ($currentPage - 1) * $pageSize;
 
-        $columns = empty($elms['columns'])?array():$elms['columns'];
-        $where = empty($elms['where'])?array():$elms['where'];
-        $order = empty($elms['order'])?"":"ORDER BY ".$elms['order'];
+        $columns = empty($elms['columns']) ? array() : $elms['columns'];
+        $where   = empty($elms['where']) ? array() : $elms['where'];
+        $order   = empty($elms['order']) ? "" : "ORDER BY " . $elms['order'];
 
         $whereSQL = "";
-        foreach($where as $k => $v) {
-            $whereSQL .= "`".$k."`=";
-            $whereSQL .= is_int($v)?$v:PDO::quote($v);
+        foreach ($where as $k => $v) {
+            $whereSQL .= "`" . $k . "`=";
+            $whereSQL .= is_int($v) ? $v : $this->doQuote($v);
         }
         $totalRow = $this->count($whereSQL);
 
-        if($startRow > $totalRow) $startRow = $totalRow - $pageSize;
-        if($startRow < 0) $startRow = 0;
+        if ($startRow > $totalRow) {
+            $startRow = $totalRow - $pageSize;
+        }
 
-        $sql = $order." LIMIT ".$startRow.",".$pageSize;
+        if ($startRow < 0) {
+            $startRow = 0;
+        }
 
-        $paging = VSPaging::getInstance();
-        $this->_pagingElements = $paging->build($totalRow,$pageSize);
+        $sql = $order . " LIMIT " . $startRow . "," . $pageSize;
 
-        return $this->get($columns,$where,$sql);
+        $paging                = VSPaging::getInstance();
+        $this->_pagingElements = $paging->build($totalRow, $pageSize);
+
+        return $this->get($columns, $where, $sql);
     }
 
     /**
@@ -282,42 +291,22 @@ class VSModel
     }
 
     /**
+     * Quote
+     * @param  string $string
+     * @return string
+     */
+    public function doQuote($string)
+    {
+        return $this->__db->doQuote($string);
+    }
+
+    /**
      * Show Query method
      * @return string
      */
     protected function showQuery()
     {
         return $this->__db->showQuery();
-    }
-
-    public static function setPath($path)
-    {
-        $path = !isset($path[2]) ? MODELS_PATH : $path;
-
-        self::$loadPath = $path;
-    }
-
-    public static function resetPath()
-    {
-        self::$loadPath = MODELS_PATH;
-    }
-
-    public static function getPath()
-    {
-        $path = !isset(self::$loadPath[2]) ? MODELS_PATH : self::$loadPath;
-
-        self::$loadPath = $path;
-
-        return $path;
-    }
-
-    public static function loadWithPath($modelName = '', $path)
-    {
-        self::setPath($path);
-
-        self::load($modelName);
-
-        self::resetPath();
     }
 
     /**

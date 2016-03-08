@@ -42,6 +42,6 @@ class VSCategoryEntity extends VSBinaryTreeEntity
             return "Root";
         }
 
-        return str_repeat($levelShiftChar, $displayLevel) . $this->getTitle();
+        return str_repeat($levelShiftChar, $displayLevel - 1) . $this->getTitle();
     }
 }
