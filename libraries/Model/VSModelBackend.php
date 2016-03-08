@@ -54,19 +54,6 @@ class VSModelBackend extends VSModel
         // Check if this entity has slug field, insert to path
         if ($this->_entity->hasField('slug')) {
             try {
-<<<<<<< HEAD
-                $languageId = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
-                $realPath   = strtolower($this->_entity->getModuleName()) . "/detail/" . $itemId;
-                $aliasPath  = $this->_entity->getItemSlug();
-                $itemSlug   = VSPath::getInstance()->getOriginalSlug($this->_entity->getSlug());
-
-                $pathData = array(
-                    'paths_languages_id' => $languageId,
-                    'paths_real'         => $realPath,
-                    'paths_alias'        => $aliasPath,
-                    'paths_item_slug'    => $itemSlug,
-                    'paths_status'       => 1,
-=======
                 $languageId      = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
                 $realPath        = strtolower($this->_entity->getModuleName()) . "/detail/" . $itemId;
                 $aliasPath       = $this->_entity->getItemSlug();
