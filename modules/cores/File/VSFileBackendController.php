@@ -97,6 +97,11 @@ class VSFileBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
     }
 
+    public function postUpdateMultiTypes()
+    {
+        $this->postMultiUpdate('/types');
+    }
+
     public function delete()
     {
         $id = $this->request->vs(3);

@@ -61,7 +61,7 @@
 </div>
 
 <div class="col-md-8">
-    <form role="form" action="{{ MODULE_URL }}types/MultiUpdate" method="post">
+    <form role="form" action="{{ MODULE_URL }}UpdateMultiTypes" method="post">
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
@@ -101,9 +101,10 @@
             </table>
         </div><!-- .box-body -->
         <div class="box-footer">
-            <div class="col-md-1 no-padding">
-                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1"><i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}</button>
-            </div><!-- .col-md-1 -->
+            <div class="btn-group">
+                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{{ LANG.t('global_button_order_title', "Cập nhật thứ tự") }}"><i class="fa fa-sort-numeric-asc"></i> {{ LANG.t('global_button_order', "Sắp xếp") }}</button>
+                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_button_delete_title', "Xóa hết các mục đã chọn") }}"><i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}</button>
+            </div>
         </div><!-- .box-footer -->
     </div><!-- .box -->
     </form>

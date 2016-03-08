@@ -65,7 +65,7 @@ class VSControllerBackend extends VSController
         VSRedirect::to($moduleName);
     }
 
-    public function postMultiUpdate()
+    public function postMultiUpdate($urlSuffix = '')
     {
         $postData = $this->request->post();
 
@@ -75,7 +75,13 @@ class VSControllerBackend extends VSController
             }
         }
 
-        $listIds = $this->request->post('chkId');
+        if (isset($postData['action_multi_delete'])) {
+            foreach ($postData['chkId'] as $k => $v) {
+                $this->model->delete($v);
+            }
+        }
+
+        VSRedirect::to(VSRequest::vs(0) . $urlSuffix);
     }
 
     public function disable()
