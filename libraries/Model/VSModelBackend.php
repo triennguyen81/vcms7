@@ -126,11 +126,11 @@ class VSModelBackend extends VSModel
             $newSlug = VSPath::getInstance()->doSlug($currentSlug);
             $newSlug = VSPath::getInstance()->getOriginalSlug($newSlug);
             $duplicatedCount = VSPath::getInstance()->getDuplicatedCount($newSlug);
-            
+
             $pathData = array(
                 'paths_alias' => $newItemSlug,
                 'paths_item_slug' => $newSlug,
-                'paths_duplicated_count' => ($duplicatedCount+1);
+                'paths_duplicated_count' => ($duplicatedCount+1)
             );
 
             if($updatePath === false)
