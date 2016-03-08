@@ -51,6 +51,7 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('duplicated_count')->setSmallInt(6)->unsigned()->addComment('Bộ đếm trùng lặp slug')
                 ->addCreatedAt()->addUpdatedAt()
                 ->addIndex(array('languages_id', 'real', 'alias'))
+                ->addIndex('real')->unique()
         ;
     }
 

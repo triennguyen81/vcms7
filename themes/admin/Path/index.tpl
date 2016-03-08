@@ -21,13 +21,7 @@
         <div class="form-group">
             <label>{{ LANG.t('path_alias',"Đường dẫn ảo") }}</label>
             <input type="text" class="form-control" name="paths_alias" value="{{ pathdata.getAlias }}" />
-            <p class="help-block">{{ LANG.t('path_alias_help',"Đường dẫn hiển thị. Ví dụ: san-pham/ten-san-pham") }}</p>
-        </div>
-        <div class="form-group">
-            <label>{{ LANG.t('path_status',"Trạng thái") }}</label>
-                <div class="checkbox">
-                  <input class="minimal" type="checkbox" name="paths_status"{% if pathdata.getStatus %} checked{% endif %}> {{ LANG.t('path_active',"Kích hoạt") }}
-              </div>
+            <p class="help-block">{{ LANG.t('path_alias_help',"Đường dẫn hiển thị. Lưu ý: Hệ thống sẽ tự động điều chỉnh nếu đường dẫn bị trùng lặp. Ví dụ: san-pham/ten-san-pham") }}</p>
         </div>
     </div>
         <div class="box-footer">

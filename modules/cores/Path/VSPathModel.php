@@ -23,46 +23,71 @@ class VSPathModel extends VSPath
         parent::__construct();
     }
 
-    public function getHelper() {
-        if(!empty($this->__helper)) return $this->__helper;
+    public function edit($pathId=0,$data=array()) {
+        if(empty($pathId) || empty($data)) {
+            throw new VSException(
+                "Không thể xác định đường dẫn hoặc dữ liệu cần update rỗng",
+                'path_update_null'
+            );
+        }
 
-        $helperPath = $this->__getHelperPath();
-        $helperData = $this->get(array(),array(
-            $this->_fieldPrefix.'path' => $helperPath,
-            $this->_fieldPrefix.'status' => 1
-        ));
 
-        $helper = $this->_entity->init(current($helperData));
-        $this->__helper = $helper;
-
-        return $helper;
     }
 
-    private function __getHelperPath() {
-        if(!empty($this->__helperPath)) return $this->__helperPath;
+    private function __realExist($real="",$ignoreId=0) {
+        if(!empty($ignoreId)) $extraSql = " AND ".$this->_primaryKey." <> ".intval($ignoreId);
 
-        $vsPath = trim(VSRequest::vs(),"/");
-        $pathParts = array_slice(explode("/",$vsPath),0,2);
-        $helperPath = implode("/",$pathParts);
+        $result = $this->count($this->_fieldPrefix."real='".$real."'".$extraSql);
+        if($result > 0) return true;
 
-        $this->__helperPath = $helperPath;
-
-        return $helperPath;
+        return false;
     }
 
-    public function hasContent() {
-        if(!empty($this->__helper)) return true;
+    private function __aliasExist($alias="",$ignoreId=0) {
+        if(!empty($ignoreId)) $extraSql = " AND ".$this->_primaryKey." <> ".intval($ignoreId);
+        $result = $this->count($this->_fieldPrefix."alias='".$alias."'".$extraSql);
+        if($result > 0) return true;
 
-        $helperPath = $this->__getHelperPath();
+        return false;
+    }
 
-        try {
-            $result = $this->count($this->_fieldPrefix."path='".$helperPath."' AND ".$this->_fieldPrefix.'status=1');
-            if($result > 0) return true;
-            return false;
+    public function add($data=array()) {
+        $data[$this->_fieldPrefix.'languages_id'] = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
+        $alias = trim($data[$this->_fieldPrefix.'alias'],"/");
+
+        // Identify item slug field if this field value not passed
+        if(empty($data[$this->_fieldPrefix.'item_slug'])) {
+            $slashPos = intval(strrpos($alias,"/"));
+            $data[$this->_fieldPrefix.'item_slug'] = substr($alias,$slashPos+1);
         }
-        catch(Exception $e) {
-            return false;
+
+        $itemSlug = $data[$this->_fieldPrefix.'item_slug'];
+        $duplicatedCount = $this->getDuplicatedCount($itemSlug);
+        $data[$this->_fieldPrefix.'duplicated_count'] = $duplicatedCount+1;
+
+        // Check if real path is already existed
+        $real = $data[$this->_fieldPrefix.'real'];
+        if($this->__realExist($real)) {
+            throw new VSException(
+                "Đường dẫn thực này đã tồn tại, vui lòng tìm kiếm và chỉnh sửa",
+                'path_real_add_exist'
+            );
         }
+
+        // Check if alias path is already existed
+        if($this->__aliasExist($alias)) {
+            if(substr_count($alias,"/") < 1) {
+                $alias = $itemSlug."-".($duplicatedCount);
+            }
+            else {
+                $slashPos = intval(strrpos($alias,"/"));
+                $alias = substr($alias,0,$slashPos+1);
+                $alias .= $itemSlug."-".$duplicatedCount;
+            }
+            $data[$this->_fieldPrefix.'alias'] = $alias;
+        }
+
+        return parent::add($data);
     }
 
     public function getAll($getActive = false)
@@ -71,7 +96,7 @@ class VSPathModel extends VSPath
         if ($getActive) {
             $elms['where'] = array($this->_fieldPrefix.'status' => 1);
         }
-        $elms['order'] = $this->_fieldPrefix.'real';
+        $elms['order'] = $this->_fieldPrefix.'alias';
 
         $pathData = $this->getPaging($elms);
         $paths = array();
