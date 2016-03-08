@@ -50,6 +50,7 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('item_slug')->setVarchar(1024)->addComment('Slug item')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex(array('languages_id', 'real', 'alias'))
+                ->addIndex('real')->unique()
         ;
     }
 

@@ -261,7 +261,7 @@ class VSModelBackend extends VSModel
      * @param  interger  $value
      * @return integer
      */
-    protected function updateOrder($id, $value)
+    public function updateOrder($id, $value)
     {
         return $this->__db->update($this->_tableName,
             array(
@@ -300,7 +300,7 @@ class VSModelBackend extends VSModel
      * @param  integer $id
      * @return integer
      */
-    protected function delete($id = 0)
+    public function delete($id = 0)
     {
         return $this->__db->delete($this->_tableName, $this->_primaryKey, $id);
     }

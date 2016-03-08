@@ -28,21 +28,19 @@ class VSPathBackendController extends VSControllerBackend
     public function postEdit()
     {
         if ($this->request->post('cancel')) {
-            VSRedirect::to('helper');
+            VSRedirect::to('path');
             return;
         }
 
         $paths = $this->model->getAll();
-        $this->validate->filterRules(array(
-            'helpers_content' => 'basic_tags',
-        ));
         $pathData = $this->validate->run($this->request->post(), array(
-            'helpers_title' => 'required',
-            'helpers_path'  => 'required',
+            'paths_real' => 'required',
+            'paths_alias'  => 'required',
         ), false);
+
         if ($pathData === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('helper/index', array(
+            $this->view->render('path/index', array(
                 'pathdata' => $this->model->getEntity($this->request->post()),
                 'items'    => $paths,
                 'edit'       => true,
@@ -51,13 +49,13 @@ class VSPathBackendController extends VSControllerBackend
             return;
         }
 
-        $helperId = $this->request->post('helpers_id');
+        $pathId = $this->request->post('paths_id');
 
         try {
-            $helper = $this->model->getItem($helperId);
-            $this->model->edit($helperId, $pathData);
+            $path = $this->model->getItem($pathId);
+            $this->model->edit($pathId, $pathData);
             $msg = sprintf($this->lang->t('path_edit_success', "Nội dung hướng dẫn %s (#%d) được cập nhật thành công"),
-                $helper->getTitle(), $helperId);
+                $path->getTitle(), $pathId);
             $this->setMessage($msg);
             VSRedirect::to('helper');
         } catch (VSException $e) {
@@ -73,21 +71,21 @@ class VSPathBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $helperId = $this->request->vs(2);
+        $pathId = $this->request->vs(2);
 
         try {
-            $helper  = $this->model->getItem($helperId);
+            $path  = $this->model->getItem($pathId);
             $paths = $this->model->getAll();
             $paging  = $this->model->getPagingElements();
-            $this->view->render('helper/index', array(
+            $this->view->render('path/index', array(
                 'items'    => $paths,
-                'pathdata' => $helper,
+                'pathdata' => $path,
                 'edit'       => true,
                 'paging'     => $paging,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            VSRedirect::to('helper');
+            VSRedirect::to('path');
         }
     }
 
@@ -120,9 +118,6 @@ class VSPathBackendController extends VSControllerBackend
         }
 
         try {
-            $pathData['paths_languages_id'] = $this->lang->getContentLanguage()->getId();
-            $pathData['paths_item_slug'] = '@global';
-
             $this->model->add($pathData);
             $msg = $this->lang->t('path_add_success', "Thêm đường dẫn mới thành công");
             $this->setMessage($msg);
