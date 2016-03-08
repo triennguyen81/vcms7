@@ -115,7 +115,12 @@ class VSControllerBackend extends VSController
         $name  = $this->request->post('name');
         $value = $this->request->post('value');
 
-        return $this->model->updateField($id, $name, $value);
+        try {
+            $this->model->updateField($id, $name, $value);
+            echo 'true';
+        } catch (VSException $e) {
+            echo $e->message();
+        }
     }
 
     public function doSlug()
