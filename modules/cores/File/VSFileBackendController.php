@@ -96,4 +96,21 @@ class VSFileBackendController extends VSControllerBackend
 
         VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
     }
+
+    public function delete()
+    {
+        $id = $this->request->vs(3);
+
+        try {
+            $item = $this->model->getItem($itemId);
+
+            $this->model->remove($itemId);
+
+            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_types_delete_success', 'Xóa loại file thành công.'));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+    }
 }
