@@ -27,8 +27,6 @@
             </div>
             <div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_icon',"Biểu tượng") }}</label>
-                <!-- Button tag -->
-                <!--<div id="file_types_icon" data-icon="{{ fileType.getIcon }}" role="iconpicker" data-footer="false" name="file_types_icon" data-iconset="fontawesome" data-rows="2" data-cols="6" data-unselected-class="btn-info"></div>-->
                 <div class="button"><button id="file_types_icon" class="btn btn-info" role="iconpicker" data-icon="" name="file_types_icon" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
                 </div>
             </div>
@@ -40,12 +38,12 @@
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_status',"Trạng thái") }}</label>
                 <div class="radio">
                     <label>
-                        <input type="radio" name="file_types_status" value="1"{{ fileType.getStatus ? 'checked="checked"' }} /> {{ LANG.t('global_enable',"Kích hoạt") }}</label>
+                        <input type="radio" name="file_types_status" value="1"{{ fileType.getStatus ? 'checked="checked"' }} /> {{ LANG.t('global_enable',"Kích hoạt") }}
                     </label>
                 </div>
                 <div class="radio">
                     <label>
-                        <input type="radio" name="file_types_status" value="0"{{ fileType.getStatus ? '' : 'checked="checked"' }} /> {{ LANG.t('global_disable',"Vô hiệu hóa") }}</label>
+                        <input type="radio" name="file_types_status" value="0"{{ fileType.getStatus ? '' : 'checked="checked"' }} /> {{ LANG.t('global_disable',"Vô hiệu hóa") }}
                     </label>
                 </div>
             </div>
@@ -83,7 +81,7 @@
                 {% for type in listTypes %}
                     <tr>
                         <td>
-                            <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ type.file_types_id }}">
+                            <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ type.getId }}">
                         </td>
                         <td>{{ type.getName }}</td>
                         <td>{{ type.getExtensions }}</td>
@@ -104,7 +102,7 @@
         </div><!-- .box-body -->
         <div class="box-footer">
             <div class="col-md-1 no-padding">
-                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1"><i class="fa fa-remove"></i> {{ LANG.t('global_button_multi_delete', "Xóa hết các mục đã chọn") }}</button>
+                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1"><i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}</button>
             </div><!-- .col-md-1 -->
         </div><!-- .box-footer -->
     </div><!-- .box -->
