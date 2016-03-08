@@ -126,8 +126,9 @@ class VSPathModel extends VSPath
     {
         $elms = array();
         if ($getActive) {
-            $elms['where'] = array($this->_fieldPrefix.'status' => 1);
+            $elms['where'][$this->_fieldPrefix.'status'] = 1;
         }
+        $elms['where'][$this->_fieldPrefix.'languages_id'] = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
         $elms['order'] = $this->_fieldPrefix.'alias';
 
         $pathData = $this->getPaging($elms);
