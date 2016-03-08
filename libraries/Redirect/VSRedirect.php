@@ -24,9 +24,10 @@ class VSRedirect
     }
 
     /**
-     * Just 301 redirect (moved permanently).
+     * Just 301 redirect
      */
-    public static function r301($path) {
+    public static function r301($path)
+    {
         header("HTTP/1.1 301 Moved Permanently");
         self::to($path);
     }

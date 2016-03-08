@@ -52,24 +52,24 @@ class VSModelBackend extends VSModel
         $this->_entity->setId($itemId);
 
         // Check if this entity has slug field, insert to path
-        if($this->_entity->hasField('slug')) {
+        if ($this->_entity->hasField('slug')) {
             try {
-                $languageId = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
-                $realPath = strtolower($this->_entity->getModuleName())."/detail/".$itemId;
-                $aliasPath = $this->_entity->getItemSlug();
-                $itemSlug = VSPath::getInstance()->getOriginalSlug($this->_entity->getSlug());
+                $languageId      = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
+                $realPath        = strtolower($this->_entity->getModuleName()) . "/detail/" . $itemId;
+                $aliasPath       = $this->_entity->getItemSlug();
+                $itemSlug        = VSPath::getInstance()->getOriginalSlug($this->_entity->getSlug());
                 $duplicatedCount = VSPath::getInstance()->getDuplicatedCount($itemSlug);
 
                 $pathData = array(
-                    'paths_languages_id'    => $languageId,
-                    'paths_real'            => $realPath,
-                    'paths_alias'           => $aliasPath,
-                    'paths_item_slug'       => $itemSlug,
-                    'paths_duplicated_count'=> ($duplicatedCount+1)
+                    'paths_languages_id'     => $languageId,
+                    'paths_real'             => $realPath,
+                    'paths_alias'            => $aliasPath,
+                    'paths_item_slug'        => $itemSlug,
+                    'paths_duplicated_count' => ($duplicatedCount + 1),
                 );
+
                 VSPath::getInstance()->add($pathData);
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 $this->back();
                 throw $e;
             }
@@ -93,15 +93,14 @@ class VSModelBackend extends VSModel
         }
 
         // Get old slug, old item slug to compare and update later
-        if($this->_entity->hasField('slug')) {
-            $updatePath = true;
-            $oldSlug = $item->getSlug();
+        if ($this->_entity->hasField('slug')) {
+            $updatePath  = true;
+            $oldSlug     = $item->getSlug();
             $oldItemSlug = $item->getItemSlug();
             try {
                 // Get path object with old item slug
                 $path = VSPath::getInstance()->getPathByAlias($oldItemSlug);
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 // Path has been deleted or not existed
                 $updatePath = false;
             }
@@ -117,32 +116,31 @@ class VSModelBackend extends VSModel
         }
 
         // Check if this entity has slug field, processing update to path
-        if($this->_entity->hasField('slug')) {
+        if ($this->_entity->hasField('slug')) {
             // Get new item slug
             $currentSlug = $item->getSlug();
+
             // Get new item slug
             $newItemSlug = $item->getItemSlug();
             // Do new slug to make sure new one won't duplicate
-            $newSlug = VSPath::getInstance()->doSlug($currentSlug);
-            $newSlug = VSPath::getInstance()->getOriginalSlug($newSlug);
+            $newSlug         = VSPath::getInstance()->doSlug($currentSlug);
+            $newSlug         = VSPath::getInstance()->getOriginalSlug($newSlug);
             $duplicatedCount = VSPath::getInstance()->getDuplicatedCount($newSlug);
 
             $pathData = array(
-                'paths_alias' => $newItemSlug,
-                'paths_item_slug' => $newSlug,
-                'paths_duplicated_count' => ($duplicatedCount+1)
+                'paths_alias'            => $newItemSlug,
+                'paths_item_slug'        => $newSlug,
+                'paths_duplicated_count' => ($duplicatedCount + 1),
             );
 
-            if($updatePath === false)
-            {
-                try{
+            if ($updatePath === false) {
+                try {
                     // Path has been deleted some where?
                     $pathData['paths_languages_id'] = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
-                    $pathData['paths_real'] = strtolower($this->_entity->getModuleName())."/detail/".$itemId;
+                    $pathData['paths_real']         = strtolower($this->_entity->getModuleName()) . "/detail/" . $itemId;
 
                     VSPath::getInstance()->add($pathData);
-                }
-                catch(VSException $e) {
+                } catch (VSException $e) {
                     $this->back();
                     throw new VSException(
                         "Có lỗi xảy ra trong quá trình thêm slug cho đối tượng",
@@ -151,11 +149,10 @@ class VSModelBackend extends VSModel
                 }
             }
 
-            if($oldSlug != $currentSlug && $updatePath) {
-                try{
-                    VSPath::getInstance()->edit($path->getId(),$pathData);
-                }
-                catch(VSException $e) {
+            if ($oldSlug != $currentSlug && $updatePath) {
+                try {
+                    VSPath::getInstance()->edit($path->getId(), $pathData);
+                } catch (VSException $e) {
                     $this->back();
                     throw new VSException(
                         "Có lỗi xảy ra trong quá trình cập nhật slug cho đối tượng",
@@ -164,7 +161,6 @@ class VSModelBackend extends VSModel
                 }
             }
         }
-
         $this->end();
         return true;
     }
@@ -176,8 +172,15 @@ class VSModelBackend extends VSModel
      */
     public function setStatus($itemId = 0, $status = 0)
     {
+        $item = $this->getItem($itemId);
         $data = array($this->_fieldPrefix . 'status' => $status);
-        $this->edit($itemId, $data);
+        $item->init($data);
+
+        $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
+        if ($result === false) {
+            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
+        }
+        return true;
     }
 
     /**
@@ -188,8 +191,15 @@ class VSModelBackend extends VSModel
      */
     public function updateField($itemId = 0, $field = '', $value = '')
     {
+        $item = $this->getItem($itemId);
         $data = array($field => $value);
-        $this->edit($itemId, $data);
+        $item->init($data);
+
+        $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
+        if ($result === false) {
+            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
+        }
+        return true;
     }
 
     /**
@@ -246,6 +256,24 @@ class VSModelBackend extends VSModel
     }
 
     /**
+     * Update order
+     * @param  interger $id
+     * @param  interger  $value
+     * @return integer
+     */
+    public function updateOrder($id, $value)
+    {
+        return $this->__db->update($this->_tableName,
+            array(
+                $this->_fieldPrefix . 'order' => $value,
+            ),
+            array(
+                $this->_primaryKey => $id,
+            )
+        );
+    }
+
+    /**
      * Create method
      * @param  array  $data
      * @return integer
@@ -272,7 +300,7 @@ class VSModelBackend extends VSModel
      * @param  integer $id
      * @return integer
      */
-    protected function delete($id = 0)
+    public function delete($id = 0)
     {
         return $this->__db->delete($this->_tableName, $this->_primaryKey, $id);
     }

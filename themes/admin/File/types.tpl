@@ -27,8 +27,6 @@
             </div>
             <div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_icon',"Biểu tượng") }}</label>
-                <!-- Button tag -->
-                <!--<div id="file_types_icon" data-icon="{{ fileType.getIcon }}" role="iconpicker" data-footer="false" name="file_types_icon" data-iconset="fontawesome" data-rows="2" data-cols="6" data-unselected-class="btn-info"></div>-->
                 <div class="button"><button id="file_types_icon" class="btn btn-info" role="iconpicker" data-icon="" name="file_types_icon" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
                 </div>
             </div>
@@ -40,12 +38,12 @@
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_status',"Trạng thái") }}</label>
                 <div class="radio">
                     <label>
-                        <input type="radio" name="file_types_status" value="1"{{ fileType.getStatus ? 'checked="checked"' }} /> {{ LANG.t('global_enable',"Kích hoạt") }}</label>
+                        <input type="radio" name="file_types_status" value="1"{{ fileType.getStatus ? 'checked="checked"' }} /> {{ LANG.t('global_enable',"Kích hoạt") }}
                     </label>
                 </div>
                 <div class="radio">
                     <label>
-                        <input type="radio" name="file_types_status" value="0"{{ fileType.getStatus ? '' : 'checked="checked"' }} /> {{ LANG.t('global_disable',"Vô hiệu hóa") }}</label>
+                        <input type="radio" name="file_types_status" value="0"{{ fileType.getStatus ? '' : 'checked="checked"' }} /> {{ LANG.t('global_disable',"Vô hiệu hóa") }}
                     </label>
                 </div>
             </div>
@@ -63,7 +61,7 @@
 </div>
 
 <div class="col-md-8">
-    <form role="form" action="{{ MODULE_URL }}types/MultiUpdate" method="post">
+    <form role="form" action="{{ MODULE_URL }}UpdateMultiTypes" method="post">
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
@@ -83,12 +81,13 @@
                 {% for type in listTypes %}
                     <tr>
                         <td>
-                            <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ type.file_types_id }}">
+                            <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ type.getId }}">
                         </td>
                         <td>{{ type.getName }}</td>
                         <td>{{ type.getExtensions }}</td>
                         <td>
-                            <input type="text" class="form-control" value="{{ type.getOrder }}" />
+                            <input name="chkOrder[]" type="text" class="form-control" value="{{ type.getOrder }}" />
+                            <input name="hdId[]" type="hidden" class="form-control" value="{{ type.getId }}" />
                         </td>
                         <td id="td-{{ type.getId }}">{% if type.getStatus %}<a href="javascript:setStatus({{ type.getId }},'disable')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_active',"Loại file này đang được kích hoạt, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                             {% else %}<a href="javascript:setStatus({{ type.getId }},'enable')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_disable',"Loại file này đang bị vô hiệu hóa, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
@@ -103,9 +102,10 @@
             </table>
         </div><!-- .box-body -->
         <div class="box-footer">
-            <div class="col-md-1 no-padding">
-                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1"><i class="fa fa-remove"></i> {{ LANG.t('global_button_multi_delete', "Xóa hết các mục đã chọn") }}</button>
-            </div><!-- .col-md-1 -->
+            <div class="btn-group">
+                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{{ LANG.t('global_button_order_title', "Cập nhật thứ tự") }}"><i class="fa fa-sort-numeric-asc"></i> {{ LANG.t('global_button_order', "Sắp xếp") }}</button>
+                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_button_delete_title', "Xóa hết các mục đã chọn") }}"><i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}</button>
+            </div>
         </div><!-- .box-footer -->
     </div><!-- .box -->
     </form>

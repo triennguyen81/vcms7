@@ -11,11 +11,12 @@ class VSEntity
     private $__fieldPrefix = "";
     private $__columns     = array();
     private $__properties  = array();
-    private $__moduleName = "";
+    private $__moduleName  = "";
 
     protected $_id = null;
 
-    public function getModuleName() {
+    public function getModuleName()
+    {
         return $this->__moduleName;
     }
 
@@ -24,18 +25,23 @@ class VSEntity
      * @param $fieldName (string) - column name in database
      * @return boolean
      */
-    public function hasField($fieldName="") {
-        $fieldName = $this->__fieldPrefix."_".strtolower($fieldName);
-        if(isset($this->__columns[$fieldName])) return true;
+    public function hasField($fieldName = "")
+    {
+        $fieldName = $this->__fieldPrefix . "_" . strtolower($fieldName);
+        if (isset($this->__columns[$fieldName])) {
+            return true;
+        }
 
         return false;
     }
 
-    public function getItemSlug() {
+    public function getItemSlug()
+    {
         return VSPath::getInstance()->buildSlug($this);
     }
 
-    private function __setModuleName($className="") {
+    private function __setModuleName($className = "")
+    {
         $this->__moduleName = VSString::getModuleName($className);
     }
 
@@ -81,7 +87,9 @@ class VSEntity
                 return $this->$propertyName;
             }
 
-            if(!isset($this->__vars[$property])) return null;
+            if (!isset($this->__vars[$property])) {
+                return null;
+            }
 
             return $this->__vars[$property];
         }
@@ -95,7 +103,7 @@ class VSEntity
                         $setVal = 1;
                     }
 
-                    $this->$perpertyName = $setVal;
+                    $this->$propertyName = $setVal;
                 } else {
                     $this->$propertyName = strval($args[0]);
                 }
@@ -115,7 +123,9 @@ class VSEntity
             } else {
                 $this->__vars[$property] = strval($args[0]);
             }
-
+        }
+        if ($property == 'Lang') {
+            $this->__vars[$property] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         }
     }
 
@@ -159,13 +169,18 @@ class VSEntity
                 continue;
             }
 
-            if(!isset($this->__vars[$v])) continue;
+            if ($v == "Lang") {
+                $mappingData[$k] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+            }
+
+            if (!isset($this->__vars[$v])) {
+                continue;
+            }
 
             if (!is_null($this->__vars[$v])) {
-                    $mappingData[$k] = $this->__vars[$v];
+                $mappingData[$k] = $this->__vars[$v];
             }
         }
-
         return $mappingData;
     }
 
@@ -183,7 +198,7 @@ class VSEntity
      * @param $object - Object inherit VSModel.
      * @return object - entity object.
      */
-    public function load($object,$customEntity="")
+    public function load($object, $customEntity = "")
     {
         // Object must be passed to load entity
         if (!is_object($object)) {
@@ -197,8 +212,11 @@ class VSEntity
         // Getting entity path
         $callerClass = get_class($object);
         $entityPath  = VSFile::getEntityPath($callerClass);
-        if(!empty($customEntity)) $entityClass = $customEntity;
-        else $entityClass = $this->getEntityName($entityPath);
+        if (!empty($customEntity)) {
+            $entityClass = $customEntity;
+        } else {
+            $entityClass = $this->getEntityName($entityPath);
+        }
 
         $entity = clone VSLoad::getInstance()->load($entityClass, $entityPath);
 
