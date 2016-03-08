@@ -41,16 +41,28 @@ class VSDatabase
         return self::$__db;
     }
 
+    /**
+     * Start
+     * @return PDO transction
+     */
     public static function start()
     {
         return self::$__db->start();
     }
 
+    /**
+     * Back
+     * @return PDO transction
+     */
     public static function back()
     {
         return self::$__db->back();
     }
 
+    /**
+     * End
+     * @return PDO transaction
+     */
     public static function end()
     {
         return self::$__db->end();
@@ -304,4 +316,15 @@ class VSDatabase
     {
         return self::$__db->showQuery();
     }
+
+    /**
+     * Quote
+     * @param  string $string
+     * @return string
+     */
+    public function doQuote($string)
+    {
+        return self::$__db->doQuote($string);
+    }
+
 }

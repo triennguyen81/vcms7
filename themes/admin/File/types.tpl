@@ -96,7 +96,7 @@
                             <a href="{{ MODULE_URL }}types/{{ type.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                         </td>
                         <td>
-                            <a data-objact="delete" data-objname="{{ type.getTitle }}" data-objid="{{ type.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                            <a data-objact="delete" data-objname="{{ type.getName }}" data-objid="{{ type.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
                         </td>
                     </tr>
                 {% endfor %}
