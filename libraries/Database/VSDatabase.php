@@ -166,11 +166,15 @@ class VSDatabase
      * @param  string $field
      * @return array
      */
-    public function max($table, $field)
+    public function max($table, $field, $where=array())
     {
         if ($field) {
-            return self::$__db->pdoQuery("SELECT MAX(" . $field . ")" . " FROM " . $table)->results();
+            $maxData = self::$__db->select($table,array("MAX(" . $field . ") as maxno"),$where)->results();
+            $max = intval(current($maxData)['maxno']);
+            return $max;
         }
+
+        return 0;
     }
 
     /**
