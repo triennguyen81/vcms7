@@ -24,13 +24,27 @@ class VSArticleBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model         = VSModel::getInstance()->load($this);
-        $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        $this->categoryModel = VSModel::getInstance()->load($this, "VSArticleCategoryModel");
+        $this->moduleModel   = VSModel::getInstance()->load("VSModuleModel");
     }
 
     private function __uploadImage()
     {
         $imagePath = VSImageUpload::upload('articles_image', VS_UPLOAD_PATH . 'article' . DS . VSDatetime::getNowPath() . DS);
         return $imagePath;
+    }
+
+    public function category()
+    {
+        $list    = $this->categoryModel->getTree();
+        $levels  = $this->categoryModel->getLevels();
+        $modules = $this->moduleModel->getAll();
+
+        $this->view->render('category/index', array(
+            'list'    => $list,
+            'levels'  => $levels,
+            'modules' => $modules,
+        ));
     }
 
     public function index()
