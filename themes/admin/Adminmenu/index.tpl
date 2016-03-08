@@ -115,7 +115,7 @@
                             <td><i class="fa fa-angle-double-right">&nbsp;</i> {{ childmenu.getTitle() }}</td>
                             <td>
                                 <input name="chkOrder[]" type="text" class="form-control" value="{{ childmenu.getOrder }}" />
-                                <input name="chkHdId[]" type="hidden" class="form-control" value="{{ childmenu.getId }}" />
+                                <input name="hdId[]" type="hidden" class="form-control" value="{{ childmenu.getId }}" />
                             </td>
                             <td id="td-{{ childmenu.getId }}">{% if childmenu.getStatus %}<a href="javascript:setStatus({{ childmenu.getId }},'disable')" title="{{ LANG.t('adminmenu_btn_enable',"Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa") }}"><i class="fa fa-2x fa-toggle-on">
                                 {% else %}<a href="javascript:setStatus({{ childmenu.getId }},'enable')" title="{{ LANG.t('adminmenu_btn_disable',"Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>

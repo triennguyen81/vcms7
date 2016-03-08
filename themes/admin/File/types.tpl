@@ -87,6 +87,7 @@
                         <td>{{ type.getExtensions }}</td>
                         <td>
                             <input type="text" class="form-control" value="{{ type.getOrder }}" />
+                            <input name="hdId[]" type="hidden" class="form-control" value="{{ type.getId }}" />
                         </td>
                         <td id="td-{{ type.getId }}">{% if type.getStatus %}<a href="javascript:setStatus({{ type.getId }},'disable')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_active',"Loại file này đang được kích hoạt, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                             {% else %}<a href="javascript:setStatus({{ type.getId }},'enable')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_disable',"Loại file này đang bị vô hiệu hóa, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>

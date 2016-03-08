@@ -261,7 +261,7 @@ class VSModelBackend extends VSModel
      * @param  interger  $value
      * @return integer
      */
-    protected function updateOrder($id, $value)
+    public function updateOrder($id, $value)
     {
         return $this->__db->update($this->_tableName,
             array(
