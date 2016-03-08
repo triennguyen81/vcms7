@@ -67,6 +67,7 @@ class VSModelBackend extends VSModel
                     'paths_item_slug'        => $itemSlug,
                     'paths_duplicated_count' => ($duplicatedCount + 1),
                 );
+
                 VSPath::getInstance()->add($pathData);
             } catch (VSException $e) {
                 $this->back();
@@ -118,6 +119,7 @@ class VSModelBackend extends VSModel
         if ($this->_entity->hasField('slug')) {
             // Get new item slug
             $currentSlug = $item->getSlug();
+
             // Get new item slug
             $newItemSlug = $item->getItemSlug();
             // Do new slug to make sure new one won't duplicate
@@ -159,7 +161,6 @@ class VSModelBackend extends VSModel
                 }
             }
         }
-
         $this->end();
         return true;
     }
@@ -252,6 +253,24 @@ class VSModelBackend extends VSModel
     protected function update($data = array(), $where = array(), $sql = '')
     {
         return $this->__db->update($this->_tableName, $data, $where, $sql);
+    }
+
+    /**
+     * Update order
+     * @param  interger $id
+     * @param  interger  $value
+     * @return integer
+     */
+    protected function updateOrder($id, $value)
+    {
+        return $this->__db->update($this->_tableName,
+            array(
+                $this->_fieldPrefix . 'order' => $value,
+            ),
+            array(
+                $this->_primaryKey => $id,
+            )
+        );
     }
 
     /**

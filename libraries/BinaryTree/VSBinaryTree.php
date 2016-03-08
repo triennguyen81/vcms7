@@ -14,7 +14,7 @@ class VSBinaryTree extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity      = VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::getInstance()->load($this);
         $this->_currentLang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
     }
 
@@ -73,7 +73,7 @@ class VSBinaryTree extends VSModelBackend
             return $rootId;
         }
 
-        $root                         = clone $this->_entity->init(current($rootData));
+        $root                        = clone $this->_entity->init(current($rootData));
         $this->_items[$root->getId()] = $root;
 
         return $root->getId();
@@ -136,7 +136,7 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException(__METHOD__ . " - Cannot get parent of root node");
         }
 
-        $parent                         = $this->_getNode($node->getParentId());
+        $parent                        = $this->_getNode($node->getParentId());
         $this->_items[$parent->getId()] = $parent;
 
         return $parent->getId();
@@ -180,8 +180,8 @@ class VSBinaryTree extends VSModelBackend
         );
 
         foreach ($treeItemsData as $k => $v) {
-            $treeItem                         = clone $this->_entity->init($v);
-            $treeIds[]                        = $treeItem->getId();
+            $treeItem                        = clone $this->_entity->init($v);
+            $treeIds[]                       = $treeItem->getId();
             $this->_items[$treeItem->getId()] = $treeItem;
         }
 
@@ -217,8 +217,8 @@ class VSBinaryTree extends VSModelBackend
 
         $treeIds = array();
         foreach ($treeItemsData as $k => $v) {
-            $treeItem                         = clone $this->_entity->init($v);
-            $treeIds[]                        = $treeItem->getId();
+            $treeItem                        = clone $this->_entity->init($v);
+            $treeIds[]                       = $treeItem->getId();
             $this->_items[$treeItem->getId()] = $treeItem;
         }
 
@@ -348,9 +348,9 @@ class VSBinaryTree extends VSModelBackend
 
         $childrenIds = array();
         foreach ($childrenData as $k => $v) {
-            $node                         = clone $this->_entity->init($v);
+            $node                        = clone $this->_entity->init($v);
             $this->_items[$node->getId()] = $node;
-            $childrenIds[]                = $node->getId();
+            $childrenIds[]               = $node->getId();
         }
 
         return $childrenIds;
@@ -441,7 +441,7 @@ class VSBinaryTree extends VSModelBackend
      * Get super root item, this is the only one in VCMS and hidden
      * @return BinaryTreeItem object
      */
-    protected function __getSuperRoot()
+    private function __getSuperRoot()
     {
         $superRootData = $this->get(array(), array($this->_fieldPrefix . "parent_id" => 0));
 
@@ -555,7 +555,7 @@ class VSBinaryTree extends VSModelBackend
         }
 
         // Build item with full data to tree
-        $treeItemData          = $this->get(array(), array($this->_primaryKey => $itemId));
+        $treeItemData         = $this->get(array(), array($this->_primaryKey => $itemId));
         $this->_items[$itemId] = clone $this->_entity->init(current($treeItemData));
 
         // Update left & right of neccessary nodes
@@ -570,7 +570,7 @@ class VSBinaryTree extends VSModelBackend
      * @param $itemId (int) - id of new inserted node, to make sure this one won't be overlap update.
      * @return boolean - TRUE if successful, neither is FALSE
      */
-    protected function __updateLeftRightForNewNode($greater = 0, $itemId = 0)
+    private function __updateLeftRightForNewNode($greater = 0, $itemId = 0)
     {
         $greater = intval($greater);
 
@@ -624,8 +624,8 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException(__METHOD__ . " - there were an error while inserting new node");
         }
 
-        $treeItemData          = $this->get(array(), array($this->_primaryKey => $itemId));
-        $insertedNode          = clone $this->_entity->init(current($treeItemData));
+        $treeItemData         = $this->get(array(), array($this->_primaryKey => $itemId));
+        $insertedNode         = clone $this->_entity->init(current($treeItemData));
         $this->_items[$itemId] = $insertedNode;
 
         // Update left & right of neccessary nodes
@@ -658,8 +658,8 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException(__METHOD__ . " - there were an error while inserting new node");
         }
 
-        $treeItemData          = $this->get(array(), array($this->_primaryKey => $itemId));
-        $insertedNode          = clone $this->_entity->init(current($treeItemData));
+        $treeItemData         = $this->get(array(), array($this->_primaryKey => $itemId));
+        $insertedNode         = clone $this->_entity->init(current($treeItemData));
         $this->_items[$itemId] = $insertedNode;
 
         // Update left & right of neccessary nodes
@@ -714,7 +714,7 @@ class VSBinaryTree extends VSModelBackend
      * @param $data (array) - data to check and remove fields need to protect
      * @return array - safe data
      */
-    protected function __protectFields($data = array())
+    private function __protectFields($data = array())
     {
         $protectedFields = array($this->_primaryKey,
             $this->_fieldPrefix . 'parent_id',
@@ -1030,7 +1030,7 @@ class VSBinaryTree extends VSModelBackend
         $superRoot = $this->__getSuperRoot();
         $superRoot->setLeft(1);
         $superRoot->setRight(2);
-        $this->_items[$superRoot->getId()]    = $superRoot;
+        $this->_items[$superRoot->getId()]     = $superRoot;
         $idsNeedToUpdate[$superRoot->getId()] = $superRoot->getId();
         $levels                               = array($superRoot->getId() => 0);
 
@@ -1067,8 +1067,8 @@ class VSBinaryTree extends VSModelBackend
 
             $this->_items[$node->getId()]        = $node;
             $this->_items[$currentNode->getId()] = $currentNode;
-            $currentNode                         = $node;
-            $levels[$node->getId()]              = $currentLevel;
+            $currentNode                        = $node;
+            $levels[$node->getId()]             = $currentLevel;
         }
 
         $numberOfNodes = $this->count();

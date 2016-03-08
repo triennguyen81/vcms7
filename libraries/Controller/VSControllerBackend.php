@@ -65,6 +65,19 @@ class VSControllerBackend extends VSController
         VSRedirect::to($moduleName);
     }
 
+    public function postMultiUpdate()
+    {
+        $postData = $this->request->post();
+
+        if (isset($postData['action_multi_change_order'])) {
+            foreach ($postData['hdId'] as $k => $v) {
+                $this->model->updateOrder(intval($v), intval($postData['chkOrder'][$k]));
+            }
+        }
+
+        $listIds = $this->request->post('chkId');
+    }
+
     public function disable()
     {
         $this->__setStatus();

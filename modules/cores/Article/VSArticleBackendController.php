@@ -24,7 +24,7 @@ class VSArticleBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model         = VSModel::getInstance()->load($this);
-        $this->categoryModel = VSModel::getInstance()->load($this, "VSArticleCategoryModel");
+        $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
     }
 
     private function __uploadImage()
@@ -202,6 +202,15 @@ class VSArticleBackendController extends VSControllerBackend
                 'edit'       => true,
             ));
         }
+    }
+
+    public function postUpdateField()
+    {
+        $id    = $this->request->post('pk');
+        $name  = $this->request->post('name');
+        $value = $this->request->post('value');
+
+        return $this->model->updateField($id, $name, $value);
     }
 
     public function delete()
