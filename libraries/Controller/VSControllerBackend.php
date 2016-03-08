@@ -73,12 +73,16 @@ class VSControllerBackend extends VSController
             foreach ($postData['hdId'] as $k => $v) {
                 $this->model->updateOrder(intval($v), intval($postData['chkOrder'][$k]));
             }
+
+            $this->setMessage($this->lang->t('global_multi_change_order_success', "Cập nhập thứ tự thành công."));
         }
 
         if (isset($postData['action_multi_delete'])) {
             foreach ($postData['chkId'] as $k => $v) {
                 $this->model->delete($v);
             }
+
+            $this->setMessage($this->lang->t('global_multi_delete_success', "Xóa các đối tượng đã chọn thành công."));
         }
 
         VSRedirect::to(VSRequest::vs(0) . $urlSuffix);
