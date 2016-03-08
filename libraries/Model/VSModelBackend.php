@@ -94,10 +94,6 @@ class VSModelBackend extends VSModel
 
         // Get old slug, old item slug to compare and update later
         if ($this->_entity->hasField('slug')) {
-<<<<<<< HEAD
-            $oldSlug     = $item->getSlug();
-            $oldItemSlug = $item->getItemSlug();
-=======
             $updatePath  = true;
             $oldSlug     = $item->getSlug();
             $oldItemSlug = $item->getItemSlug();
@@ -108,7 +104,6 @@ class VSModelBackend extends VSModel
                 // Path has been deleted or not existed
                 $updatePath = false;
             }
->>>>>>> ee39d44cc4f4a7a8c2978aaf10a7420bcbe8ca18
         }
 
         $item->init($data);
@@ -124,32 +119,7 @@ class VSModelBackend extends VSModel
         if ($this->_entity->hasField('slug')) {
             // Get new item slug
             $currentSlug = $item->getSlug();
-<<<<<<< HEAD
-            if ($oldSlug != $currentSlug) {
-                // Get new item slug
-                $newItemSlug = $item->getItemSlug();
-                // Do new slug to make sure new one won't duplicate
-                $newSlug = VSPath::getInstance()->doSlug($currentSlug);
-                $newSlug = VSPath::getInstance()->getOriginalSlug($newSlug);
 
-                $pathData = array(
-                    'paths_alias'     => $newItemSlug,
-                    'paths_item_slug' => $newSlug,
-                );
-
-                try {
-                    // Get path object with old item slug
-                    $path   = VSPath::getInstance()->getPathByAlias($oldItemSlug);
-                    $result = VSPath::getInstance()->edit($path->getId(), $pathData);
-                } catch (VSException $e) {
-                    // Path has been deleted some where?
-                    $pathData['paths_languages_id'] = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
-                    $pathData['paths_real']         = strtolower($this->_entity->getModuleName()) . "/detail/" . $itemId;
-                    $pathData['paths_status']       = 1;
-                    $result                         = VSPath::getInstance()->add($pathData);
-                }
-                if ($result === false) {
-=======
             // Get new item slug
             $newItemSlug = $item->getItemSlug();
             // Do new slug to make sure new one won't duplicate
@@ -183,7 +153,6 @@ class VSModelBackend extends VSModel
                 try {
                     VSPath::getInstance()->edit($path->getId(), $pathData);
                 } catch (VSException $e) {
->>>>>>> ee39d44cc4f4a7a8c2978aaf10a7420bcbe8ca18
                     $this->back();
                     throw new VSException(
                         "Có lỗi xảy ra trong quá trình cập nhật slug cho đối tượng",
