@@ -255,9 +255,9 @@ class VSModel
      * @param  string $field
      * @return array
      */
-    protected function max($field)
+    protected function max($field,$where=array())
     {
-        return $this->__db->max($this->_tableName, $field);
+        return $this->__db->max($this->_tableName, $field,$where);
     }
 
     /**
