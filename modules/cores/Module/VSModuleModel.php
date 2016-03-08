@@ -74,7 +74,7 @@ class VSModuleModel extends VSModelBackend
         $menuIds   = $menuModel->get(array('admin_menus_id'), array('admin_menus_path LIKE' => $menuPath . "%"));
 
         foreach ($menuIds as $menuId) {
-            $menuModel->deleteMenu($menuId['admin_menus_id']);
+            $menuModel->remove($menuId['admin_menus_id']);
         }
 
         // Deleting module

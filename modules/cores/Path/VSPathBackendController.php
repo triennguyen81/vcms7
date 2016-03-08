@@ -57,7 +57,7 @@ class VSPathBackendController extends VSControllerBackend
             $msg = sprintf($this->lang->t('path_edit_success', "Nội dung hướng dẫn %s (#%d) được cập nhật thành công"),
                 $path->getTitle(), $pathId);
             $this->setMessage($msg);
-            VSRedirect::to('helper');
+            VSRedirect::to('path');
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('helper/index', array(

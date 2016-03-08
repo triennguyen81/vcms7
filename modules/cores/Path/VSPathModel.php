@@ -24,6 +24,7 @@ class VSPathModel extends VSPath
     }
 
     public function edit($pathId=0,$data=array()) {
+        $pathId = intval($pathId);
         if(empty($pathId) || empty($data)) {
             throw new VSException(
                 "Không thể xác định đường dẫn hoặc dữ liệu cần update rỗng",
@@ -31,7 +32,38 @@ class VSPathModel extends VSPath
             );
         }
 
+        $real = $data[$this->_fieldPrefix.'real'];
+        if($this->__realExist($real,$pathId)) {
+            throw new VSException(
+                "Đường dẫn thực bị trùng lặp với đường dẫn khác đang có",
+                'path_edit_real_duplicate'
+            );
+        }
 
+        $path = $this->getItem($pathId);
+        $oldAlias = $path->getAlias();
+        $alias = $data[$this->_fieldPrefix.'alias'];
+        if($oldAlias != $alias) {
+            $slashPos = intval(strrpos($alias,"/"));
+            $itemSlug = substr($alias,$slashPos+1);
+            $data[$this->_fieldPrefix.'item_slug'] = $itemSlug;
+            $duplicatedCount = $this->getDuplicatedCount($itemSlug);
+            $data[$this->_fieldPrefix.'duplicated_count'] = $duplicatedCount+1;
+
+            if($this->__aliasExist($alias,$pathId)) {
+                if(substr_count($alias,"/") < 1) {
+                    $alias = $itemSlug."-".($duplicatedCount);
+                }
+                else {
+                    $slashPos = intval(strrpos($alias,"/"));
+                    $alias = substr($alias,0,$slashPos+1);
+                    $alias .= $itemSlug."-".$duplicatedCount;
+                }
+                $data[$this->_fieldPrefix.'alias'] = $alias;
+            }
+        }
+
+        parent::edit($pathId, $data);
     }
 
     private function __realExist($real="",$ignoreId=0) {
