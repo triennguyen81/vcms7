@@ -34,7 +34,9 @@ class VSPath extends VSModelBackend {
 		VSRedirect::r301($alias);
 	}
 
-	private function __savePath() {
+	private function __savePath($path) {
+		if(!$path instanceof VSPathEntity) return;
+		
 		$this->_items[$path->getId()] = $path;
 		$this->__realPaths[$path->getReal()] = $path;
 		$this->__aliasPaths[$path->getAlias()] = $path;
