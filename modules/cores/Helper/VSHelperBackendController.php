@@ -36,10 +36,12 @@ class VSHelperBackendController extends VSControllerBackend
         $this->validate->filterRules(array(
             'helpers_content' => 'basic_tags',
         ));
+
         $helperData = $this->validate->run($this->request->post(), array(
             'helpers_title' => 'required',
             'helpers_path'  => 'required',
         ), false);
+
         if ($helperData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('helper/index', array(
