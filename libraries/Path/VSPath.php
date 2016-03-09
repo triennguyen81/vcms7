@@ -10,6 +10,53 @@ class VSPath extends VSModelBackend {
     protected $_primaryKey = "paths_id";
 	protected $_fieldPrefix = "paths_";
 
+	public function check() {
+		$setting = VSSettingBackend::s('path_redirect_real',1);
+		if(empty($setting)) return;
+
+		$vs = trim(VSRequest::get('vs'),"/");
+
+		if($this->hasAlias($vs) === false) return;
+
+		$alias = $this->getAlias($vs);
+		VSRedirect::r301($alias);
+	}
+
+	public function getPathByReal($real="") {
+		$pathData = $this->get(array(),array($this->_fieldPrefix."real" => $real));
+
+		if(empty($pathData)) {
+			throw new VSException(
+				"Không tìm thấy path với alias được truyền vào",
+				'path_no_path_by_alias'
+			);
+		}
+
+		$path = $this->_entity->init(current($pathData));
+
+		return $path;
+	}
+
+	public function getAlias($real="") {
+		if(empty($real)) return;
+
+		try {
+			$path = $this->getPathByReal($real);
+			return $path->getAlias();
+		}
+		catch(VSException $e) {
+			return $real;
+		}
+	}
+
+	public function hasAlias($real="") {
+		$result = $this->count($this->_fieldPrefix."real='".$real."'");
+
+		if(empty($result)) return false;
+
+		return true;
+	}
+
 	public function getOriginalSlug($slug="") {
 		if(empty($slug)) return;
 

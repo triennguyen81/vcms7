@@ -57,5 +57,6 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
 
     public function createData() {
         VSSettingBackend::s('seo_slug_format',"%detail%/%itemname%");
+        VSSettingBackend::s('path_redirect_real',1);
     }
 }
