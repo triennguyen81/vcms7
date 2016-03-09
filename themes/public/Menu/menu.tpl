@@ -12,7 +12,7 @@
         {% set openUl = openUl+1 %}
         <ul class="lv{{ openUrl+2 }}">
         {% endif %}
-        <li><a href="{{ menus[menuid].getUrl }}">{{ menus[menuid].getTitle }}</a>
+        <li><a href="{{ menus[menuid].getPath }}">{{ menus[menuid].getTitle }}</a>
         {% set openLi = openLi+1 %}
         {# menu hiện tại không ngang cấp, không phải menu con => nhảy cấp #}
         {% if (menus[menuid].getLeft > previousLeft+2) and (previousLeft > 0) %}

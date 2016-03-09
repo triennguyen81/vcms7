@@ -9,6 +9,18 @@ class VSPath extends VSModelBackend {
 	protected $_tableName = TABLE_PREFIX."paths";
     protected $_primaryKey = "paths_id";
 	protected $_fieldPrefix = "paths_";
+	private $__realPaths = array();
+	private $__aliasPaths = array();
+
+	public function getItem($itemId=0) {
+		try {
+			$item = parent::getItem($itemId);
+			$this->__savePath($item);
+		}
+		catch(VSException $e) {
+			throw $e;
+		}
+	}
 
 	public function check() {
 		$setting = VSSettingBackend::s('path_redirect_real',1);
@@ -22,7 +34,17 @@ class VSPath extends VSModelBackend {
 		VSRedirect::r301($alias);
 	}
 
+	private function __savePath($path) {
+		if(!$path instanceof VSPathEntity) return;
+
+		$this->_items[$path->getId()] = $path;
+		$this->__realPaths[$path->getReal()] = $path;
+		$this->__aliasPaths[$path->getAlias()] = $path;
+	}
+
 	public function getPathByReal($real="") {
+		if(isset($this->__realPaths[$real])) return $this->__realPaths[$real];
+
 		$pathData = $this->get(array(),array($this->_fieldPrefix."real" => $real));
 
 		if(empty($pathData)) {
@@ -33,6 +55,7 @@ class VSPath extends VSModelBackend {
 		}
 
 		$path = $this->_entity->init(current($pathData));
+		$this->__savePath($path);
 
 		return $path;
 	}
@@ -68,6 +91,8 @@ class VSPath extends VSModelBackend {
 	}
 
 	public function getPathByAlias($alias="") {
+		if(isset($this->__aliasPaths[$alias])) return $this->__aliasPaths[$alias];
+
 		$pathData = $this->get(array(),array($this->_fieldPrefix."alias" => $alias));
 
 		if(empty($pathData)) {
@@ -78,6 +103,7 @@ class VSPath extends VSModelBackend {
 		}
 
 		$path = $this->_entity->init(current($pathData));
+		$this->__savePath($path);
 
 		return $path;
 	}
@@ -99,6 +125,14 @@ class VSPath extends VSModelBackend {
         return VSString::slugify($category->getTitle());
     }
 
+	private function __hasVar($slugFormat="",$var="") {
+		if(empty($slugFormat) || empty($var)) return true;
+
+		if(strpos($slugFormat,$var)===false) return false;
+
+		return true;
+	}
+
 	public function buildSlug($entity) {
 		if(!$entity instanceof VSEntity) {
 			throw new VSException(__METHOD__." - Argument must be an instance of VSEntity to build slug");
@@ -114,14 +148,15 @@ class VSPath extends VSModelBackend {
         $moduleSlug = VSString::slugify($entity->getModuleName());
         // Item name
         $itemSlug = $entity->getSlug();
-        // Category name
-        $categorySlug = $this->getCategorySlug($entity);
         // Setting date, month, day, year
         $currentTime = strtotime($entity->getCreatedAt());
         $date = date("Y/m/d",$currentTime);
         $year = date("Y",$currentTime);
         $month = date("m",$currentTime);
         $day = date("d",$currentTime);
+
+		$slugFormat = VSSettingBackend::s('seo_slug_format',"%detail%/%itemname%");
+		$categoryVar = "%category%";
 
         $replaceFormat = array(
             '%detail%' => $moduleSlug."/detail",
@@ -130,10 +165,15 @@ class VSPath extends VSModelBackend {
             '%month%'  => $month,
             '%day%'    => $day,
             '%itemname%'=> $itemSlug,
-            '%category%'=> $categorySlug
-        );
 
-		$slugFormat = VSSettingBackend::s('seo_slug_format',"%detail%/%itemname%");
+        );
+		// Checking this to save category query
+		if($this->__hasVar($slugFormat,$categoryVar)) {
+			// Category name
+	        $categorySlug = $this->getCategorySlug($entity);
+			$replaceFormat[$categoryVar] = $categorySlug;
+		}
+		
         $slug = strtr($slugFormat,$replaceFormat);
 
         return $slug;
