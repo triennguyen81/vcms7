@@ -92,14 +92,17 @@ class VSPath extends VSModelBackend {
         return $slug;
 	}
 
-	private function __countSameSlug($slug="") {
-		return $this->count($this->_fieldPrefix."item_slug='".$slug."'");
+	public function getDuplicatedCount($slug="") {
+		return $this->max(
+				$this->_fieldPrefix.'duplicated_count',
+				array($this->_fieldPrefix.'item_slug' => $slug)
+			);
 	}
 
 	public function doSlug($text="") {
-		$itemSlug = VSString::slugify($text);
-		$sameSlugNumber = $this->__countSameSlug($itemSlug);
-		if($sameSlugNumber > 0) $itemSlug .= "-".$sameSlugNumber;
+		$itemSlug = VSString::slugify($text)->__toString();
+		$duplicatedNumber = $this->getDuplicatedCount($itemSlug);
+		if($duplicatedNumber > 0) $itemSlug .= "-".$duplicatedNumber;
 
 		return $itemSlug;
 	}

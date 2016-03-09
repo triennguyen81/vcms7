@@ -248,7 +248,7 @@ class VSSettingBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::getVSBack());
     }
 
-    public function postMultiUpdate()
+    public function postMultiUpdateSettings()
     {
         $postData = $this->request->post();
 

@@ -1,4 +1,4 @@
-<form id="frm_list_setting_{{ group.setting_groups_key }}" role="form" action="{{ MODULE_URL }}MultiUpdate{{ REQUEST.vs(1) == 'group' ? '/group/' ~ REQUEST.vs(2) }}" method="post">
+<form id="frm_list_setting_{{ group.setting_groups_key }}" role="form" action="{{ MODULE_URL }}MultiUpdateSettings{{ REQUEST.vs(1) == 'group' ? '/group/' ~ REQUEST.vs(2) }}" method="post">
     <div class="box box-info">
         <div class="box-header width-border">
             <h3 class="box-title">{{ group.setting_groups_name }}</h3>
