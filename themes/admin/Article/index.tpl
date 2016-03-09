@@ -126,6 +126,7 @@
             </form>
         </div>
     </div>
+    <form action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
@@ -135,9 +136,13 @@
         <div class="box-body table-responsive no-padding">
             <table id="treetable" class="table table-responsive table-hover table-striped">
                 <tr>
+                    {% if ADMIN.hasPermission('article/edit') %}
+                    <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
+                    {% endif %}
                     <th>ID</th>
                     <th>{{ LANG.t('articles_title',"Tiêu đề") }}</th>
                     {% if ADMIN.hasPermission('article/edit') %}
+                    <th style="width: 100px">{{ LANG.t('global_order',"Thứ tự") }}</th>
                     <th style="width: 80px">{{ LANG.t('articles_status',"Trạng thái") }}</th>
                     <th style="width: 40px">{{ LANG.t('articles_edit',"Sửa") }}</th>
                     {% endif %}
@@ -147,9 +152,18 @@
                 </tr>
                 {% for key, row in list %}
                     <tr>
+                        {% if ADMIN.hasPermission('article/edit') %}
+                        <td>
+                            <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ row.getId }}">
+                        </td>
+                        {% endif %}
                         <td>{{ row.getId }}</td>
                         <td><a href="#" id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                         {% if ADMIN.hasPermission('article/edit') %}
+                        <td>
+                            <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
+                            <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
+                        </td>
                         <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('global_btn_active',"Trạng thái đang bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Trạng thái đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                         <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
@@ -162,9 +176,18 @@
             </table>
         </div>
         <!-- /.box-body -->
-        <div class="box-footer">{% include 'partials/paging.tpl' %}</div>
+        <div class="box-footer">
+            {% if ADMIN.hasPermission('article/edit') %}
+            <div class="btn-group">
+                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{{ LANG.t('global_button_order_title', "Cập nhật thứ tự") }}"><i class="fa fa-sort-numeric-asc"></i> {{ LANG.t('global_button_order', "Sắp xếp") }}</button>
+                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_button_delete_title', "Xóa hết các mục đã chọn") }}"><i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}</button>
+            </div>
+            {% endif %}
+            {% include 'partials/paging.tpl' %}
+        </div>
     </div>
     <!-- /.box -->
+    </form>
     </div>
 {% endblock %}
 {% block custom_js %}
@@ -178,6 +201,7 @@
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
+        checkAll();
         $("#frm").validate({
             rules: {
                 articles_title: {

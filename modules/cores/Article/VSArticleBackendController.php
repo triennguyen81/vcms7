@@ -25,26 +25,147 @@ class VSArticleBackendController extends VSControllerBackend
         parent::__construct();
         $this->model         = VSModel::getInstance()->load($this);
         $this->categoryModel = VSModel::getInstance()->load($this, "VSArticleCategoryModel");
+        $this->dataModel     = VSModel::getInstance()->load($this, "VSCategoryDataModel");
         $this->moduleModel   = VSModel::getInstance()->load("VSModuleModel");
-    }
-
-    private function __uploadImage()
-    {
-        $imagePath = VSImageUpload::upload('articles_image', VS_UPLOAD_PATH . 'article' . DS . VSDatetime::getNowPath() . DS);
-        return $imagePath;
     }
 
     public function category()
     {
-        $list    = $this->categoryModel->getTree();
-        $levels  = $this->categoryModel->getLevels();
-        $modules = $this->moduleModel->getAll();
+        $list   = $this->categoryModel->getTree();
+        $levels = $this->categoryModel->getLevels();
 
-        $this->view->render('category/index', array(
-            'list'    => $list,
-            'levels'  => $levels,
-            'modules' => $modules,
+        $this->view->make(array(
+            'list'   => $list,
+            'levels' => $levels,
         ));
+    }
+
+    private function __uploadImage()
+    {
+        $imagePath = VSImageUpload::upload('category_data_image', VS_UPLOAD_PATH . 'category' . DS . VSDatetime::getNowPath() . DS);
+        return $imagePath;
+    }
+
+    public function postCategory()
+    {
+        $data = $this->validate->run($this->request->post(), array(
+            'categories_title'     => 'required',
+            'categories_slug'      => 'required',
+            'categories_parent_id' => 'required',
+        ));
+
+        $list = $this->categoryModel->getTree();
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->make(array(
+                'data' => $this->categoryModel->getEntity($this->request->post()),
+                'list' => $list,
+            ));
+            return;
+        }
+
+        try {
+            $id                          = $this->categoryModel->insertCategory($data);
+            $data['category_data_image'] = $this->__uploadImage();
+            $this->dataModel->insertCategoryData($id, $data);
+            $msg = $this->lang->t('categories_add_success', "Thêm Danh mục mới thành công!");
+            $this->setMessage($msg);
+            VSRedirect::to('article/category');
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->make(array(
+                'data' => $this->categoryModel->getEntity($data),
+                'list' => $list,
+            ));
+        }
+    }
+
+    public function editCategory()
+    {
+        $id = $this->request->vs(2);
+
+        try {
+            $data         = $this->categoryModel->getItem($id);
+            $categoryData = $this->dataModel->getCategoryData($id);
+            $list         = $this->categoryModel->getTree();
+            $levels       = $this->categoryModel->getLevels();
+            $modules      = $this->moduleModel->getAll();
+
+            $this->view->render('article/category', array(
+                'list'         => $list,
+                'levels'       => $levels,
+                'modules'      => $modules,
+                'data'         => $data,
+                'categoryData' => $categoryData,
+                'edit'         => true,
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('article/category');
+        }
+    }
+
+    public function postEditCategory()
+    {
+        $list   = $this->categoryModel->getTree();
+        $levels = $this->categoryModel->getLevels();
+
+        $data = $this->validate->run($this->request->post(), array(
+            'categories_title'     => 'required',
+            'categories_slug'      => 'required',
+            'categories_parent_id' => 'required',
+        ));
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->render('article/category', array(
+                'data' => $this->categoryModel->getEntity($this->request->post()),
+                'list' => $list,
+                'edit' => true,
+            ));
+            return;
+        }
+
+        $id     = $this->request->post('categories_id');
+        $title  = $this->request->post('categories_title');
+        $dataId = $this->request->post('category_data_id');
+
+        try {
+            $this->categoryModel->updateCategory($id, $data);
+            $data['category_data_image'] = $this->__uploadImage();
+            if (empty($dataId)) {
+                $this->dataModel->insertCategoryData($id, $data);
+            } else {
+                $this->dataModel->updateCategoryData($dataId, $data);
+            }
+            $msg = sprintf($this->lang->t('categories_edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
+            $this->setMessage($msg);
+            VSRedirect::to('category');
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('article/category', array(
+                'data' => $data,
+                'list' => $list,
+                'edit' => true,
+            ));
+        }
+    }
+
+    public function deleteCategory()
+    {
+        $id = $this->request->vs(2);
+
+        try {
+            $item = $this->categoryModel->getCategory($id);
+            $this->dataModel->deleteCategoryData($item->getId());
+            $this->categoryModel->deleteCategory($id);
+            $msg = sprintf($this->lang->t('categories_delete_success', "Danh mục %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
+            $this->setMessage($msg);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+        VSRedirect::to('article/category');
     }
 
     public function index()
@@ -155,7 +276,7 @@ class VSArticleBackendController extends VSControllerBackend
             $data       = $this->model->getItem($id);
             $list       = $this->model->getAll();
             $categories = $this->categoryModel->getTree();
-            $levels     = $this->categoryModel->getLevels();
+            $levels     = $this->categoryModel->getLevels(3);
             $paging     = $this->model->getPagingElements();
 
             $this->view->render('article/index', array(
@@ -176,7 +297,7 @@ class VSArticleBackendController extends VSControllerBackend
     {
         $list       = $this->model->getAll();
         $categories = $this->categoryModel->getTree();
-        $levels     = $this->categoryModel->getLevels();
+        $levels     = $this->categoryModel->getLevels(3);
         $paging     = $this->model->getPagingElements();
 
         $data = $this->validate->run($this->request->post(), array(

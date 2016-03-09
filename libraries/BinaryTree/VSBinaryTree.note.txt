@@ -1,0 +1,6 @@
+_getTree
+_getRoot
+    __getSuperRoot + _appendChild
+                        _getNode + __protectFields
+getLevels
+    _getDescendants

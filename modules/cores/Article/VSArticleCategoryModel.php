@@ -9,8 +9,8 @@ class VSArticleCategoryModel extends VSBinaryTree
     protected $_tableName      = TABLE_PREFIX . 'categories';
     protected $_primaryKey     = 'categories_id';
     protected $_fieldPrefix    = 'categories_';
+    protected $_currentType    = 'article';
     private $__data            = array();
-    private $__key             = "article";
 
     /**
      * GetInstance
@@ -46,22 +46,69 @@ class VSArticleCategoryModel extends VSBinaryTree
         return $this->_getLevels();
     }
 
-    public function insertArticleCategory($data = array())
+    public function getCategory($id = 0)
     {
-        $id = $this->add($data);
+        $id = intval($id);
+
+        if (isset($this->__data[$id])) {
+            return $this->__data[$id];
+        }
+
+        $data = $this->get(array(), array($this->_primaryKey => $id));
+        if (empty($data)) {
+            throw new VSException("Không tìm thấy Danh mục với id được cung cấp", 'categories_not_exist');
+        }
+
+        $item                         = clone $this->_entity->init(current($data));
+        $this->__data[$item->getId()] = $item;
+
+        return $item;
+    }
+
+    public function insertCategory($data = array())
+    {
+        $item = clone $this->_entity->init($data);
+
+        $id = $this->_appendChild($item->getParentId(), $item->getMappingData());
+
+        if (!$id) {
+            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu Danh mục", 'categories_insert_error');
+        }
+
+        $this->_entity->setId($id);
 
         return $id;
     }
 
-    public function updateArticleCategory($id = 0, $data = array())
+    public function updateCategory($id = 0, $data = array())
     {
-        return $this->edit($id, $data);
+        $item = clone $this->_entity->init($data);
+        $node = $this->_getNode($id);
+
+        try
+        {
+            //s($item->getParentId() . $node->getParentId());exit;
+            if ($item->getParentId() != $node->getParentId()) {
+                $result = $this->_moveNodeAtIndex($id, $item->getParentId());
+                if ($result === false) {
+                    throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'categories_update_error');
+                }
+            }
+            $result = $this->_updateNode($id, $item->getMappingData());
+            if ($result === false) {
+                throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'categories_update_error');
+            }
+        } catch (VSException $e) {
+            throw $e;
+        }
+
+        return true;
     }
 
-    public function deleteArticleCategory($id = 0)
+    public function deleteCategory($id = 0)
     {
         // Error deleting?
-        if (!$this->delete($id)) {
+        if (!$this->_deleteNode($id)) {
             throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu Danh mục", 'categories_delete_error');
         }
 
