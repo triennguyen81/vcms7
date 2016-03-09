@@ -29,8 +29,11 @@ class VSMenuEntity extends VSBinaryTreeEntity
     }
 
     public function getPath() {
+        $url = $this->getUrl();
+        $path = VSPath::getInstance()->getAlias($url);
+
         if(empty($this->getObjectType()) || empty($this->getItemId())) {
-            return $this->getUrl();
+            return $path;
         }
 
         try {
@@ -40,7 +43,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
             return $item->getItemSlug();
         }
         catch(VSException $e) {
-            return $this->getUrl();
+            return $path;
         }
     }
 
