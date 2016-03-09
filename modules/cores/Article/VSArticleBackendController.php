@@ -141,7 +141,7 @@ class VSArticleBackendController extends VSControllerBackend
             }
             $msg = sprintf($this->lang->t('categories_edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
-            VSRedirect::to('category');
+            VSRedirect::to('article/category');
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('article/category', array(

@@ -28,6 +28,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setDependencies('Category');
         // ->_setParentClass('SampleClass');
         // ->_setDependencies(array('dep1','dep2'));
         parent::__construct();
@@ -36,7 +37,10 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Bài viết')->setIcon('newspaper-o');
+        $this->addMenu('Bài viết')->setIcon('newspaper-o')
+            ->addMenu('Danh mục', 'category')->setIcon('folder-o')
+            ->addMenu('Danh sách', 'index')->setIcon('list');
+
         // Adding settings
 
         // Table schema

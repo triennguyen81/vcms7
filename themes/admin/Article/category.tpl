@@ -34,10 +34,6 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="categories_key">{{ LANG.t('categories_key','Khóa') }}</label>
-                    <input type="text" class="form-control" id="categories_key" name="categories_key" placeholder="" value="{{ data.getKey }}"/>
-                </div>
-                <div class="form-group">
                     <label for="categories_intro">{{ LANG.t('categories_intro','Intro') }}</label>
                     <textarea rows="3" class="form-control" id="categories_intro" name="categories_intro" placeholder="">{{ data.getIntro }}</textarea>
                 </div>
@@ -92,7 +88,7 @@
             {% if categoryData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryData.getId }}" />{% endif %}
             <div class="box-footer">
                 <button type="submit" class="btn btn-primary">{{ LANG.t('categories_save','Lưu') }}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{{ LANG.t('categories_cancel',"Bỏ qua") }}</button>
+                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}category'">{{ LANG.t('categories_cancel',"Bỏ qua") }}</button>
             </div>
             <!-- /.box-footer-->
         </form>
