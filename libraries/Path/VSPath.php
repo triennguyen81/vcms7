@@ -36,7 +36,7 @@ class VSPath extends VSModelBackend {
 
 	private function __savePath($path) {
 		if(!$path instanceof VSPathEntity) return;
-		
+
 		$this->_items[$path->getId()] = $path;
 		$this->__realPaths[$path->getReal()] = $path;
 		$this->__aliasPaths[$path->getAlias()] = $path;
@@ -157,11 +157,6 @@ class VSPath extends VSModelBackend {
 
 		$slugFormat = VSSettingBackend::s('seo_slug_format',"%detail%/%itemname%");
 		$categoryVar = "%category%";
-		// Checking this to save category query
-		if($this->__hasVar($slugFormat,$categoryVar)) {
-			// Category name
-	        $categorySlug = $this->getCategorySlug($entity);
-		}
 
         $replaceFormat = array(
             '%detail%' => $moduleSlug."/detail",
@@ -170,9 +165,15 @@ class VSPath extends VSModelBackend {
             '%month%'  => $month,
             '%day%'    => $day,
             '%itemname%'=> $itemSlug,
-            $categoryVar => $categorySlug
-        );
 
+        );
+		// Checking this to save category query
+		if($this->__hasVar($slugFormat,$categoryVar)) {
+			// Category name
+	        $categorySlug = $this->getCategorySlug($entity);
+			$replaceFormat[$categoryVar] = $categorySlug;
+		}
+		
         $slug = strtr($slugFormat,$replaceFormat);
 
         return $slug;
