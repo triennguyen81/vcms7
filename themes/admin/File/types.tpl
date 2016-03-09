@@ -21,9 +21,13 @@
                 <input type="text" class="form-control" name="file_types_name" value="{{ fileType.getName }}" />
             </div>
             <div class="form-group">
-                <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_extensions',"Phần mở rộng của file") }}</label>
-                <textarea class="form-control" name="file_types_extensions">{{ fileType.getExtensions }}</textarea>
-                <p class="help-block">{{ LANG.t(REQUEST.vs(0) ~ '_types_extensions_help',"Các phần mở rộng phải được viết cách nhau bởi dấu phẩy") }}</p>
+                <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_extension',"Phần mở rộng của file") }}</label>
+                <input type="text" class="form-control" name="file_types_extensions" value="{{ fileType.getExtension }}" />
+                <p class="help-block">{{ LANG.t(REQUEST.vs(0) ~ '_types_extension_help',"Chỉ chấp nhận các ký tự chữ và số") }}</p>
+            </div>
+            <div class="form-group">
+                <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_mime_type',"Mime type") }}</label>
+                <input type="text" class="form-control" name="file_types_mime_type" value="{{ fileType.getMimeType }}" />
             </div>
             <div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_icon',"Biểu tượng") }}</label>
