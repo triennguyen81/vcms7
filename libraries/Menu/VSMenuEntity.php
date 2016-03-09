@@ -28,6 +28,22 @@ class VSMenuEntity extends VSBinaryTreeEntity
         parent::__construct();
     }
 
+    public function getPath() {
+        if(empty($this->getObjectType()) || empty($this->getItemId())) {
+            return $this->getUrl();
+        }
+
+        try {
+            $modelName = VS.ucfirst($this->getObjectType()).MODEL;
+            $model = VSModel::getInstance()->load($modelName);
+            $item = $model->getItem($this->getItemId());
+            return $item->getItemSlug();
+        }
+        catch(VSException $e) {
+            return $this->getUrl();
+        }
+    }
+
     public function setUrl($url = "#")
     {
         if (!$url) {
