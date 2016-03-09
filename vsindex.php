@@ -8,6 +8,7 @@
 define('VS_VCMS', true);
 //Load main file
 require 'main.php';
+VSPath::getInstance()->check();
 //Public
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
