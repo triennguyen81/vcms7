@@ -1,5 +1,80 @@
 {% extends 'layout.tpl' %}
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
+{% block breadcrumb %}
+	<li>
+		<a href="{{ BASE_ADMIN }}" title="{{ LANG.t('global_home', 'Home') }}">
+			<i class="fa fa-dashboard"></i> {{ LANG.t('global_home', 'Home') }}
+		</a>
+	</li>
+	<li>
+		<a href="{{ MODULE_URL }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }}">
+			{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }}
+		</a>
+	</li>
+	<li class="active">Thư mục gốc</li>
+{% endblock breadcrumb %}
+{% block custom_css %}{% endblock custom_css %}
 {% block body %}
+<div class="col-md-12">
+	<div class="box box-info">
+        <div class="box-header with-border">
+			<div class="pull-left">
+				<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload" enctype="multipart/form-data">
+					<div class="btn btn-default btn-file">
+						<i class="fa fa-upload"></i> {{ LANG.t(REQUEST.vs(0) ~ '_upload_file',"Upload file") }}
+						<input id="files_to_upload" type="file" name="files[]" multiple="">
+					</div>				
 
+					<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_add_folder',"Add new folder") }}">
+						<i class="fa fa-plus"></i> <i class="fa fa-folder-open"></i>
+					</button>
+				</form>
+			</div><!-- .pull-left -->
+			<div class="pull-right">
+				<input class="form-control" placeholder="Text filter..."></input>
+			</div>
+
+			<div class="clearfix"></div>
+
+			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
+			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t(REQUEST.vs(0) ~ '_start_upload',"Start upload") }}</button>
+		</div><!-- .box-header -->
+		<div class="box-body">
+
+		</div><!-- .box-body -->
+		<div class="box-footer">
+
+		</div><!-- .box-footer -->
+	</div><!-- .box-info -->
+</div>
 {% endblock body %}
+{% block custom_js %}
+<script type="text/javascript">
+$(document).ready(function(){
+	$('#files_to_upload').change(function(){
+		var input = document.getElementById("files_to_upload");
+		var ul = document.getElementById("list_file_input");
+
+		while (ul.hasChildNodes()) {
+			ul.removeChild(ul.firstChild);
+		}
+
+		for (var i = 0; i < input.files.length; i++) {
+			var li = document.createElement("li");
+			li.setAttribute('class', 'list-group-item');
+			li.innerHTML = input.files[i].name;
+			ul.appendChild(li);
+		}
+
+		if(ul.hasChildNodes()) {
+			$('#start_upload').show();
+		}
+	});
+
+	$('#start_upload').click(function(){
+		$('#form_upload_files').submit();
+	});
+});
+
+</script>
+{% endblock custom_js %}

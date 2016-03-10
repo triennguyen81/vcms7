@@ -110,6 +110,11 @@ class VSFileBackendController extends VSControllerBackend
         $this->postMultiUpdate('/types');
     }
 
+    public function postUpload()
+    {
+        ddd($_FILES);
+    }
+
     public function delete()
     {
         $id = $this->request->vs(3);
