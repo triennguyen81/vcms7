@@ -23,18 +23,20 @@ class VSMenuBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model     = VSModel::getInstance()->load($this);
+        $this->modelMenu = VSModel::getInstance()->load("VSPathModel");
     }
 
     public function index()
     {
-        $list = $this->model->getTree();
-        //s($list);exit;
+        $list   = $this->model->getTree();
         $levels = $this->model->getLevels();
-        //s($levels);exit;
+        $paths  = $this->modelMenu->getAll();
+
         $this->view->make(array(
             'list'   => $list,
             'levels' => $levels,
+            'paths'  => $paths,
         ));
     }
 
@@ -78,10 +80,12 @@ class VSMenuBackendController extends VSControllerBackend
             $data   = $this->model->getItem($id);
             $list   = $this->model->getTree();
             $levels = $this->model->getLevels();
+            $paths  = $this->modelMenu->getAll();
 
             $this->view->render('menu/index', array(
                 'list'   => $list,
                 'levels' => $levels,
+                'paths'  => $paths,
                 'data'   => $data,
                 'edit'   => true,
             ));

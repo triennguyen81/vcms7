@@ -47,7 +47,11 @@
                 </div>
                 <div class="form-group">
                     <label for="menus_url">{{ LANG.t('menus_url','Link') }}</label>
-                    <input type="text" class="form-control" id="menus_url" name="menus_url" placeholder="" value="{{ data.getUrl }}"/>
+                    <select class="form-control select2" id="menus_url" name="menus_url">
+                        {% for key, row in paths %}
+                        <option value="{{ row.getAlias }}"{% if row.getAlias == data.getUrl %} selected{% endif %}>{{ row.getAlias }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
                 <div class="form-group">
                     <label for="menus_target">{{ LANG.t('menus_target','Cách mở') }}</label>
