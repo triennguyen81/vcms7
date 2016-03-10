@@ -227,11 +227,11 @@ class VSSettingBackend extends VSModelBackend
         if (empty($listSettingIds) || !is_array($listSettingIds)) {
             return false;
         }
-
+        // ddd($groupId, $listSettingIds);
         foreach ($listSettingIds as $k => $v) {
             $this->update(
                 array('settings_setting_groups_id' => $groupId),
-                array('settings_id', $v)
+                array('settings_id' => $v)
             );
         }
 

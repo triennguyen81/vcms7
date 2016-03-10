@@ -30,7 +30,7 @@ require VS_CONFIG_PATH . 'constants.php';
 
 //Prevent access direct to this file
 if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
-    Header('Location: index' . PHP_EXT);
+    Header('Location: vsindex' . PHP_EXT);
     exit();
 }
 
