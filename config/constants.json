@@ -10,6 +10,7 @@
         "Category",
         "Helper",
         "Article",
-        "Path"
+        "Path",
+        "Permission"
     ]
 }
