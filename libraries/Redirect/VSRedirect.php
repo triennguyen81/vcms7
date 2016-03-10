@@ -49,7 +49,11 @@ class VSRedirect
             }
             header("location: " . BASE_URL . BASE_ADMIN . $uri);
         } else {
-            header("location: " . BASE_URL . $path);
+            if ($path == '/') {
+                header("location: " . BASE_URL);
+            } else {
+                header("location: " . BASE_URL . $path);
+            }
         }
         exit();
     }

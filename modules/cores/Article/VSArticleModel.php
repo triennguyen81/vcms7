@@ -51,7 +51,7 @@ class VSArticleModel extends VSModelBackend
         return $this->__data;
     }
 
-    public static function getByCategory($id = 0, $active = false)
+    public function getByCategory($id = 0, $active = false)
     {
         $elements = array();
         $where    = array();

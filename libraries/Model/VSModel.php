@@ -151,9 +151,14 @@ class VSModel
         $order   = empty($elms['order']) ? "" : "ORDER BY " . $elms['order'];
 
         $whereSQL = "";
+        $count    = 1;
         foreach ($where as $k => $v) {
+            if ($count == 2) {
+                $whereSQL .= " AND ";
+            }
             $whereSQL .= "`" . $k . "`=";
             $whereSQL .= is_int($v) ? $v : $this->doQuote($v);
+            $count++;
         }
         $totalRow = $this->count($whereSQL);
 
@@ -255,9 +260,9 @@ class VSModel
      * @param  string $field
      * @return array
      */
-    protected function max($field,$where=array())
+    protected function max($field, $where = array())
     {
-        return $this->__db->max($this->_tableName, $field,$where);
+        return $this->__db->max($this->_tableName, $field, $where);
     }
 
     /**

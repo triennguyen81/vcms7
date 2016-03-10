@@ -25,4 +25,15 @@ class VSArticleEntity extends VSEntity
     {
         $this->__lang = VSLanguageBackend::getInstance();
     }
+
+    public function getLink()
+    {
+        return BASE_URL . "article/detail/" . $this->getSlug();
+    }
+
+    public function getDate()
+    {
+        $arr = explode(" ", $this->getCreatedAt());
+        return !empty($arr[0]) ? $arr[0] : '';
+    }
 }

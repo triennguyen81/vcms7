@@ -11,6 +11,7 @@ class VSArticleCategoryModel extends VSBinaryTree
     protected $_fieldPrefix    = 'categories_';
     protected $_currentType    = 'article';
     private $__data            = array();
+    private $__moduleName      = "article";
 
     /**
      * GetInstance
@@ -33,6 +34,7 @@ class VSArticleCategoryModel extends VSBinaryTree
         self::_setFieldPrefix($this->_fieldPrefix);
 
         $this->_entity = VSEntity::getInstance()->load($this);
+        $this->_entity->setModuleName($this->__moduleName);
     }
 
     public function getTree()
@@ -65,6 +67,19 @@ class VSArticleCategoryModel extends VSBinaryTree
         return $item;
     }
 
+    public function getCategoryBySlug($slug)
+    {
+        $data = $this->get(array(), array($this->_fieldPrefix . "slug" => $slug));
+        if (empty($data)) {
+            throw new VSException("Không tìm thấy Danh mục với slug được cung cấp", 'categories_not_exist');
+        }
+
+        $item                         = clone $this->_entity->init(current($data));
+        $this->__data[$item->getId()] = $item;
+
+        return $item;
+    }
+
     public function insertCategory($data = array())
     {
         $item = clone $this->_entity->init($data);
@@ -80,8 +95,9 @@ class VSArticleCategoryModel extends VSBinaryTree
         // Check if this entity has slug field, insert to path
         if ($this->_entity->hasField('slug')) {
             try {
+                VSPath::getInstance()->setActionName('category');
                 $languageId      = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
-                $realPath        = strtolower($this->_entity->getModuleName()) . "/detail/" . $id;
+                $realPath        = strtolower($this->_entity->getModuleName()) . "/category/" . $id;
                 $aliasPath       = $this->_entity->getItemSlug();
                 $itemSlug        = VSPath::getInstance()->getOriginalSlug($this->_entity->getSlug());
                 $duplicatedCount = VSPath::getInstance()->getDuplicatedCount($itemSlug);
@@ -95,6 +111,7 @@ class VSArticleCategoryModel extends VSBinaryTree
                 );
 
                 VSPath::getInstance()->add($pathData);
+                VSPath::getInstance()->setActionName('detail');
             } catch (VSException $e) {
                 $this->back();
                 throw $e;
@@ -140,6 +157,7 @@ class VSArticleCategoryModel extends VSBinaryTree
 
         // Check if this entity has slug field, processing update to path
         if ($this->_entity->hasField('slug')) {
+            VSPath::getInstance()->setActionName('category');
             // Get new item slug
             $currentSlug = $item->getSlug();
 
@@ -160,7 +178,7 @@ class VSArticleCategoryModel extends VSBinaryTree
                 try {
                     // Path has been deleted some where?
                     $pathData['paths_languages_id'] = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
-                    $pathData['paths_real']         = strtolower($this->_entity->getModuleName()) . "/detail/" . $id;
+                    $pathData['paths_real']         = strtolower($this->_entity->getModuleName()) . "/category/" . $id;
 
                     VSPath::getInstance()->add($pathData);
                 } catch (VSException $e) {
@@ -183,6 +201,7 @@ class VSArticleCategoryModel extends VSBinaryTree
                     );
                 }
             }
+            VSPath::getInstance()->setActionName('detail');
         }
         $this->end();
         return true;
