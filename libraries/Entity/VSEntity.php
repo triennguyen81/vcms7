@@ -15,6 +15,11 @@ class VSEntity
 
     protected $_id = null;
 
+    public function setModuleName($name)
+    {
+        $this->__moduleName = $name;
+    }
+
     public function getModuleName()
     {
         return $this->__moduleName;

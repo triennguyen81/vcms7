@@ -24,7 +24,8 @@ class VSArticlePublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model         = VSModel::getInstance()->load($this);
+        $this->modelCategory = VSModel::getInstance()->load($this, "VSArticleCategoryModel");
     }
 
     public function home()
@@ -34,20 +35,16 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function category()
     {
-        $id = $this->request->vs(2);
+        $slug = $this->request->vs(2);
 
-        try {
-            $list   = $this->model->getByCategory($id, 1);
-            $paging = $this->model->getPagingElements();
+        $item   = $this->modelCategory->getCategoryBySlug($slug);
+        $list   = $this->model->getByCategory($item->getId(), 1);
+        $paging = $this->model->getPagingElements();
 
-            $this->view->render('article/article', array(
-                'list'   => $list,
-                'paging' => $paging,
-            ));
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            VSRedirect::to('/');
-        }
+        $this->view->render('article/list', array(
+            'list'   => $list,
+            'paging' => $paging,
+        ));
     }
 
     public function detail()

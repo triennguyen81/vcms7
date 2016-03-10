@@ -152,6 +152,20 @@ class VSArticleBackendController extends VSControllerBackend
         }
     }
 
+    public function postUpdateFieldCategory()
+    {
+        $id    = $this->request->post('pk');
+        $name  = $this->request->post('name');
+        $value = $this->request->post('value');
+
+        try {
+            $this->categoryModel->updateField($id, $name, $value);
+            echo 'true';
+        } catch (VSException $e) {
+            echo $e->message();
+        }
+    }
+
     public function deleteCategory()
     {
         $id = $this->request->vs(2);
@@ -337,15 +351,6 @@ class VSArticleBackendController extends VSControllerBackend
                 'edit'       => true,
             ));
         }
-    }
-
-    public function postUpdateField()
-    {
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
-
-        return $this->model->updateField($id, $name, $value);
     }
 
     public function delete()

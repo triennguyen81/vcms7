@@ -13,7 +13,7 @@
 		doSlug();
     });
 	$('.inputSlug').typeWatch({
-		wait: 750,
+		wait: 1000,
 		captureLength: 2,
 		callback: function(value) {
 			doSlug();

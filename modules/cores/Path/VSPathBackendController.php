@@ -36,7 +36,7 @@ class VSPathBackendController extends VSControllerBackend
         $pathData = $this->validate->run($this->request->post(), array(
             'paths_real' => 'required',
             'paths_alias'  => 'required',
-        ), false);
+        ));
 
         if ($pathData === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -102,7 +102,7 @@ class VSPathBackendController extends VSControllerBackend
         $pathData = $this->validate->run($this->request->post(), array(
             'paths_real' => 'required',
             'paths_alias'  => 'required',
-        ), false);
+        ));
 
         $paths = $this->model->getAll();
         $paging  = $this->model->getPagingElements();

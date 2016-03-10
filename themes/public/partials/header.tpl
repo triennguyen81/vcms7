@@ -55,7 +55,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-2 col-lg-2">
-                    <a id="logo" href="?p=home"><img class="img-responsive" src="{{ PUBLIC_ASSETS_URL }}img/logo.png" alt=""/></a>
+                    <a id="logo" href=""><img class="img-responsive" src="{{ PUBLIC_ASSETS_URL }}img/logo.png" alt=""/></a>
                 </div>
 
                 <div class="col-md-4 col-lg-5 wrap-search">
