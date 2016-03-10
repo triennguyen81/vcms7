@@ -43,11 +43,19 @@ class VSFileBackendController extends VSControllerBackend
     {
         $id       = intval(VSRequest::vs(2));
         $fileType = $id ? $this->model->getItem($id) : array();
-        $postData = $this->validate->run($this->request->post(), array(
-            'file_types_name'       => 'required',
-            'file_types_extensions' => 'required|regex,/[a-zA-Z0-9]+/',
-            'file_types_icon'       => 'required',
+        $this->validate->filterRules(array(
+            'file_types_mime_type' => 'sanitize_string',
+            'file_types_order'     => 'intval',
+            'file_types_status'    => 'intval',
         ));
+        $postData = $this->validate->run($this->request->post(),
+            array(
+                'file_types_name'      => 'required',
+                'file_types_extension' => 'required|alpha_numeric',
+                'file_types_mime_type' => 'required',
+                'file_types_icon'      => 'required',
+            )
+        );
 
         if ($postData === false) {
             $this->setErrors($this->validate->getErrors($this));

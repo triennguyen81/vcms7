@@ -52,12 +52,12 @@
                 <label>{{ LANG.t('adminmenu_status',"Trạng thái") }}</label>
                 <div class="radio">
                     <label>
-                        <input type="radio" name="admin_menus_status" value="1"{{ menudata.admin_menus_status ? 'checked="checked"' }} /> {{ LANG.t('global_enable',"Kích hoạt") }}
+                        <input type="radio" name="admin_menus_status" value="1"{{ menudata.admin_menus_status or menudata.admin_menus_status is not defined ? 'checked="checked"' }} /> {{ LANG.t('global_enable',"Kích hoạt") }}
                     </label>
                 </div>
                 <div class="radio">
                     <label>
-                        <input type="radio" name="admin_menus_status" value="0"{{ menudata.admin_menus_status ? '' : 'checked="checked"' }} /> {{ LANG.t('global_disable',"Vô hiệu hóa") }}
+                        <input type="radio" name="admin_menus_status" value="0"{{ menudata.admin_menus_status is defined and menudata.admin_menus_status == 0 ? 'checked="checked"' }} /> {{ LANG.t('global_disable',"Vô hiệu hóa") }}
                     </label>
                 </div>
             </div>
@@ -68,7 +68,7 @@
                 {% else %}{{ LANG.t('adminmenu_edit_btn',"Sửa") }}{% endif %}
             </button>
             {% if not edit %}<button type="reset" class="btn btn-default pull-right">{{ LANG.t('adminmenu_cancel_btn',"Bỏ qua") }}</button>
-            {% else %}<button type="submit" name="cancel" value="1" class="btn btn-default pull-right">{{ LANG.t('adminmenu_cancel_btn',"Bỏ qua") }}</button>{% endif %}
+            {% else %}<a href="{{ MODULE_URL }}types" class="btn btn-default pull-right" title="{{ LANG.t('global_cancel_button',"Bỏ qua") }}">{{ LANG.t('global_cancel_button',"Bỏ qua") }}</button>{% endif %}
         </div><!-- .box-footer -->
     </div>
     </form>

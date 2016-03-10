@@ -17,16 +17,16 @@
         </div>
         <div class="box-body">
             <div class="form-group">
-                <label>{{ LANG.t(REQUEST.vs(0) ~ '_type_name',"Tên loại file") }}</label>
+                <label>{{ LANG.t(REQUEST.vs(0) ~ '_type_name',"Tên loại file") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
                 <input type="text" class="form-control" name="file_types_name" value="{{ fileType.getName }}" />
             </div>
             <div class="form-group">
-                <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_extension',"Phần mở rộng của file") }}</label>
-                <input type="text" class="form-control" name="file_types_extensions" value="{{ fileType.getExtension }}" />
+                <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_extension',"Phần mở rộng của file") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
+                <input type="text" class="form-control" name="file_types_extension" value="{{ fileType.getExtension }}" />
                 <p class="help-block">{{ LANG.t(REQUEST.vs(0) ~ '_types_extension_help',"Chỉ chấp nhận các ký tự chữ và số") }}</p>
             </div>
             <div class="form-group">
-                <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_mime_type',"Mime type") }}</label>
+                <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_mime_type',"Mime type") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
                 <input type="text" class="form-control" name="file_types_mime_type" value="{{ fileType.getMimeType }}" />
             </div>
             <div class="form-group">
@@ -41,13 +41,13 @@
             <div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_status',"Trạng thái") }}</label>
                 <div class="radio">
-                    <label>
-                        <input type="radio" name="file_types_status" value="1"{{ fileType.getStatus ? 'checked="checked"' }} /> {{ LANG.t('global_enable',"Kích hoạt") }}
+                    <label class="no-padding">
+                        <input class="minimal" type="radio" name="file_types_status" value="1"{{ fileType.getStatus or fileType.getStatus is not defined ? 'checked="checked"' }} /> {{ LANG.t('global_enable',"Kích hoạt") }}
                     </label>
                 </div>
                 <div class="radio">
-                    <label>
-                        <input type="radio" name="file_types_status" value="0"{{ fileType.getStatus ? '' : 'checked="checked"' }} /> {{ LANG.t('global_disable',"Vô hiệu hóa") }}
+                    <label class="no-padding">
+                        <input class="minimal" type="radio" name="file_types_status" value="0"{{ fileType.getStatus is defined and fileType.getStatus == 0 ? 'checked="checked"' }} /> {{ LANG.t('global_disable',"Vô hiệu hóa") }}
                     </label>
                 </div>
             </div>
@@ -58,7 +58,7 @@
                 {% else %}{{ LANG.t('global_edit',"Sửa") }}{% endif %}
             </button>
             {% if not fileType.getId %}<button type="reset" class="btn btn-default pull-right">{{ LANG.t('global_reset_button',"Nhập lại") }}</button>
-            {% else %}<button type="submit" name="cancel" value="1" class="btn btn-default pull-right">{{ LANG.t('global_cancel_button',"Bỏ qua") }}</button>{% endif %}
+            {% else %}<a href="{{ MODULE_URL }}types" class="btn btn-default pull-right" title="{{ LANG.t('global_cancel_button',"Bỏ qua") }}">{{ LANG.t('global_cancel_button',"Bỏ qua") }}</a>{% endif %}
         </div>
     </div>
     </form>
@@ -88,7 +88,7 @@
                             <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ type.getId }}">
                         </td>
                         <td>{{ type.getName }}</td>
-                        <td>{{ type.getExtensions }}</td>
+                        <td>{{ type.getExtension }}</td>
                         <td>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ type.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ type.getId }}" />
