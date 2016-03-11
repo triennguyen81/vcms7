@@ -63,11 +63,23 @@ class VSMenuBackendController extends VSControllerBackend
         VSRedirect::to('menu');
     }
 
+    private function __getChosenMenuId() {
+        $menuId = VSCookie::get('chosen_menu');
+
+        if(empty($menuId)) {
+            $menuId = $this->model->getFirstMenuId();
+            $this->__chooseMenu($menuId);
+        }
+
+        return $menuId;
+    }
+
     public function index()
     {
         $menus = $this->model->getMenus();
-        $list   = $this->model->getTree();
-        $levels = $this->model->getLevels();
+        $chosenMenuId = $this->__getChosenMenuId();
+        $list   = $this->model->getDescendants($chosenMenuId);
+        $levels = $this->model->getLevels($chosenMenuId);
         $paths  = $this->modelMenu->getAll();
 
         $this->view->make(array(
@@ -75,6 +87,7 @@ class VSMenuBackendController extends VSControllerBackend
             'list'   => $list,
             'levels' => $levels,
             'paths'  => $paths,
+            'chosenid' => $chosenMenuId
         ));
     }
 
@@ -98,7 +111,7 @@ class VSMenuBackendController extends VSControllerBackend
 
         try {
             $this->model->insertMenu($data);
-            $msg = $this->lang->t('menus_add_success', "Thêm menu mới thành công!");
+            $msg = $this->lang->t('menu_add_success', "Thêm menu mới thành công!");
             $this->setMessage($msg);
             VSRedirect::to('menu');
         } catch (VSException $e) {

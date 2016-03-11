@@ -2,14 +2,14 @@
 /**
  * Class VSBinaryTreeItem
  */
-// require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeItem.php";
 
 class VSBinaryTree extends VSModelBackend
 {
     protected $_primaryKey  = '';
     protected $_keyField    = '';
     protected $_fieldPrefix = '';
-    protected $_currentLang = 'vi'; // just for testing can delete later
+    protected $_currentLang = 'vi';
+    protected $_descendants = array();
     protected $_currentType = ''; // just for testing can delete later
 
     public function __construct()
@@ -194,6 +194,8 @@ class VSBinaryTree extends VSModelBackend
     {
         $node = $this->_getNode($nodeId);
 
+        if(isset($this->_descendants[$nodeId])) return $this->_descendants[$nodeId];
+        
         $treeIds = array();
 
         // Now getting all children of root
@@ -210,10 +212,9 @@ class VSBinaryTree extends VSModelBackend
             $this->_items[$treeItem->getId()] = $treeItem;
         }
 
-        // Nam edited
-        /*if (count($treeIds) < 1) {
-        throw new VSException(__METHOD__ . " - Node with specified id has no descendants");
-        }*/
+        if (count($treeIds) > 0) {
+            $this->_descendants[$nodeId] = $treeIds;
+        }
 
         return $treeIds;
     }
@@ -257,11 +258,11 @@ class VSBinaryTree extends VSModelBackend
      */
     protected function _getLevels($nodeId = 2)
     {
-        $nodeData = $this->get(array(), array($this->_keyField => "@" . $this->_currentType));
-        if (!empty($nodeData)) {
-            $node   = clone $this->_entity->init(current($nodeData));
-            $nodeId = $node->getId();
-        }
+        // $nodeData = $this->get(array(), array($this->_keyField => "@" . $this->_currentType));
+        // if (!empty($nodeData)) {
+        //     $node   = clone $this->_entity->init(current($nodeData));
+        //     $nodeId = $node->getId();
+        // }
 
         $node = $this->_getNode($nodeId);
 
@@ -493,7 +494,7 @@ class VSBinaryTree extends VSModelBackend
     }
 
     /**
-     * Create a tree from the database data. 
+     * Create a tree from the database data.
      * @return a tree array sorted by left
      */
     protected function _getTree()

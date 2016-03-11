@@ -31,6 +31,21 @@ class VSMenuModel extends VSMenu
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function getDescendants($menuId) {
+        $descendantIds = $this->_getDescendants($menuId);
+        $descendants = array();
+        foreach($descendantIds as $id) {
+            $descendants[$id] = $this->_items[$id];
+        }
+
+        return $descendants;
+    }
+
+    public function getFirstMenuId() {
+        $rootId = $this->_getRoot();
+        return $this->_getFirstChild($rootId);
+    }
+
     public function getRootId() {
         return $this->_getRoot();
     }
@@ -57,9 +72,9 @@ class VSMenuModel extends VSMenu
         return $this->_menuTree;
     }
 
-    public function getLevels()
+    public function getLevels($menuId)
     {
-        return $this->_getLevels();
+        return $this->_getLevels($menuId);
     }
 
     public function insertMenu($data = array())

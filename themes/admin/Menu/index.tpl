@@ -15,7 +15,7 @@
                     <div class="col-sm-8">
                         <select class="form-control" name="menus_id">
                         {% for menu in menus %}
-                            <option value="{{ menu.getId }}">{{ menu.getTitle }}</option>
+                            <option value="{{ menu.getId }}"{% if menu.getId == chosenid %} selected{% endif %}>{{ menu.getTitle }}</option>
                         {% endfor %}
                         </select>
                     </div>
@@ -52,8 +52,8 @@
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">
-                {% if not edit %}{{ LANG.t('menu_create_title',"Tạo Menu mới") }}
-                {% else %}{{ LANG.t('menu_edit_title',"Chỉnh sửa Menu: ") }} <b>{{ data.getTitle }}</b>{% endif %}
+                {% if not edit %}{{ LANG.t('menu_create_title',"Tạo Mục Menu Mới") }}
+                {% else %}{{ LANG.t('menu_edit_title',"Chỉnh sửa Mục Menu: ") }} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
         </div>
         <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
@@ -66,7 +66,7 @@
                     <label>{{ LANG.t('menu_parent_id',"Menu cha") }} <small class="label bg-red">{{ LANG.t('menu_required', 'Bắt buộc') }}</small></label>
                     <select class="form-control select2" id="menus_parent_id" name="menus_parent_id">
                         {% for key, row in list %}
-                        <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getMenuTitle(levels[key]) }}</option>
+                        <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getMenuTitle(levels[key]-1) }}</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -146,7 +146,7 @@
                     {% if not row.isRoot %}
                     <tr>
                         <td>{{ row.getId }}</td>
-                        <td><a href="#" id="menus_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getMenuTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getMenuTitle(levels[key]) }}</a></td>
+                        <td><a href="#" id="menus_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getMenuTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getMenuTitle(levels[key]-1) }}</a></td>
                         {% if ADMIN.hasPermission('menu/edit') %}
                         <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('menu_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('menu_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
