@@ -51,6 +51,14 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('order')->setInt(10)->defaultValue(1)->addComment('Thứ tự loại file')
             ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng loại file (Bật | Tắt)')
             ->addCreatedAt()->addUpdatedAt()
+            ->addTable('files')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('name')->setVarchar(255)->addComment('Tên file, không tính phần mở rộng')
+            ->addColumn('extension')->setVarchar(20)->addComment('Phần đuôi mở rộng của file')
+            ->addColumn('size')->setInt(11)->unsigned()->notNull()->addComment('Dung lượng của file')
+            ->addColumn('categories_id')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Id của Danh mục')
+            ->addColumn('types_id')->setInt(11)->unsigned()->notNull()
+            ->addColumn('real_folder')->setDate()->notNull()->addComment('Thư mục thực chứa file')
+            ->addCreatedAt()->addUpdatedAt()
         // ->addForeignKey('test3_id','id','test3')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         // Just sample functions

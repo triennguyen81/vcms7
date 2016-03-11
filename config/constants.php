@@ -89,6 +89,10 @@ define('VS_PUBLIC_THEME_PATH', VS_THEME_PATH . 'public' . DS);
 define('VS_VENDOR_THEME_PATH', VS_THEME_PATH . 'vendor' . DS);
 //Upload path constant
 define('VS_UPLOAD_PATH', VS_ROOT_PATH . 'uploads' . DS);
+//Upload files path constant
+define('VS_UPLOAD_FILES_PATH', VS_UPLOAD_PATH . 'files' . DS);
+//Upload files url
+define('VS_UPLOAD_FILES_URL', BASE_URL . 'upload/files/');
 //Please do not change this value
 define('VS_REST_URL', 'http://rest.vietsol.net/');
 //Vardump library file
