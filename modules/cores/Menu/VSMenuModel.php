@@ -6,7 +6,6 @@
 class VSMenuModel extends VSMenu
 {
     private static $__instance = null;
-    private $__data            = array();
     protected $_menuTree;
 
     /**
@@ -41,25 +40,6 @@ class VSMenuModel extends VSMenu
     public function getLevels()
     {
         return $this->_getLevels();
-    }
-
-    public function getMenu($id = 0)
-    {
-        $id = intval($id);
-
-        if (isset($this->__data[$id])) {
-            return $this->__data[$id];
-        }
-
-        $data = $this->get(array(), array($this->_primaryKey => $id));
-        if (empty($data)) {
-            throw new VSException("Không tìm thấy menu với id được cung cấp", 'menus_not_exist');
-        }
-
-        $item                         = clone $this->_entity->init(current($data));
-        $this->__data[$item->getId()] = $item;
-
-        return $item;
     }
 
     public function insertMenu($data = array())
@@ -102,14 +82,16 @@ class VSMenuModel extends VSMenu
         return true;
     }
 
-    public function deleteMenu($id = 0)
+    public function remove($id = 0)
     {
-        // Error deleting?
-        if (!$this->_deleteNode($id)) {
+        try {
+            $this->_deleteNode($id);
+        }
+        catch(VSException $e) {
             throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu menu", 'menus_delete_error');
         }
 
-        unset($this->__data[$id]);
+        unset($this->_items[$id]);
 
         return true;
     }

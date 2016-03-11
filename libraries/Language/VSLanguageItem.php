@@ -141,7 +141,7 @@ class VSLanguageItem extends VSModelBackend
             return $value;
         }
 
-        $this->set($key,$defaultValue);
+        $this->set($this->_languageId, $this->_langType, $key,$defaultValue);
         return $defaultValue;
     }
 
