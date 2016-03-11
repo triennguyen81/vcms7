@@ -101,7 +101,7 @@ $(document).ready(function(){
 function initSettingsFieldType() {
 	var settings_field_type = $('#settings_field_type');
 
-	if (settings_field_type.val() == 'radio') {
+	if (settings_field_type.val() == 'list_option') {
 		$('#input_list_option textarea').attr('name', 'settings_field_type');
 		$('#input_list_option').show();
 	} else {

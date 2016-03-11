@@ -132,19 +132,4 @@ class VSMenuBackendController extends VSControllerBackend
             ));
         }
     }
-
-    public function delete()
-    {
-        $id = $this->request->vs(2);
-
-        try {
-            $item = $this->model->getMenu($id);
-            $this->model->deleteMenu($id);
-            $msg = sprintf($this->lang->t('menus_delete_success', "Menu %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
-            $this->setMessage($msg);
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-        }
-        VSRedirect::to('menu');
-    }
 }

@@ -37,6 +37,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Quản lý file')->setIcon('file')
+            ->addMenu('Thư mục gốc', 'index')->setIcon('folder')
             ->addMenu('Loại file', 'types')->setIcon('list');
         // Adding settings
 
