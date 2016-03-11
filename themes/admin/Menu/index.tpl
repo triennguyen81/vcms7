@@ -2,10 +2,50 @@
 {% block header %}{{ LANG.t('menu_header',"Quản lý Menu") }}{% endblock %}
 {% block body %}
 {% if ADMIN.hasPermission('menu/index') %}
-<div class="col-md-12">
-    {{ LANG.t('menu_choose_menu',"Chọn menu để chỉnh sửa") }}:
-</div>
 <div class="col-md-6">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#tab_1" data-toggle="tab">{{ LANG.t('menu_choose_menu',"Chọn menu để chỉnh sửa") }}</a></li>
+            <li><a href="#tab_2" data-toggle="tab">{{ LANG.t('menu_or_create_new',"Hoặc tạo menu mới") }}</a></li>
+        </ul>
+        <div class="tab-content">
+            <div class="tab-pane active" id="tab_1">
+                <div class="row">
+                    <form id="frmch" name="frmch" role="form" action="{{ MODULE_URL }}choose" method="post">
+                    <div class="col-sm-8">
+                        <select class="form-control" name="menus_id">
+                        {% for menu in menus %}
+                            <option value="{{ menu.getId }}">{{ menu.getTitle }}</option>
+                        {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-4">
+                        <button type="submit" class="btn btn-primary">{{ LANG.t('menu_btn_choose','Chọn') }}</button>
+                    </div>
+                    </form>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab_2">
+                <div class="row">
+                    <div class="form-group">
+                        <form id="frmam" name="frmam" role="form" class="form-horizontal" action="{{ MODULE_URL }}add" method="post">
+                        <label class="col-sm-2 control-label" for="c_menus_title">{{ LANG.t('menu_title',"Tiêu đề") }}</label>
+                        <div class="col-sm-3">
+                            <input class="form-control" type="text" id="c_menus_title" name="menus_title" />
+                        </div>
+                        <label class="col-sm-2 control-label" for="c_menus_title">{{ LANG.t('menu_key',"Khoá") }}</label>
+                        <div class="col-sm-3">
+                            <input class="form-control" type="text" id="c_menus_key" name="menus_key" />
+                        </div>
+                        <div class="col-sm-2">
+                            <button type="submit" class="btn btn-primary">{{ LANG.t('menu_btn_add','Thêm') }}</button>
+                        </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <!-- Default box -->
     <div class="box">
         <div class="box-header with-border">

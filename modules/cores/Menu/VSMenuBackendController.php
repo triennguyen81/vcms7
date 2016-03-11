@@ -27,13 +27,51 @@ class VSMenuBackendController extends VSControllerBackend
         $this->modelMenu = VSModel::getInstance()->load("VSPathModel");
     }
 
+    public function postAdd() {
+        $data = $this->validate->run($this->request->post(), array(
+            'menus_title'   => 'required',
+            'menus_key'     => 'required'
+        ));
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            VSRedirect::to('menu');
+        }
+
+        try {
+            $data['menus_parent_id'] = $this->model->getRootId();
+            $data['menus_status'] = 1;
+            $menuId = $this->model->insertMenu($data);
+            $msg = $this->lang->t('menus_add_success', "Thêm menu mới thành công!");
+            $this->setMessage($msg);
+            $this->__chooseMenu($menuId);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+        VSRedirect::to('menu');
+    }
+
+    private function __chooseMenu($menuId) {
+        $mins = 24*60*30;
+        VSCookie::make('chosen_menu',$menuId,$mins);
+    }
+
+    public function postChoose() {
+        $menuId = $this->request->post('menus_id');
+        $this->__chooseMenu($menuId);
+
+        VSRedirect::to('menu');
+    }
+
     public function index()
     {
+        $menus = $this->model->getMenus();
         $list   = $this->model->getTree();
         $levels = $this->model->getLevels();
         $paths  = $this->modelMenu->getAll();
 
         $this->view->make(array(
+            'menus'  => $menus,
             'list'   => $list,
             'levels' => $levels,
             'paths'  => $paths,

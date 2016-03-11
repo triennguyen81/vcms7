@@ -31,6 +31,26 @@ class VSMenuModel extends VSMenu
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function getRootId() {
+        return $this->_getRoot();
+    }
+
+    /**
+     * Getting top level menus under language root
+     * @return array - top level menus
+     */
+    public function getMenus() {
+        $rootId = $this->_getRoot();
+        $childrenIds = $this->_getFirstNChildren($rootId);
+
+        $menus = array();
+        foreach($childrenIds as $id) {
+            $menus[] = $this->_items[$id];
+        }
+
+        return $menus;
+    }
+
     public function getTree()
     {
         $this->_menuTree = $this->_getTree();

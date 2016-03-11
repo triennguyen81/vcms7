@@ -493,7 +493,7 @@ class VSBinaryTree extends VSModelBackend
     }
 
     /**
-     * Create a tree from the database data. It’s possible to use a default tree or use custom classes/functions (it must extends the class BinaryTreeItem)
+     * Create a tree from the database data. 
      * @return a tree array sorted by left
      */
     protected function _getTree()
