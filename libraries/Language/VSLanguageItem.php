@@ -167,20 +167,20 @@ class VSLanguageItem extends VSModelBackend
         return $langItem;
     }
 
-    public function set($key,$value="") {
-        if(empty($key)) {
+    public function set($languageId, $langType, $key,$value="") {
+        if(empty($key) || empty($languageId) || empty($langType)) {
             throw new VSException(__METHOD__." - Key, language id, language type must be specified to set language item");
         }
 
         $langGroup = strstr($key,"_",true);
-        $langItem = $this->getLangItem($key,$this->_langType,$this->_languageId);
+        $langItem = $this->getLangItem($key,$langType,$languageId);
 
         // If this item not existed, insert it
         if(empty($langItem)) {
             $itemData = array(
-                $this->_fieldPrefix.'languages_id' => $this->_languageId,
+                $this->_fieldPrefix.'languages_id' => $languageId,
                 $this->_fieldPrefix.'group' => $langGroup,
-                $this->_fieldPrefix.'type'  => $this->_langType=='admin'?0:1,
+                $this->_fieldPrefix.'type'  => $langType=='admin'?0:1,
                 $this->_fieldPrefix.'key'   => $key,
                 $this->_fieldPrefix.'value' => $value
             );
