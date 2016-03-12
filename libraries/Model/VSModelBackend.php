@@ -38,7 +38,7 @@ class VSModelBackend extends VSModel
      * Add
      * @param array $data
      */
-    public function add($data = array())
+    public function add($data = array(), $throwError = true)
     {
         $this->_entity->init($data);
         $this->start();
@@ -46,7 +46,12 @@ class VSModelBackend extends VSModel
 
         if (!$itemId) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng", 'global_insert_item_error');
+
+            if ($throwError) {
+                throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng", 'global_insert_item_error');
+            }
+
+            return false;
         }
 
         $this->_entity->setId($itemId);
@@ -71,11 +76,15 @@ class VSModelBackend extends VSModel
                 VSPath::getInstance()->add($pathData);
             } catch (VSException $e) {
                 $this->back();
-                throw $e;
+
+                if ($throwError) {
+                    throw $e;
+                }
             }
         }
 
         $this->end();
+
         return $itemId;
     }
 
