@@ -119,7 +119,7 @@ class VSLanguageItemModel extends VSLanguageItem
     public function saveItem($langItemKey, $langItemValue, $langType, $language) {
         $this->_langPath = VS_LANG_PATH . $langType . DS . strtolower($language->getCode()) . DS;
 
-        return $this->set($language->getId(),$langType,$langItemKey,$langItemValue);
+        return $this->set($langItemKey,$langItemValue,$language->getId(),$langType);
     }
 
     /**
