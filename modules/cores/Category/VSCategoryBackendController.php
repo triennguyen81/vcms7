@@ -30,10 +30,10 @@ class VSCategoryBackendController extends VSControllerBackend
 
     public function index()
     {
-        $list   = $this->model->getTree();
-        $levels = $this->model->getLevels();
+        //$list   = $this->model->getTree();
+        //$levels = $this->model->getLevels();
 
-        $modules = $this->moduleModel->getAll();
+        //$modules = $this->moduleModel->getAll();
 
         $this->view->make(array(
             'list'    => $list,

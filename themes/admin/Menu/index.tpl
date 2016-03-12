@@ -96,7 +96,11 @@
                         </div>
                         <div id="collapseTwo" class="panel-collapse collapse">
                             <div class="box-body">
-                                Danh sách danh mục
+                                <select class="form-control">
+                                    {% for row in modulecategories %}
+                                    <option value="{{ row.getId }}">{{ row.getTitle }}</option>
+                                    {% endfor %}
+                                </select>
                             </div>
                         </div>
                     </div>
