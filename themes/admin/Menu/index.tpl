@@ -124,39 +124,32 @@
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{{ LANG.t('menu_list',"Danh sách Menu") }}</h3>
+            <h3 class="box-title">{{ LANG.t('menu_structure',"Điều Chỉnh Cấu Trúc") }}</h3>
+            {% if chosenid %}
+            <div class="row">
+                <div class="form-group">
+                    <form id="frmam" name="frmam" role="form" class="form-horizontal" action="{{ MODULE_URL }}edit" method="post">
+                    <label class="col-sm-2 control-label" for="c_menus_title">{{ LANG.t('menu_title',"Tiêu đề") }}</label>
+                    <div class="col-sm-3">
+                        <input class="form-control" type="text" id="c_menus_title" name="menus_title" value="{{ menus[chosenid].getTitle }}" />
+                    </div>
+                    <label class="col-sm-1 control-label" for="c_menus_title">{{ LANG.t('menu_key',"Khoá") }}</label>
+                    <div class="col-sm-3">
+                        <input class="form-control" type="text" id="c_menus_key" name="menus_key" value="{{ menus[chosenid].getKey }}" />
+                    </div>
+                    <div class="col-sm-3">
+                        <button class="btn btn-success btn-save" type="button" title="{{ LANG.t('menu_btn_save', "Lưu chỉnh sửa cho menu này") }}"><i class="fa fa-save"></i></button>
+                        <button class="btn btn-danger btn-delete" type="button" value="" title="{{ LANG.t('menu_btn_delete', "Xoá menu này") }}"><i class="fa fa-remove"></i></button>
+                    </div>
+                    </form>
+                </div>
+            </div>
+            {% else %}<p>{{ LANG.t('menu_no_chosen',"Chưa có menu nào được chọn hay được tạo, Vui lòng chọn menu kế bên để điều chỉnh cấu trúc") }}</p>
+            {% endif %}
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            <table class="table table-responsive table-hover table-striped">
-                <tr>
-                    <th>ID</th>
-                    <th>{{ LANG.t('menu_title',"Tiêu đề") }}</th>
-                    {% if ADMIN.hasPermission('menu/edit') %}
-                    <th style="width: 80px">{{ LANG.t('menu_status',"Trạng thái") }}</th>
-                    <th style="width: 40px">{{ LANG.t('menu_edit',"Sửa") }}</th>
-                    {% endif %}
-                    {% if ADMIN.hasPermission('menu/delete') %}
-                    <th style="width: 40px">{{ LANG.t('menu_delete',"Xoá") }}</th>
-                    {% endif %}
-                </tr>
-                {% for key, row in list %}
-                    {% if not row.isRoot %}
-                    <tr>
-                        <td>{{ row.getId }}</td>
-                        <td><a href="#" id="menus_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getMenuTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getMenuTitle(levels[key]-1) }}</a></td>
-                        {% if ADMIN.hasPermission('menu/edit') %}
-                        <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('menu_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
-                        {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('menu_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
-                        <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        {% endif %}
-                        {% if ADMIN.hasPermission('menu/delete') %}
-                        <td><a href="javascript:confirmDelete('{{ LANG.t('menu_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
-                        {% endif %}
-                    </tr>
-                    {% endif %}
-                {% endfor %}
-            </table>
+
         </div>
         <!-- /.box-body -->
     </div>

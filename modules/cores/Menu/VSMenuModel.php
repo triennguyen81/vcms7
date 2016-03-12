@@ -57,7 +57,7 @@ class VSMenuModel extends VSMenu
 
         $menus = array();
         foreach($childrenIds as $id) {
-            $menus[] = $this->_items[$id];
+            $menus[$id] = $this->_items[$id];
         }
 
         return $menus;

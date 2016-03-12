@@ -24,7 +24,6 @@ class VSMenuBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model     = VSModel::getInstance()->load($this);
-        $this->modelMenu = VSModel::getInstance()->load("VSPathModel");
     }
 
     public function postAdd() {
@@ -74,14 +73,19 @@ class VSMenuBackendController extends VSControllerBackend
         return $menuId;
     }
 
-    public function index()
-    {
+    private function __getData() {
         try {
+            // Getting list of menu
             $menus = $this->model->getMenus();
+            // Getting chosen menu
             $chosenMenuId = $this->__getChosenMenuId();
-            $list   = $this->model->getDescendants($chosenMenuId);
-            $levels = $this->model->getLevels($chosenMenuId);
-            $paths  = $this->modelMenu->getAll();
+            if(!empty($chosenMenuId)) {
+                $list   = $this->model->getDescendants($chosenMenuId);
+                $levels = $this->model->getLevels($chosenMenuId);
+            }
+            // Getting list of articles
+            $articleModel = VSModel::getInstance('VSArticleModel');
+            $recentArticles = $articleModel->getRecent();
         }
         catch(VSException $e) {
             $menus = array();
@@ -91,13 +95,17 @@ class VSMenuBackendController extends VSControllerBackend
             $paths = array();
         }
 
-        $this->view->make(array(
-            'menus'  => $menus,
-            'list'   => $list,
-            'levels' => $levels,
-            'paths'  => $paths,
-            'chosenid' => $chosenMenuId
-        ));
+        $this->view->addGlobal('menus',$menus);
+        $this->view->addGlobal('list',$list);
+        $this->view->addGlobal('levels',$levels);
+        $this->view->addGlobal('paths',$paths);
+        $this->view->addGlobal('chosenid',$chosenMenuId);
+    }
+
+    public function index()
+    {
+        $this->__getData();
+        $this->view->make();
     }
 
     public function postIndex()
