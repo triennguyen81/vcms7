@@ -290,15 +290,13 @@ class VCMSInstallController
             return false;
         }
 
-        $count = 1;
         foreach (array_slice($menuItems['title'],1) as $key => $title) {
-            $count++;
             $menuData = array(
                 'admin_menus_title'     => $title,
                 'admin_menus_parent_id' => $menuId,
-                'admin_menus_path'      => $menuPath . "/" . $menuItems['path'][$key],
-                'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key],
-                'admin_menus_order'     => ($count - 1),
+                'admin_menus_path'      => $menuPath . "/" . $menuItems['path'][$key+1],
+                'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key+1],
+                'admin_menus_order'     => ($key - 1),
                 'admin_menus_status'    => 1,
             );
 
