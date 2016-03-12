@@ -57,7 +57,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('name')->setVarchar(255)->addComment('Tên file, không tính phần mở rộng')->notNull()
             ->addColumn('extension')->setVarchar(20)->addComment('Phần đuôi mở rộng của file')->notNull()
             ->addColumn('size')->setInt(11)->unsigned()->notNull()->addComment('Dung lượng của file')
-            ->addColumn('categories_id')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Id của Danh mục')
+            ->addColumn('categories_id')->setInt(11)->unsigned()->addComment('Id của Danh mục')
             ->addColumn('types_id')->setInt(11)->unsigned()->notNull()->defaultValue(0)
             ->addColumn('real_folder')->setDate()->notNull()->addComment('Thư mục thực chứa file')
             ->addCreatedAt()->addUpdatedAt()

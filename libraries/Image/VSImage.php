@@ -132,4 +132,9 @@ class VSImage
             imagejpeg($im, $savePath);
         }
     }
+
+    public static function getExtensionAllow()
+    {
+        return implode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png'));
+    }
 }
