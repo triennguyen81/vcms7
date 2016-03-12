@@ -24,14 +24,15 @@ class VSFileBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model = VSModel::getInstance()->load($this, 'VSFileTypeModel');
+        $this->model      = VSModel::getInstance()->load($this);
+        $this->modelTypes = VSModel::getInstance()->load($this, 'VSFileTypeModel');
     }
 
     public function types()
     {
         $id        = intval(VSRequest::vs(2));
-        $listTypes = $this->model->getAll();
-        $fileType  = $id ? $this->model->getItem($id) : array();
+        $listTypes = $this->modelTypes->getAll();
+        $fileType  = $id ? $this->modelTypes->getItem($id) : array();
 
         $this->view->make(array(
             'listTypes' => $listTypes,
@@ -42,7 +43,7 @@ class VSFileBackendController extends VSControllerBackend
     public function postTypes()
     {
         $id       = intval(VSRequest::vs(2));
-        $fileType = $id ? $this->model->getItem($id) : array();
+        $fileType = $id ? $this->modelTypes->getItem($id) : array();
         $this->validate->filterRules(array(
             'file_types_mime_type' => 'sanitize_string',
             'file_types_order'     => 'intval',
@@ -61,8 +62,8 @@ class VSFileBackendController extends VSControllerBackend
             $this->setErrors($this->validate->getErrors($this));
 
             $this->view->make(array(
-                'listTypes' => $this->model->getAll(),
-                'fileType'  => $this->model->getEntity($this->request->post()),
+                'listTypes' => $this->modelTypes->getAll(),
+                'fileType'  => $this->modelTypes->getEntity($this->request->post()),
             ));
 
             return;
@@ -71,12 +72,12 @@ class VSFileBackendController extends VSControllerBackend
         // Add new
         if (empty($fileType)) {
             try {
-                $this->model->add($postData);
+                $this->modelTypes->add($postData);
             } catch (VSException $e) {
                 $this->setErrors($e->message());
                 $this->view->make(array(
-                    'listTypes' => $this->model->getAll(),
-                    'fileType'  => $this->model->getEntity($this->request->post()),
+                    'listTypes' => $this->modelTypes->getAll(),
+                    'fileType'  => $this->modelTypes->getEntity($this->request->post()),
                 ));
 
                 return;
@@ -86,11 +87,11 @@ class VSFileBackendController extends VSControllerBackend
         } else {
             // Edit
             try {
-                $this->model->edit($fileType->getId(), $postData);
+                $this->modelTypes->edit($fileType->getId(), $postData);
             } catch (VSException $e) {
                 $this->setErrors($e->message());
                 $this->view->make(array(
-                    'listTypes' => $this->model->getAll(),
+                    'listTypes' => $this->modelTypes->getAll(),
                     'fileType'  => $fileType,
                 ));
 
@@ -136,7 +137,9 @@ class VSFileBackendController extends VSControllerBackend
                         $fileNameSafe = $dataFiles['files_name'] . '.' . $dataFiles['files_extension'];
                     }
 
-                    move_uploaded_file($inputFiles['tmp_name'][$k], $filesDir . $fileNameSafe);
+                    if (move_uploaded_file($inputFiles['tmp_name'][$k], $filesDir . $fileNameSafe)) {
+                        $this->add($dataFiles);
+                    }
                 }
             }
         }
@@ -147,9 +150,9 @@ class VSFileBackendController extends VSControllerBackend
         $id = $this->request->vs(3);
 
         try {
-            $item = $this->model->getItem($itemId);
+            $item = $this->modelTypes->getItem($itemId);
 
-            $this->model->remove($itemId);
+            $this->modelTypes->remove($itemId);
 
             $this->setMessage($this->lang->t(VSRequest::vs(0) . '_types_delete_success', 'Xóa loại file thành công.'));
         } catch (VSException $e) {

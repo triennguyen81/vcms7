@@ -41,4 +41,18 @@ class VSFileTypeModel extends VSModelBackend
         return $data;
     }
 
+    public function getIdByExt($ext)
+    {
+        if (empty($ext)) {
+            return 0;
+        }
+
+        $type = $this->first(array('file_types_id'), array('file_types_extension' => $ext));
+
+        if (isset($type['file_types_id']) && !empty($type['file_types_id'])) {
+            return $type['file_types_id'];
+        }
+
+        return 0;
+    }
 }
