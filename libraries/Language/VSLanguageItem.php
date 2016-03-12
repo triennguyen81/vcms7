@@ -167,9 +167,17 @@ class VSLanguageItem extends VSModelBackend
         return $langItem;
     }
 
-    public function set($languageId, $langType, $key,$value="") {
-        if(empty($key) || empty($languageId) || empty($langType)) {
-            throw new VSException(__METHOD__." - Key, language id, language type must be specified to set language item");
+    public function set($key, $value="", $languageId=0, $langType='') {
+        if(empty($key)) {
+            throw new VSException(__METHOD__." - Key must be specified to set language item");
+        }
+
+        if(empty($languageId)) {
+            $languageId = $this->_languageId;
+        }
+
+        if(empty($langType)) {
+            $langType = $this->_langType;
         }
 
         $langGroup = strstr($key,"_",true);
