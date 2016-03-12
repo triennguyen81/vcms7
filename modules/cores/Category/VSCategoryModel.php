@@ -9,6 +9,7 @@ class VSCategoryModel extends VSBinaryTree
     protected $_tableName      = TABLE_PREFIX . 'categories';
     protected $_primaryKey     = 'categories_id';
     protected $_fieldPrefix    = 'categories_';
+    protected $_keyField       = 'categories_key';
     private $__data            = array();
     protected $_menuTree;
 
@@ -28,11 +29,25 @@ class VSCategoryModel extends VSBinaryTree
     public function __construct()
     {
         parent::__construct();
-        self::_setPrimaryKey($this->_primaryKey);
-        self::_setKeyField($this->_fieldPrefix . "key");
-        self::_setFieldPrefix($this->_fieldPrefix);
 
         $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    /**
+     * Getting all root module categories
+     * @return array - root module categories
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function getModuleRootCategories() {
+        $rootId = $this->_getRoot();
+        $childrenIds = $this->_getChildren($rootId);
+
+        $categories = array();
+        foreach($childrenIds as $id) {
+            $categories[$id] = $this->_items[$id];
+        }
+
+        return $categories;
     }
 
     public function getTree()

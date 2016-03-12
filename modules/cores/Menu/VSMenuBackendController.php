@@ -39,7 +39,6 @@ class VSMenuBackendController extends VSControllerBackend
 
         try {
             $data['menus_parent_id'] = $this->model->getRootId();
-            $data['menus_status'] = 1;
             $menuId = $this->model->insertMenu($data);
             $msg = $this->lang->t('menus_add_success', "Thêm menu mới thành công!");
             $this->setMessage($msg);
@@ -93,6 +92,9 @@ class VSMenuBackendController extends VSControllerBackend
             // Getting list of articles
             $articleModel = VSModel::getInstance()->load('VSArticleModel');
             $recentArticles = $articleModel->getRecent();
+            // Getting module root categories
+            $categoryModel = VSModel::getInstance()->load('VSCategoryModel');
+            $moduleCategories = $categoryModel->getModuleRootCategories();
         }
         catch(VSException $e) {
             // Do nothing
@@ -104,6 +106,7 @@ class VSMenuBackendController extends VSControllerBackend
         $this->view->addGlobal('paths',$paths);
         $this->view->addGlobal('chosenid',$chosenMenuId);
         $this->view->addGlobal('recentarticles',$recentArticles);
+        $this->view->addGlobal('modulecategories',$moduleCategories);
     }
 
     public function index()
