@@ -138,7 +138,11 @@ class VSFileBackendController extends VSControllerBackend
                     }
 
                     if (move_uploaded_file($inputFiles['tmp_name'][$k], $filesDir . $fileNameSafe)) {
-                        $this->add($dataFiles);
+                        if ($this->add($dataFiles, false)) {
+
+                        } else {
+
+                        }
                     }
                 }
             }
