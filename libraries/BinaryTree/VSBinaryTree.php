@@ -2,50 +2,32 @@
 /**
  * Class VSBinaryTreeItem
  */
-// require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeItem.php";
 
 class VSBinaryTree extends VSModelBackend
 {
-    protected $_primaryKey  = '';
-    protected $_keyField    = '';
+    protected $_primaryKey = '';
     protected $_fieldPrefix = '';
-    protected $_currentLang = 'vi'; // just for testing can delete later
-    protected $_currentType = ''; // just for testing can delete later
+    protected $_keyField = '';
+    protected $_currentLang = 'vi';
+    protected $_descendants = array();
+    protected $_mandatoryFields = array('parent_id','left','right');
 
     public function __construct()
     {
         parent::__construct();
         $this->_entity      = VSEntity::getInstance()->load($this);
+
+        foreach($this->_mandatoryFields as $field) {
+            if(!$this->_entity->hasField($field)) {
+                throw new VSException("Entity object must implemented from table that has fields: parent_id, left, right");
+            }
+        }
+
+        if(empty($this->_keyField)) {
+            throw new VSException("Key field must be specified to use ".__CLASS__);
+        }
+
         $this->_currentLang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-    }
-
-    /**
-     * Primary key setting method, this is must call in any inherited class.
-     * @param $primaryKey (string) - Ex: menus_id.
-     */
-    protected function _setPrimaryKey($primaryKey = "")
-    {
-        $this->_primaryKey = $primaryKey;
-    }
-
-    /**
-     * Key field setting method, this is must call in any inherited class.
-     * @param $keyField (string) - field name in database you want to use as key. This is for setup root item.
-     * Ex: menus_key.
-     */
-    protected function _setKeyField($keyField = "")
-    {
-        $this->_keyField = $keyField;
-    }
-
-    /**
-     * Field prefix setting method, this is must call in any inherited class.
-     * @param $fieldPrefix (string) - prefix of field. This can be null if field have no prefix.
-     * Ex: menus_.
-     */
-    protected function _setFieldPrefix($fieldPrefix = "")
-    {
-        $this->_fieldPrefix = $fieldPrefix;
     }
 
     /**
@@ -58,42 +40,20 @@ class VSBinaryTree extends VSModelBackend
         if (!empty($this->_items)) {
             reset($this->_items); // Make sure pointer at the first element
             $root = current($this->_items);
-            if (!empty($this->_currentType)) {
-                if (strstr($root->getData($this->_keyField), "@" . $this->_currentType)) {
-                    return $root->getId();
-                }
-            }
-            if (strstr($root->getData($this->_keyField), "@" . $this->_currentLang)) {
+            if (strstr($root->getKey(), "@" . $this->_currentLang)) {
                 return $root->getId();
             }
 
         }
+
         // Getting root from database
         $rootData = $this->get(array(), array($this->_keyField => "@" . $this->_currentLang));
 
-        // There is no root?
+        // There is no root? Auto creating it
         if (empty($rootData)) {
             // Get super root
             $superRoot                           = $this->__getSuperRoot();
-            $data[$this->_keyField]              = "@" . $this->_currentLang;
-            $data[$this->_fieldPrefix . "title"] = "Root";
-            $rootId                              = $this->_appendChild($superRoot->getId(), $data);
-        }
-
-        $root                         = clone $this->_entity->init(current($rootData));
-        $this->_items[$root->getId()] = $root;
-
-        //Getting type from database
-        if (!empty($this->_currentType)) {
-            $rootData = $this->get(array(), array($this->_keyField => "@" . $this->_currentType));
-
-            // There is no root?
-            if (empty($rootData)) {
-                $data[$this->_keyField]              = "@" . $this->_currentType;
-                $data[$this->_fieldPrefix . "title"] = "Root";
-                $rootId                              = $this->_appendChild($rootId, $data);
-                return $rootId;
-            }
+            $rootId                              = $this->_appendChild();
         }
 
         $root                         = clone $this->_entity->init(current($rootData));
@@ -136,11 +96,10 @@ class VSBinaryTree extends VSModelBackend
 
         $node = clone $this->_entity->init(current($nodeData));
         // Is this one super root node?
-        // Nam edited
-        /*if ($node->getParentId() == 0) {
-        throw new VSException(__METHOD__ . " - VCMS does not allow to get super root node");
-        // does not allow to get super root node
-        }*/
+        if ($node->getParentId() == 0) {
+            throw new VSException(__METHOD__ . " - VCMS does not allow to get super root node");
+            // does not allow to get super root node
+        }
 
         $this->_items[$nodeId] = $node;
 
@@ -194,6 +153,8 @@ class VSBinaryTree extends VSModelBackend
     {
         $node = $this->_getNode($nodeId);
 
+        if(isset($this->_descendants[$nodeId])) return $this->_descendants[$nodeId];
+
         $treeIds = array();
 
         // Now getting all children of root
@@ -210,10 +171,9 @@ class VSBinaryTree extends VSModelBackend
             $this->_items[$treeItem->getId()] = $treeItem;
         }
 
-        // Nam edited
-        /*if (count($treeIds) < 1) {
-        throw new VSException(__METHOD__ . " - Node with specified id has no descendants");
-        }*/
+        if (count($treeIds) > 0) {
+            $this->_descendants[$nodeId] = $treeIds;
+        }
 
         return $treeIds;
     }
@@ -257,11 +217,11 @@ class VSBinaryTree extends VSModelBackend
      */
     protected function _getLevels($nodeId = 2)
     {
-        $nodeData = $this->get(array(), array($this->_keyField => "@" . $this->_currentType));
-        if (!empty($nodeData)) {
-            $node   = clone $this->_entity->init(current($nodeData));
-            $nodeId = $node->getId();
-        }
+        // $nodeData = $this->get(array(), array($this->_keyField => "@" . $this->_currentType));
+        // if (!empty($nodeData)) {
+        //     $node   = clone $this->_entity->init(current($nodeData));
+        //     $nodeId = $node->getId();
+        // }
 
         $node = $this->_getNode($nodeId);
 
@@ -393,7 +353,7 @@ class VSBinaryTree extends VSModelBackend
      */
     protected function _getChildren($parentId = 0)
     {
-        return $this->_getNFirstChildren($parentId);
+        return $this->_getFirstNChildren($parentId);
     }
 
     /**
@@ -493,7 +453,7 @@ class VSBinaryTree extends VSModelBackend
     }
 
     /**
-     * Create a tree from the database data. It’s possible to use a default tree or use custom classes/functions (it must extends the class BinaryTreeItem)
+     * Create a tree from the database data.
      * @return a tree array sorted by left
      */
     protected function _getTree()
@@ -544,17 +504,15 @@ class VSBinaryTree extends VSModelBackend
      */
     protected function _appendChild($parentId = null, $data = array())
     {
-        // If no parent
-        // id given
+        // If no parent id given
         if (is_null($parentId)) {
             // Creating root
             // But, first getting super root
             $superRoot   = $this->__getSuperRoot();
-            $parentRight = $superRoot->getRight(); // This one is super root, so parent right default to 1
+            $parentRight = $superRoot->getRight(); // This one is super root, so parent right default to 2
             // No root existed in database? Set root key field value
             if (empty($data)) {
                 $data[$this->_keyField]              = '@' . $this->_currentLang;
-                $data[$this->_fieldPrefix . "title"] = "Root";
             }
             $parentId = $superRoot->getParentId();
         } else {

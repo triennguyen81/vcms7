@@ -9,7 +9,6 @@ class VSArticleModel extends VSModelBackend
     protected $_tableName      = TABLE_PREFIX . 'articles';
     protected $_primaryKey     = 'articles_id';
     protected $_fieldPrefix    = 'articles_';
-    private $__data            = array();
 
     /**
      * GetInstance
@@ -31,6 +30,24 @@ class VSArticleModel extends VSModelBackend
         $this->__lang  = VSLanguageBackend::getInstance();
     }
 
+    public function getRecent() {
+        $where = array(
+            $this->_fieldPrefix.'lang' => $this->__lang->getContentLanguage()->getCode(),
+            $this->_fieldPrefix.'status' => 1
+        );
+
+        $data = $this->get(array(),$where,"ORDER BY ".$this->_fieldPrefix.'created_at DESC LIMIT 0,15');
+        $articles = array();
+        foreach($data as $k => $v) {
+            $item = clone $this->_entity->init($v);
+            $articles[$item->getId()] = $item;
+        }
+
+        $this->_items = array_merge($articles,$this->_items);
+
+        return $articles;
+    }
+
     public function getAll($active = false)
     {
         $elements = array();
@@ -42,13 +59,15 @@ class VSArticleModel extends VSModelBackend
         //$elements['pagesize'] = 1;
 
         $data         = $this->getPaging($elements);
-        $this->__data = array();
+        $articles = array();
         foreach ($data as $k => $v) {
             $item                         = clone $this->_entity->init($v);
-            $this->__data[$item->getId()] = $item;
+            $articles[$item->getId()] = $item;
         }
 
-        return $this->__data;
+        $this->_items = array_merge($articles,$this->_items);
+
+        return $articles;
     }
 
     public function getByCategory($id = 0, $active = false)

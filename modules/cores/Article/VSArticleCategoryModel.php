@@ -12,6 +12,7 @@ class VSArticleCategoryModel extends VSBinaryTree
     protected $_currentType    = 'article';
     private $__data            = array();
     private $__moduleName      = "article";
+    protected $_keyField = 'categories_key';
 
     /**
      * GetInstance
@@ -29,9 +30,6 @@ class VSArticleCategoryModel extends VSBinaryTree
     public function __construct()
     {
         parent::__construct();
-        self::_setPrimaryKey($this->_primaryKey);
-        self::_setKeyField($this->_fieldPrefix . "key");
-        self::_setFieldPrefix($this->_fieldPrefix);
 
         $this->_entity = VSEntity::getInstance()->load($this);
         $this->_entity->setModuleName($this->__moduleName);
