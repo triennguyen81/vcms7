@@ -13,9 +13,12 @@ function confirmDelete(msg, url) {
     });
 }
 
-function checkAll() {
-    var checkAll = $("input[name*='chkAll']");
-    var checkboxes = $("input[name*='chkId']");
+function checkAll(name,id) {
+    if(typeof name === 'undefined') name = 'chkAll';
+    if(typeof id === 'undefined') id = 'chkId';
+
+    var checkAll = $("input[name*='"+ name +"']");
+    var checkboxes = $("input[name*='"+ id +"']");
     checkAll.on('ifChecked ifUnchecked', function(event) {
         if (event.type == 'ifChecked') {
             checkboxes.iCheck('check');
