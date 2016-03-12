@@ -356,10 +356,19 @@ class VSFile
         return false;
     }
 
-    public static function getextension($fileName = '')
+    public static function getName($fileName = '')
+    {
+        if (!empty($fileName)) {
+            return strstr($fileName, self::getExtension($fileName, true), true);
+        }
+
+        return false;
+    }
+
+    public static function getExtension($fileName = '', $dot = false)
     {
         if (preg_match('/\.(\w+)$/i', $fileName, $matches)) {
-            return $matches[1];
+            return $dot ? $matches[0] : $matches[1];
         }
 
         return false;
@@ -602,4 +611,21 @@ class VSFile
         }
     }
 
+    public static function filterFileName($fileName)
+    {
+        $fileNameSafe = preg_replace('/[^a-zA-Z0-9-_\.]+/', '-', $fileName);
+        $ext          = self::getExtension($fileNameSafe, true);
+
+        if ($fileNameSafe === "-$ext") {
+            return md5($fileName) . $ext;
+        }
+
+        if (strlen($fileNameSafe) > 255) {
+            $name = self::getName($fileNameSafe);
+
+            return substr($name, 0, (250 - strlen($ext))) . $ext;
+        }
+
+        return $fileNameSafe;
+    }
 }

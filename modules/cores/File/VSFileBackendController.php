@@ -112,14 +112,31 @@ class VSFileBackendController extends VSControllerBackend
 
     public function postUpload()
     {
-        $dataFiles = $this->request->files('files');
+        $inputFiles = $this->request->files('files');
+        // ddd($inputFiles);
 
-        if (is_array($dataFiles) && !empty($dataFiles)) {
-            foreach ($dataFiles['error'] as $k => $error) {
+        if (is_array($inputFiles) && !empty($inputFiles)) {
+            foreach ($inputFiles['error'] as $k => $error) {
                 if ($error == UPLOAD_ERR_OK) {
-                    $tmp_name = $_FILES["pictures"]["tmp_name"][$key];
-                    $name = $_FILES["pictures"]["name"][$key];
-                    move_uploaded_file($tmp_name, "$uploads_dir/$name");
+                    $fileNameSafe = VSFile::filterFileName($inputFiles['name'][$k]);
+                    $dataFiles    = array(
+                        'files_name'        => VSFile::getName($fileNameSafe),
+                        'files_extension'   => VSFile::getExtension($fileNameSafe),
+                        'files_size'        => intval($inputFiles['size'][$k]),
+                        'files_real_folder' => date('Y-m-d'),
+                    );
+                    $filesDir = VS_UPLOAD_FILES_PATH . str_replace('-', DS, $dataFiles['files_real_folder']) . DS;
+
+                    if (!is_dir($filesDir) || !file_exists($filesDir)) {
+                        mkdir($filesDir, 0777, true); // create files folder
+                    }
+
+                    if (is_file($filesDir . $fileNameSafe) && file_exists($filesDir . $fileNameSafe)) {
+                        $dataFiles['files_name'] .= '-' . time();
+                        $fileNameSafe = $dataFiles['files_name'] . '.' . $dataFiles['files_extension'];
+                    }
+
+                    move_uploaded_file($inputFiles['tmp_name'][$k], $filesDir . $fileNameSafe);
                 }
             }
         }
