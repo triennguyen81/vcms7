@@ -1,4 +1,12 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<style>
+.check-list {
+    list-style: none;
+    padding: 0;
+}
+</style>
+{% endblock %}
 {% block header %}{{ LANG.t('menu_header',"Quản lý Menu") }}{% endblock %}
 {% block body %}
 {% if ADMIN.hasPermission('menu/index') %}
@@ -56,6 +64,57 @@
         </div>
         <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
             <div class="box-body">
+                <div class="box-group" id="accordion">
+                    <div class="panel box box-primary">
+                        <div class="box-header with-border">
+                            <h4 class="box-title">
+                                <a data-toggle="collapse" data-parent="#accordion" href="#collapseOne">
+                                {{ LANG.t('menu_article_list',"Bài viết") }}
+                                </a>
+                            </h4>
+                        </div>
+                        <div id="collapseOne" class="panel-collapse collapse in">
+                            <div class="box-body">
+                                <ul class="check-list">
+                                {% for row in recentarticles %}
+                                <li><input type="checkbox" class="minimal" /> {{ row.getTitle }}</li>
+                                {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="box-footer">
+                                <button class="btn btn-primary pull-right">{{ LANG.t('menu_btn_add',"Thêm") }}</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel box box-danger">
+                        <div class="box-header with-border">
+                            <h4 class="box-title">
+                                <a data-toggle="collapse" data-parent="#accordion" href="#collapseTwo">
+                                    {{ LANG.t('menu_category_list',"Danh mục") }}
+                                </a>
+                            </h4>
+                        </div>
+                        <div id="collapseTwo" class="panel-collapse collapse">
+                            <div class="box-body">
+                                Danh sách danh mục
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel box box-success">
+                        <div class="box-header with-border">
+                            <h4 class="box-title">
+                                <a data-toggle="collapse" data-parent="#accordion" href="#collapseThree">
+                                    {{ LANG.t('menu_custom_link',"Liên kết tuỳ chỉnh") }}
+                                </a>
+                            </h4>
+                        </div>
+                        <div id="collapseThree" class="panel-collapse collapse">
+                            <div class="box-body">
+                                Form liên kết tuỳ chỉnh
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="form-group">
                     <label for="menus_title">{{ LANG.t('menu_title','Tiêu đề') }} <small class="label bg-red">{{ LANG.t('menu_required', 'Bắt buộc') }}</small></label>
                     <input type="text" class="form-control" id="menus_title" name="menus_title" placeholder="" value="{{ data.getTitle }}">

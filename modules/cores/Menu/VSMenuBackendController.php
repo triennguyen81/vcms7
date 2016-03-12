@@ -74,6 +74,13 @@ class VSMenuBackendController extends VSControllerBackend
     }
 
     private function __getData() {
+        $menus = array();
+        $chosenMenuId = 0;
+        $list = array();
+        $levels = array();
+        $paths = array();
+        $recentArticles = array();
+
         try {
             // Getting list of menu
             $menus = $this->model->getMenus();
@@ -84,15 +91,11 @@ class VSMenuBackendController extends VSControllerBackend
                 $levels = $this->model->getLevels($chosenMenuId);
             }
             // Getting list of articles
-            $articleModel = VSModel::getInstance('VSArticleModel');
+            $articleModel = VSModel::getInstance()->load('VSArticleModel');
             $recentArticles = $articleModel->getRecent();
         }
         catch(VSException $e) {
-            $menus = array();
-            $chosenMenuId = 0;
-            $list = array();
-            $levels = array();
-            $paths = array();
+            // Do nothing
         }
 
         $this->view->addGlobal('menus',$menus);
@@ -100,6 +103,7 @@ class VSMenuBackendController extends VSControllerBackend
         $this->view->addGlobal('levels',$levels);
         $this->view->addGlobal('paths',$paths);
         $this->view->addGlobal('chosenid',$chosenMenuId);
+        $this->view->addGlobal('recentarticles',$recentArticles);
     }
 
     public function index()
