@@ -49,11 +49,9 @@
     <!-- Default box -->
     <div class="box">
         <div class="box-header with-border">
-            {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
-            {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
+            <i class="fa fa-plus-circle text-light-blue"></i>
             <h3 class="box-title">
-                {% if not edit %}{{ LANG.t('menu_create_title',"Tạo Mục Menu Mới") }}
-                {% else %}{{ LANG.t('menu_edit_title',"Chỉnh sửa Mục Menu: ") }} <b>{{ data.getTitle }}</b>{% endif %}
+                {{ LANG.t('menu_create_title',"Thêm Vào Menu") }}
             </h3>
         </div>
         <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">

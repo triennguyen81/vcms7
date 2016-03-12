@@ -76,11 +76,20 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function index()
     {
-        $menus = $this->model->getMenus();
-        $chosenMenuId = $this->__getChosenMenuId();
-        $list   = $this->model->getDescendants($chosenMenuId);
-        $levels = $this->model->getLevels($chosenMenuId);
-        $paths  = $this->modelMenu->getAll();
+        try {
+            $menus = $this->model->getMenus();
+            $chosenMenuId = $this->__getChosenMenuId();
+            $list   = $this->model->getDescendants($chosenMenuId);
+            $levels = $this->model->getLevels($chosenMenuId);
+            $paths  = $this->modelMenu->getAll();
+        }
+        catch(VSException $e) {
+            $menus = array();
+            $chosenMenuId = 0;
+            $list = array();
+            $levels = array();
+            $paths = array();
+        }
 
         $this->view->make(array(
             'menus'  => $menus,

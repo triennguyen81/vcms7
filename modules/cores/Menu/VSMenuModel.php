@@ -24,9 +24,6 @@ class VSMenuModel extends VSMenu
     public function __construct()
     {
         parent::__construct();
-        self::_setPrimaryKey($this->_primaryKey);
-        self::_setKeyField($this->_fieldPrefix . "key");
-        self::_setFieldPrefix($this->_fieldPrefix);
 
         $this->_entity = VSEntity::getInstance()->load($this);
     }
@@ -56,7 +53,7 @@ class VSMenuModel extends VSMenu
      */
     public function getMenus() {
         $rootId = $this->_getRoot();
-        $childrenIds = $this->_getFirstNChildren($rootId);
+        $childrenIds = $this->_getChildren($rootId);
 
         $menus = array();
         foreach($childrenIds as $id) {
