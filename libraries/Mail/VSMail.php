@@ -433,14 +433,14 @@ class VSMail
 
         $mail = new PHPMailer();
         $mail->isSMTP(); // Set mailer to use SMTP
-        $mail->Host       = VSSettingBackend::s('global_public_email_host', 'smtp.gmail.com'); // Specify main and backup SMTP servers
+        $mail->Host       = VSSetting::s('global_public_email_host', 'smtp.gmail.com'); // Specify main and backup SMTP servers
         $mail->SMTPAuth   = true; // Enable SMTP authentication
-        $mail->Username   = VSSettingBackend::s('global_public_email_username', 'cms@vietsol.net'); // SMTP username
-        $mail->Password   = VSSettingBackend::s('global_public_email_password', 'csm@kt2015'); // SMTP password
-        $mail->SMTPSecure = VSSettingBackend::s('global_public_email_encryption', 'tls'); // Enable TLS encryption, `ssl` also accepted
-        $mail->Port       = VSSettingBackend::s('global_public_email_port', '587'); // TCP port to connect to
+        $mail->Username   = VSSetting::s('global_public_email_username', 'cms@vietsol.net'); // SMTP username
+        $mail->Password   = VSSetting::s('global_public_email_password', 'csm@kt2015'); // SMTP password
+        $mail->SMTPSecure = VSSetting::s('global_public_email_encryption', 'tls'); // Enable TLS encryption, `ssl` also accepted
+        $mail->Port       = VSSetting::s('global_public_email_port', '587'); // TCP port to connect to
 
-        $mail->setFrom(VSSettingBackend::s('global_public_email_from_address', 'cms@vietsol.net'), VSSettingBackend::s('global_public_email_from_name', 'Admin'));
+        $mail->setFrom(VSSetting::s('global_public_email_from_address', 'cms@vietsol.net'), VSSetting::s('global_public_email_from_name', 'Admin'));
         $mail->addAddress($this->_email_to, $this->_name_to);
 
         if ($this->hasAttachments()) {

@@ -9,13 +9,15 @@ class VSLanguageBackend extends VSLanguage
     private static $__instance = null;
     private $__contentLanguage = null;
 
-    public function getContentLanguage() {
-		return $this->__contentLanguage;
-	}
+    public function getContentLanguage()
+    {
+        return $this->__contentLanguage;
+    }
 
-	protected function _setContentLanguage($language) {
-		$this->__contentLanguage = $language;
-	}
+    protected function _setContentLanguage($language)
+    {
+        $this->__contentLanguage = $language;
+    }
 
     /**
      * GetInstance
@@ -33,9 +35,9 @@ class VSLanguageBackend extends VSLanguage
     public function __construct()
     {
         parent::__construct();
-        $languageCode = VSSettingBackend::s('global_admin_lang', $this->__defaultLangCode);
-        $languageId = VSSession::get('admin_language_id');
-        if(!empty($languageId)) {
+        $languageCode = VSSetting::s('global_admin_lang', $this->__defaultLangCode);
+        $languageId   = VSSession::get('admin_language_id');
+        if (!empty($languageId)) {
             $languageCode = $this->getItem($languageId)->getCode();
         }
 
@@ -46,8 +48,10 @@ class VSLanguageBackend extends VSLanguage
         // Init content language
         $contentLanguageCode = VSSession::get('content_language_code');
         // No language defined in session? Getting default
-        if(empty($contentLanguageCode))
-            $contentLanguageCode = VSSettingBackend::s('global_public_lang',$this->__defaultLangCode);
+        if (empty($contentLanguageCode)) {
+            $contentLanguageCode = VSSetting::s('global_public_lang', $this->__defaultLangCode);
+        }
+
         $contentLanguage = $this->getLanguageByCode($contentLanguageCode);
         $this->_setContentLanguage($contentLanguage);
     }

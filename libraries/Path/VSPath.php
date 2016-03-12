@@ -31,7 +31,7 @@ class VSPath extends VSModelBackend
 
     public function check()
     {
-        $setting = VSSettingBackend::s('path_redirect_real', 1);
+        $setting = VSSetting::s('path_redirect_real', 1);
         if (empty($setting)) {
             return;
         }
@@ -196,7 +196,7 @@ class VSPath extends VSModelBackend
         $month       = date("m", $currentTime);
         $day         = date("d", $currentTime);
 
-        $slugFormat  = VSSettingBackend::s('seo_slug_format', "%detail%/%itemname%");
+        $slugFormat  = VSSetting::s('seo_slug_format', "%detail%/%itemname%");
         $categoryVar = "%category%";
 
         $replaceFormat = array(

@@ -25,8 +25,8 @@ class VSSettingBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model      = VSSettingBackend::getInstance();
-        $this->groupModel = VSSettingGroupBackend::getInstance();
+        $this->model      = VSSetting::getInstance();
+        $this->groupModel = VSSettingGroup::getInstance();
     }
 
     public function index()

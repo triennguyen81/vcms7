@@ -119,15 +119,24 @@ class VSFileBackendController extends VSControllerBackend
         if (is_array($inputFiles) && !empty($inputFiles)) {
             foreach ($inputFiles['error'] as $k => $error) {
                 if ($error == UPLOAD_ERR_OK) {
-                    $notError     = 1;
                     $fileNameSafe = VSFile::filterFileName($inputFiles['name'][$k]);
+                    $fileExt      = VSFile::getExtension($fileNameSafe);
                     $dataFiles    = array(
                         'files_name'        => VSFile::getName($fileNameSafe),
-                        'files_extension'   => VSFile::getExtension($fileNameSafe),
+                        'files_extension'   => $fileExt,
+                        'files_types_id'    => $this->modelTypes->getIdByExt($fileExt),
                         'files_size'        => intval($inputFiles['size'][$k]),
                         'files_real_folder' => date('Y-m-d'),
                     );
                     $filesDir = VS_UPLOAD_FILES_PATH . str_replace('-', DS, $dataFiles['files_real_folder']) . DS;
+
+                    // If file type not exists
+                    if ($dataFiles['files_types_id']) {
+                        $errorMsgs[] = sprintf($this->lang->t(VSRequest::vs(0) . '_type_not_exist', 'Loại file %s không tồn tại'), $fileExt);
+                        continue;
+                    }
+
+                    $notError = 1;
 
                     // if file folders not exists then create it
                     if (!is_dir($filesDir) || !file_exists($filesDir)) {
@@ -144,7 +153,6 @@ class VSFileBackendController extends VSControllerBackend
                     }
 
                     if (move_uploaded_file($inputFiles['tmp_name'][$k], $filesPath)) {
-                        $dataFiles['files_types_id'] = $this->modelTypes->getIdByExt($dataFiles['files_extension']);
                         if ($this->model->add($dataFiles, false)) {
 
                         } else {

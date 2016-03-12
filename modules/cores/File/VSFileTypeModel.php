@@ -44,7 +44,7 @@ class VSFileTypeModel extends VSModelBackend
     public function getIdByExt($ext)
     {
         if (empty($ext)) {
-            return 0;
+            return false;
         }
 
         $type = $this->first(array('file_types_id'), array('file_types_extension' => $ext));
@@ -53,6 +53,6 @@ class VSFileTypeModel extends VSModelBackend
             return $type['file_types_id'];
         }
 
-        return 0;
+        return false;
     }
 }

@@ -136,7 +136,7 @@ class VSModel
     {
         $pageSize = empty($elms['pagesize']) ? null : intval($elms['pagesize']);
         if (empty($pageSize)) {
-            $pageSize = VSSettingBackend::s('global_default_pagesize', 15);
+            $pageSize = VSSetting::s('global_default_pagesize', 15);
         }
 
         $currentPage = intval(VSRequest::get('page'));

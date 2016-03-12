@@ -25,7 +25,7 @@ class VSControllerPublic extends VSController
         parent::__construct();
         $this->module  = VSModel::getInstance()->load('VSModuleModel');
         $this->lang    = VSLanguagePublic::getInstance();
-        $this->setting = VSSettingBackend::getInstance();
+        $this->setting = VSSetting::getInstance();
 
         $this->view     = VSView::getInstance($this, VS_PUBLIC_THEME_PATH);
         $publicThemeUrl = BASE_URL . 'themes/public/';
@@ -37,7 +37,7 @@ class VSControllerPublic extends VSController
         $this->view->addGlobal('SESSION', VSSession::getInstance());
         $this->view->addGlobal('STRING', VSString::getInstance());
 
-        $this->menu    = VSMenu::getInstance();
+        $this->menu = VSMenu::getInstance();
         $this->view->addGlobal('MENU', $this->menu);
     }
 

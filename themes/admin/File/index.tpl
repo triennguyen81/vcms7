@@ -42,16 +42,24 @@
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
+					<th><input name="chkAll" class="minimal" type="checkbox"></th>
 					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
 					<th>{{ LANG.t('global_type', 'Type') }}</th>
 					<th>{{ LANG.t('global_size', 'Size') }}</th>
 					<th>{{ LANG.t('global_date', 'Date') }}</th>
 					<th>{{ LANG.t('global_action', 'Action') }}</th>
 				</tr>
-				{% for menu in items %}
+				{% for file in items %}
 					<tr>
-						
-					</tr>				
+						<td>
+							<input name="chkId[]" class="minimal" type="checkbox" value="{{ file.getId }}">
+						</td>
+						<td>{{ file.getName }}</td>
+						<td>{{ file.getExtension }}</td>
+						<td>{{ file.getSize }}</td>
+						<td>{{ file.getRealFolder }}</td>
+						<td></td>
+					</tr>
 				{% endfor %}
 			</table>
 		</div><!-- .box-body -->
@@ -62,7 +70,10 @@
 </div>
 {% endblock body %}
 {% block custom_js %}
+{% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
+checkAll();
+
 $(document).ready(function(){
 	$('#files_to_upload').change(function(){
 		var input = document.getElementById("files_to_upload");

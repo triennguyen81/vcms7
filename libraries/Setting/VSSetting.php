@@ -1,11 +1,11 @@
 <?php
 /**
- * Class VSSettingBackend
+ * Class VSSetting
  */
 
 require_once VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_EXT;
 
-class VSSettingBackend extends VSModelBackend
+class VSSetting extends VSModelBackend
 {
     protected $_tableName      = TABLE_PREFIX . 'settings';
     protected $_primaryKey     = 'settings_id';
@@ -83,13 +83,13 @@ class VSSettingBackend extends VSModelBackend
 
         $arrColumns  = array('setting_groups_id', 'setting_groups_key', 'setting_groups_name');
         $arrWhere    = array('setting_groups_key' => $groupKey);
-        $queryResult = VSSettingGroupBackend::getInstance()->first($arrColumns, $arrWhere);
+        $queryResult = VSSettingGroup::getInstance()->first($arrColumns, $arrWhere);
 
         // If group key exists in database
         if ($queryResult) {
             $settingGroupId = $queryResult['setting_groups_id'];
         } else {
-            $settingGroupId = VSSettingGroupBackend::getInstance()->insert(array(
+            $settingGroupId = VSSettingGroup::getInstance()->insert(array(
                 'setting_groups_key'  => $groupKey,
                 'setting_groups_name' => ucfirst($groupKey),
             ));

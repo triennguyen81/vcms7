@@ -104,7 +104,7 @@ class VCMSInstallController
 
     public function complete()
     {
-        $adminUrl = VSSettingBackend::s('global_base_url') . BASE_ADMIN;
+        $adminUrl = VSSetting::s('global_base_url') . BASE_ADMIN;
 
         $this->view->render('Themes/complete', array('admin_url' => $adminUrl));
     }
@@ -112,14 +112,14 @@ class VCMSInstallController
     public function registerModule()
     {
         try {
-            $coreModules = $this->__getCores();
+            $coreModules    = $this->__getCores();
             $checkedModules = $this->session->get('checked_modules');
-            $extendModules = array_diff($checkedModules,$coreModules);
+            $extendModules  = array_diff($checkedModules, $coreModules);
 
-            $moduleModel    = VSModel::getInstance()->load('VSModuleModel');
+            $moduleModel = VSModel::getInstance()->load('VSModuleModel');
             foreach ($extendModules as $moduleName) {
                 $moduleModel->install($moduleName);
-                $this->setMessage("Đăng ký module ".$moduleName." thành công...");
+                $this->setMessage("Đăng ký module " . $moduleName . " thành công...");
             }
 
             // Creating admin user
@@ -147,8 +147,8 @@ class VCMSInstallController
         $webName    = $this->session->get('website_name');
         $webAddress = $this->session->get('website_address');
 
-        VSSettingBackend::s('global_website_name', $webName);
-        VSSettingBackend::s('global_base_url', $webAddress);
+        VSSetting::s('global_website_name', $webName);
+        VSSetting::s('global_base_url', $webAddress);
 
         $this->setMessage("Cài đặt setting thành công...");
 
@@ -167,18 +167,21 @@ class VCMSInstallController
 
     }
 
-    private function __loadInstaller($className="") {
+    private function __loadInstaller($className = "")
+    {
         if (empty($className)) {
-            throw new Exception(__METHOD__." - Could not identify the entity to load: " . __LINE__);
+            throw new Exception(__METHOD__ . " - Could not identify the entity to load: " . __LINE__);
         }
 
-        if(isset($this->__loadedInstaller[$className])) return $this->__loadedInstaller[$className];
+        if (isset($this->__loadedInstaller[$className])) {
+            return $this->__loadedInstaller[$className];
+        }
 
-        $installerPath = VSString::getModulePath($className).$className.PHP_EXT;
+        $installerPath = VSString::getModulePath($className) . $className . PHP_EXT;
 
         if (file_exists($installerPath)) {
             require_once $installerPath;
-            $installer     = new $className;
+            $installer                           = new $className;
             $this->__loadedInstaller[$className] = $installer;
 
             return $installer;
@@ -188,12 +191,12 @@ class VCMSInstallController
     private function __validateInstaller($moduleName = "")
     {
         if (empty($moduleName)) {
-            throw new Exception(__METHOD__." - Module name must be specified to validate");
+            throw new Exception(__METHOD__ . " - Module name must be specified to validate");
         }
 
         $installerClass  = $this->__getInstallerClass($moduleName);
         $moduleInstaller = $this->__loadInstaller($installerClass);
-        $checkedModules = VSSession::get('checked_modules');
+        $checkedModules  = VSSession::get('checked_modules');
 
         if (!$moduleInstaller instanceof VSInstallerInterface) {
             $this->setErrors("Installer phải là class thừa kế VSIntallerInterface");
@@ -241,30 +244,41 @@ class VCMSInstallController
         $this->setMessage("Tạo schema và data cho module " . $installer->getClass() . " thành công...");
     }
 
-    private function __addModuleDependencies($installer) {
+    private function __addModuleDependencies($installer)
+    {
         $dependencies = $installer->getDependencies();
-        foreach($dependencies as $moduleName) {
-            if(isset($this->__modules[$moduleName])) continue;
+        foreach ($dependencies as $moduleName) {
+            if (isset($this->__modules[$moduleName])) {
+                continue;
+            }
+
             $installerClass = $this->__getInstallerClass($moduleName);
-            $dep = $this->__loadInstaller($installerClass);
-            if($dep->hasDependencies()) $this->__addModuleDependencies($dep);
+            $dep            = $this->__loadInstaller($installerClass);
+            if ($dep->hasDependencies()) {
+                $this->__addModuleDependencies($dep);
+            }
+
             $this->__modules[$moduleName] = $moduleName;
         }
     }
 
-    private function __sortModules($checkedModules) {
-        foreach($checkedModules as $moduleName) {
+    private function __sortModules($checkedModules)
+    {
+        foreach ($checkedModules as $moduleName) {
             $installerClass = $this->__getInstallerClass($moduleName);
-            $installer = $this->__loadInstaller($installerClass);
-            if($installer->hasDependencies())
+            $installer      = $this->__loadInstaller($installerClass);
+            if ($installer->hasDependencies()) {
                 $this->__addModuleDependencies($installer);
+            }
+
             $this->__modules[$moduleName] = $moduleName;
         }
 
-        $this->session->set('checked_modules',$this->__modules);
+        $this->session->set('checked_modules', $this->__modules);
     }
 
-    private function __addMenus($installer) {
+    private function __addMenus($installer)
+    {
         // Creating menu for this module
         // Getting menu model
         $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
@@ -272,7 +286,7 @@ class VCMSInstallController
         $menuTitle = $menuItems['title'][0];
         $menuIcon  = 'fa-' . $menuItems['icon'][0];
         $menuPath  = strtolower($installer->getClass());
-        $menuOrder = $menuModel->getLastId()+1;
+        $menuOrder = $menuModel->getLastId() + 1;
 
         $menuData = array(
             'admin_menus_title'     => $menuTitle,
@@ -283,19 +297,18 @@ class VCMSInstallController
             'admin_menus_status'    => 1,
         );
 
-
         $menuId = $menuModel->insertMenu($menuData);
         if (!$menuId) {
             $this->setErrors("Có lỗi xảy ra trong quá trình thêm menu");
             return false;
         }
 
-        foreach (array_slice($menuItems['title'],1) as $key => $title) {
+        foreach (array_slice($menuItems['title'], 1) as $key => $title) {
             $menuData = array(
                 'admin_menus_title'     => $title,
                 'admin_menus_parent_id' => $menuId,
-                'admin_menus_path'      => $menuPath . "/" . $menuItems['path'][$key+1],
-                'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key+1],
+                'admin_menus_path'      => $menuPath . "/" . $menuItems['path'][$key + 1],
+                'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key + 1],
                 'admin_menus_order'     => ($key - 1),
                 'admin_menus_status'    => 1,
             );
@@ -309,7 +322,8 @@ class VCMSInstallController
         return true;
     }
 
-    private function __registerModule($installer) {
+    private function __registerModule($installer)
+    {
         // Insert module data
         $moduleData = array(
             'modules_class'        => $installer->getClass(),
@@ -318,7 +332,7 @@ class VCMSInstallController
         );
 
         $moduleModel = VSModel::getInstance()->load('VSModuleModel');
-        $module = $moduleModel->getEntity($moduleData);
+        $module      = $moduleModel->getEntity($moduleData);
 
         $module->setTitle($installer->getTitle());
         $module->setDescription($installer->getDescription());
@@ -334,9 +348,15 @@ class VCMSInstallController
         return true;
     }
 
-    private function __addModule($installer) {
-        if(!$this->__addMenus($installer)) return false;
-        if(!$this->__registerModule($installer)) return false;
+    private function __addModule($installer)
+    {
+        if (!$this->__addMenus($installer)) {
+            return false;
+        }
+
+        if (!$this->__registerModule($installer)) {
+            return false;
+        }
 
         return true;
     }
@@ -358,7 +378,7 @@ class VCMSInstallController
         $this->__sortModules($checkedModules);
 
         // First validate some necessary modules
-        $validCore = true;
+        $validCore     = true;
         $coreInstaller = array();
         foreach ($coreModules as $moduleName) {
             $result = $this->__validateInstaller($moduleName);
@@ -382,9 +402,9 @@ class VCMSInstallController
             }
         }
 
-        foreach($coreModules as $moduleName) {
+        foreach ($coreModules as $moduleName) {
             $result = $this->__addModule($coreInstaller[$moduleName]);
-            if($result === false) {
+            if ($result === false) {
                 $this->redirect('install');
             }
         }

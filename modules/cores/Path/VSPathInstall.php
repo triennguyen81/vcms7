@@ -44,19 +44,20 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData->setVersion("1.0")
             ->addTable('paths')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('languages_id')->setTinyInt(3)->unsigned()->notNull()->addComment('Id ngôn ngữ')
-                ->addColumn('real')->setVarchar(128)->notNull()->addComment('Đường dẫn thực')
-                ->addColumn('alias')->setVarchar(1024)->notNull()->addComment('Đường dẫn thay thế')
-                ->addColumn('item_slug')->setVarchar(1024)->addComment('Slug item')
-                ->addColumn('duplicated_count')->setSmallInt(6)->unsigned()->addComment('Bộ đếm trùng lặp slug')
-                ->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('languages_id', 'real', 'alias'))
-                ->addIndex('real')->unique()
+            ->addColumn('languages_id')->setTinyInt(3)->unsigned()->notNull()->addComment('Id ngôn ngữ')
+            ->addColumn('real')->setVarchar(128)->notNull()->addComment('Đường dẫn thực')
+            ->addColumn('alias')->setVarchar(1024)->notNull()->addComment('Đường dẫn thay thế')
+            ->addColumn('item_slug')->setVarchar(1024)->addComment('Slug item')
+            ->addColumn('duplicated_count')->setSmallInt(6)->unsigned()->addComment('Bộ đếm trùng lặp slug')
+            ->addCreatedAt()->addUpdatedAt()
+            ->addIndex(array('languages_id', 'real', 'alias'))
+            ->addIndex('real')->unique()
         ;
     }
 
-    public function createData() {
-        VSSettingBackend::s('seo_slug_format',"%detail%/%itemname%");
-        VSSettingBackend::s('path_redirect_real',1);
+    public function createData()
+    {
+        VSSetting::s('seo_slug_format', "%detail%/%itemname%");
+        VSSetting::s('path_redirect_real', 1);
     }
 }

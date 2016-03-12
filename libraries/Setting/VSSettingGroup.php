@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSSettingGroupBackend
+ * Class VSSettingGroup
  */
 
-class VSSettingGroupBackend extends VSModelBackend
+class VSSettingGroup extends VSModelBackend
 {
     protected $_tableName      = TABLE_PREFIX . 'setting_groups';
     protected $_primaryKey     = 'setting_groups_id';
