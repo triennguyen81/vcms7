@@ -39,8 +39,21 @@
 			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
 			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t(REQUEST.vs(0) ~ '_start_upload',"Start upload") }}</button>
 		</div><!-- .box-header -->
-		<div class="box-body">
-
+		<div class="box-body table-responsive no-padding">
+			<table class="table table-hover">
+				<tr>
+					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
+					<th>{{ LANG.t('global_type', 'Type') }}</th>
+					<th>{{ LANG.t('global_size', 'Size') }}</th>
+					<th>{{ LANG.t('global_date', 'Date') }}</th>
+					<th>{{ LANG.t('global_action', 'Action') }}</th>
+				</tr>
+				{% for menu in items %}
+					<tr>
+						
+					</tr>				
+				{% endfor %}
+			</table>
 		</div><!-- .box-body -->
 		<div class="box-footer">
 

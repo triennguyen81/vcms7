@@ -51,6 +51,8 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('order')->setInt(10)->defaultValue(1)->addComment('Thứ tự loại file')
             ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng loại file (Bật | Tắt)')
             ->addCreatedAt()->addUpdatedAt()
+            ->addIndex('extension')->unique()
+            ->addIndex('mime_type')
             ->addTable('files')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('name')->setVarchar(255)->addComment('Tên file, không tính phần mở rộng')->notNull()
             ->addColumn('extension')->setVarchar(20)->addComment('Phần đuôi mở rộng của file')->notNull()
@@ -59,6 +61,10 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('types_id')->setInt(11)->unsigned()->notNull()->defaultValue(0)
             ->addColumn('real_folder')->setDate()->notNull()->addComment('Thư mục thực chứa file')
             ->addCreatedAt()->addUpdatedAt()
+            ->addIndex('name')->unique()
+            ->addIndex(array('categories_id', 'types_id'))
+            ->addForeignKey('types_id', 'id', 'file_types')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
+            ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
         // ->addForeignKey('test3_id','id','test3')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         // Just sample functions
