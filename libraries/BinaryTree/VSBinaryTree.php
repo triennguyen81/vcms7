@@ -217,12 +217,6 @@ class VSBinaryTree extends VSModelBackend
      */
     protected function _getLevels($nodeId = 2)
     {
-        // $nodeData = $this->get(array(), array($this->_keyField => "@" . $this->_currentType));
-        // if (!empty($nodeData)) {
-        //     $node   = clone $this->_entity->init(current($nodeData));
-        //     $nodeId = $node->getId();
-        // }
-
         $node = $this->_getNode($nodeId);
 
         // First get all of its descendants
@@ -519,7 +513,6 @@ class VSBinaryTree extends VSModelBackend
             // Parent Id not null, create last child of parent node
             // First get parent
             // If parent already in tree, just get it
-            //echo $parentId;
             $parentNode = $this->_getNode($parentId);
             if (!$parentNode) {
                 throw new VSException(__METHOD__ . " - parent node with specified id does not exist");

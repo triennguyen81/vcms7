@@ -24,19 +24,17 @@ class VSArticleBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model         = VSModel::getInstance()->load($this);
-        $this->categoryModel = VSModel::getInstance()->load($this, "VSArticleCategoryModel");
+        $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
         $this->dataModel     = VSModel::getInstance()->load($this, "VSCategoryDataModel");
         $this->moduleModel   = VSModel::getInstance()->load("VSModuleModel");
     }
 
     public function category()
     {
-        $list   = $this->categoryModel->getTree();
-        $levels = $this->categoryModel->getLevels();
+        $list = $this->categoryModel->getModuleCategories($this);
 
-        $this->view->make(array(
+        $this->view->render('Category/category',array(
             'list'   => $list,
-            'levels' => $levels,
         ));
     }
 
@@ -186,14 +184,12 @@ class VSArticleBackendController extends VSControllerBackend
     {
         $list       = $this->model->getAll();
         $paging     = $this->model->getPagingElements();
-        $categories = $this->categoryModel->getTree();
-        $levels     = $this->categoryModel->getLevels();
+        $categories = $this->categoryModel->getModuleCategories($this);
 
         $this->view->make(array(
             'list'       => $list,
             'paging'     => $paging,
             'categories' => $categories,
-            'levels'     => $levels,
         ));
     }
 

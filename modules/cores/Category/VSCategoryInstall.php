@@ -46,7 +46,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Danh mục trái')
             ->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('Danh mục phải')
             ->addColumn('key')->setVarchar(32)->addComment('Khóa Danh mục')
-            ->addColumn('modules_class')->setVarchar(32)->notNull()->addComment('Tên lớp modules')
+//            ->addColumn('modules_class')->setVarchar(32)->notNull()->addComment('Tên lớp modules')
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên Danh mục')
             ->addColumn('slug')->setVarchar(128)->notNull()->addComment('Slug Danh mục')
             ->addColumn('intro')->setVarchar(1024)->addComment('Intro Danh mục')
@@ -54,7 +54,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('keyword')->setVarchar(128)->addComment('Từ khóa Danh mục')
             ->addColumn('description')->setVarchar(128)->addComment('Mô tả Danh mục')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('parent_id', 'left', 'right', 'modules_class', 'slug'))
+            ->addIndex(array('parent_id', 'left', 'right', 'slug'))
             ->addIndex('title')->fullText()
         //Data
             ->addTable('category_data')->setPrimaryKey('id')->setInt(11)->unsigned()

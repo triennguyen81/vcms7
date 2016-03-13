@@ -12,6 +12,7 @@ class VSCategoryModel extends VSBinaryTree
     protected $_keyField       = 'categories_key';
     private $__data            = array();
     protected $_menuTree;
+    protected $_rootModules = array();
 
     /**
      * GetInstance
@@ -34,7 +35,67 @@ class VSCategoryModel extends VSBinaryTree
     }
 
     /**
-     * Getting all root module categories
+     * Getting root category of a module.
+     * @return VSCategoryEntity - root category of module.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    private function __getModuleRootCategory($moduleName="") {
+        if(isset($this->_rootModules[$moduleName])) return $this->_rootModules[$moduleName];
+
+        $rootId = $this->_getRoot();
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'parent_id' => $rootId,
+            $this->_keyField  => '@'.$moduleName
+        ));
+
+        if(!empty($data)) {
+            $node = $this->_entity->init(current($data));
+            $this->_items[$node->getId()] = $node;
+            $this->_rootModules[$moduleName] = $node;
+            return $node;
+        }
+
+        // Root category doesn't existed?
+        $data = array(
+            $this->_keyField => '@'.$moduleName,
+            $this->_fieldPrefix.'title' => "Root of ".$moduleName
+        );
+        $itemId = $this->_appendChild($rootId,$data);
+        $node = $this->_getNode($itemId);
+        $this->_rootModules[$moduleName] = $node;
+
+        return $node;
+    }
+
+    /**
+     * Getting all module categories.
+     * @return array - all categories entity of module
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function getModuleCategories($arg=null) {
+        if(empty($arg)) throw new VSException("Argument must be specified to get categories");
+
+        // Identify class name
+        if(is_object($arg)) $className = get_class($arg);
+        else $className = $arg;
+
+        $moduleName = strtolower(VSString::getModuleName($className));
+        // First getting root module category
+        $rootCategory = $this->__getModuleRootCategory($moduleName);
+        $levels = $this->_getLevels($rootCategory->getId());
+
+        $categories[$rootCategory->getId()] = $rootCategory;
+        foreach($levels as $id => $level) {
+            $node = $this->_items[$id];
+            $node->setLevel($level);
+            $categories[$id] = $this->_items[$id];
+        }
+
+        return $categories;
+    }
+
+    /**
+     * Getting root categories of all modules
      * @return array - root module categories
      * @author BabyWolf (Tony Nguyen)
      */
@@ -50,15 +111,18 @@ class VSCategoryModel extends VSBinaryTree
         return $categories;
     }
 
-    public function getTree()
-    {
-        $this->_menuTree = $this->_getTree();
-        return $this->_menuTree;
-    }
+    public function getAll() {
+        $rootId = $this->_getRoot();
+        $levels = $this->_getLevels($rootId);
 
-    public function getLevels()
-    {
-        return $this->_getLevels();
+        $categories = array();
+        foreach($levels as $id => $level) {
+            $node = $this->_items[$id];
+            $node->setLevel($level);
+            $categories[$id] = $node;
+        }
+
+        return $categories;
     }
 
     public function getCategory($id = 0)

@@ -37,14 +37,14 @@
                     <label for="categories_key">{{ LANG.t('categories_key','Khóa') }}</label>
                     <input type="text" class="form-control" id="categories_key" name="categories_key" placeholder="" value="{{ data.getKey }}"/>
                 </div>
-                <div class="form-group">
+                {#<div class="form-group">
                     <label for="categories_modules_class">{{ LANG.t('categories_modules_class','Tên lớp module') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
                     <select class="form-control select2" id="categories_modules_class" name="categories_modules_class">
                         {% for key, row in modules %}
                         <option value="{{ row.getClass }}"{% if row.getClass == data.getModulesClass %} selected{% endif %}>{{ row.getClass }}</option>
                         {% endfor %}
                     </select>
-                </div>
+                </div>#}
                 <div class="form-group">
                     <label for="categories_intro">{{ LANG.t('categories_intro','Intro') }}</label>
                     <textarea rows="3" class="form-control" id="categories_intro" name="categories_intro" placeholder="">{{ data.getIntro }}</textarea>
