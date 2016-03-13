@@ -15,7 +15,7 @@
                 {% else %}{{ LANG.t('categories_edit_title',"Chỉnh sửa Danh mục: ") }} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
         </div>
-        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post" enctype="multipart/form-data">
+        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}module{%else%}moduleedit{% endif %}/{{ module }}" method="post" enctype="multipart/form-data">
             <div class="box-body">
                 <div class="form-group">
                     <label for="categories_title">{{ LANG.t('categories_title','Tiêu đề') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
@@ -101,7 +101,7 @@
                         {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('categories_btn_disable',"Danh mục này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                         {% endif %}
                         {% if ADMIN.hasPermission('category/delete') %}
-                        <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        <td><a href="{{ MODULE_URL }}moduleedit/{{ module }}/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         <td><a href="javascript:confirmDelete('{{ LANG.t('categories_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
                         {% endif %}
                     </tr>

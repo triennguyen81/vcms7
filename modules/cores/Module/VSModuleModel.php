@@ -612,11 +612,10 @@ class VSModuleModel extends VSModelBackend
     public function checkInstall($moduleClass = "")
     {
         if (empty($moduleClass)) {
-            VSDebug::log(__METHOD__ . " - Module class cannot be empty: " . $moduleClass . __LINE__);
             return false;
         }
 
-        $result = $this->count($this->_fieldPrefix . "class = '" . $moduleClass . "'");
+        $result = $this->count($this->_fieldPrefix . "class = '".ucfirst($moduleClass)."'");
 
         if ($result == 1) {
             return true;

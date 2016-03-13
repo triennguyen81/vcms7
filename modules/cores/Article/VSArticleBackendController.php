@@ -28,54 +28,10 @@ class VSArticleBackendController extends VSControllerBackend
         $this->categoryModel->dataSetting = VSSetting::s('article_category_data',0);
     }
 
-    public function category()
-    {
-        $list = $this->categoryModel->getModuleCategories($this);
-
-        $this->view->render('Category/category',array(
-            'list'   => $list,
-        ));
-    }
-
     private function __uploadImage()
     {
         $imagePath = VSImageUpload::upload('category_data_image', VS_UPLOAD_PATH . 'category' . DS . VSDatetime::getNowPath() . DS);
         return $imagePath;
-    }
-
-    public function postCategory()
-    {
-        $data = $this->validate->run($this->request->post(), array(
-            'categories_title'     => 'required',
-            'categories_slug'      => 'required',
-            'categories_parent_id' => 'required',
-        ));
-
-        $list = $this->categoryModel->getTree();
-
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->make(array(
-                'data' => $this->categoryModel->getEntity($this->request->post()),
-                'list' => $list,
-            ));
-            return;
-        }
-
-        try {
-            $id                          = $this->categoryModel->insertCategory($data);
-            $data['category_data_image'] = $this->__uploadImage();
-            $this->dataModel->insertCategoryData($id, $data);
-            $msg = $this->lang->t('categories_add_success', "Thêm Danh mục mới thành công!");
-            $this->setMessage($msg);
-            VSRedirect::to('article/category');
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->make(array(
-                'data' => $this->categoryModel->getEntity($data),
-                'list' => $list,
-            ));
-        }
     }
 
     public function editCategory()
