@@ -24,6 +24,16 @@ class VSCategoryBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model       = VSModel::getInstance()->load($this);
+        $this->model->dataSetting = VSSetting::s('category_data',0);
+    }
+
+    public function module() {
+        $moduleName = $this->request->vs(2);
+        $this->model->dataSetting = VSSetting::s($moduleName.'category_data',0);
+        $list = $this->model->getModuleCategories($moduleName);
+        $this->view->render('Category/category', array(
+            'list'    => $list
+        ));
     }
 
     public function index()

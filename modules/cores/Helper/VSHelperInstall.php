@@ -36,7 +36,7 @@ class VSHelperInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Hướng dẫn')->setIcon('question-circle')
+        $this->addMenu('Hướng dẫn','helper')->setIcon('question-circle')
 //            ->addMenu('Menu con','actionname')->setIcon('list')
         ;
         // Adding settings

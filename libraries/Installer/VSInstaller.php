@@ -78,13 +78,6 @@
          $this->__menuItems['title'][] = $name;
      }
 
-     private function __setMenu($name = "") {
-         if(empty($name)) $menuName = $this->getTitle();
-         else $menuName = $name;
-
-         $this->__menuName = $menuName;
-     }
-
      public function uninstall() {
          return $this->_installerData->uninstall();
      }

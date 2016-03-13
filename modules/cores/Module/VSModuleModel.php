@@ -258,7 +258,7 @@ class VSModuleModel extends VSModelBackend
         $menuItems = $installer->getMenuItems();
         $menuTitle = $menuItems['title'][0];
         $menuIcon  = 'fa-' . $menuItems['icon'][0];
-        $menuPath  = strtolower($installer->getClass());
+        $menuPath  = $menuItems['path'][0];
         $menuOrder = $menuModel->count() + 100;
 
         $menuData = array(
@@ -279,21 +279,13 @@ class VSModuleModel extends VSModelBackend
             );
         }
 
-        $count = 0;
-
-        foreach ($menuItems['title'] as $key => $title) {
-            // Ignore the first one because it's the parent and already inserted
-            $count++;
-            if ($count == 1) {
-                continue;
-            }
-
+        foreach (array_slice($menuItems['title'],1) as $key => $title) {
             $menuData = array(
                 'admin_menus_title'     => $title,
                 'admin_menus_parent_id' => $menuId,
-                'admin_menus_path'      => $menuPath . "/" . $menuItems['path'][$key],
-                'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key],
-                'admin_menus_order'     => ($count - 1),
+                'admin_menus_path'      => $menuItems['path'][$key+1],
+                'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key+1],
+                'admin_menus_order'     => ($key - 1),
                 'admin_menus_status'    => 1,
             );
 

@@ -50,7 +50,7 @@ class VSCategoryEntity extends VSBinaryTreeEntity
 
     public function getCategoryTitle($levelShiftChar = "--")
     {
-        if(empty($this->getTitle())) return 'Root';
+        if(empty($this->getTitle()) || $this->isRoot()) return 'Root';
 
         return str_repeat($levelShiftChar, $this->getLevel()).' '.$this->getTitle();
     }

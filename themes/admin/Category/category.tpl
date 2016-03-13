@@ -3,7 +3,7 @@
 {% endblock custom_css %}
 {% block header %}{{ LANG.t('categories_header',"Quản lý Danh mục") }}{% endblock %}
 {% block body %}
-{% if ADMIN.hasPermission('article/index') %}
+{% if ADMIN.hasPermission('category/index') %}
 <div class="col-md-6">
     <!-- Default box -->
     <div class="box">
@@ -15,7 +15,7 @@
                 {% else %}{{ LANG.t('categories_edit_title',"Chỉnh sửa Danh mục: ") }} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
         </div>
-        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}category{%else%}editCategory{% endif %}" method="post" enctype="multipart/form-data">
+        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post" enctype="multipart/form-data">
             <div class="box-body">
                 <div class="form-group">
                     <label for="categories_title">{{ LANG.t('categories_title','Tiêu đề') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
@@ -29,38 +29,13 @@
                     <label>{{ LANG.t('categories_parent_id',"Danh mục cha") }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
                     <select class="form-control select2" id="categories_parent_id" name="categories_parent_id">
                         {% for key, row in list %}
-                        <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getCategoryTitle(levels[key]) }}</option>
+                        <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getCategoryTitle() }}</option>
                         {% endfor %}
                     </select>
                 </div>
                 <div class="form-group">
                     <label for="categories_intro">{{ LANG.t('categories_intro','Intro') }}</label>
                     <textarea rows="3" class="form-control" id="categories_intro" name="categories_intro" placeholder="">{{ data.getIntro }}</textarea>
-                </div>
-                <div class="form-group">
-                    <label for="category_data_content">{{ LANG.t('category_data_content','Nội dung') }}</label>
-                    <textarea rows="3" class="form-control vcms-rte" id="category_data_content" name="category_data_content" placeholder="">{{ categoryData.getContent }}</textarea>
-                </div>
-                <div class="form-group">
-                    <label for="category_data_image">{{ LANG.t('categories_image','Hình ảnh') }}</label>
-                    <input type="file" id="category_data_image" name="category_data_image" class="vcms-filer" placeholder=""/>
-                    <div class="">
-                    {% if categoryData.getImage %}
-                    <img src="{{ BASE_URL }}{{ categoryData.getImage }}" class="img-thumbnail" style="height: 100px;">
-                    {% endif %}
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="category_data_image_title">{{ LANG.t('category_data_image_title','Tiêu đề Hình ảnh') }}</label>
-                    <input type="text" class="form-control" id="category_data_image_title" name="category_data_image_title" placeholder="" value="{{ categoryData.getImageTitle }}" />
-                </div>
-                <div class="form-group">
-                    <label for="category_data_image_alt">{{ LANG.t('category_data_image_alt','Tiêu đề Hình ảnh') }}</label>
-                    <input type="text" class="form-control" id="category_data_image_alt" name="category_data_image_alt" placeholder="" value="{{ categoryData.getImageAlt }}" />
-                </div>
-                <div class="form-group">
-                    <label for="category_data_image_description">{{ LANG.t('category_data_image_description','Mô tả Hình ảnh') }}</label>
-                    <textarea rows="3" class="form-control" id="category_data_image_description" name="category_data_image_description" placeholder="">{{ categoryData.getImageDescription }}</textarea>
                 </div>
                 <div class="form-group">
                     <label for="categories_title_tag">{{ LANG.t('categories_title_tag','Tag tiêu đề') }}</label>
@@ -82,13 +57,13 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <!-- /.box-body -->
-            {% if data.getId %}<input type="hidden" id="categories_id" name="categories_id" value="{{ data.getId }}" />{% endif %}
-            {% if categoryData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryData.getId }}" />{% endif %}
+                {% if SETTING.s('category_data',0) %}
+                {% include 'Category/categorydata.tpl' %}
+                {% endif %}
+                </div>
             <div class="box-footer">
                 <button type="submit" class="btn btn-primary">{{ LANG.t('categories_save','Lưu') }}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}category'">{{ LANG.t('categories_cancel',"Bỏ qua") }}</button>
+                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{{ LANG.t('categories_cancel',"Bỏ qua") }}</button>
             </div>
             <!-- /.box-footer-->
         </form>
@@ -108,26 +83,26 @@
                 <tr>
                     <th>ID</th>
                     <th>{{ LANG.t('categories_title',"Tiêu đề") }}</th>
-                    {% if ADMIN.hasPermission('article/edit') %}
+                    {% if ADMIN.hasPermission('category/edit') %}
                     <th style="width: 80px">{{ LANG.t('categories_status',"Trạng thái") }}</th>
                     <th style="width: 40px">{{ LANG.t('categories_edit',"Sửa") }}</th>
                     {% endif %}
-                    {% if ADMIN.hasPermission('article/delete') %}
+                    {% if ADMIN.hasPermission('category/delete') %}
                     <th style="width: 40px">{{ LANG.t('categories_delete',"Xoá") }}</th>
                     {% endif %}
                 </tr>
                 {% for key, row in list %}
-                    {% if row.getTitle != 'Root' %}
+                    {% if not row.isRoot %}
                     <tr>
                         <td>{{ row.getId }}</td>
-                        <td><a href="#" id="categories_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getCategoryTitle }}" data-url="{{ MODULE_URL }}updateFieldCategory" href="javascript:;">{{ row.getCategoryTitle(levels[key]) }}</a></td>
-                        {% if ADMIN.hasPermission('article/edit') %}
+                        <td><a href="#" id="categories_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getCategoryTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getCategoryTitle() }}</a></td>
+                        {% if ADMIN.hasPermission('category/edit') %}
                         <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('categories_btn_active',"Danh mục này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('categories_btn_disable',"Danh mục này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                         {% endif %}
-                        {% if ADMIN.hasPermission('article/delete') %}
-                        <td><a href="{{ MODULE_URL }}editCategory/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a href="javascript:confirmDelete('{{ LANG.t('categories_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}deleteCategory/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                        {% if ADMIN.hasPermission('category/delete') %}
+                        <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        <td><a href="javascript:confirmDelete('{{ LANG.t('categories_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
                         {% endif %}
                     </tr>
                     {% endif %}

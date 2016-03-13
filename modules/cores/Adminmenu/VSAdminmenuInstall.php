@@ -36,7 +36,7 @@ class VSAdminmenuInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Menu admin')->setIcon('bars')
+        $this->addMenu('Menu admin','adminmenu')->setIcon('bars')
 //            ->addMenu('Menu con','actionname')->setIcon('list')
         ;
         // Adding settings

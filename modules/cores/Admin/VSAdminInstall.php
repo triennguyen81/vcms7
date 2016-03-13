@@ -36,7 +36,7 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Admin')->setIcon('user');
+        $this->addMenu('Admin','admin')->setIcon('user');
         // Adding settings
 
         // Table schema

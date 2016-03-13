@@ -10,10 +10,10 @@ class VSCategoryModel extends VSBinaryTree
     protected $_primaryKey     = 'categories_id';
     protected $_fieldPrefix    = 'categories_';
     protected $_keyField       = 'categories_key';
-    private $__data            = array();
     protected $_menuTree;
     protected $_rootModules = array();
     protected $_dataModel = null;
+    public $dataSetting = false;
 
     /**
      * GetInstance
@@ -41,7 +41,7 @@ class VSCategoryModel extends VSBinaryTree
      */
     public function getItem($id = 0) {
         $item = parent::getItem($id);
-        if(VSSetting::s('category_data',0)) {
+        if($this->_dataSetting) {
             $dataItem = $this->_dataModel->getCategoryData($item->getId());
             $item->addData($dataItem);
         }
@@ -55,7 +55,7 @@ class VSCategoryModel extends VSBinaryTree
     public function getEntity($data = array()) {
         $item = parent::getEntity($data);
 
-        if(VSSetting::s('category_data',0)) {
+        if($this->_dataSetting) {
             $dataItem = $this->_dataModel->getEntity($data);
             $item->addData($dataItem);
         }
@@ -79,7 +79,7 @@ class VSCategoryModel extends VSBinaryTree
         ));
 
         if(!empty($data)) {
-            $node = $this->_entity->init(current($data));
+            $node = clone $this->_entity->init(current($data));
             $this->_items[$node->getId()] = $node;
             $this->_rootModules[$moduleName] = $node;
             return $node;
@@ -109,12 +109,13 @@ class VSCategoryModel extends VSBinaryTree
         if(is_object($arg)) $className = get_class($arg);
         else $className = $arg;
 
-        $moduleName = VSString::getModuleName($className);
+        $moduleName = ucfirst(VSString::getModuleName($className));
         // First getting root module category
         $rootCategory = $this->__getModuleRootCategory($moduleName);
+        $rootCategory->setKey('@'.$moduleName);
         $levels = $this->_getLevels($rootCategory->getId());
 
-        $categories[$rootCategory->getId()] = $rootCategory;
+        $categories = array();
         foreach($levels as $id => $level) {
             $node = $this->_items[$id];
             $node->setLevel($level);
@@ -178,7 +179,7 @@ class VSCategoryModel extends VSBinaryTree
         $this->_addPath($this->_entity);
 
         // Add category data
-        if(VSSetting::s('category_data',0)) {
+        if($this->_dataSetting) {
             $data['category_data_image'] = $this->__uploadImage();
             try {
                 $this->_dataModel->add($id, $data);
@@ -239,7 +240,7 @@ class VSCategoryModel extends VSBinaryTree
         }
 
         // Updating category data
-        if(VSSetting::s('category_data',0)) {
+        if($this->_dataSetting) {
             try {
                 $dataId = $data['category_data_id'];
                 $data['category_data_image'] = $this->__uploadImage();

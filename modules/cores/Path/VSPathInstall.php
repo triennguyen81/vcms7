@@ -36,7 +36,7 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Đường dẫn hệ thống')->setIcon('code-fork')
+        $this->addMenu('Đường dẫn hệ thống','path')->setIcon('code-fork')
 //            ->addMenu('Menu con','actionname')->setIcon('list')
         ;
         // Adding settings

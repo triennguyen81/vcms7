@@ -34,7 +34,7 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Menu')->setIcon('bars');
+        $this->addMenu('Menu','menu')->setIcon('bars');
         // Adding settings
 
         // Table schema

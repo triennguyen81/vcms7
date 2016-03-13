@@ -36,9 +36,9 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Quản lý file')->setIcon('file')
-            ->addMenu('Thư mục gốc', 'index')->setIcon('folder')
-            ->addMenu('Loại file', 'types')->setIcon('list');
+        $this->addMenu('Quản lý file','file')->setIcon('file')
+            ->addMenu('Thư mục gốc', 'file/index')->setIcon('folder')
+            ->addMenu('Loại file', 'file/types')->setIcon('list');
         // Adding settings
 
         // Table schema

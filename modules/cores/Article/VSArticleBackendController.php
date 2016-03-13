@@ -25,8 +25,7 @@ class VSArticleBackendController extends VSControllerBackend
         parent::__construct();
         $this->model         = VSModel::getInstance()->load($this);
         $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
-        $this->dataModel     = VSModel::getInstance()->load($this, "VSCategoryDataModel");
-        $this->moduleModel   = VSModel::getInstance()->load("VSModuleModel");
+        $this->categoryModel->dataSetting = VSSetting::s('article_category_data',0);
     }
 
     public function category()
