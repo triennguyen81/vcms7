@@ -58,7 +58,7 @@ class VSCategoryDataModel extends VSModelBackend
         return $item;
     }
 
-    public function insertCategoryData($categoryId = 0, $data = array())
+    public function add($categoryId = 0, $data = array())
     {
         $arr = array(
             'category_data_categories_id'     => $categoryId,
@@ -68,12 +68,12 @@ class VSCategoryDataModel extends VSModelBackend
             'category_data_image_description' => $data['category_data_image_description'],
         );
 
-        $id = $this->add($arr);
+        $id = parent::add($arr);
 
         return $id;
     }
 
-    public function updateCategoryData($id = 0, $data = array())
+    public function edit($id = 0, $data = array())
     {
         $arr = array(
             'category_data_content'           => $data['category_data_content'],
@@ -82,10 +82,10 @@ class VSCategoryDataModel extends VSModelBackend
             'category_data_image_description' => $data['category_data_image_description'],
         );
 
-        return $this->edit($id, $arr);
+        return parent::edit($id, $arr);
     }
 
-    public function deleteCategoryData($categoryId = 0)
+    public function removeCategoryData($categoryId = 0)
     {
         // Error deleting?
         if (!$this->massDelete(array($this->_fieldPrefix . 'categories_id' => $categoryId))) {

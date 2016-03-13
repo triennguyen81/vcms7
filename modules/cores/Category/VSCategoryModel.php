@@ -164,10 +164,12 @@ class VSCategoryModel extends VSBinaryTree
     public function add($data = array())
     {
         $item = clone $this->_entity->init($data);
+        // Begin transaction
         $this->start();
         $id = $this->_appendChild($item->getParentId(), $item->getMappingData());
 
         if (!$id) {
+            $this->back(); // Rollback
             throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu Danh mục", 'categories_insert_error');
         }
 
@@ -178,9 +180,16 @@ class VSCategoryModel extends VSBinaryTree
         // Add category data
         if(VSSetting::s('category_data',0)) {
             $data['category_data_image'] = $this->__uploadImage();
-            $this->dataModel->insertCategoryData($id, $data);
+            try {
+                $this->_dataModel->add($id, $data);
+            }
+            catch(VSException $e) {
+                $this->back(); // Rollback
+                throw $e;
+            }
         }
 
+        // Commit transaction
         $this->end();
         return $id;
     }
@@ -216,7 +225,7 @@ class VSCategoryModel extends VSBinaryTree
             $result = $this->_moveNodeAtIndex($id, $item->getParentId());
             if ($result === false) {
                 $this->back();
-                throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'categories_update_error');
+                throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'category_update_error');
             }
         }
 
@@ -226,27 +235,42 @@ class VSCategoryModel extends VSBinaryTree
         $result = $this->_updateNode($id, $item->getMappingData());
         if ($result === false) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'categories_update_error');
+            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'category_update_error');
         }
 
-        // Check if this entity has slug field, processing update to path
-        if ($this->_entity->hasField('slug')) {
-            if ($updatePath === false) {
-                try {
-                    $this->_addPath($item);
-                } catch (VSException $e) {
-                    $this->back();
-                    throw new VSException(
-                        "Có lỗi xảy ra trong quá trình thêm slug cho đối tượng",
-                        'global_add_slug_error'
-                    );
+        // Updating category data
+        if(VSSetting::s('category_data',0)) {
+            try {
+                $dataId = $data['category_data_id'];
+                $data['category_data_image'] = $this->__uploadImage();
+                if (empty($dataId)) {
+                    $this->_dataModel->add($id, $data);
+                } else {
+                    $this->_dataModel->edit($dataId, $data);
                 }
             }
-
-            if ($oldSlug != $currentSlug && $updatePath) {
-                $this->_editPath($path,$item);
+            catch(VSException $e) {
+                $this->back();
+                throw $e;
             }
         }
+
+        if ($updatePath === false) {
+            try {
+                $this->_addPath($item);
+                // End transaction and return
+                $this->end();
+                return true;
+            } catch (VSException $e) {
+                $this->back();
+                throw $e;
+            }
+        }
+
+        if ($oldSlug != $currentSlug && $updatePath) {
+            $this->_editPath($path,$item);
+        }
+
         $this->end();
         return true;
     }
@@ -255,17 +279,17 @@ class VSCategoryModel extends VSBinaryTree
     {
         $this->start();
         try {
+            // First delete category data
+            if(VSSetting::s('category_data')) {
+                $this->_dataModel->removeCategoryData($id);
+            }
             $this->_deleteNode($id);
+            unset($this->_items[$id]);
         }
         catch(VSException $e) {
             $this->back();
-            VSDebug::log($e->message());
-            throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu Danh mục", 'categories_delete_error');
+            throw $e;
         }
-
-        unset($this->_items[$id]);
-
-        $this->_dataModel->deleteCategoryData($item->getId());
 
         $this->end();
         return true;

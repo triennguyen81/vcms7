@@ -108,18 +108,11 @@ class VSCategoryBackendController extends VSControllerBackend
             return;
         }
 
-        $id     = $this->request->post('categories_id');
-        $title  = $this->request->post('categories_title');
-        $dataId = $this->request->post('category_data_id');
+        $id     = $data['categories_id'];
+        $title  = $data['categories_title'];
 
         try {
             $this->model->edit($id, $data);
-            $data['category_data_image'] = $this->__uploadImage();
-            if (empty($dataId)) {
-                $this->dataModel->insertCategoryData($id, $data);
-            } else {
-                $this->dataModel->updateCategoryData($dataId, $data);
-            }
             $msg = sprintf($this->lang->t('categories_edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
             VSRedirect::to('category');
