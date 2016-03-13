@@ -29,7 +29,7 @@
                     <label>{{ LANG.t('categories_parent_id',"Danh mục cha") }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
                     <select class="form-control select2" id="categories_parent_id" name="categories_parent_id">
                         {% for key, row in list %}
-                        <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getCategoryTitle(levels[key]) }}</option>
+                        <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getCategoryTitle() }}</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -37,42 +37,9 @@
                     <label for="categories_key">{{ LANG.t('categories_key','Khóa') }}</label>
                     <input type="text" class="form-control" id="categories_key" name="categories_key" placeholder="" value="{{ data.getKey }}"/>
                 </div>
-                {#<div class="form-group">
-                    <label for="categories_modules_class">{{ LANG.t('categories_modules_class','Tên lớp module') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
-                    <select class="form-control select2" id="categories_modules_class" name="categories_modules_class">
-                        {% for key, row in modules %}
-                        <option value="{{ row.getClass }}"{% if row.getClass == data.getModulesClass %} selected{% endif %}>{{ row.getClass }}</option>
-                        {% endfor %}
-                    </select>
-                </div>#}
                 <div class="form-group">
                     <label for="categories_intro">{{ LANG.t('categories_intro','Intro') }}</label>
                     <textarea rows="3" class="form-control" id="categories_intro" name="categories_intro" placeholder="">{{ data.getIntro }}</textarea>
-                </div>
-                <div class="form-group">
-                    <label for="category_data_content">{{ LANG.t('category_data_content','Nội dung') }}</label>
-                    <textarea rows="3" class="form-control vcms-rte" id="category_data_content" name="category_data_content" placeholder="">{{ categoryData.getContent }}</textarea>
-                </div>
-                <div class="form-group">
-                    <label for="category_data_image">{{ LANG.t('categories_image','Hình ảnh') }}</label>
-                    <input type="file" id="category_data_image" name="category_data_image" class="vcms-filer" placeholder=""/>
-                    <div class="">
-                    {% if categoryData.getImage %}
-                    <img src="{{ BASE_URL }}{{ categoryData.getImage }}" class="img-thumbnail" style="height: 100px;">
-                    {% endif %}
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="category_data_image_title">{{ LANG.t('category_data_image_title','Tiêu đề Hình ảnh') }}</label>
-                    <input type="text" class="form-control" id="category_data_image_title" name="category_data_image_title" placeholder="" value="{{ categoryData.getImageTitle }}" />
-                </div>
-                <div class="form-group">
-                    <label for="category_data_image_alt">{{ LANG.t('category_data_image_alt','Tiêu đề Hình ảnh') }}</label>
-                    <input type="text" class="form-control" id="category_data_image_alt" name="category_data_image_alt" placeholder="" value="{{ categoryData.getImageAlt }}" />
-                </div>
-                <div class="form-group">
-                    <label for="category_data_image_description">{{ LANG.t('category_data_image_description','Mô tả Hình ảnh') }}</label>
-                    <textarea rows="3" class="form-control" id="category_data_image_description" name="category_data_image_description" placeholder="">{{ categoryData.getImageDescription }}</textarea>
                 </div>
                 <div class="form-group">
                     <label for="categories_title_tag">{{ LANG.t('categories_title_tag','Tag tiêu đề') }}</label>
@@ -94,10 +61,10 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <!-- /.box-body -->
-            {% if data.getId %}<input type="hidden" id="categories_id" name="categories_id" value="{{ data.getId }}" />{% endif %}
-            {% if categoryData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryData.getId }}" />{% endif %}
+                {% if SETTING.s('category_data',0) %}
+                {% include 'Category/categorydata.tpl' %}
+                {% endif %}
+                </div>
             <div class="box-footer">
                 <button type="submit" class="btn btn-primary">{{ LANG.t('categories_save','Lưu') }}</button>
                 <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{{ LANG.t('categories_cancel',"Bỏ qua") }}</button>
@@ -129,10 +96,10 @@
                     {% endif %}
                 </tr>
                 {% for key, row in list %}
-                    {% if row.getTitle != 'Root' %}
+                    {% if not row.isRoot %}
                     <tr>
                         <td>{{ row.getId }}</td>
-                        <td><a href="#" id="categories_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getCategoryTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getCategoryTitle(levels[key]) }}</a></td>
+                        <td><a href="#" id="categories_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getCategoryTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getCategoryTitle() }}</a></td>
                         {% if ADMIN.hasPermission('category/edit') %}
                         <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('categories_btn_active',"Danh mục này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('categories_btn_disable',"Danh mục này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>

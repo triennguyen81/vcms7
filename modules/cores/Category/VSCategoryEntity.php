@@ -9,6 +9,18 @@ class VSCategoryEntity extends VSBinaryTreeEntity
     private static $__instance = null;
     private $__lang;
     private $__url;
+    private $__data;
+
+    public function addData($data) {
+        if(!$data instanceof VSCategoryDataEntity)
+            throw new VSException("Data object must be instance of VSCategoryDataEntity");
+
+        $this->__data = $data;
+    }
+
+    public function getData() {
+        return $this->__data;
+    }
 
     /**
      * GetInstance
@@ -40,6 +52,6 @@ class VSCategoryEntity extends VSBinaryTreeEntity
     {
         if(empty($this->getTitle())) return 'Root';
 
-        return str_repeat($levelShiftChar, $this->getLevel()) . $this->getTitle();
+        return str_repeat($levelShiftChar, $this->getLevel()).' '.$this->getTitle();
     }
 }

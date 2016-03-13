@@ -13,6 +13,7 @@ class VSCategoryModel extends VSBinaryTree
     private $__data            = array();
     protected $_menuTree;
     protected $_rootModules = array();
+    protected $_dataModel = null;
 
     /**
      * GetInstance
@@ -32,6 +33,34 @@ class VSCategoryModel extends VSBinaryTree
         parent::__construct();
 
         $this->_entity = VSEntity::getInstance()->load($this);
+        $this->_dataModel   = VSModel::getInstance()->load($this, "VSCategoryDataModel");
+    }
+
+    /**
+     * Overwrite getItem method of VSModel
+     */
+    public function getItem($id = 0) {
+        $item = parent::getItem($id);
+        if(VSSetting::s('category_data',0)) {
+            $dataItem = $this->_dataModel->getCategoryData($item->getId());
+            $item->addData($dataItem);
+        }
+
+        return $item;
+    }
+
+    /**
+     * Overwrite getItem method of VSModel
+     */
+    public function getEntity($data = array()) {
+        $item = parent::getEntity($data);
+
+        if(VSSetting::s('category_data',0)) {
+            $dataItem = $this->_dataModel->getEntity($data);
+            $item->addData($dataItem);
+        }
+
+        return $item;
     }
 
     /**
@@ -42,10 +71,11 @@ class VSCategoryModel extends VSBinaryTree
     private function __getModuleRootCategory($moduleName="") {
         if(isset($this->_rootModules[$moduleName])) return $this->_rootModules[$moduleName];
 
+        $key = strtolower($moduleName);
         $rootId = $this->_getRoot();
         $data = $this->get(array(),array(
             $this->_fieldPrefix.'parent_id' => $rootId,
-            $this->_keyField  => '@'.$moduleName
+            $this->_keyField  => $key
         ));
 
         if(!empty($data)) {
@@ -57,8 +87,8 @@ class VSCategoryModel extends VSBinaryTree
 
         // Root category doesn't existed?
         $data = array(
-            $this->_keyField => '@'.$moduleName,
-            $this->_fieldPrefix.'title' => "Root of ".$moduleName
+            $this->_keyField => $key,
+            $this->_fieldPrefix.'title' => $moduleName
         );
         $itemId = $this->_appendChild($rootId,$data);
         $node = $this->_getNode($itemId);
@@ -79,7 +109,7 @@ class VSCategoryModel extends VSBinaryTree
         if(is_object($arg)) $className = get_class($arg);
         else $className = $arg;
 
-        $moduleName = strtolower(VSString::getModuleName($className));
+        $moduleName = VSString::getModuleName($className);
         // First getting root module category
         $rootCategory = $this->__getModuleRootCategory($moduleName);
         $levels = $this->_getLevels($rootCategory->getId());
@@ -125,26 +155,13 @@ class VSCategoryModel extends VSBinaryTree
         return $categories;
     }
 
-    public function getCategory($id = 0)
+    private function __uploadImage()
     {
-        $id = intval($id);
-
-        if (isset($this->__data[$id])) {
-            return $this->__data[$id];
-        }
-
-        $data = $this->get(array(), array($this->_primaryKey => $id));
-        if (empty($data)) {
-            throw new VSException("Không tìm thấy Danh mục với id được cung cấp", 'categories_not_exist');
-        }
-
-        $item                         = clone $this->_entity->init(current($data));
-        $this->__data[$item->getId()] = $item;
-
-        return $item;
+        $imagePath = VSImageUpload::upload('category_data_image', VS_UPLOAD_PATH . 'category' . DS . VSDatetime::getNowPath() . DS);
+        return $imagePath;
     }
 
-    public function insertCategory($data = array())
+    public function add($data = array())
     {
         $item = clone $this->_entity->init($data);
         $this->start();
@@ -156,92 +173,67 @@ class VSCategoryModel extends VSBinaryTree
 
         $this->_entity->setId($id);
 
-        // Check if this entity has slug field, insert to path
-        if ($this->_entity->hasField('slug')) {
-            try {
-                $languageId      = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
-                $realPath        = strtolower($this->_entity->getModuleName()) . "/detail/" . $id;
-                $aliasPath       = $this->_entity->getItemSlug();
-                $itemSlug        = VSPath::getInstance()->getOriginalSlug($this->_entity->getSlug());
-                $duplicatedCount = VSPath::getInstance()->getDuplicatedCount($itemSlug);
+        $this->_addPath($this->_entity);
 
-                $pathData = array(
-                    'paths_languages_id'     => $languageId,
-                    'paths_real'             => $realPath,
-                    'paths_alias'            => $aliasPath,
-                    'paths_item_slug'        => $itemSlug,
-                    'paths_duplicated_count' => ($duplicatedCount + 1),
-                );
-
-                VSPath::getInstance()->add($pathData);
-            } catch (VSException $e) {
-                $this->back();
-                throw $e;
-            }
+        // Add category data
+        if(VSSetting::s('category_data',0)) {
+            $data['category_data_image'] = $this->__uploadImage();
+            $this->dataModel->insertCategoryData($id, $data);
         }
 
         $this->end();
         return $id;
     }
 
-    public function updateCategory($id = 0, $data = array())
+    public function edit($id = 0, $data = array())
     {
         $item = $this->_getNode($id);
 
-        // Get old slug, old item slug to compare and update later
-        if ($this->_entity->hasField('slug')) {
-            $updatePath  = true;
-            $oldSlug     = $item->getSlug();
-            $oldItemSlug = $item->getItemSlug();
-            try {
-                // Get path object with old item slug
-                $path = VSPath::getInstance()->getPathByAlias($oldItemSlug);
-            } catch (VSException $e) {
-                // Path has been deleted or not existed
-                $updatePath = false;
-            }
+        // Check if admin choose itself as parent category
+        if($item->getId() == $data[$this->_fieldPrefix.'parent_id']) {
+            throw new VSException(
+                "Không thể chọn danh mục đang chỉnh sửa là danh mục cha",
+                'category_update_self_parent'
+            );
         }
 
-        $item->init($data);
+        // Get old slug, old item slug to compare and update later
+        $updatePath  = true;
+        $oldSlug     = $item->getSlug();
+        $oldItemSlug = $item->getItemSlug();
+        try {
+            // Get path object with old item slug
+            $path = VSPath::getInstance()->getPathByAlias($oldItemSlug);
+        } catch (VSException $e) {
+            // Path has been deleted or not existed
+            $updatePath = false;
+        }
 
+        // Begin transaction
         $this->start();
-        //s($item->getParentId() . $node->getParentId());exit;
-        if ($item->getParentId() != $item->getParentId()) {
+        // Check if parent id has changed
+        if($item->getParentId() != $data[$this->_fieldPrefix.'parent_id']) {
             $result = $this->_moveNodeAtIndex($id, $item->getParentId());
             if ($result === false) {
+                $this->back();
                 throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'categories_update_error');
             }
         }
+
+        // Initalize new data
+        $item->init($data);
+
         $result = $this->_updateNode($id, $item->getMappingData());
         if ($result === false) {
+            $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'categories_update_error');
         }
 
         // Check if this entity has slug field, processing update to path
         if ($this->_entity->hasField('slug')) {
-            // Get new item slug
-            $currentSlug = $item->getSlug();
-
-            // Get new item slug
-            $newItemSlug = $item->getItemSlug();
-            // Do new slug to make sure new one won't duplicate
-            $newSlug         = VSPath::getInstance()->doSlug($currentSlug);
-            $newSlug         = VSPath::getInstance()->getOriginalSlug($newSlug);
-            $duplicatedCount = VSPath::getInstance()->getDuplicatedCount($newSlug);
-
-            $pathData = array(
-                'paths_alias'            => $newItemSlug,
-                'paths_item_slug'        => $newSlug,
-                'paths_duplicated_count' => ($duplicatedCount + 1),
-            );
-
             if ($updatePath === false) {
                 try {
-                    // Path has been deleted some where?
-                    $pathData['paths_languages_id'] = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
-                    $pathData['paths_real']         = strtolower($this->_entity->getModuleName()) . "/detail/" . $id;
-
-                    VSPath::getInstance()->add($pathData);
+                    $this->_addPath($item);
                 } catch (VSException $e) {
                     $this->back();
                     throw new VSException(
@@ -252,30 +244,30 @@ class VSCategoryModel extends VSBinaryTree
             }
 
             if ($oldSlug != $currentSlug && $updatePath) {
-                try {
-                    VSPath::getInstance()->edit($path->getId(), $pathData);
-                } catch (VSException $e) {
-                    $this->back();
-                    throw new VSException(
-                        "Có lỗi xảy ra trong quá trình cập nhật slug cho đối tượng",
-                        'global_update_slug_error'
-                    );
-                }
+                $this->_editPath($path,$item);
             }
         }
         $this->end();
         return true;
     }
 
-    public function deleteCategory($id = 0)
+    public function remove($id = 0)
     {
-        // Error deleting?
-        if (!$this->_deleteNode($id)) {
+        $this->start();
+        try {
+            $this->_deleteNode($id);
+        }
+        catch(VSException $e) {
+            $this->back();
+            VSDebug::log($e->message());
             throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu Danh mục", 'categories_delete_error');
         }
 
-        unset($this->__data[$id]);
+        unset($this->_items[$id]);
 
+        $this->_dataModel->deleteCategoryData($item->getId());
+
+        $this->end();
         return true;
     }
 }
