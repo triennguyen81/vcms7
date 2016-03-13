@@ -34,77 +34,6 @@ class VSArticleBackendController extends VSControllerBackend
         return $imagePath;
     }
 
-    public function editCategory()
-    {
-        $id = $this->request->vs(2);
-
-        try {
-            $data         = $this->categoryModel->getItem($id);
-            $categoryData = $this->dataModel->getCategoryData($id);
-            $list         = $this->categoryModel->getTree();
-            $levels       = $this->categoryModel->getLevels();
-            $modules      = $this->moduleModel->getAll();
-
-            $this->view->render('article/category', array(
-                'list'         => $list,
-                'levels'       => $levels,
-                'modules'      => $modules,
-                'data'         => $data,
-                'categoryData' => $categoryData,
-                'edit'         => true,
-            ));
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            VSRedirect::to('article/category');
-        }
-    }
-
-    public function postEditCategory()
-    {
-        $list   = $this->categoryModel->getTree();
-        $levels = $this->categoryModel->getLevels();
-
-        $data = $this->validate->run($this->request->post(), array(
-            'categories_title'     => 'required',
-            'categories_slug'      => 'required',
-            'categories_parent_id' => 'required',
-        ));
-
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('article/category', array(
-                'data' => $this->categoryModel->getEntity($this->request->post()),
-                'list' => $list,
-                'edit' => true,
-            ));
-            return;
-        }
-
-        $id     = $this->request->post('categories_id');
-        $title  = $this->request->post('categories_title');
-        $dataId = $this->request->post('category_data_id');
-
-        try {
-            $this->categoryModel->updateCategory($id, $data);
-            $data['category_data_image'] = $this->__uploadImage();
-            if (empty($dataId)) {
-                $this->dataModel->insertCategoryData($id, $data);
-            } else {
-                $this->dataModel->updateCategoryData($dataId, $data);
-            }
-            $msg = sprintf($this->lang->t('categories_edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
-            $this->setMessage($msg);
-            VSRedirect::to('article/category');
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->render('article/category', array(
-                'data' => $data,
-                'list' => $list,
-                'edit' => true,
-            ));
-        }
-    }
-
     public function postUpdateFieldCategory()
     {
         $id    = $this->request->post('pk');
@@ -117,22 +46,6 @@ class VSArticleBackendController extends VSControllerBackend
         } catch (VSException $e) {
             echo $e->message();
         }
-    }
-
-    public function deleteCategory()
-    {
-        $id = $this->request->vs(2);
-
-        try {
-            $item = $this->categoryModel->getCategory($id);
-            $this->dataModel->deleteCategoryData($item->getId());
-            $this->categoryModel->deleteCategory($id);
-            $msg = sprintf($this->lang->t('categories_delete_success', "Danh mục %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
-            $this->setMessage($msg);
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-        }
-        VSRedirect::to('article/category');
     }
 
     public function index()
@@ -302,20 +215,5 @@ class VSArticleBackendController extends VSControllerBackend
                 'edit'       => true,
             ));
         }
-    }
-
-    public function delete()
-    {
-        $id = $this->request->vs(2);
-
-        try {
-            $item = $this->model->getItem($id);
-            $this->model->remove($id);
-            $msg = sprintf($this->lang->t('articles_delete_success', "Bài viết %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
-            $this->setMessage($msg);
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-        }
-        VSRedirect::to('article');
     }
 }
