@@ -24,6 +24,7 @@ class VSPath extends VSModelBackend
         try {
             $item = parent::getItem($itemId);
             $this->__savePath($item);
+            return $item;
         } catch (VSException $e) {
             throw $e;
         }
