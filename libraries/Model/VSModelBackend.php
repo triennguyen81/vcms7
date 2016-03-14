@@ -88,8 +88,8 @@ class VSModelBackend extends VSModel
     }
 
     protected function _editPath($path,$item) {
-        if(!$path instanceof VSPath)
-            throw new VSException(__METHOD__." - Path argument must be instance of VSPath");
+        if(!$path instanceof VSPathEntity)
+            throw new VSException(__METHOD__." - Path argument must be instance of VSPathEntity");
         if(!$item instanceof VSEntity)
             throw new VSException(__METHOD__." - Item argument must be instance of VSEntity");
 
@@ -131,6 +131,7 @@ class VSModelBackend extends VSModel
         if (count($data) < 0) {
             throw new VSException("Không nhận được dữ liệu để cập nhật", 'global_item_update_no_data');
         }
+
         $item = $this->getItem($itemId);
 
         // Get old slug, old item slug to compare and update later

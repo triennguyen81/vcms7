@@ -35,7 +35,6 @@
             </div>
         </div>
         <!-- /.box-body -->
-        {% if data.getId %}<input type="hidden" id="categories_id" name="categories_id" value="{{ data.getId }}" />{% endif %}
         {% if data.getData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ data.getData.getId }}" />{% endif %}
     </div>
 </div>

@@ -31,7 +31,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $moduleName = $this->request->vs(2);
         $this->__validateModule($moduleName);
 
-        $list   = $this->model->getModuleCategories();
+        $list   = $this->model->getModuleCategories($moduleName);
 
         $data   = $this->validate->run($this->request->post(), array(
             'categories_title'         => 'required',
