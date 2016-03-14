@@ -79,6 +79,7 @@ class VSMenuBackendController extends VSControllerBackend
         $levels = array();
         $paths = array();
         $recentArticles = array();
+        $moduleCategories = array();
 
         try {
             // Getting list of menu
@@ -95,8 +96,10 @@ class VSMenuBackendController extends VSControllerBackend
             // Getting module root categories
             $categoryModel = VSModel::getInstance()->load('VSCategoryModel');
             $moduleCategories = $categoryModel->getModuleRootCategories();
+
         }
         catch(VSException $e) {
+            $this->setErrors($e->message());
             // Do nothing
         }
 

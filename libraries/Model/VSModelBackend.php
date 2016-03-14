@@ -157,23 +157,31 @@ class VSModelBackend extends VSModel
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
         }
 
-        // No path existed yet, just insert it as new one
-        if ($updatePath === false) {
-            try {
-                $this->_addPath($item);
-                $this->end();
-                return true;
-            } catch (VSException $e) {
-                $this->back();
-                throw new VSException(
-                    "Có lỗi xảy ra trong quá trình thêm slug cho đối tượng",
-                    'global_add_slug_error'
-                );
+        if($this->_entity->hasField('slug')) {
+            // No path existed yet, just insert it as new one
+            if ($updatePath === false) {
+                try {
+                    $this->_addPath($item);
+                    $this->end();
+                    return true;
+                } catch (VSException $e) {
+                    $this->back();
+                    throw new VSException(
+                        "Có lỗi xảy ra trong quá trình thêm slug cho đối tượng",
+                        'global_add_slug_error'
+                    );
+                }
             }
-        }
 
-        if ($oldSlug != $item->getSlug() && $updatePath) {
-            $this->_editPath($path,$item);
+            if ($oldSlug != $item->getSlug() && $updatePath) {
+                try {
+                    $this->_editPath($path,$item);
+                }
+                catch(VSException $e) {
+                    $this->back();
+                    throw $e;
+                }
+            }
         }
 
         $this->end();

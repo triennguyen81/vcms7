@@ -13,23 +13,23 @@ class VSDatetime
     {
     }
 
-    public function getYearNow()
+    public static function getYearNow()
     {
         return Carbon::now()->year;
     }
 
-    public function getMonthNow()
+    public static function getMonthNow()
     {
         return Carbon::now()->month;
     }
 
-    public function getDayNow()
+    public static function getDayNow()
     {
         return Carbon::now()->day;
     }
 
     public static function getNowPath()
     {
-        return VSDatetime::getYearNow() . DS . VSDatetime::getMonthNow() . DS . VSDatetime::getDayNow();
+        return self::getYearNow() . DS . self::getMonthNow() . DS . self::getDayNow();
     }
 }

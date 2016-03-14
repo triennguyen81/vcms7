@@ -979,7 +979,7 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException(__METHOD__ . " - The node with specfied id are root");
         }
 
-        if ($node->isLeaf()) {
+        if ($node->isLeaf() === false) {
             throw new VSException(__METHOD__ . " - Node wanted to delete must be a leaf");
         }
 
@@ -997,12 +997,12 @@ class VSBinaryTree extends VSModelBackend
         "WHERE " . $this->_fieldPrefix . "right > ?";
 
         $result = $this->query($updateLeftQuery, array($node->getLeft()));
-        if (!$result) {
+        if ($result === false) {
             throw new VSException(__METHOD__ . " - Error while updating left");
         }
 
         $result = $this->query($updateRightQuery, array($node->getRight()));
-        if (!$result) {
+        if ($result === false) {
             throw new VSException(__METHOD__ . " - Error while updating right");
         }
 

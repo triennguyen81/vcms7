@@ -88,7 +88,8 @@ class VSCategoryDataModel extends VSModelBackend
     public function removeCategoryData($categoryId = 0)
     {
         // Error deleting?
-        if (!$this->massDelete(array($this->_fieldPrefix . 'categories_id' => $categoryId))) {
+        $result = $this->massDelete(array($this->_fieldPrefix . 'categories_id' => $categoryId));
+        if ($result === false) {
             throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu Danh mục", 'category_data_delete_error');
         }
 

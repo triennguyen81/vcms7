@@ -58,7 +58,7 @@
                         </div>
                     </div>
                 </div>
-                {% if SETTING.s('category_data',0) %}
+                {% if datasetting %}
                 {% include 'Category/categorydata.tpl' %}
                 {% endif %}
                 </div>

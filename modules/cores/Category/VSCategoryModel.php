@@ -42,9 +42,9 @@ class VSCategoryModel extends VSBinaryTree
     public function getItem($id = 0)
     {
         $item = parent::getItem($id);
-        if ($this->_dataSetting) {
+        if ($this->dataSetting) {
             $dataItem = $this->_dataModel->getCategoryData($item->getId());
-            $item->addData($dataItem);
+            if($dataItem !== false) $item->addData($dataItem);
         }
 
         return $item;
@@ -57,7 +57,7 @@ class VSCategoryModel extends VSBinaryTree
     {
         $item = parent::getEntity($data);
 
-        if ($this->_dataSetting) {
+        if ($this->dataSetting) {
             $dataItem = $this->_dataModel->getEntity($data);
             $item->addData($dataItem);
         }
@@ -192,7 +192,7 @@ class VSCategoryModel extends VSBinaryTree
         $this->_addPath($this->_entity);
 
         // Add category data
-        if ($this->_dataSetting) {
+        if ($this->dataSetting) {
             $data['category_data_image'] = $this->__uploadImage();
             try {
                 $this->_dataModel->add($id, $data);
@@ -252,7 +252,7 @@ class VSCategoryModel extends VSBinaryTree
         }
 
         // Updating category data
-        if ($this->_dataSetting) {
+        if ($this->dataSetting) {
             try {
                 $dataId                      = $data['category_data_id'];
                 $data['category_data_image'] = $this->__uploadImage();
@@ -279,7 +279,7 @@ class VSCategoryModel extends VSBinaryTree
             }
         }
 
-        if ($oldSlug != $currentSlug && $updatePath) {
+        if ($oldSlug != $item->getSlug() && $updatePath) {
             $this->_editPath($path, $item);
         }
 
@@ -292,7 +292,7 @@ class VSCategoryModel extends VSBinaryTree
         $this->start();
         try {
             // First delete category data
-            if (VSSetting::s('category_data')) {
+            if ($this->dataSetting) {
                 $this->_dataModel->removeCategoryData($id);
             }
             $this->_deleteNode($id);

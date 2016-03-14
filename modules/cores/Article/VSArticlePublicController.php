@@ -25,7 +25,7 @@ class VSArticlePublicController extends VSControllerPublic
     {
         parent::__construct();
         $this->model         = VSModel::getInstance()->load($this);
-        $this->modelCategory = VSModel::getInstance()->load($this, "VSArticleCategoryModel");
+        $this->modelCategory = VSModel::getInstance()->load("VSCategoryModel");
     }
 
     public function home()
