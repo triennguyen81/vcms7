@@ -36,7 +36,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Danh mục','category')->setIcon('bars');
+        $this->addMenu('Danh mục', 'category')->setIcon('bars');
         // Adding settings
 
         // Table schema
@@ -64,7 +64,8 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('image_description')->setVarchar(255)->addComment('Mô tả Hình ảnh Danh mục')
             ->addColumn('image_alt')->setVarchar(128)->addComment('Alt Hình ảnh Danh mục')
             ->addCreatedAt()->addUpdatedAt()
-            ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        //->addForeignKey('categories_id', 'id', 'categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
+        parent::_init();
     }
 }

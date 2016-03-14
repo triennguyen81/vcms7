@@ -28,6 +28,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setDependencies('Category');
         // $this->_setParentClass('SampleClass');
         // $this->_setDependencies(array('dep1','dep2'));
         parent::__construct();
@@ -36,7 +37,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Quản lý file','file')->setIcon('file')
+        $this->addMenu('Quản lý file', 'file')->setIcon('file')
             ->addMenu('Thư mục gốc', 'file/index')->setIcon('folder')
             ->addMenu('Loại file', 'file/types')->setIcon('list');
         // Adding settings
@@ -64,7 +65,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex('name')->unique()
             ->addIndex(array('categories_id', 'types_id'))
             ->addForeignKey('types_id', 'id', 'file_types')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
-            ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
+        //->addForeignKey('categories_id', 'id', 'categories')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
         // ->addForeignKey('test3_id','id','test3')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         // Just sample functions
