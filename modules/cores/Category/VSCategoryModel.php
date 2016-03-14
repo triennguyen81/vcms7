@@ -12,8 +12,8 @@ class VSCategoryModel extends VSBinaryTree
     protected $_keyField       = 'categories_key';
     protected $_menuTree;
     protected $_rootModules = array();
-    protected $_dataModel = null;
-    public $dataSetting = false;
+    protected $_dataModel   = null;
+    public $dataSetting     = false;
 
     /**
      * GetInstance
@@ -32,16 +32,17 @@ class VSCategoryModel extends VSBinaryTree
     {
         parent::__construct();
 
-        $this->_entity = VSEntity::getInstance()->load($this);
-        $this->_dataModel   = VSModel::getInstance()->load($this, "VSCategoryDataModel");
+        $this->_entity    = VSEntity::getInstance()->load($this);
+        $this->_dataModel = VSModel::getInstance()->load($this, "VSCategoryDataModel");
     }
 
     /**
      * Overwrite getItem method of VSModel
      */
-    public function getItem($id = 0) {
+    public function getItem($id = 0)
+    {
         $item = parent::getItem($id);
-        if($this->_dataSetting) {
+        if ($this->_dataSetting) {
             $dataItem = $this->_dataModel->getCategoryData($item->getId());
             $item->addData($dataItem);
         }
@@ -52,10 +53,11 @@ class VSCategoryModel extends VSBinaryTree
     /**
      * Overwrite getItem method of VSModel
      */
-    public function getEntity($data = array()) {
+    public function getEntity($data = array())
+    {
         $item = parent::getEntity($data);
 
-        if($this->_dataSetting) {
+        if ($this->_dataSetting) {
             $dataItem = $this->_dataModel->getEntity($data);
             $item->addData($dataItem);
         }
@@ -68,30 +70,33 @@ class VSCategoryModel extends VSBinaryTree
      * @return VSCategoryEntity - root category of module.
      * @author BabyWolf (Tony Nguyen)
      */
-    private function __getModuleRootCategory($moduleName="") {
-        if(isset($this->_rootModules[$moduleName])) return $this->_rootModules[$moduleName];
+    private function __getModuleRootCategory($moduleName = "")
+    {
+        if (isset($this->_rootModules[$moduleName])) {
+            return $this->_rootModules[$moduleName];
+        }
 
-        $key = strtolower($moduleName);
+        $key    = strtolower($moduleName);
         $rootId = $this->_getRoot();
-        $data = $this->get(array(),array(
-            $this->_fieldPrefix.'parent_id' => $rootId,
-            $this->_keyField  => $key
+        $data   = $this->get(array(), array(
+            $this->_fieldPrefix . 'parent_id' => $rootId,
+            $this->_keyField                  => $key,
         ));
 
-        if(!empty($data)) {
-            $node = clone $this->_entity->init(current($data));
-            $this->_items[$node->getId()] = $node;
+        if (!empty($data)) {
+            $node                            = clone $this->_entity->init(current($data));
+            $this->_items[$node->getId()]    = $node;
             $this->_rootModules[$moduleName] = $node;
             return $node;
         }
 
         // Root category doesn't existed?
         $data = array(
-            $this->_keyField => $key,
-            $this->_fieldPrefix.'title' => $moduleName
+            $this->_keyField              => $key,
+            $this->_fieldPrefix . 'title' => $moduleName,
         );
-        $itemId = $this->_appendChild($rootId,$data);
-        $node = $this->_getNode($itemId);
+        $itemId                          = $this->_appendChild($rootId, $data);
+        $node                            = $this->_getNode($itemId);
         $this->_rootModules[$moduleName] = $node;
 
         return $node;
@@ -102,21 +107,27 @@ class VSCategoryModel extends VSBinaryTree
      * @return array - all categories entity of module
      * @author BabyWolf (Tony Nguyen)
      */
-    public function getModuleCategories($arg=null) {
-        if(empty($arg)) throw new VSException("Argument must be specified to get categories");
+    public function getModuleCategories($arg = null)
+    {
+        if (empty($arg)) {
+            throw new VSException("Argument must be specified to get categories");
+        }
 
         // Identify class name
-        if(is_object($arg)) $className = get_class($arg);
-        else $className = $arg;
+        if (is_object($arg)) {
+            $className = get_class($arg);
+        } else {
+            $className = $arg;
+        }
 
         $moduleName = ucfirst(VSString::getModuleName($className));
         // First getting root module category
         $rootCategory = $this->__getModuleRootCategory($moduleName);
-        $rootCategory->setKey('@'.$moduleName);
+        $rootCategory->setKey('@' . $moduleName);
         $levels = $this->_getLevels($rootCategory->getId());
 
         $categories = array();
-        foreach($levels as $id => $level) {
+        foreach ($levels as $id => $level) {
             $node = $this->_items[$id];
             $node->setLevel($level);
             $categories[$id] = $this->_items[$id];
@@ -130,24 +141,26 @@ class VSCategoryModel extends VSBinaryTree
      * @return array - root module categories
      * @author BabyWolf (Tony Nguyen)
      */
-    public function getModuleRootCategories() {
-        $rootId = $this->_getRoot();
+    public function getModuleRootCategories()
+    {
+        $rootId      = $this->_getRoot();
         $childrenIds = $this->_getChildren($rootId);
 
         $categories = array();
-        foreach($childrenIds as $id) {
+        foreach ($childrenIds as $id) {
             $categories[$id] = $this->_items[$id];
         }
 
         return $categories;
     }
 
-    public function getAll() {
+    public function getAll()
+    {
         $rootId = $this->_getRoot();
         $levels = $this->_getLevels($rootId);
 
         $categories = array();
-        foreach($levels as $id => $level) {
+        foreach ($levels as $id => $level) {
             $node = $this->_items[$id];
             $node->setLevel($level);
             $categories[$id] = $node;
@@ -179,12 +192,11 @@ class VSCategoryModel extends VSBinaryTree
         $this->_addPath($this->_entity);
 
         // Add category data
-        if($this->_dataSetting) {
+        if ($this->_dataSetting) {
             $data['category_data_image'] = $this->__uploadImage();
             try {
                 $this->_dataModel->add($id, $data);
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 $this->back(); // Rollback
                 throw $e;
             }
@@ -200,7 +212,7 @@ class VSCategoryModel extends VSBinaryTree
         $item = $this->_getNode($id);
 
         // Check if admin choose itself as parent category
-        if($item->getId() == $data[$this->_fieldPrefix.'parent_id']) {
+        if ($item->getId() == $data[$this->_fieldPrefix . 'parent_id']) {
             throw new VSException(
                 "Không thể chọn danh mục đang chỉnh sửa là danh mục cha",
                 'category_update_self_parent'
@@ -222,7 +234,7 @@ class VSCategoryModel extends VSBinaryTree
         // Begin transaction
         $this->start();
         // Check if parent id has changed
-        if($item->getParentId() != $data[$this->_fieldPrefix.'parent_id']) {
+        if ($item->getParentId() != $data[$this->_fieldPrefix . 'parent_id']) {
             $result = $this->_moveNodeAtIndex($id, $item->getParentId());
             if ($result === false) {
                 $this->back();
@@ -240,17 +252,16 @@ class VSCategoryModel extends VSBinaryTree
         }
 
         // Updating category data
-        if($this->_dataSetting) {
+        if ($this->_dataSetting) {
             try {
-                $dataId = $data['category_data_id'];
+                $dataId                      = $data['category_data_id'];
                 $data['category_data_image'] = $this->__uploadImage();
                 if (empty($dataId)) {
                     $this->_dataModel->add($id, $data);
                 } else {
                     $this->_dataModel->edit($dataId, $data);
                 }
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 $this->back();
                 throw $e;
             }
@@ -269,7 +280,7 @@ class VSCategoryModel extends VSBinaryTree
         }
 
         if ($oldSlug != $currentSlug && $updatePath) {
-            $this->_editPath($path,$item);
+            $this->_editPath($path, $item);
         }
 
         $this->end();
@@ -281,13 +292,12 @@ class VSCategoryModel extends VSBinaryTree
         $this->start();
         try {
             // First delete category data
-            if(VSSetting::s('category_data')) {
+            if (VSSetting::s('category_data')) {
                 $this->_dataModel->removeCategoryData($id);
             }
             $this->_deleteNode($id);
             unset($this->_items[$id]);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->back();
             throw $e;
         }
