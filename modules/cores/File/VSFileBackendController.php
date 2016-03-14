@@ -24,8 +24,9 @@ class VSFileBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model      = VSModel::getInstance()->load($this);
-        $this->modelTypes = VSModel::getInstance()->load($this, 'VSFileTypeModel');
+        $this->model         = VSModel::getInstance()->load($this);
+        $this->modelTypes    = VSModel::getInstance()->load('VSFileTypeModel');
+        $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
     }
 
     public function types()
@@ -111,6 +112,31 @@ class VSFileBackendController extends VSControllerBackend
         $this->postMultiUpdate('/types');
     }
 
+    public function deleteTypes()
+    {
+        $id = $this->request->vs(3);
+
+        try {
+            $item = $this->modelTypes->getItem($itemId);
+
+            $this->modelTypes->remove($itemId);
+
+            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_types_delete_success', 'Xóa loại file thành công.'));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+    }
+
+    public function index()
+    {
+        // $indexCategory = $this->modelCategory->
+        $this->view->make(array(
+            'items' => $this->model->getAll(),
+        ));
+    }
+
     public function postUpload()
     {
         $inputFiles = $this->request->files('files');
@@ -131,7 +157,7 @@ class VSFileBackendController extends VSControllerBackend
                     $filesDir = VS_UPLOAD_FILES_PATH . str_replace('-', DS, $dataFiles['files_real_folder']) . DS;
 
                     // If file type not exists
-                    if ($dataFiles['files_types_id']) {
+                    if (!$dataFiles['files_types_id']) {
                         $errorMsgs[] = sprintf($this->lang->t(VSRequest::vs(0) . '_type_not_exist', 'Loại file %s không tồn tại'), $fileExt);
                         continue;
                     }
@@ -166,31 +192,16 @@ class VSFileBackendController extends VSControllerBackend
             } // end foreach
         } // end if uploaded file
 
+        if ($notError) {
+            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_upload_success', 'Tải file lên thành công.'));
+        } else {
+            $errorMsgs[] = $this->lang->t(VSRequest::vs(0) . '_upload_fail', 'Tải file lên thất bại');
+        }
+
         if (!empty($errorMsgs)) {
             $this->setErrors($errorMsgs);
         }
 
-        if ($notError) {
-            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_upload_success', 'Tải file lên thành công.'));
-        }
-
         VSRedirect::to(VSRequest::vs(0));
-    }
-
-    public function delete()
-    {
-        $id = $this->request->vs(3);
-
-        try {
-            $item = $this->modelTypes->getItem($itemId);
-
-            $this->modelTypes->remove($itemId);
-
-            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_types_delete_success', 'Xóa loại file thành công.'));
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-        }
-
-        VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
     }
 }
