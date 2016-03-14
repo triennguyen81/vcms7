@@ -5,26 +5,26 @@
 
 class VSBinaryTree extends VSModelBackend
 {
-    protected $_primaryKey = '';
-    protected $_fieldPrefix = '';
-    protected $_keyField = '';
-    protected $_currentLang = 'vi';
-    protected $_descendants = array();
-    protected $_mandatoryFields = array('parent_id','left','right');
+    protected $_primaryKey      = '';
+    protected $_fieldPrefix     = '';
+    protected $_keyField        = '';
+    protected $_currentLang     = 'vi';
+    protected $_descendants     = array();
+    protected $_mandatoryFields = array('parent_id', 'left', 'right');
 
     public function __construct()
     {
         parent::__construct();
-        $this->_entity      = VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::getInstance()->load($this);
 
-        foreach($this->_mandatoryFields as $field) {
-            if(!$this->_entity->hasField($field)) {
+        foreach ($this->_mandatoryFields as $field) {
+            if (!$this->_entity->hasField($field)) {
                 throw new VSException("Entity object must implemented from table that has fields: parent_id, left, right");
             }
         }
 
-        if(empty($this->_keyField)) {
-            throw new VSException("Key field must be specified to use ".__CLASS__);
+        if (empty($this->_keyField)) {
+            throw new VSException("Key field must be specified to use " . __CLASS__);
         }
 
         $this->_currentLang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
@@ -52,8 +52,8 @@ class VSBinaryTree extends VSModelBackend
         // There is no root? Auto creating it
         if (empty($rootData)) {
             // Get super root
-            $superRoot                           = $this->__getSuperRoot();
-            $rootId                              = $this->_appendChild();
+            $superRoot = $this->__getSuperRoot();
+            $rootId    = $this->_appendChild();
         }
 
         $root                         = clone $this->_entity->init(current($rootData));
@@ -153,7 +153,9 @@ class VSBinaryTree extends VSModelBackend
     {
         $node = $this->_getNode($nodeId);
 
-        if(isset($this->_descendants[$nodeId])) return $this->_descendants[$nodeId];
+        if (isset($this->_descendants[$nodeId])) {
+            return $this->_descendants[$nodeId];
+        }
 
         $treeIds = array();
 
@@ -506,7 +508,7 @@ class VSBinaryTree extends VSModelBackend
             $parentRight = $superRoot->getRight(); // This one is super root, so parent right default to 2
             // No root existed in database? Set root key field value
             if (empty($data)) {
-                $data[$this->_keyField]              = '@' . $this->_currentLang;
+                $data[$this->_keyField] = '@' . $this->_currentLang;
             }
             $parentId = $superRoot->getParentId();
         } else {
@@ -980,7 +982,7 @@ class VSBinaryTree extends VSModelBackend
         if ($node->isLeaf()) {
             throw new VSException(__METHOD__ . " - Node wanted to delete must be a leaf");
         }
-        
+
         $result = $this->delete($node->getId());
         if (!$result) {
             throw new VSException(__METHOD__ . " - Error while deleting");
