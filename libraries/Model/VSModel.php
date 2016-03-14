@@ -48,9 +48,9 @@ class VSModel
     {
         $itemId = intval($itemId);
 
-        if (isset($this->_items[$itemId])) {
-            return $this->_items[$itemId];
-        }
+        // if (isset($this->_items[$itemId])) {//ddd($this->_items[$itemId]);
+        //     return $this->_items[$itemId];
+        // }
 
         $itemData = $this->get(array(), array($this->_primaryKey => $itemId));
         if (empty($itemData)) {
