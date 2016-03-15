@@ -72,6 +72,8 @@ class VSCategoryModel extends VSBinaryTree
      */
     private function __getModuleRootCategory($moduleName = "")
     {
+        $moduleName = ucfirst($moduleName);
+        
         if (isset($this->_rootModules[$moduleName])) {
             return $this->_rootModules[$moduleName];
         }

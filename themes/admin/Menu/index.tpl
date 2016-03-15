@@ -76,16 +76,29 @@
                         </h4>
                     </div>
                     <div id="collapseOne" class="panel-collapse collapse in">
-                        <div class="box-body">
-                            <ul class="check-list">
-                            {% for row in recentarticles %}
-                            <li><input name="articles[]" type="checkbox" class="minimal" /> {{ row.getTitle }}</li>
-                            {% endfor %}
+                        <div class="nav-tabs-custom">
+                            <ul class="nav nav-tabs">
+                                <li class="active"><a href="#art_1" data-toggle="tab">{{ LANG.t('menu_recent_article',"Mới nhất") }}</a></li>
+                                <li><a href="#art_2" data-toggle="tab">{{ LANG.t('menu_search_article',"Tìm kiếm") }}</a></li>
                             </ul>
-                        </div>
-                        <div class="box-footer">
-                            <input type="checkbox" class="minimal" /> {{ LANG.t('menu_check_all',"Chọn tất cả") }}
-                            <button class="btn btn-primary pull-right">{{ LANG.t('menu_btn_add',"Thêm") }}</button>
+                            <div class="tab-content">
+                                <div class="tab-pane active" id="art_1">
+                                    <div class="box-body">
+                                        <ul class="check-list">
+                                        {% for row in recentarticles %}
+                                        <li><input name="chkIdArt[]" type="checkbox" class="minimal" /> {{ row.getTitle }}</li>
+                                        {% endfor %}
+                                        </ul>
+                                    </div>
+                                    <div class="box-footer">
+                                        <input type="checkbox" name="chkAllArt" class="minimal" /> {{ LANG.t('menu_check_all',"Chọn tất cả") }}
+                                        <button class="btn btn-primary pull-right">{{ LANG.t('menu_btn_add',"Thêm") }}</button>
+                                    </div>
+                                </div>
+                                <div class="tab-pane" id="art_2">
+                                    Content
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -195,6 +208,7 @@
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript">
 checkAll('chkAllCat','chkIdCat');
+checkAll('chkAllArt','chkIdArt');
 jQuery(function ($) {
     $(document).ready(function() {
         $("#frm-customlink").validate({
