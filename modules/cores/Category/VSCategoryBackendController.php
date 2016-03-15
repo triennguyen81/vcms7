@@ -80,7 +80,6 @@ class VSCategoryBackendController extends VSControllerBackend
         try {
             $data = $this->model->getItem($id);
             $list = $this->model->getModuleCategories($moduleName);
-
             $this->view->render('category/category', array(
                 'list'   => $list,
                 'data'   => $data,

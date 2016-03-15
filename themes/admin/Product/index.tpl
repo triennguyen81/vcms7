@@ -169,7 +169,7 @@
                         <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         {% endif %}
                         {% if ADMIN.hasPermission('article/delete') %}
-                        <td><a href="javascript:confirmDelete('{{ LANG.t('products_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                        <td><a data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                         {% endif %}
                     </tr>
                 {% endfor %}
@@ -193,11 +193,12 @@
 {% block custom_js %}
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
+{% include 'partials/confirm.tpl' %}
+{% include 'partials/setStatus.tpl' %}
+{% include 'partials/editable.tpl' %}
 {% if not edit %}
 {% include 'partials/slug.tpl' %}
 {% endif %}
-{% include 'partials/setStatus.tpl' %}
-{% include 'partials/editable.tpl' %}
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
