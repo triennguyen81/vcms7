@@ -613,7 +613,7 @@ class VSFile
 
     public static function filterFileName($fileName)
     {
-        $fileNameSafe = preg_replace('/[^a-zA-Z0-9-_\.]+/', '-', $fileName);
+        $fileNameSafe = preg_replace('/[^a-zA-Z0-9_\.]+/', '-', $fileName);
         $ext          = self::getExtension($fileNameSafe, true);
 
         if ($fileNameSafe === "-$ext") {
@@ -627,5 +627,37 @@ class VSFile
         }
 
         return $fileNameSafe;
+    }
+
+    /**
+     * Formats the value like a 'human-readable' file size (i.e. '13 KB', '4.1 MB', '102 bytes', etc).
+     *
+     * @param     $bytes
+     * @param int $decimalPlaces
+     * @param int $bytesInKB
+     * @return string
+     */
+    public static function formatSize($bytes, $decimalPlaces = 0, $bytesInKB = 1024)
+    {
+        $bytesInTB = $bytesInKB * $bytesInKB * $bytesInKB * $bytesInKB;
+        $bytesInGB = $bytesInKB * $bytesInKB * $bytesInKB;
+        $bytesInMB = $bytesInKB * $bytesInKB;
+
+        if ($bytes >= $bytesInTB) {
+            $bytes = number_format($bytes / $bytesInTB, $decimalPlaces) . ' TB';
+        } elseif ($bytes >= $bytesInGB) {
+            $bytes = number_format($bytes / $bytesInGB, $decimalPlaces) . ' GB';
+        } elseif ($bytes >= $bytesInMB) {
+            $bytes = number_format($bytes / $bytesInMB, $decimalPlaces) . ' MB';
+        } elseif ($bytes >= $bytesInKB) {
+            $bytes = number_format($bytes / $bytesInKB, $decimalPlaces) . ' KB';
+        } elseif ($bytes > 1) {
+            $bytes = $bytes . ' bytes';
+        } elseif ($bytes == 1) {
+            $bytes = $bytes . ' byte';
+        } else {
+            $bytes = '0 bytes';
+        }
+        return $bytes;
     }
 }
