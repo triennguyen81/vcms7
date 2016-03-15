@@ -69,8 +69,7 @@ class VSArticleBackendController extends VSControllerBackend
 
         $list       = $this->model->getAll();
         $paging     = $this->model->getPagingElements();
-        $categories = $this->categoryModel->getTree();
-        $levels     = $this->categoryModel->getLevels();
+        $categories = $this->categoryModel->getModuleCategories($this);
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -79,7 +78,6 @@ class VSArticleBackendController extends VSControllerBackend
                 'list'       => $list,
                 'paging'     => $paging,
                 'categories' => $categories,
-                'levels'     => $levels,
             ));
             return;
         }
@@ -97,7 +95,6 @@ class VSArticleBackendController extends VSControllerBackend
                 'list'       => $list,
                 'paging'     => $paging,
                 'categories' => $categories,
-                'levels'     => $levels,
             ));
         }
     }
@@ -113,8 +110,7 @@ class VSArticleBackendController extends VSControllerBackend
 
         $list       = $this->model->getAll();
         $paging     = $this->model->getPagingElements();
-        $categories = $this->categoryModel->getTree();
-        $levels     = $this->categoryModel->getLevels();
+        $categories = $this->categoryModel->getModuleCategories($this);
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -122,8 +118,7 @@ class VSArticleBackendController extends VSControllerBackend
                 'data'       => $this->model->getEntity($this->request->post()),
                 'list'       => $list,
                 'paging'     => $paging,
-                'categories' => $categories,
-                'levels'     => $levels,
+                'categories' => $categories
             ));
             return;
         }
@@ -137,8 +132,7 @@ class VSArticleBackendController extends VSControllerBackend
             $this->view->render('article/index', array(
                 'list'       => $list,
                 'paging'     => $paging,
-                'categories' => $categories,
-                'levels'     => $levels,
+                'categories' => $categories
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -153,14 +147,12 @@ class VSArticleBackendController extends VSControllerBackend
         try {
             $data       = $this->model->getItem($id);
             $list       = $this->model->getAll();
-            $categories = $this->categoryModel->getTree();
-            $levels     = $this->categoryModel->getLevels(3);
+            $categories = $this->categoryModel->getModuleCategories($this);
             $paging     = $this->model->getPagingElements();
 
             $this->view->render('article/index', array(
                 'list'       => $list,
                 'categories' => $categories,
-                'levels'     => $levels,
                 'data'       => $data,
                 'paging'     => $paging,
                 'edit'       => true,
@@ -174,8 +166,7 @@ class VSArticleBackendController extends VSControllerBackend
     public function postEdit()
     {
         $list       = $this->model->getAll();
-        $categories = $this->categoryModel->getTree();
-        $levels     = $this->categoryModel->getLevels(3);
+        $categories = $this->categoryModel->getModuleCategories($this);
         $paging     = $this->model->getPagingElements();
 
         $data = $this->validate->run($this->request->post(), array(
@@ -188,7 +179,6 @@ class VSArticleBackendController extends VSControllerBackend
                 'data'       => $this->model->getEntity($this->request->post()),
                 'list'       => $list,
                 'categories' => $categories,
-                'levels'     => $levels,
                 'paging'     => $paging,
                 'edit'       => true,
             ));
@@ -210,7 +200,6 @@ class VSArticleBackendController extends VSControllerBackend
                 'data'       => $data,
                 'list'       => $list,
                 'categories' => $categories,
-                'levels'     => $levels,
                 'paging'     => $paging,
                 'edit'       => true,
             ));
