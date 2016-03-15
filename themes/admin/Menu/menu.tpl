@@ -25,6 +25,7 @@
             <div id="menu-content-{{ item.getId }}" data-id="{{ item.getId }}" class="menu-content">
                 {{ item.getTitle }}
                 <div class="btn-group btn-group-xs pull-right">
+                    <a disabled class="btn-default btn">{{ item.getObjectType }}</a>
                     <a data-id="{{ item.getId }}" class="btn-edit btn btn-info"><i class="clickable fa fa-edit"></i></a>
                     <a class="btn btn-danger"><i class="clickable fa fa-remove"></i></a>
                 </div>
