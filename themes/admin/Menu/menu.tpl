@@ -10,7 +10,7 @@
         {# menu hiện tại không ngang cấp, không phải menu con => nhảy cấp #}
         {% if (item.getLevel < previousLevel) %}
             {% set jumpLevel = previousLevel-item.getLevel %} {# tính toán số cấp nhảy #}
-            {% for i in 0..jumpLevel %}
+            {% for i in 1..jumpLevel %}
         </li></ul></li>
                 {% set openUl=openUl-1 %}
                 {% set openLi=openLi-2 %}
@@ -21,7 +21,7 @@
         {% set openUl = openUl+1 %}
         <ul>
         {% endif %}
-        <li class="menu-item"><div>{{ item.getTitle }}</div>
+        <li class="menu-item" id="{{ item.getId }}"><div>{{ item.getTitle }}</div>
         {% set openLi = openLi+1 %}
         {% set previousLevel = item.getLevel %}
     {% endfor %}

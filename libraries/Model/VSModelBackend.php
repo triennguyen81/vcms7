@@ -34,12 +34,15 @@ class VSModelBackend extends VSModel
         parent::__construct($this->__db);
     }
 
-    protected function _addPath($item) {
-        if(!$item instanceof VSEntity) {
-            throw new VSException(__METHOD__." - Item must be instance of VSEntity");
+    protected function _addPath($item)
+    {
+        if (!$item instanceof VSEntity) {
+            throw new VSException(__METHOD__ . " - Item must be instance of VSEntity");
         }
 
-        if(!$this->_entity->hasField('slug')) return;
+        if (!$this->_entity->hasField('slug')) {
+            return;
+        }
 
         try {
             $languageId      = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
@@ -87,13 +90,19 @@ class VSModelBackend extends VSModel
         return $itemId;
     }
 
-    protected function _editPath($path,$item) {
-        if(!$path instanceof VSPathEntity)
-            throw new VSException(__METHOD__." - Path argument must be instance of VSPathEntity");
-        if(!$item instanceof VSEntity)
-            throw new VSException(__METHOD__." - Item argument must be instance of VSEntity");
+    protected function _editPath($path, $item)
+    {
+        if (!$path instanceof VSPathEntity) {
+            throw new VSException(__METHOD__ . " - Path argument must be instance of VSPathEntity");
+        }
 
-        if(!$this->_entity->hasField('slug')) return;
+        if (!$item instanceof VSEntity) {
+            throw new VSException(__METHOD__ . " - Item argument must be instance of VSEntity");
+        }
+
+        if (!$this->_entity->hasField('slug')) {
+            return;
+        }
 
         $currentSlug = $item->getSlug();
         // Get new item slug
@@ -157,7 +166,7 @@ class VSModelBackend extends VSModel
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
         }
 
-        if($this->_entity->hasField('slug')) {
+        if ($this->_entity->hasField('slug')) {
             // No path existed yet, just insert it as new one
             if ($updatePath === false) {
                 try {
@@ -175,9 +184,8 @@ class VSModelBackend extends VSModel
 
             if ($oldSlug != $item->getSlug() && $updatePath) {
                 try {
-                    $this->_editPath($path,$item);
-                }
-                catch(VSException $e) {
+                    $this->_editPath($path, $item);
+                } catch (VSException $e) {
                     $this->back();
                     throw $e;
                 }
@@ -254,6 +262,30 @@ class VSModelBackend extends VSModel
         $sql = str_replace('information_schema.', '', $sql);
 
         return $this->__db->query($sql, $arrayBindWhere);
+    }
+
+    /**
+     * Search description]
+     * @param  string $keyword
+     * @author Nam Nguyen <nam.nv@vietsol.net>
+     */
+    public function search($keyword)
+    {
+        if ($this->_entity->hasField('title')) {
+            $searchSql = "SELECT * FROM `" . $this->_tableName .
+            "` WHERE MATCH(`" . $this->_fieldPrefix . "title`) AGAINST('" . $keyword . "' IN NATURAL LANGUAGE MODE)";
+
+            $results = $this->query($searchSql);
+            $data    = array();
+            foreach ($results as $k => $v) {
+                $item                 = clone $this->_entity->init($v);
+                $data[$item->getId()] = $item;
+            }
+
+            return $data;
+        }
+
+        return false;
     }
 
     /**
