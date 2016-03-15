@@ -73,7 +73,7 @@ class VSMenuModel extends VSMenu
             $customLinkModel = VSModel::getInstance()->load($this,"VSMenuCustomLinkModel");
             $customLinkId = $customLinkModel->add($data);
             // Setting data
-            $data[$this->_fieldPrefix.'object_type'] = 'MenuCustomLink';
+            $data[$this->_fieldPrefix.'object_type'] = 'CustomLink';
             $data[$this->_fieldPrefix.'item_id'] = $customLinkId;
 
             $item = clone $this->_entity->init($data);

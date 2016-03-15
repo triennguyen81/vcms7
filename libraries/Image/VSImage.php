@@ -134,7 +134,7 @@ class VSImage
         }
     }
 
-    public static function getExtensionAllow()
+    public static function makeThumb($imagePath, $imageWidth = 0, $imageHeight = 0, $savePath = '')
     {
         return implode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png'));
     }
