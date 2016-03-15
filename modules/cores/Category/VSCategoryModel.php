@@ -70,21 +70,10 @@ class VSCategoryModel extends VSBinaryTree
 
     /**
      * Getting root category of a module.
-     * @param  string $moduleName module name
-     * @return VSCategoryEntity - root category of module.
-     * @author Asmking (Jose Nguyen)
-     */
-    public function getModuleRoot($moduleName = '')
-    {
-        return $this->__getModuleRootCategory($moduleName);
-    }
-
-    /**
-     * Getting root category of a module.
      * @return VSCategoryEntity - root category of module.
      * @author BabyWolf (Tony Nguyen)
      */
-    private function __getModuleRootCategory($moduleName = "")
+    public function getModuleRootCategory($moduleName = "")
     {
         $moduleName = ucfirst($moduleName);
 
@@ -138,7 +127,7 @@ class VSCategoryModel extends VSBinaryTree
 
         $moduleName = ucfirst(VSString::getModuleName($className));
         // First getting root module category
-        $rootCategory = $this->__getModuleRootCategory($moduleName);
+        $rootCategory = $this->getModuleRootCategory($moduleName);
         $rootCategory->setKey('@' . $moduleName);
         $levels = $this->_getLevels($rootCategory->getId());
 
