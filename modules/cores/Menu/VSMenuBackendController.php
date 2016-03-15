@@ -40,9 +40,23 @@ class VSMenuBackendController extends VSControllerBackend
         try {
             $data['menus_parent_id'] = $this->__getChosenMenuId();
             $menuId = $this->model->addCustomLink($data);
-            $msg = $this->lang->t('menus_add_customlink_success', "Thêm liên kết tuỳ chỉnh thành công vào menu!");
+            $msg = $this->lang->t('menu_add_customlink_success', "Thêm liên kết tuỳ chỉnh thành công vào menu!");
             $this->setMessage($msg);
         } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+        VSRedirect::to('menu');
+    }
+
+    public function postArticle() {
+        $articleIds = $this->request->post('chkIdArt');
+        try {
+            $menuId = $this->__getChosenMenuId();
+            $this->model->addArticles($menuId,$articleIds);
+            $msg = $this->lang->t('menu_add_article_success',"Thêm bài viết vào menu thành công!");
+            $this->setMessage($msg);
+        }
+        catch(VSException $e) {
             $this->setErrors($e->message());
         }
         VSRedirect::to('menu');
@@ -66,13 +80,20 @@ class VSMenuBackendController extends VSControllerBackend
         try {
             $categoryModel = VSModel::getInstance()->load("VSCategoryModel");
             $moduleCategories = $categoryModel->getModuleCategories($key);
+
+            if(count($moduleCategories) < 2) {
+                throw new VSException("Module %s không có danh mục nào",
+                    'menu_no_categories', ucfirst($key)
+                );
+            }
+
             $this->view->render('Menu/category',array(
                 'categories' => $moduleCategories,
                 'ajax'       => true
             ));
         }
         catch(VSException $e) {
-
+            echo $e->message();
         }
     }
 
@@ -90,7 +111,7 @@ class VSMenuBackendController extends VSControllerBackend
         try {
             $data['menus_parent_id'] = $this->model->getRootId();
             $menuId = $this->model->insertMenu($data);
-            $msg = $this->lang->t('menus_add_success', "Thêm menu mới thành công!");
+            $msg = $this->lang->t('menu_add_success', "Thêm menu mới thành công!");
             $this->setMessage($msg);
             $this->__chooseMenu($menuId);
         } catch (VSException $e) {
@@ -105,7 +126,7 @@ class VSMenuBackendController extends VSControllerBackend
     }
 
     public function postChoose() {
-        $menuId = $this->request->post('menus_id');
+        $menuId = $this->request->post('menu_id');
         $this->__chooseMenu($menuId);
 
         VSRedirect::to('menu');
@@ -244,12 +265,12 @@ class VSMenuBackendController extends VSControllerBackend
             return;
         }
 
-        $id    = $this->request->post('menus_id');
-        $title = $this->request->post('menus_title');
+        $id    = $this->request->post('menu_id');
+        $title = $this->request->post('menu_title');
 
         try {
             $this->model->updateMenu($id, $data);
-            $msg = sprintf($this->lang->t('menus_edit_success', "Menu %s (#%d) được cập nhật thành công!"), $title, $id);
+            $msg = sprintf($this->lang->t('menu_edit_success', "Menu %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
             VSRedirect::to('menu');
         } catch (VSException $e) {

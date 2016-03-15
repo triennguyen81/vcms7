@@ -1,7 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <style>
-.check-list {
+.check-list,.menu-items {
     list-style: none;
     padding: 0;
 }
@@ -67,6 +67,36 @@
         </div>
         <div class="box-body">
             <div class="box-group" id="accordion">
+                <div class="panel box box-success">
+                    <div class="box-header with-border">
+                        <h4 class="box-title">
+                            <a data-toggle="collapse" data-parent="#accordion" href="#collapseThree">
+                                {{ LANG.t('menu_custom_link',"Liên kết tuỳ chỉnh") }}
+                            </a>
+                        </h4>
+                    </div>
+                    <div id="collapseThree" class="panel-collapse collapse in">
+                        <form action="{{ MODULE_URL }}customlink" method="post" id="frm-customlink" name="frm-customlink">
+                            <div class="box-body form-horizontal">
+                                <div class="form-group">
+                                    <label for="menus_title" class="col-sm-2 control-label">{{ LANG.t('menus_title',"Tiêu đề") }}</label>
+                                    <div class="col-sm-10">
+                                        <input type="text" class="form-control" id="menus_title" name="menus_title" placeholder="{{ LANG.t('menus_title_placeholder',"Nhập vào tiêu đề") }}">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="menus_custom_links_url" class="col-sm-2 control-label">{{ LANG.t('menus_url',"Link") }}</label>
+                                    <div class="col-sm-10">
+                                        <input type="text" class="form-control" id="menus_custom_links_url" name="menus_custom_links_url" placeholder="{{ LANG.t('menus_url_placeholder',"http://") }}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="box-footer">
+                                <button class="btn btn-primary pull-right">{{ LANG.t('menu_btn_add',"Thêm") }}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
                 <div class="panel box box-primary">
                     <div class="box-header with-border">
                         <h4 class="box-title">
@@ -75,7 +105,7 @@
                             </a>
                         </h4>
                     </div>
-                    <div id="collapseOne" class="panel-collapse collapse in">
+                    <div id="collapseOne" class="panel-collapse collapse">
                         <div class="nav-tabs-custom">
                             <ul class="nav nav-tabs">
                                 <li class="active"><a href="#art_1" data-toggle="tab">{{ LANG.t('menu_recent_article',"Mới nhất") }}</a></li>
@@ -83,20 +113,22 @@
                             </ul>
                             <div class="tab-content">
                                 <div class="tab-pane active" id="art_1">
-                                    <div class="box-body">
-                                        <ul class="check-list">
-                                        {% for row in recentarticles %}
-                                        <li><input name="chkIdArt[]" type="checkbox" class="minimal" /> {{ row.getTitle }}</li>
-                                        {% endfor %}
-                                        </ul>
-                                    </div>
-                                    <div class="box-footer">
-                                        <input type="checkbox" name="chkAllArt" class="minimal" /> {{ LANG.t('menu_check_all',"Chọn tất cả") }}
-                                        <button class="btn btn-primary pull-right">{{ LANG.t('menu_btn_add',"Thêm") }}</button>
-                                    </div>
+                                    <form action="{{ MODULE_URL }}article" method="post">
+                                        <div class="box-body">
+                                            <ul class="check-list">
+                                            {% for row in recentarticles %}
+                                            <li><input value="{{ row.getId }}" name="chkIdArt[]" type="checkbox" class="minimal" /> {{ row.getTitle }}</li>
+                                            {% endfor %}
+                                            </ul>
+                                        </div>
+                                        <div class="box-footer">
+                                            <input type="checkbox" name="chkAllArt" class="minimal" /> {{ LANG.t('menu_check_all',"Chọn tất cả") }}
+                                            <button class="btn btn-primary pull-right">{{ LANG.t('menu_btn_add',"Thêm") }}</button>
+                                        </div>
+                                    </form>
                                 </div>
                                 <div class="tab-pane" id="art_2">
-                                    Content
+                                    Search form
                                 </div>
                             </div>
                         </div>
@@ -124,36 +156,6 @@
                             </div>
                             <div class="box-footer">
                                 <input name="chkAllCat" type="checkbox" class="minimal" /> &nbsp; <b>{{ LANG.t('menu_check_all',"Chọn tất cả") }}</b>
-                                <button class="btn btn-primary pull-right">{{ LANG.t('menu_btn_add',"Thêm") }}</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-                <div class="panel box box-success">
-                    <div class="box-header with-border">
-                        <h4 class="box-title">
-                            <a data-toggle="collapse" data-parent="#accordion" href="#collapseThree">
-                                {{ LANG.t('menu_custom_link',"Liên kết tuỳ chỉnh") }}
-                            </a>
-                        </h4>
-                    </div>
-                    <div id="collapseThree" class="panel-collapse collapse">
-                        <form action="{{ MODULE_URL }}customlink" method="post" id="frm-customlink" name="frm-customlink">
-                            <div class="box-body form-horizontal">
-                                <div class="form-group">
-                                    <label for="menus_title" class="col-sm-2 control-label">{{ LANG.t('menus_title',"Tiêu đề") }}</label>
-                                    <div class="col-sm-10">
-                                        <input type="text" class="form-control" id="menus_title" name="menus_title" placeholder="{{ LANG.t('menus_title_placeholder',"Nhập vào tiêu đề") }}">
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label for="menus_custom_links_url" class="col-sm-2 control-label">{{ LANG.t('menus_url',"Link") }}</label>
-                                    <div class="col-sm-10">
-                                        <input type="text" class="form-control" id="menus_custom_links_url" name="menus_custom_links_url" placeholder="{{ LANG.t('menus_url_placeholder',"http://") }}">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="box-footer">
                                 <button class="btn btn-primary pull-right">{{ LANG.t('menu_btn_add',"Thêm") }}</button>
                             </div>
                         </form>
@@ -194,9 +196,11 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
+            <ul class="menu-items">
             {% for item in menuitems %}
-                {{ item.getMenuTitle }}
+                <li class="menu-item">{{ item.getMenuTitle }}</li>
             {% endfor %}
+            </ul>
         </div>
         <!-- /.box-body -->
     </div>

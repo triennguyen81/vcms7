@@ -28,8 +28,23 @@ class VSMenuModel extends VSMenu
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function addArticles($menuId = 0, $articleIds = array()) {
+        $articleModel = VSModel::getInstance()->load("VSArticleModel");
+        foreach($articleIds as $id) {
+            $article = $articleModel->getItem($id);
+            $data = array(
+                $this->_fieldPrefix.'title' => $article->getTitle(),
+                $this->_fieldPrefix.'object_type' => 'Article',
+                $this->_fieldPrefix.'item_id' => $article->getId()
+            );
+            $this->_appendChild($menuId, $data);
+        }
+    }
+
     public function addCategories($menuId = 0, $categoryIds = array()) {
+        // Loading category model
         $categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        // Adding category to menu
         foreach($categoryIds as $id) {
             $category = $categoryModel->getItem($id);
             $data = array(
