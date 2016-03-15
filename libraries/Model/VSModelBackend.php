@@ -243,7 +243,7 @@ class VSModelBackend extends VSModel
         // Just make sure item exist
         $item = $this->getItem($itemId);
 
-        if (!$this->delete($itemId)) {
+        if ($this->delete($itemId) === false) {
             throw new VSException("Có lỗi xảy ra trong quá trình xoá đối tượng", 'global_item_delete_error');
         }
 

@@ -231,7 +231,7 @@
                     </div>
                     <div class="col-sm-3">
                         <button class="btn btn-success btn-save" type="button" title="{{ LANG.t('menu_btn_save', "Lưu chỉnh sửa cho menu này") }}"><i class="fa fa-save"></i></button>
-                        <button class="btn btn-danger btn-delete" type="button" value="" title="{{ LANG.t('menu_btn_delete', "Xoá menu này") }}"><i class="fa fa-remove"></i></button>
+                        <button data-objact="delete" data-objname="{{ menus[chosenid].getTitle }}" data-objid="{{ menus[chosenid].getId }}" data-toggle="modal" data-target="#modal-confirm"  class="btn btn-danger btn-delete" type="button" value="" title="{{ LANG.t('menu_btn_delete', "Xoá menu này") }}"><i class="fa fa-remove"></i></button>
                     </div>
                     </form>
                 </div>
@@ -251,6 +251,7 @@
 {% block custom_js %}
 <script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
 {% include 'partials/editable.tpl' %}
+{% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
 // Drag & drop
 var options = {

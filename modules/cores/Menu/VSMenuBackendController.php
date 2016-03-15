@@ -159,7 +159,7 @@ class VSMenuBackendController extends VSControllerBackend
 
         try {
             $data['menus_parent_id'] = $this->model->getRootId();
-            $menuId = $this->model->insertMenu($data);
+            $menuId = $this->model->add($data);
             $msg = $this->lang->t('menu_add_success', "Thêm menu mới thành công!");
             $this->setMessage($msg);
             $this->__chooseMenu($menuId);
@@ -185,8 +185,10 @@ class VSMenuBackendController extends VSControllerBackend
         $menuId = VSCookie::get('chosen_menu');
 
         if(empty($menuId)) {
-            $menuId = $this->model->getFirstMenuId();
-            $this->__chooseMenu($menuId);
+            try {
+                $menuId = $this->model->getFirstMenuId();
+                $this->__chooseMenu($menuId);
+            } catch(VSException $e) {}
         }
 
         return $menuId;

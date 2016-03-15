@@ -7,7 +7,7 @@ class VSMenuModel extends VSMenu
 {
     private static $__instance = null;
     protected $_menuTree;
-
+    protected $_customLinkObjectName = "CustomLink";
     /**
      * GetInstance
      * @return $__instance
@@ -73,7 +73,7 @@ class VSMenuModel extends VSMenu
             $customLinkModel = VSModel::getInstance()->load($this,"VSMenuCustomLinkModel");
             $customLinkId = $customLinkModel->add($data);
             // Setting data
-            $data[$this->_fieldPrefix.'object_type'] = 'CustomLink';
+            $data[$this->_fieldPrefix.'object_type'] = $this->_customLinkObjectName;
             $data[$this->_fieldPrefix.'item_id'] = $customLinkId;
 
             $item = clone $this->_entity->init($data);
@@ -138,18 +138,10 @@ class VSMenuModel extends VSMenu
         return $menus;
     }
 
-    public function getTree()
-    {
-        $this->_menuTree = $this->_getTree();
-        return $this->_menuTree;
-    }
-
-    public function getLevels($menuId)
-    {
-        return $this->_getLevels($menuId);
-    }
-
-    public function insertMenu($data = array())
+    /**
+     * Overwrite add method of VSModel.
+     */
+    public function add($data = array())
     {
         $item = clone $this->_entity->init($data);
 
@@ -164,6 +156,9 @@ class VSMenuModel extends VSMenu
         return $id;
     }
 
+    /**
+     * Overwrite edit method of VSModel.
+     */
     public function edit($id = 0, $data = array())
     {
         $item = clone $this->_entity->init($data);
@@ -181,17 +176,75 @@ class VSMenuModel extends VSMenu
         return true;
     }
 
+    /**
+     * Overwrite remove method of VSModel.
+     */
     public function remove($id = 0)
     {
-        try {
-            $this->_deleteNode($id);
-        }
-        catch(VSException $e) {
-            throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu menu", 'menus_delete_error');
+        $node = $this->_getNode($id);
+        if ($node->isRoot()) {
+            throw new VSException(
+                "Bạn không được phép xoá menu root",'menu_delete_root_error'
+            );
         }
 
-        unset($this->_items[$id]);
+        $nodeSize = $this->_getSize($id);
+        // Begin transaction
+        $this->start();
 
+        // Delete menu custom link
+        $sqlCustomLink = "SELECT * FROM ".$this->_tableName." WHERE ".
+        $this->_fieldPrefix."left >= ".$node->getLeft()." AND ".
+        $this->_fieldPrefix."right <= ".$node->getRight()." AND ".
+        $this->_fieldPrefix."object_type = '".$this->_customLinkObjectName."'";
+        $customLinkData = $this->query($sqlCustomLink);
+
+        if(!empty($customLinkData)) {
+            try{
+                $customLinkModel = VSModel::getInstance()->load($this,"VSMenuCustomLinkModel");
+                foreach($customLinkData as $data) {
+                    $menu = clone $this->_entity->init($data);
+                    $customLinkModel->delete($menu->getItemId());
+                }
+            }
+            catch(VSException $e) {
+                $this->back();
+                throw $e;
+            }
+        }
+
+        $result = $this->massDelete(array(
+            $this->_fieldPrefix.'left >=' => $node->getLeft(),
+            'AND '.$this->_fieldPrefix.'right <=' => $node->getRight()
+        ));
+        if ($result === false) {
+            $this->back();
+            throw new VSException("Có lỗi xảy ra trong quá trình xoá menu",'menu_delete_error');
+        }
+
+        $updateNumber = $nodeSize*2;
+
+        // Update left & right of neccessary nodes
+        $updateLeftQuery = "UPDATE " . $this->_tableName . " SET " .
+        $this->_fieldPrefix . "left=" . $this->_fieldPrefix . "left-".$updateNumber." ".
+        "WHERE " . $this->_fieldPrefix . "left > ?";
+        $updateRightQuery = "UPDATE " . $this->_tableName . " SET " .
+        $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right-".$updateNumber." ".
+        "WHERE " . $this->_fieldPrefix . "right > ?";
+
+        $result = $this->query($updateLeftQuery, array($node->getLeft()));
+        if ($result === false) {
+            $this->back();
+            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật cấu trúc menu",'menu_update_structure_error');
+        }
+
+        $result = $this->query($updateRightQuery, array($node->getRight()));
+        if ($result === false) {
+            $this->back();
+            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật cấu trúc menu",'menu_update_structure_error');
+        }
+
+        $this->end();
         return true;
     }
 }
