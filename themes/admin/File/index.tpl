@@ -60,7 +60,7 @@
 						</td>
 						<td>{{ file.getName }}</td>
 						<td>{{ file.getExtension }}</td>
-						<td>{{ file.getSize }}</td>
+						<td>{{ file.getSizeFormatBytes }}</td>
 						<td>{{ file.getRealFolder }}</td>
 						<td></td>
 					</tr>
