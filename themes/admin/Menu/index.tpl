@@ -5,6 +5,11 @@
     list-style: none;
     padding: 0 30px;
 }
+
+.menu-items ul {
+    padding-left: 20px;
+}
+
 .menu-item {
     background-color: #f4f4f4;
     color: #444;
@@ -53,7 +58,7 @@
 {% block header %}{{ LANG.t('menu_header',"Quản lý Menu") }}{% endblock %}
 {% block body %}
 {% if ADMIN.hasPermission('menu/index') %}
-<div class="col-md-6">
+<div class="col-md-5">
     <div class="nav-tabs-custom">
         <ul class="nav nav-tabs">
             <li class="active"><a href="#tab_1" data-toggle="tab">{{ LANG.t('menu_choose_menu',"Chọn menu để chỉnh sửa") }}</a></li>
@@ -84,11 +89,11 @@
                         <div class="col-sm-3">
                             <input class="form-control" type="text" id="c_menus_title" name="menus_title" />
                         </div>
-                        <label class="col-sm-2 control-label" for="c_menus_title">{{ LANG.t('menu_key',"Khoá") }}</label>
+                        <label class="col-sm-1 control-label" for="c_menus_title">{{ LANG.t('menu_key',"Khoá") }}</label>
                         <div class="col-sm-3">
                             <input class="form-control" type="text" id="c_menus_key" name="menus_key" />
                         </div>
-                        <div class="col-sm-2">
+                        <div class="col-sm-1">
                             <button type="submit" class="btn btn-primary">{{ LANG.t('menu_btn_add','Thêm') }}</button>
                         </div>
                         </form>
@@ -207,7 +212,7 @@
     <!-- /.box -->
 </div>
 {% endif %}
-<div class="col-md-6">
+<div class="col-md-7">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
@@ -247,9 +252,11 @@
 <script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript">
+// Drag & drop
 var options = {
     placeholderClass: 'menu-item-placeholder',
     hintClass: 'menu-item-hint',
+    hintWrapperClass: 'menu-hint-wrapper',
     onChange: function( cEl )
     {
         var menuitems = $('#menu-items').sortableListsToArray();
@@ -268,26 +275,6 @@ var options = {
             notie.alert(3, "Request failed: " + textStatus,3 );
         });
     },
-    complete: function( cEl )
-    {
-        //console.log( 'complete' );
-    },
-    // isAllowed: function( cEl, hint, target )
-    // {
-    //     // Be carefull if you test some ul/ol elements here.
-    //     // Sometimes ul/ols are dynamically generated and so they have not some attributes as natural ul/ols.
-    //     // Be careful also if the hint is not visible. It has only display none so it is at the previouse place where it was before(excluding first moves before showing).
-    //     if( target.data('module') === 'c' && cEl.data('module') !== 'c' )
-    //     {
-    //         hint.css('background-color', '#fff');
-    //         return false;
-    //     }
-    //     else
-    //     {
-    //         hint.css('background-color', '#fff');
-    //         return true;
-    //     }
-    // },
     opener: {
         active: true,
         as: 'html',  // if as is not set plugin uses background image
@@ -298,6 +285,23 @@ var options = {
     ignoreClass: 'clickable'
 };
 $('#menu-items').sortableLists( options );
+$('.menu-content').dblclick(function() {
+    editItem($(this));
+});
+$('.btn-edit').click(function() {
+    editItem($(this));
+});
+// Get edit item form
+function editItem(obj) {
+    var url = "{{ MODULE_URL }}edititem";
+    var id = obj.attr('data-id');
+    $.get(url,{ item_id: id },function(data) {
+        $('#menu-content-'+id).html(data);
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+}
 
 checkAll('chkAllCat','chkIdCat');
 checkAll('chkAllArt','chkIdArt');

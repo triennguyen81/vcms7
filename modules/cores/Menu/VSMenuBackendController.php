@@ -26,9 +26,48 @@ class VSMenuBackendController extends VSControllerBackend
         $this->model     = VSModel::getInstance()->load($this);
     }
 
+    public function menuItem() {
+        $id = $this->request->get('item_id');
+        try {
+            $item = $this->model->getItem($id);
+            $this->view->render('Menu/menuitemhtml',array('menuitem' => $item));
+        }
+        catch(VSException $e) {
+
+        }
+    }
+
+    public function postEditItem() {
+        try {
+            $id = $this->request->post('menus_id');
+            $data['menus_title'] = $this->request->post('menus_title');
+            if(empty($data['menus_title']))
+                throw new VSException("Tiêu đề menu không được rỗng",'menu_edit_title_empty');
+
+            $this->model->edit($id,$data);
+            $item = $this->model->getItem($id);
+            $this->view->render('Menu/menuitemhtml',array('menuitem'=>$item));
+        }
+        catch(VSException $e) {
+            echo 'false';
+        }
+    }
+
+    public function editItem() {
+        $id = $this->request->get('item_id');
+        try {
+            $item = $this->model->getItem($id);
+            $this->view->render('Menu/menuitemform',array('menuitem' => $item));
+        }
+        catch(VSException $e) {
+
+        }
+    }
+
     public function postMove() {
         $data = $this->request->post();
         try {
+            if(empty($data['parent_id'])) $data['parent_id'] = $this->__getChosenMenuId();
             $this->model->move($data['item_id'],$data['parent_id'],$data['order']);
         }
         catch(VSException $e) {
@@ -198,98 +237,5 @@ class VSMenuBackendController extends VSControllerBackend
     {
         $this->__getData();
         $this->view->make();
-    }
-
-    public function postIndex()
-    {
-        $data = $this->validate->run($this->request->post(), array(
-            'menus_title'     => 'required',
-            'menus_parent_id' => 'required',
-        ));
-
-        $list = $this->model->getTree();
-
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->make(array(
-                'data' => $this->model->getEntity($this->request->post()),
-                'list' => $list,
-            ));
-            return;
-        }
-
-        try {
-            $this->model->insertMenu($data);
-            $msg = $this->lang->t('menu_add_success', "Thêm menu mới thành công!");
-            $this->setMessage($msg);
-            VSRedirect::to('menu');
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->make(array(
-                'data' => $this->model->getEntity($data),
-                'list' => $list,
-            ));
-        }
-    }
-
-    public function edit()
-    {
-        $id = $this->request->vs(2);
-
-        try {
-            $data   = $this->model->getItem($id);
-            $list   = $this->model->getTree();
-            $levels = $this->model->getLevels();
-            $paths  = $this->modelMenu->getAll();
-
-            $this->view->render('menu/index', array(
-                'list'   => $list,
-                'levels' => $levels,
-                'paths'  => $paths,
-                'data'   => $data,
-                'edit'   => true,
-            ));
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            VSRedirect::to('menu');
-        }
-    }
-
-    public function postEdit()
-    {
-        $list   = $this->model->getTree();
-        $levels = $this->model->getLevels();
-        $data   = $this->validate->run($this->request->post(), array(
-            'menus_title'     => 'required',
-            'menus_parent_id' => 'required',
-        ));
-
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('menu/index', array(
-                'data'   => $this->model->getEntity($this->request->post()),
-                'list'   => $list,
-                'levels' => $levels,
-                'edit'   => true,
-            ));
-            return;
-        }
-
-        $id    = $this->request->post('menu_id');
-        $title = $this->request->post('menu_title');
-
-        try {
-            $this->model->updateMenu($id, $data);
-            $msg = sprintf($this->lang->t('menu_edit_success', "Menu %s (#%d) được cập nhật thành công!"), $title, $id);
-            $this->setMessage($msg);
-            VSRedirect::to('menu');
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->render('menu/index', array(
-                'data' => $data,
-                'list' => $list,
-                'edit' => true,
-            ));
-        }
     }
 }

@@ -164,20 +164,12 @@ class VSMenuModel extends VSMenu
         return $id;
     }
 
-    public function updateMenu($id = 0, $data = array())
+    public function edit($id = 0, $data = array())
     {
         $item = clone $this->_entity->init($data);
-        $node = $this->_getNode($id);
 
         try
         {
-            //s($item->getParentId() . $node->getParentId());exit;
-            if ($item->getParentId() != $node->getParentId()) {
-                $result = $this->_moveNodeAtIndex($id, $item->getParentId());
-                if ($result === false) {
-                    throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menus_update_error');
-                }
-            }
             $result = $this->_updateNode($id, $item->getMappingData());
             if ($result === false) {
                 throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menus_update_error');
