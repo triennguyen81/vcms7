@@ -55,13 +55,14 @@ class VSMenuEntity extends VSBinaryTreeEntity
         $this->_url = $url;
     }
 
-    public function getMenuTitle($displayLevel = 0, $levelShiftChar = "--")
+    public function getMenuTitle($shiftLevel=0, $levelShiftChar = "--")
     {
-        if (empty($this->getTitle())) {
-            return "Root";
-        }
+        if(empty($this->getTitle()) || $this->isRoot()) return 'Root';
 
-        return str_repeat($levelShiftChar, $displayLevel)." ".$this->getTitle();
+        $level = $this->getLevel()-$shiftLevel;
+        if($level < 0) $level = 0;
+
+        return str_repeat($levelShiftChar, $level)." ".$this->getTitle();
     }
 
 }

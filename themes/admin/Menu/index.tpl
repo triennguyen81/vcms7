@@ -5,6 +5,9 @@
     list-style: none;
     padding: 0;
 }
+.check-list li {
+    margin: 5px 0px;
+}
 </style>
 {% endblock %}
 {% block header %}{{ LANG.t('menu_header',"Quản lý Menu") }}{% endblock %}
@@ -62,123 +65,102 @@
                 {{ LANG.t('menu_create_title',"Thêm Vào Menu") }}
             </h3>
         </div>
-        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
-            <div class="box-body">
-                <div class="box-group" id="accordion">
-                    <div class="panel box box-primary">
-                        <div class="box-header with-border">
-                            <h4 class="box-title">
-                                <a data-toggle="collapse" data-parent="#accordion" href="#collapseOne">
-                                {{ LANG.t('menu_article_list',"Bài viết") }}
-                                </a>
-                            </h4>
+        <div class="box-body">
+            <div class="box-group" id="accordion">
+                <div class="panel box box-primary">
+                    <div class="box-header with-border">
+                        <h4 class="box-title">
+                            <a data-toggle="collapse" data-parent="#accordion" href="#collapseOne">
+                            {{ LANG.t('menu_article_list',"Bài viết") }}
+                            </a>
+                        </h4>
+                    </div>
+                    <div id="collapseOne" class="panel-collapse collapse in">
+                        <div class="nav-tabs-custom">
+                            <ul class="nav nav-tabs">
+                                <li class="active"><a href="#art_1" data-toggle="tab">{{ LANG.t('menu_recent_article',"Mới nhất") }}</a></li>
+                                <li><a href="#art_2" data-toggle="tab">{{ LANG.t('menu_search_article',"Tìm kiếm") }}</a></li>
+                            </ul>
+                            <div class="tab-content">
+                                <div class="tab-pane active" id="art_1">
+                                    <div class="box-body">
+                                        <ul class="check-list">
+                                        {% for row in recentarticles %}
+                                        <li><input name="chkIdArt[]" type="checkbox" class="minimal" /> {{ row.getTitle }}</li>
+                                        {% endfor %}
+                                        </ul>
+                                    </div>
+                                    <div class="box-footer">
+                                        <input type="checkbox" name="chkAllArt" class="minimal" /> {{ LANG.t('menu_check_all',"Chọn tất cả") }}
+                                        <button class="btn btn-primary pull-right">{{ LANG.t('menu_btn_add',"Thêm") }}</button>
+                                    </div>
+                                </div>
+                                <div class="tab-pane" id="art_2">
+                                    Content
+                                </div>
+                            </div>
                         </div>
-                        <div id="collapseOne" class="panel-collapse collapse in">
+                    </div>
+                </div>
+                <div class="panel box box-danger">
+                    <div class="box-header with-border">
+                        <h4 class="box-title">
+                            <a data-toggle="collapse" data-parent="#accordion" href="#collapseTwo">
+                                {{ LANG.t('menu_category_list',"Danh mục") }}
+                            </a>
+                        </h4>
+                    </div>
+                    <div id="collapseTwo" class="panel-collapse collapse">
+                        <form action="{{ MODULE_URL }}category" method="post">
                             <div class="box-body">
-                                <ul class="check-list">
-                                {% for row in recentarticles %}
-                                <li><input type="checkbox" class="minimal" /> {{ row.getTitle }}</li>
-                                {% endfor %}
-                                </ul>
+                                <select class="form-control" id="module-category">
+                                    {% for row in modulecategories %}
+                                    <option value="{{ row.getKey }}">{{ row.getTitle }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div id="categories" class="form-group">
+                                    {% include 'Menu/category.tpl' %}
+                                </div>
+                            </div>
+                            <div class="box-footer">
+                                <input name="chkAllCat" type="checkbox" class="minimal" /> &nbsp; <b>{{ LANG.t('menu_check_all',"Chọn tất cả") }}</b>
+                                <button class="btn btn-primary pull-right">{{ LANG.t('menu_btn_add',"Thêm") }}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="panel box box-success">
+                    <div class="box-header with-border">
+                        <h4 class="box-title">
+                            <a data-toggle="collapse" data-parent="#accordion" href="#collapseThree">
+                                {{ LANG.t('menu_custom_link',"Liên kết tuỳ chỉnh") }}
+                            </a>
+                        </h4>
+                    </div>
+                    <div id="collapseThree" class="panel-collapse collapse">
+                        <form action="{{ MODULE_URL }}customlink" method="post" id="frm-customlink" name="frm-customlink">
+                            <div class="box-body form-horizontal">
+                                <div class="form-group">
+                                    <label for="menus_title" class="col-sm-2 control-label">{{ LANG.t('menus_title',"Tiêu đề") }}</label>
+                                    <div class="col-sm-10">
+                                        <input type="text" class="form-control" id="menus_title" name="menus_title" placeholder="{{ LANG.t('menus_title_placeholder',"Nhập vào tiêu đề") }}">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="menus_custom_links_url" class="col-sm-2 control-label">{{ LANG.t('menus_url',"Link") }}</label>
+                                    <div class="col-sm-10">
+                                        <input type="text" class="form-control" id="menus_custom_links_url" name="menus_custom_links_url" placeholder="{{ LANG.t('menus_url_placeholder',"http://") }}">
+                                    </div>
+                                </div>
                             </div>
                             <div class="box-footer">
                                 <button class="btn btn-primary pull-right">{{ LANG.t('menu_btn_add',"Thêm") }}</button>
                             </div>
-                        </div>
-                    </div>
-                    <div class="panel box box-danger">
-                        <div class="box-header with-border">
-                            <h4 class="box-title">
-                                <a data-toggle="collapse" data-parent="#accordion" href="#collapseTwo">
-                                    {{ LANG.t('menu_category_list',"Danh mục") }}
-                                </a>
-                            </h4>
-                        </div>
-                        <div id="collapseTwo" class="panel-collapse collapse">
-                            <div class="box-body">
-                                <select class="form-control">
-                                    {% for row in modulecategories %}
-                                    <option value="{{ row.getId }}">{{ row.getTitle }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="panel box box-success">
-                        <div class="box-header with-border">
-                            <h4 class="box-title">
-                                <a data-toggle="collapse" data-parent="#accordion" href="#collapseThree">
-                                    {{ LANG.t('menu_custom_link',"Liên kết tuỳ chỉnh") }}
-                                </a>
-                            </h4>
-                        </div>
-                        <div id="collapseThree" class="panel-collapse collapse">
-                            <div class="box-body">
-                                Form liên kết tuỳ chỉnh
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="menus_title">{{ LANG.t('menu_title','Tiêu đề') }} <small class="label bg-red">{{ LANG.t('menu_required', 'Bắt buộc') }}</small></label>
-                    <input type="text" class="form-control" id="menus_title" name="menus_title" placeholder="" value="{{ data.getTitle }}">
-                </div>
-                <div class="form-group">
-                    <label>{{ LANG.t('menu_parent_id',"Menu cha") }} <small class="label bg-red">{{ LANG.t('menu_required', 'Bắt buộc') }}</small></label>
-                    <select class="form-control select2" id="menus_parent_id" name="menus_parent_id">
-                        {% for key, row in list %}
-                        <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getMenuTitle(levels[key]-1) }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="menus_key">{{ LANG.t('menu_key','Khóa') }}</label>
-                    <input type="text" class="form-control" id="menus_key" name="menus_key" placeholder="" value="{{ data.getKey }}"/>
-                </div>
-                <div class="form-group">
-                    <label for="menus_object_type">{{ LANG.t('menu_object_type','Loại đối tượng') }}</label>
-                    <input type="text" class="form-control" id="menus_object_type" name="menus_object_type" placeholder="" value="{{ data.getObjectType }}"/>
-                </div>
-                <div class="form-group">
-                    <label for="menus_item_id">{{ LANG.t('menu_item_id','Id đối tượng') }}</label>
-                    <input type="text" class="form-control" id="menus_item_id" name="menus_item_id" placeholder="{{ data.getItemId }}"/>
-                </div>
-                <div class="form-group">
-                    <label for="menus_display_level">{{ LANG.t('menu_display_level','Cấp hiển thị') }}</label>
-                    <input type="text" class="form-control" id="menus_display_level" name="menus_display_level" placeholder="" value="{{ data.getDisplayLevel }}"/>
-                </div>
-                <div class="form-group">
-                    <label for="menus_url">{{ LANG.t('menu_url','Link') }}</label>
-                    <select class="form-control select2" id="menus_url" name="menus_url">
-                        {% for key, row in paths %}
-                        <option value="{{ row.getAlias }}"{% if row.getAlias == data.getUrl %} selected{% endif %}>{{ row.getAlias }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="menus_target">{{ LANG.t('menu_target','Cách mở') }}</label>
-                    <select class="form-control select2" id="menus_target" name="menus_target">
-                        <option value="2" {% if data.getTarget == 2 %} selected{% endif %}>{{ LANG.t('menu_self','Cùng trang') }}</option>
-                        <option value="1" {% if data.getTarget == 1 %} selected{% endif %}>{{ LANG.t('menu_blank','Trang mới') }}</option>
-                    </select>
-                </div>
-                <div class="row">
-                    <div class="col-xs-4"><label>{{ LANG.t('menu_status','Trạng thái') }}</label>
-                        <div class="checkbox">
-                            <input type="hidden" name="menus_status" value="0">
-                            <input type="checkbox" id="menus_status" name="menus_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {{ LANG.t('menu_active',"Kích hoạt") }}
-                        </div>
+                        </form>
                     </div>
                 </div>
             </div>
-            <!-- /.box-body -->
-            {% if data.getId %}<input type="hidden" id="menus_id" name="menus_id" value="{{ data.getId }}" />{% endif %}
-            <div class="box-footer">
-                <button type="submit" class="btn btn-primary">{{ LANG.t('menu_save','Lưu') }}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{{ LANG.t('menu_cancel',"Bỏ qua") }}</button>
-            </div>
-            <!-- /.box-footer-->
-        </form>
+        </div>
     </div>
     <!-- /.box -->
 </div>
@@ -212,7 +194,9 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-
+            {% for item in menuitems %}
+                {{ item.getMenuTitle }}
+            {% endfor %}
         </div>
         <!-- /.box-body -->
     </div>
@@ -223,17 +207,35 @@
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript">
+checkAll('chkAllCat','chkIdCat');
+checkAll('chkAllArt','chkIdArt');
 jQuery(function ($) {
     $(document).ready(function() {
-        $("#frm").validate({
+        $("#frm-customlink").validate({
             rules: {
                 menus_title: {
                     required: true
                 },
-                menus_parent_id: {
+                menus_custom_links_url: {
                     required: true
                 }
             }
+        });
+        $("#module-category").change(function() {
+            blockPage();
+
+            var key = $(this).val();
+            var url = '{{ MODULE_URL }}category';
+
+            $.get(url,{ key: key })
+            .done(function(data) {
+                $("#categories").html(data);
+            })
+            .fail(function( jqXHR, textStatus ) {
+                notie.alert(3, "Request failed: " + textStatus,3 );
+            });
+
+            unBlockPage();
         });
     });
 });
