@@ -26,6 +26,44 @@ class VSMenuBackendController extends VSControllerBackend
         $this->model     = VSModel::getInstance()->load($this);
     }
 
+    public function postCustomLink() {
+        $data = $this->validate->run($this->request->post(), array(
+            'menus_title'   => 'required',
+            'menus_custom_links_url'     => 'required'
+        ));
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            VSRedirect::to('menu');
+        }
+
+        try {
+            $data['menus_parent_id'] = $this->__getChosenMenuId();
+            $menuId = $this->model->addCustomLink($data);
+            $msg = $this->lang->t('menus_add_customlink_success', "Thêm liên kết tuỳ chỉnh thành công vào menu!");
+            $this->setMessage($msg);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+        VSRedirect::to('menu');
+    }
+
+    public function category() {
+        $key = $this->request->get('key');
+
+        try {
+            $categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+            $moduleCategories = $categoryModel->getModuleCategories($key);
+            $this->view->render('Menu/category',array(
+                'categories' => $moduleCategories,
+                'ajax'       => true
+            ));
+        }
+        catch(VSException $e) {
+
+        }
+    }
+
     public function postAdd() {
         $data = $this->validate->run($this->request->post(), array(
             'menus_title'   => 'required',
@@ -75,11 +113,11 @@ class VSMenuBackendController extends VSControllerBackend
     private function __getData() {
         $menus = array();
         $chosenMenuId = 0;
-        $list = array();
-        $levels = array();
+        $menuItems = array();
         $paths = array();
         $recentArticles = array();
         $moduleCategories = array();
+        $categories = array();
 
         try {
             // Getting list of menu
@@ -87,8 +125,7 @@ class VSMenuBackendController extends VSControllerBackend
             // Getting chosen menu
             $chosenMenuId = $this->__getChosenMenuId();
             if(!empty($chosenMenuId)) {
-                $list   = $this->model->getDescendants($chosenMenuId);
-                $levels = $this->model->getLevels($chosenMenuId);
+                $menuItems   = $this->model->getMenuItems($chosenMenuId);
             }
             // Getting list of articles
             $articleModel = VSModel::getInstance()->load('VSArticleModel');
@@ -96,7 +133,9 @@ class VSMenuBackendController extends VSControllerBackend
             // Getting module root categories
             $categoryModel = VSModel::getInstance()->load('VSCategoryModel');
             $moduleCategories = $categoryModel->getModuleRootCategories();
-
+            // Getting categories of first module root category
+            $firstModuleCategory = current($moduleCategories);
+            $categories = $categoryModel->getModuleCategories($firstModuleCategory->getKey());
         }
         catch(VSException $e) {
             $this->setErrors($e->message());
@@ -104,12 +143,12 @@ class VSMenuBackendController extends VSControllerBackend
         }
 
         $this->view->addGlobal('menus',$menus);
-        $this->view->addGlobal('list',$list);
-        $this->view->addGlobal('levels',$levels);
+        $this->view->addGlobal('menuitems',$menuItems);
         $this->view->addGlobal('paths',$paths);
         $this->view->addGlobal('chosenid',$chosenMenuId);
         $this->view->addGlobal('recentarticles',$recentArticles);
         $this->view->addGlobal('modulecategories',$moduleCategories);
+        $this->view->addGlobal('categories',$categories);
     }
 
     public function index()
