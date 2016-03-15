@@ -7,10 +7,8 @@
 {% endif %}
 {% endfor %}
 </ul>
-<input name="chkAllCat" type="checkbox" class="minimal" /> &nbsp; <b>{{ LANG.t('menu_check_all',"Chọn tất cả") }}</b>
 {% if ajax %}
 <script type="text/javascript">
-checkAll('chkAllCat','chkIdCat');
 jQuery(function ($) {
     //iCheck for checkbox and radio inputs
     $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
@@ -18,5 +16,6 @@ jQuery(function ($) {
         radioClass: 'iradio_minimal-blue'
     });
 });
+checkAll('chkAllCat','chkIdCat');
 </script>
 {% endif %}

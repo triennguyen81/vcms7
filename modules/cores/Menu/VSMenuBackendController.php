@@ -48,6 +48,18 @@ class VSMenuBackendController extends VSControllerBackend
         VSRedirect::to('menu');
     }
 
+    public function postCategory() {
+        $categoryIds = $this->request->post('chkIdCat');
+        try {
+            $menuId = $this->__getChosenMenuId();
+            $this->model->addCategories($menuId,$categoryIds);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+        VSRedirect::to('menu');
+    }
+
     public function category() {
         $key = $this->request->get('key');
 

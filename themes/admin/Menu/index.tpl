@@ -110,6 +110,7 @@
                                 </div>
                             </div>
                             <div class="box-footer">
+                                <input name="chkAllCat" type="checkbox" class="minimal" /> &nbsp; <b>{{ LANG.t('menu_check_all',"Chọn tất cả") }}</b>
                                 <button class="btn btn-primary pull-right">{{ LANG.t('menu_btn_add',"Thêm") }}</button>
                             </div>
                         </form>
@@ -194,7 +195,6 @@
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript">
 checkAll('chkAllCat','chkIdCat');
-
 jQuery(function ($) {
     $(document).ready(function() {
         $("#frm-customlink").validate({
