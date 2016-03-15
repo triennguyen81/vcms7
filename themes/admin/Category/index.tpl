@@ -63,7 +63,7 @@
                     </div>
                 </div>
                 {% if data.getId %}<input type="hidden" id="categories_id" name="categories_id" value="{{ data.getId }}" />{% endif %}
-                {% if SETTING.s('category_data',0) %}
+                {% if SETTING.s('category_data') %}
                 {% include 'Category/categorydata.tpl' %}
                 {% endif %}
                 </div>
