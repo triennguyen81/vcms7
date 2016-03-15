@@ -44,7 +44,10 @@ class VSCategoryModel extends VSBinaryTree
         $item = parent::getItem($id);
         if ($this->dataSetting) {
             $dataItem = $this->_dataModel->getCategoryData($item->getId());
-            if($dataItem !== false) $item->addData($dataItem);
+            if ($dataItem !== false) {
+                $item->addData($dataItem);
+            }
+
         }
 
         return $item;
@@ -67,13 +70,24 @@ class VSCategoryModel extends VSBinaryTree
 
     /**
      * Getting root category of a module.
+     * @param  string $moduleName module name
+     * @return VSCategoryEntity - root category of module.
+     * @author Asmking (Jose Nguyen)
+     */
+    public function getModuleRoot($moduleName = '')
+    {
+        return $this->__getModuleRootCategory($moduleName);
+    }
+
+    /**
+     * Getting root category of a module.
      * @return VSCategoryEntity - root category of module.
      * @author BabyWolf (Tony Nguyen)
      */
     private function __getModuleRootCategory($moduleName = "")
     {
         $moduleName = ucfirst($moduleName);
-        
+
         if (isset($this->_rootModules[$moduleName])) {
             return $this->_rootModules[$moduleName];
         }
