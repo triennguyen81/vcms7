@@ -258,8 +258,8 @@ var options = {
     opener: {
         active: true,
         as: 'html',  // if as is not set plugin uses background image
-        close: '<i class="fa fa-minus c3"></i>',  // or 'fa-minus c3',  // or './imgs/Remove2.png',
-        open: '<i class="fa fa-plus"></i>',  // or 'fa-plus',  // or'./imgs/Add2.png',
+        close: '<i class="fa fa-minus-circle text-red"></i>',  // or 'fa-minus c3',  // or './imgs/Remove2.png',
+        open: '<i class="fa fa-plus-circle text-light-blue"></i>',  // or 'fa-plus',  // or'./imgs/Add2.png',
         openerCss: {
             'display': 'inline-block',
             //'width': '18px', 'height': '18px',
