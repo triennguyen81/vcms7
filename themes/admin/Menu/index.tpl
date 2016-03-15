@@ -22,6 +22,25 @@
     border: 1px solid transparent;
 }
 
+.menu-item-placeholder {
+    border: 1px dashed #ccc;
+    margin-bottom:2px;
+}
+
+.menu-item-hint {
+    background-color:#ccc;
+    border:1px dashed #f00;
+    margin-bottom: 2px;
+}
+
+.menu-opener {
+    display: inline-block;
+    float: left;
+    margin-left: -35px;
+    margin-right: 5px;
+    font-size: 1.1em;
+}
+
 .check-list {
     list-style: none;
     padding: 0;
@@ -229,46 +248,52 @@
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript">
 var options = {
-    placeholderCss: { 'border':'1px dashed #ccc', 'margin-bottom':'2px' },
-    hintCss: {'background-color':'#ccc','border':'1px dashed #f00'},
+    placeholderClass: 'menu-item-placeholder',
+    hintClass: 'menu-item-hint',
     onChange: function( cEl )
     {
-        console.log( 'onChange' );
+        var menuitems = $('#menu-items').sortableListsToArray();
+        var menuitem;
+        var url = "{{ MODULE_URL }}move";
+        menuitems.forEach(function(entry) {
+            if(entry.id==cEl.attr("id")) {
+                menuitem = entry;
+                return;
+            }
+        });
+        $.post( url, { item_id: menuitem.id, parent_id: menuitem.parentId,order: menuitem.order }, function() {
+          var msg = '{{ LANG.t('menu_move_success',"Vị trí mới đã được lưu") }}';
+          notie.alert(1,msg,3);
+        }).fail(function(jqXHR, textStatus) {
+            notie.alert(3, "Request failed: " + textStatus,3 );
+        });
     },
     complete: function( cEl )
     {
-        console.log( 'complete' );
+        //console.log( 'complete' );
     },
-    isAllowed: function( cEl, hint, target )
-    {
-        // Be carefull if you test some ul/ol elements here.
-        // Sometimes ul/ols are dynamically generated and so they have not some attributes as natural ul/ols.
-        // Be careful also if the hint is not visible. It has only display none so it is at the previouse place where it was before(excluding first moves before showing).
-        if( target.data('module') === 'c' && cEl.data('module') !== 'c' )
-        {
-            hint.css('background-color', '#ccc');
-            return false;
-        }
-        else
-        {
-            hint.css('background-color', '#ccc');
-            return true;
-        }
-    },
+    // isAllowed: function( cEl, hint, target )
+    // {
+    //     // Be carefull if you test some ul/ol elements here.
+    //     // Sometimes ul/ols are dynamically generated and so they have not some attributes as natural ul/ols.
+    //     // Be careful also if the hint is not visible. It has only display none so it is at the previouse place where it was before(excluding first moves before showing).
+    //     if( target.data('module') === 'c' && cEl.data('module') !== 'c' )
+    //     {
+    //         hint.css('background-color', '#fff');
+    //         return false;
+    //     }
+    //     else
+    //     {
+    //         hint.css('background-color', '#fff');
+    //         return true;
+    //     }
+    // },
     opener: {
         active: true,
         as: 'html',  // if as is not set plugin uses background image
         close: '<i class="fa fa-minus-circle text-red"></i>',  // or 'fa-minus c3',  // or './imgs/Remove2.png',
         open: '<i class="fa fa-plus-circle text-light-blue"></i>',  // or 'fa-plus',  // or'./imgs/Add2.png',
-        openerCss: {
-            'display': 'inline-block',
-            //'width': '18px', 'height': '18px',
-            'float': 'left',
-            'margin-left': '-35px',
-            'margin-right': '5px',
-            //'background-position': 'center center', 'background-repeat': 'no-repeat',
-            'font-size': '1.1em'
-        }
+        openerClass: 'menu-opener'
     },
     ignoreClass: 'clickable'
 };

@@ -26,6 +26,16 @@ class VSMenuBackendController extends VSControllerBackend
         $this->model     = VSModel::getInstance()->load($this);
     }
 
+    public function postMove() {
+        $data = $this->request->post();
+        try {
+            $this->model->move($data['item_id'],$data['parent_id'],$data['order']);
+        }
+        catch(VSException $e) {
+            echo $e->message();
+        }
+    }
+
     public function postCustomLink() {
         $data = $this->validate->run($this->request->post(), array(
             'menus_title'   => 'required',
