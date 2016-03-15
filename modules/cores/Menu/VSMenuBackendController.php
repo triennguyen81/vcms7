@@ -26,6 +26,18 @@ class VSMenuBackendController extends VSControllerBackend
         $this->model     = VSModel::getInstance()->load($this);
     }
 
+    public function postTarget() {
+        try {
+            $id = $this->request->post('item_id');
+            $data['menus_target'] = $this->request->post('type');
+            $this->model->edit($id,$data);
+            echo 'true';
+        }
+        catch(VSException $e) {
+            echo $e->message();
+        }
+    }
+
     public function menuItem() {
         $id = $this->request->get('item_id');
         try {
@@ -198,7 +210,6 @@ class VSMenuBackendController extends VSControllerBackend
         $menus = array();
         $chosenMenuId = 0;
         $menuItems = array();
-        $paths = array();
         $recentArticles = array();
         $moduleCategories = array();
         $categories = array();
@@ -228,7 +239,6 @@ class VSMenuBackendController extends VSControllerBackend
 
         $this->view->addGlobal('menus',$menus);
         $this->view->addGlobal('menuitems',$menuItems);
-        $this->view->addGlobal('paths',$paths);
         $this->view->addGlobal('chosenid',$chosenMenuId);
         $this->view->addGlobal('recentarticles',$recentArticles);
         $this->view->addGlobal('modulecategories',$moduleCategories);

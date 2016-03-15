@@ -7,7 +7,6 @@ require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 class VSMenuEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
-    protected $_url;
 
     /**
      * GetInstance
@@ -45,14 +44,6 @@ class VSMenuEntity extends VSBinaryTreeEntity
         catch(VSException $e) {
             return $path;
         }
-    }
-
-    public function setUrl($url = "#")
-    {
-        if (!$url) {
-            $url = "#";
-        }
-        $this->_url = $url;
     }
 
     public function getMenuTitle($shiftLevel=0, $levelShiftChar = "--")

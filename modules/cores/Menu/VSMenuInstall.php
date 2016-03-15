@@ -47,7 +47,7 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('title')->setVarchar(255)->notNull()->addComment('Tên menu')
                 ->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
                 ->addColumn('item_id')->setInt(11)->unsigned()->addComment('Item Id')
-                ->addColumn('target')->setInt(4)->addComment('Cách mở (1: New | 2: Same)')
+                ->addColumn('target')->setVarchar(7)->addComment('Cách mở (1: New | 2: Same)')
                 ->addCreatedAt()->addUpdatedAt()
                 ->addIndex(array('parent_id', 'left', 'right', 'key'))
                 ->addIndex(array('title'))->fullText()
