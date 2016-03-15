@@ -25,7 +25,7 @@ class VSFileBackendController extends VSControllerBackend
         parent::__construct();
 
         $this->model         = VSModel::getInstance()->load($this);
-        $this->modelTypes    = VSModel::getInstance()->load('VSFileTypeModel');
+        $this->modelTypes    = VSModel::getInstance()->load($this, 'VSFileTypeModel');
         $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
     }
 
@@ -131,9 +131,12 @@ class VSFileBackendController extends VSControllerBackend
 
     public function index()
     {
-        // $indexCategory = $this->modelCategory->
+        $indexCategory = $this->modelCategory->getModuleRoot(VSRequest::vs(0));
+        ddd($indexCategory);
+
         $this->view->make(array(
-            'items' => $this->model->getAll(),
+            'items'         => $this->model->getAll(),
+            'indexCategory' => $indexCategory,
         ));
     }
 
