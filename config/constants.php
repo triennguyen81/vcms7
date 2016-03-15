@@ -47,6 +47,8 @@ define('POST', 'POST');
 define('DEFAULT_ADMIN_ACTION', 'index');
 // Default Language
 define('DEFAULT_LANGUAGE', 'vi');
+// Image thumbnails
+define('IMAGE_THUMBS', 'thumbs');
 //Local dir
 define('LOCAL_DIR', 'vcms/');
 //Base URL
