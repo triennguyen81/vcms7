@@ -9,6 +9,7 @@ class VSArticleModel extends VSModelBackend
     protected $_tableName      = TABLE_PREFIX . 'articles';
     protected $_primaryKey     = 'articles_id';
     protected $_fieldPrefix    = 'articles_';
+    private $__lang;
 
     /**
      * GetInstance
@@ -30,20 +31,21 @@ class VSArticleModel extends VSModelBackend
         $this->__lang  = VSLanguageBackend::getInstance();
     }
 
-    public function getRecent() {
+    public function getRecent()
+    {
         $where = array(
-            $this->_fieldPrefix.'lang' => $this->__lang->getContentLanguage()->getCode(),
-            $this->_fieldPrefix.'status' => 1
+            $this->_fieldPrefix . 'lang'   => $this->__lang->getContentLanguage()->getCode(),
+            $this->_fieldPrefix . 'status' => 1,
         );
 
-        $data = $this->get(array(),$where,"ORDER BY ".$this->_fieldPrefix.'created_at DESC LIMIT 0,15');
+        $data     = $this->get(array(), $where, "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,15');
         $articles = array();
-        foreach($data as $k => $v) {
-            $item = clone $this->_entity->init($v);
+        foreach ($data as $k => $v) {
+            $item                     = clone $this->_entity->init($v);
             $articles[$item->getId()] = $item;
         }
 
-        $this->_items = array_merge($articles,$this->_items);
+        $this->_items = array_merge($articles, $this->_items);
 
         return $articles;
     }
@@ -58,14 +60,14 @@ class VSArticleModel extends VSModelBackend
         $elements['where'] = $where;
         //$elements['pagesize'] = 1;
 
-        $data         = $this->getPaging($elements);
+        $data     = $this->getPaging($elements);
         $articles = array();
         foreach ($data as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
+            $item                     = clone $this->_entity->init($v);
             $articles[$item->getId()] = $item;
         }
 
-        $this->_items = array_merge($articles,$this->_items);
+        $this->_items = array_merge($articles, $this->_items);
 
         return $articles;
     }
@@ -83,21 +85,6 @@ class VSArticleModel extends VSModelBackend
         $elements['where'] = $where;
 
         $data         = $this->getPaging($elements);
-        $this->__data = array();
-        foreach ($data as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->__data[$item->getId()] = $item;
-        }
-
-        return $this->__data;
-    }
-
-    public function searchArticle($keyword)
-    {
-        $searchSql = "SELECT * FROM `" . $this->_tableName .
-        "` WHERE MATCH(`" . $this->_fieldPrefix . "title`) AGAINST('" . $keyword . "' IN NATURAL LANGUAGE MODE)";
-
-        $data         = $this->query($searchSql);
         $this->__data = array();
         foreach ($data as $k => $v) {
             $item                         = clone $this->_entity->init($v);

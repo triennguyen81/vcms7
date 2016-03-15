@@ -1,0 +1,5 @@
+- getModuleCategories() hàm này trả về tất cả category của module truyền vào, nhưng ko biết có bao gồm thằng root của module đó ko
+- __getModuleRootCategory() lấy root thôi thì dùng
+truyền vào tên module
+getModuleRootCategories
+thằng này lấy tất cả root của các modules

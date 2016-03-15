@@ -7,3 +7,7 @@ In Controller, just call as following like view and model:
 - Default value must be set.
 In View, can call:
     LANG.t($key,$defaultValue)
+
+- Mã ngôn ngữ hiện tại:
+    - Admin: VSLanguageBackend::getLanguage()->getCode();
+    - Public: VSLanguageBackend::getInstance()->getContentLanguage()->getCode()

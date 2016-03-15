@@ -1,0 +1,212 @@
+<?php
+/**
+ * Class VSProductBackendController
+ */
+
+class VSProductBackendController extends VSControllerBackend
+{
+    private static $__instance = null;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->model         = VSModel::getInstance()->load($this);
+        $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+    }
+
+    private function __uploadImage()
+    {
+        $imagePath = VSImageUpload::upload('products_image', VS_UPLOAD_PATH . 'product' . DS . VSDatetime::getNowPath() . DS);
+        return $imagePath;
+    }
+
+    public function index()
+    {
+        $list       = $this->model->getAll();
+        $categories = $this->categoryModel->getModuleCategories($this);
+        $paging     = $this->model->getPagingElements();
+
+        $this->view->make(array(
+            'list'       => $list,
+            'categories' => $categories,
+            'paging'     => $paging,
+        ));
+    }
+
+    public function postIndex()
+    {
+        $data = $this->validate->run($this->request->post(), array(
+            'products_title'         => 'required',
+            'products_slug'          => 'required',
+            'products_categories_id' => 'required',
+        ));
+
+        $list       = $this->model->getAll();
+        $categories = $this->categoryModel->getModuleCategories($this);
+        $paging     = $this->model->getPagingElements();
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->make(array(
+                'data'       => $this->model->getEntity($this->request->post()),
+                'list'       => $list,
+                'paging'     => $paging,
+                'categories' => $categories,
+            ));
+            return;
+        }
+
+        try {
+            $data['articles_image'] = $this->__uploadImage();
+            $this->model->add($data);
+            $msg = $this->lang->t('products_add_success', "Thêm Sản phẩm mới thành công!");
+            $this->setMessage($msg);
+            VSRedirect::to('product');
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->make(array(
+                'data'       => $this->model->getEntity($data),
+                'list'       => $list,
+                'categories' => $categories,
+                'paging'     => $paging,
+            ));
+        }
+    }
+
+    public function postSearch()
+    {
+        $this->validate->filterRules(array(
+            'search_title' => 'sanitize_string',
+        ));
+        $data = $this->validate->run($this->request->post(), array(
+            'search_title' => 'required',
+        ), false);
+
+        $list       = $this->model->getAll();
+        $categories = $this->categoryModel->getModuleCategories($this);
+        $paging     = $this->model->getPagingElements();
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->make(array(
+                'data'       => $this->model->getEntity($this->request->post()),
+                'list'       => $list,
+                'categories' => $categories,
+                'paging'     => $paging,
+            ));
+            return;
+        }
+
+        $title = $this->request->post('search_title');
+
+        try {
+            $list   = $this->model->search($title);
+            $paging = $this->model->getPagingElements();
+
+            $this->view->render('product/index', array(
+                'list'       => $list,
+                'categories' => $categories,
+                'paging'     => $paging,
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('product');
+        }
+    }
+
+    public function edit()
+    {
+        $id = $this->request->vs(2);
+
+        try {
+            $data       = $this->model->getItem($id);
+            $list       = $this->model->getAll();
+            $categories = $this->categoryModel->getModuleCategories($this);
+            $paging     = $this->model->getPagingElements();
+
+            $this->view->render('product/index', array(
+                'list'       => $list,
+                'data'       => $data,
+                'categories' => $categories,
+                'paging'     => $paging,
+                'edit'       => true,
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('product');
+        }
+    }
+
+    public function postEdit()
+    {
+        $list       = $this->model->getAll();
+        $categories = $this->categoryModel->getModuleCategories($this);
+        $paging     = $this->model->getPagingElements();
+
+        $data = $this->validate->run($this->request->post(), array(
+            'products_title'         => 'required',
+            'products_slug'          => 'required',
+            'products_categories_id' => 'required',
+        ));
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->render('product/index', array(
+                'data'       => $this->model->getEntity($this->request->post()),
+                'list'       => $list,
+                'categories' => $categories,
+                'paging'     => $paging,
+                'edit'       => true,
+            ));
+            return;
+        }
+
+        $id    = $this->request->post('products_id');
+        $title = $this->request->post('products_title');
+
+        try {
+            $data['products_image'] = $this->__uploadImage();
+            $this->model->edit($id, $data);
+            $msg = sprintf($this->lang->t('products_edit_success', "Sản phẩm %s (#%d) được cập nhật thành công!"), $title, $id);
+            $this->setMessage($msg);
+            VSRedirect::to('product');
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('product/index', array(
+                'data'       => $data,
+                'list'       => $list,
+                'categories' => $categories,
+                'paging'     => $paging,
+                'edit'       => true,
+            ));
+        }
+    }
+
+    public function delete()
+    {
+        $id = $this->request->vs(2);
+
+        try {
+            $item = $this->model->getItem($id);
+            $this->model->remove($id);
+            $msg = sprintf($this->lang->t('products_delete_success', "Sản phẩm %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
+            $this->setMessage($msg);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+        VSRedirect::to('product');
+    }
+}

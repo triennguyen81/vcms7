@@ -39,7 +39,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         // Adding menu
         $this->addMenu('Bài viết', 'article')->setIcon('newspaper-o')
             ->addMenu('Danh mục', 'category/module/article')->setIcon('folder-o')
-            ->addMenu('Danh sách', 'index')->setIcon('list');
+            ->addMenu('Danh sách', 'article/index')->setIcon('list');
 
         // Adding settings
 
