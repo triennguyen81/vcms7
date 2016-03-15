@@ -3,6 +3,7 @@
  * Class VSImage
  */
 require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Image' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'Zebra_Image' . DS . 'Zebra_Image' . PHP_EXT;
 
 class VSImage
 {
