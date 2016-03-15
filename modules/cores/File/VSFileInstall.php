@@ -65,6 +65,11 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex('name')->unique()
             ->addIndex(array('categories_id', 'types_id'))
             ->addForeignKey('types_id', 'id', 'file_types')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
+            ->addTable('file_modules')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('files_id')->setInt(11)->unsigned()
+            ->addColumn('class')->setVarchar(32)->notNull()->addComment('Tên class module sử dụng file')
+            ->addColumn('items_id')->setInt(11)->unsigned()->addComment('ID của đối tượng sử dụng file')
+            ->addCreatedAt()->addUpdatedAt()
         //->addForeignKey('categories_id', 'id', 'categories')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
         // ->addForeignKey('test3_id','id','test3')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;

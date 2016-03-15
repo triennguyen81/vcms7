@@ -21,7 +21,7 @@
 			<div class="pull-left">
 				<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload" enctype="multipart/form-data">
 					<div class="btn btn-default btn-file">
-						<i class="fa fa-upload"></i> {{ LANG.t(REQUEST.vs(0) ~ '_upload_file',"Upload file") }}
+						<i class="fa fa-upload"></i> {{ LANG.t(REQUEST.vs(0) ~ '_upload_file',"Tải file") }}
 						<input id="files_to_upload" type="file" name="files[]" multiple="">
 					</div>				
 
@@ -43,6 +43,7 @@
 			<table class="table table-hover">
 				<tr>
 					<th><input name="chkAll" class="minimal" type="checkbox"></th>
+					<th></th>
 					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
 					<th>{{ LANG.t('global_type', 'Type') }}</th>
 					<th>{{ LANG.t('global_size', 'Size') }}</th>
@@ -53,6 +54,9 @@
 					<tr>
 						<td>
 							<input name="chkId[]" class="minimal" type="checkbox" value="{{ file.getId }}">
+						</td>
+						<td>
+							
 						</td>
 						<td>{{ file.getName }}</td>
 						<td>{{ file.getExtension }}</td>
