@@ -25,8 +25,10 @@ class VSBinaryTreeEntity extends VSEntity
     {
     }
 
-    public function getLevel() {
-        return $this->__level;
+    public function getLevel($shiftLevel=0) {
+        $level = $this->__level - $shiftLevel;
+        if($level < 0) $level = 0;
+        return $level;
     }
 
     public function setLevel($level=0) {

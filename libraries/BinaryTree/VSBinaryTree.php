@@ -359,7 +359,7 @@ class VSBinaryTree extends VSModelBackend
      */
     protected function _getFirstChild($parentId = 0)
     {
-        $arrayId = $this->_getNFirstChildren($parentId, 1);
+        $arrayId = $this->_getFirstNChildren($parentId, 1);
 
         if (count($arrayId) > 0) {
             return current($arrayId);
@@ -550,6 +550,10 @@ class VSBinaryTree extends VSModelBackend
 
         // Update left & right of neccessary nodes
         $this->__updateLeftRightForNewNode($parentRight, $itemId);
+
+        // Updating parent right, just make sure in case there is multiple append childs in one process
+        $parentNode = $this->_getNode($parentId);
+        $parentNode->setRight($parentRight+2);
 
         return $itemId;
     }

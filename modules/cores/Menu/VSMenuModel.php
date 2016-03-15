@@ -28,14 +28,88 @@ class VSMenuModel extends VSMenu
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getDescendants($menuId) {
-        $descendantIds = $this->_getDescendants($menuId);
-        $descendants = array();
-        foreach($descendantIds as $id) {
-            $descendants[$id] = $this->_items[$id];
+    public function move($nodeId=0,$parentId=0,$index=0) {
+        if(empty($nodeId) || empty($parentId)) {
+            throw new VSException("Node id and parent id cannot be empty");
         }
 
-        return $descendants;
+        return $this->_moveNodeAtIndex($nodeId,$parentId,$index);
+    }
+
+    public function addArticles($menuId = 0, $articleIds = array()) {
+        $articleModel = VSModel::getInstance()->load("VSArticleModel");
+        foreach($articleIds as $id) {
+            $article = $articleModel->getItem($id);
+            $data = array(
+                $this->_fieldPrefix.'title' => $article->getTitle(),
+                $this->_fieldPrefix.'object_type' => 'Article',
+                $this->_fieldPrefix.'item_id' => $article->getId()
+            );
+            $this->_appendChild($menuId, $data);
+        }
+    }
+
+    public function addCategories($menuId = 0, $categoryIds = array()) {
+        // Loading category model
+        $categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        // Adding category to menu
+        foreach($categoryIds as $id) {
+            $category = $categoryModel->getItem($id);
+            $data = array(
+                $this->_fieldPrefix.'title' => $category->getTitle(),
+                $this->_fieldPrefix.'object_type' => 'Category',
+                $this->_fieldPrefix.'item_id' => $category->getId()
+            );
+            $this->_appendChild($menuId, $data);
+        }
+    }
+
+    public function addCustomLink($data = array()) {
+        // Begin transaction
+        $this->start();
+
+        try {
+            // Insert custom link
+            $customLinkModel = VSModel::getInstance()->load($this,"VSMenuCustomLinkModel");
+            $customLinkId = $customLinkModel->add($data);
+            // Setting data
+            $data[$this->_fieldPrefix.'object_type'] = 'MenuCustomLink';
+            $data[$this->_fieldPrefix.'item_id'] = $customLinkId;
+
+            $item = clone $this->_entity->init($data);
+
+            $id = $this->_appendChild($item->getParentId(), $item->getMappingData());
+
+            if (!$id) {
+                throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu menu", 'menus_add_customlink_error');
+            }
+
+            $this->_entity->setId($id);
+        }
+        catch(VSException $e) {
+            $this->back();
+            throw $e;
+        }
+
+        return $id;
+    }
+
+    /**
+     * Getting items of a menu.
+     * @return array - VSMenuEntity objects.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function getMenuItems($menuId) {
+        $levels = $this->_getLevels($menuId);
+        $menuItems = array();
+        foreach($levels as $id => $level) {
+            if($id == $menuId) continue;
+            $node = $this->_items[$id];
+            $node->setLevel($level-1);
+            $menuItems[$id] = $node;
+        }
+
+        return $menuItems;
     }
 
     public function getFirstMenuId() {
@@ -50,6 +124,7 @@ class VSMenuModel extends VSMenu
     /**
      * Getting top level menus under language root
      * @return array - top level menus
+     * @author BabyWolf (Tony Nguyen)
      */
     public function getMenus() {
         $rootId = $this->_getRoot();

@@ -24,8 +24,9 @@ class VSFileBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model      = VSModel::getInstance()->load($this);
-        $this->modelTypes = VSModel::getInstance()->load($this, 'VSFileTypeModel');
+        $this->model         = VSModel::getInstance()->load($this);
+        $this->modelTypes    = VSModel::getInstance()->load($this, 'VSFileTypeModel');
+        $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
     }
 
     public function types()
@@ -111,73 +112,7 @@ class VSFileBackendController extends VSControllerBackend
         $this->postMultiUpdate('/types');
     }
 
-    public function postUpload()
-    {
-        $inputFiles = $this->request->files('files');
-        // ddd($inputFiles);
-
-        if (is_array($inputFiles) && !empty($inputFiles)) {
-            foreach ($inputFiles['error'] as $k => $error) {
-                if ($error == UPLOAD_ERR_OK) {
-                    $fileNameSafe = VSFile::filterFileName($inputFiles['name'][$k]);
-                    $fileExt      = VSFile::getExtension($fileNameSafe);
-                    $dataFiles    = array(
-                        'files_name'        => VSFile::getName($fileNameSafe),
-                        'files_extension'   => $fileExt,
-                        'files_types_id'    => $this->modelTypes->getIdByExt($fileExt),
-                        'files_size'        => intval($inputFiles['size'][$k]),
-                        'files_real_folder' => date('Y-m-d'),
-                    );
-                    $filesDir = VS_UPLOAD_FILES_PATH . str_replace('-', DS, $dataFiles['files_real_folder']) . DS;
-
-                    // If file type not exists
-                    if ($dataFiles['files_types_id']) {
-                        $errorMsgs[] = sprintf($this->lang->t(VSRequest::vs(0) . '_type_not_exist', 'Loại file %s không tồn tại'), $fileExt);
-                        continue;
-                    }
-
-                    $notError = 1;
-
-                    // if file folders not exists then create it
-                    if (!is_dir($filesDir) || !file_exists($filesDir)) {
-                        mkdir($filesDir, 0777, true); // create files folders
-                    }
-
-                    $filesPath = $filesDir . $fileNameSafe;
-
-                    // if file name has exists then rename file name with timestamp suffix
-                    if (is_file($filesPath) && file_exists($filesPath)) {
-                        $dataFiles['files_name'] .= '-' . time();
-                        $fileNameSafe = $dataFiles['files_name'] . '.' . $dataFiles['files_extension'];
-                        $filesPath    = $filesDir . $fileNameSafe;
-                    }
-
-                    if (move_uploaded_file($inputFiles['tmp_name'][$k], $filesPath)) {
-                        if ($this->model->add($dataFiles, false)) {
-
-                        } else {
-                            @unlink($filesPath);
-                            $errorMsgs[] = sprintf($this->lang->t(VSRequest::vs(0) . '_move_uploaded_file', 'Lỗi thêm dữ liệu file %s'), $inputFiles['name'][$k]);
-                        }
-                    } else {
-                        $errorMsgs[] = sprintf($this->lang->t(VSRequest::vs(0) . '_move_uploaded_file', 'Lỗi di chuyển file %s'), $inputFiles['name'][$k]);
-                    }
-                } // end if upload file not error
-            } // end foreach
-        } // end if uploaded file
-
-        if (!empty($errorMsgs)) {
-            $this->setErrors($errorMsgs);
-        }
-
-        if ($notError) {
-            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_upload_success', 'Tải file lên thành công.'));
-        }
-
-        VSRedirect::to(VSRequest::vs(0));
-    }
-
-    public function delete()
+    public function deleteTypes()
     {
         $id = $this->request->vs(3);
 
@@ -192,5 +127,90 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+    }
+
+    public function index()
+    {
+        $indexCategory = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
+
+        if (!$indexCategory->getId()) {
+            throw new VSException('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
+        }
+
+        $this->view->make(array(
+            'items'         => $this->model->getAll($indexCategory->getId()),
+            'indexCategory' => $indexCategory,
+        ));
+    }
+
+    public function postUpload()
+    {
+        $indexCategory = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
+
+        if (!$indexCategory->getId()) {
+            throw new VSException('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
+        }
+
+        $inputFiles = $this->request->files('files');
+        // ddd($inputFiles);
+
+        if (is_array($inputFiles) && !empty($inputFiles)) {
+            foreach ($inputFiles['error'] as $k => $error) {
+                if ($error == UPLOAD_ERR_OK) {
+                    $fileNameSafe = VSFile::filterFileName($inputFiles['name'][$k]);
+                    $fileExt      = VSFile::getExtension($fileNameSafe);
+                    $dataFiles    = array(
+                        'files_name'          => VSFile::getName($fileNameSafe),
+                        'files_extension'     => $fileExt,
+                        'files_types_id'      => $this->modelTypes->getIdByExt($fileExt),
+                        'files_size'          => intval($inputFiles['size'][$k]),
+                        'files_real_folder'   => date('Y-m-d'),
+                        'files_categories_id' => $indexCategory->getId(),
+                    );
+                    $filesDir = VS_UPLOAD_FILES_PATH . str_replace('-', DS, $dataFiles['files_real_folder']) . DS;
+
+                    // If file type not exists
+                    if (!$dataFiles['files_types_id']) {
+                        $this->setErrors(sprintf($this->lang->t(VSRequest::vs(0) . '_type_not_exist', 'Loại file %s không tồn tại'), $fileExt));
+                        continue;
+                    }
+
+                    $notError = 1;
+
+                    // if file folders not exists then create it
+                    if (!is_dir($filesDir) || !file_exists($filesDir)) {
+                        mkdir($filesDir, 0777, true); // create files folders
+                    }
+
+                    $filesPath = $filesDir . $fileNameSafe;
+
+                    // if file name has exists then rename file name with timestamp suffix
+                    /*if (is_file($filesPath) && file_exists($filesPath)) {
+                    $dataFiles['files_name'] .= '-' . time();
+                    $fileNameSafe = $dataFiles['files_name'] . '.' . $dataFiles['files_extension'];
+                    $filesPath    = $filesDir . $fileNameSafe;
+                    }*/
+
+                    if (move_uploaded_file($inputFiles['tmp_name'][$k], $filesPath)) {
+                        if ($this->model->add($dataFiles)) {
+
+                        } else {
+                            @unlink($filesPath);
+                            $this->setErrors(sprintf($this->lang->t(VSRequest::vs(0) . '_move_uploaded_file', 'Lỗi thêm dữ liệu file %s'), $inputFiles['name'][$k]));
+                        }
+                    } else {
+                        $this->setErrors(sprintf($this->lang->t(VSRequest::vs(0) . '_move_uploaded_file', 'Lỗi di chuyển file %s'), $inputFiles['name'][$k]));
+                    }
+                } // end if upload file not error
+            } // end foreach
+        } // end if uploaded file
+
+        if ($notError) {
+            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_upload_success', 'Tải file lên thành công.'));
+        } else {
+            $this->setErrors($this->lang->t(VSRequest::vs(0) . '_upload_fail', 'Tải file lên thất bại'));
+        }
+
+        VSRedirect::to(VSRequest::vs(0));
     }
 }
