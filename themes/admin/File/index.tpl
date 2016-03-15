@@ -13,7 +13,13 @@
 	</li>
 	<li class="active">Thư mục gốc</li>
 {% endblock breadcrumb %}
-{% block custom_css %}{% endblock custom_css %}
+{% block custom_css %}
+<style type="text/css">
+	.file_image img{
+		max-width: 100px
+	}
+</style>
+{% endblock custom_css %}
 {% block body %}
 <div class="col-md-12">
 	<div class="box box-info">
@@ -55,13 +61,13 @@
 						<td>
 							<input name="chkId[]" class="minimal" type="checkbox" value="{{ file.getId }}">
 						</td>
-						<td>
-							
+						<td class="file_image">
+							<img src="{{ file.getImageUrl }}" alt="{{ file.getName }}">
 						</td>
 						<td>{{ file.getName }}</td>
 						<td>{{ file.getExtension }}</td>
 						<td>{{ file.getSizeFormatBytes }}</td>
-						<td>{{ file.getRealFolder }}</td>
+						<td>{{ file.getDateTimeCreated }}</td>
 						<td></td>
 					</tr>
 				{% endfor %}
