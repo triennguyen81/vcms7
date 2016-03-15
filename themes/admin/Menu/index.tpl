@@ -1,7 +1,28 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <style>
-.check-list,.menu-items {
+.menu-items {
+    list-style: none;
+    padding: 0 30px;
+}
+.menu-item {
+    background-color: #f4f4f4;
+    color: #444;
+    box-shadow: none;
+    border: 1px solid #ddd !important;
+    display: block;
+    width: 100%;
+    padding: 6px 12px;
+    margin-bottom: 2px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 2;
+    text-align: left;
+    vertical-align: middle;
+    border: 1px solid transparent;
+}
+
+.check-list {
     list-style: none;
     padding: 0;
 }
@@ -196,11 +217,7 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            <ul class="menu-items">
-            {% for item in menuitems %}
-                <li class="menu-item">{{ item.getMenuTitle }}</li>
-            {% endfor %}
-            </ul>
+            {% include 'Menu/menu.tpl' %}
         </div>
         <!-- /.box-body -->
     </div>
@@ -208,9 +225,55 @@
     </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/setStatus.tpl' %}
+<script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
 {% include 'partials/editable.tpl' %}
 <script type="text/javascript">
+var options = {
+    placeholderCss: { 'border':'1px dashed #ccc', 'margin-bottom':'2px' },
+    hintCss: {'background-color':'#ccc','border':'1px dashed #f00'},
+    onChange: function( cEl )
+    {
+        console.log( 'onChange' );
+    },
+    complete: function( cEl )
+    {
+        console.log( 'complete' );
+    },
+    isAllowed: function( cEl, hint, target )
+    {
+        // Be carefull if you test some ul/ol elements here.
+        // Sometimes ul/ols are dynamically generated and so they have not some attributes as natural ul/ols.
+        // Be careful also if the hint is not visible. It has only display none so it is at the previouse place where it was before(excluding first moves before showing).
+        if( target.data('module') === 'c' && cEl.data('module') !== 'c' )
+        {
+            hint.css('background-color', '#ccc');
+            return false;
+        }
+        else
+        {
+            hint.css('background-color', '#ccc');
+            return true;
+        }
+    },
+    opener: {
+        active: true,
+        as: 'html',  // if as is not set plugin uses background image
+        close: '<i class="fa fa-minus c3"></i>',  // or 'fa-minus c3',  // or './imgs/Remove2.png',
+        open: '<i class="fa fa-plus"></i>',  // or 'fa-plus',  // or'./imgs/Add2.png',
+        openerCss: {
+            'display': 'inline-block',
+            //'width': '18px', 'height': '18px',
+            'float': 'left',
+            'margin-left': '-35px',
+            'margin-right': '5px',
+            //'background-position': 'center center', 'background-repeat': 'no-repeat',
+            'font-size': '1.1em'
+        }
+    },
+    ignoreClass: 'clickable'
+};
+$('#menu-items').sortableLists( options );
+
 checkAll('chkAllCat','chkIdCat');
 checkAll('chkAllArt','chkIdArt');
 jQuery(function ($) {

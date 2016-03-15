@@ -551,10 +551,10 @@ class VSBinaryTree extends VSModelBackend
         // Update left & right of neccessary nodes
         $this->__updateLeftRightForNewNode($parentRight, $itemId);
 
-        // Updating parent right
+        // Updating parent right, just make sure in case there is multiple append childs in one process
         $parentNode = $this->_getNode($parentId);
         $parentNode->setRight($parentRight+2);
-        
+
         return $itemId;
     }
 

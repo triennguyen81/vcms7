@@ -97,7 +97,7 @@ class VSMenuModel extends VSMenu
         foreach($levels as $id => $level) {
             if($id == $menuId) continue;
             $node = $this->_items[$id];
-            $node->setLevel($level);
+            $node->setLevel($level-1);
             $menuItems[$id] = $node;
         }
 
