@@ -65,8 +65,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex(array('categories_id', 'images_id'))
             ->addIndex('title')->fullText()
             ->addIndex('slug')->unique()
-        /*->addForeignKey('categories_id', 'id', 'categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ->addForeignKey('images_id', 'id', 'images')->fkDelete('CASCADE')->fkUpdate('CASCADE')*/
+            ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }

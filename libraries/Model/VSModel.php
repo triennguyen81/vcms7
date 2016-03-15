@@ -290,7 +290,7 @@ class VSModel
      * @param  string $where
      * @return array
      */
-    protected function count($where)
+    protected function count($where="")
     {
         return $this->__db->count($this->_tableName, $where);
     }

@@ -29,7 +29,6 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // ->_setParentClass('SampleClass');
-        // ->_setDependencies(array('dep1','dep2'));
         parent::__construct();
     }
 
@@ -64,7 +63,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('image_description')->setVarchar(255)->addComment('Mô tả Hình ảnh Danh mục')
             ->addColumn('image_alt')->setVarchar(128)->addComment('Alt Hình ảnh Danh mục')
             ->addCreatedAt()->addUpdatedAt()
-        //->addForeignKey('categories_id', 'id', 'categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }

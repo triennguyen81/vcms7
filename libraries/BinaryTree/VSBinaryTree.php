@@ -859,9 +859,10 @@ class VSBinaryTree extends VSModelBackend
         $lesser       = $node->getRight();
         // Moving to right/down
         if ($node->getLeft() < $referNode->getLeft()) {
+            $newLeft = $referNode->getLeft();
             $operator = "-";
             $greater  = $node->getLeft();
-            $lesser   = $referNode->getRight() + 1;
+            $lesser   = $referNode->getRight()+1;
         }
         // Start updating all neccessary left & right
         // Update left & right of neccessary nodes
@@ -963,8 +964,8 @@ class VSBinaryTree extends VSModelBackend
                 throw new VSException(__METHOD__ . " - An error ooccur while updating new parent id");
             }
         } else {
-            $childAtIndex = $this->_getChildAtIndex($parentId, $index);
-            $this->_moveBefore($nodeId, $childAtIndex);
+            $childAtIndexId = $this->_getChildAtIndex($parentId, $index);echo $childAtIndexId;
+            $this->_moveBefore($nodeId, $childAtIndexId);
         }
 
         return true;
