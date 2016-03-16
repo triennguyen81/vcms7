@@ -54,17 +54,43 @@
                     {% endif %}
                     </div>
                 </div>
-                <div class="form-group">
-                    <label for="products_image_title">{{ LANG.t('products_image_title','Tiêu đề Hình ảnh') }}</label>
-                    <input type="text" class="form-control" id="products_image_title" name="products_image_title" placeholder="" value="{{ data.getImageTitle }}" />
-                </div>
-                <div class="form-group">
-                    <label for="products_image_alt">{{ LANG.t('products_image_alt','Tiêu đề Hình ảnh') }}</label>
-                    <input type="text" class="form-control" id="products_image_alt" name="products_image_alt" placeholder="" value="{{ data.getImageAlt }}" />
+                <div class="row">
+                    <div class="col-xs-6">
+                        <div class="form-group">
+                            <label for="products_image_title">{{ LANG.t('products_image_title','Tiêu đề Hình ảnh') }}</label>
+                            <input type="text" class="form-control" id="products_image_title" name="products_image_title" placeholder="" value="{{ data.getImageTitle }}" />
+                        </div>
+                    </div>
+                    <div class="col-xs-6">
+                        <div class="form-group">
+                            <label for="products_image_alt">{{ LANG.t('products_image_alt','Alt Hình ảnh') }}</label>
+                            <input type="text" class="form-control" id="products_image_alt" name="products_image_alt" placeholder="" value="{{ data.getImageAlt }}" />
+                        </div>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="products_image_description">{{ LANG.t('products_image_description','Mô tả Hình ảnh') }}</label>
                     <textarea rows="3" class="form-control" id="products_image_description" name="products_image_description" placeholder="">{{ data.getImageDescription }}</textarea>
+                </div>
+                <div class="row">
+                    <div class="col-xs-4">
+                        <div class="form-group">
+                            <label for="products_price">{{ LANG.t('products_price','Giá bán') }}</label>
+                            <input type="text" class="form-control" id="products_price" name="products_price" placeholder="" value="{{ data.getPrice }}" data-inputmask="'alias': 'numeric'"/>
+                        </div>
+                    </div>
+                    <div class="col-xs-4">
+                        <div class="form-group">
+                            <label for="products_discount_price">{{ LANG.t('products_discount_price','Giá giảm') }}</label>
+                            <input type="text" class="form-control" id="products_discount_price" name="products_discount_price" placeholder="" value="{{ data.getDiscountPrice }}" data-inputmask="'alias': 'numeric'"/>
+                        </div>
+                    </div>
+                    <div class="col-xs-4">
+                        <div class="form-group">
+                            <label for="products_stock">{{ LANG.t('products_stock','Tồn kho') }}</label>
+                            <input type="text" class="form-control" id="products_stock" name="products_stock" placeholder="" value="{{ data.getStock }}" data-inputmask="'alias': 'numeric'"/>
+                        </div>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="products_title_tag">{{ LANG.t('products_title_tag','Tag tiêu đề') }}</label>
@@ -203,6 +229,9 @@
 jQuery(function ($) {
     $(document).ready(function() {
         checkAll();
+        $("#products_price").inputmask({ alias: "numeric"});
+        $("#products_discount_price").inputmask({ alias: "numeric"});
+        $("#products_stock").inputmask({ alias: "numeric"});
         $("#frm").validate({
             rules: {
                 products_title: {

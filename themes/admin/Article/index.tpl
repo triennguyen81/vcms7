@@ -54,13 +54,19 @@
                     {% endif %}
                     </div>
                 </div>
-                <div class="form-group">
-                    <label for="articles_image_title">{{ LANG.t('articles_image_title','Tiêu đề Hình ảnh') }}</label>
-                    <input type="text" class="form-control" id="articles_image_title" name="articles_image_title" placeholder="" value="{{ data.getImageTitle }}" />
-                </div>
-                <div class="form-group">
-                    <label for="articles_image_alt">{{ LANG.t('articles_image_alt','Tiêu đề Hình ảnh') }}</label>
-                    <input type="text" class="form-control" id="articles_image_alt" name="articles_image_alt" placeholder="" value="{{ data.getImageAlt }}" />
+                <div class="row">
+                    <div class="col-xs-6">
+                        <div class="form-group">
+                            <label for="articles_image_title">{{ LANG.t('articles_image_title','Tiêu đề Hình ảnh') }}</label>
+                            <input type="text" class="form-control" id="articles_image_title" name="articles_image_title" placeholder="" value="{{ data.getImageTitle }}" />
+                        </div>
+                    </div>
+                    <div class="col-xs-6">
+                        <div class="form-group">
+                            <label for="articles_image_alt">{{ LANG.t('articles_image_alt','Alt Hình ảnh') }}</label>
+                            <input type="text" class="form-control" id="articles_image_alt" name="articles_image_alt" placeholder="" value="{{ data.getImageAlt }}" />
+                        </div>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="articles_image_description">{{ LANG.t('articles_image_description','Mô tả Hình ảnh') }}</label>
