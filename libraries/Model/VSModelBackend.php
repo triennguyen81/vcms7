@@ -269,7 +269,7 @@ class VSModelBackend extends VSModel
      * @param  $keyword (string) - Must have at least 3 characters exclude space and special characters.
      * @param $columns (array) - Optional, if this parameter isn't passed, this method will search some default text field.
      * @param $extra (array) - Optional, extra sql conditions.
-     * @author Nam Nguyen <nam.nv@vietsol.net>
+     * @author Nam Nguyen <nam.nv@vietsol.net>, edited with paging by BabyWolf (Tony Nguyen)
      */
     public function search($keyword, $columns = array(),$extra=array())
     {
@@ -352,7 +352,7 @@ class VSModelBackend extends VSModel
         }
 
         $this->_items = array_merge($data,$this->_items);
-        
+
         return $data;
     }
 
