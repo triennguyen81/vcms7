@@ -161,7 +161,6 @@ class VSMenuBackendController extends VSControllerBackend
     public function postAdd() {
         $data = $this->validate->run($this->request->post(), array(
             'menus_title'   => 'required',
-            'menus_key'     => 'required'
         ));
 
         if ($data === false) {
@@ -170,6 +169,8 @@ class VSMenuBackendController extends VSControllerBackend
         }
 
         try {
+            // Auto generate key & identify parent id
+            $data['menus_key'] = preg_replace('~[^a-z0-9]+~i', '', $data['menus_title']);
             $data['menus_parent_id'] = $this->model->getRootId();
             $menuId = $this->model->add($data);
             $msg = $this->lang->t('menu_add_success', "Thêm menu mới thành công!");

@@ -15,14 +15,14 @@
             <div class="tab-pane active" id="tab_1">
                 <div class="row">
                     <form id="frmch" name="frmch" role="form" action="{{ MODULE_URL }}choose" method="post">
-                    <div class="col-sm-8">
+                    <div class="col-sm-9">
                         <select class="form-control" name="menus_id">
                         {% for menu in menus %}
-                            <option value="{{ menu.getId }}"{% if menu.getId == chosenid %} selected{% endif %}>{{ menu.getTitle }}</option>
+                            <option value="{{ menu.getId }}"{% if menu.getId == chosenid %} selected{% endif %}>{{ menu.getTitle }} ({{ menu.getKey }})</option>
                         {% endfor %}
                         </select>
                     </div>
-                    <div class="col-sm-4">
+                    <div class="col-sm-2">
                         <button type="submit" class="btn btn-primary">{{ LANG.t('menu_btn_choose','Chọn') }}</button>
                     </div>
                     </form>
@@ -33,14 +33,10 @@
                     <div class="form-group">
                         <form id="frmam" name="frmam" role="form" class="form-horizontal" action="{{ MODULE_URL }}add" method="post">
                         <label class="col-sm-2 control-label" for="c_menus_title">{{ LANG.t('menu_title',"Tiêu đề") }}</label>
-                        <div class="col-sm-3">
+                        <div class="col-sm-7">
                             <input class="form-control" type="text" id="c_menus_title" name="menus_title" />
                         </div>
-                        <label class="col-sm-1 control-label" for="c_menus_title">{{ LANG.t('menu_key',"Khoá") }}</label>
-                        <div class="col-sm-3">
-                            <input class="form-control" type="text" id="c_menus_key" name="menus_key" />
-                        </div>
-                        <div class="col-sm-1">
+                        <div class="col-sm-2">
                             <button type="submit" class="btn btn-primary">{{ LANG.t('menu_btn_add','Thêm') }}</button>
                         </div>
                         </form>
