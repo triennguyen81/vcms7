@@ -45,12 +45,14 @@
         <div class="box-body no-padding">
             <table class="table table-responsive table-hover table-striped">
                 <tr>
+                <th>{{ LANG.t('path_id',"ID") }}</th>
                 <th>{{ LANG.t('path_real') }}</th>
                 <th>{{ LANG.t('path_alias') }}</th>
                 <th style="width: 40px">{{ LANG.t('path_edit_action',"Sửa") }}</th>
                 <th style="width: 40px">{{ LANG.t('path_delete_action',"Xoá") }}</th>
             </tr>
             {% for item in items %}<tr>
+                <td>{{ item.getId }}</td>
                 <td>{{ item.getReal }}</td>
                 <td>{{ item.getAlias }}</td>
                 <td><a href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>

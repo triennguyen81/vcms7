@@ -48,6 +48,7 @@
             <div class="box-body no-padding">
                 <table class="table table-responsive table-hover table-striped">
                     <tr>
+                    <th style="width: 40px">{{ LANG.t('permission_id',"ID") }}</th>
                     <th style="width: 160px">{{ LANG.t('permission_group_title') }}</th>
                     <th>{{ LANG.t('permission_group_desc') }}</th>
                     <th style="width: 40px">{{ LANG.t('permission_group_assign',"Quyền") }}</th>
@@ -56,6 +57,7 @@
                     <th style="width: 40px">{{ LANG.t('permission_group_delete_action',"Xoá") }}</th>
                 </tr>
                 {% for group in groups %}<tr>
+                    <td>{{ group.getId }}</td>
                     <td>{{ group.getTitle }}</td>
                     <td>{{ group.getDescription }}</td>
                     <td><a title="{{ LANG.t('permission_assign_group_title',"Phân quyền cho nhóm này") }}" href="{{ MODULE_URL }}assigngroup/{{ group.getId }}"><i class="fa fa-2x fa-key">&nbsp;</i></a></td>

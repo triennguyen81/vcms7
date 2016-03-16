@@ -1,7 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block header %}{{ LANG.t('helper_index_header',"Quản lý hướng dẫn") }} {% endblock %}
 {% block body %}
-<div class="col-md-4">
+<div class="col-md-5">
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
@@ -30,7 +30,7 @@
         <div class="box-footer">{% include 'partials/paging.tpl' %}</div>
     </div>
 </div>
-<div class="col-md-8">
+<div class="col-md-7">
     {% include 'Helper/form.tpl' %}
 </div>
 {% endblock %}

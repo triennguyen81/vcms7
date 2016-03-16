@@ -58,6 +58,7 @@
         <div class="box-body no-padding">
             <table class="table table-responsive table-hover table-striped">
                 <tr>
+                <th style="width: 40px">{{ LANG.t('permission_id',"ID") }}</th>
                 <th style="width: 160px">{{ LANG.t('permission_role_title') }}</th>
                 <th>{{ LANG.t('permission_role_desc') }}</th>
                 <th style="width: 160px">{{ LANG.t('permission_role_group',"Nhóm") }}</th>
@@ -66,6 +67,7 @@
                 <th style="width: 40px">{{ LANG.t('permission_role_delete_action',"Xoá") }}</th>
             </tr>
             {% for role in roles %}<tr>
+                <td>{{ role.getId }}</td>
                 <td>{{ role.getTitle }}</td>
                 <td>{{ role.getDescription }}</td>
                 <td>

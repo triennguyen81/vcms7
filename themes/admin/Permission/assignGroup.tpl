@@ -43,11 +43,13 @@
         <div class="box-body no-padding">
             <table class="table">
                 <tr>
+                <th style="width: 40px">{{ LANG.t('permission_id',"ID") }}</th>
                 <th style="width: 240px">{{ LANG.t('permission_title') }}</th>
                 <th>{{ LANG.t('permission_desc') }}</th>
                 <th style="width: 40px">{{ LANG.t('permission_edit_action',"Sửa") }}</th>
             </tr>
             {% for permission in permissions %}<tr>
+                <td>{{ permission.getId }}</td>
                 <td>{% if permission.isRoot %}<b>{{ permission.getTitle }}</b>
                     {% else %}<i class="fa fa-angle-double-right">&nbsp;</i>{{ permission.getTitle }}{% endif %}</td>
                 <td>{{ permission.getDescription }}</td>
