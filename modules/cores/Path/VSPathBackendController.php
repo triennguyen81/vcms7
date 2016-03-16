@@ -23,6 +23,7 @@ class VSPathBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+        $this->view->addNav($this->lang->t('path_nav',"Đường dẫn hệ thống"),'path');
     }
 
     public function postEdit()
@@ -71,6 +72,7 @@ class VSPathBackendController extends VSControllerBackend
 
     public function edit()
     {
+        $this->view->addNav($this->lang->t('path_nav_edit',"Chỉnh sửa"));
         $pathId = $this->request->vs(2);
 
         try {
@@ -91,6 +93,7 @@ class VSPathBackendController extends VSControllerBackend
 
     public function index()
     {
+        $this->view->addNav($this->lang->t('path_nav_index',"Danh sách"));
         $items = $this->model->getAll();
         $paging  = $this->model->getPagingElements();
 

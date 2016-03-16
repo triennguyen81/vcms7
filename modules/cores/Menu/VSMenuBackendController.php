@@ -24,6 +24,7 @@ class VSMenuBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model     = VSModel::getInstance()->load($this);
+        $this->view->addNav($this->lang->t('menu_nav',"Quản lý menu"));
     }
 
     public function postTarget() {
