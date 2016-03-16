@@ -318,7 +318,32 @@ class VSModelBackend extends VSModel
 
         $searchSql .= $whereSql;
         if(isset($order)) $searchSql .= " ".$order;
-ddd($searchSql);
+
+        // Identify start row
+        $pageSize = VSSetting::s('global_default_pagesize', 15);
+
+        $currentPage = intval(VSRequest::get('page'));
+        if ($currentPage < 1) {
+            $currentPage = 1;
+        }
+
+        $startRow = ($currentPage - 1) * $pageSize;
+        // Counting results
+        $totalRow = $this->count($whereSql);
+        // Reset naughty start row
+        if ($startRow > $totalRow) {
+            $startRow = $totalRow - $pageSize;
+        }
+
+        if ($startRow < 0) {
+            $startRow = 0;
+        }
+        // Setting start row and limit record set
+        $searchSql .= " LIMIT " . $startRow . "," . $pageSize;
+        // Build paging
+        $paging                = VSPaging::getInstance();
+        $this->_pagingElements = $paging->build($totalRow, $pageSize);
+
         $results = $this->query($searchSql);
         $data    = array();
         foreach ($results as $k => $v) {
@@ -326,6 +351,8 @@ ddd($searchSql);
             $data[$item->getId()] = $item;
         }
 
+        $this->_items = array_merge($data,$this->_items);
+        
         return $data;
     }
 
