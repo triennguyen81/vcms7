@@ -62,7 +62,7 @@
 							<input name="chkId[]" class="minimal" type="checkbox" value="{{ file.getId }}">
 						</td>
 						<td class="file_image">
-							<img src="{{ file.getImageUrl }}" alt="{{ file.getName }}">
+							<img src="{{ file.getImageThumbUrl(100, 90) }}" alt="{{ file.getName }}">
 						</td>
 						<td>{{ file.getName }}</td>
 						<td>{{ file.getExtension }}</td>

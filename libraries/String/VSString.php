@@ -32,6 +32,21 @@ class VSString
         // parent::__construct();
     }
 
+    /**
+     * Like php implode() function but can wrap with format
+     * @param $sep (string) - Separator string.
+     * @param $values (array) - array of values.
+     * @param $format (string) - Format of string, must have %s as variable will be replaced with values.  
+     * @return string - String wrapped with prefix.
+     */
+    public static function complexImplode($sep="",$values = array(),$format="") {
+        $count = count($values);
+        $string = trim(str_repeat($format.$sep,$count),$sep);
+        $string = vprintf($string,$values);
+
+        return $string;
+    }
+
     public static function getModelPath($className = '')
     {
         return self::getModulePath($className) . self::getModelName($className) . PHP_EXT;

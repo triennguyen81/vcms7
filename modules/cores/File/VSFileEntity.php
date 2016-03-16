@@ -35,20 +35,41 @@ class VSFileEntity extends VSEntity
         return VSFile::formatSize($this->getSize(), $precision);
     }
 
-    public function getImageUrl()
+    public function getImageThumbUrl($width = 0, $height = 0)
     {
         $ext = $this->getExtension();
 
         if (in_array($ext, $this->__imageExts)) {
-            return VS_UPLOAD_FILES_URL . str_replace('-', SLASH, $this->getRealFolder()) . SLASH . $this->__getFileName();
+            $fileName   = $this->__getFileName();
+            $thumbName  = $this->__getFileName("-{$width}x{$height}");
+            $folderPath = str_replace('-', DS, $this->getRealFolder());
+            $folderUrl  = str_replace('-', SLASH, $this->getRealFolder());
+            $thumbPath  = VS_UPLOAD_FILES_PATH . $folderPath . DS . IMAGE_THUMBS;
+
+            if (!is_dir($thumbPath) || !file_exists($thumbPath)) {
+                mkdir($thumbPath, 0755);
+            }
+
+            $imgPath      = VS_UPLOAD_FILES_PATH . $folderPath . DS . $fileName;
+            $imgUrl       = VS_UPLOAD_FILES_URL . $folderUrl . SLASH . $fileName;
+            $imgThumbPath = VS_UPLOAD_FILES_PATH . $folderPath . DS . IMAGE_THUMBS . DS . $thumbName;
+            $imgThumbUrl  = VS_UPLOAD_FILES_URL . $folderUrl . SLASH . IMAGE_THUMBS . SLASH . $thumbName;
+
+            if (is_file($imgThumbPath) && file_exists($imgThumbPath)) {
+                return $imgThumbUrl;
+            }
+
+            if (VSImage::getInstance()->makeThumb($imgPath, $width, $height, $imgThumbPath)) {
+                return $imgThumbUrl;
+            }
         }
 
         return '';
     }
 
-    private function __getFileName()
+    private function __getFileName($suffix = '', $prefix = '')
     {
-        return $this->getName() . '.' . $this->getExtension();
+        return $prefix . $this->getName() . $suffix . '.' . $this->getExtension();
     }
 
     public function getDateTimeCreated()

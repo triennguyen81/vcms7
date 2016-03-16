@@ -1,11 +1,23 @@
 <style>
+.menu-edit {
+    padding: 10px 10px 0px 10px;
+}
+
 .menu-items {
     list-style: none;
-    padding: 0 30px;
+    padding: 0 20px;
 }
 
 .menu-items ul {
     padding-left: 20px;
+}
+
+.menu-items .dropdown-menu {
+    min-width: 100px;
+    padding-left: 10px;
+}
+.menu-items .dropdown-menu a {
+    padding: 0px !important;
 }
 
 .menu-item {
