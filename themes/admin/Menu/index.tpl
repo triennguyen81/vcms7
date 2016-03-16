@@ -187,7 +187,7 @@
             {% endif %}
         </div>
         <!-- /.box-header -->
-        <div class="box-body table-responsive no-padding">
+        <div class="box-body no-padding">
             {% include 'Menu/menu.tpl' %}
         </div>
         <!-- /.box-body -->
