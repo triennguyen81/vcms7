@@ -33,8 +33,10 @@ class VSDatabase
      * @param $columns (array) - array of column name.
      * @return string - String of columns as `prefix_field1`, `prefix_field2`,...
      */
-    public static function getColumString($prefix="",$colums=array()) {
-        return VSString::complexImplode(", ",$columns,"`".$prefix."%s`");
+    public static function getColumnString($prefix="",$columns=array()) {
+        $string = VSString::complexImplode(", ",$columns,"`".$prefix."%s`");
+
+        return $string;
     }
 
     /**
