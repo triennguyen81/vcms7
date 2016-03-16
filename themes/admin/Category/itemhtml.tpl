@@ -6,7 +6,6 @@
     	        {% else %}
     	        <a href="javascript:setStatus({{ item.getId }},'enable')" title="{{ LANG.t('categories_btn_disable',"Danh mục này đang tắt, bấm vào đây để BẬT") }}" class="btn-edit btn btn-info">{{ LANG.t('categories_btn_disable_tiny',"Tắt") }}</a>
     	        {% endif %} -->
-        <a data-id="{{ item.getId }}" class="btn-edit btn btn-info clickable">{{ LANG.t('categories_edit_fast',"Sửa Tiêu đề") }}</a>
         <a data-id="{{ item.getId }}" class="btn-edit btn btn-info" href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="clickable fa fa-edit"></i></a>
     {% endif %}
     {% if ADMIN.hasPermission('category/delete') %}

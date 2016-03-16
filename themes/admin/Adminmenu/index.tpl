@@ -5,6 +5,7 @@
 {% endblock %}
 {% block header %}{{ LANG.t('adminmenu_index_header',"Quản lý menu admin") }} {% endblock %}
 {% block body %}
+{% if ADMIN.hasPermission('adminmenu/index') %}
 <div class="col-md-4">
     <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit{% endif %}" method="post">
     <div class="box box-info">
@@ -73,7 +74,7 @@
     </div>
     </form>
 </div>
-
+{% endif %}
 <div class="col-md-8">
     <form action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box box-info">
