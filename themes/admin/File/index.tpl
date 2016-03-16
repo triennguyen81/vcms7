@@ -1,6 +1,8 @@
 {% extends 'layout.tpl' %}
+
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap3-lightbox/ekko-lightbox.min.css">
 <style type="text/css">
 	.file_image img{
 		max-width: 100px
@@ -21,6 +23,7 @@
 					<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_add_folder',"Add new folder") }}">
 						<i class="fa fa-plus"></i> <i class="fa fa-folder-open"></i>
 					</button>
+					<button class="btn btn-primary" data-remote="{{ MODULE_URL }}popup" data-toggle="lightbox" data-width="960">Chọn file</button>
 				</form>
 			</div><!-- .pull-left -->
 			<div class="pull-right">
@@ -68,6 +71,7 @@
 {% endblock body %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
+<script src="{{ VENDOR_THEME_URL }}bootstrap3-lightbox/ekko-lightbox.min.js"></script>
 <script type="text/javascript">
 checkAll();
 
@@ -97,5 +101,9 @@ $(document).ready(function(){
 	});
 });
 
+$(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {
+    event.preventDefault();
+    $(this).ekkoLightbox();
+});
 </script>
 {% endblock custom_js %}

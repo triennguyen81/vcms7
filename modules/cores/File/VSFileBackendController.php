@@ -28,7 +28,7 @@ class VSFileBackendController extends VSControllerBackend
         $this->modelTypes    = VSModel::getInstance()->load($this, 'VSFileTypeModel');
         $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
 
-        $this->view->addNav($this->lang->t(VSRequest::vs(0).'_header',"Quản lý file"),'file');
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý file"), 'file');
     }
 
     public function types()
@@ -135,7 +135,7 @@ class VSFileBackendController extends VSControllerBackend
 
     public function index()
     {
-        $this->view->addNav($this->lang->t(VSRequest::vs(0).'_nav_index',"Thư mục gốc"));
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"));
 
         $indexCategory = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
 
@@ -218,5 +218,22 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         VSRedirect::to(VSRequest::vs(0));
+    }
+
+    public function popup()
+    {
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"));
+
+        $indexCategory = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
+
+        if (!$indexCategory->getId()) {
+            throw new VSException('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
+        }
+
+        $this->view->render('File/ajax', array(
+            'items'         => $this->model->getAll($indexCategory->getId()),
+            'indexCategory' => $indexCategory,
+            'popup'         => 1,
+        ));
     }
 }
