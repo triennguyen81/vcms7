@@ -100,7 +100,11 @@ class VSMenuModel extends VSMenu
      * @author BabyWolf (Tony Nguyen)
      */
     public function getMenuItems($menuId) {
-        $levels = $this->_getLevels($menuId);
+        try {
+            $levels = $this->_getLevels($menuId);
+        }
+        catch(VSException $e) { return array(); }
+
         $menuItems = array();
         foreach($levels as $id => $level) {
             if($id == $menuId) continue;
@@ -127,8 +131,11 @@ class VSMenuModel extends VSMenu
      * @author BabyWolf (Tony Nguyen)
      */
     public function getMenus() {
-        $rootId = $this->_getRoot();
-        $childrenIds = $this->_getChildren($rootId);
+        try {
+            $rootId = $this->_getRoot();
+            $childrenIds = $this->_getChildren($rootId);
+        }
+        catch(VSException $e) { return array(); }
 
         $menus = array();
         foreach($childrenIds as $id) {
