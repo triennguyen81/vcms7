@@ -1,11 +1,11 @@
 <style>
 .menu-edit {
-    padding: 10px 10px 0px 10px;
+    padding: 10px 20px 0px 20px;
 }
 
 .menu-items {
     list-style: none;
-    padding: 0 20px;
+    padding: 0 30px;
 }
 
 .menu-items ul {
