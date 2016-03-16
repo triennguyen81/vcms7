@@ -308,7 +308,7 @@ class VSModelBackend extends VSModel
         if(!empty($extra)) {
             foreach($extra as $field => $value) {
                 if(!is_numeric($value)) $vale = $this->doQuote($value);
-                if(strstr(trim($field," ")," ") {
+                if(strstr(trim($field," ")," ")) {
                     $f = explode(" ",$field);
                     $whereSql .= " AND `".$f[0]."` ".$f[1]." ".$value;
                 }
@@ -316,8 +316,9 @@ class VSModelBackend extends VSModel
             }
         }
 
-        if(isset($order)) $searchSql .= $whereSql." ".$order;
-
+        $searchSql .= $whereSql;
+        if(isset($order)) $searchSql .= " ".$order;
+ddd($searchSql);
         $results = $this->query($searchSql);
         $data    = array();
         foreach ($results as $k => $v) {
