@@ -46,7 +46,7 @@
                 <h3 class="box-title">{{ LANG.t('permission_group_current_list',"Danh Sách Nhóm") }}</h3>
             </div>
             <div class="box-body no-padding">
-                <table class="table">
+                <table class="table table-responsive table-hover table-striped">
                     <tr>
                     <th style="width: 160px">{{ LANG.t('permission_group_title') }}</th>
                     <th>{{ LANG.t('permission_group_desc') }}</th>

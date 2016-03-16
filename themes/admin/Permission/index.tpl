@@ -52,7 +52,7 @@
             <h3 class="box-title">{{ LANG.t('permission_current_list',"Danh Sách Quyền") }}</h3>
         </div>
         <div class="box-body no-padding">
-            <table class="table">
+            <table class="table table-responsive table-hover table-striped">
                 <tr>
                 <th style="width: 240px">{{ LANG.t('permission_title') }}</th>
                 <th>{{ LANG.t('permission_desc') }}</th>

@@ -43,7 +43,7 @@
             <h3 class="box-title">{{ LANG.t('path_current_list',"Danh sách đường dẫn") }}</h3>
         </div>
         <div class="box-body no-padding">
-            <table class="table">
+            <table class="table table-responsive table-hover table-striped">
                 <tr>
                 <th>{{ LANG.t('path_real') }}</th>
                 <th>{{ LANG.t('path_alias') }}</th>

@@ -99,8 +99,8 @@ class VSMenuBackendController extends VSControllerBackend
         }
 
         try {
-            $data['menus_parent_id'] = $this->__getChosenMenuId();
-            $menuId = $this->model->addCustomLink($data);
+            $menuId = $this->__getChosenMenuId();
+            $this->model->addCustomLink($menuId,$data);
             $msg = $this->lang->t('menu_add_customlink_success', "Thêm liên kết tuỳ chỉnh thành công vào menu!");
             $this->setMessage($msg);
         } catch (VSException $e) {

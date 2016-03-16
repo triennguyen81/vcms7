@@ -37,6 +37,17 @@ class VSMenuModel extends VSMenu
     }
 
     public function addArticles($menuId = 0, $articleIds = array()) {
+        // Checking if chosen menu exist
+        try {
+            $menu = $this->_getNode($menuId);
+        }
+        catch(VSException $e) {
+            throw new VSException(
+                "Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo",
+                'menu_chosen_not_exist'
+            );
+        }
+
         $articleModel = VSModel::getInstance()->load("VSArticleModel");
         foreach($articleIds as $id) {
             $article = $articleModel->getItem($id);
@@ -50,6 +61,17 @@ class VSMenuModel extends VSMenu
     }
 
     public function addCategories($menuId = 0, $categoryIds = array()) {
+        // Checking if chosen menu exist
+        try {
+            $menu = $this->_getNode($menuId);
+        }
+        catch(VSException $e) {
+            throw new VSException(
+                "Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo",
+                'menu_chosen_not_exist'
+            );
+        }
+
         // Loading category model
         $categoryModel = VSModel::getInstance()->load("VSCategoryModel");
         // Adding category to menu
@@ -64,7 +86,18 @@ class VSMenuModel extends VSMenu
         }
     }
 
-    public function addCustomLink($data = array()) {
+    public function addCustomLink($menuId = 0, $data = array()) {
+        // Checking if chosen menu exist
+        try {
+            $menu = $this->_getNode($menuId);
+        }
+        catch(VSException $e) {
+            throw new VSException(
+                "Bạn chưa chọn menu hoặc chưa menu nào được khởi tạo",
+                'menu_chosen_not_exist'
+            );
+        }
+
         // Begin transaction
         $this->start();
 
@@ -75,6 +108,7 @@ class VSMenuModel extends VSMenu
             // Setting data
             $data[$this->_fieldPrefix.'object_type'] = $this->_customLinkObjectName;
             $data[$this->_fieldPrefix.'item_id'] = $customLinkId;
+            $data[$this->_fieldPrefix.'parent_id'] = $menuId;
 
             $item = clone $this->_entity->init($data);
 
@@ -91,6 +125,7 @@ class VSMenuModel extends VSMenu
             throw $e;
         }
 
+        $this->end();
         return $id;
     }
 

@@ -54,7 +54,7 @@
             <h3 class="box-title">{{ LANG.t('language_current_list',"Danh Sách Ngôn Ngữ") }}</h3>
         </div>
         <div class="box-body no-padding">
-            <table class="table">
+            <table class="table table-responsive table-hover table-striped">
                 <tr>
                 <th>{{ LANG.t('language_name') }}</th>
                 <th>{{ LANG.t('language_code') }}</th>
