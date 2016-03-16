@@ -14,6 +14,7 @@ class VSView
     private static $__templateEngine;
     public static $loadPath = '';
     public static $hasCache = 'no';
+    private static $__breadcrumb = array();
 
     /**
      * GetInstance
@@ -42,6 +43,16 @@ class VSView
         // set template variables
         self::addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes/vendor/');
         self::addGlobal('BASE_URL', BASE_URL);
+    }
+
+    /**
+     * Adding navagtion item to breadcrumb.
+     */
+    public static function addNav($title, $path = "", $icon="") {
+        $nav = array('title' => $title, 'path' => $path);
+        if(!empty($icon)) $nav['icon'] = $icon;
+
+        self::$__breadcrumb[] = $nav;
     }
 
     public function addGlobal($key, $value)
@@ -89,7 +100,8 @@ class VSView
         if ($msg = VSSessionFlash::get('message')) {
             self::addGlobal('MESSAGE', $msg);
         }
-
+        // Adding breadcrumb
+        self::addGlobal('BREADCRUMB', self::$__breadcrumb);
         // load template
         $template = self::$__templateEngine->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);
         // render template
@@ -114,6 +126,8 @@ class VSView
         if ($msg = VSSessionFlash::get('message')) {
             self::addGlobal('MESSAGE', $msg);
         }
+        // Adding breadcrumb
+        self::addGlobal('BREADCRUMB', self::$__breadcrumb);
 
         // load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($views[0]) . DS . strtolower($views[1]) . VIEW_EXT);

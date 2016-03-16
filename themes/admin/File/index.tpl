@@ -1,18 +1,5 @@
 {% extends 'layout.tpl' %}
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
-{% block breadcrumb %}
-	<li>
-		<a href="{{ BASE_ADMIN }}" title="{{ LANG.t('global_home', 'Home') }}">
-			<i class="fa fa-dashboard"></i> {{ LANG.t('global_home', 'Home') }}
-		</a>
-	</li>
-	<li>
-		<a href="{{ MODULE_URL }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }}">
-			{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }}
-		</a>
-	</li>
-	<li class="active">Thư mục gốc</li>
-{% endblock breadcrumb %}
 {% block custom_css %}
 <style type="text/css">
 	.file_image img{
@@ -29,7 +16,7 @@
 					<div class="btn btn-default btn-file">
 						<i class="fa fa-upload"></i> {{ LANG.t(REQUEST.vs(0) ~ '_upload_file',"Tải file") }}
 						<input id="files_to_upload" type="file" name="files[]" multiple="">
-					</div>				
+					</div>
 
 					<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_add_folder',"Add new folder") }}">
 						<i class="fa fa-plus"></i> <i class="fa fa-folder-open"></i>

@@ -27,6 +27,8 @@ class VSFileBackendController extends VSControllerBackend
         $this->model         = VSModel::getInstance()->load($this);
         $this->modelTypes    = VSModel::getInstance()->load($this, 'VSFileTypeModel');
         $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
+
+        $this->view->addNav($this->lang->t(VSRequest::vs(0).'_header',"Quản lý file"),'file');
     }
 
     public function types()
@@ -131,6 +133,8 @@ class VSFileBackendController extends VSControllerBackend
 
     public function index()
     {
+        $this->view->addNav($this->lang->t(VSRequest::vs(0).'_nav_index',"Thư mục gốc"));
+
         $indexCategory = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
 
         if (!$indexCategory->getId()) {

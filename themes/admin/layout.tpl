@@ -65,7 +65,13 @@
                     {% block header %}{% endblock %}
                 </h1>
                 <ol class="breadcrumb">
+                    <li>
+                		<a href="{{ BASE_ADMIN }}" title="{{ LANG.t('global_home', 'Home') }}">
+                			<i class="fa fa-dashboard"></i> {{ LANG.t('global_home', 'Home') }}
+                		</a>
+                	</li>
                     {% block breadcrumb %}
+                    {% include 'partials/breadcrumb.tpl' %}
                     {% endblock %}
                 </ol>
             </section>
