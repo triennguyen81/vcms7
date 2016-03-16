@@ -29,7 +29,16 @@
                     </form>
                 </div>
                 <div class="tab-pane" id="art_2">
-                    Search form
+                    <div class="box-body">
+                        <div class="col-sm-9">
+                            <input type="text" class="form-control" id="menus_title" name="menus_title" placeholder="{{ LANG.t('menus_search_article_title',"Nhập vào tiêu đề tìm kiếm") }}">
+                        </div>
+                        <div class="col-sm-3">
+                            <button class="btn btn-primary pull-right">{{ LANG.t('menu_article_search_btn',"Tìm") }}</button>
+                        </div>
+                        <div id="article-search-result">
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

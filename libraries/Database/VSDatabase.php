@@ -28,6 +28,16 @@ class VSDatabase
     }
 
     /**
+     * Return string of columns.
+     * @param $prefix (string) - field prefix.
+     * @param $columns (array) - array of column name.
+     * @return string - String of columns as `prefix_field1`, `prefix_field2`,...
+     */
+    public static function getColumString($prefix="",$colums=array()) {
+        return VSString::complexImplode(", ",$columns,"`".$prefix."%s`");
+    }
+
+    /**
      * getConnection
      * @return PdoWrapper
      */
