@@ -10,4 +10,6 @@
     {% endif %}
     {% endif %}
 </div>
+{% if ajax %}
 {% include 'Category/itemhtml_js.tpl' %}
+{% endif %}
