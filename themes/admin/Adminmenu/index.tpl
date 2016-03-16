@@ -15,7 +15,7 @@
                 {% else %}{{ LANG.t('adminmenu_edit',"Chỉnh Sửa Menu: ") }}<b>{{ menudata.admin_menus_title }}</b>{% endif %}
             </h3>
         </div>
-        <div class="box-body">            
+        <div class="box-body">
             {% if menudata.admin_menus_id %}<input type="hidden" name="admin_menus_id" value="{{ menudata.admin_menus_id }}" />{% endif %}
             <div class="form-group">
                 <label>{{ LANG.t('adminmenu_title',"Tiêu đề") }}</label>
@@ -68,12 +68,12 @@
                 {% else %}{{ LANG.t('adminmenu_edit_btn',"Sửa") }}{% endif %}
             </button>
             {% if not edit %}<button type="reset" class="btn btn-default pull-right">{{ LANG.t('adminmenu_cancel_btn',"Bỏ qua") }}</button>
-            {% else %}<a href="{{ MODULE_URL }}types" class="btn btn-default pull-right" title="{{ LANG.t('global_cancel_button',"Bỏ qua") }}">{{ LANG.t('global_cancel_button',"Bỏ qua") }}</button>{% endif %}
+            {% else %}<a href="{{ MODULE_URL }}types" class="btn btn-default pull-right" title="{{ LANG.t('global_cancel_button',"Bỏ qua") }}">{{ LANG.t('global_cancel_button',"Bỏ qua") }}</a>{% endif %}
         </div><!-- .box-footer -->
     </div>
     </form>
 </div>
-    
+
 <div class="col-md-8">
     <form action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box box-info">
@@ -105,7 +105,7 @@
                         {% else %}<a href="javascript:setStatus({{ menu.getId }},'enable')" title="{{ LANG.t('adminmenu_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                     <td><a href="{{ MODULE_URL }}edit/{{ menu.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     <td><a data-objact="delete" data-objname="{{ menu.getTitle }}" data-objid="{{ menu.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
-                    </tr>
+                </tr>
                     {% if menu.hasChild() %}
                         {% for childmenu in menu.getChildren() %}
                         <tr>
