@@ -42,7 +42,7 @@ class VSMenuBackendController extends VSControllerBackend
         $id = $this->request->get('item_id');
         try {
             $item = $this->model->getItem($id);
-            $this->view->render('Menu/menuitemhtml',array('menuitem' => $item));
+            $this->view->render('Menu/menuitemhtml',array('item' => $item,'ajax'=>true));
         }
         catch(VSException $e) {
 
@@ -58,7 +58,7 @@ class VSMenuBackendController extends VSControllerBackend
 
             $this->model->edit($id,$data);
             $item = $this->model->getItem($id);
-            $this->view->render('Menu/menuitemhtml',array('menuitem'=>$item));
+            $this->view->render('Menu/menuitemhtml',array('item'=>$item,'ajax'=>true));
         }
         catch(VSException $e) {
             echo 'false';

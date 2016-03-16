@@ -8,6 +8,14 @@
     padding-left: 20px;
 }
 
+.menu-items .dropdown-menu {
+    min-width: 100px;
+    padding-left: 10px;
+}
+.menu-items .dropdown-menu a {
+    padding: 0px !important;
+}
+
 .menu-item {
     background-color: #f4f4f4;
     color: #444;
