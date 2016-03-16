@@ -161,13 +161,15 @@ class VSCategoryModel extends VSBinaryTree
 
     public function getAll()
     {
-        $rootId = $this->_getRoot();
-        $levels = $this->_getLevels($rootId);
+        try {
+            $rootId = $this->_getRoot();
+            $levels = $this->_getLevels($rootId);
+        } catch (VSException $e) {return array();}
 
         $categories = array();
         foreach ($levels as $id => $level) {
             $node = $this->_items[$id];
-            $node->setLevel($level);
+            $node->setLevel($level - 1);
             $categories[$id] = $node;
         }
 
@@ -309,5 +311,14 @@ class VSCategoryModel extends VSBinaryTree
 
         $this->end();
         return true;
+    }
+
+    public function move($nodeId = 0, $parentId = 0, $index = 0)
+    {
+        if (empty($nodeId) || empty($parentId)) {
+            throw new VSException("Node id and parent id cannot be empty");
+        }
+
+        return $this->_moveNodeAtIndex($nodeId, $parentId, $index);
     }
 }

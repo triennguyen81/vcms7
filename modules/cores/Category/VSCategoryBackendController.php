@@ -23,8 +23,30 @@ class VSCategoryBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model              = VSModel::getInstance()->load($this);
-        $this->model->dataSetting = VSSetting::s('category_data', 0);
+        $this->model         = VSModel::getInstance()->load($this);
+        $this->__dataSetting = VSSetting::s('category_data', 0);
+    }
+
+    public function moduleEdit()
+    {
+        $moduleName = $this->request->vs(2);
+        $this->__validateModule($moduleName);
+
+        $id = $this->request->vs(3);
+
+        try {
+            $data = $this->model->getItem($id);
+            $list = $this->model->getModuleCategories($moduleName);
+            $this->view->render('category/category', array(
+                'list'   => $list,
+                'data'   => $data,
+                'module' => $moduleName,
+                'edit'   => true,
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('category/module/' . $moduleName);
+        }
     }
 
     public function postModuleEdit()
@@ -70,26 +92,30 @@ class VSCategoryBackendController extends VSControllerBackend
         }
     }
 
-    public function moduleEdit()
+    private function __validateModule($moduleName = "")
+    {
+        // Check if module is installed
+        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
+        if ($moduleModel->checkInstall($moduleName) === false) {
+            $msg = sprintf(
+                $this->lang->t('category_module_not_install', "Module %s chưa được cài đặt để quản lý danh mục"),
+                ucfirst($moduleName));
+            $this->setErrors($msg);
+            VSRedirect::to('admin');
+        }
+
+        $this->__dataSetting = VSSetting::s($moduleName . 'category_data', 0);
+    }
+
+    public function module()
     {
         $moduleName = $this->request->vs(2);
         $this->__validateModule($moduleName);
-
-        $id = $this->request->vs(3);
-
-        try {
-            $data = $this->model->getItem($id);
-            $list = $this->model->getModuleCategories($moduleName);
-            $this->view->render('category/category', array(
-                'list'   => $list,
-                'data'   => $data,
-                'module' => $moduleName,
-                'edit'   => true,
-            ));
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            VSRedirect::to('category/module/' . $moduleName);
-        }
+        $list = $this->model->getModuleCategories($moduleName);
+        $this->view->render('Category/category', array(
+            'list'   => $list,
+            'module' => $moduleName,
+        ));
     }
 
     public function postModule()
@@ -131,38 +157,13 @@ class VSCategoryBackendController extends VSControllerBackend
         }
     }
 
-    private function __validateModule($moduleName = "")
-    {
-        // Check if module is installed
-        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
-        if ($moduleModel->checkInstall($moduleName) === false) {
-            $msg = sprintf(
-                $this->lang->t('category_module_not_install', "Module %s chưa được cài đặt để quản lý danh mục"),
-                ucfirst($moduleName));
-            $this->setErrors($msg);
-            VSRedirect::to('admin');
-        }
-
-        $this->model->dataSetting = VSSetting::s($moduleName . 'category_data', 0);
-    }
-
-    public function module()
-    {
-        $moduleName = $this->request->vs(2);
-        $this->__validateModule($moduleName);
-        $list = $this->model->getModuleCategories($moduleName);
-        $this->view->render('Category/category', array(
-            'list'   => $list,
-            'module' => $moduleName,
-        ));
-    }
-
     public function index()
     {
         $list = $this->model->getAll();
 
         $this->view->make(array(
-            'list' => $list,
+            'list'        => $list,
+            'dataSetting' => $this->__dataSetting,
         ));
     }
 
@@ -209,9 +210,10 @@ class VSCategoryBackendController extends VSControllerBackend
             $list = $this->model->getAll();
 
             $this->view->render('category/index', array(
-                'list' => $list,
-                'data' => $data,
-                'edit' => true,
+                'list'        => $list,
+                'dataSetting' => $this->__dataSetting,
+                'data'        => $data,
+                'edit'        => true,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -256,4 +258,54 @@ class VSCategoryBackendController extends VSControllerBackend
             ));
         }
     }
+
+    public function menuItem()
+    {
+        $id = $this->request->get('item_id');
+        try {
+            $item = $this->model->getItem($id);
+            $this->view->render('Category/itemhtml', array('item' => $item));
+        } catch (VSException $e) {
+
+        }
+    }
+
+    public function editItem()
+    {
+        $id = $this->request->get('item_id');
+        try {
+            $item = $this->model->getItem($id);
+            $this->view->render('Category/itemform', array('item' => $item));
+        } catch (VSException $e) {
+
+        }
+    }
+
+    public function postEditItem()
+    {
+        try {
+            $id    = $this->request->post('item_id');
+            $value = $this->request->post('item_title');
+            if (empty($value)) {
+                throw new VSException("Tiêu đề Danh mục không được rỗng", 'categories_edit_title_empty');
+            }
+
+            $result = $this->model->updateField($id, 'categories_title', $value);
+            $item   = $this->model->getItem($id);
+            $this->view->render('Category/itemhtml', array('item' => $item));
+        } catch (VSException $e) {
+            echo 'false';
+        }
+    }
+
+    public function postMove()
+    {
+        $data = $this->request->post();
+        try {
+            $this->model->move($data['item_id'], $data['parent_id'], $data['order']);
+        } catch (VSException $e) {
+            echo $e->message();
+        }
+    }
+
 }
