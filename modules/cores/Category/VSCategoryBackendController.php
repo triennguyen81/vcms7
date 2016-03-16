@@ -27,71 +27,6 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->__dataSetting = VSSetting::s('category_data', 0);
     }
 
-    public function moduleEdit()
-    {
-        $moduleName = $this->request->vs(2);
-        $this->__validateModule($moduleName);
-
-        $id = $this->request->vs(3);
-
-        try {
-            $data = $this->model->getItem($id);
-            $list = $this->model->getModuleCategories($moduleName);
-            $this->view->render('category/category', array(
-                'list'   => $list,
-                'data'   => $data,
-                'module' => $moduleName,
-                'edit'   => true,
-            ));
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            VSRedirect::to('category/module/' . $moduleName);
-        }
-    }
-
-    public function postModuleEdit()
-    {
-        $moduleName = $this->request->vs(2);
-        $this->__validateModule($moduleName);
-
-        $list = $this->model->getModuleCategories($moduleName);
-
-        $data = $this->validate->run($this->request->post(), array(
-            'categories_title'     => 'required',
-            'categories_slug'      => 'required',
-            'categories_parent_id' => 'required',
-        ));
-
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('category/category', array(
-                'data'   => $this->model->getEntity($this->request->post()),
-                'list'   => $list,
-                'edit'   => true,
-                'module' => $moduleName,
-            ));
-            return;
-        }
-
-        $id    = $data['categories_id'];
-        $title = $data['categories_title'];
-
-        try {
-            $this->model->edit($id, $data);
-            $msg = sprintf($this->lang->t('categories_edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
-            $this->setMessage($msg);
-            VSRedirect::to('category/module/' . $moduleName);
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->render('category/category', array(
-                'data'   => $data,
-                'list'   => $list,
-                'edit'   => true,
-                'module' => $moduleName,
-            ));
-        }
-    }
-
     private function __validateModule($moduleName = "")
     {
         // Check if module is installed
@@ -152,6 +87,71 @@ class VSCategoryBackendController extends VSControllerBackend
             $this->view->render('Category/category', array(
                 'data'   => $this->model->getEntity($data),
                 'list'   => $list,
+                'module' => $moduleName,
+            ));
+        }
+    }
+
+    public function moduleEdit()
+    {
+        $moduleName = $this->request->vs(2);
+        $this->__validateModule($moduleName);
+
+        $id = $this->request->vs(3);
+
+        try {
+            $data = $this->model->getItem($id);
+            $list = $this->model->getModuleCategories($moduleName);
+            $this->view->render('Category/category', array(
+                'list'   => $list,
+                'data'   => $data,
+                'module' => $moduleName,
+                'edit'   => true,
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('category/module/' . $moduleName);
+        }
+    }
+
+    public function postModuleEdit()
+    {
+        $moduleName = $this->request->vs(2);
+        $this->__validateModule($moduleName);
+
+        $list = $this->model->getModuleCategories($moduleName);
+
+        $data = $this->validate->run($this->request->post(), array(
+            'categories_title'     => 'required',
+            'categories_slug'      => 'required',
+            'categories_parent_id' => 'required',
+        ));
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->render('Category/category', array(
+                'data'   => $this->model->getEntity($this->request->post()),
+                'list'   => $list,
+                'edit'   => true,
+                'module' => $moduleName,
+            ));
+            return;
+        }
+
+        $id    = $data['categories_id'];
+        $title = $data['categories_title'];
+
+        try {
+            $this->model->edit($id, $data);
+            $msg = sprintf($this->lang->t('categories_edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
+            $this->setMessage($msg);
+            VSRedirect::to('category/module/' . $moduleName);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('Category/category', array(
+                'data'   => $data,
+                'list'   => $list,
+                'edit'   => true,
                 'module' => $moduleName,
             ));
         }
