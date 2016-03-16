@@ -36,7 +36,7 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Cấu hình','setting')->setIcon('cogs');
+        $this->addMenu('Cấu hình', 'setting')->setIcon('cogs');
         // Adding settings
 
         // Table schema
@@ -79,5 +79,7 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
         VSSetting::s('global_public_email_password', 'csm@kt2015');
         VSSetting::s('global_public_email_sendmail', '/usr/sbin/sendmail -bs');
         VSSetting::s('global_public_email_pretend', 'false');
+        VSSetting::s('global_width_image', '100');
+        VSSetting::s('global_width_height', '100');
     }
 }
