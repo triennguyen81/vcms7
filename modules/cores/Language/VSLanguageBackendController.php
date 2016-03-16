@@ -23,6 +23,9 @@ class VSLanguageBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+
+        $title = $this->lang->t('language_nav',"Quản lý ngôn ngữ");
+        $this->view->addNav($title,'language');
     }
 
     public function change() {
@@ -40,6 +43,8 @@ class VSLanguageBackendController extends VSControllerBackend
     }
 
     public function postSearch() {
+        $this->view->addNav($this->lang->t('language_nav_search',"Tìm kiếm"));
+        
         $keyword = $this->request->post('lang_search_value');
         $langType = $this->request->post('lang_search_type');
         $langItems = array();
@@ -169,10 +174,12 @@ class VSLanguageBackendController extends VSControllerBackend
     }
 
     public function viewPublic() {
+        $this->view->addNav($this->lang->t('language_nav_viewpublic',"Ngôn ngữ public"));
         $this->__viewLanguage('public');
     }
 
     public function viewAdmin() {
+        $this->view->addNav($this->lang->t('language_nav_viewadmin',"Ngôn ngữ admin"));
         $this->__viewLanguage();
     }
 
@@ -219,6 +226,9 @@ class VSLanguageBackendController extends VSControllerBackend
     }
 
     public function edit() {
+        $title = $this->lang->t('language_nav_edit',"Chỉnh sửa ngôn ngữ");
+        $this->view->addNav($title);
+
         $languageId = $this->request->vs(2);
 
         try {

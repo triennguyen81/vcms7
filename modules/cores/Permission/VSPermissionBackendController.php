@@ -27,6 +27,7 @@ class VSPermissionBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
         $this->groupModel = VSModel::getInstance()->load($this,'VSPermissionGroupModel');
         $this->roleModel = VSModel::getInstance()->load($this,'VSPermissionRoleModel');
+        $this->view->addNav($this->lang->t('permission_nav',"Phân quyền"),'permission');
     }
 
     public function add() {
@@ -52,6 +53,7 @@ class VSPermissionBackendController extends VSControllerBackend
     }
 
     public function denied() {
+        $this->view->addNav($this->lang->t('permission_nav_denied',"Không có quyền truy cập"));
         $this->view->make();
     }
 
@@ -119,6 +121,7 @@ class VSPermissionBackendController extends VSControllerBackend
     }
 
     public function editRole() {
+        $this->view->addNav($this->lang->t('permission_nav_role',"Chỉnh sửa nhóm quyền"));
         $roleId = $this->request->vs(2);
 
         try {
@@ -193,6 +196,7 @@ class VSPermissionBackendController extends VSControllerBackend
     }
 
     public function role() {
+        $this->view->addNav($this->lang->t('permission_nav_role',"Nhóm quyền"));
         $roles = $this->roleModel->getAll(false,true);
         $groups = $this->groupModel->getAll(true);
         $this->view->make(array('roles' => $roles,'groups'=> $groups));
@@ -256,6 +260,7 @@ class VSPermissionBackendController extends VSControllerBackend
     }
 
     public function assignGroup() {
+        $this->view->addNav($this->lang->t('permission_nav_assigngroup',"Phân quyền vào nhóm"));
         $groupId = $this->request->vs(2);
 
         try {
@@ -333,6 +338,7 @@ class VSPermissionBackendController extends VSControllerBackend
     }
 
     public function editGroup() {
+        $this->view->addNav($this->lang->t('permission_nav_group_edit',"Chỉnh sửa nhóm"));
         $groupId = $this->request->vs(2);
 
         try {
@@ -401,6 +407,7 @@ class VSPermissionBackendController extends VSControllerBackend
     }
 
     public function group() {
+        $this->view->addNav($this->lang->t('permission_nav_group',"Danh sách nhóm"));
         $groups = $this->groupModel->getAll();
         $this->view->make(array('groups' => $groups));
     }
@@ -485,6 +492,7 @@ class VSPermissionBackendController extends VSControllerBackend
     }
 
     public function edit() {
+        $this->view->addNav($this->lang->t('permission_nav_index',"Chỉnh sửa quyền"));
         $permissionId = $this->request->vs(2);
 
         try {
@@ -534,6 +542,7 @@ class VSPermissionBackendController extends VSControllerBackend
     }
 
     public function index() {
+        $this->view->addNav($this->lang->t('permission_nav_index',"Danh sách quyền"));
         $permissions = $this->model->getAll();
 
         $this->view->make(array('permissions' => $permissions));

@@ -23,6 +23,8 @@ class VSAdminmenuBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+
+        $this->view->addNav($this->lang->t(VSRequest::vs(0)."_nav","Quản lý menu admin"),'adminmenu');
     }
 
     public function postEdit() {
@@ -66,6 +68,8 @@ class VSAdminmenuBackendController extends VSControllerBackend
     }
 
     public function edit() {
+        $this->view->addNav($this->lang->t(VSRequest::vs(0).'_nav_edit',"Chỉnh sửa menu"));
+
         $menuId = $this->request->vs(2);
 
         try {
