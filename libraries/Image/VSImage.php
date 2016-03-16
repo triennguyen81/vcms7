@@ -4,9 +4,38 @@
  */
 require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Image' . PHP_EXT;
 require_once VS_VENDOR_PATH . 'Zebra_Image' . DS . 'Zebra_Image' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'ImageCache' . DS . 'ImageCache' . PHP_EXT;
 
 class VSImage
 {
+    private $__objImg;
+    private $__objCache;
+    private static $__instance = null;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        if (!($this->__objCache instanceof ImageCache)) {
+            $this->__objCache = new ImageCache();
+        }
+
+        if (!($this->__objImg instanceof Zebra_Image)) {
+            $this->__objImg = new Zebra_Image();
+        }
+    }
+
     public static function getSizeFromUrl($url = '')
     {
         $url = trim($url);
@@ -134,8 +163,44 @@ class VSImage
         }
     }
 
-    public static function makeThumb($imagePath, $imageWidth = 0, $imageHeight = 0, $savePath = '')
+    public function makeThumb($imagePath, $width = 0, $height = 0, $savePath = '')
     {
-        return implode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png'));
+        if (is_file($imagePath) && file_exists($imagePath)) {
+            $this->__objImg->source_path = $imagePath;
+            $this->__objImg->target_path = $savePath;
+
+            if ($this->__objImg->resize($width, $height, ZEBRA_IMAGE_BOXED, -1)) {
+                return true;
+            }
+
+            switch ($this->__objImg->error) {
+                case 1:
+                    VSDebug::logError('Source file "' . $imagePath . '" could not be found!');
+                    break;
+                case 2:
+                    VSDebug::logError('Source file "' . $imagePath . '" is not readable!');
+                    break;
+                case 3:
+                    VSDebug::logError('Could not write target file "' . $savePath . '"!');
+                    break;
+                case 4:
+                    VSDebug::logError($imagePath . '" is an unsupported source file format!');
+                    break;
+                case 5:
+                    VSDebug::logError($savePath . '" is an unsupported target file format!');
+                    break;
+                case 6:
+                    VSDebug::logError('GD library version does not support target file format!');
+                    break;
+                case 7:
+                    VSDebug::logError('GD library is not installed!');
+                    break;
+                case 8:
+                    VSDebug::logError('"chmod" command is disabled via configuration!');
+                    break;
+            }
+
+            return false;
+        }
     }
 }
