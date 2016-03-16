@@ -111,6 +111,8 @@ class VSFileBackendController extends VSControllerBackend
 
     public function postUpdateMultiTypes()
     {
+        $this->model = $this->modelTypes;
+
         $this->postMultiUpdate('/types');
     }
 
