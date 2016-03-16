@@ -271,10 +271,10 @@ class VSModelBackend extends VSModel
      * @param $extra (array) - Optional, extra sql conditions.
      * @author Nam Nguyen <nam.nv@vietsol.net>
      */
-    public function search($keyword, $columns = array(), $extra = array())
+    public function search($keyword, $columns = array(),$extra=array())
     {
         $cleanKeyword = preg_replace('~[^a-z0-9]+~i', '', $keyword);
-        if (strlen($cleanKeyword) < 3) {
+        if(strlen($cleanKeyword) < 3) {
             throw new VSException(
                 "Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt",
                 'search_keyword_length_error'
@@ -282,53 +282,43 @@ class VSModelBackend extends VSModel
         }
 
         // If columns have been passed, build it
-        if (!empty($columns)) {
-            $columnString = VSDatabase::getColumnString($this->_fieldPrefix, $columns);
-        } else {
-            if ($this->_entity->hasField('title')) {
-                $columns[] = 'title';
-            }
+        if(!empty($columns)) {
+            $columnString = VSDatabase::getColumnString($this->_fieldPrefix,$columns);
+        }
+        else {
+            if($this->_entity->hasField('title')) $columns[] = 'title';
+            if($this->_entity->hasField('name')) $columns[] = 'name';
 
-            if ($this->_entity->hasField('name')) {
-                $columns[] = 'name';
-            }
-
-            $columnString = VSDatabase::getColumnString($this->_fieldPrefix, $columns);
+            $columnString = VSDatabase::getColumnString($this->_fieldPrefix,$columns);
         }
 
-        if (empty($columns)) {
-            throw new VSException(__METHOD__ . " - No specified field to search");
+        if(empty($columns)) {
+            throw new VSException(__METHOD__." - No specified field to search");
         }
 
         // Prepare query for counting & search
-        $searchSql = "SELECT * FROM `" . $this->_tableName . "` WHERE ";
-        $whereSql  = "MATCH(" . $columnString . ") AGAINST('" . $keyword . "' IN NATURAL LANGUAGE MODE)";
+        $searchSql = "SELECT * FROM `" . $this->_tableName ."` WHERE ";
+        $whereSql = "MATCH(".$columnString.") AGAINST('" . $keyword . "' IN NATURAL LANGUAGE MODE)";
 
-        if (isset($extra['order'])) {
+        if(isset($extra['order'])) {
             $order = $extra['order'];
             unset($extra['order']);
         }
 
-        if (!empty($extra)) {
-            foreach ($extra as $field => $value) {
-                if (!is_numeric($value)) {
-                    $vale = $this->doQuote($value);
+        if(!empty($extra)) {
+            foreach($extra as $field => $value) {
+                if(!is_numeric($value)) $vale = $this->doQuote($value);
+                if(strstr(trim($field," ")," ")) {
+                    $f = explode(" ",$field);
+                    $whereSql .= " AND `".$f[0]."` ".$f[1]." ".$value;
                 }
-
-                if (strstr(trim($field, " "), " ")) {
-                    $f = explode(" ", $field);
-                    $whereSql .= " AND `" . $f[0] . "` " . $f[1] . " " . $value;
-                } else {
-                    $whereSql .= " AND `" . $field . "` = " . $value;
-                }
-
+                else $whereSql .= " AND `".$field."` = ".$value;
             }
         }
 
-        if (isset($order)) {
-            $searchSql .= $whereSql . " " . $order;
-        }
-
+        $searchSql .= $whereSql;
+        if(isset($order)) $searchSql .= " ".$order;
+ddd($searchSql);
         $results = $this->query($searchSql);
         $data    = array();
         foreach ($results as $k => $v) {
