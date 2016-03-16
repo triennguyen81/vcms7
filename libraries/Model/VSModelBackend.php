@@ -265,27 +265,67 @@ class VSModelBackend extends VSModel
     }
 
     /**
-     * Search description]
-     * @param  string $keyword
+     * Search description.
+     * @param  $keyword (string) - Must have at least 3 characters exclude space and special characters.
+     * @param $columns (array) - Optional, if this parameter isn't passed, this method will search some default text field.
+     * @param $extra (array) - Optional, extra sql conditions.
      * @author Nam Nguyen <nam.nv@vietsol.net>
      */
-    public function search($keyword)
+    public function search($keyword, $columns = array(),$extra=array())
     {
-        if ($this->_entity->hasField('title')) {
-            $searchSql = "SELECT * FROM `" . $this->_tableName .
-            "` WHERE MATCH(`" . $this->_fieldPrefix . "title`) AGAINST('" . $keyword . "' IN NATURAL LANGUAGE MODE)";
-
-            $results = $this->query($searchSql);
-            $data    = array();
-            foreach ($results as $k => $v) {
-                $item                 = clone $this->_entity->init($v);
-                $data[$item->getId()] = $item;
-            }
-
-            return $data;
+        $cleanKeyword = preg_replace('~[^a-z0-9]+~i', '', $keyword);
+        if(strlen($cleanKeyword) < 3) {
+            throw new VSException(
+                "Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt",
+                'search_keyword_length_error'
+            );
         }
 
-        return false;
+        // If columns have been passed, build it
+        if(!empty($columns)) {
+            $columnString = VSDatabase::getColumnString($this->_fieldPrefix,$columns);
+        }
+        else {
+            if($this->_entity->hasField('title')) $columns[] = 'title';
+            if($this->_entity->hasField('name')) $columns[] = 'name';
+
+            $columnString = VSDatabase::getColumnString($this->_fieldPrefix,$columns);
+        }
+
+        if(empty($columns)) {
+            throw new VSException(__METHOD__." - No specified field to search");
+        }
+
+        // Prepare query for counting & search
+        $searchSql = "SELECT * FROM `" . $this->_tableName ."` WHERE ";
+        $whereSql = "MATCH(".$columnString.") AGAINST('" . $keyword . "' IN NATURAL LANGUAGE MODE)";
+
+        if(isset($extra['order'])) {
+            $order = $extra['order'];
+            unset($extra['order']);
+        }
+
+        if(!empty($extra)) {
+            foreach($extra as $field => $value) {
+                if(!is_numeric($value)) $vale = $this->doQuote($value);
+                if(strstr(trim($field," ")," ") {
+                    $f = explode(" ",$field);
+                    $whereSql .= " AND `".$f[0]."` ".$f[1]." ".$value;
+                }
+                else $whereSql .= " AND `".$field."` = ".$value;
+            }
+        }
+
+        if(isset($order)) $searchSql .= $whereSql." ".$order;
+
+        $results = $this->query($searchSql);
+        $data    = array();
+        foreach ($results as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $item;
+        }
+
+        return $data;
     }
 
     /**

@@ -110,11 +110,11 @@ class VSArticleBackendController extends VSControllerBackend
             'search_title' => 'required',
         ), false);
 
-        $list       = $this->model->getAll();
-        $paging     = $this->model->getPagingElements();
         $categories = $this->categoryModel->getModuleCategories($this);
 
         if ($data === false) {
+            $list       = $this->model->getAll();
+            $paging     = $this->model->getPagingElements();
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
                 'data'       => $this->model->getEntity($this->request->post()),
