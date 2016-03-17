@@ -2,7 +2,6 @@
 
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
-<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap3-lightbox/ekko-lightbox.min.css">
 <style type="text/css">
 	.file_image img{
 		max-width: 100px
@@ -71,7 +70,6 @@
 {% endblock body %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-<script src="{{ VENDOR_THEME_URL }}bootstrap3-lightbox/ekko-lightbox.min.js"></script>
 <script type="text/javascript">
 checkAll();
 
@@ -99,11 +97,6 @@ $(document).ready(function(){
 	$('#start_upload').click(function(){
 		$('#form_upload_files').submit();
 	});
-});
-
-$(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {
-    event.preventDefault();
-    $(this).ekkoLightbox();
 });
 </script>
 {% endblock custom_js %}
