@@ -84,4 +84,9 @@ jQuery(function ($) {
     });
     $(".select2").select2();
 });
+
+$(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {
+    event.preventDefault();
+    $(this).ekkoLightbox();
+});
 </script>

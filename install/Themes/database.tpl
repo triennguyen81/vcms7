@@ -31,7 +31,7 @@
         </div>
         <div class="form-group has-feedback">
             <label>Password</label>
-            <input type="text" class="form-control" id="password" name="dbb_pass" placeholder="Password" value="{{ data.dbb_password }}">
+            <input type="text" class="form-control" id="password" name="dbb_pass" placeholder="Password" value="{{ data.dbb_pass }}">
             <span class="glyphicon glyphicon-lock form-control-feedback"></span>
             <p class="help-block">Tối thiểu 6 ký tự</p>
         </div>

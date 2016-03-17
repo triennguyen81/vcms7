@@ -58,21 +58,22 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('name')->setVarchar(255)->addComment('Tên file, không tính phần mở rộng')->notNull()
             ->addColumn('extension')->setVarchar(20)->addComment('Phần đuôi mở rộng của file')->notNull()
             ->addColumn('size')->setInt(11)->unsigned()->notNull()->addComment('Dung lượng của file')
-            ->addColumn('categories_id')->setInt(11)->unsigned()->addComment('Id của Danh mục')->notNull()
-            ->addColumn('types_id')->setInt(11)->unsigned()->notNull()->defaultValue(0)
+            ->addColumn('categories_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Danh mục')
+            ->addColumn('types_id')->setInt(11)->unsigned()->notNull()
             ->addColumn('real_folder')->setDate()->notNull()->addComment('Thư mục thực chứa file')
             ->addCreatedAt()->addUpdatedAt()
-            ->addIndex('name')->unique()
-            ->addIndex(array('categories_id', 'types_id'))
+            ->addIndex(array('name', 'categories_id', 'types_id'))
             ->addForeignKey('types_id', 'id', 'file_types')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
+            ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
             ->addTable('file_modules')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('files_id')->setInt(11)->unsigned()
-            ->addColumn('class')->setVarchar(32)->notNull()->addComment('Tên class module sử dụng file')
-            ->addColumn('items_id')->setInt(11)->unsigned()->addComment('ID của đối tượng sử dụng file')
+            ->addColumn('table_name')->setVarchar(32)->notNull()->addComment('Tên bảng của module sử dụng file')
+            ->addColumn('table_id')->setInt(11)->unsigned()->notNull()->addComment('ID của table sử dụng file')
             ->addCreatedAt()->addUpdatedAt()
-        //->addForeignKey('categories_id', 'id', 'categories')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
-        // ->addForeignKey('test3_id','id','test3')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ;
+            ->addIndex(array('files_id', 'table_name', 'table_id'))->unique()
+            ->addForeignKey('files_id', 'id', 'files')->fkDelete('CASCADE')->fkUpdate('CASCADE');
+
+        parent::_init();
         // Just sample functions
         // ->setVersion("1.1")
         //     ->addTable('test4')->setPrimaryKey('id')->setInt(8)

@@ -180,6 +180,10 @@ class VSPath extends VSModelBackend
             throw new VSException(__METHOD__ . " - Argument must be an instance of VSEntity to build slug");
         }
 
+        if($entity instanceof VSMenuCustomLinkEntity) {
+            return trim($entity->getUrl(),"/");
+        }
+
         // If this item have no slug, return detail slug
         if (empty($entity->getSlug())) {
             $slug = strtolower($entity->getModuleName()) . "/" . $this->__actionName . "/" . $entity->getId();

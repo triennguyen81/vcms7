@@ -29,6 +29,7 @@
     <!-- AdminLTE Skins. Choose a skin from the css/skins
        folder instead of downloading all of them to reduce the load. -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/dist/css/skins/_all-skins.min.css">
+    <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap3-lightbox/ekko-lightbox.min.css">
     <style type="text/css">
         body,
         h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6{
