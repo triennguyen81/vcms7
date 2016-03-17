@@ -28,16 +28,19 @@ class VSMenuEntity extends VSBinaryTreeEntity
     }
 
     public function getPath() {
-        $url = trim($this->getUrl(),"/");
-        $path = VSPath::getInstance()->getAlias($url);
-
-        if(empty($this->getObjectType()) || empty($this->getItemId())) {
-            return $path;
-        }
-
         try {
-            $modelName = VS.ucfirst($this->getObjectType()).MODEL;
-            $model = VSModel::getInstance()->load($modelName);
+            $objectType = $this->getObjectType();
+            // Special case
+            if($objectType == 'CustomLink') {
+                $modelName = "VSMenuModel";
+                $menuModel = VSModel::getInstance()->load($modelName);
+                $model = VSModel::getInstance()->load($menuModel,"VSMenuCustomLinkModel");
+            }
+            else {
+                $modelName = VS.ucfirst($objectType).MODEL;
+                $model = VSModel::getInstance()->load($modelName);
+            }
+
             $item = $model->getItem($this->getItemId());
             return $item->getItemSlug();
         }
