@@ -19,7 +19,7 @@
 						<input id="files_to_upload" type="file" name="files[]" multiple="">
 					</div>
 
-					<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_add_folder',"Add new folder") }}">
+					<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_add_folder',"Add new folder") }}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}folder" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_insert_folder_name',"Nhập tên thư mục") }}">
 						<i class="fa fa-plus"></i> <i class="fa fa-folder-open"></i>
 					</button>
 					<button class="btn btn-primary" data-remote="{{ MODULE_URL }}popup" data-toggle="lightbox" data-width="960">Chọn file</button>

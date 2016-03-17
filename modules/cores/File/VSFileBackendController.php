@@ -220,6 +220,11 @@ class VSFileBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0));
     }
 
+    public function folder()
+    {
+        $parentId = VSRequest::vs(2);
+    }
+
     public function popup()
     {
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"));
