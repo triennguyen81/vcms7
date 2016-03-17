@@ -30,7 +30,7 @@ class VSArticleBackendController extends VSControllerBackend
 
     private function __uploadImage()
     {
-        $imagePath = VSImageUpload::upload('articles_image', VS_UPLOAD_PATH . 'article' . DS . VSDatetime::getNowPath() . DS);
+        $imagePath = VSImage::upload('articles_image', VS_UPLOAD_PATH . 'article' . DS . VSDatetime::getNowPath() . DS);
         return $imagePath;
     }
 
@@ -113,8 +113,8 @@ class VSArticleBackendController extends VSControllerBackend
         $categories = $this->categoryModel->getModuleCategories($this);
 
         if ($data === false) {
-            $list       = $this->model->getAll();
-            $paging     = $this->model->getPagingElements();
+            $list   = $this->model->getAll();
+            $paging = $this->model->getPagingElements();
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
                 'data'       => $this->model->getEntity($this->request->post()),

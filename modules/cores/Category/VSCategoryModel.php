@@ -178,7 +178,7 @@ class VSCategoryModel extends VSBinaryTree
 
     private function __uploadImage()
     {
-        $imagePath = VSImageUpload::upload('category_data_image', VS_UPLOAD_PATH . 'category' . DS . VSDatetime::getNowPath() . DS);
+        $imagePath = VSImage::upload('category_data_image', VS_UPLOAD_PATH . 'category' . DS . VSDatetime::getNowPath() . DS);
         return $imagePath;
     }
 
