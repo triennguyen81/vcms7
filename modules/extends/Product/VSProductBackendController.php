@@ -29,7 +29,7 @@ class VSProductBackendController extends VSControllerBackend
 
     private function __uploadImage()
     {
-        $imagePath = VSImageUpload::upload('products_image', VS_UPLOAD_PATH . 'product' . DS . VSDatetime::getNowPath() . DS);
+        $imagePath = VSImage::upload('products_image', VS_UPLOAD_PATH . 'product' . DS . VSDatetime::getNowPath() . DS);
         return $imagePath;
     }
 
