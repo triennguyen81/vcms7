@@ -19,7 +19,7 @@
 						<input id="files_to_upload" type="file" name="files[]" multiple="">
 					</div>
 
-					<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_add_folder',"Add new folder") }}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}folder" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_insert_folder_name',"Nhập tên thư mục") }}">
+					<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_add_folder',"Add new folder") }}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}folder/{{ indexCategory.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_insert_folder_name',"Nhập tên thư mục") }}">
 						<i class="fa fa-plus"></i> <i class="fa fa-folder-open"></i>
 					</button>
 					<button class="btn btn-primary" data-remote="{{ MODULE_URL }}popup" data-toggle="lightbox" data-width="960">Chọn file</button>
@@ -45,6 +45,25 @@
 					<th>{{ LANG.t('global_date', 'Date') }}</th>
 					<th>{{ LANG.t('global_action', 'Action') }}</th>
 				</tr>
+				{% for folder in listFolder %}
+					<tr>
+						<td></td>
+						<td>
+							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}">
+								<i class="fa fa-folder fa-3x"></i>
+							</a>
+						</td>
+						<td>
+							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}">
+								{{ folder.getTitle }}
+							</a>
+						</td>
+						<td>{{ LANG.t(REQUEST.vs(0) ~ '_folder_type', 'Thư mục') }}</td>
+						<td></td>
+						<td>{{ folder.getDateTimeCreated }}</td>
+						<td></td>
+					</tr>
+				{% endfor %}
 				{% for file in items %}
 					<tr>
 						<td>

@@ -137,15 +137,23 @@ class VSFileBackendController extends VSControllerBackend
     {
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"));
 
-        $indexCategory = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
+        if (VSRequest::vs(2) == 'folder') {
+            $folderId    = intval(VSRequest::vs(3));
+            $indexFolder = $this->modelCategory->getItem($folderId);
+            $listFolder  = $this->modelCategory->getCategoryChildren($folderId);
+        } else {
+            $indexFolder = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
+            $listFolder  = $this->modelCategory->getModuleCategories(VSRequest::vs(0));
+        }
 
-        if (!$indexCategory->getId()) {
+        if (!$indexFolder->getId()) {
             throw new VSException('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
         }
 
         $this->view->make(array(
-            'items'         => $this->model->getAll($indexCategory->getId()),
-            'indexCategory' => $indexCategory,
+            'items'       => $this->model->getAll($indexFolder->getId()),
+            'listFolder'  => $listFolder,
+            'indexFolder' => $indexFolder,
         ));
     }
 
@@ -222,7 +230,54 @@ class VSFileBackendController extends VSControllerBackend
 
     public function folder()
     {
-        $parentId = VSRequest::vs(2);
+        $this->view->make(array(
+            'cateParentId' => VSRequest::vs(2),
+        ));
+    }
+
+    public function saveFolder()
+    {
+        $id         = intval($this->request->post('id'));
+        $cateParent = $this->modelCategory->getItem($id);
+
+        if ($cateParent->getId()) {
+            $folderName = $this->request->post('folder_name');
+
+            if (empty($folderName)) {
+                echo $this->lang->t(VSRequest::vs(0) . '_folder_name_required', 'Tên thư mục không được để trống');
+            } else {
+                $data = array(
+                    'categories_title'     => $folderName,
+                    'categories_parent_id' => $cateParent->getId(),
+                );
+
+                if ($this->modelCategory->add($data)) {
+                    echo $this->lang->t(VSRequest::vs(0) . '_add_folder_success', 'Thêm thư mục thành công');
+                }
+
+            }
+        } else {
+            echo $this->lang->t(VSRequest::vs(0) . '_parent_folder_not_found', 'Không tìm thấy thư mục cha.');
+        }
+    }
+
+    private function __isModuleInstalled($moduleName = "")
+    {
+        // Check if module is installed
+        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
+        $check       = $moduleModel->checkInstall($moduleName);
+        if ($check === false) {
+            $this->setErrors(sprintf(
+                $this->lang->t(VSRequest::vs(0) . '_module_not_install', "Module %s chưa được cài đặt để quản lý danh mục"),
+                ucfirst($moduleName)));
+        }
+
+        return $check;
+    }
+
+    public function module()
+    {
+        $module = VSRequest::vs(2);
     }
 
     public function popup()
