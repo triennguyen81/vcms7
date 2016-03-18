@@ -69,4 +69,13 @@ class VSFile
         }
         return $bytes;
     }
+
+    public static function exists($filePath = '')
+    {
+        if (isset($filePath[1]) && file_exists($filePath)) {
+            return true;
+        }
+
+        return false;
+    }
 }
