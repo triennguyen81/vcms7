@@ -12,6 +12,7 @@ $(document).ready(function() {
 
 	$('#btn_save_folder').click(function(event) {
 		var folder_name = $('#folder_name');
+		var name = folder_name.val();
 
         if (folder_name.val() == '') {
 			alert('{{ LANG.t(REQUEST.vs(0) ~ "_folder_name_required", "Tên thư mục không được để trống") }}');
@@ -23,7 +24,7 @@ $(document).ready(function() {
             url: "{{ MODULE_URL }}folder",
             method: "POST",
             data: {
-            	name : folder_name.val(),
+            	name : name,
             	id : {{ cateParentId }}
             }
         });

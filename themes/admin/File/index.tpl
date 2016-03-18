@@ -45,6 +45,17 @@
 					<th>{{ LANG.t('global_date', 'Date') }}</th>
 					<th>{{ LANG.t('global_action', 'Action') }}</th>
 				</tr>
+				{% if not root %}
+					<tr>
+						<td></td>
+						<td colspan="6">
+							<a href="{{ MODULE_URL }}index/folder/{{ indexFolder.getParentId }}">
+								<i class="fa fa-long-arrow-left fa-3x"></i><br/>
+								{{ LANG.t('global_back', 'Quay lại')}}
+							</a>
+						</td>
+					</tr>
+				{% endif %}
 				{% for folder in listFolder %}
 					<tr>
 						<td></td>

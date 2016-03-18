@@ -141,6 +141,7 @@ class VSFileBackendController extends VSControllerBackend
             $indexFolder = $this->modelCategory->getItem(intval(VSRequest::vs(3)));
         } else {
             $indexFolder = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
+            $root        = 1;
         }
 
         if (!$indexFolder->getId()) {
@@ -153,6 +154,7 @@ class VSFileBackendController extends VSControllerBackend
             'items'       => $this->model->getAll($indexFolder->getId()),
             'listFolder'  => $listFolder,
             'indexFolder' => $indexFolder,
+            'root'        => $root,
         ));
     }
 
@@ -247,6 +249,7 @@ class VSFileBackendController extends VSControllerBackend
             } else {
                 $data = array(
                     'categories_title'     => $folderName,
+                    'categories_slug'      => VSPath::getInstance()->doSlug($folderName),
                     'categories_parent_id' => $cateParent->getId(),
                 );
 
