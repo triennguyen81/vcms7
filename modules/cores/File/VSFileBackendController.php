@@ -234,13 +234,13 @@ class VSFileBackendController extends VSControllerBackend
         ));
     }
 
-    public function saveFolder()
+    public function postFolder()
     {
         $id         = intval($this->request->post('id'));
         $cateParent = $this->modelCategory->getItem($id);
 
         if ($cateParent->getId()) {
-            $folderName = $this->request->post('folder_name');
+            $folderName = $this->request->post('name');
 
             if (empty($folderName)) {
                 echo $this->lang->t(VSRequest::vs(0) . '_folder_name_required', 'Tên thư mục không được để trống');
@@ -253,7 +253,6 @@ class VSFileBackendController extends VSControllerBackend
                 if ($this->modelCategory->add($data)) {
                     echo $this->lang->t(VSRequest::vs(0) . '_add_folder_success', 'Thêm thư mục thành công');
                 }
-
             }
         } else {
             echo $this->lang->t(VSRequest::vs(0) . '_parent_folder_not_found', 'Không tìm thấy thư mục cha.');

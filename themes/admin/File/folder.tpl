@@ -20,7 +20,7 @@ $(document).ready(function() {
 		}
 
         var request = $.ajax({
-            url: "{{ MODULE_URL }}saveFolder",
+            url: "{{ MODULE_URL }}folder",
             method: "POST",
             data: {
             	name : folder_name.val(),
