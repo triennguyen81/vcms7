@@ -67,7 +67,7 @@ class VSSetting extends VSModelBackend
         $groupFile = VS_CONFIG_PATH . $groupKey . INI_EXT;
 
         // Check if the group file not exist
-        if (!VSFile::exists($groupFile)) {
+        if (is_file($groupFile) && file_exists($groupFile)) {
             self::$__settings[$groupKey] = new ConfigLite($groupFile);
         }
 
