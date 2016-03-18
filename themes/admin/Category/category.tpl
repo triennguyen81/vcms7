@@ -1,5 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
+{% include 'Category/menuitem_css.tpl' %}
 {% endblock custom_css %}
 {% block header %}{{ LANG.t('categories_header',"Quản lý Danh mục") }}{% endblock %}
 {% block body %}
@@ -79,37 +80,8 @@
             <h3 class="box-title">{{ LANG.t('categories_list',"Danh sách Danh mục") }}</h3>
         </div>
         <!-- /.box-header -->
-        <div class="box-body table-responsive no-padding">
-            <table id="treetable" class="table table-responsive table-hover table-striped">
-                <tr>
-                    <th>ID</th>
-                    <th>{{ LANG.t('categories_title',"Tiêu đề") }}</th>
-                    {% if ADMIN.hasPermission('category/edit') %}
-                    <th style="width: 80px">{{ LANG.t('categories_status',"Trạng thái") }}</th>
-                    <th style="width: 40px">{{ LANG.t('categories_edit',"Sửa") }}</th>
-                    {% endif %}
-                    {% if ADMIN.hasPermission('category/delete') %}
-                    <th style="width: 40px">{{ LANG.t('categories_delete',"Xoá") }}</th>
-                    {% endif %}
-                </tr>
-                {% for key, row in list %}
-                    {% if not row.isRoot %}
-                    <tr>
-                        <td>{{ row.getId }}</td>
-                        <td><a href="#" id="categories_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getCategoryTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">
-                        {% if row.getLevel == 1 %}<b>{{ row.getCategoryTitle(1) }}</b>{% else %}{{ row.getCategoryTitle(1) }}{% endif %}</a></td>
-                        {% if ADMIN.hasPermission('category/edit') %}
-                        <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('categories_btn_active',"Danh mục này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
-                        {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('categories_btn_disable',"Danh mục này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
-                        {% endif %}
-                        {% if ADMIN.hasPermission('category/delete') %}
-                        <td><a href="{{ MODULE_URL }}moduleedit/{{ module }}/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a href="javascript:confirmDelete('{{ LANG.t('categories_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
-                        {% endif %}
-                    </tr>
-                    {% endif %}
-                {% endfor %}
-            </table>
+        <div class="box-body no-padding">
+            {% include 'Category/menu.tpl' %}
         </div>
         <!-- /.box-body -->
     </div>
@@ -117,13 +89,16 @@
     </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/rte.tpl' %}
-{% include 'partials/filer.tpl' %}
+<script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
 {% if not edit %}
 {% include 'partials/slug.tpl' %}
 {% endif %}
+{% include 'partials/rte.tpl' %}
+{% include 'partials/filer.tpl' %}
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
+{% include 'partials/confirm.tpl' %}
+{% include 'Category/itemhtml_js.tpl' %}
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
@@ -145,5 +120,54 @@ jQuery(function ($) {
         });
     });
 });
+// Drag & drop
+var options = {
+    placeholderClass: 'menu-item-placeholder',
+    hintClass: 'menu-item-hint',
+    hintWrapperClass: 'menu-hint-wrapper',
+    onChange: function( cEl )
+    {
+        var items = $('#menu-items').sortableListsToArray();
+        var item;
+        var url = "{{ MODULE_URL }}move";
+        items.forEach(function(entry) {
+            if(entry.id==cEl.attr("id")) {
+                item = entry;
+                return;
+            }
+        });
+        if(item.parentId){
+            $.post( url, { item_id: item.id, parent_id: item.parentId, order: item.order }, function() {
+                var msg = '{{ LANG.t('menu_move_success',"Vị trí mới đã được lưu") }}';
+                notie.alert(1,msg,3);
+            }).fail(function(jqXHR, textStatus) {
+                notie.alert(3, "Request failed: " + textStatus,3 );
+            });
+        }
+    },
+    opener: {
+        active: true,
+        as: 'html',  // if as is not set plugin uses background image
+        close: '<i class="fa fa-minus-circle text-red"></i>',  // or 'fa-minus c3',  // or './imgs/Remove2.png',
+        open: '<i class="fa fa-plus-circle text-light-blue"></i>',  // or 'fa-plus',  // or'./imgs/Add2.png',
+        openerClass: 'menu-opener'
+    },
+    ignoreClass: 'clickable'
+};
+$('#menu-items').sortableLists( options );
+$('.menu-content').dblclick(function() {
+    editItem($(this));
+});
+// Get edit item form
+function editItem(obj) {
+    var url = "{{ MODULE_URL }}edititem";
+    var id = obj.attr('data-id');
+    $.get(url,{ item_id: id },function(data) {
+        $('#menu-content-'+id).html(data);
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+}
 </script>
 {% endblock custom_js %}

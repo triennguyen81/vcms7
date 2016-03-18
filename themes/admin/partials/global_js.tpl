@@ -1,18 +1,4 @@
 <script type="text/javascript">
-function confirmDelete(msg, url) {
-    swal({
-        title: msg,
-        type: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#DD6B55",
-        confirmButtonText: "Yes",
-        cancelButtonText: "No",
-        closeOnConfirm: false
-    }, function() {
-        document.location = url;
-    });
-}
-
 function checkAll(name,id) {
     if(typeof name === 'undefined') name = 'chkAll';
     if(typeof id === 'undefined') id = 'chkId';
