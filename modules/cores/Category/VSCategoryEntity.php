@@ -10,14 +10,17 @@ class VSCategoryEntity extends VSBinaryTreeEntity
     private $__url;
     private $__data;
 
-    public function addData($data) {
-        if(!$data instanceof VSCategoryDataEntity)
+    public function addData($data)
+    {
+        if (!$data instanceof VSCategoryDataEntity) {
             throw new VSException("Data object must be instance of VSCategoryDataEntity");
+        }
 
         $this->__data = $data;
     }
 
-    public function getData() {
+    public function getData()
+    {
         return $this->__data;
     }
 
@@ -46,13 +49,27 @@ class VSCategoryEntity extends VSBinaryTreeEntity
         $this->__url = $url;
     }
 
-    public function getCategoryTitle($shiftLevel=0,$levelShiftChar = "---")
+    public function getCategoryTitle($shiftLevel = 0, $levelShiftChar = "---")
     {
-        if(empty($this->getTitle()) || $this->isRoot()) return 'Root';
+        if (empty($this->getTitle()) || $this->isRoot()) {
+            return 'Root';
+        }
 
-        $level = $this->getLevel()-$shiftLevel;
-        if($level < 0) $level = 0;
+        $level = $this->getLevel() - $shiftLevel;
+        if ($level < 0) {
+            $level = 0;
+        }
 
-        return str_repeat($levelShiftChar, $level).' '.$this->getTitle();
+        return str_repeat($levelShiftChar, $level) . ' ' . $this->getTitle();
+    }
+
+    /**
+     * Get date time created use format in setting
+     * @return string Date time created in formatted
+     * @author asmking <nguyen.nd@vietsol.net>
+     */
+    public function getDateTimeCreated()
+    {
+        return date(VSSetting::s('global_date_time_format_' . $this->__lang->getContentLanguage()->getCode(), 'd/m/Y H:i:s'), strtotime($this->getCreatedAt()));
     }
 }

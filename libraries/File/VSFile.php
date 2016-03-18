@@ -3,6 +3,7 @@
  * Class VSFile
  */
 require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'FS' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'Excel' . DS . 'PHPExcel' . PHP_EXT;
 
 class VSFile
 {
@@ -70,6 +71,11 @@ class VSFile
         return $bytes;
     }
 
+    /**
+     * Exists
+     * @param  string $filePath
+     * @return boolean
+     */
     public static function exists($filePath = '')
     {
         if (isset($filePath[1]) && file_exists($filePath)) {
@@ -77,5 +83,86 @@ class VSFile
         }
 
         return false;
+    }
+
+    /**
+     * Read description]
+     * @param  string $file
+     * @return file
+     */
+    public static function read($file)
+    {
+        if (($handle = fopen($file, 'r')) == false) {
+            return false;
+        }
+
+        if (($contents = fread($handle, filesize($file))) == false) {
+            return false;
+        }
+
+        fclose($handle);
+        return $contents;
+    }
+
+    /**
+     * [downloadExcel description]
+     * @param  [type] $emails [description]
+     * @return [type]         [description]
+     * @author Le Cao Thanh Tung <tung.lct@vietsol.net>
+     */
+    public static function downloadExcel($emails)
+    {
+        // Create new PHPExcel object
+        $objPHPExcel = new PHPExcel();
+
+        // Set document properties
+        $objPHPExcel->getProperties()->setCreator("Viet Solution")
+            ->setLastModifiedBy("Viet Solution")
+            ->setTitle("Office 2007 XLSX Test Document")
+            ->setSubject("Office 2007 XLSX Test Document")
+            ->setDescription("Test document for Office 2007 XLSX, generated using PHP classes.")
+            ->setKeywords("office 2007 openxml php")
+            ->setCategory("Test result file");
+
+        // Add header comlum
+        $objPHPExcel->setActiveSheetIndex(0)
+            ->setCellValue('A1', 'Tên khách hàng')
+            ->setCellValue('B1', 'Email')
+        ;
+
+        //
+
+        //Set name of sheet
+        $objPHPExcel->getActiveSheet()->setTitle('Report_Email_' . date("Y-m-d"));
+        $i = 2;
+        foreach ($emails as $key => $value) {
+            $objPHPExcel->setActiveSheetIndex(0)
+                ->setCellValue('A' . $i, $value->getTitle())
+                ->setCellValue('B' . $i, $value->getEmail())
+            ;
+            $i++;
+        }
+
+        // Set active sheet index to the first sheet, so Excel opens this as the first sheet
+        $objPHPExcel->setActiveSheetIndex(0);
+
+        // Redirect output to a client’s web browser (Excel5)
+        header('Content-Type: application/vnd.ms-excel');
+        //Set File name
+        header('Content-Disposition: attachment;filename="Report_Email_' . date("Y-m-d") . '.xls"');
+        header('Cache-Control: max-age=0');
+        // If you're serving to IE 9, then the following may be needed
+        header('Cache-Control: max-age=1');
+
+        // If you're serving to IE over SSL, then the following may be needed
+        header('Expires: Mon, 26 Jul 1997 05:00:00 GMT'); // Date in the past
+        header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT'); // always modified
+        header('Cache-Control: cache, must-revalidate'); // HTTP/1.1
+        header('Pragma: public'); // HTTP/1.0
+
+        $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
+        $objWriter->save('php://output');
+        exit;
+
     }
 }

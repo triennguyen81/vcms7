@@ -158,6 +158,33 @@ class VSCategoryBackendController extends VSControllerBackend
         }
     }
 
+    public function moduleDelete()
+    {
+        $moduleName = $this->request->vs(2);
+        $this->__validateModule($moduleName);
+        $id = $this->request->vs(3);
+
+        try {
+            $item  = $this->model->getItem($id);
+            $title = $this->lang->t('global_object', "Đối tượng");
+            if (method_exists($item, 'getTitle')) {
+                $title = $item->getTitle();
+            }
+            if (method_exists($item, 'getName')) {
+                $title = $item->getName();
+            }
+
+            $this->model->remove($id);
+            $msg = sprintf($this->lang->t('categories_delete_success', "Danh mục %s (#%d) được cập nhật thành công!"),
+                $title, $item->getId());
+            $this->setMessage($msg);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to('category/module/' . $moduleName);
+    }
+
     public function index()
     {
         $list = $this->model->getAll();

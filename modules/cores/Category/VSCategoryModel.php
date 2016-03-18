@@ -145,7 +145,7 @@ class VSCategoryModel extends VSBinaryTree
         $categories = array();
         foreach ($levels as $id => $level) {
             $node = $this->_items[$id];
-            $node->setLevel($level);
+            $node->setLevel($level - 1);
             $categories[$id] = $this->_items[$id];
         }
 
@@ -161,6 +161,18 @@ class VSCategoryModel extends VSBinaryTree
     {
         $rootId      = $this->_getRoot();
         $childrenIds = $this->_getChildren($rootId);
+
+        $categories = array();
+        foreach ($childrenIds as $id) {
+            $categories[$id] = $this->_items[$id];
+        }
+
+        return $categories;
+    }
+
+    public function getCategoryChildren($parentId = 0)
+    {
+        $childrenIds = $this->_getChildren($parentId);
 
         $categories = array();
         foreach ($childrenIds as $id) {
