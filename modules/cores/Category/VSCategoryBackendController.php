@@ -39,7 +39,7 @@ class VSCategoryBackendController extends VSControllerBackend
             VSRedirect::to('admin');
         }
 
-        $this->__dataSetting = VSSetting::s($moduleName . 'category_data', 0);
+        $this->__dataSetting = VSSetting::s($moduleName . '_category_data', 0);
     }
 
     public function module()
@@ -50,6 +50,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->view->render('Category/category', array(
             'list'   => $list,
             'module' => $moduleName,
+            'datasetting' => $this->__dataSetting
         ));
     }
 

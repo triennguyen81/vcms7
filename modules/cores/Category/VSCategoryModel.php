@@ -36,6 +36,17 @@ class VSCategoryModel extends VSBinaryTree
         $this->_dataModel = VSModel::getInstance()->load($this, "VSCategoryDataModel");
     }
 
+    public function getPath($id) {
+        try {
+            $path = $this->_getPath($id);
+        }
+        catch(VSException $e) {
+            return null;
+        }
+
+        return $path;
+    }
+
     /**
      * Overwrite getItem method of VSModel
      */
@@ -196,7 +207,7 @@ class VSCategoryModel extends VSBinaryTree
 
         $this->_entity->setId($id);
 
-        $this->_addPath($this->_entity);
+        $this->_addPath();
 
         // Add category data
         if ($this->dataSetting) {
@@ -216,41 +227,28 @@ class VSCategoryModel extends VSBinaryTree
 
     public function edit($id = 0, $data = array())
     {
-        $item = $this->_getNode($id);
+        $oldItem = $this->_getNode($id);
+        $item = $this->_entity->init($data);
 
         // Check if admin choose itself as parent category
-        if ($item->getId() == $data[$this->_fieldPrefix . 'parent_id']) {
+        if ($oldItem->getId() == $item->getParentId()) {
             throw new VSException(
                 "Không thể chọn danh mục đang chỉnh sửa là danh mục cha",
                 'category_update_self_parent'
             );
         }
 
-        // Get old slug, old item slug to compare and update later
-        $updatePath  = true;
-        $oldSlug     = $item->getSlug();
-        $oldItemSlug = $item->getItemSlug();
-        try {
-            // Get path object with old item slug
-            $path = VSPath::getInstance()->getPathByAlias($oldItemSlug);
-        } catch (VSException $e) {
-            // Path has been deleted or not existed
-            $updatePath = false;
-        }
 
         // Begin transaction
         $this->start();
         // Check if parent id has changed
-        if ($item->getParentId() != $data[$this->_fieldPrefix . 'parent_id']) {
+        if ($oldItem->getParentId() != $item->getParentId()) {
             $result = $this->_moveNodeAtIndex($id, $item->getParentId());
             if ($result === false) {
                 $this->back();
-                throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Danh mục", 'category_update_error');
+                throw new VSException("Có lỗi xảy ra trong quá trình chuyển vị trí danh mục", 'category_update_move_error');
             }
         }
-
-        // Initalize new data
-        $item->init($data);
 
         $result = $this->_updateNode($id, $item->getMappingData());
         if ($result === false) {
@@ -274,21 +272,7 @@ class VSCategoryModel extends VSBinaryTree
             }
         }
 
-        if ($updatePath === false) {
-            try {
-                $this->_addPath($item);
-                // End transaction and return
-                $this->end();
-                return true;
-            } catch (VSException $e) {
-                $this->back();
-                throw $e;
-            }
-        }
-
-        if ($oldSlug != $item->getSlug() && $updatePath) {
-            $this->_editPath($path, $item);
-        }
+        $this->_editPath($oldItem);
 
         $this->end();
         return true;

@@ -25,4 +25,7 @@ class VSMenuCustomLinkEntity extends VSEntity
     {
     }
 
+    public function getUrl() {
+        return trim(parent::getUrl(),"/");
+    }
 }

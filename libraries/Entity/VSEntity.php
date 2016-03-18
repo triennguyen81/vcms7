@@ -40,9 +40,13 @@ class VSEntity
         return false;
     }
 
-    public function getItemSlug()
-    {
+    public function buildItemSlug() {
         return VSPath::getInstance()->buildSlug($this);
+    }
+
+    public function getItemSlug($returnModuleSlug=true)
+    {
+        return VSPath::getInstance()->getItemSlug($this,$returnModuleSlug);
     }
 
     private function __setModuleName($className = "")
