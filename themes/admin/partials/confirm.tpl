@@ -21,10 +21,14 @@ $('#modal-confirm').on('show.bs.modal', function (event) {
     var objid = button.data('objid') // Extract info from data-* attributes
     var objname = button.data('objname')
     var objact = button.data('objact')
+    var objurl = button.data('objurl')
     // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
     // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
     var modal = $(this)
     modal.find('#h4-name').text(objname)
-    modal.find('#a-confirm').attr('href','{{ MODULE_URL }}'+objact+'/'+objid)
+    if(objurl == undefined){
+        objurl = '{{ MODULE_URL }}' + objact + '/' + objid;
+    }
+    modal.find('#a-confirm').attr('href',objurl)
 })
 </script>
