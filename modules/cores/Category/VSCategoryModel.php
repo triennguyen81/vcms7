@@ -134,7 +134,7 @@ class VSCategoryModel extends VSBinaryTree
         $categories = array();
         foreach ($levels as $id => $level) {
             $node = $this->_items[$id];
-            $node->setLevel($level);
+            $node->setLevel($level - 1);
             $categories[$id] = $this->_items[$id];
         }
 
