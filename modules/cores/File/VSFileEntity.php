@@ -72,6 +72,11 @@ class VSFileEntity extends VSEntity
         return $prefix . $this->getName() . $suffix . '.' . $this->getExtension();
     }
 
+    /**
+     * Get date time created use format in setting
+     * @return string Date time created in formatted
+     * @author asmking <nguyen.nd@vietsol.net>
+     */
     public function getDateTimeCreated()
     {
         return date(VSSetting::s('global_date_time_format_' . $this->__lang->getContentLanguage()->getCode(), 'd/m/Y H:i:s'), strtotime($this->getCreatedAt()));

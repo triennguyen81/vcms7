@@ -312,7 +312,8 @@ class VSBinaryTree extends VSModelBackend
         $parentNode = $this->_getNode($parentId);
 
         if ($parentNode->isLeaf()) {
-            throw new VSException(__METHOD__ . " - a leaf node don't have children");
+            // throw new VSException(__METHOD__ . " - a leaf node don't have children");
+            return array();
         }
 
         // Check and adjust index
@@ -552,9 +553,9 @@ class VSBinaryTree extends VSModelBackend
         $this->__updateLeftRightForNewNode($parentRight, $itemId);
 
         // Updating parent right, just make sure in case there is multiple append childs in one process
-        if(!empty($parentId)) {
+        if (!empty($parentId)) {
             $parentNode = $this->_getNode($parentId);
-            $parentNode->setRight($parentRight+2);
+            $parentNode->setRight($parentRight + 2);
         }
 
         return $itemId;
@@ -861,10 +862,10 @@ class VSBinaryTree extends VSModelBackend
         $lesser       = $node->getRight();
         // Moving to right/down
         if ($node->getLeft() < $referNode->getLeft()) {
-            $newLeft = $referNode->getLeft();
+            $newLeft  = $referNode->getLeft();
             $operator = "-";
             $greater  = $node->getLeft();
-            $lesser   = $referNode->getRight()+1;
+            $lesser   = $referNode->getRight() + 1;
         }
         // Start updating all neccessary left & right
         // Update left & right of neccessary nodes
@@ -966,7 +967,8 @@ class VSBinaryTree extends VSModelBackend
                 throw new VSException(__METHOD__ . " - An error ooccur while updating new parent id");
             }
         } else {
-            $childAtIndexId = $this->_getChildAtIndex($parentId, $index);echo $childAtIndexId;
+            $childAtIndexId = $this->_getChildAtIndex($parentId, $index);
+            echo $childAtIndexId;
             $this->_moveBefore($nodeId, $childAtIndexId);
         }
 

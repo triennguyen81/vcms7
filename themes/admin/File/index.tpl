@@ -19,7 +19,7 @@
 						<input id="files_to_upload" type="file" name="files[]" multiple="">
 					</div>
 
-					<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_add_folder',"Add new folder") }}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}folder/{{ indexCategory.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_insert_folder_name',"Nhập tên thư mục") }}">
+					<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_add_folder',"Add new folder") }}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}folder/{{ indexFolder.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_insert_folder_name',"Nhập tên thư mục") }}">
 						<i class="fa fa-plus"></i> <i class="fa fa-folder-open"></i>
 					</button>
 					<button class="btn btn-primary" data-remote="{{ MODULE_URL }}popup" data-toggle="lightbox" data-width="960">Chọn file</button>
@@ -45,6 +45,17 @@
 					<th>{{ LANG.t('global_date', 'Date') }}</th>
 					<th>{{ LANG.t('global_action', 'Action') }}</th>
 				</tr>
+				{% if not root %}
+					<tr>
+						<td></td>
+						<td colspan="6">
+							<a href="{{ MODULE_URL }}index/folder/{{ indexFolder.getParentId }}">
+								<i class="fa fa-long-arrow-left fa-3x"></i><br/>
+								{{ LANG.t('global_back', 'Quay lại')}}
+							</a>
+						</td>
+					</tr>
+				{% endif %}
 				{% for folder in listFolder %}
 					<tr>
 						<td></td>
