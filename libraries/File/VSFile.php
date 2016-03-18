@@ -71,6 +71,11 @@ class VSFile
         return $bytes;
     }
 
+    /**
+     * Exists
+     * @param  string $filePath
+     * @return boolean
+     */
     public static function exists($filePath = '')
     {
         if (isset($filePath[1]) && file_exists($filePath)) {
@@ -78,6 +83,25 @@ class VSFile
         }
 
         return false;
+    }
+
+    /**
+     * Read description]
+     * @param  string $file
+     * @return file
+     */
+    public static function read($file)
+    {
+        if (($handle = fopen($file, 'r')) == false) {
+            return false;
+        }
+
+        if (($contents = fread($handle, filesize($file))) == false) {
+            return false;
+        }
+
+        fclose($handle);
+        return $contents;
     }
 
     /**
