@@ -190,12 +190,7 @@ class VSPath extends VSModelBackend
         return true;
     }
 
-    public function buildSlug($entity)
-    {
-        if (!$entity instanceof VSEntity) {
-            throw new VSException(__METHOD__ . " - Argument must be an instance of VSEntity to build slug");
-        }
-
+    private function __buildItemSlug($entity) {
         $slugFormat  = VSSetting::s('seo_slug_format', "%detail%/%itemname%");
         $categoryVar = "%category%";
         $dateVar = "%date%";
@@ -230,6 +225,41 @@ class VSPath extends VSModelBackend
         return $slug;
     }
 
+    private function __buildCategorySlug($entity) {
+        $slugFormat  = VSSetting::s('seo_category_slug_format', "%parent%/%category%");
+
+        if(!$this->__hasVar($slugFormat,'%parent%')) {
+            return $entity->getSlug();
+        }
+
+        $currentCategory = clone $entity;
+        // Getting parent item
+        $categoryModel = VSModel::getInstance()->load('VSCategoryModel');
+        $path = $categoryModel->getPath($entity->getParentId());
+
+        $slug = "";
+        foreach($path as $category) {
+            $slug .= $category->getSlug()."/";
+        }
+
+        $slug .= $currentCategory->getSlug();
+
+        return trim($slug,"/");
+    }
+
+    public function buildSlug($entity)
+    {
+        if (!$entity instanceof VSEntity) {
+            throw new VSException(__METHOD__ . " - Argument must be an instance of VSEntity to build slug");
+        }
+
+        if($entity instanceof VSCategoryEntity) {
+            return $this->__buildCategorySlug($entity);
+        }
+
+        return $this->__buildItemSlug($entity);
+    }
+
     /**
      * Get slug of an item with its alias.
      * @param $entity (VSEntity) - Entity to get slug.
@@ -243,7 +273,7 @@ class VSPath extends VSModelBackend
         }
 
         // If this item have no slug, return detail slug
-        $slug = strtolower($entity->getModuleName()) . "/" . $this->__actionName . "/" . $entity->getId();
+        $slug = $entity->getRealPath();
         if (empty($entity->getSlug())) {
             return $returnModuleSlug?$slug:false;
         }
@@ -310,5 +340,6 @@ class VSPath extends VSModelBackend
         parent::__construct();
 
         $this->_entity = VSEntity::getInstance()->load($this);
+        $this->__actionName = VSSetting::s('path_detail_action','detail');
     }
 }

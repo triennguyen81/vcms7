@@ -40,6 +40,21 @@ class VSEntity
         return false;
     }
 
+    public function getRealPath() {
+        $path = VSPath::getInstance();
+        // Category special case
+        if($this instanceof VSCategoryEntity) {
+            $realPath = 'category/'.$this->getId();
+            return $realPath;
+        }
+
+        $actionName = VSSetting::s('path_detail_action','detail');
+        $path->setActionName($actionName);
+        $realPath = strtolower($this->getModuleName()) . "/".$actionName."/" . $this->getId();
+
+        return $realPath;
+    }
+
     public function buildItemSlug() {
         return VSPath::getInstance()->buildSlug($this);
     }
