@@ -159,6 +159,18 @@ class VSCategoryModel extends VSBinaryTree
         return $categories;
     }
 
+    public function getCategoryChildren($parentId = 0)
+    {
+        $childrenIds = $this->_getChildren($parentId);
+
+        $categories = array();
+        foreach ($childrenIds as $id) {
+            $categories[$id] = $this->_items[$id];
+        }
+
+        return $categories;
+    }
+
     public function getAll()
     {
         try {
