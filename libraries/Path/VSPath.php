@@ -60,6 +60,13 @@ class VSPath extends VSModelBackend
 
     public function getPathByReal($real = "")
     {
+        if(empty($real)) {
+            throw new VSException(
+                "Không tìm thấy path với đường dẫn thực được truyền vào",
+                'path_no_path_by_real'
+            );
+        }
+
         if (isset($this->__realPaths[$real])) {
             return $this->__realPaths[$real];
         }
@@ -68,8 +75,8 @@ class VSPath extends VSModelBackend
 
         if (empty($pathData)) {
             throw new VSException(
-                "Không tìm thấy path với alias được truyền vào",
-                'path_no_path_by_alias'
+                "Không tìm thấy path với đường dẫn thực được truyền vào",
+                'path_no_path_by_real'
             );
         }
 
@@ -121,6 +128,13 @@ class VSPath extends VSModelBackend
 
     public function getPathByAlias($alias = "")
     {
+        if(empty($alias)) {
+            throw new VSException(
+                "Không tìm thấy path với alias được truyền vào",
+                'path_no_path_by_alias'
+            );
+        }
+
         if (isset($this->__aliasPaths[$alias])) {
             return $this->__aliasPaths[$alias];
         }
@@ -147,18 +161,20 @@ class VSPath extends VSModelBackend
         }
 
         $categoryId = $entity->getCategoriesId();
-
         if (empty($categoryId)) {
             return;
         }
 
-        try {
-            $category = VSModel::getInstance()->load("VSCategoryModel")->getItem($categoryId);
-        } catch (VSException $e) {
-            return;
+        $categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        $path = $categoryModel->getPath($categoryId);
+        if(empty($path)) return '';
+
+        $slug = "";
+        foreach($path as $category) {
+            $slug .= $category->getSlug()."/";
         }
 
-        return VSString::slugify($category->getTitle());
+        return trim($slug,"/");
     }
 
     private function __hasVar($slugFormat = "", $var = "")
@@ -180,49 +196,67 @@ class VSPath extends VSModelBackend
             throw new VSException(__METHOD__ . " - Argument must be an instance of VSEntity to build slug");
         }
 
-        if($entity instanceof VSMenuCustomLinkEntity) {
-            return trim($entity->getUrl(),"/");
-        }
-
-        // If this item have no slug, return detail slug
-        if (empty($entity->getSlug())) {
-            $slug = strtolower($entity->getModuleName()) . "/" . $this->__actionName . "/" . $entity->getId();
-            return $slug;
-        }
-
-        // Module name
-        $moduleSlug = VSString::slugify($entity->getModuleName());
-        // Item name
-        $itemSlug = $entity->getSlug();
-        // Setting date, month, day, year
-        $currentTime = strtotime($entity->getCreatedAt());
-        $date        = date("Y/m/d", $currentTime);
-        $year        = date("Y", $currentTime);
-        $month       = date("m", $currentTime);
-        $day         = date("d", $currentTime);
-
         $slugFormat  = VSSetting::s('seo_slug_format', "%detail%/%itemname%");
         $categoryVar = "%category%";
+        $dateVar = "%date%";
+        $detailVar = "%detail%";
+        $itemVar = "%itemname%";
 
-        $replaceFormat = array(
-            '%detail%'   => $moduleSlug . "/" . $this->__actionName,
-            '%date%'     => $date,
-            '%year%'     => $year,
-            '%month%'    => $month,
-            '%day%'      => $day,
-            '%itemname%' => $itemSlug,
-
-        );
         // Checking this to save category query
+        $replaceFormat = array();
         if ($this->__hasVar($slugFormat, $categoryVar)) {
             // Category name
             $categorySlug                = $this->getCategorySlug($entity);
             $replaceFormat[$categoryVar] = $categorySlug;
         }
+        if($this->__hasVar($slugFormat,$dateVar)) {
+            // Setting date, month, day, year
+            $currentTime = strtotime($entity->getCreatedAt());
+            $replaceFormat[$dateVar] = date("Y/m/d", $currentTime);
+        }
+        if($this->__hasVar($slugFormat,$detailVar)) {
+            // Module name
+            $moduleSlug = VSString::slugify($entity->getModuleName());
+            $detailSlug = $moduleSlug . "/" . $this->__actionName;
+            $replaceFormat[$detailVar] = $detailSlug;
+        }
+        if($this->__hasVar($slugFormat,$itemVar)) {
+            // Item name
+            $replaceFormat[$itemVar] = $entity->getSlug();
+        }
 
         $slug = strtr($slugFormat, $replaceFormat);
 
         return $slug;
+    }
+
+    /**
+     * Get slug of an item with its alias.
+     * @param $entity (VSEntity) - Entity to get slug.
+     * @param $returmModuleSlug (boolean) - If false, return false if path of item does not exist
+     * @return string or false
+     */
+    public function getItemSlug($entity,$returnModuleSlug) {
+        // Custom link special case
+        if($entity instanceof VSMenuCustomLinkEntity) {
+            return $entity->getUrl();
+        }
+
+        // If this item have no slug, return detail slug
+        $slug = strtolower($entity->getModuleName()) . "/" . $this->__actionName . "/" . $entity->getId();
+        if (empty($entity->getSlug())) {
+            return $returnModuleSlug?$slug:false;
+        }
+
+        try {
+            $path = $this->getPathByReal($slug);
+        }
+        catch(VSException $e) {
+            if($returnModuleSlug) return $slug;
+            return false;
+        }
+
+        return $path->getAlias();
     }
 
     public function getDuplicatedCount($slug = "")

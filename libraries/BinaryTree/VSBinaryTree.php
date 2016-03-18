@@ -251,7 +251,7 @@ class VSBinaryTree extends VSModelBackend
      * @param $squash (boolean) – if TRUE the method will return an array with just the values of the first field in $fields (if $fields is empty it will default to “id” )
      * @return array or NULL - ids of all node in path, or NULL if id specified is id of root node
      */
-    protected function _getPath($nodeId = 0, $fields = null, $squash = false)
+    protected function _getPath($nodeId = 0)
     {
         $node = $this->_getNode($nodeId);
 
@@ -259,7 +259,7 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException(__METHOD__ . " - node with specified id might be a root");
         }
 
-        $itemsInPathData = $this->get(array(), array(
+        $data = $this->get(array(), array(
             $this->_fieldPrefix . 'left <='           => $node->getLeft(),
             'AND ' . $this->_fieldPrefix . 'right >=' => $node->getRight(),
         ),
@@ -267,35 +267,13 @@ class VSBinaryTree extends VSModelBackend
         );
 
         $itemsInPath = array();
-        foreach ($itemsInPathData as $k => $v) {
+        foreach ($data as $k => $v) {
             $treeItem = clone $this->_entity->init($v);
-
-            // Just assign value of first field in $fields
-            if ($squash) {
-                // If field is NULL, make it default to assign id
-                if (is_null($fields)) {
-                    $itemsInPath[] = $treeItem->getId();
-                    continue;
-                }
-                $field         = current($fields);
-                $itemsInPath[] = $treeItem->getData($field);
-                continue;
-            }
-
-            $itemData       = array();
-            $itemData['id'] = $treeItem->getId();
-
-            if (is_null($fields)) {
-                $itemsInPath[] = array_merge($itemData, $treeItem->getData());
-                continue;
-            }
-
-            $data = $treeItem->getData();
-            foreach ($fields as $key => $value) {
-                $itemData[$value] = $data[$value];
-            }
-            $itemsInPath[] = $itemData;
+            if($treeItem->isRoot()) continue;
+            $itemsInPath[$treeItem->getId()] = $treeItem;
         }
+
+        $this->_items = array_merge($itemsInPath,$this->_items);
 
         return $itemsInPath;
     }

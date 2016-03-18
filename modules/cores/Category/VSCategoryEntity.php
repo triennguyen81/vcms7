@@ -7,7 +7,6 @@ require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 class VSCategoryEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
-    private $__lang;
     private $__url;
     private $__data;
 
@@ -40,7 +39,6 @@ class VSCategoryEntity extends VSBinaryTreeEntity
 
     public function __construct()
     {
-        $this->__lang = VSLanguageBackend::getInstance();
     }
 
     public function setUrl($url = "#")
