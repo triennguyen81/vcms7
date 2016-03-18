@@ -128,6 +128,7 @@ var options = {
     onChange: function( cEl )
     {
         var items = $('#menu-items').sortableListsToArray();
+        console.log(items)
         var item;
         var url = "{{ MODULE_URL }}move";
         items.forEach(function(entry) {
