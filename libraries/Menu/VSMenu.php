@@ -31,11 +31,23 @@ class VSMenu extends VSBinaryTree {
 
         try {
             $menu = $this->getMenuByKey($menuKey,true);
-            $descendantIds = $this->_getDescendants($menu->getId());
+            $levels = $this->_getLevels($menu->getId());
+
+			$menuItems = array();
+	        foreach($levels as $id => $level) {
+	            if($id == $menu->getId()) continue;
+	            $node = $this->_items[$id];
+	            $node->setLevel($level-1);
+	            $menuItems[$id] = $node;
+				if($level > 1) {
+					$menuItems[$node->getParentId()]->setHasChildren();
+				}
+	        }
+
             $view = VSView::getInstance();
 
             if(empty($templateName)) $templateName = "Menu/menu";
-            $view->renderFile($templateName,array('menuids' => $descendantIds,'menus' => $this->_items));
+            $view->renderFile($templateName,array('menuitems' => $menuItems));
         }
         catch(VSException $e) {
             return;

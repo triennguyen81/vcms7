@@ -167,10 +167,15 @@ class VSBinaryTree extends VSModelBackend
             "ORDER BY " . $this->_fieldPrefix . "left"
         );
 
+        $previousLeft = 0;
         foreach ($treeItemsData as $k => $v) {
             $treeItem                         = clone $this->_entity->init($v);
             $treeIds[]                        = $treeItem->getId();
             $this->_items[$treeItem->getId()] = $treeItem;
+            if($previousLeft == ($treeItem->getLeft()-1)) {
+                $this->_items[$treeItem->getParentId()]->setHasChildren();
+            }
+            $previousLeft = $treeItem->getLeft();
         }
 
         if (count($treeIds) > 0) {

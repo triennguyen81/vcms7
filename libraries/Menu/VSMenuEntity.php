@@ -45,7 +45,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
             return $item->getItemSlug();
         }
         catch(VSException $e) {
-            return $path;
+            return '';
         }
     }
 

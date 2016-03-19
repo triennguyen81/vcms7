@@ -7,6 +7,7 @@ class VSBinaryTreeEntity extends VSEntity
 {
     private static $__instance = null;
     private $__level = 0;
+    private $__hasChildren = false;
 
     /**
      * GetInstance
@@ -23,6 +24,14 @@ class VSBinaryTreeEntity extends VSEntity
 
     public function __construct()
     {
+    }
+
+    public function hasChildren() {
+        return $this->__hasChildren;
+    }
+
+    public function setHasChildren() {
+        $this->__hasChildren = true;
     }
 
     public function getLevel($shiftLevel=0) {

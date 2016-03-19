@@ -1,4 +1,4 @@
-{{ item.getTitle }}
+{{ item.getLeft }} - {{ item.getTitle }} - {{ item.getRight }}
 <div class="btn-group btn-group-xs pull-right">
     <a title="{{ LANG.t('menu_object_type',"Loại đối tượng liên kết") }}" disabled class="btn-default btn">{{ item.getObjectType }}</a>
     <a title="{{ LANG.t('menu_choose_target',"Chọn cách mở") }}" class="btn btn-info" data-toggle="dropdown" href="#">
