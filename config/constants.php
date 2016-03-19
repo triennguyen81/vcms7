@@ -85,8 +85,6 @@ define('VS_SETTINGS_CACHE_PATH', VS_CACHE_PATH . 'settings' . DS);
 define('VS_THEME_PATH', VS_ROOT_PATH . 'themes' . DS);
 //Admin theme path constant
 define('VS_ADMIN_THEME_PATH', VS_THEME_PATH . 'admin' . DS);
-//Public theme path constant
-define('VS_PUBLIC_THEME_PATH', VS_THEME_PATH . 'public' . DS);
 //Vendor theme path constant
 define('VS_VENDOR_THEME_PATH', VS_THEME_PATH . 'vendor' . DS);
 //Upload path constant
