@@ -67,7 +67,6 @@ class VSArticleBackendController extends VSControllerBackend
             'articles_title'         => 'required',
             'articles_slug'          => 'required',
         ));
-        $categoryIds = $this->request->post('articles_categories');
 
         $list       = $this->model->getAll();
         $paging     = $this->model->getPagingElements();
@@ -84,6 +83,7 @@ class VSArticleBackendController extends VSControllerBackend
             return;
         }
 
+        $categoryIds = $this->request->post('articles_categories');
         if(empty($categoryIds)) {
             $msg = $this->lang->t('article_add_no_category',"Bạn chưa chọn danh mục nào");
             $this->setErrors($msg);
@@ -97,8 +97,8 @@ class VSArticleBackendController extends VSControllerBackend
         }
 
         try {
-            $data['articles_categories'] = $categoryIds;
             $data['articles_image'] = $this->__uploadImage();
+            $data['articles_categories'] = $categoryIds;
             $this->model->add($data);
             $msg = $this->lang->t('articles_add_success', "Thêm Bài viết mới thành công!");
             $this->setMessage($msg);
@@ -187,7 +187,6 @@ class VSArticleBackendController extends VSControllerBackend
         $data = $this->validate->run($this->request->post(), array(
             'articles_title'         => 'required',
             'articles_slug'          => 'required',
-            'articles_categories_id' => 'required',
         ));
 
         if ($data === false) {
@@ -202,11 +201,26 @@ class VSArticleBackendController extends VSControllerBackend
             return;
         }
 
+        $categoryIds = $this->request->post('articles_categories');
+        if(empty($categoryIds)) {
+            $msg = $this->lang->t('article_add_no_category',"Bạn chưa chọn danh mục nào");
+            $this->setErrors($msg);
+            $this->view->make(array(
+                'data'       => $this->model->getEntity($this->request->post()),
+                'list'       => $list,
+                'paging'     => $paging,
+                'categories' => $categories,
+                'edit'       => true,
+            ));
+            return;
+        }
+
         $id    = $this->request->post('articles_id');
         $title = $this->request->post('articles_title');
 
         try {
             $data['articles_image'] = $this->__uploadImage();
+            $data['articles_categories'] = $categoryIds;
             $this->model->edit($id, $data);
             $msg = sprintf($this->lang->t('articles_edit_success', "Bài viết %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);

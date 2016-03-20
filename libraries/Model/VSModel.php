@@ -64,6 +64,13 @@ class VSModel
         }
 
         $item                         = clone $this->_entity->init(current($itemData));
+
+        if($this->_multipleCategory) {
+            $categoryModel = VSModel::getInstance()->load('Category');
+            $categories = $categoryModel->getItemCategories($this,$item->getId());
+            $item->addCategories($categories);
+        }
+
         $this->_items[$item->getId()] = $item;
 
         return $item;

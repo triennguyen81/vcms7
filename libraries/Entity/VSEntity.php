@@ -14,8 +14,21 @@ class VSEntity
     private $__moduleName  = "";
     protected $_multipleCategory = false;
     protected $_categoryIds = array();
+    protected $_categories = array();
 
     protected $_id = null;
+
+    public function isInCategory($categoryId=0) {
+        if(in_array($categoryId,$this->_categoryIds)) return true;
+
+        return false;
+    }
+
+    public function addCategories($categories=array()) {
+        if(!$this->_multipleCategory || empty($categories)) return;
+        $this->_categories = array_merge($categories,$this->_categories);
+        $this->_categoryIds = array_merge(array_keys($categories),$this->_categoryIds);
+    }
 
     public function getFirstCategoryId() {
         if(!$this->_multipleCategory || empty($this->_categoryIds)) return;

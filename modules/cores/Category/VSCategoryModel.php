@@ -36,6 +36,34 @@ class VSCategoryModel extends VSBinaryTree
         $this->_dataModel = VSModel::getInstance()->load($this, "VSCategoryDataModel");
     }
 
+    public function getItemCategories($object, $itemId=0) {
+        if(empty($itemId)) return array();
+
+        if(is_object($object)) $className = get_class($object);
+        else $className = $object;
+        $moduleName = VSString::getModuleName($className);
+
+        $coTable = TABLE_PREFIX."categories_objects";
+        $coPrefix = "categories_objects_";
+
+        $sqlString = "SELECT c.* FROM ".$coTable." AS co ".
+            "LEFT JOIN ".$this->_tableName." AS c ON co.".$coPrefix."categories_id=c.".$this->_fieldPrefix."id ".
+            "WHERE co.".$coPrefix."object_type=? AND co.".$coPrefix."item_id=? ".
+            "ORDER BY co.".$coPrefix."id";
+
+        $results = $this->query($sqlString,array($moduleName,$itemId));
+
+        $categories = array();
+        foreach($results as $data) {
+            $category = $this->_entity->init($data);
+            $categories[$category->getId()] = $category;
+        }
+
+        $this->_items = array_merge($categories,$this->_items);
+
+        return $categories;
+    }
+
     public function addCategories($object, $itemId = 0, $categoryIds = array()) {
         if(empty($itemId) || empty($categoryIds)) return;
 
@@ -57,7 +85,7 @@ class VSCategoryModel extends VSBinaryTree
         }
 
         $data = array(
-            'categories_objects_object_type' => $this->doQuote($moduleName),
+            'categories_objects_object_type' => $moduleName,
             'categories_objects_item_id' => $itemId
         );
 
