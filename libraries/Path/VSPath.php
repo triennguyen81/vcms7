@@ -156,11 +156,16 @@ class VSPath extends VSModelBackend
 
     public function getCategorySlug($entity)
     {
-        if (!$entity->hasField('categories_id')) {
-            return;
+        if($entity->hasMultipleCategories()) {
+            $categoryId = $entity->getFirstCategoryId();
+        }
+        else {
+            if (!$entity->hasField('categories_id')) {
+                return;
+            }
+            $categoryId = $entity->getCategoriesId();
         }
 
-        $categoryId = $entity->getCategoriesId();
         if (empty($categoryId)) {
             return;
         }

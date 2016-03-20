@@ -27,11 +27,8 @@
                 </div>
                 <div class="form-group">
                     <label>{{ LANG.t('articles_categories_id',"Danh mục") }} <small class="label bg-red">{{ LANG.t('articles_required', 'Bắt buộc') }}</small></label>
-                    <select class="form-control select2" id="articles_categories_id" name="articles_categories_id">
-                        {% for key, row in categories %}
-                        <option value="{{ row.getId }}"{% if row.getId == data.getCategoriesId %} selected{% endif %}>{{ row.getCategoryTitle(levels[key]) }}</option>
-                        {% endfor %}
-                    </select>
+                    {% set catprefix = 'articles_' %}
+                    {% include 'Category/checklist.tpl' %}
                 </div>
                 <div class="form-group">
                     <label for="articles_intro">{{ LANG.t('articles_intro','Intro') }}</label>

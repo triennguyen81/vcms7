@@ -83,8 +83,23 @@ class VSModelBackend extends VSModel
 
         $this->_entity->setId($itemId);
 
+        // Processing categories
+        if($this->_entity->hasMultipleCategories()) {
+            try{
+                $categoryModel = VSModel::getInstance()->load('Category');
+                $categoryIds = $data[$this->_fieldPrefix.'categories'];
+                $this->_entity->addCategoryIds($categoryIds);
+                $categoryModel->addCategories($this,$itemId,$categoryIds);
+            }
+            catch(VSException $e) {
+                $this->back();
+                throw $e;
+            }
+        }
+
         // Check if this entity has slug field, insert to path
         $this->_addPath($this->_entity);
+
         $this->end();
 
         return $itemId;
@@ -166,6 +181,20 @@ class VSModelBackend extends VSModel
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
         }
 
+        // Processing categories
+        if($this->_entity->hasMultipleCategories()) {
+            try{
+                $categoryModel = VSModel::getInstance()->load('Category');
+                $categoryIds = $data[$this->_fieldPrefix.'categories'];
+                $this->_entity->addCategoryIds($categoryIds);
+                $categoryModel->addCategories($this,$itemId,$categoryIds);
+            }
+            catch(VSException $e) {
+                $this->back();
+                throw $e;
+            }
+        }
+        
         $this->_editPath($oldItem);
 
         $this->end();

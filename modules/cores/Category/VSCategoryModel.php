@@ -36,6 +36,49 @@ class VSCategoryModel extends VSBinaryTree
         $this->_dataModel = VSModel::getInstance()->load($this, "VSCategoryDataModel");
     }
 
+    public function addCategories($object, $itemId = 0, $categoryIds = array()) {
+        if(empty($itemId) || empty($categoryIds)) return;
+
+        if(is_object($object)) $className = get_class($object);
+        else $className = $object;
+        $moduleName = VSString::getModuleName($className);
+
+        if($moduleName == 'Category') return;
+
+        $itemId = intval($itemId);
+
+        $deleteString = "DELETE FROM ".TABLE_PREFIX."categories_objects WHERE ".
+        "`categories_objects_object_type`= ? AND `categories_objects_item_id`= ?";
+
+        $result = $this->query($deleteString,array($moduleName,$itemId));
+
+        if($result===false) {
+            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết",'category_add_object_error');
+        }
+
+        $data = array(
+            'categories_objects_object_type' => $this->doQuote($moduleName),
+            'categories_objects_item_id' => $itemId
+        );
+
+        $vlString = array();
+        $values = array();
+        foreach($categoryIds as $id) {
+            $data['categories_objects_categories_id'] = $id;
+            $values = array_merge(array_values($data),$values);
+            $vlString[] = "(?,?,?)";
+        }
+        $sqlString = "INSERT INTO ".TABLE_PREFIX."categories_objects (".VSDatabase::getColumnString('',array_keys($data)).")";
+        $sqlString .= " VALUES ".implode(",",$vlString);
+
+        $result = $this->query($sqlString,$values);
+        if($result===false) {
+            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết",'category_add_object_error');
+        }
+
+        return true;
+    }
+
     public function getPath($id) {
         try {
             $path = $this->_getPath($id);

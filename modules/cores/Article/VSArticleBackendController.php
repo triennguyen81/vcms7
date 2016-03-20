@@ -66,8 +66,8 @@ class VSArticleBackendController extends VSControllerBackend
         $data = $this->validate->run($this->request->post(), array(
             'articles_title'         => 'required',
             'articles_slug'          => 'required',
-            'articles_categories_id' => 'required',
         ));
+        $categoryIds = $this->request->post('articles_categories');
 
         $list       = $this->model->getAll();
         $paging     = $this->model->getPagingElements();
@@ -84,7 +84,20 @@ class VSArticleBackendController extends VSControllerBackend
             return;
         }
 
+        if(empty($categoryIds)) {
+            $msg = $this->lang->t('article_add_no_category',"Bạn chưa chọn danh mục nào");
+            $this->setErrors($msg);
+            $this->view->make(array(
+                'data'       => $this->model->getEntity($this->request->post()),
+                'list'       => $list,
+                'paging'     => $paging,
+                'categories' => $categories,
+            ));
+            return;
+        }
+
         try {
+            $data['articles_categories'] = $categoryIds;
             $data['articles_image'] = $this->__uploadImage();
             $this->model->add($data);
             $msg = $this->lang->t('articles_add_success', "Thêm Bài viết mới thành công!");

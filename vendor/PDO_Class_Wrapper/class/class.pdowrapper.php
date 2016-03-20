@@ -277,6 +277,9 @@ class PdoWrapper extends PDO
     public function back()
     {
         /*** roll back the transaction if we fail ***/
+        if (!$this->inTransaction()) {
+            return;
+        }
         $this->rollback();
     }
     /**

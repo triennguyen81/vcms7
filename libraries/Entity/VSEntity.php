@@ -12,8 +12,27 @@ class VSEntity
     private $__columns     = array();
     private $__properties  = array();
     private $__moduleName  = "";
+    protected $_multipleCategory = false;
+    protected $_categoryIds = array();
 
     protected $_id = null;
+
+    public function getFirstCategoryId() {
+        if(!$this->_multipleCategory || empty($this->_categoryIds)) return;
+
+        reset($this->_categoryIds);
+        return current($this->_categoryIds);
+    }
+
+    public function addCategoryIds($ids = array()) {
+        if(!$this->_multipleCategory || !is_array($ids)) return;
+
+        $this->_categoryIds = array_merge($ids,$this->_categoryIds);
+    }
+
+    public function hasMultipleCategories() {
+        return $this->_multipleCategory;
+    }
 
     public function setModuleName($name)
     {
@@ -264,7 +283,10 @@ class VSEntity
         $entity->__setFieldPrefix($fieldPrefix);
         $entity->__setColumns($columns);
         $entity->__setProperties($properties);
-        $entity->__setModuleName($callerClass);
+        $moduleName = VSString::getModuleName($callerClass);
+        $entity->__setModuleName($moduleName);
+
+        if($object->hasMultipleCategories()) $entity->_multipleCategory = true;
 
         return $entity;
     }

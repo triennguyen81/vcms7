@@ -16,6 +16,12 @@ class VSModel
 
     protected $_pagingElements = array();
 
+    protected $_multipleCategory = false;
+
+    public function hasMultipleCategories() {
+        return $this->_multipleCategory;
+    }
+
     public function getPagingElements()
     {
         return $this->_pagingElements;

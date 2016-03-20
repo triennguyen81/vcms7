@@ -28,9 +28,12 @@ class VSFrontpagePublicController extends VSControllerPublic
 
     public function home()
     {
+        // Loading article model
         $articleModel = VSModel::getInstance()->load("Article");
-        $limit = VSSetting::s('frontpage_recent_limit',8);
-        $recentArticles = $articleModel->getRecent($limit);ddd($recentarticles);
+        // Getting setting
+        $limit = VSSetting::s('frontpage_recent_limit',10);
+        $categoryId = VSSetting::s('frontpage_article_category',3);
+        $recentArticles = $articleModel->getRecent($categoryId, $limit);
         $this->view->make(array('recentarticles' => $recentArticles));
     }
 }

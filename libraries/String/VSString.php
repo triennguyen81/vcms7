@@ -99,11 +99,10 @@ class VSString
         return str_replace(array(
             VS,
             INSTALL,
-            BACKEND . CONTROLLER,
-            FRONTEND . CONTROLLER,
+            BACKEND,
+            FRONTEND,
+            CONTROLLER,
             MODEL,
-            MODEL . BACKEND,
-            MODEL . FRONTEND,
             ENTITY), "", $className);
     }
 

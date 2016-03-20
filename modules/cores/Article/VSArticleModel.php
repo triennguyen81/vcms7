@@ -10,6 +10,7 @@ class VSArticleModel extends VSModelBackend
     protected $_primaryKey     = 'articles_id';
     protected $_fieldPrefix    = 'articles_';
     private $__lang;
+    protected $_multipleCategory = true;
 
     /**
      * GetInstance
