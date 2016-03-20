@@ -33,7 +33,7 @@ class VSArticlePublicModel extends VSModelPublic
 
     public function getRecent($limit=15)
     {
-        if(empty($limit)) $limit = VSSetting:s('article_recent_limit',15);
+        if(empty($limit)) $limit = VSSetting::s('article_recent_limit',15);
         $limit = intval($limit);
 
         $where = array(

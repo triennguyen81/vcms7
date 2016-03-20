@@ -59,14 +59,16 @@ class VSString
      */
     public static function getModelName($className = '')
     {
-        // Priority to Public Model first
         $moduleName = self::getModuleName($className);
         $modulePath = self::getModulePath($className);
-        $publicModelName = VS.$moduleName.FRONTEND.MODEL;
-        $publicModelFile = $publicModelName.PHP_EXT;
-        // if($className=='Article') ddd($modulePath);
-        if(file_exists($modulePath.$publicModelFile)) {
-            return $publicModelName;
+        // If this called by public application
+        if(defined('VS_VCMS')) {
+            // Priority to public model if it exist
+            $publicModelName = VS.$moduleName.FRONTEND.MODEL;
+            $publicModelFile = $publicModelName.PHP_EXT;
+            if(file_exists($modulePath.$publicModelFile)) {
+                return $publicModelName;
+            }
         }
 
         return VS.$moduleName.MODEL;

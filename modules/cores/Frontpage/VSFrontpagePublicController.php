@@ -30,7 +30,7 @@ class VSFrontpagePublicController extends VSControllerPublic
     {
         $articleModel = VSModel::getInstance()->load("Article");
         $limit = VSSetting::s('frontpage_recent_limit',8);
-        $recentArticles = $articleModel->getRecent($limit);
-        $this->view->make(array('recentarticles' => $recentArticles);
+        $recentArticles = $articleModel->getRecent($limit);ddd($recentarticles);
+        $this->view->make(array('recentarticles' => $recentArticles));
     }
 }
