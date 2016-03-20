@@ -9,6 +9,7 @@ class VSCategoryEntity extends VSBinaryTreeEntity
     private static $__instance = null;
     private $__url;
     private $__data;
+    private $__lang;
 
     public function addData($data)
     {
@@ -39,6 +40,7 @@ class VSCategoryEntity extends VSBinaryTreeEntity
 
     public function __construct()
     {
+        $this->__lang = VSLanguageBackend::getInstance();
     }
 
     public function setUrl($url = "#")
