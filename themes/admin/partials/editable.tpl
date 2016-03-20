@@ -3,7 +3,7 @@
 		$(document).ready(function() {
 			$('.editableText').editable({
 	            success: function(response, newValue) {
-	                window.location.reload();
+	                //window.location.reload();
 	            }
 	        });
 		});

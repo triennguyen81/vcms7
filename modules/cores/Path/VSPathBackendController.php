@@ -26,6 +26,15 @@ class VSPathBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('path_nav',"Đường dẫn hệ thống"),'path');
     }
 
+    public function postSearch() {
+        $this->view->addNav($this->lang->t('path_nav_search',"Tìm đường dẫn"));
+        $keyword = $this->request->post('keyword');
+        $items = $this->model->search($keyword,array('real','alias','item_slug'));
+        $paging  = $this->model->getPagingElements();
+
+        $this->view->render("Path/index", array('items' => $items, 'paging' => $paging));
+    }
+
     public function postEdit()
     {
         if ($this->request->post('cancel')) {
