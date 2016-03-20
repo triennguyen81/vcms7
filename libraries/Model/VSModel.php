@@ -350,7 +350,7 @@ class VSModel
             // Load main model
             if (is_string($argument)) {
                 $modelPath = VSString::getModelPath($argument);
-                $loadClass = $argument;
+                $loadClass = VSString::getModelName($argument);
             } else {
                 $callerClass = get_class($argument);
                 $loadClass   = VSString::getModelName($callerClass);

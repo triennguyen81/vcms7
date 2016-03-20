@@ -951,8 +951,14 @@ class VSBinaryTree extends VSModelBackend
             }
         } else {
             $childAtIndexId = $this->_getChildAtIndex($parentId, $index);
-            echo $childAtIndexId;
-            $this->_moveBefore($nodeId, $childAtIndexId);
+            // Getting number of children
+            $numberOfChildren = $this->_getSize($parentId)-1;
+            if($index > ($numberOfChildren-1)) {
+                $this->_moveAfter($nodeId,$childAtIndexId);
+            }
+            else {
+                $this->_moveBefore($nodeId, $childAtIndexId);
+            }
         }
 
         return true;

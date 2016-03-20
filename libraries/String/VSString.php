@@ -59,13 +59,17 @@ class VSString
      */
     public static function getModelName($className = '')
     {
-        return str_replace(array(
-            MODEL,
-            BACKEND . MODEL,
-            FRONTEND . MODEL,
-            BACKEND . CONTROLLER,
-            FRONTEND . CONTROLLER,
-            ENTITY), MODEL, $className);
+        // Priority to Public Model first
+        $moduleName = self::getModuleName($className);
+        $modulePath = self::getModulePath($className);
+        $publicModelName = VS.$moduleName.FRONTEND.MODEL;
+        $publicModelFile = $publicModelName.PHP_EXT;
+        // if($className=='Article') ddd($modulePath);
+        if(file_exists($modulePath.$publicModelFile)) {
+            return $publicModelName;
+        }
+
+        return VS.$moduleName.MODEL;
     }
 
     public static function getModulePath($className = '')
