@@ -255,7 +255,10 @@ class VSModuleModel extends VSModelBackend
         // Creating menu for this module
         // Getting menu model
         $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
+
         $menuItems = $installer->getMenuItems();
+        if(empty($menuItems)) return;
+
         $menuTitle = $menuItems['title'][0];
         $menuIcon  = 'fa-' . $menuItems['icon'][0];
         $menuPath  = $menuItems['path'][0];
