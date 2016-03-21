@@ -13,7 +13,7 @@
 	<div class="box box-info">
         <div class="box-header with-border">
 			<div class="pull-left">
-				<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload" enctype="multipart/form-data">
+				<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}" enctype="multipart/form-data">
 					<div class="btn btn-default btn-file">
 						<i class="fa fa-upload"></i> {{ LANG.t(REQUEST.vs(0) ~ '_upload_file',"Tải file") }}
 						<input id="files_to_upload" type="file" name="files[]" multiple="">
@@ -73,11 +73,11 @@
 						<td></td>
 						<td>{{ folder.getDateTimeCreated }}</td>
 						<td>
-							<div class="btn-group">
+							<div class="btn-group pull-right">
 								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFolder/{{ folder.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}">
 									<i class="fa fa-edit"></i>
 								</a>
-								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objid="{{ folder.getId }}" data-objname="{{ folder.getTitle }}" data-objact="delete" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_folder', 'Xóa thư mục') }}">
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objid="{{ folder.getId }}" data-objname="{{ folder.getTitle }}" data-objact="deleteFolder" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_folder', 'Xóa thư mục') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
 							</div>
@@ -97,7 +97,7 @@
 						<td>{{ file.getSizeFormatBytes }}</td>
 						<td>{{ file.getDateTimeCreated }}</td>
 						<td>
-							<div class="btn-group">
+							<div class="btn-group pull-right">
 								{% if file.getImageUrl %}
 									<a href="{{ file.getImageUrl }}" class="btn btn-success" data-toggle="lightbox" data-gallery="file_images" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 										<i class="fa fa-eye"></i>
@@ -106,7 +106,7 @@
 								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
 									<i class="fa fa-edit "></i>
 								</a>
-								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objid="{{ file.getId }}" data-objname="{{ file.getTitle }}" data-objact="delete" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objid="{{ file.getId }}" data-objname="{{ file.getFileName }}" data-objact="delete" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
 							</div>
