@@ -140,9 +140,12 @@ class VSAdminModel extends VSModelBackend
         }
 
         //Admin login
-        $admin = $this->getAdminByEmail($email, 1);
+        $admin = $this->getAdminByEmail($email);
         if (empty($admin)) {
-            throw new VSException("Admin với email mà bạn cung cấp không tồn tại", 'admin_email_not_exist');
+            throw new VSException("Admin với email mà bạn cung cấp không tồn tại!", 'admin_email_not_exist');
+        }
+        if (empty($admin->getStatus())) {
+            throw new VSException("Admin này đã bị khóa, bạn vui lòng liên hệ với quản trị viên!", 'admin_has_block');
         }
 
         $failedLoginModel = VSModel::getInstance()->load($this, 'VSAdminFailedLoginModel');
