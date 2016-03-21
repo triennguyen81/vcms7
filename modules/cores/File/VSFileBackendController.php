@@ -137,15 +137,21 @@ class VSFileBackendController extends VSControllerBackend
     {
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"));
 
+        $rootFolder = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
+        $isRoot     = 0;
+
         if (VSRequest::vs(2) == 'folder') {
             $indexFolder = $this->modelCategory->getItem(intval(VSRequest::vs(3)));
         } else {
-            $indexFolder = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
-            $root        = 1;
+            $indexFolder = $rootFolder;
         }
 
         if (!$indexFolder->getId()) {
             throw new VSException('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
+        }
+
+        if ($indexFolder->getId() == $rootFolder->getId()) {
+            $isRoot = 1;
         }
 
         $listFolder = $this->modelCategory->getCategoryChildren($indexFolder->getId());
@@ -154,7 +160,7 @@ class VSFileBackendController extends VSControllerBackend
             'items'       => $this->model->getAll($indexFolder->getId()),
             'listFolder'  => $listFolder,
             'indexFolder' => $indexFolder,
-            'root'        => $root,
+            'isRoot'      => $isRoot,
         ));
     }
 

@@ -22,7 +22,7 @@
 					<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_add_folder',"Add new folder") }}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}folder/{{ indexFolder.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_insert_folder_name',"Nhập tên thư mục") }}">
 						<i class="fa fa-plus"></i> <i class="fa fa-folder-open"></i>
 					</button>
-					<button class="btn btn-primary" data-remote="{{ MODULE_URL }}popup" data-toggle="lightbox" data-width="960">Chọn file</button>
+					{#<button class="btn btn-primary" data-remote="{{ MODULE_URL }}popup" data-toggle="lightbox" data-width="960">Chọn file</button>#}
 				</form>
 			</div><!-- .pull-left -->
 			<div class="pull-right">
@@ -45,7 +45,7 @@
 					<th>{{ LANG.t('global_date', 'Date') }}</th>
 					<th>{{ LANG.t('global_action', 'Action') }}</th>
 				</tr>
-				{% if not root %}
+				{% if not isRoot %}
 					<tr>
 						<td></td>
 						<td colspan="6">
@@ -72,7 +72,16 @@
 						<td>{{ LANG.t(REQUEST.vs(0) ~ '_folder_type', 'Thư mục') }}</td>
 						<td></td>
 						<td>{{ folder.getDateTimeCreated }}</td>
-						<td></td>
+						<td>
+							<div class="btn-group">
+								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFolder/{{ folder.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}">
+									<i class="fa fa-edit"></i>
+								</a>
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objid="{{ folder.getId }}" data-objname="{{ folder.getTitle }}" data-objact="delete" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_folder', 'Xóa thư mục') }}">
+									<i class="fa fa-close">&nbsp;</i>
+								</a>
+							</div>
+						</td>
 					</tr>
 				{% endfor %}
 				{% for file in items %}
@@ -87,13 +96,37 @@
 						<td>{{ file.getExtension }}</td>
 						<td>{{ file.getSizeFormatBytes }}</td>
 						<td>{{ file.getDateTimeCreated }}</td>
-						<td></td>
+						<td>
+							<div class="btn-group">
+								{% if file.getImageUrl %}
+									<a href="{{ file.getImageUrl }}" class="btn btn-success" data-toggle="lightbox" data-gallery="file_images" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
+										<i class="fa fa-eye"></i>
+									</a>
+								{% endif %}
+								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
+									<i class="fa fa-edit "></i>
+								</a>
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objid="{{ file.getId }}" data-objname="{{ file.getTitle }}" data-objact="delete" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
+									<i class="fa fa-close">&nbsp;</i>
+								</a>
+							</div>
+						</td>
 					</tr>
 				{% endfor %}
 			</table>
 		</div><!-- .box-body -->
 		<div class="box-footer">
-
+			<div class="btn-group">
+                <button name="action_multi_copy" class="btn btn-info" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_copy_title', "Sao chép file") }}">
+                	<i class="fa fa-copy"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_copy', "Sao chép") }}
+                </button>
+                <button name="action_multi_move" class="btn btn-primary" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_move_title', "Di chuyển file") }}">
+                	<i class="fa fa-cut"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_move', "Di chuyển") }}
+                </button>
+                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_button_delete_title', "Xóa hết các mục đã chọn") }}">
+                	<i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}
+                </button>
+            </div>
 		</div><!-- .box-footer -->
 	</div><!-- .box-info -->
 </div>

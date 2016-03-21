@@ -40,6 +40,29 @@ class VSFile
     }
 
     /**
+     * Filter file name
+     * @param  string $fileName file name
+     * @return string return file name safe
+     */
+    public static function filterFileName($fileName)
+    {
+        $fileNameSafe = preg_replace('/[^a-zA-Z0-9_\.]+/', '-', $fileName);
+        $ext          = self::getExtension($fileNameSafe, true);
+
+        if ($fileNameSafe === "-$ext") {
+            return md5($fileName) . $ext;
+        }
+
+        if (strlen($fileNameSafe) > 255) {
+            $name = self::getName($fileNameSafe);
+
+            return substr($name, 0, (250 - strlen($ext))) . $ext;
+        }
+
+        return $fileNameSafe;
+    }
+
+    /**
      * Formats the value like a 'human-readable' file size (i.e. '13 KB', '4.1 MB', '102 bytes', etc).
      *
      * @param     $bytes
@@ -102,6 +125,37 @@ class VSFile
 
         fclose($handle);
         return $contents;
+    }
+
+    /**
+     * Get name of file name (no include extension)
+     * @param  string $fileName file name
+     * @return string|bool return string name or false if file name empty
+     * @author asmking <nguyen.nd@vietsol.net>
+     */
+    public static function getName($fileName = '')
+    {
+        if (!empty($fileName)) {
+            return strstr($fileName, self::getExtension($fileName, true), true);
+        }
+
+        return false;
+    }
+
+    /**
+     * Get extension of file name (ex: jpg, gif, png, pdf)
+     * @param  string $fileName file name
+     * @param  bool $dot return dot in result or not?
+     * @return string|bool return extension of false if file name not valid
+     * @author Leo <nam.nv@vietsol.net> (edited by asmking)
+     */
+    public static function getExtension($fileName = '', $dot = false)
+    {
+        if (preg_match('/\.(\w+)$/i', $fileName, $matches)) {
+            return $dot ? $matches[0] : $matches[1];
+        }
+
+        return false;
     }
 
     /**
