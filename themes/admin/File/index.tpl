@@ -2,6 +2,7 @@
 
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
+<link rel="stylesheet" type="text/css" href="{{ VENDOR_THEME_URL }}venobox/venobox.css">
 <style type="text/css">
 	.file_image img{
 		max-width: 100px
@@ -23,6 +24,7 @@
 						<i class="fa fa-plus"></i> <i class="fa fa-folder-open"></i>
 					</button>
 					{#<button class="btn btn-primary" data-remote="{{ MODULE_URL }}popup" data-toggle="lightbox" data-width="960">Chọn file</button>#}
+					<a class="btn btn-primary venobox" href="{{ MODULE_URL }}popup" data-type="iframe">Chọn file</a>
 				</form>
 			</div><!-- .pull-left -->
 			<div class="pull-right">
@@ -61,7 +63,7 @@
 						<td></td>
 						<td>
 							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}">
-								<i class="fa fa-folder fa-3x"></i>
+								<i class="fa fa-folder fa-3x text-warning"></i>
 							</a>
 						</td>
 						<td>
@@ -106,7 +108,7 @@
 								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
 									<i class="fa fa-edit "></i>
 								</a>
-								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objid="{{ file.getId }}" data-objname="{{ file.getFileName }}" data-objact="delete" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}delete/{{ file.getId }}/folder/{{ file.getCategoriesId }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
 							</div>
@@ -133,10 +135,15 @@
 {% endblock body %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
+<script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript">
+	
+</script>
 <script type="text/javascript">
 checkAll();
 
 $(document).ready(function(){
+	$('.venobox').venobox();
+
 	$('#files_to_upload').change(function(){
 		var input = document.getElementById("files_to_upload");
 		var ul = document.getElementById("list_file_input");
