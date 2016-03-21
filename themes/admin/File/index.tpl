@@ -61,7 +61,7 @@
 						<td></td>
 						<td>
 							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}">
-								<i class="fa fa-folder fa-3x"></i>
+								<i class="fa fa-folder fa-3x text-warning"></i>
 							</a>
 						</td>
 						<td>
@@ -106,7 +106,7 @@
 								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
 									<i class="fa fa-edit "></i>
 								</a>
-								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objid="{{ file.getId }}" data-objname="{{ file.getFileName }}" data-objact="delete" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}delete/{{ file.getId }}/folder/{{ file.getCategoriesId }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
 							</div>
