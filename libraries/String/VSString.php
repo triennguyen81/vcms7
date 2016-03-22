@@ -37,7 +37,9 @@ class VSString
     }
 
     public static function getLastElement($string="",$sep="/") {
-        return substr($string, strrpos($string, $sep)+1);
+        $lpos = strrpos($string, $sep);
+        if($lpos === false) return $string;
+        return substr($string, $lpos+1);
     }
 
     /**

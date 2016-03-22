@@ -20,8 +20,6 @@
 <script src="{{ VENDOR_THEME_URL }}sisyphus/sisyphus.min.js"></script>
 <!-- Sweetalert -->
 <script src="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.min.js"></script>
-<!-- x-editable -->
-<script src="{{ VENDOR_THEME_URL }}x-editable/dist/bootstrap3-editable/js/bootstrap-editable.min.js"></script>
 <!-- Notie -->
 <script src="{{ VENDOR_THEME_URL }}notie.js/notie.js"></script>
 <!-- AdminLTE App -->
