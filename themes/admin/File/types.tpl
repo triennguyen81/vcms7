@@ -2,6 +2,7 @@
 {% block custom_css %}
 <!-- Bootstrap-Iconpicker -->
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/css/bootstrap-iconpicker.min.css"/>
+<link rel="stylesheet" type="text/css" href="{{ VENDOR_THEME_URL }}venobox/venobox.css">
 {% endblock %}
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_types_header',"Quản lý loại file") }} {% endblock %}
 {% block body %}
@@ -79,6 +80,7 @@
                     <th>{{ LANG.t(REQUEST.vs(0) ~ '_types_extensions',"Phần mở rộng") }}</th>
                     <th style="width: 100px">{{ LANG.t('global_order',"Thứ tự") }}</th>
                     <th style="width: 100px">{{ LANG.t('global_status',"Trạng thái") }}</th>
+                    <th style="width: 40px">{{ LANG.t('global_file',"File") }}</th>
                     <th style="width: 40px">{{ LANG.t('global_edit',"Sửa") }}</th>
                     <th style="width: 40px">{{ LANG.t('global_delete',"Xoá") }}</th>
                 </tr>
@@ -94,7 +96,11 @@
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ type.getId }}" />
                         </td>
                         <td id="td-{{ type.getId }}">{% if type.getStatus %}<a href="javascript:setStatus({{ type.getId }},'disable')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_active',"Loại file này đang được kích hoạt, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
-                            {% else %}<a href="javascript:setStatus({{ type.getId }},'enable')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_disable',"Loại file này đang bị vô hiệu hóa, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
+                            {% else %}<a href="javascript:setStatus({{ type.getId }},'enable')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_disable',"Loại file này đang bị vô hiệu hóa, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a>
+                        </td>
+                        <td>
+                            <a class="venobox" data-type="iframe" href="{{ MODULE_URL }}type/image/module/file/model/VSFileTypeModel/{{ type.getId }}"><i class="fa fa-2x fa-file-photo-o">&nbsp;</i></a>                            
+                        </td>
                         <td>
                             <a href="{{ MODULE_URL }}types/{{ type.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                         </td>
@@ -122,9 +128,13 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/iconset/iconset-fontawesome-4.2.0.min.js"></script>
 <!-- Bootstrap-Iconpicker -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
+<script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript"></script>
 <script type="text/javascript">
 checkAll();
 
-$('#file_types_icon').iconpicker('setIcon', '{{ fileType.getIcon }}');
+$(document).ready(function() {
+    $('.venobox').venobox();
+    $('#file_types_icon').iconpicker('setIcon', '{{ fileType.getIcon }}'); 
+});
 </script>
 {% endblock %}

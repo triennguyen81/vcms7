@@ -135,9 +135,7 @@
 {% endblock body %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-<script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript">
-	
-</script>
+<script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript"></script>
 <script type="text/javascript">
 checkAll();
 
