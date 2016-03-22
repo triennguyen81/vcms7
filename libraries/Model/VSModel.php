@@ -54,9 +54,9 @@ class VSModel
     {
         $itemId = intval($itemId);
 
-        // if (isset($this->_items[$itemId])) {//ddd($this->_items[$itemId]);
-        //     return $this->_items[$itemId];
-        // }
+        if (isset($this->_items[$itemId])) {//ddd($this->_items[$itemId]);
+            return $this->_items[$itemId];
+        }
 
         $itemData = $this->get(array(), array($this->_primaryKey => $itemId));
         if (empty($itemData)) {
@@ -205,8 +205,10 @@ class VSModel
      */
     protected function get($columns = array(), $where = array(), $sql = '')
     {
-        if($this->_entity->hasField('virtual')) {
-            $where[$this->_fieldPrefix.'virtual'] = VSRequest::vs(0);
+        if(!empty($this->_entity) && defined('VS_ADMIN')) {
+            if($this->_entity->hasField('virtual')) {
+                $where[$this->_fieldPrefix.'virtual'] = VSRequest::vs(0);
+            }
         }
 
         return $this->__db->get($this->_tableName, $columns, $where, $sql);

@@ -1,6 +1,7 @@
 <?php
 /**
  * Class VSPathModel
+ * @author BabyWolf (Tony Nguyen)
  */
 
 class VSPathModel extends VSPath
@@ -23,6 +24,34 @@ class VSPathModel extends VSPath
         parent::__construct();
     }
 
+    /**
+     * UpdateField
+     * @param  integer $itemId
+     * @param  string  $field
+     * @param  string  $value
+     */
+    public function editAlias($itemId = 0, $field = '', $value = '')
+    {
+        // if($field == $this->_fieldPrefix.'alias') {
+            $data = array($field => $value);
+            return $this->edit($itemId,$data);
+        // }
+
+
+    }
+
+    private function __doInputSlug(&$slug = "") {
+        $slug = trim($slug,"/");
+        $parts = explode("/",$slug);
+        foreach($parts as $k => $v) {
+            $parts[$k] = VSString::slugify($v);
+        }
+
+        $slug = implode("/",$parts);
+
+        return $slug;
+    }
+
     public function edit($pathId=0,$data=array()) {
         $pathId = intval($pathId);
         if(empty($pathId) || empty($data)) {
@@ -31,8 +60,9 @@ class VSPathModel extends VSPath
                 'path_update_null'
             );
         }
+        // Building real and make sure it must be slugify
 
-        $real = $data[$this->_fieldPrefix.'real'];
+        $real = $this->__doInputSlug($data[$this->_fieldPrefix.'real']);
         if($this->__realExist($real,$pathId)) {
             throw new VSException(
                 "Đường dẫn thực bị trùng lặp với đường dẫn khác đang có",
@@ -42,7 +72,7 @@ class VSPathModel extends VSPath
 
         $path = $this->getItem($pathId);
         $oldAlias = $path->getAlias();
-        $alias = $data[$this->_fieldPrefix.'alias'];
+        $alias = $this->__doInputSlug($data[$this->_fieldPrefix.'alias']);
         if($oldAlias != $alias) {
             $slashPos = intval(strrpos($alias,"/"));
             $itemSlug = substr($alias,$slashPos+1);
@@ -85,20 +115,20 @@ class VSPathModel extends VSPath
 
     public function add($data=array()) {
         $data[$this->_fieldPrefix.'languages_id'] = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
-        $alias = trim($data[$this->_fieldPrefix.'alias'],"/");
+        $alias = $this->__doInputSlug($data[$this->_fieldPrefix.'alias']);
 
         // Identify item slug field if this field value not passed
         if(empty($data[$this->_fieldPrefix.'item_slug'])) {
-            $slashPos = intval(strrpos($alias,"/"));
-            $data[$this->_fieldPrefix.'item_slug'] = substr($alias,$slashPos+1);
+            $data[$this->_fieldPrefix.'item_slug'] = VSString::getLastElement($alias);
         }
 
+        // Get duplicated count for item slug
         $itemSlug = $data[$this->_fieldPrefix.'item_slug'];
         $duplicatedCount = $this->getDuplicatedCount($itemSlug);
         $data[$this->_fieldPrefix.'duplicated_count'] = $duplicatedCount+1;
 
         // Check if real path is already existed
-        $real = $data[$this->_fieldPrefix.'real'];
+        $real = $this->__doInputSlug($data[$this->_fieldPrefix.'real']);
         if($this->__realExist($real)) {
             throw new VSException(
                 "Đường dẫn thực này đã tồn tại, vui lòng tìm kiếm và chỉnh sửa",

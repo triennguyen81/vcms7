@@ -1,15 +1,15 @@
 <ul class="lv1">
-    {% set previousLeft = -10 %} {# khởi tạo left để so sánh #}
+    {% set previousLevel = 0 %} {# khởi tạo level để so sánh #}
     {% set openUl = 0 %} {# biến để track có bao nhiêu ul được mở #}
     {% set openLi = 0 %} {# biến để track có bao nhiêu li được mở #}
-    {% for menuid in menuids %}
+    {% for item in menuitems %}
         {# menu hiện tại ngang cấp với menu trước, đóng li #}
-        {% if (menus[menuid].getLeft == previousLeft+2 ) %}</li>
+        {% if item.getLevel == previousLevel and openLi > 0 %}</li>
             {% set openLi = openLi-1 %}
         {% endif %}
         {# menu hiện tại không ngang cấp, không phải menu con => nhảy cấp #}
-        {% if (menus[menuid].getLeft > previousLeft+2) and (previousLeft > 0) %}
-            {% set jumpLevel = ((menus[menuid].getRight - previousLeft)/2-1) %} {# tính toán số cấp nhảy #}
+        {% if (item.getLevel < previousLevel) %}
+            {% set jumpLevel = previousLevel-item.getLevel %} {# tính toán số cấp nhảy #}
             {% for i in 1..jumpLevel %}
         </li></ul></li>
                 {% set openUl=openUl-1 %}
@@ -17,13 +17,13 @@
             {% endfor %}
         {% endif %}
         {# menu hiện tại là menu con của menu trước, mở thêm ul #}
-        {% if menus[menuid].getLeft == previousLeft+1 %}
+        {% if item.getLevel == previousLevel+1 %}
         {% set openUl = openUl+1 %}
         <ul class="lv{{ openUrl+2 }}">
         {% endif %}
-        <li><a href="{{ BASE_URL }}{{ menus[menuid].getPath }}">{{ menus[menuid].getTitle }}</a>
+        <li><a href="{{ BASE_URL }}{{ item.getPath }}">{{ item.getTitle }}</a>
         {% set openLi = openLi+1 %}
-        {% set previousLeft = menus[menuid].getLeft %}
+        {% set previousLevel = item.getLevel %}
     {% endfor %}
     {% if openUl > 0 %}
         {% for j in 1..openUl %}
