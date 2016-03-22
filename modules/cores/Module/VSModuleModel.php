@@ -29,6 +29,18 @@ class VSModuleModel extends VSModelBackend
         }
     }
 
+    public function getModuleByClass($className="") {
+        if(empty($className))
+        throw new VSException(__METHOD__." - Class name cannot be empty");
+
+        $data = $this->get(array(),array($this->_fieldPrefix.'class' => $className));
+        $module = $this->getEntity(current($data));
+
+        $this->_items[$module->getId()] = $module;
+
+        return $module;
+    }
+
     public function uninstall($moduleId = 0)
     {
         $moduleId = intval($moduleId);
@@ -627,27 +639,6 @@ class VSModuleModel extends VSModelBackend
         }
 
         return false;
-    }
-
-    public function getModule($moduleId = 0)
-    {
-        $moduleId = intval($moduleId);
-        if (empty($moduleId)) {
-            throw new VSException("Module id không hợp lệ", 'module_invalid_id');
-        }
-
-        $moduleData = $this->get(array(), array($this->_primaryKey => $moduleId));
-        if (empty($moduleData)) {
-            throw new VSException(
-                "Không tìm thấy module với module id được xác định",
-                'module_not_existed'
-            );
-        }
-
-        $module                           = clone $this->_entity->init(current($moduleData));
-        $this->_modules[$module->getId()] = $module;
-
-        return $module;
     }
 
     /**

@@ -14,10 +14,8 @@ ul.check-list {
     <ul class="check-list">
     {% for row in categories %}
     {% set listyle = '' %}
-    {% if not row.isRoot %}
         {% if row.getLevel > 0 %}{% set listyle = ' style="padding-left: ' ~ (row.getLevel*19) ~ 'px;"' %}{% endif %}
         <li{{ listyle | raw }}><input{% if data.isInCategory(row.getId) %} checked{% endif %} name="{{ catprefix }}categories[]" value="{{ row.getId }}" type="checkbox" class="minimal" /> &nbsp; {{ row.getCategoryTitle(0,'') }}</li>
-    {% endif %}
     {% endfor %}
     </ul>
 </div>
