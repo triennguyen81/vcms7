@@ -7,6 +7,11 @@ require_once VS_VENDOR_PATH . 'Excel' . DS . 'PHPExcel' . PHP_EXT;
 
 class VSFile
 {
+    public static function create($folder, $mode = 0777, $recursive = true)
+    {
+        mkdir($folder, $mode, $recursive);
+    }
+
     public static function getEntityPath($className = "")
     {
         $entityName = VSString::getEntityName($className);

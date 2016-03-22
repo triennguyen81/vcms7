@@ -81,6 +81,23 @@ class VSDatabase
     }
 
     /**
+     * Adding column to table
+     * @param $tableName (string) - Table to add column
+     * @param $properties (array) - Column properties: name, type, unsigned, zerofill, notnull, after, index, unique
+     * @return boolean - false if error
+     */
+    public function addColumn($tableName = "", $properties = array()) {
+        $sqlString = "ALTER TABLE ".$tableName." ADD COLUMN `".$properties['name']."` ".$properties['type'].
+            (empty($properties['unsigned'])?" UNSIGNED":"").
+            (empty($properties['zerofill'])?" ZEROFILL":"").
+            (empty($properties['notnull'])?" NOT NULL":"").
+            (empty($properties['after'])?" AFTER `".$properties['after']."`":"").
+            (empty($properties['index'])?", ADD".($properties['unique']?" UNIQUE":"")." INDEX `".$properties['index']."` (`".$properties['name']."` ASC)":"");
+
+        return self::$__db->query($sqlString);
+    }
+
+    /**
      * Query method
      * @param  string $sql
      * @param  array  $arrayBindWhere

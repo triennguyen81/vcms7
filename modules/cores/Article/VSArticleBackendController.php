@@ -70,7 +70,7 @@ class VSArticleBackendController extends VSControllerBackend
 
         $list       = $this->model->getAll();
         $paging     = $this->model->getPagingElements();
-        $categories = $this->categoryModel->getModuleCategories($this);
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -123,7 +123,7 @@ class VSArticleBackendController extends VSControllerBackend
             'search_title' => 'required',
         ), false);
 
-        $categories = $this->categoryModel->getModuleCategories($this);
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         if ($data === false) {
             $list   = $this->model->getAll();
@@ -162,7 +162,7 @@ class VSArticleBackendController extends VSControllerBackend
         try {
             $data       = $this->model->getItem($id);
             $list       = $this->model->getAll();
-            $categories = $this->categoryModel->getModuleCategories($this);
+            $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
             $paging     = $this->model->getPagingElements();
 
             $this->view->render('article/index', array(
@@ -181,7 +181,7 @@ class VSArticleBackendController extends VSControllerBackend
     public function postEdit()
     {
         $list       = $this->model->getAll();
-        $categories = $this->categoryModel->getModuleCategories($this);
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $paging     = $this->model->getPagingElements();
 
         $data = $this->validate->run($this->request->post(), array(

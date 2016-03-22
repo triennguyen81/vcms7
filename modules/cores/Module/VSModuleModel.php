@@ -162,7 +162,7 @@ class VSModuleModel extends VSModelBackend
 
         $menuResult = $menuModel->count("admin_menus_path='" . $menuPath . "'");
         if ($menuResult < 1) {
-            $menuId = $menuModel->insertMenu($menuData);
+            $menuId = $menuModel->add($menuData);
             if (!$menuId) {
                 $installer->back();
                 throw new VSException(
@@ -191,7 +191,7 @@ class VSModuleModel extends VSModelBackend
 
             $menuResult = $menuModel->count("admin_menus_path='" . $menuData['admin_menus_path'] . "'");
             if ($menuResult < 1) {
-                if (!$menuModel->insertMenu($menuData)) {
+                if (!$menuModel->add($menuData)) {
                     $installer->back();
                     throw new VSException(
                         "Có lỗi xảy ra trong quá trình thêm menu item",
@@ -287,7 +287,7 @@ class VSModuleModel extends VSModelBackend
             'admin_menus_status'    => 1,
         );
 
-        $menuId = $menuModel->insertMenu($menuData);
+        $menuId = $menuModel->add($menuData);
         if (!$menuId) {
             $installer->back();
             throw new VSException(
@@ -306,7 +306,7 @@ class VSModuleModel extends VSModelBackend
                 'admin_menus_status'    => 1,
             );
 
-            if (!$menuModel->insertMenu($menuData)) {
+            if (!$menuModel->add($menuData)) {
                 $installer->back();
                 throw new VSException(
                     "Có lỗi xảy ra trong quá trình thêm menu item",
@@ -537,7 +537,7 @@ class VSModuleModel extends VSModelBackend
                 'admin_menus_status'    => 1,
             );
 
-            if (!$parentMenuId = $menuModel->insertMenu($parentMenuData)) {
+            if (!$parentMenuId = $menuModel->add($parentMenuData)) {
                 throw new VSException(
                     "Có lỗi xảy ra trong quá trình thêm admin menu gốc cho module",
                     'module_insert_vcmsother_error'
@@ -557,7 +557,7 @@ class VSModuleModel extends VSModelBackend
             'admin_menus_status'    => 1,
         );
 
-        if (!$menuModel->insertMenu($menuData)) {
+        if (!$menuModel->add($menuData)) {
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình tạo menu cho module",
                 'module_insert_menu_error'

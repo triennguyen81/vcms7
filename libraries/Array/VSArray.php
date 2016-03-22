@@ -3,18 +3,6 @@
  * Class VSArray
  */
 
-require_once VS_VENDOR_PATH . 'Arrayzy' . DS . 'src' . DS . 'Interfaces' . DS . 'ConvertibleInterface' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Arrayzy' . DS . 'src' . DS . 'Interfaces' . DS . 'DebuggableInterface' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Arrayzy' . DS . 'src' . DS . 'Interfaces' . DS . 'DoubleEndedQueueInterface' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Arrayzy' . DS . 'src' . DS . 'Interfaces' . DS . 'SortableInterface' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Arrayzy' . DS . 'src' . DS . 'Interfaces' . DS . 'TraversableInterface' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Arrayzy' . DS . 'src' . DS . 'Traits' . DS . 'ConvertibleTrait' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Arrayzy' . DS . 'src' . DS . 'Traits' . DS . 'DebuggableTrait' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Arrayzy' . DS . 'src' . DS . 'Traits' . DS . 'DoubleEndedQueueTrait' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Arrayzy' . DS . 'src' . DS . 'Traits' . DS . 'SortableTrait' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Arrayzy' . DS . 'src' . DS . 'Traits' . DS . 'TraversableTrait' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Arrayzy' . DS . 'src' . DS . 'AbstractArray' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Arrayzy' . DS . 'src' . DS . 'ArrayImitator' . PHP_EXT;
 require_once VS_VENDOR_PATH . 'utilphp' . DS . 'src' . DS . 'utilphp' . DS . 'util' . PHP_EXT;
 require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Arr' . PHP_EXT;
 use Arrayzy\ArrayImitator as A;

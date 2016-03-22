@@ -51,7 +51,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
         $menuTitle = $this->request->post('admin_menus_title');
 
         try {
-            $this->model->updateMenu($menuId,$menuData);
+            $this->model->edit($menuId,$menuData);
             $msg = sprintf($this->lang->t('adminmenu_edit_success',"Menu %s (#%d) được cập nhật thành công"),
                     $menuTitle,$menuId);
             $this->setMessage($msg);
@@ -109,7 +109,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
         }
 
         try {
-            $this->model->insertMenu($menuData);
+            $this->model->add($menuData);
             $msg = $this->lang->t('adminmenu_add_success',"Thêm menu mới thành công");
             $this->setMessage($msg);
             VSRedirect::to('adminmenu');
