@@ -88,11 +88,11 @@ class VSDatabase
      */
     public function addColumn($tableName = "", $properties = array()) {
         $sqlString = "ALTER TABLE ".$tableName." ADD COLUMN `".$properties['name']."` ".$properties['type'].
-            (empty($properties['unsigned'])?" UNSIGNED":"").
-            (empty($properties['zerofill'])?" ZEROFILL":"").
-            (empty($properties['notnull'])?" NOT NULL":"").
-            (empty($properties['after'])?" AFTER `".$properties['after']."`":"").
-            (empty($properties['index'])?", ADD".($properties['unique']?" UNIQUE":"")." INDEX `".$properties['index']."` (`".$properties['name']."` ASC)":"");
+            (!empty($properties['unsigned'])?" UNSIGNED":"").
+            (!empty($properties['zerofill'])?" ZEROFILL":"").
+            (!empty($properties['notnull'])?" NOT NULL":"").
+            (!empty($properties['after'])?" AFTER `".$properties['after']."`":"").
+            (!empty($properties['index'])?", ADD".($properties['unique']?" UNIQUE":"")." INDEX `".$properties['index']."` (`".$properties['name']."` ASC)":"");
 
         return self::$__db->query($sqlString);
     }
