@@ -36,47 +36,49 @@ class VSVirtualBackendController extends VSControllerBackend
     public function postEdit()
     {
         if ($this->request->post('cancel')) {
-            VSRedirect::to('helper');
+            VSRedirect::to('virtual');
             return;
         }
 
-        $helpers = $this->model->getAll();
-        $this->validate->filterRules(array(
-            'helpers_content' => 'basic_tags',
+        $list = $this->model->getAll();
+        $paging = $this->model->getPagingElements();
+        $aliasModules = VSArray::getAliasModules();
+
+        $data = $this->validate->run($this->request->post(), array(
+            'virtuals_name'             => 'required',
+            'virtuals_class'             => 'required',
+            'virtuals_parent_class'     => 'required',
         ));
 
-        $helperData = $this->validate->run($this->request->post(), array(
-            'helpers_title' => 'required',
-            'helpers_path'  => 'required',
-        ), false);
-
-        if ($helperData === false) {
+        if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('virtual/index', array(
-                'helperdata' => $this->model->getEntity($this->request->post()),
-                'helpers'    => $helpers,
+                'data' => $this->model->getEntity($this->request->post()),
+                'list'    => $list,
                 'edit'       => true,
                 'paging'     => $paging,
+                'modules' => $aliasModules
             ));
             return;
         }
 
-        $helperId = $this->request->post('helpers_id');
+        $id = $this->request->post('virtuals_id');
 
         try {
-            $helper = $this->model->getItem($helperId);
-            $this->model->edit($helperId, $helperData);
-            $msg = sprintf($this->lang->t('virtual_edit_success', "Nội dung hướng dẫn %s (#%d) được cập nhật thành công"),
-                $helper->getTitle(), $helperId);
+            $item = $this->model->getItem($id);
+            $this->model->edit($id, $data);
+            $msg = sprintf($this->lang->t('virtual_edit_success', "Module ảo %s (#%d) được cập nhật thành công"),
+                $item->getName(), $id);
             $this->setMessage($msg);
-            VSRedirect::to('helper');
+            VSRedirect::to('virtual');
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('virtual/index', array(
-                'helperdata' => $helperData,
-                'helpers'    => $helpers,
+                'data' => $this->model->getEntity($data),
+                'list'    => $list,
                 'edit'       => true,
                 'paging'     => $paging,
+                'modules' => $aliasModules
             ));
         }
     }
@@ -90,15 +92,17 @@ class VSVirtualBackendController extends VSControllerBackend
             $item  = $this->model->getItem($id);
             $list = $this->model->getAll();
             $paging  = $this->model->getPagingElements();
+            $aliasModules = VSArray::getAliasModules();
             $this->view->render('virtual/index', array(
                 'list'    => $list,
                 'data' => $item,
                 'edit'       => true,
                 'paging'     => $paging,
+                'modules'   => $aliasModules
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            VSRedirect::to('helper');
+            VSRedirect::to('virtual');
         }
     }
 

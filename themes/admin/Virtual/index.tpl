@@ -61,20 +61,7 @@
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{{ LANG.t('virtual_current_list',"Danh sách đường dẫn") }}</h3>
-            <div class="col-md-6 pull-right">
-                <form method="post" action="{{ MODULE_URL }}search">
-                    <div class="col-md-2">
-                        <label>{{ LANG.t('virtual_search',"Tìm kiếm") }}</label>
-                    </div>
-                    <div class="col-md-8">
-                        <input name="keyword" type="text" class="form-control" placeholder="{{ LANG.t('virtual_search_placeholder',"Nhập vào đường dẫn") }}" />
-                    </div>
-                    <div class="col-md-2">
-                        <button class="btn btn-primary">{{ LANG.t('virtual_btn_search',"Tìm") }}</button>
-                    </div>
-                </form>
-            </div>
+            <h3 class="box-title">{{ LANG.t('virtual_current_list',"Danh sách module") }}</h3>
         </div>
         <div class="box-body no-padding">
             <table class="table table-responsive table-hover table-striped">
