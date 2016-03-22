@@ -15,6 +15,7 @@ class VSView
     public static $loadPath = '';
     public static $hasCache = 'no';
     private static $__breadcrumb = array();
+    public static $output = "";
 
     /**
      * GetInstance
@@ -82,7 +83,7 @@ class VSView
             $functionName = str_replace($value, "", $functionName);
         }
         $moduleName = VSString::getModuleName($className);
-        $baseModule = VSString::getModuleURI($moduleName);
+        $baseModule = VSString::getModuleURI(VSRequest::vs(0));
         VSSession::set('MODULE_NAME', strtolower($moduleName));
         self::addGlobal('BASE_MODULE', $baseModule);
         if (defined('VS_ADMIN')) {

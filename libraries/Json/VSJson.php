@@ -26,7 +26,7 @@ use Webmozart\Json\JsonEncoder;
 
 class VSJson {
 	private static $__instance = null;
-
+	private static $__decoded = array();
 	/**
 	 * GetInstance
 	 * @return $__instance
@@ -44,11 +44,19 @@ class VSJson {
 	}
 
 	public static function decode($path, $type = JsonDecoder::ASSOC_ARRAY) {
+		// Make caching array
+		$key = VSString::getLastElement($path);
+
+		if(isset(self::$__decoded[$key])) return self::$__decoded[$key];
+
 		$decoder = new JsonDecoder();
 		$decoder->setObjectDecoding($type);
 
 		// Read JSON file
-		return $decoder->decodeFile($path);
+		$result = $decoder->decodeFile($path);
+		self::$__decoded[$key] = $result;
+
+		return $result;
 	}
 
 	public static function encode($data, $path) {

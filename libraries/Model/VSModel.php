@@ -366,6 +366,11 @@ class VSModel
                 $loadClass = VSString::getModelName($argument);
             } else {
                 $callerClass = get_class($argument);
+                // Adding to call real modal
+                if($callerClass != 'VSVirtualBackendController') {
+                    $callerClass = str_replace('Virtual','',$callerClass);
+                }
+
                 $loadClass   = VSString::getModelName($callerClass);
                 $modelPath   = VSString::getModelPath($loadClass);
             }

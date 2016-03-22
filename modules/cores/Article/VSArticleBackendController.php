@@ -52,7 +52,7 @@ class VSArticleBackendController extends VSControllerBackend
     {
         $list       = $this->model->getAll();
         $paging     = $this->model->getPagingElements();
-        $categories = $this->categoryModel->getModuleCategories($this);
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         $this->view->make(array(
             'list'       => $list,

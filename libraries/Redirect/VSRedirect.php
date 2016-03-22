@@ -39,6 +39,13 @@ class VSRedirect
      */
     public static function to($path)
     {
+        // Checking for virtual module
+        $moduleName = current(explode("/",$path));
+        $replace = VSRequest::vs(0);
+        if($replace != $moduleName) {
+            $path = str_replace($moduleName,$replace,$path);
+        }
+
         if (strpos($path, VSRequest::scheme(), 0)) {
             header("location: " . $path);
             exit();

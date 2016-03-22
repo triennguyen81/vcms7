@@ -19,7 +19,7 @@ $actionName     = $actionName ? $actionName : 'index';
 // echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
 
 // Check admin login
-$adminModel       = VSModel::getInstance()->load('VSAdminModel');
+$adminModel       = VSModel::getInstance()->load('Admin');
 $adminLoginStatus = $adminModel->authenticate();
 $noLoginRequired  = array('login', 'postLogin', 'forgotpass', 'postExisted', 'postForgotpass', 'resetpass', 'postResetpass');
 if ($adminLoginStatus === false && (!in_array($actionName, $noLoginRequired))) {
@@ -45,22 +45,29 @@ if ($adminLoginStatus === true) {
     }
 
     // Check if module is installed
-    $moduleModel = VSModel::getInstance()->load('VSModuleModel');
-    $moduleName  = VSString::getModuleName($controllerName);
+    $moduleModel = VSModel::getInstance()->load('Module');
+    $moduleName  = VSRequest::vs(0);
     if (!$moduleModel->checkInstall($moduleName)
         && $controllerName != 'VSAdminBackendController'
         && $controllerName != 'VSModuleBackendController') {
-        VSControllerBackend::getInstance()->setErrors(sprintf(VSLanguageBackend::getInstance()->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
-        if ($admin->hasPermission('module/install')) {
-            VSRedirect::to('module/install');
-        } else {
-            VSRedirect::to('admin');
+        // Check if module is virtual
+        $virtualModel = VSModel::getInstance()->load('Virtual');
+        if($virtualModel->hasModule($moduleName)) {
+            $controllerName = "VSVirtualBackendController";
+            $actionName = $moduleName;
         }
-
+        else {
+            VSControllerBackend::getInstance()->setErrors(sprintf(VSLanguageBackend::getInstance()->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
+            if ($admin->hasPermission('module/install')) {
+                VSRedirect::to('module/install');
+            } else {
+                VSRedirect::to('admin');
+            }
+        }
     }
     // Load admin menu
     if ($moduleModel->checkInstall('Adminmenu')) {
-        $adminMenus = VSModel::getInstance()->load('VSAdminmenuModel')->getAll(true, true);
+        $adminMenus = VSModel::getInstance()->load('Adminmenu')->getAll(true, true);
         VSView::getInstance()->addGlobal('MENU', $adminMenus);
     }
 

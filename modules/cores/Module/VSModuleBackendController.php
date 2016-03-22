@@ -95,7 +95,7 @@ class VSModuleBackendController extends VSControllerBackend
 
         // Get module item
         try {
-            $moduleItem = $this->model->getModule($moduleId);
+            $moduleItem = $this->model->getItem($moduleId);
         } catch (VSException $e) {
             VSRedirect::to('module');
             return;
@@ -146,7 +146,7 @@ class VSModuleBackendController extends VSControllerBackend
 
         try {
             $modules                           = $this->model->getAll();
-            $moduleItem                        = $this->model->getModule($moduleId);
+            $moduleItem                        = $this->model->getItem($moduleId);
             $moduleData                        = $moduleItem->getMappingData();
             $moduleData['modules_id']          = $moduleItem->getId();
             $moduleData['modules_title']       = $moduleItem->getTitle();
@@ -207,7 +207,7 @@ class VSModuleBackendController extends VSControllerBackend
         $modules  = $this->model->getAll();
 
         try {
-            $module     = $this->model->getModule($moduleId);
+            $module     = $this->model->getItem($moduleId);
             $moduleName = $module->getTitle();
 
             $action     = $status ? 'enable' : 'disable';

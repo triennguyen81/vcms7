@@ -68,6 +68,18 @@ class VSArray
         return $libraryNames;
     }
 
+    public static function getAliasModules() {
+        $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
+        $modules        = VSJson::decode($moduleJsonPath);
+        return $modules['allow_alias'];
+    }
+
+    public static function getCoreModules() {
+        $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
+        $modules        = VSJson::decode($moduleJsonPath);
+        return $modules['modules_cores'];
+    }
+
     public static function getModuleNames($className)
     {
         $moduleName  = VSString::getModuleName($className);
@@ -91,23 +103,21 @@ class VSArray
 
     public static function getModulePaths($moduleName, $className = '')
     {
-        $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
-        $modules        = VSJson::decode($moduleJsonPath);
-        if (empty($modules['modules_cores']) || !is_array($modules['modules_cores'])) {
+        $coreModules = self::getCoreModules();
+        if (empty($coreModules) || !is_array($coreModules)) {
             return;
         }
-        $modules_cores = $modules['modules_cores'];
         $paths         = array();
         if (is_array($moduleName)) {
             foreach ($moduleName as $key => $value) {
-                if (in_array($value, $modules_cores)) {
+                if (in_array($value, $coreModules)) {
                     $paths[] = VS_CORE_PATH . $value . DS . (!empty($className) ? $className . PHP_EXT : '');
                 }
                 $paths[] = VS_EXTEND_PATH . $value . DS . (!empty($className) ? $className . PHP_EXT : '');
             }
             return $paths;
         }
-        if (in_array($moduleName, $modules_cores)) {
+        if (in_array($moduleName, $coreModules)) {
             $paths[] = VS_CORE_PATH . $moduleName . DS . (!empty($className) ? $className . PHP_EXT : '');
         }
         $paths[] = VS_EXTEND_PATH . $moduleName . DS . (!empty($className) ? $className . PHP_EXT : '');
