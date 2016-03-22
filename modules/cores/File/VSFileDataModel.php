@@ -27,4 +27,22 @@ class VSFileDataModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
     }
+
+    public function getFileData($id, $model)
+    {
+        $list = $this->get(
+            array($this->_fieldPrefix . 'files_id'),
+            array(
+                $this->_fieldPrefix . 'object_type' => $model,
+                $this->_fieldPrefix . 'item_id'     => $id,
+            )
+        );
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $data[] = $v[$this->_fieldPrefix . 'files_id'];
+        }
+
+        return $data;
+    }
 }
