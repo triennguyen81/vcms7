@@ -1,6 +1,7 @@
 <?php
 /**
  * Class VSEntity
+ * @author BabyWolf (Tony Nguyen)
  */
 
 class VSEntity
@@ -240,6 +241,11 @@ class VSEntity
         return $mappingData;
     }
 
+    /**
+     * Get entity name from entity path.
+     * @param $entityPath (string) - path to entity.
+     * @return string - name of entity.
+     */
     public function getEntityName($entityPath = "")
     {
         $parts      = explode(DS, $entityPath);
@@ -247,6 +253,52 @@ class VSEntity
         $entityName = strstr($fileName, ".", true);
 
         return $entityName;
+    }
+
+    /**
+     * Parse a class name to entity name.
+     * @param $className (string) - a class name want to parse.
+     * @return string - Name of entity.
+     */
+    public static function parse($className="") {
+        if (strpos($className, ENTITY) !== false) {
+            return $className;
+        }
+
+        $entityName = str_replace(array(CONTROLLER, MODEL, BACKEND, FRONTEND), '', $className) . ENTITY;
+
+        return $entityName;
+    }
+
+    /**
+     * Get entity path.
+     * @param $className (string) - Name of class to identify its entity.
+     * @return string - Path to entity include file name.
+     */
+    public static function getEntityPath($className = "")
+    {
+        $entityName = self::parse($className);
+
+        $reflector = new ReflectionClass($className);
+
+        // First check if entity is in same folder with model called it
+        $callerPath = VSDir::getPath($reflector->getFileName());
+        $entityPath = $callerPath . DS . $entityName . PHP_EXT;
+
+        if (file_exists($entityPath)) {
+            return $entityPath;
+        }
+
+        // If not, check if entity is in same folder with parent model
+        $parentClass = $reflector->getParentClass();
+        $parentPath  = VSDir::getPath($parentClass->getFileName());
+        $entityPath  = $parentPath . DS . $entityName . PHP_EXT;
+        if (file_exists($entityPath)) {
+            return $entityPath;
+        }
+
+        // Still not exists? Just gen VSEntity
+        return VS_LIBS_PATH . ENTITY . DS . VS . ENTITY . PHP_EXT;
     }
 
     /**
@@ -267,7 +319,7 @@ class VSEntity
 
         // Getting entity path
         $callerClass = get_class($object);
-        $entityPath  = VSFile::getEntityPath($callerClass);
+        $entityPath  = $this->getEntityPath($callerClass);
         if (!empty($customEntity)) {
             $entityClass = $customEntity;
         } else {

@@ -7,6 +7,7 @@ require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 class VSMenuEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
+    protected $_object = null;
 
     /**
      * GetInstance
@@ -27,7 +28,13 @@ class VSMenuEntity extends VSBinaryTreeEntity
         parent::__construct();
     }
 
-    public function getPath() {
+    /**
+     * Getting object of menu, in somecase to access its data.
+     * @return instance of VSEntity - object linked by menu.
+     */
+    public function getObject() {
+        if($this->_object instanceof VSEntity) return $this->_object;
+
         try {
             $objectType = $this->getObjectType();
             // Special case
@@ -42,7 +49,17 @@ class VSMenuEntity extends VSBinaryTreeEntity
             }
 
             $item = $model->getItem($this->getItemId());
-            return $item->getItemSlug();
+            $this->_object = $item;
+        }
+        catch(VSException $e) { return null; }
+
+        return $this->_object;
+    }
+
+    public function getPath() {
+        try {
+            $obj = $this->getObject();
+            if(!empty($obj)) $obj->getItemSlug();
         }
         catch(VSException $e) {
             return '';

@@ -12,34 +12,16 @@ class VSFile
         mkdir($folder, $mode, $recursive);
     }
 
-    public static function getEntityPath($className = "")
+    /**
+     * Get path of a class name.
+     * @param $className (string) - Class name want to get path.
+     * @return string - path to file name hold the class.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public static function getClassPath($className = "")
     {
-        $entityName = VSString::getEntityName($className);
-
-        $reflector = new ReflectionClass($className);
-
-        // First check if entity is in same folder with model called it
-        $callerPath = VSDir::getPath($reflector->getFileName());
-        $entityPath = $callerPath . DS . $entityName . PHP_EXT;
-
-        if (file_exists($entityPath)) {
-            return $entityPath;
-        }
-
-        // If not, check if entity is in same folder with parent model
-        $parentClass = $reflector->getParentClass();
-        $parentPath  = VSDir::getPath($parentClass->getFileName());
-        $entityPath  = $parentPath . DS . $entityName . PHP_EXT;
-        if (file_exists($entityPath)) {
-            return $entityPath;
-        }
-
-        // Still not exists? Just gen VSEntity
-        return VS_LIBS_PATH . ENTITY . DS . VS . ENTITY . PHP_EXT;
-    }
-
-    public static function getClassPath($className)
-    {
+        if(empty($className)) return "";
+        
         $reflector = new ReflectionClass($className);
         return $reflector->getFileName();
     }

@@ -12,6 +12,7 @@ class VSDir
      * Get the path to directory of a file.
      * @param $filePath (string) - a path to file
      * @return string - path of directory that hold the file
+     * @author BabyWolf (Tony Nguyen)
      */
     public static function getPath($filePath = "")
     {
@@ -22,6 +23,7 @@ class VSDir
      * Get path to directory that hold a class
      * @param $className (string) - Class name to get directory path
      * @return string - path to directory that hold class
+     * @author BabyWolf (Tony Nguyen)
      */
     public static function getClassPath($className = "")
     {

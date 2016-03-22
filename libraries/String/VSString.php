@@ -49,7 +49,7 @@ class VSString
      * @param $format (string) - Format of string, must have %s as variable will be replaced with values.
      * @return string - String wrapped with prefix.
      */
-    public static function complexImplode($sep="",$values = array(),$format="") {
+    public static function implode($sep="",$values = array(),$format="") {
         $count = count($values);
         $string = trim(str_repeat($format.$sep,$count),$sep);
         $string = vsprintf($string,$values);
@@ -151,24 +151,6 @@ class VSString
         ), '', $className);
 
         return $libraryName;
-    }
-
-    /**
-     * GetEntityName
-     * @param  string $className
-     * @return string
-     */
-    public static function getEntityName($className = '')
-    {
-        if (strpos($className, ENTITY) !== false) {
-            return $className;
-        }
-
-        $entityName = str_replace(array(
-            BACKEND . CONTROLLER,
-            FRONTEND . CONTROLLER,
-            MODEL, BACKEND, FRONTEND), '', $className) . ENTITY;
-        return $entityName;
     }
 
     /**

@@ -121,9 +121,9 @@ class VSCategoryModel extends VSBinaryTree
     /**
      * Overwrite getItem method of VSModel
      */
-    public function getItem($id = 0)
+    public function getItem($id = 0,$reload=false)
     {
-        $item = parent::getItem($id);
+        $item = parent::getItem($id,$reload);
         if ($this->dataSetting) {
             $dataItem = $this->_dataModel->getCategoryData($item->getId());
             if ($dataItem !== false) {
