@@ -81,10 +81,23 @@ class VSDatabase
     }
 
     /**
+     * Get columns of a table.
+     * @param $tableName (string) - Name of table want to get columns.
+     * @return array - columns with name and data type.
+     * @author BabyWolf (Tony Nguyen)
+     */
+     public function getColumns($tableName="") {
+         if(empty($tableName)) return array();
+
+         return self::$__db->describe($tableName);
+     }
+
+    /**
      * Adding column to table
      * @param $tableName (string) - Table to add column
      * @param $properties (array) - Column properties: name, type, unsigned, zerofill, notnull, after, index, unique
      * @return boolean - false if error
+     * @author BabyWolf (Tony Nguyen)
      */
     public function addColumn($tableName = "", $properties = array()) {
         $sqlString = "ALTER TABLE ".$tableName." ADD COLUMN `".$properties['name']."` ".$properties['type'].

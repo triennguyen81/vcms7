@@ -93,13 +93,7 @@ class VSModel
      */
     public function getColumns()
     {
-        $dbName = VSConfig::getDatabase('database', 'backend');
-        $result = $this->__db->query(
-            "SELECT column_name AS name, column_type AS type FROM information_schema.columns
-            WHERE table_name = '" . $this->getTableName() . "' AND table_schema='".$dbName."'"
-        );
-
-        return $result;
+        return $this->__db->getColumns($this->_tableName);
     }
 
     /**

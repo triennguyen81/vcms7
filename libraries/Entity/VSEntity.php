@@ -332,18 +332,18 @@ class VSEntity
         $fieldPrefix = str_replace(TABLE_PREFIX, "", $object->getTableName());
         $columns     = array();
         $properties  = array();
-        foreach ($fieldMeta as $field) {
+        foreach ($fieldMeta as $field => $dataType) {
             $type = "string";
-            if ($field['type'] == 'tinyint(1)') {
+            if ($dataType == 'tinyint(1)') {
                 $type = "bool";
-            } elseif (strpos($field['type'], 'int') !== false) {
+            } elseif (strpos($dataType, 'int') !== false) {
                 $type = "number";
             }
 
-            $propertyName              = str_replace($fieldPrefix, "", $field['name']);
+            $propertyName              = str_replace($fieldPrefix, "", $field);
             $propertyName              = str_replace(" ", "", ucwords(str_replace("_", " ", $propertyName)));
             $properties[$propertyName] = $type;
-            $columns[$field['name']]   = $propertyName;
+            $columns[$field]   = $propertyName;
         }
         $entity->__setFieldPrefix($fieldPrefix);
         $entity->__setColumns($columns);
