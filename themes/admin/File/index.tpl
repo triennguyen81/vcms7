@@ -1,4 +1,4 @@
-{% extends isAjax ? 'ajax.tpl' : 'layout.tpl' %}
+{% extends 'layout.tpl' %}
 
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
@@ -23,8 +23,6 @@
 					<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_add_folder',"Add new folder") }}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}folder/{{ indexFolder.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_insert_folder_name',"Nhập tên thư mục") }}">
 						<i class="fa fa-plus"></i> <i class="fa fa-folder-open"></i>
 					</button>
-					{#<button class="btn btn-primary" data-remote="{{ MODULE_URL }}popup" data-toggle="lightbox" data-width="960">Chọn file</button>#}
-					<a class="btn btn-primary venobox" href="{{ MODULE_URL }}popup" data-type="iframe">Chọn file</a>
 				</form>
 			</div><!-- .pull-left -->
 			<div class="pull-right">

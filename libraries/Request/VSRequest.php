@@ -49,8 +49,11 @@ class VSRequest
     protected static $formats = array(
         'html' => array('text/html', 'application/xhtml+xml'),
         'txt'  => array('text/plain'),
-        'js'   => array('application/javascript',
-            'application/x-javascript', 'text/javascript'),
+        'js'   => array(
+            'application/javascript',
+            'application/x-javascript',
+            'text/javascript',
+        ),
         'css'  => array('text/css'),
         'json' => array('application/json', 'application/x-json'),
         'xml'  => array('text/xml', 'application/xml',
@@ -103,14 +106,16 @@ class VSRequest
     private static function __setVS()
     {
         $vsParam = self::get('vs');
-        if(!defined('VS_ADMIN')) $vsParam = VSPath::getInstance()->getReal($vsParam);
+        if (!defined('VS_ADMIN')) {
+            $vsParam = VSPath::getInstance()->getReal($vsParam);
+        }
+
         if (empty($vsParam)) {
             self::$__vsString = "";
-            self::$__vs = array();
-        }
-        else {
+            self::$__vs       = array();
+        } else {
             self::$__vsString = $vsParam;
-            self::$__vs = explode(SLASH, $vsParam);
+            self::$__vs       = explode(SLASH, $vsParam);
         }
     }
 
