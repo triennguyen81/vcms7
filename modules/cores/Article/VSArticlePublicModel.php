@@ -41,10 +41,10 @@ class VSArticlePublicModel extends VSModelPublic
             $this->_fieldPrefix . 'status' => 1,
         );
 
-        $categoryId = intval($categoryId);
-        if(!empty($categoryId)) {
-            $where[$this->_fieldPrefix.'categories_id'] = $categoryId;
-        }
+        // $categoryId = intval($categoryId);
+        // if(!empty($categoryId)) {
+        //     $where[$this->_fieldPrefix.'categories_id'] = $categoryId;
+        // }
 
         $data     = $this->get(array(), $where, "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,'.$limit);
         $articles = array();

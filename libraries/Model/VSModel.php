@@ -205,7 +205,7 @@ class VSModel
      */
     protected function get($columns = array(), $where = array(), $sql = '')
     {
-        if(!empty($this->_entity)) {
+        if(!empty($this->_entity) && defined('VS_ADMIN')) {
             if($this->_entity->hasField('virtual')) {
                 $where[$this->_fieldPrefix.'virtual'] = VSRequest::vs(0);
             }
