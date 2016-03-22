@@ -269,7 +269,9 @@ class VSModuleModel extends VSModelBackend
         $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
 
         $menuItems = $installer->getMenuItems();
-        if(empty($menuItems)) return;
+        if (empty($menuItems)) {
+            return;
+        }
 
         $menuTitle = $menuItems['title'][0];
         $menuIcon  = 'fa-' . $menuItems['icon'][0];
@@ -294,12 +296,12 @@ class VSModuleModel extends VSModelBackend
             );
         }
 
-        foreach (array_slice($menuItems['title'],1) as $key => $title) {
+        foreach (array_slice($menuItems['title'], 1) as $key => $title) {
             $menuData = array(
                 'admin_menus_title'     => $title,
                 'admin_menus_parent_id' => $menuId,
-                'admin_menus_path'      => $menuItems['path'][$key+1],
-                'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key+1],
+                'admin_menus_path'      => $menuItems['path'][$key + 1],
+                'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key + 1],
                 'admin_menus_order'     => ($key - 1),
                 'admin_menus_status'    => 1,
             );
@@ -436,7 +438,7 @@ class VSModuleModel extends VSModelBackend
         $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
         // Getting extends modules
         $moduleDirs = VSDir::all($this->__extendPath);
-        $modules    = array_diff(array_merge($coreModules, $moduleDirs),$installedClass);
+        $modules    = array_diff(array_merge($coreModules, $moduleDirs), $installedClass);
 
         $uninstalledModules = array();
         foreach ($modules as $moduleName) {
@@ -630,7 +632,7 @@ class VSModuleModel extends VSModelBackend
             return false;
         }
 
-        $result = $this->count($this->_fieldPrefix . "class = '".ucfirst($moduleClass)."'");
+        $result = $this->count($this->_fieldPrefix . "class = '" . ucfirst($moduleClass) . "'");
 
         if ($result == 1) {
             return true;
@@ -666,7 +668,10 @@ class VSModuleModel extends VSModelBackend
 
         foreach ($modulesData as $k => $v) {
             $moduleItem = clone $this->_entity->init($v);
-            if($checkUpdate) $moduleItem->checkUpdate();
+            if ($checkUpdate) {
+                $moduleItem->checkUpdate();
+            }
+
             $this->_items[$moduleItem->getId()] = $moduleItem;
         }
 

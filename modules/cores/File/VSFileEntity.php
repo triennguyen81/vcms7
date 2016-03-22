@@ -40,8 +40,8 @@ class VSFileEntity extends VSEntity
         $ext = $this->getExtension();
 
         if (in_array($ext, $this->__imageExts)) {
-            $fileName   = $this->__getFileName();
-            $thumbName  = $this->__getFileName("-{$width}x{$height}");
+            $fileName   = $this->getFileName();
+            $thumbName  = $this->getFileName("-{$width}x{$height}");
             $folderPath = str_replace('-', DS, $this->getRealFolder());
             $folderUrl  = str_replace('-', SLASH, $this->getRealFolder());
             $thumbPath  = VS_UPLOAD_FILES_PATH . $folderPath . DS . IMAGE_THUMBS;
@@ -67,7 +67,26 @@ class VSFileEntity extends VSEntity
         return '';
     }
 
-    private function __getFileName($suffix = '', $prefix = '')
+    public function getImageUrl()
+    {
+        $ext = $this->getExtension();
+
+        if (in_array($ext, $this->__imageExts)) {
+            $fileName   = $this->getFileName();
+            $folderPath = str_replace('-', DS, $this->getRealFolder());
+            $folderUrl  = str_replace('-', SLASH, $this->getRealFolder());
+            $imgPath    = VS_UPLOAD_FILES_PATH . $folderPath . DS . $fileName;
+            $imgUrl     = VS_UPLOAD_FILES_URL . $folderUrl . SLASH . $fileName;
+
+            if (is_file($imgPath) && file_exists($imgPath)) {
+                return $imgUrl;
+            }
+        }
+
+        return '';
+    }
+
+    public function getFileName($suffix = '', $prefix = '')
     {
         return $prefix . $this->getName() . $suffix . '.' . $this->getExtension();
     }

@@ -16,7 +16,7 @@
                 {% else %}{{ LANG.t('categories_edit_title',"Chỉnh sửa Danh mục: ") }} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
         </div>
-        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post" enctype="multipart/form-data">
+        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}/{{ module }}" method="post" enctype="multipart/form-data">
             {% if data.getId %}<input type="hidden" id="categories_id" name="categories_id" value="{{ data.getId }}" />{% endif %}
             <div class="box-body">
                 <div class="form-group">
@@ -34,10 +34,6 @@
                         <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getCategoryTitle() }}</option>
                         {% endfor %}
                     </select>
-                </div>
-                <div class="form-group">
-                    <label for="categories_key">{{ LANG.t('categories_key','Khóa') }}</label>
-                    <input type="text" class="form-control" id="categories_key" name="categories_key" placeholder="" value="{{ data.getKey }}"/>
                 </div>
                 <div class="form-group">
                     <label for="categories_intro">{{ LANG.t('categories_intro','Intro') }}</label>
@@ -63,8 +59,7 @@
                         </div>
                     </div>
                 </div>
-                {% if data.getId %}<input type="hidden" id="categories_id" name="categories_id" value="{{ data.getId }}" />{% endif %}
-                {% if dataSetting %}
+                {% if datasetting %}
                 {% include 'Category/categorydata.tpl' %}
                 {% endif %}
                 </div>
@@ -133,6 +128,7 @@ var options = {
     onChange: function( cEl )
     {
         var items = $('#menu-items').sortableListsToArray();
+        console.log(items)
         var item;
         var url = "{{ MODULE_URL }}move";
         items.forEach(function(entry) {
