@@ -388,6 +388,13 @@ class VSFileBackendController extends VSControllerBackend
             case 'image':
                 $listFileData = $this->model->getByListIds($this->modelData->getFileData($model, $itemId));
                 $listFiles    = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png')));
+
+                foreach ($listFiles as $k => $v) {
+                    if (array_key_exists($k, $listFileData)) {
+                        unset($listFiles[$k]);
+                    }
+                }
+
                 break;
         }
 
@@ -443,9 +450,15 @@ class VSFileBackendController extends VSControllerBackend
             foreach ($postData['chkId'] as $v) {
                 $this->modelData->addFileData(intval($v), $model, $itemId);
             }
-        }
 
-        $this->setMessage(sprintf($this->lang->t(VSRequest::vs(0) . '_data_add_sucess', 'Thêm file vào #%d thành công'), $itemId));
+            $this->setMessage(sprintf($this->lang->t(VSRequest::vs(0) . '_data_add_sucess', 'Thêm file vào #%d thành công'), $itemId));
+        } elseif (isset($postData['action_multi_delete_data'])) {
+            foreach ($postData['chkId'] as $v) {
+                $this->modelData->deleteFileData(intval($v), $model, $itemId);
+            }
+
+            $this->setMessage(sprintf($this->lang->t(VSRequest::vs(0) . '_data_delete_sucess', 'Xóa file của đối tượng #%d thành công'), $itemId));
+        }
 
         VSRedirect::to(VSRequest::vs(0) . "/popup/$type/$model/$itemId/folder/$folderId");
     }

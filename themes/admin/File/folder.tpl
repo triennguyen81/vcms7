@@ -37,7 +37,7 @@ $(document).ready(function() {
             notie.alert(3, "Request failed: " + textStatus, 3);
         });
 
-        // location.reload();
+        location.reload();
 	});
 });
 </script>
