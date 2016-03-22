@@ -1,5 +1,8 @@
 {% extends 'ajax.tpl' %}
+
+{% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
+<link rel="stylesheet" type="text/css" href="{{ VENDOR_THEME_URL }}venobox/venobox.css">
 <style type="text/css">
 	.file_image img{
 		max-width: 100px
@@ -11,13 +14,13 @@
 	<div class="box box-info">
         <div class="box-header with-border">
 			<div class="pull-left">
-				<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload" enctype="multipart/form-data">
+				<form id="form_upload_files" method="post" action="{{ url }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
 					<div class="btn btn-default btn-file">
 						<i class="fa fa-upload"></i> {{ LANG.t(REQUEST.vs(0) ~ '_upload_file',"Tải file") }}
 						<input id="files_to_upload" type="file" name="files[]" multiple="">
 					</div>
 
-					<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_add_folder',"Add new folder") }}">
+					<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_add_folder',"Add new folder") }}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}folder/{{ indexFolder.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_insert_folder_name',"Nhập tên thư mục") }}">
 						<i class="fa fa-plus"></i> <i class="fa fa-folder-open"></i>
 					</button>
 				</form>
@@ -42,6 +45,45 @@
 					<th>{{ LANG.t('global_date', 'Date') }}</th>
 					<th>{{ LANG.t('global_action', 'Action') }}</th>
 				</tr>
+				{% if not isRoot %}
+					<tr>
+						<td></td>
+						<td colspan="6">
+							<a href="{{ url }}/folder/{{ indexFolder.getParentId }}">
+								<i class="fa fa-long-arrow-left fa-3x"></i><br/>
+								{{ LANG.t('global_back', 'Quay lại')}}
+							</a>
+						</td>
+					</tr>
+				{% endif %}
+				{% for folder in listFolder %}
+					<tr>
+						<td></td>
+						<td>
+							<a href="{{ url }}/folder/{{ folder.getId }}">
+								<i class="fa fa-folder fa-3x text-warning"></i>
+							</a>
+						</td>
+						<td>
+							<a href="{{ url }}/folder/{{ folder.getId }}">
+								{{ folder.getTitle }}
+							</a>
+						</td>
+						<td>{{ LANG.t(REQUEST.vs(0) ~ '_folder_type', 'Thư mục') }}</td>
+						<td></td>
+						<td>{{ folder.getDateTimeCreated }}</td>
+						<td>
+							<div class="btn-group pull-right">
+								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFolder/{{ folder.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}">
+									<i class="fa fa-edit"></i>
+								</a>
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objid="{{ folder.getId }}" data-objname="{{ folder.getTitle }}" data-objact="deleteFolder" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_folder', 'Xóa thư mục') }}">
+									<i class="fa fa-close">&nbsp;</i>
+								</a>
+							</div>
+						</td>
+					</tr>
+				{% endfor %}
 				{% for file in items %}
 					<tr>
 						<td>
@@ -54,23 +96,44 @@
 						<td>{{ file.getExtension }}</td>
 						<td>{{ file.getSizeFormatBytes }}</td>
 						<td>{{ file.getDateTimeCreated }}</td>
-						<td></td>
+						<td>
+							<div class="btn-group pull-right">
+								{% if file.getImageUrl %}
+									<a href="{{ file.getImageUrl }}" class="btn btn-success" data-toggle="lightbox" data-gallery="file_images" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
+										<i class="fa fa-eye"></i>
+									</a>
+								{% endif %}
+								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
+									<i class="fa fa-edit "></i>
+								</a>
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}delete/{{ file.getId }}/folder/{{ file.getCategoriesId }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
+									<i class="fa fa-close">&nbsp;</i>
+								</a>
+							</div>
+						</td>
 					</tr>
 				{% endfor %}
 			</table>
 		</div><!-- .box-body -->
 		<div class="box-footer">
-
+			<div class="btn-group">
+                <button name="action_multi_select" class="btn btn-info" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}">
+                	<i class="fa fa-check"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_select', "Chọn") }}
+                </button>
+            </div>
 		</div><!-- .box-footer -->
 	</div><!-- .box-info -->
 </div>
 {% endblock body %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
+<script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript"></script>
 <script type="text/javascript">
 checkAll();
 
 $(document).ready(function(){
+	$('.venobox').venobox();
+
 	$('#files_to_upload').change(function(){
 		var input = document.getElementById("files_to_upload");
 		var ul = document.getElementById("list_file_input");
