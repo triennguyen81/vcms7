@@ -38,6 +38,9 @@
         .mce-tinymce.mce-fullscreen{
             z-index: 9999
         }
+        .sidebar-mini.sidebar-collapse .main-header .logo > .logo-mini{
+            font-size: 15px
+        }
     </style>
     {% block custom_css %}{% endblock %}
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->

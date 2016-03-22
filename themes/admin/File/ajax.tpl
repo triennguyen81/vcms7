@@ -1,4 +1,12 @@
-<div class="row">
+{% extends 'ajax.tpl' %}
+{% block custom_css %}
+<style type="text/css">
+	.file_image img{
+		max-width: 100px
+	}
+</style>
+{% endblock custom_css %}
+{% block body %}
 <div class="col-md-12">
 	<div class="box box-info">
         <div class="box-header with-border">
@@ -56,8 +64,36 @@
 		</div><!-- .box-footer -->
 	</div><!-- .box-info -->
 </div>
-</div>
-{% include 'partials/global_js.tpl' %}
+{% endblock body %}
+{% block custom_js %}
+{% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
 checkAll();
+
+$(document).ready(function(){
+	$('#files_to_upload').change(function(){
+		var input = document.getElementById("files_to_upload");
+		var ul = document.getElementById("list_file_input");
+
+		while (ul.hasChildNodes()) {
+			ul.removeChild(ul.firstChild);
+		}
+
+		for (var i = 0; i < input.files.length; i++) {
+			var li = document.createElement("li");
+			li.setAttribute('class', 'list-group-item');
+			li.innerHTML = input.files[i].name;
+			ul.appendChild(li);
+		}
+
+		if(ul.hasChildNodes()) {
+			$('#start_upload').show();
+		}
+	});
+
+	$('#start_upload').click(function(){
+		$('#form_upload_files').submit();
+	});
+});
 </script>
+{% endblock custom_js %}

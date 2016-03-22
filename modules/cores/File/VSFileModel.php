@@ -28,9 +28,37 @@ class VSFileModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getAll($cateId = 0)
+    public function getAll($cateId)
     {
-        $list = $this->get(array(), array('files_categories_id' => $cateId), 'ORDER BY files_name');
+        $list = $this->get(
+            array(),
+            array($this->_fieldPrefix . 'categories_id' => $cateId),
+            'ORDER BY files_name'
+        );
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $item;
+        }
+
+        return $data;
+    }
+
+    public function getByExt($cateId, $listExts)
+    {
+        $orList = array();
+        foreach ($listExts as $v) {
+            $orList[] = $this->_fieldPrefix . "extension = ?";
+        }
+
+        $selectQuery = 'SELECT * FROM ' . $this->_tableName . ' WHERE '
+        . $this->_fieldPrefix . 'categories_id = ? '
+        . 'AND (' . implode(' OR ', $orList) . ') ' . 'ORDER BY files_name';
+
+        array_unshift($listExts, $cateId);
+
+        $list = $this->query($selectQuery, $listExts);
         $data = array();
 
         foreach ($list as $k => $v) {

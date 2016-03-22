@@ -2,7 +2,7 @@
     <!-- Logo -->
     <a href="{{ BASE_URL }}" target="_blank" class="logo">
         <!-- mini logo for sidebar mini 50x50 pixels -->
-        <span class="logo-mini"><b>A</b>LT</span>
+        <span class="logo-mini">VCMS</span>
         <!-- logo for regular state and mobile devices -->
         <span class="logo-lg"><b>{{ SETTING.s('global_cms_title', 'VCMS 6.0') }}</b></span>
     </a>
