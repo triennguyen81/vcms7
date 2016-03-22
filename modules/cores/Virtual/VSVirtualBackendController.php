@@ -111,7 +111,7 @@ class VSVirtualBackendController extends VSControllerBackend
 
         $aliasModules = VSArray::getAliasModules();
         $list = $this->model->getAll();
-        $paging = $this->getPagingElements();
+        $paging = $this->model->getPagingElements();
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));

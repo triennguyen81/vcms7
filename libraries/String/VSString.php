@@ -32,6 +32,10 @@ class VSString
         // parent::__construct();
     }
 
+    public static function getFirstElement($string = "", $sep="/") {
+        return current(explode($sep,$string));
+    }
+
     public static function getLastElement($string="",$sep="/") {
         return substr($string, strrpos($string, $sep)+1);
     }

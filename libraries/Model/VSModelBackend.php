@@ -72,6 +72,10 @@ class VSModelBackend extends VSModel
      */
     public function add($data = array())
     {
+        if($this->_entity->hasField('virtual')) {
+            $data[$this->_fieldPrefix.'virtual'] = VSRequest::vs(0);
+        }
+
         $this->_entity->init($data);
         $this->start();
         $itemId = $this->insert($this->_entity->getMappingData());
@@ -194,7 +198,7 @@ class VSModelBackend extends VSModel
                 throw $e;
             }
         }
-        
+
         $this->_editPath($oldItem);
 
         $this->end();
@@ -277,6 +281,17 @@ class VSModelBackend extends VSModel
             $this->back();
             throw $e;
         }
+    }
+
+    /**
+     * Adding column to table
+     * @param $properties (array) - Column properties: name, type, unsigned, zerofill, notnull, after, index, unique
+     * @return boolean - false if error
+     */
+    protected function addColumn($properties) {
+        $properties['name'] = $this->_fieldPrefix.$properties['name'];
+        $properties['after'] = $this->_fieldPrefix.$properties['after'];
+        return $this->__db->addColumn($this->_tableName,$properties);
     }
 
     /**

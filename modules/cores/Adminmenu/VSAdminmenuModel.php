@@ -37,12 +37,12 @@ class VSAdminmenuModel extends VSModelBackend
         return $this->count($this->_fieldPrefix.'parent_id='.$menuId);
     }
 
-    public function updateMenu($menuId = 0, $data = array())
+    public function edit($menuId = 0, $data = array())
     {
         $menuId = intval($menuId);
         $menuItem = $this->_entity->init($data);
 
-        if ($data[$this->_fieldPrefix.'parent_id'] == $menuId) {
+        if ($menuItem->getParentId() == $menuId) {
             throw new VSException(
                 "Menu id và parent id không thể trùng nhau",
                 'adminmenu_parent_error'
@@ -57,14 +57,7 @@ class VSAdminmenuModel extends VSModelBackend
             );
         }
 
-        $result = $this->update($menuItem->getMappingData(), array($this->_primaryKey => $menuItem->getId()));
-        if ($result === false) {
-            throw new VSException(
-                "Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu",
-                'adminmenu_update_error'
-            );
-        }
-
+        parent::edit($menuId,$data);
         $menuItem->setTitle($data[$this->_fieldPrefix.'title']);
 
         return true;
@@ -122,24 +115,15 @@ class VSAdminmenuModel extends VSModelBackend
         return $menuItem;
     }
 
-    public function insertMenu($data = array())
+    public function add($data = array())
     {
         $menuItem = clone $this->_entity->init($data);
 
         // Start transaction
         $this->start();
-        $menuId = $this->insert($menuItem->getMappingData());
-
-        if (!$menuId) {
-            $this->back();
-            throw new VSException(
-                "Có lỗi xảy ra trong quá trình insert menu",
-                'adminmenu_insert_error'
-            );
-        }
-
-        $menuItem->setId($menuId);
         try {
+            $menuId = parent::add($data);
+            $menuItem->setId($menuId);
             $menuItem->setTitle($data[$this->_fieldPrefix.'title']);
         } catch (VSException $e) {
             $this->back(); // Transaction rollback
