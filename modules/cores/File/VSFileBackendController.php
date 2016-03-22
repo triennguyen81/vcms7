@@ -166,7 +166,7 @@ class VSFileBackendController extends VSControllerBackend
         ));
     }
 
-    private function __processUpload()
+    private function __processUpload($folderId)
     {
         $inputFiles = $this->request->files('files');
         // ddd($inputFiles);
@@ -182,7 +182,7 @@ class VSFileBackendController extends VSControllerBackend
                         'files_types_id'      => $this->modelTypes->getIdByExt($fileExt),
                         'files_size'          => intval($inputFiles['size'][$k]),
                         'files_real_folder'   => date('Y-m-d'),
-                        'files_categories_id' => $indexFolder->getId(),
+                        'files_categories_id' => $folderId,
                     );
                     $filesDir = VS_UPLOAD_FILES_PATH . str_replace('-', DS, $dataFiles['files_real_folder']) . DS;
 
@@ -202,11 +202,11 @@ class VSFileBackendController extends VSControllerBackend
                     $filesPath = $filesDir . $fileNameSafe;
 
                     // if file name has exists then rename file name with timestamp suffix
-                    /*if (is_file($filesPath) && file_exists($filesPath)) {
-                    $dataFiles['files_name'] .= '-' . time();
-                    $fileNameSafe = $dataFiles['files_name'] . '.' . $dataFiles['files_extension'];
-                    $filesPath    = $filesDir . $fileNameSafe;
-                    }*/
+                    if (is_file($filesPath) && file_exists($filesPath)) {
+                        $dataFiles['files_name'] .= '-' . time();
+                        $fileNameSafe = $dataFiles['files_name'] . '.' . $dataFiles['files_extension'];
+                        $filesPath    = $filesDir . $fileNameSafe;
+                    }
 
                     if (move_uploaded_file($inputFiles['tmp_name'][$k], $filesPath)) {
                         if (!$this->model->add($dataFiles)) {
@@ -236,7 +236,7 @@ class VSFileBackendController extends VSControllerBackend
             VSRedirect::to(VSRequest::vs(0));
         }
 
-        $this->__processUpload();
+        $this->__processUpload($indexFolder->getId());
 
         VSRedirect::to(VSRequest::vs(0) . '/index/folder/' . $indexFolder->getId());
     }
@@ -357,7 +357,7 @@ class VSFileBackendController extends VSControllerBackend
         $this->__removeFolder(intval(VSRequest::vs(2)), VSRequest::vs(0) . '/index');
     }
 
-    public function ajax()
+    public function popUp()
     {
         $type       = VSRequest::vs(2);
         $model      = VSRequest::vs(3);
@@ -392,7 +392,7 @@ class VSFileBackendController extends VSControllerBackend
 
         $this->view->clearNav();
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"), VSRequest::vs(), 'folder');
-        $this->view->render('File/ajax', array(
+        $this->view->render('File/popup', array(
             'items'       => $listFiles,
             'listFolder'  => $listFolder,
             'indexFolder' => $indexFolder,
@@ -400,5 +400,31 @@ class VSFileBackendController extends VSControllerBackend
             'url'         => $url,
             'dataUrl'     => $dataUrl,
         ));
+    }
+
+    public function postPopUp()
+    {
+        $indexFolder = $this->modelCategory->getItem(intval(VSRequest::vs(6)));
+
+        if ($indexFolder->getId()) {
+            $this->__processUpload($indexFolder->getId());
+        } else {
+            $this->setErrors('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
+        }
+
+        VSRedirect::to(VSRequest::vs());
+    }
+
+    public function popUpDelete()
+    {
+        $type     = VSRequest::vs(5);
+        $model    = VSRequest::vs(6);
+        $itemId   = intval(VSRequest::vs(7));
+        $id       = intval(VSRequest::vs(2));
+        $folderId = intval(VSRequest::vs(4));
+
+        $this->__deleteFile($id, $folderId);
+
+        VSRedirect::to(VSRequest::vs(0) . "/popup/$type/$model/$itemId/folder/$folderId");
     }
 }

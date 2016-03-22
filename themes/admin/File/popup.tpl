@@ -34,6 +34,7 @@
 			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
 			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t(REQUEST.vs(0) ~ '_start_upload',"Start upload") }}</button>
 		</div><!-- .box-header -->
+		<form method="post" action="{{ url }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
@@ -77,7 +78,7 @@
 								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFolder/{{ folder.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}">
 									<i class="fa fa-edit"></i>
 								</a>
-								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objid="{{ folder.getId }}" data-objname="{{ folder.getTitle }}" data-objact="deleteFolder" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_folder', 'Xóa thư mục') }}">
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}popUpDelete/{{ dataUrl }}" data-objid="{{ folder.getId }}" data-objname="{{ folder.getTitle }}" data-objact="deleteFolder" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_folder', 'Xóa thư mục') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
 							</div>
@@ -106,7 +107,7 @@
 								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
 									<i class="fa fa-edit "></i>
 								</a>
-								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}delete/{{ file.getId }}/folder/{{ file.getCategoriesId }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}popUpDelete/{{ file.getId }}/folder/{{ file.getCategoriesId }}/{{ dataUrl }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
 							</div>
@@ -122,6 +123,7 @@
                 </button>
             </div>
 		</div><!-- .box-footer -->
+		</form>
 	</div><!-- .box-info -->
 </div>
 {% endblock body %}
