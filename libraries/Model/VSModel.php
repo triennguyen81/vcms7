@@ -50,11 +50,11 @@ class VSModel
      * @param  integer $itemId
      * @return array
      */
-    public function getItem($itemId = 0)
+    public function getItem($itemId = 0,$reload = false)
     {
         $itemId = intval($itemId);
 
-        if (isset($this->_items[$itemId])) {//ddd($this->_items[$itemId]);
+        if ($reload === false && isset($this->_items[$itemId])) {//ddd($this->_items[$itemId]);
             return $this->_items[$itemId];
         }
 

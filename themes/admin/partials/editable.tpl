@@ -4,11 +4,14 @@
 	jQuery(function ($) {
 		$(document).ready(function() {
 			$('.editableText').editable({
-	            success: function(response, newValue) {
-					notie.alert(3,response.msg,3);
+				display: function(value, response) {
+					return false;
+				},
+	            success: function(response) {
 	                if(response.status == 'error') {
-						notie.alert(3,response.msg,3);
+						return response.msg;
 					}
+					$(this).html(response.value);
 	            }
 	        });
 		});

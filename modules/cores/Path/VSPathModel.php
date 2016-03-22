@@ -30,14 +30,15 @@ class VSPathModel extends VSPath
      * @param  string  $field
      * @param  string  $value
      */
-    public function editAlias($itemId = 0, $field = '', $value = '')
+    public function editField($itemId = 0, $field = '', $value = '')
     {
-        // if($field == $this->_fieldPrefix.'alias') {
-            $data = array($field => $value);
-            return $this->edit($itemId,$data);
-        // }
+        $data = array($field => $value);
+        $this->edit($itemId,$data);
+        $item = $this->getItem($itemId,true);
+        if($field == $this->_fieldPrefix.'alias')
+            return $item->getAlias();
 
-
+        return $item->getReal();
     }
 
     private function __doInputSlug(&$slug = "") {
@@ -74,8 +75,7 @@ class VSPathModel extends VSPath
         $oldAlias = $path->getAlias();
         $alias = $this->__doInputSlug($data[$this->_fieldPrefix.'alias']);
         if($oldAlias != $alias) {
-            $slashPos = intval(strrpos($alias,"/"));
-            $itemSlug = substr($alias,$slashPos+1);
+            $itemSlug = VSString::getLastElement($alias);
             $data[$this->_fieldPrefix.'item_slug'] = $itemSlug;
             $duplicatedCount = $this->getDuplicatedCount($itemSlug);
             $data[$this->_fieldPrefix.'duplicated_count'] = $duplicatedCount+1;

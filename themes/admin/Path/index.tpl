@@ -79,14 +79,12 @@
                 <th style="width: 40px;">{{ LANG.t('path_id',"ID") }}</th>
                 <th>{{ LANG.t('path_real') }}</th>
                 <th>{{ LANG.t('path_alias') }}</th>
-                <th style="width: 40px">{{ LANG.t('path_edit_action',"Sửa") }}</th>
                 <th style="width: 40px">{{ LANG.t('path_delete_action',"Xoá") }}</th>
             </tr>
             {% for item in items %}<tr>
                 <td>{{ item.getId }}</td>
                 <td><a href="#" id="paths_real" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getReal }}" data-url="{{ MODULE_URL }}updateField">{{ item.getReal }}</a></td>
                 <td><a href="#" id="paths_alias" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getAlias }}" data-url="{{ MODULE_URL }}updateField">{{ item.getAlias }}</a></td>
-                <td><a href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                 <td><a href="{{ MODULE_URL }}delete/{{ item.getId }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                 </tr>
             {% endfor %}

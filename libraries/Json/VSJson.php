@@ -59,7 +59,19 @@ class VSJson {
 		return $result;
 	}
 
-	public static function encode($data, $path) {
+	public static function response($data) {
+		header('Content-Type: application/json');
+		echo self::encode($data);
+	}
+
+	public static function encode($data) {
+		$encoder = new JsonEncoder();
+
+		// Store JSON in string
+		return $encoder->encode($data);
+	}
+
+	public static function encodeFile($data, $path) {
 		$encoder = new JsonEncoder();
 
 		// Store JSON in string

@@ -19,10 +19,10 @@ class VSPath extends VSModelBackend
         $this->__actionName = $name;
     }
 
-    public function getItem($itemId = 0)
+    public function getItem($itemId = 0,$reload=false)
     {
         try {
-            $item = parent::getItem($itemId);
+            $item = parent::getItem($itemId,$reload);
             $this->__savePath($item);
             return $item;
         } catch (VSException $e) {
