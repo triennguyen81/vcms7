@@ -26,6 +26,7 @@ class VSFileBackendController extends VSControllerBackend
 
         $this->model         = VSModel::getInstance()->load($this);
         $this->modelTypes    = VSModel::getInstance()->load($this, 'VSFileTypeModel');
+        $this->modelData     = VSModel::getInstance()->load($this, 'VSFileDataModel');
         $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
 
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý file"), 'file');
@@ -383,6 +384,50 @@ class VSFileBackendController extends VSControllerBackend
             'items'       => $this->model->getAll($indexFolder->getId()),
             'indexFolder' => $indexCategory,
             'popup'       => 1,
+        ));
+    }
+
+    public function type()
+    {
+        $type       = VSRequest::vs(2);
+        $module     = VSRequest::vs(4);
+        $model      = VSRequest::vs(6);
+        $itemId     = intval(VSRequest::vs(7));
+        $folderId   = intval(VSRequest::vs(9));
+        $rootFolder = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
+        $isRoot     = 0;
+
+        if (VSRequest::vs(8) == 'folder') {
+            $indexFolder = $this->modelCategory->getItem($folderId);
+        } else {
+            $indexFolder = $rootFolder;
+        }
+
+        if (!$indexFolder->getId()) {
+            $this->setErrors('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
+            VSRedirect::to(VSRequest::vs());
+        }
+
+        if ($indexFolder->getId() == $rootFolder->getId()) {
+            $isRoot = 1;
+        }
+
+        $listFolder = $this->modelCategory->getCategoryChildren($indexFolder->getId());
+
+        switch ($type) {
+            case 'image':
+                $listFiles = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png')));
+                break;
+        }
+
+        $this->view->clearNav();
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"), VSRequest::vs());
+        $this->view->render('File/index', array(
+            'items'       => $listFiles,
+            'listFolder'  => $listFolder,
+            'indexFolder' => $indexFolder,
+            'isRoot'      => $isRoot,
+            'isAjax'      => 1,
         ));
     }
 }

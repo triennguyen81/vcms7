@@ -39,6 +39,16 @@ class VSRedirect
      */
     public static function to($path)
     {
+        // Checking for virtual module
+        $virtualModel = VSModel::getInstance()->load('Virtual');
+        $replace = VSRequest::vs(0);
+        if($virtualModel->hasModule($replace)) {
+            $moduleName = VSString::getFirstElement($path);
+            if($replace != $moduleName && !empty($replace)) {
+                $path = str_replace($moduleName,$replace,$path);
+            }
+        }
+
         if (strpos($path, VSRequest::scheme(), 0)) {
             header("location: " . $path);
             exit();

@@ -12,9 +12,10 @@ class VSView
     private static $__instance = null;
     private static $__loader;
     private static $__templateEngine;
-    public static $loadPath = '';
-    public static $hasCache = 'no';
+    public static $loadPath      = '';
+    public static $hasCache      = 'no';
     private static $__breadcrumb = array();
+    public static $output = "";
 
     /**
      * GetInstance
@@ -47,12 +48,26 @@ class VSView
 
     /**
      * Adding navagtion item to breadcrumb.
+     * @author Tony Nguyen
      */
-    public static function addNav($title, $path = "", $icon="") {
+    public static function addNav($title, $path = "", $icon = "")
+    {
         $nav = array('title' => $title, 'path' => $path);
-        if(!empty($icon)) $nav['icon'] = $icon;
+        if (!empty($icon)) {
+            $nav['icon'] = $icon;
+        }
 
         self::$__breadcrumb[] = $nav;
+    }
+
+    /**
+     * Set breadcrumb array empty
+     * @return array breadcrumb array
+     * @author asmking
+     */
+    public static function clearNav()
+    {
+        self::$__breadcrumb = array();
     }
 
     public function addGlobal($key, $value)
@@ -60,7 +75,8 @@ class VSView
         self::$__templateEngine->addGlobal($key, $value);
     }
 
-    public function renderFile($viewFile,$viewData=array()) {
+    public function renderFile($viewFile, $viewData = array())
+    {
         $views = explode("/", $viewFile);
 
         // load template
@@ -82,7 +98,7 @@ class VSView
             $functionName = str_replace($value, "", $functionName);
         }
         $moduleName = VSString::getModuleName($className);
-        $baseModule = VSString::getModuleURI($moduleName);
+        $baseModule = VSString::getModuleURI(VSRequest::vs(0));
         VSSession::set('MODULE_NAME', strtolower($moduleName));
         self::addGlobal('BASE_MODULE', $baseModule);
         if (defined('VS_ADMIN')) {

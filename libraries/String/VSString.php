@@ -32,6 +32,14 @@ class VSString
         // parent::__construct();
     }
 
+    public static function getFirstElement($string = "", $sep="/") {
+        return current(explode($sep,$string));
+    }
+
+    public static function getLastElement($string="",$sep="/") {
+        return substr($string, strrpos($string, $sep)+1);
+    }
+
     /**
      * Like php implode() function but can wrap with format
      * @param $sep (string) - Separator string.
@@ -79,7 +87,7 @@ class VSString
         $moduleName = self::getModuleName($className);
         /*if (strpos($className, 'Failed')) {
         s($moduleName);exit;
-        }*/
+    }*/
         $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
         $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
         if (!empty($coreModules) && is_array($coreModules) && in_array($moduleName, $coreModules)) {

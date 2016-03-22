@@ -30,8 +30,10 @@ class VSCategoryBackendController extends VSControllerBackend
     private function __validateModule($moduleName = "")
     {
         // Check if module is installed
-        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
-        if ($moduleModel->checkInstall($moduleName) === false) {
+        $moduleModel = VSModel::getInstance()->load('Module');
+        $virtualModel = VSModel::getInstance()->load('Virtual');
+        if ($moduleModel->checkInstall($moduleName) === false
+        && $virtualModel->hasModule($moduleName) === false) {
             $msg = sprintf(
                 $this->lang->t('category_module_not_install', "Module %s chưa được cài đặt để quản lý danh mục"),
                 ucfirst($moduleName));

@@ -205,6 +205,10 @@ class VSModel
      */
     protected function get($columns = array(), $where = array(), $sql = '')
     {
+        if($this->_entity->hasField('virtual')) {
+            $where[$this->_fieldPrefix.'virtual'] = VSRequest::vs(0);
+        }
+
         return $this->__db->get($this->_tableName, $columns, $where, $sql);
     }
 
@@ -366,6 +370,11 @@ class VSModel
                 $loadClass = VSString::getModelName($argument);
             } else {
                 $callerClass = get_class($argument);
+                // Adding to call real modal
+                if($callerClass != 'VSVirtualBackendController') {
+                    $callerClass = str_replace('Virtual','',$callerClass);
+                }
+
                 $loadClass   = VSString::getModelName($callerClass);
                 $modelPath   = VSString::getModelPath($loadClass);
             }

@@ -285,7 +285,7 @@ class VCMSInstallController
         $menuItems = $installer->getMenuItems();
 
         if(empty($menuItems)) return;
-        
+
         $menuTitle = $menuItems['title'][0];
         $menuIcon  = 'fa-' . $menuItems['icon'][0];
         $menuPath  = $menuItems['path'][0];
@@ -300,7 +300,7 @@ class VCMSInstallController
             'admin_menus_status'    => 1,
         );
 
-        $menuId = $menuModel->insertMenu($menuData);
+        $menuId = $menuModel->add($menuData);
         if (!$menuId) {
             $this->setErrors("Có lỗi xảy ra trong quá trình thêm menu");
             return false;
@@ -316,7 +316,7 @@ class VCMSInstallController
                 'admin_menus_status'    => 1,
             );
 
-            if (!$menuModel->insertMenu($menuData)) {
+            if (!$menuModel->add($menuData)) {
                 $this->setErrors("Có lỗi xảy ra trong quá trình thêm menu item");
                 return false;
             }

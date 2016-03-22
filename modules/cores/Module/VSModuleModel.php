@@ -29,6 +29,18 @@ class VSModuleModel extends VSModelBackend
         }
     }
 
+    public function getModuleByClass($className="") {
+        if(empty($className))
+        throw new VSException(__METHOD__." - Class name cannot be empty");
+
+        $data = $this->get(array(),array($this->_fieldPrefix.'class' => $className));
+        $module = $this->getEntity(current($data));
+
+        $this->_items[$module->getId()] = $module;
+
+        return $module;
+    }
+
     public function uninstall($moduleId = 0)
     {
         $moduleId = intval($moduleId);
@@ -150,7 +162,7 @@ class VSModuleModel extends VSModelBackend
 
         $menuResult = $menuModel->count("admin_menus_path='" . $menuPath . "'");
         if ($menuResult < 1) {
-            $menuId = $menuModel->insertMenu($menuData);
+            $menuId = $menuModel->add($menuData);
             if (!$menuId) {
                 $installer->back();
                 throw new VSException(
@@ -179,7 +191,7 @@ class VSModuleModel extends VSModelBackend
 
             $menuResult = $menuModel->count("admin_menus_path='" . $menuData['admin_menus_path'] . "'");
             if ($menuResult < 1) {
-                if (!$menuModel->insertMenu($menuData)) {
+                if (!$menuModel->add($menuData)) {
                     $installer->back();
                     throw new VSException(
                         "Có lỗi xảy ra trong quá trình thêm menu item",
@@ -275,7 +287,7 @@ class VSModuleModel extends VSModelBackend
             'admin_menus_status'    => 1,
         );
 
-        $menuId = $menuModel->insertMenu($menuData);
+        $menuId = $menuModel->add($menuData);
         if (!$menuId) {
             $installer->back();
             throw new VSException(
@@ -294,7 +306,7 @@ class VSModuleModel extends VSModelBackend
                 'admin_menus_status'    => 1,
             );
 
-            if (!$menuModel->insertMenu($menuData)) {
+            if (!$menuModel->add($menuData)) {
                 $installer->back();
                 throw new VSException(
                     "Có lỗi xảy ra trong quá trình thêm menu item",
@@ -525,7 +537,7 @@ class VSModuleModel extends VSModelBackend
                 'admin_menus_status'    => 1,
             );
 
-            if (!$parentMenuId = $menuModel->insertMenu($parentMenuData)) {
+            if (!$parentMenuId = $menuModel->add($parentMenuData)) {
                 throw new VSException(
                     "Có lỗi xảy ra trong quá trình thêm admin menu gốc cho module",
                     'module_insert_vcmsother_error'
@@ -545,7 +557,7 @@ class VSModuleModel extends VSModelBackend
             'admin_menus_status'    => 1,
         );
 
-        if (!$menuModel->insertMenu($menuData)) {
+        if (!$menuModel->add($menuData)) {
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình tạo menu cho module",
                 'module_insert_menu_error'
@@ -627,27 +639,6 @@ class VSModuleModel extends VSModelBackend
         }
 
         return false;
-    }
-
-    public function getModule($moduleId = 0)
-    {
-        $moduleId = intval($moduleId);
-        if (empty($moduleId)) {
-            throw new VSException("Module id không hợp lệ", 'module_invalid_id');
-        }
-
-        $moduleData = $this->get(array(), array($this->_primaryKey => $moduleId));
-        if (empty($moduleData)) {
-            throw new VSException(
-                "Không tìm thấy module với module id được xác định",
-                'module_not_existed'
-            );
-        }
-
-        $module                           = clone $this->_entity->init(current($moduleData));
-        $this->_modules[$module->getId()] = $module;
-
-        return $module;
     }
 
     /**

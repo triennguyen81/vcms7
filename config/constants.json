@@ -12,6 +12,10 @@
         "Article",
         "Path",
         "Permission",
-        "Frontpage"
+        "Frontpage",
+        "Virtual"
+    ],
+    "allow_alias": [
+        "Article"
     ]
 }
