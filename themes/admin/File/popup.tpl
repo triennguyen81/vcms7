@@ -13,6 +13,63 @@
 <div class="col-md-12">
 	<div class="box box-info">
         <div class="box-header with-border">
+        	{{ listFileTitle }}
+		</div><!-- .box-header -->
+		<form method="post" action="{{ MODULE_URL }}popUpMultiUpdate/{{ dataUrl }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
+		<div class="box-body table-responsive no-padding">
+			<table class="table table-hover">
+				<tr>
+					<th><input name="chkAll" class="minimal" type="checkbox"></th>
+					<th></th>
+					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
+					<th>{{ LANG.t('global_type', 'Type') }}</th>
+					<th>{{ LANG.t('global_size', 'Size') }}</th>
+					<th>{{ LANG.t('global_date', 'Date') }}</th>
+					<th>{{ LANG.t('global_action', 'Action') }}</th>
+				</tr>
+				{% for file in itemData %}
+					<tr>
+						<td>
+							<input name="chkId[]" class="minimal" type="checkbox" value="{{ file.getId }}">
+						</td>
+						<td class="file_image">
+							<img src="{{ file.getImageThumbUrl(100, 90) }}" alt="{{ file.getName }}">
+						</td>
+						<td>{{ file.getName }}</td>
+						<td>{{ file.getExtension }}</td>
+						<td>{{ file.getSizeFormatBytes }}</td>
+						<td>{{ file.getDateTimeCreated }}</td>
+						<td>
+							<div class="btn-group pull-right">
+								{% if file.getImageUrl %}
+									<a href="{{ file.getImageUrl }}" class="btn btn-success" data-toggle="lightbox" data-gallery="file_data_images" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
+										<i class="fa fa-eye"></i>
+									</a>
+								{% endif %}
+								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
+									<i class="fa fa-edit "></i>
+								</a>
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}popUpDeleteData/{{ file.getId }}/folder/{{ file.getCategoriesId }}/{{ dataUrl }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
+									<i class="fa fa-close">&nbsp;</i>
+								</a>
+							</div>
+						</td>
+					</tr>
+				{% endfor %}
+			</table>
+		</div><!-- .box-body -->
+		<div class="box-footer">
+			<div class="btn-group">
+				<button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_button_delete_title', "Xóa hết các mục đã chọn") }}">
+                	<i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}
+                </button>
+            </div>
+		</div><!-- .box-footer -->
+		</form>
+	</div><!-- .box-info -->
+
+	<div class="box box-info">
+        <div class="box-header with-border">
 			<div class="pull-left">
 				<form id="form_upload_files" method="post" action="{{ url }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
 					<div class="btn btn-default btn-file">
@@ -34,7 +91,7 @@
 			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
 			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t(REQUEST.vs(0) ~ '_start_upload',"Start upload") }}</button>
 		</div><!-- .box-header -->
-		<form method="post" action="{{ url }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
+		<form method="post" action="{{ MODULE_URL }}popUpMultiUpdate/{{ dataUrl }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
@@ -118,7 +175,7 @@
 		</div><!-- .box-body -->
 		<div class="box-footer">
 			<div class="btn-group">
-                <button name="action_multi_select" class="btn btn-info" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}">
+                <button name="action_multi_select_file" class="btn btn-info" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}">
                 	<i class="fa fa-check"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_select', "Chọn") }}
                 </button>
             </div>

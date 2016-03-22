@@ -374,7 +374,7 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         if (!$indexFolder->getId()) {
-            $this->setErrors('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
+            $this->setErrors($this->lang->t(VSRequest::vs(0) . '_folder_upload_not_found', 'Không tìm thấy thư mục chứa file tải lên.'));
             VSRedirect::to(VSRequest::vs());
         }
 
@@ -386,19 +386,22 @@ class VSFileBackendController extends VSControllerBackend
 
         switch ($type) {
             case 'image':
-                $listFiles = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png')));
+                $listFileData = $this->model->getByListIds($this->modelData->getFileData($model, $itemId));
+                $listFiles    = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png')));
                 break;
         }
 
         $this->view->clearNav();
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"), VSRequest::vs(), 'folder');
         $this->view->render('File/popup', array(
-            'items'       => $listFiles,
-            'listFolder'  => $listFolder,
-            'indexFolder' => $indexFolder,
-            'isRoot'      => $isRoot,
-            'url'         => $url,
-            'dataUrl'     => $dataUrl,
+            'items'         => $listFiles,
+            'itemData'      => $listFileData,
+            'listFolder'    => $listFolder,
+            'indexFolder'   => $indexFolder,
+            'isRoot'        => $isRoot,
+            'url'           => $url,
+            'dataUrl'       => $dataUrl,
+            'listFileTitle' => sprintf($this->lang->t(VSRequest::vs(0) . '_data_list_title', 'Danh sách file của đối tượng #%d'), $itemId),
         ));
     }
 
@@ -409,7 +412,7 @@ class VSFileBackendController extends VSControllerBackend
         if ($indexFolder->getId()) {
             $this->__processUpload($indexFolder->getId());
         } else {
-            $this->setErrors('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
+            $this->setErrors($this->lang->t(VSRequest::vs(0) . '_folder_upload_not_found', 'Không tìm thấy thư mục chứa file tải lên.'));
         }
 
         VSRedirect::to(VSRequest::vs());
@@ -424,6 +427,40 @@ class VSFileBackendController extends VSControllerBackend
         $folderId = intval(VSRequest::vs(4));
 
         $this->__deleteFile($id, $folderId);
+
+        VSRedirect::to(VSRequest::vs(0) . "/popup/$type/$model/$itemId/folder/$folderId");
+    }
+
+    public function postPopUpMultiUpdate()
+    {
+        $postData = $this->request->post();
+        $type     = VSRequest::vs(2);
+        $model    = preg_replace("/[^a-zA-Z0-9]+/", '', VSRequest::vs(3));
+        $itemId   = intval(VSRequest::vs(4));
+        $folderId = intval(VSRequest::vs(6));
+
+        if (isset($postData['action_multi_select_file'])) {
+            foreach ($postData['chkId'] as $v) {
+                $this->modelData->addFileData(intval($v), $model, $itemId);
+            }
+        }
+
+        $this->setMessage(sprintf($this->lang->t(VSRequest::vs(0) . '_data_add_sucess', 'Thêm file vào #%d thành công'), $itemId));
+
+        VSRedirect::to(VSRequest::vs(0) . "/popup/$type/$model/$itemId/folder/$folderId");
+    }
+
+    public function popUpDeleteData()
+    {
+        $type     = VSRequest::vs(5);
+        $model    = preg_replace("/[^a-zA-Z0-9]+/", '', VSRequest::vs(6));
+        $itemId   = intval(VSRequest::vs(7));
+        $fileId   = intval(VSRequest::vs(2));
+        $folderId = intval(VSRequest::vs(4));
+
+        $this->modelData->deleteFileData($fileId, $model, $itemId);
+
+        $this->setMessage(sprintf($this->lang->t(VSRequest::vs(0) . '_data_delete_sucess', 'Xóa file của đối tượng #%d thành công'), $itemId));
 
         VSRedirect::to(VSRequest::vs(0) . "/popup/$type/$model/$itemId/folder/$folderId");
     }

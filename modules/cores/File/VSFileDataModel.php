@@ -28,7 +28,7 @@ class VSFileDataModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getFileData($id, $model)
+    public function getFileData($model, $id)
     {
         $list = $this->get(
             array($this->_fieldPrefix . 'files_id'),
@@ -44,5 +44,27 @@ class VSFileDataModel extends VSModelBackend
         }
 
         return $data;
+    }
+
+    public function addFileData($filesId, $objectType, $itemId)
+    {
+        $data = array(
+            $this->_fieldPrefix . 'files_id'    => $filesId,
+            $this->_fieldPrefix . 'object_type' => $objectType,
+            $this->_fieldPrefix . 'item_id'     => $itemId,
+        );
+
+        return $this->add($data);
+    }
+
+    public function deleteFileData($filesId, $objectType, $itemId)
+    {
+        $arrWhere = array(
+            $this->_fieldPrefix . 'files_id'    => $filesId,
+            $this->_fieldPrefix . 'object_type' => $objectType,
+            $this->_fieldPrefix . 'item_id'     => $itemId,
+        );
+
+        return $this->massDelete($arrWhere);
     }
 }

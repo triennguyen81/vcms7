@@ -33,8 +33,33 @@ class VSFileModel extends VSModelBackend
         $list = $this->get(
             array(),
             array($this->_fieldPrefix . 'categories_id' => $cateId),
-            'ORDER BY files_name'
+            'ORDER BY ' . $this->_fieldPrefix . 'name'
         );
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $item;
+        }
+
+        return $data;
+    }
+
+    public function getByListIds($listIds)
+    {
+        if (empty($listIds)) {
+            return array();
+        }
+
+        $orList = array();
+        foreach ($listIds as $v) {
+            $orList[] = $this->_primaryKey . ' = ?';
+        }
+
+        $selectQuery = 'SELECT * FROM ' . $this->_tableName . ' WHERE '
+        . implode(' OR ', $orList) . ' ORDER BY ' . $this->_fieldPrefix . 'name';
+
+        $list = $this->query($selectQuery, $listIds);
         $data = array();
 
         foreach ($list as $k => $v) {
@@ -54,7 +79,7 @@ class VSFileModel extends VSModelBackend
 
         $selectQuery = 'SELECT * FROM ' . $this->_tableName . ' WHERE '
         . $this->_fieldPrefix . 'categories_id = ? '
-        . 'AND (' . implode(' OR ', $orList) . ') ' . 'ORDER BY files_name';
+        . 'AND (' . implode(' OR ', $orList) . ') ' . 'ORDER BY ' . $this->_fieldPrefix . 'name';
 
         array_unshift($listExts, $cateId);
 
