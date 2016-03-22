@@ -1,4 +1,4 @@
-{% extends 'layout.tpl' %}
+{% extends isAjax ? 'ajax.tpl' : 'layout.tpl' %}
 
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}

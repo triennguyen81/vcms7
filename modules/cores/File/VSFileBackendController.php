@@ -420,11 +420,14 @@ class VSFileBackendController extends VSControllerBackend
                 break;
         }
 
-        $this->view->render('File/ajax', array(
+        $this->view->clearNav();
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"), VSRequest::vs());
+        $this->view->render('File/index', array(
             'items'       => $listFiles,
             'listFolder'  => $listFolder,
             'indexFolder' => $indexFolder,
             'isRoot'      => $isRoot,
+            'isAjax'      => 1,
         ));
     }
 }
