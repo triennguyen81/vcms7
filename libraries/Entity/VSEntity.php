@@ -1,7 +1,7 @@
 <?php
 /**
  * Class VSEntity
- * @author BabyWolf (Tony Nguyen)
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  */
 
 class VSEntity
@@ -10,7 +10,19 @@ class VSEntity
     private $__vars            = array();
 
     private $__fieldPrefix = "";
+
+    /**
+     * List of column name mapped from database
+     * @var array - key is field_name in table,
+     * value is title case FieldName without space.
+     */
     private $__columns     = array();
+
+    /**
+     * Stored as object properties mapped from FieldName.
+     * @var array - key is property name,
+     * value is datatype as string, boolean, number
+     */
     private $__properties  = array();
     private $__moduleName  = "";
     protected $_multipleCategory = false;
