@@ -62,7 +62,7 @@ class VSVirtualModel extends VSModelBackend
             $menuData = array(
                 'admin_menus_title' => $virtual->getName(),
                 'admin_menus_path' => strtolower($virtual->getClass()),
-                'admin_menus_icon' => 'android',
+                'admin_menus_icon' => 'fa-android',
                 'admin_menus_status' => 'on'
             );
 
@@ -74,7 +74,7 @@ class VSVirtualModel extends VSModelBackend
                 $menuData = array(
                     'admin_menus_title' => $this->lang->t('global_category',"Danh mục"),
                     'admin_menus_path' => 'category/index/'.strtolower($virtual->getClass()),
-                    'admin_menus_icon' => 'bars',
+                    'admin_menus_icon' => 'fa-bars',
                     'admin_menus_status' => 'on',
                     'admin_menus_parent_id' => $menuParentId
                 );
@@ -83,7 +83,7 @@ class VSVirtualModel extends VSModelBackend
                 $menuData = array(
                     'admin_menus_title' => $this->lang->t('global_list',"Danh sách"),
                     'admin_menus_path' => strtolower($virtual->getClass()).'/index',
-                    'admin_menus_icon' => 'list',
+                    'admin_menus_icon' => 'fa-list',
                     'admin_menus_status' => 'on',
                     'admin_menus_parent_id' => $menuParentId
                 );
