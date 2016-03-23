@@ -43,29 +43,6 @@
                     <input type="text" class="form-control" id="articles_image_id" name="articles_image_id" placeholder="" value="{{ data.getImageId }}" />
                 </div>
                 <div class="form-group">
-                    <label for="articles_image">{{ LANG.t('articles_image','Hình ảnh') }}</label>
-                    <input type="file" id="articles_image" name="articles_image" class="vcms-filer" placeholder=""/>
-                    <div class="">
-                    {% if data.getImage %}
-                    <img src="{{ BASE_URL }}{{ data.getImage }}" class="img-thumbnail" style="height: 100px;">
-                    {% endif %}
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-xs-6">
-                        <div class="form-group">
-                            <label for="articles_image_title">{{ LANG.t('articles_image_title','Tiêu đề Hình ảnh') }}</label>
-                            <input type="text" class="form-control" id="articles_image_title" name="articles_image_title" placeholder="" value="{{ data.getImageTitle }}" />
-                        </div>
-                    </div>
-                    <div class="col-xs-6">
-                        <div class="form-group">
-                            <label for="articles_image_alt">{{ LANG.t('articles_image_alt','Alt Hình ảnh') }}</label>
-                            <input type="text" class="form-control" id="articles_image_alt" name="articles_image_alt" placeholder="" value="{{ data.getImageAlt }}" />
-                        </div>
-                    </div>
-                </div>
-                <div class="form-group">
                     <label for="articles_image_description">{{ LANG.t('articles_image_description','Mô tả Hình ảnh') }}</label>
                     <textarea rows="3" class="form-control" id="articles_image_description" name="articles_image_description" placeholder="">{{ data.getImageDescription }}</textarea>
                 </div>
@@ -171,7 +148,7 @@
                         <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('global_btn_active',"Trạng thái đang bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Trạng thái đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                         <td>
-                            <a href="#" data-toggle="lightbox" data-remote="{{ REQUEST.r }}file/module/{{ REQUEST.vs(0) }}" data-title="{{ LANG.t('file_list', 'Danh sách file') }}" title="{{ LANG.t('file_list', 'Danh sách file') }}"><i class="fa fa-2x fa-files-o"></i></a>
+                            <a href="#" data-toggle="lightbox" data-remote="{{ REQUEST.r }}file/popup/image/Article/{{ row.getId }}" data-title="{{ LANG.t('file_list', 'Danh sách file') }}" title="{{ LANG.t('file_list', 'Danh sách file') }}"><i class="fa fa-2x fa-files-o"></i></a>
                         </td>
                         <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         {% endif %}

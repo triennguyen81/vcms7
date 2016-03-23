@@ -28,12 +28,6 @@ class VSArticleBackendController extends VSControllerBackend
         $this->categoryModel->dataSetting = VSSetting::s('article_category_data', 0);
     }
 
-    private function __uploadImage()
-    {
-        $imagePath = VSImage::upload('articles_image', VS_UPLOAD_PATH . 'article' . DS . VSDatetime::getNowPath() . DS);
-        return $imagePath;
-    }
-
     public function postUpdateFieldCategory()
     {
         $id    = $this->request->post('pk');
@@ -64,8 +58,8 @@ class VSArticleBackendController extends VSControllerBackend
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'articles_title'         => 'required',
-            'articles_slug'          => 'required',
+            'articles_title' => 'required',
+            'articles_slug'  => 'required',
         ));
 
         $list       = $this->model->getAll();
@@ -84,8 +78,8 @@ class VSArticleBackendController extends VSControllerBackend
         }
 
         $categoryIds = $this->request->post('articles_categories');
-        if(empty($categoryIds)) {
-            $msg = $this->lang->t('article_add_no_category',"Bạn chưa chọn danh mục nào");
+        if (empty($categoryIds)) {
+            $msg = $this->lang->t('article_add_no_category', "Bạn chưa chọn danh mục nào");
             $this->setErrors($msg);
             $this->view->make(array(
                 'data'       => $this->model->getEntity($this->request->post()),
@@ -97,7 +91,6 @@ class VSArticleBackendController extends VSControllerBackend
         }
 
         try {
-            $data['articles_image'] = $this->__uploadImage();
             $data['articles_categories'] = $categoryIds;
             $this->model->add($data);
             $msg = $this->lang->t('articles_add_success', "Thêm Bài viết mới thành công!");
@@ -185,8 +178,8 @@ class VSArticleBackendController extends VSControllerBackend
         $paging     = $this->model->getPagingElements();
 
         $data = $this->validate->run($this->request->post(), array(
-            'articles_title'         => 'required',
-            'articles_slug'          => 'required',
+            'articles_title' => 'required',
+            'articles_slug'  => 'required',
         ));
 
         if ($data === false) {
@@ -202,8 +195,8 @@ class VSArticleBackendController extends VSControllerBackend
         }
 
         $categoryIds = $this->request->post('articles_categories');
-        if(empty($categoryIds)) {
-            $msg = $this->lang->t('article_add_no_category',"Bạn chưa chọn danh mục nào");
+        if (empty($categoryIds)) {
+            $msg = $this->lang->t('article_add_no_category', "Bạn chưa chọn danh mục nào");
             $this->setErrors($msg);
             $this->view->make(array(
                 'data'       => $this->model->getEntity($this->request->post()),
@@ -219,7 +212,6 @@ class VSArticleBackendController extends VSControllerBackend
         $title = $this->request->post('articles_title');
 
         try {
-            $data['articles_image'] = $this->__uploadImage();
             $data['articles_categories'] = $categoryIds;
             $this->model->edit($id, $data);
             $msg = sprintf($this->lang->t('articles_edit_success', "Bài viết %s (#%d) được cập nhật thành công!"), $title, $id);
