@@ -231,8 +231,10 @@ class VSMenuBackendController extends VSControllerBackend
             $categoryModel = VSModel::getInstance()->load('VSCategoryModel');
             $moduleCategories = $categoryModel->getModuleRootCategories();
             // Getting categories of first module root category
-            $firstModuleCategory = current($moduleCategories);
-            $categories = $categoryModel->getModuleCategories($firstModuleCategory->getKey());
+            if(!empty($moduleCategories)) {
+                $firstModuleCategory = current($moduleCategories);
+                $categories = $categoryModel->getModuleCategories($firstModuleCategory->getKey());
+            }
         }
         catch(VSException $e) {
             $this->setErrors($e->message());

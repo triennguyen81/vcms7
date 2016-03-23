@@ -3,31 +3,25 @@
  * Class VSAdminModel
  */
 
-class VSAdminModel extends VSModelBackend
+class VSAdminModel extends VSAdmin
 {
-    protected $_tableName   = TABLE_PREFIX . 'admin';
-    protected $_primaryKey  = 'admin_id';
     protected $_email       = 'admin_email';
     protected $_password    = 'admin_password';
     protected $_status      = 'admin_status';
-    protected $_fieldPrefix = 'admin_';
 
     private $__data = array();
     private $__moduleModel;
     private $__permissionModel;
     private $__groupModel;
-    private $__loginModel;
-
-    private $__authenticatedAdmin = null;
+    private $_login;
 
     public function __construct()
     {
         parent::__construct();
         $this->_entity       = VSEntity::getInstance()->load($this);
-        $this->__moduleModel = VSModel::getInstance()->load('VSModuleModel');
-        $this->__loginModel  = VSModel::getInstance()->load($this, 'VSAdminLoginModel');
+        $this->_login  = VSModel::getInstance()->load($this, 'VSAdminLoginModel');
 
-        if ($this->__moduleModel->checkInstall('Permission')) {
+        if (VSModule::checkInstall('Permission')) {
             $this->__permissionModel = VSModel::getInstance()->load('VSPermissionModel');
             $this->__groupModel      = VSModel::getInstance()->load($this->__permissionModel, 'VSPermissionGroupModel');
             $this->__roleModel       = VSModel::getInstance()->load($this->__permissionModel, 'VSPermissionRoleModel');
@@ -41,91 +35,13 @@ class VSAdminModel extends VSModelBackend
         VSSession::forget('admin_id');
         VSSession::forget('admin_login_token');
 
-        $this->__loginModel->removeLogin($adminId);
-    }
-
-    public function getAuthenticatedAdmin()
-    {
-        return $this->__authenticatedAdmin;
-    }
-
-    private function __loadPermissions()
-    {
-        $admin   = $this->__authenticatedAdmin;
-        $adminId = $admin->getId();
-
-        $defaultType = false;
-        $setType     = true;
-
-        $permissions = $this->__permissionModel->getAll(true);
-        foreach ($permissions as $permission) {
-            $admin->setPermission($permission->getPath(), $defaultType);
-        }
-
-        $agPrefix = "admin_groups_";
-        $gpPrefix = 'groups_permissions_';
-        $pPrefix  = 'permissions_';
-        $sql      = "SELECT p." . $pPrefix . "path AS path,p." . $pPrefix . "id AS id FROM " . TABLE_PREFIX . "admin_groups ag " .
-            "LEFT JOIN " . TABLE_PREFIX . "groups_permissions gp ON ag." . $agPrefix . "groups_id=gp." . $gpPrefix . "groups_id " .
-            "LEFT JOIN " . TABLE_PREFIX . "permissions p ON gp." . $gpPrefix . "permissions_id=p." . $pPrefix . "id " .
-            "WHERE ag." . $agPrefix . "admin_id=" . $adminId . " AND p." . $pPrefix . 'status=1';
-        $pData1 = $this->query($sql);
-        foreach ($pData1 as $data) {
-            $admin->setPermission($data['path'], $setType);
-        }
-
-        $arPrefix = "admin_roles_";
-        $grPrefix = "groups_roles_";
-        $sql      = "SELECT p." . $pPrefix . "path AS path,p." . $pPrefix . "id AS id FROM " . TABLE_PREFIX . "admin_roles ar " .
-            "LEFT JOIN " . TABLE_PREFIX . "groups_roles gr ON gr." . $grPrefix . "roles_id=ar." . $arPrefix . "roles_id " .
-            "LEFT JOIN " . TABLE_PREFIX . "groups_permissions gp ON gp." . $gpPrefix . "groups_id=gr." . $grPrefix . "groups_id " .
-            "LEFT JOIN " . TABLE_PREFIX . "permissions p ON p." . $pPrefix . "id=gp." . $gpPrefix . "permissions_id " .
-            "WHERE ar." . $arPrefix . "admin_id=" . $adminId . " AND p." . $pPrefix . 'status=1';
-        $pData2 = $this->query($sql);
-        foreach ($pData2 as $data) {
-            $admin->addPermission($data['path'], $setType);
-        }
-    }
-
-    private function __loadAdmin()
-    {
-        $adminId = intval(VSSession::get('admin_id'));
-
-        if ($adminId == 0) {
-            $adminData = array(
-                'admin_id'         => $adminId,
-                'admin_email'      => 'root@vietsol.net',
-                'admin_first_name' => 'Root',
-            );
-            $this->__authenticatedAdmin = $this->getEntity($adminData);
-            return;
-        }
-
-        $this->__authenticatedAdmin = $this->getItem($adminId);
-        if (!$this->__moduleModel->checkInstall('Permission')) {
-            return;
-        }
-
-        $this->__loadPermissions();
-    }
-
-    public function authenticate()
-    {
-        $adminId = VSSession::get('admin_id');
-        $token   = VSSession::get('admin_login_token');
-
-        $result = $this->__loginModel->validate($adminId, $token);
-        if ($result === true) {
-            $this->__loadAdmin();
-        }
-
-        return $result;
+        $this->_login->removeLogin($adminId);
     }
 
     private function __createSession($adminId = 0)
     {
         $randomText = VSString::randomText();
-        $this->__loginModel->addLogin($adminId, $randomText);
+        $this->_login->addLogin($adminId, $randomText);
 
         VSSession::set('admin_id', $adminId);
         VSSession::set('admin_login_token', $randomText);

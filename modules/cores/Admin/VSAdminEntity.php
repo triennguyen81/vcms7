@@ -44,12 +44,13 @@ class VSAdminEntity extends VSEntity
     }
 
     public function hasPermission($path) {
+        // Root has all access
         if($this->isRoot()) return true;
+        // If permission module is not installed, user has all access
+        if(VSModule::checkInstall('Permission')) return true;
 
-        $moduleModel = VSModel::getInstance()->load('VSModuleModel');
-        if(!$moduleModel->checkInstall('Permission')) return true;
-
-        $pathParts = explode("/",$path);
+        // Initalize for not defined permission type
+        // If type is 'Allow', then all not define is allow, else disallow
         if(PERMISSION_TYPE == 'Allow') $notDefine = true;
         else $notDefine = false;
 

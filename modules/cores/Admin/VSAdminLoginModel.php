@@ -3,7 +3,7 @@
  * Class VSAdminLoginModel
  */
 
-class VSAdminLoginModel extends VSModelBackend
+class VSAdminLoginModel extends VSAdminLogin
 {
     private static $__instance = null;
     protected $_tableName      = TABLE_PREFIX . 'admin_logins';
@@ -29,30 +29,6 @@ class VSAdminLoginModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function validate($adminId = 0, $token = "")
-    {
-        if (is_null($adminId) || empty($token)) {
-            return false;
-        }
-
-        $adminId = intval($adminId);
-
-        $loginData = $this->get(array(), array($this->_fieldPrefix . 'admin_id' => $adminId));
-
-        if (empty($loginData)) {
-            return false;
-        }
-
-        $login = $this->getEntity(current($loginData));
-
-        if (!VSPassword::hash($token, $login->getToken())) {
-            $this->removeLogin($adminId);
-            return false;
-        }
-
-        return true;
-    }
-
     public function addLogin($adminId = 0, $token = "")
     {
         if (is_null($adminId) || empty($token)) {
@@ -66,14 +42,5 @@ class VSAdminLoginModel extends VSModelBackend
             $this->_fieldPrefix . 'admin_id' => $adminId,
             $this->_fieldPrefix . 'token'    => $hashToken,
         ));
-    }
-
-    public function removeLogin($adminId = 0)
-    {
-        if (is_null($adminId)) {
-            return;
-        }
-
-        $this->massDelete(array($this->_fieldPrefix . 'admin_id' => intval($adminId)));
     }
 }
