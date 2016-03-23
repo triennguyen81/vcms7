@@ -100,19 +100,6 @@ $(document).ready(function(){
     });
 });
 
-function initCheckAll(frm, chkAll, chkItems) {
-    var $ChkAll = $(chkAll);
-    var $ChkItems = $(frm + ' ' + chkItems);
-
-    $ChkAll.on('ifChecked ifUnchecked', function(event) {
-        if (event.type == 'ifChecked') {
-            $ChkItems.iCheck('check');
-        } else {
-            $ChkItems.iCheck('uncheck');
-        }
-    });
-}
-
 {% if firstGroup %}
     {% if firstGroup.list_settings %}
         initCheckAll('#frm_list_setting_{{ firstGroup.setting_groups_key }}', '#pick_all_setting_{{ firstGroup.setting_groups_key }}', '.chk_setting_item');

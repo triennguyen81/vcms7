@@ -2,7 +2,6 @@
 
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
-<link rel="stylesheet" type="text/css" href="{{ VENDOR_THEME_URL }}venobox/venobox.css">
 <style type="text/css">
 	.file_image img{
 		max-width: 100px
@@ -34,10 +33,11 @@
 			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
 			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t(REQUEST.vs(0) ~ '_start_upload',"Start upload") }}</button>
 		</div><!-- .box-header -->
+		<form id="form_multi_update_file" method="post" action="{{ MODULE_URL }}MultiUpdate/folder/{{ indexFolder.getId }}">
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
-					<th><input name="chkAll" class="minimal" type="checkbox"></th>
+					<th><input id="chkAllFile" name="chkAll" class="minimal" type="checkbox"></th>
 					<th></th>
 					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
 					<th>{{ LANG.t('global_type', 'Type') }}</th>
@@ -87,7 +87,7 @@
 				{% for file in items %}
 					<tr>
 						<td>
-							<input name="chkId[]" class="minimal" type="checkbox" value="{{ file.getId }}">
+							<input id="chkFile" name="chkId[]" class="minimal" type="checkbox" value="{{ file.getId }}">
 						</td>
 						<td class="file_image">
 							<img src="{{ file.getImageThumbUrl(100, 90) }}" alt="{{ file.getName }}">
@@ -128,18 +128,16 @@
                 </button>
             </div>
 		</div><!-- .box-footer -->
+		</form>
 	</div><!-- .box-info -->
 </div>
 {% endblock body %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-<script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript"></script>
 <script type="text/javascript">
-checkAll();
+checkAll('#form_multi_update_file', '#chkAllFile', '.chkFile');
 
 $(document).ready(function(){
-	$('.venobox').venobox();
-
 	$('#files_to_upload').change(function(){
 		var input = document.getElementById("files_to_upload");
 		var ul = document.getElementById("list_file_input");

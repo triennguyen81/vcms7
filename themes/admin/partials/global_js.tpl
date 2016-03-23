@@ -75,4 +75,9 @@ $(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {
     event.preventDefault();
     $(this).ekkoLightbox();
 });
+
+$(document).delegate('*[data-toggle="vspopup"]', 'click', function(event) {
+    event.preventDefault();
+    $(this).venobox();
+});
 </script>

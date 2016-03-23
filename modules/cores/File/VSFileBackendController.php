@@ -58,7 +58,7 @@ class VSFileBackendController extends VSControllerBackend
                 'file_types_name'      => 'required',
                 'file_types_extension' => 'required|alpha_numeric',
                 'file_types_mime_type' => 'required',
-                'file_types_icon'      => 'required',
+                // 'file_types_icon'      => 'required',
             )
         );
 
