@@ -1,0 +1,112 @@
+<?php
+/**
+ * Class VSModule
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ */
+
+class VSModule extends VSModelBackend {
+    protected $_tableName   = TABLE_PREFIX . 'modules';
+    protected $_primaryKey  = 'modules_id';
+    protected $_fieldPrefix = 'modules_';
+
+    protected static $_jsonPath = VS_CONFIG_PATH . 'modules' . JSON_EXT;
+    private static $__instance = null;
+
+    /**
+     * Get path of module by a class name.
+     * @param $className (string) - class name to identify module path.
+     * @return string - path to folder of module, false if path does not exists.
+     */
+    public static function getPath($className = '')
+    {
+        $moduleName = self::parse($className);
+        if(empty($moduleName)) return false;
+
+        $coreModules    = self::getCores();
+        if (!empty($coreModules) && is_array($coreModules) && in_array($moduleName, $coreModules)) {
+            $path = VS_CORE_PATH . $moduleName . DS;
+            if(VSFile::exists($path)) return $path;
+            else return false;
+        }
+
+        $path = VS_EXTEND_PATH . $moduleName . DS;
+        if(VSFile::exists($path)) return $path;
+
+        return false;
+    }
+
+    /**
+     * Parse a class name to module name.
+     * @param  $className (string) - name of class to parse to module name.
+     * @return string - Module name.
+     */
+    public static function parse($className = '')
+    {
+        return str_replace(array(
+            VS,
+            INSTALL,
+            BACKEND,
+            FRONTEND,
+            CONTROLLER,
+            MODEL,
+            ENTITY), "", $className);
+    }
+
+    /**
+     * Getting list of modules that allowed to be alias.
+     * @return array - list of alias modules.
+     */
+    public static function getAlias() {
+        $modules        = VSJson::decode(self::$_jsonPath);
+        return $modules['allow_alias'];
+    }
+
+    /**
+     * Getting list of core modules.
+     * @return array - list of core modules.
+     */
+    public static function getCores() {
+        $modules        = VSJson::decode(self::$_jsonPath);
+        return $modules['modules_cores'];
+    }
+
+    /**
+     * Checking if a module is installed.
+     * @param $moduleClass (string) - Module name to check.
+     * @return boolean - result if module is istalled.
+     */
+    public static function checkInstall($moduleClass = "")
+    {
+        if (empty($moduleClass)) {
+            return false;
+        }
+
+        $result = self::getInstance()->count(
+            self::getInstance()->_fieldPrefix."class=".self::getInstance()->doQuote(ucfirst($moduleClass)));
+
+        if ($result > 0) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+	public function __construct() {
+		parent::__construct();
+
+		$this->_entity = VSEntity::getInstance()->load($this);
+	}
+}

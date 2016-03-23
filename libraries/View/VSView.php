@@ -97,7 +97,7 @@ class VSView
         foreach ($removes as $key => $value) {
             $functionName = str_replace($value, "", $functionName);
         }
-        $moduleName = VSString::getModuleName($className);
+        $moduleName = VSModule::parse($className);
         $baseModule = VSString::getModuleURI(VSRequest::vs(0));
         VSSession::set('MODULE_NAME', strtolower($moduleName));
         self::addGlobal('BASE_MODULE', $baseModule);

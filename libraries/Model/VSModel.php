@@ -18,7 +18,8 @@ class VSModel
 
     protected $_multipleCategory = false;
 
-    public function hasMultipleCategories() {
+    public function hasMultipleCategories()
+    {
         return $this->_multipleCategory;
     }
 
@@ -50,7 +51,7 @@ class VSModel
      * @param  integer $itemId
      * @return array
      */
-    public function getItem($itemId = 0,$reload = false)
+    public function getItem($itemId = 0, $reload = false)
     {
         $itemId = intval($itemId);
 
@@ -63,11 +64,11 @@ class VSModel
             throw new VSException("Không tìm thấy đối tượng với id được cung cấp", 'global_item_not_exist');
         }
 
-        $item                         = clone $this->_entity->init(current($itemData));
+        $item = clone $this->_entity->init(current($itemData));
 
-        if($this->_multipleCategory) {
+        if ($this->_multipleCategory) {
             $categoryModel = VSModel::getInstance()->load('Category');
-            $categories = $categoryModel->getItemCategories($this,$item->getId());
+            $categories    = $categoryModel->getItemCategories($this, $item->getId());
             $item->addCategories($categories);
         }
 
@@ -199,13 +200,35 @@ class VSModel
      */
     protected function get($columns = array(), $where = array(), $sql = '')
     {
-        if(!empty($this->_entity) && defined('VS_ADMIN')) {
-            if($this->_entity->hasField('virtual')) {
-                $where[$this->_fieldPrefix.'virtual'] = VSRequest::vs(0);
+        if (!empty($this->_entity) && defined('VS_ADMIN')) {
+            if ($this->_entity->hasField('virtual')) {
+                $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
             }
         }
 
         return $this->__db->get($this->_tableName, $columns, $where, $sql);
+    }
+
+    public function getWithFile()
+    {
+        $list          = $this->get(array(), array(), 'ORDER BY file_types_order');
+        $modelFileData = $this->load($this, 'VSFileDataModel');
+        $data          = array();
+
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $item;
+        }
+
+        $listType = $modelFileData->getDataByItemIds(get_class($this), array_keys($data));
+
+        foreach ($data as $k => $v) {
+            if (isset($listType[$k])) {
+                $data[$k]->listFiles = $listType[$k];
+            }
+        }
+
+        return $data;
     }
 
     /**
@@ -308,7 +331,7 @@ class VSModel
      * @param  string $where
      * @return array
      */
-    protected function count($where="")
+    protected function count($where = "")
     {
         return $this->__db->count($this->_tableName, $where);
     }
@@ -330,6 +353,38 @@ class VSModel
     protected function showQuery()
     {
         return $this->__db->showQuery();
+    }
+
+    public static function parse($className = "")
+    {
+        $moduleName = VSModule::parse($className);
+        $modulePath = VSModule::getPath($className);
+        // If this called by public application
+        if (defined('VS_VCMS')) {
+            // Priority to public model if it exist
+            $publicModelName = VS . $moduleName . FRONTEND . MODEL;
+            $publicModelFile = $publicModelName . PHP_EXT;
+            if (file_exists($modulePath . $publicModelFile)) {
+                return $publicModelName;
+            }
+        }
+
+        return VS . $moduleName . MODEL;
+    }
+
+    /**
+     * Getting path to model by a specified class name.
+     * @param $className (string) - class name to identify model path.
+     * @return string - path to model (include file).
+     */
+    public static function getModelPath($className = "")
+    {
+        $modulePath = VSModule::getPath($className);
+        if ($modulePath === false) {
+            return false;
+        }
+
+        return $modulePath . self::parse($className) . PHP_EXT;
     }
 
     /**
@@ -362,17 +417,17 @@ class VSModel
         } else {
             // Load main model
             if (is_string($argument)) {
-                $modelPath = VSString::getModelPath($argument);
-                $loadClass = VSString::getModelName($argument);
+                $modelPath = self::getModelPath($argument);
+                $loadClass = self::parse($argument);
             } else {
                 $callerClass = get_class($argument);
                 // Adding to call real modal
-                if($callerClass != 'VSVirtualBackendController') {
-                    $callerClass = str_replace('Virtual','',$callerClass);
+                if ($callerClass != 'VSVirtualBackendController') {
+                    $callerClass = str_replace('Virtual', '', $callerClass);
                 }
 
-                $loadClass   = VSString::getModelName($callerClass);
-                $modelPath   = VSString::getModelPath($loadClass);
+                $loadClass = self::parse($callerClass);
+                $modelPath = self::getModelPath($loadClass);
             }
         }
 

@@ -135,7 +135,7 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
-checkAll('#form_multi_update_file', '#chkAllFile', '.chkFile');
+initCheckAll('#form_multi_update_file', '#chkAllFile', '.chkFile');
 
 $(document).ready(function(){
 	$('#files_to_upload').change(function(){
