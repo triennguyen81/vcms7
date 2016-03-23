@@ -5,10 +5,6 @@
 
  class VSPermissionModel extends VSPermission
 {
-    protected $_tableName   = TABLE_PREFIX . 'permissions';
-    protected $_primaryKey  = 'permissions_id';
-    protected $_fieldPrefix = 'permissions_';
-
     public function __construct()
     {
         parent::__construct();
