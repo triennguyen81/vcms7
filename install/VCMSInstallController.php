@@ -112,7 +112,7 @@ class VCMSInstallController
     public function registerModule()
     {
         try {
-            $coreModules    = $this->__getCores();
+            $coreModules    = VSModule::getCores();
             $checkedModules = $this->session->get('checked_modules');
             $extendModules  = array_diff($checkedModules, $coreModules);
 
@@ -177,7 +177,7 @@ class VCMSInstallController
             return $this->__loadedInstaller[$className];
         }
 
-        $installerPath = VSString::getModulePath($className) . $className . PHP_EXT;
+        $installerPath = VSModule::getPath($className) . $className . PHP_EXT;
 
         if (file_exists($installerPath)) {
             require_once $installerPath;
@@ -366,7 +366,7 @@ class VCMSInstallController
 
     public function postModule()
     {
-        $coreModules    = $this->__getCores();
+        $coreModules    = VSModule::getCores();
         $checkedModules = $this->request->post('modules');
 
         // Check if all core modules have been checked
@@ -420,18 +420,10 @@ class VCMSInstallController
         return VS . ucfirst($moduleName) . INSTALL;
     }
 
-    private function __getCores()
-    {
-        $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
-        $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
-
-        return $coreModules;
-    }
-
     public function module()
     {
         // Getting core modules
-        $coreModules = $this->__getCores();
+        $coreModules = VSModule::getCores();
 
         // Checking installers of core modules
         $coreValid = true;
@@ -442,7 +434,7 @@ class VCMSInstallController
 
         $noInstaller = array();
         foreach ($coreModules as $moduleName) {
-            $path           = VSString::getModulePath($moduleName);
+            $path           = VSModule::getPath($moduleName);
             $installerClass = $this->__getInstallerClass($moduleName);
             $installerPath  = $path . $installerClass . PHP_EXT;
 
@@ -464,7 +456,7 @@ class VCMSInstallController
         // Getting extends modules
         $moduleDirs = VSDir::all(VS_EXTEND_PATH);
         foreach ($moduleDirs as $moduleName) {
-            $path = VSString::getModulePath($moduleName);
+            $path = VSModule::getPath($moduleName);
             if ($moduleName == '.' || $moduleName == '..' || !is_dir($path)) {
                 continue;
             }
