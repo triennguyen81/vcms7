@@ -6,6 +6,7 @@
 class VSController
 {
     private static $__instance = null;
+    private static $__controllerName = null;
     public $model;
     public $view;
     public $session;
@@ -68,25 +69,46 @@ class VSController
         return get_called_class();
     }
 
+    public static function parse($className="") {
+        $moduleName = VSModule::parse($className);
+
+        if(defined('VS_ADMIN')) {
+            return VS.$moduleName.BACKEND.CONTROLLER;
+        }
+
+        return VS.$moduleName.FRONTEND.CONTROLLER;
+    }
+
+    public static function getPath($className = "") {
+        $modulePath = VSModule::getPath($className);
+        if($modulePath === false) return false;
+
+        return $modulePath.self::parse($className).PHP_EXT;
+    }
+
+    /**
+     * Loading controller.
+     * @param $className (string) - Class name to identify controller.
+     * @param $functionName (string) - Function to call when controller loaded.
+     * @return VSController - instance of VSController.
+     */
     public function load($className = '', $functionName = 'index')
     {
         if (empty($className)) {
-            return null;
+            throw new VSException(__METHOD__." - Class name cannot be empty to load controller");
         }
-        //s($className);exit;
-        $moduleName = VSString::getModuleName($className);
-        $paths      = VSArray::getModulePaths($moduleName, $className);
-        foreach ($paths as $value) {
-            if (file_exists($value)) {
-                $controller = VSLoad::getInstance()->load($className, $value);
-                if (method_exists($controller, $functionName)) {
-                    //s($functionName);exit;
-                    $controller->$functionName();
-                    //s($controller);exit;
-                }
-                return $controller;
-            }
+
+        $path      = self::getPath($className);
+        if($path === false) {
+            throw new VSException(__METHOD__." - Could not locate module path");
         }
-        return null;
+
+        $controllerName = self::parse($className);
+        $controller = VSLoad::getInstance()->load($className, $path);
+        if (method_exists($controller, $functionName)) {
+            $controller->$functionName();
+        }
+
+        return $controller;
     }
 }

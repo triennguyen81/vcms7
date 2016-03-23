@@ -121,7 +121,7 @@ class VSControllerBackend extends VSController
     public function index()
     {
         $callerClass = get_class($this);
-        $moduleName  = VSString::getModuleName($callerClass);
+        $moduleName  = VSModule::parse($callerClass);
 
         $items = $this->model->getAll();
         $this->view->render($moduleName . "/index", array('items' => $items));

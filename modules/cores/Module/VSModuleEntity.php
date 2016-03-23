@@ -43,8 +43,7 @@ class VSModuleEntity extends VSEntity
 
     public function isCore()
     {
-        $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
-        $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
+        $coreModules    = VSModule::getCores();
 
         if (in_array($this->getClass(), $coreModules)) {
             return true;

@@ -109,7 +109,7 @@ class VSCategoryModel extends VSBinaryTree
 
     public function getPath($id) {
         try {
-            $path = $this->_getPath($id);
+            $path = self::getInstance()->_getPath($id);
         }
         catch(VSException $e) {
             return null;
@@ -207,7 +207,7 @@ class VSCategoryModel extends VSBinaryTree
             $className = $arg;
         }
 
-        $moduleName = ucfirst(VSString::getModuleName($className));
+        $moduleName = ucfirst(VSModule::parse($className));
         // First getting root module category
         $rootCategory = $this->getModuleRootCategory($moduleName);
         $rootCategory->setKey('@' . $moduleName);

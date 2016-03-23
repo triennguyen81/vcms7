@@ -165,8 +165,7 @@
      }
 
      public function isCore() {
-         $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
-         $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
+         $coreModules    = VSModule::getCores();
 
          if(in_array($this->getClass(),$coreModules)) return true;
 
@@ -195,14 +194,16 @@
       */
      protected function _setClass($argument) {
          if(is_object($argument)) {
-             $moduleClass = VSString::getModuleName(get_class($argument));
+             $moduleClass = get_class($argument);
          }
          else $moduleClass = strval($argument);
 
-         $this->__class = $moduleClass;
+         $this->__class = VSModule::parse($moduleClass);
      }
 
      protected function _setParentClass($parentClass) {
+         $parentClass = VSModule::parse($parentClass);
+
          $this->__dependencies[] = $parentClass;
          $this->__parentClass = $parentClass;
      }
@@ -222,19 +223,41 @@
         $this->__version = $version;
      }
 
+     public static function getFileName($className="") {
+         return self::parse($className).PHP_EXT;
+     }
+
+     public static function parse($className = "") {
+         $moduleName = VSModule::parse($className);
+
+         return VS.$moduleName.INSTALL;
+     }
+
+     public static function getPath($className = "") {
+         $modulePath = VSModule::getPath($className);
+         if($modulePath === false) return false;
+
+         $path = $modulePath.self::getFileName($className);
+
+         if(file_exists($path)) return $path;
+
+         return false;
+     }
+
      /**
       * Load installer class.
       * @param $installerClass (string) - Installer class name.
       * @return installer instant
       */
-     public function load($installerClass) {
-         if (empty($installerClass)) {
+     public function load($className="") {
+         if (empty($className)) {
              throw new Exception(__METHOD__." - Could not identify the entity to load");
          }
 
-         $installerPath = VSString::getModulePath($installerClass).$installerClass.PHP_EXT;
-         if (!file_exists($installerPath)) {
-             throw new VSException(__METHOD__." - Could not load installer: ".$installerClass);
+         $installerPath = self::getPath($className);
+         $installerClass = self::parse($className);
+         if ($installerPath===false) {
+             throw new VSException(__METHOD__." - Could not locate installer: ".$installerPath);
          }
 
          if(isset($this->__loadedClass[$installerClass])) return $this->__loadedClass[$installerClass];

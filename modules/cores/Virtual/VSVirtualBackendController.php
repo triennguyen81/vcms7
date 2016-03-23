@@ -23,7 +23,6 @@ class VSVirtualBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        $this->moduleModel = VSModel::getInstance()->load('Module');
         $this->view->addNav($this->lang->t('virtual_nav',"Module ảo"),'virtual');
 
         $requestModule = $this->request->vs(0);
@@ -42,7 +41,7 @@ class VSVirtualBackendController extends VSControllerBackend
 
         $list = $this->model->getAll();
         $paging = $this->model->getPagingElements();
-        $aliasModules = VSArray::getAliasModules();
+        $aliasModules = VSModule::getAlias();
 
         $data = $this->validate->run($this->request->post(), array(
             'virtuals_name'             => 'required',
@@ -92,7 +91,7 @@ class VSVirtualBackendController extends VSControllerBackend
             $item  = $this->model->getItem($id);
             $list = $this->model->getAll();
             $paging  = $this->model->getPagingElements();
-            $aliasModules = VSArray::getAliasModules();
+            $aliasModules = VSModule::getAlias();
             $this->view->render('virtual/index', array(
                 'list'    => $list,
                 'data' => $item,
@@ -113,7 +112,7 @@ class VSVirtualBackendController extends VSControllerBackend
             'virtuals_parent_class'     => 'required',
         ));
 
-        $aliasModules = VSArray::getAliasModules();
+        $aliasModules = VSModule::getAlias();
         $list = $this->model->getAll();
         $paging = $this->model->getPagingElements();
 
@@ -147,7 +146,7 @@ class VSVirtualBackendController extends VSControllerBackend
     public function index() {
         $this->view->addNav($this->lang->t('virtual_nav_index',"Danh sách"),'virtual/index');
 
-        $aliasModules = VSArray::getAliasModules();
+        $aliasModules = VSModule::getAlias();
         $list = $this->model->getAll();
         $paging = $this->model->getPagingElements();
         $this->view->make(array(
@@ -167,7 +166,7 @@ class VSVirtualBackendController extends VSControllerBackend
         $realModule = $this->model->getModule($requestModule);
 
         // Including it
-        $modulePath = VSString::getModulePath($realModule->getClass());
+        $modulePath = VSModule::getPath($realModule->getClass());
         $virtualClass = $this->__getVirtualClass($realModule->getClass());
         require_once $modulePath.$virtualClass.PHP_EXT;
 

@@ -45,9 +45,8 @@ if ($adminLoginStatus === true) {
     }
 
     // Check if module is installed
-    $moduleModel = VSModel::getInstance()->load('Module');
     $moduleName  = VSRequest::vs(0);
-    if (!$moduleModel->checkInstall($moduleName)
+    if (!VSModule::checkInstall($moduleName)
         && $controllerName != 'VSAdminBackendController'
         && $controllerName != 'VSModuleBackendController') {
         // Check if module is virtual
@@ -66,7 +65,7 @@ if ($adminLoginStatus === true) {
         }
     }
     // Load admin menu
-    if ($moduleModel->checkInstall('Adminmenu')) {
+    if (VSModule::checkInstall('Adminmenu')) {
         $adminMenus = VSModel::getInstance()->load('Adminmenu')->getAll(true, true);
         VSView::getInstance()->addGlobal('MENU', $adminMenus);
     }

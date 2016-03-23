@@ -109,9 +109,9 @@ class VSEntity
         return VSPath::getInstance()->getItemSlug($this,$returnModuleSlug);
     }
 
-    private function __setModuleName($className = "")
+    private function __setModuleName($moduleName = "")
     {
-        $this->__moduleName = VSString::getModuleName($className);
+        $this->__moduleName = $moduleName;
     }
 
     private function __setFieldPrefix($fieldPrefix = '')
@@ -360,7 +360,7 @@ class VSEntity
         $entity->__setFieldPrefix($fieldPrefix);
         $entity->__setColumns($columns);
         $entity->__setProperties($properties);
-        $moduleName = VSString::getModuleName($callerClass);
+        $moduleName = VSModule::parse($callerClass);
         $entity->__setModuleName($moduleName);
 
         if($object->hasMultipleCategories()) $entity->_multipleCategory = true;
