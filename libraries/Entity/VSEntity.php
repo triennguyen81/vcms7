@@ -16,47 +16,61 @@ class VSEntity
      * @var array - key is field_name in table,
      * value is title case FieldName without space.
      */
-    private $__columns     = array();
+    private $__columns = array();
 
     /**
      * Stored as object properties mapped from FieldName.
      * @var array - key is property name,
      * value is datatype as string, boolean, number
      */
-    private $__properties  = array();
-    private $__moduleName  = "";
+    private $__properties        = array();
+    private $__moduleName        = "";
     protected $_multipleCategory = false;
-    protected $_categoryIds = array();
-    protected $_categories = array();
+    protected $_categoryIds      = array();
+    protected $_categories       = array();
+    public $listFiles            = array();
+    protected $_id               = null;
 
-    protected $_id = null;
-
-    public function isInCategory($categoryId=0) {
-        if(in_array($categoryId,$this->_categoryIds)) return true;
+    public function isInCategory($categoryId = 0)
+    {
+        if (in_array($categoryId, $this->_categoryIds)) {
+            return true;
+        }
 
         return false;
     }
 
-    public function addCategories($categories=array()) {
-        if(!$this->_multipleCategory || empty($categories)) return;
-        $this->_categories = array_merge($categories,$this->_categories);
-        $this->_categoryIds = array_merge(array_keys($categories),$this->_categoryIds);
+    public function addCategories($categories = array())
+    {
+        if (!$this->_multipleCategory || empty($categories)) {
+            return;
+        }
+
+        $this->_categories  = array_merge($categories, $this->_categories);
+        $this->_categoryIds = array_merge(array_keys($categories), $this->_categoryIds);
     }
 
-    public function getFirstCategoryId() {
-        if(!$this->_multipleCategory || empty($this->_categoryIds)) return;
+    public function getFirstCategoryId()
+    {
+        if (!$this->_multipleCategory || empty($this->_categoryIds)) {
+            return;
+        }
 
         reset($this->_categoryIds);
         return current($this->_categoryIds);
     }
 
-    public function addCategoryIds($ids = array()) {
-        if(!$this->_multipleCategory || !is_array($ids)) return;
+    public function addCategoryIds($ids = array())
+    {
+        if (!$this->_multipleCategory || !is_array($ids)) {
+            return;
+        }
 
-        $this->_categoryIds = array_merge($ids,$this->_categoryIds);
+        $this->_categoryIds = array_merge($ids, $this->_categoryIds);
     }
 
-    public function hasMultipleCategories() {
+    public function hasMultipleCategories()
+    {
         return $this->_multipleCategory;
     }
 
@@ -85,28 +99,30 @@ class VSEntity
         return false;
     }
 
-    public function getRealPath() {
+    public function getRealPath()
+    {
         $path = VSPath::getInstance();
         // Category special case
-        if($this instanceof VSCategoryEntity) {
-            $realPath = 'category/'.$this->getId();
+        if ($this instanceof VSCategoryEntity) {
+            $realPath = 'category/' . $this->getId();
             return $realPath;
         }
 
-        $actionName = VSSetting::s('path_detail_action','detail');
+        $actionName = VSSetting::s('path_detail_action', 'detail');
         $path->setActionName($actionName);
-        $realPath = strtolower($this->getModuleName()) . "/".$actionName."/" . $this->getId();
+        $realPath = strtolower($this->getModuleName()) . "/" . $actionName . "/" . $this->getId();
 
         return $realPath;
     }
 
-    public function buildItemSlug() {
+    public function buildItemSlug()
+    {
         return VSPath::getInstance()->buildSlug($this);
     }
 
-    public function getItemSlug($returnModuleSlug=true)
+    public function getItemSlug($returnModuleSlug = true)
     {
-        return VSPath::getInstance()->getItemSlug($this,$returnModuleSlug);
+        return VSPath::getInstance()->getItemSlug($this, $returnModuleSlug);
     }
 
     private function __setModuleName($moduleName = "")
@@ -272,7 +288,8 @@ class VSEntity
      * @param $className (string) - a class name want to parse.
      * @return string - Name of entity.
      */
-    public static function parse($className="") {
+    public static function parse($className = "")
+    {
         if (strpos($className, ENTITY) !== false) {
             return $className;
         }
@@ -355,7 +372,7 @@ class VSEntity
             $propertyName              = str_replace($fieldPrefix, "", $field);
             $propertyName              = str_replace(" ", "", ucwords(str_replace("_", " ", $propertyName)));
             $properties[$propertyName] = $type;
-            $columns[$field]   = $propertyName;
+            $columns[$field]           = $propertyName;
         }
         $entity->__setFieldPrefix($fieldPrefix);
         $entity->__setColumns($columns);
@@ -363,7 +380,9 @@ class VSEntity
         $moduleName = VSModule::parse($callerClass);
         $entity->__setModuleName($moduleName);
 
-        if($object->hasMultipleCategories()) $entity->_multipleCategory = true;
+        if ($object->hasMultipleCategories()) {
+            $entity->_multipleCategory = true;
+        }
 
         return $entity;
     }

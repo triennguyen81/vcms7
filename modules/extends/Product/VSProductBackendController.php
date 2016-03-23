@@ -27,12 +27,6 @@ class VSProductBackendController extends VSControllerBackend
         $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
     }
 
-    private function __uploadImage()
-    {
-        $imagePath = VSImage::upload('products_image', VS_UPLOAD_PATH . 'product' . DS . VSDatetime::getNowPath() . DS);
-        return $imagePath;
-    }
-
     public function index()
     {
         $list       = $this->model->getAll();
@@ -70,7 +64,6 @@ class VSProductBackendController extends VSControllerBackend
         }
 
         try {
-            $data['articles_image'] = $this->__uploadImage();
             $this->model->add($data);
             $msg = $this->lang->t('products_add_success', "Thêm Sản phẩm mới thành công!");
             $this->setMessage($msg);
@@ -178,7 +171,6 @@ class VSProductBackendController extends VSControllerBackend
         $title = $this->request->post('products_title');
 
         try {
-            $data['products_image'] = $this->__uploadImage();
             $this->model->edit($id, $data);
             $msg = sprintf($this->lang->t('products_edit_success', "Sản phẩm %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);

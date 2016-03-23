@@ -30,15 +30,7 @@ class VSFileTypeModel extends VSModelBackend
 
     public function getAll()
     {
-        $list = $this->get(array(), array(), 'ORDER BY file_types_order');
-        $data = array();
-
-        foreach ($list as $k => $v) {
-            $item                 = clone $this->_entity->init($v);
-            $data[$item->getId()] = $item;
-        }
-
-        return $data;
+        return $this->getWithFile();
     }
 
     public function getIdByExt($ext)
