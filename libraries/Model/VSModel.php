@@ -209,6 +209,11 @@ class VSModel
         return $this->__db->get($this->_tableName, $columns, $where, $sql);
     }
 
+    /**
+     * Get list items with list files integrated in entity item
+     * @return array array entity item object
+     * @author asmking <nguyen.nd@vietsol.net>
+     */
     public function getWithFile()
     {
         $list          = $this->get(array(), array(), 'ORDER BY file_types_order');

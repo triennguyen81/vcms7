@@ -25,8 +25,7 @@ class VSControllerBackend extends VSController
     public function __construct()
     {
         parent::__construct();
-        $this->module  = VSModel::getInstance()->load('VSModuleModel');
-        $this->admin   = VSModel::getInstance()->load('VSAdminModel')->getAuthenticatedAdmin();
+        $this->admin   = VSAdmin::getInstance()->getAuthenticatedAdmin();
         $this->lang    = VSLanguageBackend::getInstance();
         $this->setting = VSSetting::getInstance();
 
@@ -40,9 +39,15 @@ class VSControllerBackend extends VSController
         $this->view->addGlobal('STRING', VSString::getInstance());
         $this->view->addGlobal('ADMIN', $this->admin);
 
-        if ($this->module->checkInstall('Helper')) {
+        if (VSModule::checkInstall('Helper')) {
             $this->helper = VSModel::getInstance()->load('VSHelperModel');
             $this->view->addGlobal('HELPER', $this->helper);
+        }
+
+        // Load admin menu
+        if (VSModule::checkInstall('Adminmenu')) {
+            $adminMenus = VSModel::getInstance()->load('Adminmenu')->getAll(true, true);
+            $this->view->addGlobal('MENU', $adminMenus);
         }
     }
 

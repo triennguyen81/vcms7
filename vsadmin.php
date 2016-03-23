@@ -19,8 +19,9 @@ $actionName     = $actionName ? $actionName : 'index';
 // echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
 
 // Check admin login
-$adminModel       = VSModel::getInstance()->load('Admin');
-$adminLoginStatus = $adminModel->authenticate();
+$admin       = VSAdmin::getInstance();
+$adminLoginStatus = $admin->authenticate();
+// If admin does not logged in or session is invalid, redirect to the login page
 $noLoginRequired  = array('login', 'postLogin', 'forgotpass', 'postExisted', 'postForgotpass', 'resetpass', 'postResetpass');
 if ($adminLoginStatus === false && (!in_array($actionName, $noLoginRequired))) {
     VSSession::set('current_url', VSRequest::vs());
@@ -28,17 +29,18 @@ if ($adminLoginStatus === false && (!in_array($actionName, $noLoginRequired))) {
 }
 
 if ($adminLoginStatus === true) {
-    $admin = $adminModel->getAuthenticatedAdmin();
-    if (empty($admin)) {
+    $loggedAdmin = $admin->getAuthenticatedAdmin();
+    // If admin object is null, also redirect to login page
+    if (empty($loggedAdmin)) {
         VSSession::set('current_url', VSRequest::vs());
         VSRedirect::to('admin/login');
     }
-
+    // If admin is root, just init with default language
     if (is_null(VSSession::get('admin_language_id'))) {
-        $languageId = $admin->isRoot() ? 0 : $admin->getLanguagesId();
+        $languageId = $loggedAdmin->isRoot() ? 0 : $loggedAdmin->getLanguagesId();
         VSSession::set('admin_language_id', $languageId);
     }
-
+    // Initalize content language
     if (is_null(VSSession::get('content_language_code'))) {
         $languageCode = VSSetting::s('global_public_lang', 'vi');
         VSSession::set('content_language_code', $languageCode);
@@ -49,6 +51,7 @@ if ($adminLoginStatus === true) {
     if (!VSModule::checkInstall($moduleName)
         && $controllerName != 'VSAdminBackendController'
         && $controllerName != 'VSModuleBackendController') {
+        // If requested module is not installed
         // Check if module is virtual
         $virtualModel = VSModel::getInstance()->load('Virtual');
         if($virtualModel->hasModule($moduleName)) {
@@ -57,21 +60,16 @@ if ($adminLoginStatus === true) {
         }
         else {
             VSControllerBackend::getInstance()->setErrors(sprintf(VSLanguageBackend::getInstance()->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
-            if ($admin->hasPermission('module/install')) {
+            if ($loggedAdmin->hasPermission('module/install')) {
                 VSRedirect::to('module/install');
             } else {
                 VSRedirect::to('admin');
             }
         }
     }
-    // Load admin menu
-    if (VSModule::checkInstall('Adminmenu')) {
-        $adminMenus = VSModel::getInstance()->load('Adminmenu')->getAll(true, true);
-        VSView::getInstance()->addGlobal('MENU', $adminMenus);
-    }
 
     $requestPath = VSRequest::getInstance()->vs();
-    if (!$admin->hasPermission($requestPath)) {
+    if (!$loggedAdmin->hasPermission($requestPath)) {
         $controllerName = "VSPermissionBackendController";
         $actionName     = "denied";
     }
