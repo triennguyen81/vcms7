@@ -84,7 +84,6 @@ class VSFileDataModel extends VSModelBackend
             $this->_fieldPrefix . 'object_type' => $objectType,
             $this->_fieldPrefix . 'item_id'     => $itemId,
         );
-        ddd($data);
         return $this->add($data);
     }
 
