@@ -3,7 +3,7 @@
  * Class VSPermissionModel
  */
 
- class VSPermissionModel extends VSModelBackend
+ class VSPermissionModel extends VSPermission
 {
     protected $_tableName   = TABLE_PREFIX . 'permissions';
     protected $_primaryKey  = 'permissions_id';
