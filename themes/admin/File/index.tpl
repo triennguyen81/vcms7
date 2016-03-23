@@ -2,7 +2,6 @@
 
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
-<link rel="stylesheet" type="text/css" href="{{ VENDOR_THEME_URL }}venobox/venobox.css">
 <style type="text/css">
 	.file_image img{
 		max-width: 100px
@@ -133,13 +132,10 @@
 {% endblock body %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
-<script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript"></script>
 <script type="text/javascript">
 checkAll();
 
 $(document).ready(function(){
-	$('.venobox').venobox();
-
 	$('#files_to_upload').change(function(){
 		var input = document.getElementById("files_to_upload");
 		var ul = document.getElementById("list_file_input");
