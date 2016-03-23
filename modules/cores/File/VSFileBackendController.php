@@ -35,7 +35,7 @@ class VSFileBackendController extends VSControllerBackend
     public function types()
     {
         $id        = intval(VSRequest::vs(2));
-        $listTypes = $this->modelTypes->getAll();
+        $listTypes = $this->modelTypes->getWithFile();
         $fileType  = $id ? $this->modelTypes->getItem($id) : array();
 
         $this->view->make(array(
