@@ -61,7 +61,7 @@ class VSValidate
         }
 
         $className  = get_class($object);
-        $moduleName = VSString::getModuleName($className);
+        $moduleName = VSModule::parse($className);
         $langGroup  = strtolower($moduleName);
 
         // Added by Tony Nguyen so that error message can use multilingal

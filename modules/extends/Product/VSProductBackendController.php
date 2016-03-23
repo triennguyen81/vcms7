@@ -30,7 +30,7 @@ class VSProductBackendController extends VSControllerBackend
     public function index()
     {
         $list       = $this->model->getAll();
-        $categories = $this->categoryModel->getModuleCategories($this);
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $paging     = $this->model->getPagingElements();
 
         $this->view->make(array(
@@ -43,13 +43,12 @@ class VSProductBackendController extends VSControllerBackend
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'products_title'         => 'required',
-            'products_slug'          => 'required',
-            'products_categories_id' => 'required',
+            'products_title' => 'required',
+            'products_slug'  => 'required',
         ));
 
         $list       = $this->model->getAll();
-        $categories = $this->categoryModel->getModuleCategories($this);
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $paging     = $this->model->getPagingElements();
 
         if ($data === false) {
@@ -63,7 +62,21 @@ class VSProductBackendController extends VSControllerBackend
             return;
         }
 
+        $categoryIds = $this->request->post('products_categories');
+        if (empty($categoryIds)) {
+            $msg = $this->lang->t('products_add_no_category', "Bạn chưa chọn danh mục nào");
+            $this->setErrors($msg);
+            $this->view->make(array(
+                'data'       => $this->model->getEntity($this->request->post()),
+                'list'       => $list,
+                'paging'     => $paging,
+                'categories' => $categories,
+            ));
+            return;
+        }
+
         try {
+            $data['products_categories'] = $categoryIds;
             $this->model->add($data);
             $msg = $this->lang->t('products_add_success', "Thêm Sản phẩm mới thành công!");
             $this->setMessage($msg);
@@ -89,7 +102,7 @@ class VSProductBackendController extends VSControllerBackend
         ), false);
 
         $list       = $this->model->getAll();
-        $categories = $this->categoryModel->getModuleCategories($this);
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $paging     = $this->model->getPagingElements();
 
         if ($data === false) {
@@ -127,7 +140,7 @@ class VSProductBackendController extends VSControllerBackend
         try {
             $data       = $this->model->getItem($id);
             $list       = $this->model->getAll();
-            $categories = $this->categoryModel->getModuleCategories($this);
+            $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
             $paging     = $this->model->getPagingElements();
 
             $this->view->render('product/index', array(
@@ -146,13 +159,12 @@ class VSProductBackendController extends VSControllerBackend
     public function postEdit()
     {
         $list       = $this->model->getAll();
-        $categories = $this->categoryModel->getModuleCategories($this);
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $paging     = $this->model->getPagingElements();
 
         $data = $this->validate->run($this->request->post(), array(
-            'products_title'         => 'required',
-            'products_slug'          => 'required',
-            'products_categories_id' => 'required',
+            'products_title' => 'required',
+            'products_slug'  => 'required',
         ));
 
         if ($data === false) {
@@ -167,10 +179,25 @@ class VSProductBackendController extends VSControllerBackend
             return;
         }
 
+        $categoryIds = $this->request->post('products_categories');
+        if (empty($categoryIds)) {
+            $msg = $this->lang->t('categories_add_no_category', "Bạn chưa chọn danh mục nào");
+            $this->setErrors($msg);
+            $this->view->make(array(
+                'data'       => $this->model->getEntity($this->request->post()),
+                'list'       => $list,
+                'paging'     => $paging,
+                'categories' => $categories,
+                'edit'       => true,
+            ));
+            return;
+        }
+
         $id    = $this->request->post('products_id');
         $title = $this->request->post('products_title');
 
         try {
+            $data['products_categories'] = $categoryIds;
             $this->model->edit($id, $data);
             $msg = sprintf($this->lang->t('products_edit_success', "Sản phẩm %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);

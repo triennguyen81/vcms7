@@ -45,8 +45,6 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData->setVersion("1.0")
             ->addTable('products')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('categories_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Sản phẩm')
-            ->addColumn('images_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Hình ảnh')
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên Sản phẩm')
             ->addColumn('slug')->setVarchar(128)->notNull()->addComment('Slug Sản phẩm')
             ->addColumn('intro')->setVarchar(1024)->addComment('Intro Sản phẩm')
@@ -57,17 +55,11 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('stock')->setInt(11)->unsigned()->addComment('Tồn kho Sản phẩm')
             ->addColumn('keyword')->setVarchar(128)->addComment('Từ khóa Sản phẩm')
             ->addColumn('description')->setVarchar(128)->addComment('Mô tả Sản phẩm')
-            ->addColumn('image')->setText()->addComment('Hình ảnh Sản phẩm')
-            ->addColumn('image_title')->setVarchar(128)->addComment('Tiêu đề Hình ảnh Sản phẩm')
-            ->addColumn('image_description')->setVarchar(255)->addComment('Mô tả Hình ảnh Sản phẩm')
-            ->addColumn('image_alt')->setVarchar(128)->addComment('Alt Hình ảnh Sản phẩm')
             ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Sản phẩm')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('categories_id', 'images_id'))
             ->addIndex('title')->fullText()
             ->addIndex('slug')->unique()
-            ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }

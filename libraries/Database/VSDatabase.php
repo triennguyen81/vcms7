@@ -33,8 +33,9 @@ class VSDatabase
      * @param $columns (array) - array of column name.
      * @return string - String of columns as `prefix_field1`, `prefix_field2`,...
      */
-    public static function getColumnString($prefix="",$columns=array()) {
-        $string = VSString::complexImplode(", ",$columns,"`".$prefix."%s`");
+    public static function getColumnString($prefix = "", $columns = array())
+    {
+        $string = VSString::implode(", ", $columns, "`" . $prefix . "%s`");
 
         return $string;
     }
@@ -49,10 +50,11 @@ class VSDatabase
         $dbConfig   = array("host" => $host, "dbname" => $database, "username" => $username, "password" => $password);
         self::$__db = new PdoWrapper($dbConfig);
         // Setting error logs
-        if(empty(VSSetting::s('database_error_log', 0))) {
+        if (empty(VSSetting::s('database_error_log', 0))) {
             self::$__db->setErrorLog(false);
+        } else {
+            self::$__db->setErrorLog(true);
         }
-        else self::$__db->setErrorLog(true);
 
         return self::$__db;
     }
@@ -90,11 +92,14 @@ class VSDatabase
      * @return array - columns with name and data type.
      * @author BabyWolf (Tony Nguyen)
      */
-     public function getColumns($tableName="") {
-         if(empty($tableName)) return array();
+    public function getColumns($tableName = "")
+    {
+        if (empty($tableName)) {
+            return array();
+        }
 
-         return self::$__db->describe($tableName);
-     }
+        return self::$__db->describe($tableName);
+    }
 
     /**
      * Adding column to table
@@ -103,13 +108,14 @@ class VSDatabase
      * @return boolean - false if error
      * @author BabyWolf (Tony Nguyen)
      */
-    public function addColumn($tableName = "", $properties = array()) {
-        $sqlString = "ALTER TABLE ".$tableName." ADD COLUMN `".$properties['name']."` ".$properties['type'].
-            (!empty($properties['unsigned'])?" UNSIGNED":"").
-            (!empty($properties['zerofill'])?" ZEROFILL":"").
-            (!empty($properties['notnull'])?" NOT NULL":"").
-            (!empty($properties['after'])?" AFTER `".$properties['after']."`":"").
-            (!empty($properties['index'])?", ADD".($properties['unique']?" UNIQUE":"")." INDEX `".$properties['index']."` (`".$properties['name']."` ASC)":"");
+    public function addColumn($tableName = "", $properties = array())
+    {
+        $sqlString = "ALTER TABLE " . $tableName . " ADD COLUMN `" . $properties['name'] . "` " . $properties['type'] .
+            (!empty($properties['unsigned']) ? " UNSIGNED" : "") .
+            (!empty($properties['zerofill']) ? " ZEROFILL" : "") .
+            (!empty($properties['notnull']) ? " NOT NULL" : "") .
+            (!empty($properties['after']) ? " AFTER `" . $properties['after'] . "`" : "") .
+            (!empty($properties['index']) ? ", ADD" . ($properties['unique'] ? " UNIQUE" : "") . " INDEX `" . $properties['index'] . "` (`" . $properties['name'] . "` ASC)" : "");
 
         return self::$__db->query($sqlString);
     }
@@ -224,11 +230,11 @@ class VSDatabase
      * @param  string $field
      * @return array
      */
-     public function max($table, $field, $where=array())
+    public function max($table, $field, $where = array())
     {
         if ($field) {
-            $maxData = self::$__db->select($table,array("MAX(" . $field . ") as maxno"),$where)->results();
-            $max = intval(current($maxData)['maxno']);
+            $maxData = self::$__db->select($table, array("MAX(" . $field . ") as maxno"), $where)->results();
+            $max     = intval(current($maxData)['maxno']);
             return $max;
         }
 

@@ -39,14 +39,6 @@
                     <textarea rows="3" class="form-control vcms-rte" id="articles_content" name="articles_content" placeholder="">{{ data.getContent }}</textarea>
                 </div>
                 <div class="form-group">
-                    <label for="articles_image_id">{{ LANG.t('articles_image_id','ID Hình ảnh') }}</label>
-                    <input type="text" class="form-control" id="articles_image_id" name="articles_image_id" placeholder="" value="{{ data.getImageId }}" />
-                </div>
-                <div class="form-group">
-                    <label for="articles_image_description">{{ LANG.t('articles_image_description','Mô tả Hình ảnh') }}</label>
-                    <textarea rows="3" class="form-control" id="articles_image_description" name="articles_image_description" placeholder="">{{ data.getImageDescription }}</textarea>
-                </div>
-                <div class="form-group">
                     <label for="articles_title_tag">{{ LANG.t('articles_title_tag','Tag tiêu đề') }}</label>
                     <input type="text" class="form-control" id="articles_title_tag" name="articles_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
                 </div>

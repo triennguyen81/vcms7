@@ -46,7 +46,6 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData->setVersion("1.0")
             ->addTable('articles')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('images_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Hình ảnh')
             ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
             ->addColumn('slug')->setVarchar(128)->addComment('Slug Bài viết')
             ->addColumn('intro')->setVarchar(128)->addComment('Intro Bài viết')
@@ -54,14 +53,9 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('title_tag')->setVarchar(128)->addComment('Tag tiêu đề Bài viết')
             ->addColumn('keyword')->setVarchar(255)->addComment('Từ khóa Bài viết')
             ->addColumn('description')->setVarchar(1024)->addComment('Mô tả Bài viết')
-            ->addColumn('image')->setText()->addComment('Hình ảnh Bài viết')
-            ->addColumn('image_title')->setVarchar(128)->addComment('Tiêu đề hình ảnh Bài viết')
-            ->addColumn('image_description')->setVarchar(255)->addComment('Mô tả hình ảnh Bài viết')
-            ->addColumn('image_alt')->setVarchar(128)->addComment('Alt hình ảnh Bài viết')
             ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Bài viết')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex('images_id')
             ->addIndex('title')->fullText()
             ->addIndex('slug')->unique()
         ;

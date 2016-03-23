@@ -5,11 +5,12 @@
 
 class VSProductModel extends VSModelBackend
 {
-    private static $__instance = null;
-    protected $_tableName      = TABLE_PREFIX . 'products';
-    protected $_primaryKey     = 'products_id';
-    protected $_fieldPrefix    = 'products_';
-    private $__data            = array();
+    private static $__instance   = null;
+    protected $_tableName        = TABLE_PREFIX . 'products';
+    protected $_primaryKey       = 'products_id';
+    protected $_fieldPrefix      = 'products_';
+    protected $_multipleCategory = true;
+    private $__data              = array();
     private $__lang;
 
     /**

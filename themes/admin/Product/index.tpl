@@ -27,11 +27,8 @@
                 </div>
                 <div class="form-group">
                     <label>{{ LANG.t('products_categories_id',"Danh mục") }} <small class="label bg-red">{{ LANG.t('products_required', 'Bắt buộc') }}</small></label>
-                    <select class="form-control select2" id="products_categories_id" name="products_categories_id">
-                        {% for key, row in categories %}
-                        <option value="{{ row.getId }}"{% if row.getId == data.getCategoriesId %} selected{% endif %}>{{ row.getCategoryTitle(levels[key]) }}</option>
-                        {% endfor %}
-                    </select>
+                    {% set catprefix = 'products_' %}
+                    {% include 'Product/checklist.tpl' %}
                 </div>
                 <div class="form-group">
                     <label for="products_intro">{{ LANG.t('products_intro','Intro') }}</label>
@@ -40,14 +37,6 @@
                 <div class="form-group">
                     <label for="products_content">{{ LANG.t('products_content','Nội dung') }}</label>
                     <textarea rows="3" class="form-control vcms-rte" id="products_content" name="products_content" placeholder="">{{ data.getContent }}</textarea>
-                </div>
-                <div class="form-group">
-                    <label for="products_image_id">{{ LANG.t('products_image_id','ID Hình ảnh') }}</label>
-                    <input type="text" class="form-control" id="products_image_id" name="products_image_id" placeholder="" value="{{ data.getImageId }}" />
-                </div>
-                <div class="form-group">
-                    <label for="products_image_description">{{ LANG.t('products_image_description','Mô tả Hình ảnh') }}</label>
-                    <textarea rows="3" class="form-control" id="products_image_description" name="products_image_description" placeholder="">{{ data.getImageDescription }}</textarea>
                 </div>
                 <div class="row">
                     <div class="col-xs-4">

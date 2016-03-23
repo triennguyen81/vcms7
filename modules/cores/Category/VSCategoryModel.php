@@ -36,82 +36,98 @@ class VSCategoryModel extends VSBinaryTree
         $this->_dataModel = VSModel::getInstance()->load($this, "VSCategoryDataModel");
     }
 
-    public function getItemCategories($object, $itemId=0) {
-        if(empty($itemId)) return array();
+    public function getItemCategories($object, $itemId = 0)
+    {
+        if (empty($itemId)) {
+            return array();
+        }
 
-        if(is_object($object)) $className = get_class($object);
-        else $className = $object;
-        $moduleName = VSString::getModuleName($className);
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
 
-        $coTable = TABLE_PREFIX."categories_objects";
+        $moduleName = VSModule::parse($className);
+
+        $coTable  = TABLE_PREFIX . "categories_objects";
         $coPrefix = "categories_objects_";
 
-        $sqlString = "SELECT c.* FROM ".$coTable." AS co ".
-            "LEFT JOIN ".$this->_tableName." AS c ON co.".$coPrefix."categories_id=c.".$this->_fieldPrefix."id ".
-            "WHERE co.".$coPrefix."object_type=? AND co.".$coPrefix."item_id=? ".
-            "ORDER BY co.".$coPrefix."id";
+        $sqlString = "SELECT c.* FROM " . $coTable . " AS co " .
+        "LEFT JOIN " . $this->_tableName . " AS c ON co." . $coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
+            "WHERE co." . $coPrefix . "object_type=? AND co." . $coPrefix . "item_id=? " .
+            "ORDER BY co." . $coPrefix . "id";
 
-        $results = $this->query($sqlString,array($moduleName,$itemId));
+        $results = $this->query($sqlString, array($moduleName, $itemId));
 
         $categories = array();
-        foreach($results as $data) {
-            $category = $this->_entity->init($data);
+        foreach ($results as $data) {
+            $category                       = $this->_entity->init($data);
             $categories[$category->getId()] = $category;
         }
 
-        $this->_items = array_merge($categories,$this->_items);
+        $this->_items = array_merge($categories, $this->_items);
 
         return $categories;
     }
 
-    public function addCategories($object, $itemId = 0, $categoryIds = array()) {
-        if(empty($itemId) || empty($categoryIds)) return;
+    public function addCategories($object, $itemId = 0, $categoryIds = array())
+    {
+        if (empty($itemId) || empty($categoryIds)) {
+            return;
+        }
 
-        if(is_object($object)) $className = get_class($object);
-        else $className = $object;
-        $moduleName = VSString::getModuleName($className);
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
 
-        if($moduleName == 'Category') return;
+        $moduleName = VSModule::parse($className);
+
+        if ($moduleName == 'Category') {
+            return;
+        }
 
         $itemId = intval($itemId);
 
-        $deleteString = "DELETE FROM ".TABLE_PREFIX."categories_objects WHERE ".
-        "`categories_objects_object_type`= ? AND `categories_objects_item_id`= ?";
+        $deleteString = "DELETE FROM " . TABLE_PREFIX . "categories_objects WHERE " .
+            "`categories_objects_object_type`= ? AND `categories_objects_item_id`= ?";
 
-        $result = $this->query($deleteString,array($moduleName,$itemId));
+        $result = $this->query($deleteString, array($moduleName, $itemId));
 
-        if($result===false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết",'category_add_object_error');
+        if ($result === false) {
+            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
         }
 
         $data = array(
             'categories_objects_object_type' => $moduleName,
-            'categories_objects_item_id' => $itemId
+            'categories_objects_item_id'     => $itemId,
         );
 
         $vlString = array();
-        $values = array();
-        foreach($categoryIds as $id) {
+        $values   = array();
+        foreach ($categoryIds as $id) {
             $data['categories_objects_categories_id'] = $id;
-            $values = array_merge(array_values($data),$values);
-            $vlString[] = "(?,?,?)";
+            $values                                   = array_merge(array_values($data), $values);
+            $vlString[]                               = "(?,?,?)";
         }
-        $sqlString = "INSERT INTO ".TABLE_PREFIX."categories_objects (".VSDatabase::getColumnString('',array_keys($data)).")";
-        $sqlString .= " VALUES ".implode(",",$vlString);
+        $sqlString = "INSERT INTO " . TABLE_PREFIX . "categories_objects (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
+        $sqlString .= " VALUES " . implode(",", $vlString);
 
-        $result = $this->query($sqlString,$values);
-        if($result===false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết",'category_add_object_error');
+        $result = $this->query($sqlString, $values);
+        if ($result === false) {
+            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
         }
 
         return true;
     }
 
-    public function getPath($id) {
+    public function getPath($id)
+    {
         try {
             $path = self::getInstance()->_getPath($id);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             return null;
         }
 
@@ -121,9 +137,9 @@ class VSCategoryModel extends VSBinaryTree
     /**
      * Overwrite getItem method of VSModel
      */
-    public function getItem($id = 0,$reload=false)
+    public function getItem($id = 0, $reload = false)
     {
-        $item = parent::getItem($id,$reload);
+        $item = parent::getItem($id, $reload);
         if ($this->dataSetting) {
             $dataItem = $this->_dataModel->getCategoryData($item->getId());
             if ($dataItem !== false) {
@@ -311,7 +327,7 @@ class VSCategoryModel extends VSBinaryTree
     public function edit($id = 0, $data = array())
     {
         $oldItem = $this->_getNode($id);
-        $item = $this->_entity->init($data);
+        $item    = $this->_entity->init($data);
 
         // Check if admin choose itself as parent category
         if ($oldItem->getId() == $item->getParentId()) {
@@ -320,7 +336,6 @@ class VSCategoryModel extends VSBinaryTree
                 'category_update_self_parent'
             );
         }
-
 
         // Begin transaction
         $this->start();
