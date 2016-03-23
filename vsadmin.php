@@ -53,8 +53,7 @@ if ($adminLoginStatus === true) {
         && $controllerName != 'VSModuleBackendController') {
         // If requested module is not installed
         // Check if module is virtual
-        $virtualModel = VSModel::getInstance()->load('Virtual');
-        if($virtualModel->hasModule($moduleName)) {
+        if(VSVirtual::hasModule($moduleName)) {
             $controllerName = "VSVirtualBackendController";
             $actionName = $moduleName;
         }

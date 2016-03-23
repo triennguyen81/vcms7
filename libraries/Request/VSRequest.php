@@ -149,38 +149,16 @@ class VSRequest
     }
 
     /**
-     * GetModelName
-     * @return string
-     */
-    public function getModelName()
-    {
-        //$vs = self::get('vs');
-        if (!empty(self::$__vs)) {
-            //$ex         = explode(SLASH, $vs);
-            //$moduleName = !empty($ex[0]) ? $ex[0] : '';
-            $moduleName = self::vs(0) ? self::vs(0) : '';
-            $modelName  = VS . ucfirst($moduleName) . BACKEND . MODEL;
-            //echo $modelName;exit;
-            return $modelName;
-        }
-        return null;
-    }
-
-    /**
      * GetActionName
      * @return string
      */
     public function getActionName()
     {
-        // $vs = self::get('vs');
         if (!empty(self::$__vs)) {
-            //$ex         = explode(SLASH, $vs);
-            //$actionName = !empty($ex[1]) ? $ex[1] : '';
             $actionName = self::vs(1) ? self::vs(1) : DEFAULT_ADMIN_ACTION;
             if (self::method() == POST) {
                 $actionName = 'post' . ucfirst($actionName);
             }
-            //echo $actionName;exit;
             return $actionName;
         }
         return null;

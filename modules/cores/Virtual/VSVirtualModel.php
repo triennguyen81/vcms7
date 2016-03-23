@@ -3,11 +3,8 @@
  * Class VSHelperModel
  */
 
-class VSVirtualModel extends VSModelBackend
+class VSVirtualModel extends VSVirtual
 {
-    protected $_tableName   = TABLE_PREFIX . "virtuals";
-    protected $_primaryKey  = "virtuals_id";
-    protected $_fieldPrefix = "virtuals_";
     public $lang;
 
     /**
@@ -106,13 +103,6 @@ class VSVirtualModel extends VSModelBackend
         $moduleModel = VSModel::getInstance()->load('Module');
 
         return $moduleModel->getModuleByClass($virtual->getParentClass());
-    }
-
-    public function hasModule($moduleName = "") {
-        $moduleName = strtolower($moduleName);
-        $result = $this->count($this->_fieldPrefix.'class='.$this->doQuote($moduleName));
-        if($result > 0) return true;
-        return false;
     }
 
     public function getAll($getActive = false)
