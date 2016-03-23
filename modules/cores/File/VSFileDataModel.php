@@ -46,6 +46,37 @@ class VSFileDataModel extends VSModelBackend
         return $data;
     }
 
+    public function getDataByItemIds($model, $listIds)
+    {
+        if (empty($model) || empty($listIds)) {
+            return array();
+        }
+
+        $orList = array();
+        foreach ($listIds as $v) {
+            $orList[] = $this->_primaryKey . ' = ?';
+        }
+
+        $selectQuery = 'SELECT * FROM ' . $this->_tableName . ' WHERE '
+        . $this->_fieldPrefix . 'object_type = ? '
+        . 'AND (' . implode(' OR ', $orList) . ')';
+
+        array_unshift($listIds, $model);
+
+        $list        = $this->query($selectQuery, $listIds);
+        $listItemIds = array();
+        $modelFile   = VSModel::getInstance()->load($this, 'VSFileModel');
+
+        foreach ($list as $k => $v) {
+            $itemId = $v[$this->_fieldPrefix . 'item_id'];
+            $fileId = $v[$this->_fieldPrefix . 'files_id'];
+
+            $listItemIds[$itemId][$fileId] = $modelFile->getItem($fileId);
+        }
+
+        return $listItemIds;
+    }
+
     public function addFileData($filesId, $objectType, $itemId)
     {
         $data = array(
@@ -53,7 +84,7 @@ class VSFileDataModel extends VSModelBackend
             $this->_fieldPrefix . 'object_type' => $objectType,
             $this->_fieldPrefix . 'item_id'     => $itemId,
         );
-
+        ddd($data);
         return $this->add($data);
     }
 

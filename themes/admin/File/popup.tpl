@@ -14,11 +14,11 @@
         <div class="box-header with-border">
         	{{ listFileTitle }}
 		</div><!-- .box-header -->
-		<form method="post" action="{{ MODULE_URL }}popUpMultiUpdate/{{ dataUrl }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
+		<form id="form_popup_multi_update_file_data" method="post" action="{{ MODULE_URL }}popUpMultiUpdate/{{ dataUrl }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
-					<th><input name="chkAll" class="minimal" type="checkbox"></th>
+					<th><input id="chk_all_file_data" name="chkAll" class="minimal" type="checkbox"></th>
 					<th></th>
 					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
 					<th>{{ LANG.t('global_type', 'Type') }}</th>
@@ -29,7 +29,7 @@
 				{% for file in itemData %}
 					<tr>
 						<td>
-							<input name="chkId[]" class="minimal" type="checkbox" value="{{ file.getId }}">
+							<input name="chkId[]" class="minimal chk_file_data" type="checkbox" value="{{ file.getId }}">
 						</td>
 						<td class="file_image">
 							<img src="{{ file.getImageThumbUrl(45, 30) }}" alt="{{ file.getName }}">
@@ -90,11 +90,11 @@
 			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
 			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t(REQUEST.vs(0) ~ '_start_upload',"Start upload") }}</button>
 		</div><!-- .box-header -->
-		<form method="post" action="{{ MODULE_URL }}popUpMultiUpdate/{{ dataUrl }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
+		<form id="form_popup_multi_update_file" method="post" action="{{ MODULE_URL }}popUpMultiUpdate/{{ dataUrl }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
-					<th><input name="chkAll" class="minimal" type="checkbox"></th>
+					<th><input id="chk_all_file" name="chkAll" class="minimal" type="checkbox"></th>
 					<th></th>
 					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
 					<th>{{ LANG.t('global_type', 'Type') }}</th>
@@ -144,7 +144,7 @@
 				{% for file in items %}
 					<tr>
 						<td>
-							<input name="chkId[]" class="minimal" type="checkbox" value="{{ file.getId }}">
+							<input name="chkId[]" class="minimal chk_file" type="checkbox" value="{{ file.getId }}">
 						</td>
 						<td class="file_image">
 							<img src="{{ file.getImageThumbUrl(45, 30) }}" alt="{{ file.getName }}">
@@ -186,7 +186,8 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
-checkAll();
+initCheckAll('#form_popup_multi_update_file', '#chk_all_file', '.chk_file');
+initCheckAll('#form_popup_multi_update_file_data', '#chk_all_file_data', '.chk_file_data');
 
 $(document).ready(function(){
 	$('#files_to_upload').change(function(){
