@@ -3,14 +3,9 @@
  * Class VSModuleModel
  */
 
-class VSModuleModel extends VSModelBackend
+class VSModuleModel extends VSModule
 {
-    protected $_tableName   = TABLE_PREFIX . 'modules';
-    protected $_primaryKey  = 'modules_id';
-    protected $_fieldPrefix = 'modules_';
-
     protected $_modules = array();
-
     private $__templateSource = VS_CORE_PATH . 'Module' . DS . 'Template';
     private $__rootPath       = VS_ROOT_PATH;
     private $__extendPath     = VS_EXTEND_PATH;
@@ -54,7 +49,7 @@ class VSModuleModel extends VSModelBackend
         $moduleItem = $this->getItem($moduleId);
 
         $moduleClass    = ucfirst($moduleItem->getClass());
-        $modulePath     = VSString::getModulePath($moduleClass);
+        $modulePath     = $this->getPath($moduleClass);
         $installerClass = $this->__getInstallerClass($moduleClass);
         $installerPath  = $modulePath . $installerClass . PHP_EXT;
 
@@ -109,7 +104,7 @@ class VSModuleModel extends VSModelBackend
         $moduleItem = $this->getItem($moduleId);
 
         $moduleClass    = ucfirst($moduleItem->getClass());
-        $modulePath     = VSString::getModulePath($moduleClass);
+        $modulePath     = $this->getPath($moduleClass);
         $installerClass = $this->__getInstallerClass($moduleClass);
         $installerPath  = $modulePath . $installerClass . PHP_EXT;
 
@@ -326,7 +321,7 @@ class VSModuleModel extends VSModelBackend
         }
 
         $moduleClass    = ucfirst($moduleClass);
-        $modulePath     = VSString::getModulePath($moduleClass);
+        $modulePath     = $this->getPath($moduleClass);
         $installerClass = VSInstaller::getInstallerClass($moduleClass);
         $installerPath  = $modulePath . $installerClass . PHP_EXT;
 
@@ -434,15 +429,14 @@ class VSModuleModel extends VSModelBackend
         }
 
         // Getting core modules
-        $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
-        $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
+        $coreModules    = $this->getCores();
         // Getting extends modules
         $moduleDirs = VSDir::all($this->__extendPath);
         $modules    = array_diff(array_merge($coreModules, $moduleDirs), $installedClass);
 
         $uninstalledModules = array();
         foreach ($modules as $moduleName) {
-            $path = VSString::getModulePath($moduleName);
+            $path = $this->getPath($moduleName);
             if ($moduleName == '.' || $moduleName == '..' || !is_dir($path)) {
                 continue;
             }
@@ -624,21 +618,6 @@ class VSModuleModel extends VSModelBackend
             }
         }
         closedir($dir_handle);
-    }
-
-    public function checkInstall($moduleClass = "")
-    {
-        if (empty($moduleClass)) {
-            return false;
-        }
-
-        $result = $this->count($this->_fieldPrefix . "class = '" . ucfirst($moduleClass) . "'");
-
-        if ($result == 1) {
-            return true;
-        }
-
-        return false;
     }
 
     /**

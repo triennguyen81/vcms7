@@ -45,11 +45,15 @@ class VSDatabase
      */
     public static function getConnection($host, $database, $username, $password)
     {
-        //if (!self::$__db) {
         // database connection setings
         $dbConfig   = array("host" => $host, "dbname" => $database, "username" => $username, "password" => $password);
         self::$__db = new PdoWrapper($dbConfig);
-        //}
+        // Setting error logs
+        if(empty(VSSetting::s('database_error_log', 0))) {
+            self::$__db->setErrorLog(false);
+        }
+        else self::$__db->setErrorLog(true);
+
         return self::$__db;
     }
 

@@ -40,7 +40,7 @@ class VSLanguageItem extends VSModelBackend
         }
 
         $langGroup = strstr($key,"_",true);
-
+        // First, removing file
         try {
 		    $this->__loadFile($langGroup)->remove(null, $key);
 		    $this->__loadFile($langGroup)->save();
@@ -49,38 +49,21 @@ class VSLanguageItem extends VSModelBackend
             // Nothing to do, just ignore in case no key in file
         }
 
-        $langItemData = $this->get(array(),array(
+        $result = $this->massDelete(array(
             $this->_fieldPrefix."key" => $key,
             $this->_fieldPrefix."languages_id" => $this->_languageId,
             $this->_fieldPrefix."type"  => $this->_langType,
             $this->_fieldPrefix."group" => $langGroup
         ));
 
-        if(!empty($langItemData)) {
-            $langItem = $this->_entity->init(current($langItemData));
-            if(!$this->delete($langItem->getId())) {
-                throw new VSException(
-                    'Có lỗi xảy ra trong quá trình xoá language item',
-                    'language_delete_item_error'
-                );
-            }
+        if($result === false) {
+            throw new VSException(
+                'Có lỗi xảy ra trong quá trình xoá language item',
+                'language_delete_item_error'
+            );
         }
 
 		return true;
-    }
-
-    public function insertItem($data = array()) {
-        $langItem = clone $this->_entity->init($data);
-        $langItemId = $this->insert($langItem->getMappingData());
-
-        if(empty($langItemId)) {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - There was an error while inserting language item: ".__LINE__);
-            return;
-        }
-
-        $this->_items[$langItem->getKey()] = $langItem;
-
-        return $langItemId;
     }
 
     public function getItems($languageId, $langType, $langGroup) {
@@ -109,7 +92,7 @@ class VSLanguageItem extends VSModelBackend
 
     public function getText($key,$defaultValue="") {
         if (empty($key)) {
-			VSDebug::log(__METHOD__." - no key specified to get lang item: " . __LINE__);
+			VSDebug::log(__METHOD__." - no key specified to get lang item");
             VSDebug::log("Returning default value: ".$defaultValue);
 			return $defaultValue;
 		}
@@ -119,7 +102,7 @@ class VSLanguageItem extends VSModelBackend
         try {
 			$value = $this->__loadFile($langGroup)->getString(null, $key);
 		} catch (Exception $e) {
-			VSDebug::log(__METHOD__." - " . $e->getMessage() . ": " . __LINE__);
+			VSDebug::log($e->getMessage());
 			$value = null;
 		}
 
@@ -193,7 +176,7 @@ class VSLanguageItem extends VSModelBackend
                 $this->_fieldPrefix.'value' => $value
             );
 
-            $langItemId = $this->insertItem($itemData);
+            $langItemId = $this->add($itemData);
 
             if(empty($langItemId)) {
                 throw new VSException(
@@ -236,7 +219,7 @@ class VSLanguageItem extends VSModelBackend
 			$this->__loadFile($langGroup)->setString(null, $key, $value);
 			$this->__loadFile($langGroup)->save();
 		} catch (Exception $e) {
-			VSDebug::log(__METHOD__." - " . $e->getMessage() . ": " . __LINE__);
+			VSDebug::log($e->getMessage());
 			return false;
 		}
 
@@ -259,7 +242,7 @@ class VSLanguageItem extends VSModelBackend
 				$filePath = $this->_langPath . $group . INI_EXT;
 				$this->__configs[$this->_languageId][$group] = new ConfigLite($filePath);
 			} catch (Exception $e) {
-				throw new Exception(__METHOD__." - " . $e->getMessage());
+				throw new VSException(__METHOD__." - " . $e->getMessage());
 			}
 		}
 

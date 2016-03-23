@@ -1,6 +1,5 @@
 {
     "modules_cores": [
-        "File",
         "Language",
         "Admin",
         "Adminmenu",
@@ -12,6 +11,7 @@
         "Article",
         "Path",
         "Permission",
+        "File",
         "Frontpage",
         "Virtual"
     ],

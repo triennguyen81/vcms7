@@ -332,6 +332,34 @@ class VSModel
         return $this->__db->showQuery();
     }
 
+    public static function parse($className="") {
+        $moduleName = VSModule::parse($className);
+        $modulePath = VSModule::getPath($className);
+        // If this called by public application
+        if(defined('VS_VCMS')) {
+            // Priority to public model if it exist
+            $publicModelName = VS.$moduleName.FRONTEND.MODEL;
+            $publicModelFile = $publicModelName.PHP_EXT;
+            if(file_exists($modulePath.$publicModelFile)) {
+                return $publicModelName;
+            }
+        }
+
+        return VS.$moduleName.MODEL;
+    }
+
+    /**
+     * Getting path to model by a specified class name.
+     * @param $className (string) - class name to identify model path.
+     * @return string - path to model (include file).
+     */
+    public static function getModelPath($className="") {
+        $modulePath = VSModule::getPath($className);
+        if($modulePath === false) return false;
+
+        return $modulePath.self::parse($className).PHP_EXT;
+    }
+
     /**
      * Load VCMS Model.
      * @param $argument (mixed) - String or object to identify model to load.
@@ -362,8 +390,8 @@ class VSModel
         } else {
             // Load main model
             if (is_string($argument)) {
-                $modelPath = VSString::getModelPath($argument);
-                $loadClass = VSString::getModelName($argument);
+                $modelPath = self::getModelPath($argument);
+                $loadClass = self::parse($argument);
             } else {
                 $callerClass = get_class($argument);
                 // Adding to call real modal
@@ -371,8 +399,8 @@ class VSModel
                     $callerClass = str_replace('Virtual','',$callerClass);
                 }
 
-                $loadClass   = VSString::getModelName($callerClass);
-                $modelPath   = VSString::getModelPath($loadClass);
+                $loadClass   = self::parse($callerClass);
+                $modelPath   = self::getModelPath($loadClass);
             }
         }
 

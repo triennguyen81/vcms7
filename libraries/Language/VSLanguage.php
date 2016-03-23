@@ -1,6 +1,7 @@
 <?php
 /**
  * Class VSLanguage
+ * @author BabyWolf (Tony Nguyen)
  */
 
 class VSLanguage extends VSModelBackend {

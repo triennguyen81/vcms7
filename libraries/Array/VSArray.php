@@ -56,18 +56,6 @@ class VSArray
         return $libraryNames;
     }
 
-    public static function getAliasModules() {
-        $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
-        $modules        = VSJson::decode($moduleJsonPath);
-        return $modules['allow_alias'];
-    }
-
-    public static function getCoreModules() {
-        $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
-        $modules        = VSJson::decode($moduleJsonPath);
-        return $modules['modules_cores'];
-    }
-
     public static function getModuleNames($className)
     {
         $moduleName  = VSString::getModuleName($className);
@@ -90,7 +78,7 @@ class VSArray
     }
 
     public static function getModulePaths($moduleName, $className = '')
-    {
+    {throw new VSException('aaa');
         $coreModules = self::getCoreModules();
         if (empty($coreModules) || !is_array($coreModules)) {
             return;

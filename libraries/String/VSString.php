@@ -32,10 +32,24 @@ class VSString
         // parent::__construct();
     }
 
+    /**
+     * Getting firt element of a string separated by a characters.
+     * @param $string (string) - string to get its first element.
+     * @param $sep (string) - separated characters.
+     * @return string - first element of string.
+     * @author BabyWolf (Tony Nguyen)
+     */
     public static function getFirstElement($string = "", $sep="/") {
         return current(explode($sep,$string));
     }
 
+    /**
+     * Getting last element of a string separated by a characters.
+     * @param $string (string) - string to get its last element.
+     * @param $sep (string) - separated characters.
+     * @return string - last element of string.
+     * @author BabyWolf (Tony Nguyen)
+     */
     public static function getLastElement($string="",$sep="/") {
         $lpos = strrpos($string, $sep);
         if($lpos === false) return $string;
@@ -55,65 +69,6 @@ class VSString
         $string = vsprintf($string,$values);
 
         return $string;
-    }
-
-    public static function getModelPath($className = '')
-    {
-        return self::getModulePath($className) . self::getModelName($className) . PHP_EXT;
-    }
-
-    /**
-     * GetModelName
-     * @param  string $className
-     * @return string
-     */
-    public static function getModelName($className = '')
-    {
-        $moduleName = self::getModuleName($className);
-        $modulePath = self::getModulePath($className);
-        // If this called by public application
-        if(defined('VS_VCMS')) {
-            // Priority to public model if it exist
-            $publicModelName = VS.$moduleName.FRONTEND.MODEL;
-            $publicModelFile = $publicModelName.PHP_EXT;
-            if(file_exists($modulePath.$publicModelFile)) {
-                return $publicModelName;
-            }
-        }
-
-        return VS.$moduleName.MODEL;
-    }
-
-    public static function getModulePath($className = '')
-    {
-        $moduleName = self::getModuleName($className);
-        /*if (strpos($className, 'Failed')) {
-        s($moduleName);exit;
-    }*/
-        $moduleJsonPath = VS_CONFIG_PATH . 'constants' . JSON_EXT;
-        $coreModules    = VSJson::decode($moduleJsonPath)['modules_cores'];
-        if (!empty($coreModules) && is_array($coreModules) && in_array($moduleName, $coreModules)) {
-            return VS_CORE_PATH . $moduleName . DS;
-        }
-
-        return VS_EXTEND_PATH . $moduleName . DS;
-    }
-
-    /**
-     * GetModuleName
-     * @param  string $className
-     * @return string
-     */
-    public static function getModuleName($className = '')
-    {
-        return str_replace(array(
-            VS,
-            INSTALL,
-            BACKEND,
-            FRONTEND,
-            CONTROLLER,
-            MODEL,
-            ENTITY), "", $className);
     }
 
     /**
@@ -151,16 +106,6 @@ class VSString
         ), '', $className);
 
         return $libraryName;
-    }
-
-    /**
-     * GetControllerName
-     * @param  string $className
-     * @return string
-     */
-    public static function getControllerName($className = '')
-    {
-        return str_replace(CONTROLLER, MODEL, $className);
     }
 
     /**
