@@ -2,7 +2,6 @@
 {% block custom_css %}
 <!-- Bootstrap-Iconpicker -->
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/css/bootstrap-iconpicker.min.css"/>
-<link rel="stylesheet" type="text/css" href="{{ VENDOR_THEME_URL }}venobox/venobox.css">
 {% endblock %}
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_types_header',"Quản lý loại file") }} {% endblock %}
 {% block body %}
@@ -30,11 +29,11 @@
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_mime_type',"Mime type") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
                 <input type="text" class="form-control" name="file_types_mime_type" value="{{ fileType.getMimeType }}" />
             </div>
-            <div class="form-group">
+            {#<div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_icon',"Biểu tượng") }}</label>
                 <div class="button"><button id="file_types_icon" class="btn btn-info" role="iconpicker" data-icon="" name="file_types_icon" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
                 </div>
-            </div>
+            </div>#}
             <div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_order',"Thứ tự") }}</label>
                 <input type="text" class="form-control" name="file_types_order" value="{{ fileType.getOrder }}" />
@@ -66,7 +65,7 @@
 </div>
 
 <div class="col-md-8">
-    <form role="form" action="{{ MODULE_URL }}UpdateMultiTypes" method="post">
+    <form id="form_multi_update_type" role="form" action="{{ MODULE_URL }}UpdateMultiTypes" method="post">
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
@@ -75,7 +74,7 @@
         <div class="box-body table-responsive no-padding">
             <table class="table table-responsive table-hover table-striped">
                 <tr>
-                    <th style="width: 20px"><input name="chkAll" id="pick_all_file_types" class="minimal" type="checkbox"></th>
+                    <th style="width: 20px"><input id="chkAllType" id="pick_all_file_types" class="minimal" type="checkbox"></th>
                     <th>{{ LANG.t(REQUEST.vs(0) ~ '_types_name', 'Tên loại file') }}</th>
                     <th>{{ LANG.t(REQUEST.vs(0) ~ '_types_extensions',"Phần mở rộng") }}</th>
                     <th style="width: 100px">{{ LANG.t('global_order',"Thứ tự") }}</th>
@@ -87,7 +86,7 @@
                 {% for type in listTypes %}
                     <tr>
                         <td>
-                            <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ type.getId }}">
+                            <input name="chkId[]" class="minimal chkType" type="checkbox" value="{{ type.getId }}">
                         </td>
                         <td>{{ type.getName }}</td>
                         <td>{{ type.getExtension }}</td>
@@ -128,12 +127,10 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/iconset/iconset-fontawesome-4.2.0.min.js"></script>
 <!-- Bootstrap-Iconpicker -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
-<script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript"></script>
 <script type="text/javascript">
-checkAll();
+initCheckAll('#form_multi_update_type', '#chkAllType', '.chkType');
 
 $(document).ready(function() {
-    $('.venobox').venobox();
     $('#file_types_icon').iconpicker('setIcon', '{{ fileType.getIcon }}');
 });
 </script>

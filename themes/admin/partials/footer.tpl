@@ -32,6 +32,19 @@
 var admin_id = "{{ SESSION.get('admin_id') }}";
 var rteExternalFileManagerPath = "{{ BASE_URL }}uploads/filemanager/";
 
+function initCheckAll(formId, chkAllId, chkItemClass) {
+    var $objChkAll = $(chkAllId);
+    var $objChkItems = $(formId + ' ' + chkItemClass);
+
+    $objChkAll.on('ifChecked ifUnchecked', function(event) {
+        if (event.type == 'ifChecked') {
+            $objChkItems.iCheck('check');
+        } else {
+            $objChkItems.iCheck('uncheck');
+        }
+    });
+}
+
 function checkAll(name,id) {
     if(typeof name === 'undefined') name = 'chkAll';
     if(typeof id === 'undefined') id = 'chkId';
