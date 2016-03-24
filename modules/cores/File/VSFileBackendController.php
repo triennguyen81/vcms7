@@ -142,8 +142,6 @@ class VSFileBackendController extends VSControllerBackend
 
     public function index()
     {
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"));
-
         $rootFolder = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
         $isRoot     = 0;
 
@@ -162,7 +160,18 @@ class VSFileBackendController extends VSControllerBackend
             $isRoot = 1;
         }
 
-        $listFolder = $this->modelCategory->getCategoryChildren($indexFolder->getId());
+        $listFolder     = $this->modelCategory->getCategoryChildren($indexFolder->getId());
+        $listFolderPath = $this->modelCategory->getPath($indexFolder->getId());
+
+        foreach ($listFolderPath as $k => $path) {
+            if ($path->getId() == $rootFolder->getId()) {
+                $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"), VSRequest::vs(0));
+            } else {
+                $url = $path->getId() == $indexFolder->getId() ? '' : VSRequest::vs(0) . '/index/folder/' . $path->getId() . $this->__iframeUrl;
+
+                $this->view->addNav($path->getTitle(), $url);
+            }
+        }
 
         $this->view->make(array(
             'items'       => $this->model->getAll($indexFolder->getId()),

@@ -31,13 +31,13 @@ $(document).ready(function() {
 
         request.done(function(msg) {
             notie.alert(1, msg, 3);
+            location.reload();
         });
 
         request.fail(function( jqXHR, textStatus ) {
             notie.alert(3, "Request failed: " + textStatus, 3);
+            location.reload();
         });
-
-        location.reload();
 	});
 });
 </script>
