@@ -87,6 +87,7 @@
     </div>
     <!-- /.box -->
 </div>
+</hasperm>
 {% endperm %}
 <div class="col-md-8">
     <div class="box">
