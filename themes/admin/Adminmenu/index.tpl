@@ -88,7 +88,7 @@
                     <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
                     <th>{{ LANG.t('adminmenu_title') }}</th>
                     <th style="width: 100px">{{ LANG.t('global_order',"Thứ tự") }}</th>
-                    <th>{{ LANG.t('adminmenu_status',"Trạng thái") }}</th>
+                    <th style="width: 80px">{{ LANG.t('adminmenu_status',"Trạng thái") }}</th>
                     <th style="width: 40px">{{ LANG.t('adminmenu_edit_action',"Sửa") }}</th>
                     <th style="width: 40px">{{ LANG.t('adminmenu_delete_action',"Xoá") }}</th>
                 </tr>

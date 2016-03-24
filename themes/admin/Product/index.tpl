@@ -3,7 +3,8 @@
 {% endblock custom_css %}
 {% block header %}{{ LANG.t('products_header',"Quản lý Sản phẩm") }}{% endblock %}
 {% block body %}
-{% if ADMIN.hasPermission('article/index') %}
+{% hasperm 'product/add' 'product/edit' %}
+<hasperm>
 <div class="col-md-6">
     <!-- Default box -->
     <div class="box">
@@ -91,7 +92,8 @@
     </div>
     <!-- /.box -->
 </div>
-{% endif %}
+</hasperm>
+{% endperm %}
 <div class="col-md-6">
     <div class="box box-info">
         <div class="box-header with-border">
@@ -128,57 +130,70 @@
         <div class="box-body table-responsive no-padding">
             <table id="treetable" class="table table-responsive table-hover table-striped">
                 <tr>
-                    {% if ADMIN.hasPermission('article/edit') %}
+                    {% hasperm 'product/edit' %}
                     <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
-                    {% endif %}
+                    {% endperm %}
                     <th>ID</th>
                     <th>{{ LANG.t('products_title',"Tiêu đề") }}</th>
-                    {% if ADMIN.hasPermission('article/edit') %}
+                    {% hasperm 'product/edit' %}
                     <th style="width: 100px">{{ LANG.t('global_order',"Thứ tự") }}</th>
                     <th style="width: 80px">{{ LANG.t('products_status',"Trạng thái") }}</th>
                     <th style="width: 40px">{{ LANG.t('global_file', 'File') }}</th>
                     <th style="width: 40px">{{ LANG.t('products_edit',"Sửa") }}</th>
-                    {% endif %}
-                    {% if ADMIN.hasPermission('article/delete') %}
+                    {% endperm %}
+                    {% hasperm 'product/delete' %}
                     <th style="width: 40px">{{ LANG.t('products_delete',"Xoá") }}</th>
-                    {% endif %}
+                    {% endperm %}
                 </tr>
                 {% for key, row in list %}
                     <tr>
-                        {% if ADMIN.hasPermission('article/edit') %}
+                        {% hasperm 'product/edit' %}
                         <td>
-                            <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ row.getId }}">
+                            <hasperm><input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ row.getId }}"></hasperm>
                         </td>
-                        {% endif %}
+                        {% endperm %}
                         <td>{{ row.getId }}</td>
                         <td><a href="#" id="products_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
-                        {% if ADMIN.hasPermission('article/edit') %}
+                        {% hasperm 'product/edit' %}
                         <td>
+                            <hasperm>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
+                            </hasperm>
                         </td>
-                        <td id="td-{{ row.getId }}">{% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('global_btn_active',"Trạng thái đang bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
-                        {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Trạng thái đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
+                        <td id="td-{{ row.getId }}">
+                        <hasperm>
+                        {% if row.getStatus %}
+                        <a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('global_btn_active',"Trạng thái đang bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on"></i></a>
+                        {% else %}
+                        <a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Trạng thái đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off"></i></a>
+                        {% endif %}
+                        </hasperm>
+                        </td>
                         <td>
+                            <hasperm>
                             <a href="#" data-toggle="lightbox" data-remote="{{ REQUEST.r }}file/popup/image/Product/{{ row.getId }}" data-title="{{ LANG.t('file_list', 'Danh sách file') }}" title="{{ LANG.t('file_list', 'Danh sách file') }}"><i class="fa fa-2x fa-files-o"></i></a>
+                            </hasperm>
                         </td>
-                        <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        {% endif %}
-                        {% if ADMIN.hasPermission('article/delete') %}
-                        <td><a data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
-                        {% endif %}
+                        <td><hasperm><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></hasperm></td>
+                        {% endperm %}
+                        {% hasperm 'product/delete' %}
+                        <td><hasperm><a data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></hasperm></td>
+                        {% endperm %}
                     </tr>
                 {% endfor %}
             </table>
         </div>
         <!-- /.box-body -->
         <div class="box-footer">
-            {% if ADMIN.hasPermission('article/edit') %}
+            {% hasperm 'product/edit' %}
+            <hasperm>
             <div class="btn-group">
                 <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{{ LANG.t('global_button_order_title', "Cập nhật thứ tự") }}"><i class="fa fa-sort-numeric-asc"></i> {{ LANG.t('global_button_order', "Sắp xếp") }}</button>
                 <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_button_delete_title', "Xóa hết các mục đã chọn") }}"><i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}</button>
             </div>
-            {% endif %}
+            </hasperm>
+            {% endperm %}
             {% include 'partials/paging.tpl' %}
         </div>
     </div>

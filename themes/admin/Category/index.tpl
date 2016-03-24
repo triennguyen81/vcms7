@@ -4,7 +4,8 @@
 {% endblock custom_css %}
 {% block header %}{{ LANG.t('categories_header',"Quản lý Danh mục") }}{% endblock %}
 {% block body %}
-{% if ADMIN.hasPermission('category/index') %}
+{% hasperm 'category/add' 'category/edit' %}
+<hasperm>
 <div class="col-md-6">
     <!-- Default box -->
     <div class="box">
@@ -72,7 +73,8 @@
     </div>
     <!-- /.box -->
 </div>
-{% endif %}
+</hasperm>
+{% endperm %}
 <div class="col-md-6">
     <div class="box">
         <div class="box-header">
@@ -86,7 +88,7 @@
         <!-- /.box-body -->
     </div>
     <!-- /.box -->
-    </div>
+</div>
 {% endblock %}
 {% block custom_js %}
 <script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>

@@ -4,7 +4,7 @@
 {% endblock %}
 {% block header %}{{ LANG.t('menu_header',"Quản lý Menu") }}{% endblock %}
 {% block body %}
-{% if ADMIN.hasPermission('menu/index') %}
+{% hasperm 'menu/add' 'menu/edit' %}
 <div class="col-md-5">
     <div class="nav-tabs-custom">
         <ul class="nav nav-tabs">
@@ -63,7 +63,8 @@
     </div>
     <!-- /.box -->
 </div>
-{% endif %}
+</hasperm>
+{% endperm %}
 <div class="col-md-7">
     <div class="box">
         <div class="box-header">
