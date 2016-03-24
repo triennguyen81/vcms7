@@ -30,12 +30,22 @@
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('admin_mode_choose',"Chọn chế độ quản trị") }}:</li>
                     <li><a title="{{ LANG.t('admin_mode_normal_title',"Chế độ quản lý bình thường") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/switchmode&mode=normal&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_normal',"Bình thường") }}</a></li>
+                    <li><a title="{{ LANG.t('admin_mode_menu_title',"Chế độ quản menu admin") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/switchmode&mode=adminmenu&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_menu',"Menu admin") }}</a></li>
+                    <li><a title="{{ LANG.t('admin_mode_language_title',"Chế độ quản lý ngôn ngữ") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/switchmode&mode=language&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_language',"Ngôn ngữ") }}</a></li>
                     <li><a title="{{ LANG.t('admin_mode_permission_title',"Chế độ quản lý phân quyền hệ thống") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/switchmode&mode=permission&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_permission',"Phân quyền") }}</a></li>
                     </ul>
                 </li>
                 {% endif %}
                 <!-- Quick permission setup -->
-                {% if ADMIN.hasPermission('permission/add') and not ADMIN.isPermissionSetup(REQUEST.vs) %}<li class="dropdown"><a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=permission/add&url={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a></li>{% endif %}
+                {% if ADMIN.hasPermission('permission/add') %}
+                <li class="dropdown">
+                    {% if ADMIN.isPermissionSetup(REQUEST.vs) %}
+                    <a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=permission/add&url={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a>
+                    {% else %}
+                    <a title="{{ LANG.t('global_remove_permission',"Gỡ bỏ đường dẫn này khỏi phân quyền") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=permission/remove&url={{ REQUEST.vs }}"><i class="fa fa-unlock-alt text-red"></i></a>
+                    {% endif %}
+                </li>
+                {% endif %}
                 <!-- Helper function -->
                 {% if HELPER.hasContent %}<li class="dropdown"><a title="{{ LANG.t('global_helper_view',"Xem hướng dẫn sử dụng") }}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa fa-question-circle"></i></a></li>
                 {% elseif ADMIN.hasPermission('helper/add') %}<li class="dropdown"><a title="{{ LANG.t('global_no_helper',"Trang này chưa có hướng dẫn sử dụng, bạn muốn tạo nội dung hướng dẫn?") }}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa text-red fa-question-circle"></i></a></li>{% endif %}
@@ -53,7 +63,7 @@
                             </div>
                             {% endif %}
                             <div class="pull-right">
-                                <a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/logout" class="btn btn-default btn-flat">{{ LANG.t('admin_logout','Thoát') }}</a>
+                                <a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/logout" class="btn btn-info btn-flat">{{ LANG.t('admin_logout','Thoát') }}</a>
                             </div>
                         </li>
                     </ul>
