@@ -119,7 +119,7 @@
                     {% endif %}
                     {# {% if ADMIN.hasPermission('admin/delete') %} #}
                     {% hasperm 'admin/delete' %}
-                    <td><strip><a href="javascript:confirmDelete('{{ LANG.t('admin_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></strip></td>
+                    <td><hasperm><a href="javascript:confirmDelete('{{ LANG.t('admin_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></hasperm></td>
                     {% endperm %}
                     {# {% endif %} #}
                 </tr>

@@ -31,25 +31,24 @@
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function display() {
+    public static function display() {
         $params = func_get_args();
         $body = array_shift($params);
 
-        if(VSSession::get('admin_mode') == 'permission') {
-            $str = '<a title="'.VSLanguageBackend::getInstance()->t('global_add_permission',"Thiết lập tính năng này vào phân quyền").
-            '" href="'.BASE_URL.BASE_ADMIN.'?vs=permission/add&url='.VSRequest::vs().'"><i class="text-red fa fa-lock"></i></a>';
-            echo preg_replace("/<strip>(.*)<\/strip>/",$str,$body), PHP_EOL;
-            // echo str_replace("{ var }",$str, $body), PHP_EOL;
-            return;
-        }
-
         $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $adminMode = VSSession::get('admin_mode');
         $result = true;
         foreach($params as $path) {
-            $result = $admin->hasPermission($path);
+            if($adminMode == 'permission') {
+                $str = '<a title="'.VSLanguageBackend::getInstance()->t('global_add_permission',"Thiết lập tính năng này vào phân quyền").
+                '" href="'.BASE_URL.BASE_ADMIN.'?vs=permission/setup&path='.$path.'&url='.VSRequest::vs().'"><i class="text-red fa fa-lock"></i></a>';
+                echo preg_replace("/<hasperm>(.*)<\/hasperm>/",$str,$body), PHP_EOL;
+                // echo str_replace("{ var }",$str, $body), PHP_EOL;
+            }
+            else { $result = $admin->hasPermission($path); }
         }
 
-        if($result===true) echo "{$body}", PHP_EOL;
+        if($result===true && $adminMode != 'permission') echo "{$body}", PHP_EOL;
         //echo "params = ", implode(', ', $params), PHP_EOL;
     }
 
