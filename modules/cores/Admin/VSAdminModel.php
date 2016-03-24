@@ -118,7 +118,7 @@ class VSAdminModel extends VSAdmin
     {
         $admin = $this->getItem($id);
 
-        if (!$this->__moduleModel->checkInstall('Permission')) {
+        if (!VSModule::checkInstall('Permission')) {
             return $admin;
         }
 
@@ -210,7 +210,7 @@ class VSAdminModel extends VSAdmin
             throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu Admin!", 'admin_insert_error');
         }
 
-        if (!$this->__moduleModel->checkInstall('Permission')) {
+        if (!VSModule::checkInstall('Permission')) {
             $this->end();
             return $id;
         }
@@ -231,7 +231,7 @@ class VSAdminModel extends VSAdmin
             throw new VSException("Có lỗi xảy ra trong quá trình xoá dữ liệu Admin", 'admin_delete_error');
         }
 
-        if (!$this->__moduleModel->checkInstall('Permission')) {
+        if (!VSModule::checkInstall('Permission')) {
             unset($this->__data[$id]);
             $this->end();
             return true;
@@ -326,7 +326,7 @@ class VSAdminModel extends VSAdmin
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Admin", 'admin_update_error');
         }
 
-        if (!$this->__moduleModel->checkInstall('Permission')) {
+        if (!VSModule::checkInstall('Permission')) {
             $this->end();
             return true;
         }

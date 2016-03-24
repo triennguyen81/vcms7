@@ -103,6 +103,8 @@ class VSView
         self::addGlobal('BASE_MODULE', $baseModule);
         if (defined('VS_ADMIN')) {
             self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
+            // Adding has permission tag
+            self::$__templateEngine->addTokenParser(new VSPermissionTokenParser());
         } else {
             self::addGlobal('MODULE_URL', BASE_URL . BASE_INDEX . $baseModule . SLASH);
         }

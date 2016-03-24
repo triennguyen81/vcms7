@@ -6,14 +6,51 @@
 
  class VSPermission extends VSModelBackend
 {
+    private static $__instance = null;
+
     protected $_tableName   = TABLE_PREFIX . 'permissions';
     protected $_primaryKey  = 'permissions_id';
     protected $_fieldPrefix = 'permissions_';
+
+    /**
+     * GetInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
 
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    public function display() {
+        $params = func_get_args();
+        $body = array_shift($params);
+
+        if(VSSession::get('admin_mode') == 'permission') {
+            $str = '<a title="'.VSLanguageBackend::getInstance()->t('global_add_permission',"Thiết lập tính năng này vào phân quyền").
+            '" href="'.BASE_URL.BASE_ADMIN.'?vs=permission/add&url='.VSRequest::vs().'"><i class="text-red fa fa-lock"></i></a>';
+            echo preg_replace("/<strip>(.*)<\/strip>/",$str,$body), PHP_EOL;
+            // echo str_replace("{ var }",$str, $body), PHP_EOL;
+            return;
+        }
+
+        $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $result = true;
+        foreach($params as $path) {
+            $result = $admin->hasPermission($path);
+        }
+
+        if($result===true) echo "{$body}", PHP_EOL;
+        //echo "params = ", implode(', ', $params), PHP_EOL;
     }
 
     public function getAll($active=false)
