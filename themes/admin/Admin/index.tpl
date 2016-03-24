@@ -4,7 +4,6 @@
 {% block header %}{{ LANG.t('admin_header',"Quản lý Admin") }}{% endblock %}
 {% block body %}
 {% hasperm 'admin/add' 'admin/edit' %}
-<hasperm>
 <div class="col-md-4">
     <!-- Default box -->
     <div class="box">
@@ -88,7 +87,6 @@
     </div>
     <!-- /.box -->
 </div>
-</hasperm>
 {% endperm %}
 <div class="col-md-8">
     <div class="box">
@@ -116,10 +114,13 @@
                     <td>{{ row.getEmail }}</td>
                     {% hasperm 'admin/edit' %}
                     <td id="td-{{ row.getId }}">
-                    <hasperm>
-                    {% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('global_btn_enable',"Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa") }}"><i class="fa fa-2x fa-toggle-on">
-                    {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a>
-                    </hasperm>
+                    
+                    {% if row.getStatus %}
+                    <hasperm><a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('global_btn_enable',"Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa") }}"><i class="fa fa-2x fa-toggle-on"></i></a></hasperm>
+                    {% else %}
+                    <hasperm><a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt") }}"><i class="fa fa-2x fa-toggle-off"></hasperm>
+                    {% endif %}
+                    
                     </td>
                     <td><hasperm><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></hasperm></td>
                     {% endperm %}
