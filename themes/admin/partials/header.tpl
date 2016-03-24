@@ -25,6 +25,15 @@
                     {% endfor %}
                     </ul>
                 </li>
+                {% if ADMIN.isRoot %}
+                <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('admin_mode_swicth',"Chọn chế độ quản trị") }}" class="dropdown-toggle">{{ LANG.t('admin_mode',"Mode") }}</a>
+                    <ul class="dropdown-menu">
+                    <li class="header">{{ LANG.t('admin_mode_choose',"Chọn chế độ quản trị") }}:</li>
+                    <li><a title="{{ LANG.t('admin_mode_normal_title',"Chế độ quản lý bình thường") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/switchmode&mode=normal&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_normal',"Bình thường") }}</a></li>
+                    <li><a title="{{ LANG.t('admin_mode_permission_title',"Chế độ quản lý phân quyền hệ thống") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/switchmode&mode=permission&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_permission',"Phân quyền") }}</a></li>
+                    </ul>
+                </li>
+                {% endif %}
                 <!-- Quick permission setup -->
                 {% if ADMIN.hasPermission('permission/add') and not ADMIN.isPermissionSetup(REQUEST.vs) %}<li class="dropdown"><a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=permission/add&url={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a></li>{% endif %}
                 <!-- Helper function -->

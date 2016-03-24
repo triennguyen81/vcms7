@@ -36,7 +36,7 @@ class VSCompanyInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Danh bạ doanh nghiệp')->setIcon('institution');
+        $this->addMenu('Danh bạ doanh nghiệp','company')->setIcon('institution');
         // Adding settings
 
         // Table schema

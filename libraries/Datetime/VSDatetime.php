@@ -32,4 +32,24 @@ class VSDatetime
     {
         return self::getYearNow() . DS . self::getMonthNow() . DS . self::getDayNow();
     }
+
+    /**
+     * Getting date string with format yyyy-mm-dd (standard date format of database)
+     * @param $format (string) - a format to create from format of DateTime
+     * @param $time (string) - string value of date time.
+     * @param $tz (DateTimeZone) - DateTimeZone PHP object.
+     * @return string - date format, null string if false.
+     */
+    public static function getDateString($format, $time, $tz = null) {
+        try {
+            return self::createFromFormat($format,$time,$tz)->toDateString();
+        }
+        catch(Exception $e) {
+            return '';
+        }
+    }
+
+    public static function createFromFormat($format, $time, $tz = null) {
+        return Carbon::createFromFormat($format, $time, $tz);
+    }
 }

@@ -27,6 +27,13 @@ class VSAdminBackendController extends VSControllerBackend
         $this->modelPasswordResets = VSModel::getInstance()->load($this->model, 'VSAdminPasswordResetModel');
     }
 
+    public function switchMode() {
+        $mode = $this->request->get('mode');
+        $url = $this->request->get('url');
+        VSSession::set('admin_mode',$mode);
+        VSRedirect::to($url);
+    }
+
     public function login()
     {
         $currentURL = VSSession::get('current_url');

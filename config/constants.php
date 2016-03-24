@@ -38,7 +38,7 @@ define('BACKEND', 'Backend');
 //Install constant
 define('INSTALL', 'Install');
 // Permission type
-define('PERMISSION_TYPE', 'Allow');
+define('PERMISSION_TYPE', 'Disallow');
 //Get constant
 define('GET', 'GET');
 //Post constant

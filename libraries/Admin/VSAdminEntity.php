@@ -38,13 +38,14 @@ class VSAdminEntity extends VSEntity
         // Root has all access
         if($this->isRoot()) return true;
         // If permission module is not installed, user has all access
-        if(VSModule::checkInstall('Permission')) return true;
+        if(!VSModule::checkInstall('Permission')) return true;
 
         // Initalize for not defined permission type
         // If type is 'Allow', then all not define is allow, else disallow
         if(PERMISSION_TYPE == 'Allow') $notDefine = true;
         else $notDefine = false;
 
+        $pathParts = explode("/",trim($path,"/"));
         // Not set permission case
         if(!isset($this->__permissions[$pathParts[0]])) return $notDefine;
 

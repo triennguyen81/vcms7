@@ -4,22 +4,17 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  */
 
-class VSPermission extends VSModelBackend
+ class VSPermission extends VSModelBackend
 {
-    protected $_tableName      = TABLE_PREFIX . 'permissions';
-    protected $_primaryKey     = 'permissions_id';
-    protected $_fieldPrefix    = 'permissions_';
     private static $__instance = null;
 
-    public function __construct()
-    {
-        parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
-    }
+    protected $_tableName   = TABLE_PREFIX . 'permissions';
+    protected $_primaryKey  = 'permissions_id';
+    protected $_fieldPrefix = 'permissions_';
 
     /**
      * GetInstance
-     * @return $__instance
+     * @return $instance
      */
     public static function getInstance()
     {
@@ -30,16 +25,41 @@ class VSPermission extends VSModelBackend
         return self::$__instance;
     }
 
-    public function getAll($active = false)
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    public static function display() {
+        $params = func_get_args();
+        $body = array_shift($params);
+
+        $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $adminMode = VSSession::get('admin_mode');
+        $result = true;
+        foreach($params as $path) {
+            if($adminMode == 'permission') {
+                $str = '<a title="'.VSLanguageBackend::getInstance()->t('global_add_permission',"Thiết lập tính năng này vào phân quyền").
+                '" href="'.BASE_URL.BASE_ADMIN.'?vs=permission/setup&path='.$path.'&url='.VSRequest::vs().'"><i class="text-red fa fa-lock"></i></a>';
+                echo preg_replace("/<hasperm>(.*)<\/hasperm>/",$str,$body), PHP_EOL;
+                // echo str_replace("{ var }",$str, $body), PHP_EOL;
+            }
+            else { $result = $admin->hasPermission($path); }
+        }
+
+        if($result===true && $adminMode != 'permission') echo "{$body}", PHP_EOL;
+        //echo "params = ", implode(', ', $params), PHP_EOL;
+    }
+
+    public function getAll($active=false)
     {
         $where = array();
-        if ($active) {
-            $where[$this->_fieldPrefix . 'status'] = 1;
-        }
+        if($active) $where[$this->_fieldPrefix.'status'] = 1;
 
         $permissionsData = $this->get(array(), array(), "ORDER BY permissions_path");
         foreach ($permissionsData as $k => $v) {
-            $permissionItem                         = clone $this->_entity->init($v);
+            $permissionItem = clone $this->_entity->init($v);
             $this->_items[$permissionItem->getId()] = $permissionItem;
         }
 
