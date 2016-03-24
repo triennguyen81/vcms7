@@ -10,18 +10,33 @@ tinymce.init({
         'searchreplace wordcount visualblocks visualchars code fullscreen insertdatetime media nonbreaking',
         'save table contextmenu directionality emoticons template paste textcolor responsivefilemanager'
     ],
-    toolbar: 'styleselect | fontselect | fontsizeselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent code | responsivefilemanager link unlink image media | print preview fullpage | forecolor backcolor',
+    toolbar: 'styleselect | fontselect | fontsizeselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent code | link unlink image media | print preview fullpage | forecolor backcolor',
     toolbar_items_size: 'small',
     image_advtab: true,
-    external_filemanager_path: rteExternalFileManagerPath,
+    /*external_filemanager_path: rteExternalFileManagerPath,
     filemanager_access_key: "LTT2y7K8eDg0Xsh",
-    filemanager_title: 'Upload',
+    filemanager_title: 'Upload',*/
     relative_urls: false,
     convert_urls : false,
     image_dimensions: true,
     content_css: [
         '//fast.fonts.net/cssapi/e6dc9b99-64fe-4292-ad98-6974f93cd2a2.css',
         '//www.tinymce.com/css/codepen.min.css'
-    ]
+    ],
+    file_browser_callback: function(field_name, url, type, win) {
+        tinyMCE.activeEditor.windowManager.open({
+            file : '{{ REQUEST.r }}file&iframe=1',
+            title : 'VS File Browser',
+            width : 1000,  // Your dimensions may differ - toy around with them!
+            height : 600,
+            resizable : "yes",
+            inline : "yes",  // This parameter only has an effect if you use the inlinepopups plugin!
+            close_previous : "no",
+            popup_css : false // Disable TinyMCE's default popup CSS,
+        }, {
+            window : win,
+            input : field_name
+        });
+    }
 });
 </script>
