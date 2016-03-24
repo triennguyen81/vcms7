@@ -34,6 +34,7 @@
     public static function display() {
         $params = func_get_args();
         $body = array_shift($params);
+        $hasPermTag = strpos($body,"<hasperm>");
 
         $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
         $adminMode = VSSession::get('admin_mode');
@@ -41,8 +42,10 @@
         foreach($params as $path) {
             if($adminMode == 'permission') {
                 $str = '<a title="'.VSLanguageBackend::getInstance()->t('global_add_permission',"Thiết lập tính năng này vào phân quyền").
-                '" href="'.BASE_URL.BASE_ADMIN.'?vs=permission/setup&path='.$path.'&url='.VSRequest::vs().'"><i class="text-red fa fa-lock"></i></a>';
-                echo preg_replace("/<hasperm>(.*)<\/hasperm>/",$str,$body), PHP_EOL;
+                '" href="'.BASE_URL.BASE_ADMIN.'?vs=permission/add&path='.$path.'&url='.VSRequest::vs().'"><i class="text-red fa fa-unlock-alt"></i></a>';
+                if($hasPermTag !== false)
+                    echo preg_replace("/<hasperm>(.*)<\/hasperm>/",$str,$body), PHP_EOL;
+                else echo $str;
                 // echo str_replace("{ var }",$str, $body), PHP_EOL;
             }
             else { $result = $admin->hasPermission($path); }

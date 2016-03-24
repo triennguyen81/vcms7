@@ -33,12 +33,13 @@ class VSPermissionBackendController extends VSControllerBackend
     public function add() {
         try {
             $URL = $this->request->get('url');
+            $path = $this->request->get('path');
             if(empty($URL)) throw new VSException("Không xác định được URL để thiết lập phân quyền",'permission_add_empty_url');
 
             $permissionData = array(
                 'permissions_title' => $URL,
-                'permissions_path'   => $URL,
-                'permissions_status'   => 'on'
+                'permissions_path'   => $path?$path:$URL,
+                'permissions_status' => 'on'
             );
 
             if($this->model->checkExist($URL)) throw new VSException("Đường dẫn này đã được thiết lập phân quyền",'permission_add_exist');
