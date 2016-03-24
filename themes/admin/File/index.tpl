@@ -1,4 +1,4 @@
-{% extends 'layout.tpl' %}
+{% extends REQUEST.get('iframe') ? 'ajax.tpl' : 'layout.tpl' %}
 
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
@@ -13,7 +13,7 @@
 	<div class="box box-info">
         <div class="box-header with-border">
 			<div class="pull-left">
-				<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}" enctype="multipart/form-data">
+				<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}{{ IFRAME_URL }}" enctype="multipart/form-data">
 					<div class="btn btn-default btn-file">
 						<i class="fa fa-upload"></i> {{ LANG.t(REQUEST.vs(0) ~ '_upload_file',"Tải file") }}
 						<input id="files_to_upload" type="file" name="files[]" multiple="">
@@ -33,7 +33,7 @@
 			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
 			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t(REQUEST.vs(0) ~ '_start_upload',"Start upload") }}</button>
 		</div><!-- .box-header -->
-		<form id="form_multi_update_file" method="post" action="{{ MODULE_URL }}MultiUpdate/folder/{{ indexFolder.getId }}">
+		<form id="form_multi_update_file" method="post" action="{{ MODULE_URL }}MultiUpdate/folder/{{ indexFolder.getId }}{{ IFRAME_URL }}">
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
@@ -98,15 +98,20 @@
 						<td>{{ file.getDateTimeCreated }}</td>
 						<td>
 							<div class="btn-group pull-right">
+								{% if IFRAME_URL %}
+									<a href="#" class="btn btn-warning apply_img" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}" data-img-url="{{ file.getImageUrl }}">
+										<i class="fa fa-check"></i>
+									</a>
+								{% endif %}
 								{% if file.getImageUrl %}
 									<a href="{{ file.getImageUrl }}" class="btn btn-success" data-toggle="lightbox" data-gallery="file_images" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 										<i class="fa fa-eye"></i>
 									</a>
 								{% endif %}
 								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
-									<i class="fa fa-edit "></i>
+									<i class="fa fa-edit"></i>
 								</a>
-								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}delete/{{ file.getId }}/folder/{{ file.getCategoriesId }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}delete/{{ file.getId }}/folder/{{ file.getCategoriesId }}{{ IFRAME_URL }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
 							</div>
@@ -161,6 +166,17 @@ $(document).ready(function(){
 	$('#start_upload').click(function(){
 		$('#form_upload_files').submit();
 	});
+
+	{% if IFRAME_URL %}
+		$('.apply_img').click(function(){
+	        var img_url = $(this).attr('data-img-url');
+	        var dialogArguments = top.tinymce.activeEditor.windowManager.getParams();
+
+	        dialogArguments.window.$('#' + dialogArguments.input).val(img_url);
+
+	        top.tinymce.activeEditor.windowManager.close();
+	    });
+	{% endif %}
 });
 </script>
 {% endblock custom_js %}

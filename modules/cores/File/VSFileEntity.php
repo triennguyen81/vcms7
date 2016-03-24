@@ -67,7 +67,7 @@ class VSFileEntity extends VSEntity
         return '';
     }
 
-    public function getImageUrl()
+    public function getImageUrl($absolute = 0)
     {
         $ext = $this->getExtension();
 
@@ -79,7 +79,11 @@ class VSFileEntity extends VSEntity
             $imgUrl     = VS_UPLOAD_FILES_URL . $folderUrl . SLASH . $fileName;
 
             if (is_file($imgPath) && file_exists($imgPath)) {
-                return $imgUrl;
+                if ($absolute) {
+                    return $imgUrl;
+                }
+
+                return str_replace(BASE_URL, '/', $imgUrl);
             }
         }
 
