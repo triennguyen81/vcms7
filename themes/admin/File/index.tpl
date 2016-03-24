@@ -49,7 +49,7 @@
 					<tr>
 						<td></td>
 						<td colspan="6">
-							<a href="{{ MODULE_URL }}index/folder/{{ indexFolder.getParentId }}">
+							<a href="{{ MODULE_URL }}index/folder/{{ indexFolder.getParentId }}{{ IFRAME_URL }}">
 								<i class="fa fa-long-arrow-left fa-3x"></i><br/>
 								{{ LANG.t('global_back', 'Quay lại')}}
 							</a>
@@ -60,12 +60,12 @@
 					<tr>
 						<td></td>
 						<td>
-							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}">
+							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}{{ IFRAME_URL }}">
 								<i class="fa fa-folder fa-3x text-warning"></i>
 							</a>
 						</td>
 						<td>
-							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}">
+							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}{{ IFRAME_URL }}">
 								{{ folder.getTitle }}
 							</a>
 						</td>
@@ -77,7 +77,7 @@
 								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFolder/{{ folder.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}">
 									<i class="fa fa-edit"></i>
 								</a>
-								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objid="{{ folder.getId }}" data-objname="{{ folder.getTitle }}" data-objact="deleteFolder" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_folder', 'Xóa thư mục') }}">
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objname="{{ folder.getTitle }}" data-objurl="{{ MODULE_URL }}deleteFolder/{{ folder.getId }}{{ IFRAME_URL }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_folder', 'Xóa thư mục') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
 							</div>

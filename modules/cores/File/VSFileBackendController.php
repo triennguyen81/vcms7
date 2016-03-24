@@ -165,12 +165,14 @@ class VSFileBackendController extends VSControllerBackend
 
         foreach ($listFolderPath as $k => $path) {
             if ($path->getId() == $rootFolder->getId()) {
-                $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"), VSRequest::vs(0));
+                $title = $this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc");
+                $url   = $isRoot ? '' : VSRequest::vs(0) . $this->__iframeUrl;
             } else {
-                $url = $path->getId() == $indexFolder->getId() ? '' : VSRequest::vs(0) . '/index/folder/' . $path->getId() . $this->__iframeUrl;
-
-                $this->view->addNav($path->getTitle(), $url);
+                $title = $path->getTitle();
+                $url   = $path->getId() == $indexFolder->getId() ? '' : VSRequest::vs(0) . '/index/folder/' . $path->getId() . $this->__iframeUrl;
             }
+
+            $this->view->addNav($title, $url);
         }
 
         $this->view->make(array(
@@ -348,6 +350,20 @@ class VSFileBackendController extends VSControllerBackend
         } else {
             echo $this->lang->t(VSRequest::vs(0) . '_parent_folder_not_found', 'Không tìm thấy thư mục cha.');
         }
+    }
+
+    public function editFolder()
+    {
+        $folder = $this->modelCategory->getItem(intval(VSRequest::vs(2)));
+
+        if (!$indexFolder->getId()) {
+            $this->setErrors('Không tìm thấy thư mục đã chọn', VSRequest::vs(0) . '_folder_not_found');
+            VSRedirect::to(VSRequest::vs(0) . $this->__iframeUrl);
+        }
+
+        $this->view->render('File/folder', array(
+            'folder' => $folder,
+        ));
     }
 
     private function __removeFolder($id, $urlBack)
