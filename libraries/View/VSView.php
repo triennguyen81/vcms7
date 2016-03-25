@@ -45,6 +45,7 @@ class VSView
         if(defined('VS_ADMIN')) {
             // Adding has permission tag
             self::$__templateEngine->addTokenParser(new VSPermissionTokenParser());
+            self::$__templateEngine->addTokenParser(new VSLanguageTokenParser());
         }
         // set template variables
         self::addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes/vendor/');
