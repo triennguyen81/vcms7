@@ -41,6 +41,7 @@
         $result = false;
         $content = "";
         foreach($params as $path) {
+            if($path == 'nolock') break;
             if($adminMode == 'permission') {
                 $content .= '<a title="'.VSLanguageBackend::getInstance()->t('global_add_permission',"Thiết lập tính năng này vào phân quyền").
                 '" href="'.BASE_URL.BASE_ADMIN.'?vs=permission/add&path='.$path.'&url='.VSRequest::vs().'"><i class="text-red fa fa-unlock-alt"></i></a>';
@@ -52,6 +53,7 @@
         }
         // If admin mode is permission, priority to process the followings
         if($adminMode == 'permission') {
+            if(in_array('nolock',$params)) return;
             // Make sure admin has add permission
             if($admin->hasPermission('permission/add')) {
                 if($hasPermTag !== false) {

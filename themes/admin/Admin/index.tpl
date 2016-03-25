@@ -114,7 +114,7 @@
                 <tr>
                     <td>{{ row.getId }}</td>
                     <td>{{ row.getEmail }}</td>
-                    {% hasperm 'admin/edit' %}
+                    {% hasperm 'nolock' 'admin/edit' %}
                     <td id="td-{{ row.getId }}">
                         <hasperm>
                         {% if row.getStatus %}
@@ -126,7 +126,7 @@
                     </td>
                     <td><hasperm><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></hasperm></td>
                     {% endperm %}
-                    {% hasperm 'admin/delete' %}
+                    {% hasperm 'nolock' 'admin/delete' %}
                     <td><hasperm><a href="javascript:confirmDelete('{{ LANG.t('admin_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></hasperm></td>
                     {% endperm %}
                 </tr>
