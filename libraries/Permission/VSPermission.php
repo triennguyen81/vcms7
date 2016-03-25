@@ -38,7 +38,7 @@
 
         $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
         $adminMode = VSSession::get('admin_mode');
-        $result = false;
+        $result = null;
         $content = "";
         foreach($params as $path) {
             if($path == 'nolock') break;
@@ -48,7 +48,7 @@
                 continue;
             }
 
-            if($result===true && $admin->hasPermission($path)===true)
+            if($result!==false && $admin->hasPermission($path)===true)
                 $result = true;
         }
         // If admin mode is permission, priority to process the followings

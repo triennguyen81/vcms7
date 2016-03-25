@@ -12,7 +12,7 @@
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">
-                {% if not edit %}{{ LANG.t('admin_create_title',"Tạo Admin mới") }}
+                {% if not edit %}{% lang admin_create_title = "Tạo Admin mới" %}
                 {% else %}{{ LANG.t('admin_edit_title',"Chỉnh sửa Admin: ") }} <b>{{ data.getEmail }}</b>{% endif %}
             </h3>
         </div>

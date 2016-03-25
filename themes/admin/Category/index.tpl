@@ -4,9 +4,8 @@
 {% endblock custom_css %}
 {% block header %}{{ LANG.t('categories_header',"Quản lý Danh mục") }}{% endblock %}
 {% block body %}
-{% hasperm 'category/add' 'category/edit' %}
 <div class="col-md-6">
-    <hasperm>
+    {% hasperm 'category/edit' 'category/add' %}
     <!-- Default box -->
     <div class="box">
         <div class="box-header with-border">
@@ -72,9 +71,8 @@
         </form>
     </div>
     <!-- /.box -->
-    </hasperm>
+    {% endperm %}
 </div>
-{% endperm %}
 <div class="col-md-6">
     <div class="box">
         <div class="box-header">

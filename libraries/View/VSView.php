@@ -41,6 +41,11 @@ class VSView
             } catch (Exception $e) {
             }
         }
+        // Adding VCMS token parser, just for admin only
+        if(defined('VS_ADMIN')) {
+            // Adding has permission tag
+            self::$__templateEngine->addTokenParser(new VSPermissionTokenParser());
+        }
         // set template variables
         self::addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes/vendor/');
         self::addGlobal('BASE_URL', BASE_URL);
@@ -103,8 +108,6 @@ class VSView
         self::addGlobal('BASE_MODULE', $baseModule);
         if (defined('VS_ADMIN')) {
             self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
-            // Adding has permission tag
-            self::$__templateEngine->addTokenParser(new VSPermissionTokenParser());
         } else {
             self::addGlobal('MODULE_URL', BASE_URL . BASE_INDEX . $baseModule . SLASH);
         }
