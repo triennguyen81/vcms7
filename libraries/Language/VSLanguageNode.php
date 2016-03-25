@@ -12,7 +12,7 @@ class VSLanguageNode extends \Twig_Node
       {
           $compiler
               ->addDebugInfo($this)
-              ->write('VSLanguageBackend::getInstance()->t(\''.$this->getAttribute('name').'\',"'.$this->getNode('value').'")')
+              ->write('echo VSLanguageBackend::getInstance()->t(\''.$this->getAttribute('name').'\',"'.$this->getNode('value').'")')
             //   ->subcompile()
               ->raw(";\n")
           ;
