@@ -3,7 +3,7 @@
 class VSLanguageNode extends \Twig_Node
 {
 
-    public function __construct($name, Twig_Node_Expression $value, $line, $tag = null)
+    public function __construct($name, $value, $line, $tag = null)
       {
           parent::__construct(array('value' => $value), array('name' => $name), $line, $tag);
       }
@@ -21,7 +21,8 @@ class VSLanguageNode extends \Twig_Node
                   ->raw(PHP_EOL);
           }
           // Writing text value
-          $compiler
+         if(!empty($this->getNode('value')))
+         $compiler
               ->write('$_mytag[] = ')
               ->subcompile($this->getNode('value'))
               ->raw(';')
@@ -42,13 +43,13 @@ class VSLanguageNode extends \Twig_Node
   		$params = func_get_args();
         $adminMode = VSSession::get('admin_mode');
 
-        if(count($params) > 2) {
+        if($params[0] == 'noedit') {
             $key = $params[1];
             $value = $params[2];
         }
         else {
             $key = $params[0];
-            $value = $params[1];
+            $value = empty($params[1])?"":$params[1];
         }
 
         $text = VSLanguageBackend::getInstance()->t($key,$value);

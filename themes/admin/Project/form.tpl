@@ -3,7 +3,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-        <h4 class="modal-title"><i class="fa fa-plus-circle text-light-blue"></i> {{ LANG.t('project_create_title',"Tạo Dự Án Mới") }}</h4>
+        <h4 class="modal-title"><i class="fa fa-plus-circle text-light-blue"></i> {% lang project_create_title = "Tạo Dự Án Mới" %}</h4>
       </div>
       <div class="modal-body">
           <!-- Default box -->
@@ -11,17 +11,17 @@
               <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
                   <div class="box-body">
                       <div class="form-group">
-                          <label for="projects_name">{{ LANG.t('project_name','Tên dự án') }} <small class="label bg-red">{{ LANG.t('project_required', 'Bắt buộc') }}</small></label>
-                          <input type="text" class="form-control" id="projects_name" name="projects_name" placeholder="{{ LANG.t('project_name_placeholder',"Nhập vào tên dự án") }}" value="{{ data.getName }}">
+                          <label for="projects_name">{% lang project_name = "Tên dự án" %} <small class="label bg-red">{% lang project_required = "Bắt buộc" %}</small></label>
+                          <input type="text" class="form-control" id="projects_name" name="projects_name" placeholder="{% lang noedit project_name_placeholder = "Nhập vào tên dự án" %}" value="{{ data.getName }}">
                       </div>
                       <div class="form-group">
-                          <label for="projects_code">{{ LANG.t('project_code','Mã dự án') }} <small class="label bg-red">{{ LANG.t('project_required', 'Bắt buộc') }}</small></label>
-                          <input value="{{ data.getCode }}" type="text" class="form-control" id="projects_code" name="projects_code" placeholder="{{ LANG.t('project_code_placeholder',"Nhập vào mã dự án") }}">
+                          <label for="projects_code">{% lang project_code = "Mã dự án" %} <small class="label bg-red">{% lang project_required = "Bắt buộc" %}</small></label>
+                          <input value="{{ data.getCode }}" type="text" class="form-control" id="projects_code" name="projects_code" placeholder="{% lang noedit project_code_placeholder = "Nhập vào mã dự án" %}">
                       </div>
                       <div class="form-group">
                           <div class="row" id="datepicker">
                               <div class="col-md-6">
-                                  <label>{{ LANG.t('project_startdate',"Ngày bắt đầu") }}</label>
+                                  <label>{% lang project_startdate = "Ngày bắt đầu" %}</label>
                                   <div class="input-group">
                                       <div class="input-group-addon">
                                           <i class="fa fa-calendar"></i>
@@ -30,7 +30,7 @@
                                   </div>
                               </div>
                               <div class="col-md-6">
-                                  <label>{{ LANG.t('project_enddate',"Ngày kết thúc") }}</label>
+                                  <label>{% lang project_enddate = "Ngày kết thúc" %}</label>
                                   <div class="input-group">
                                       <div class="input-group-addon">
                                           <i class="fa fa-calendar"></i>
@@ -41,20 +41,20 @@
                           </div>
                       </div>
                       <div class="form-group">
-                          <label for="projects_parent_id">{{ LANG.t('project_parent','Dự án cha') }}<small class="label bg-red"></small></label>
+                          <label for="projects_parent_id">{% lang project_parent = "Dự án cha" %}<small class="label bg-red"></small></label>
                           <select class="form-control select2" name="projects_parent_id">
                           </select>
                       </div>
                       <div class="form-group">
-                          <label for="projects_categories">{{ LANG.t('project_categories','Lĩnh vực') }} <small class="label bg-red"></small></label>
+                          <label for="projects_categories">{% lang project_categories = "Lĩnh vực" %} <small class="label bg-red"></small></label>
                           {% set catprefix = 'projects_' %}
                           {% include 'Category/checklist.tpl' %}
                       </div>
                       <div class="form-group">
-                          <label>{{ LANG.t('project_status',"Trạng thái") }}</label>
+                          <label>{% lang project_status = "Trạng thái" %}</label>
                           <div class="row">
                               {% for key, label in status %}
-                              <div class="col-md-6">
+                              <div class="col-md-4">
                                   <div class="radio">
                                       <label>
                                           <input type="radio" name="projects_status" value="{{ key }}"{{ data.getStatus == key ? 'checked="checked"' }} /> {{ label }}
@@ -65,10 +65,10 @@
                           </div>
                       </div>
                       <div class="form-group">
-                          <label>{{ LANG.t('project_circumstance',"Tình trạng") }}</label>
+                          <label>{% lang project_circumstance = "Tình trạng" %}</label>
                           <div class="row">
                               {% for key, label in circumstance %}
-                              <div class="col-md-6">
+                              <div class="col-md-4">
                                   <div class="radio">
                                       <label>
                                           <input type="radio" name="projects_circumstance" value="{{ key }}"{{ data.getStatus == key ? 'checked="checked"' }} /> {{ label }}
@@ -81,8 +81,8 @@
                   </div>
                   <!-- /.box-body -->
                   <div class="box-footer">
-                      <button type="submit" class="btn btn-primary">{{ LANG.t('project_save','Lưu') }}</button>
-                      <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{{ LANG.t('project_cancel',"Bỏ qua") }}</button>
+                      <button type="submit" class="btn btn-primary">{% lang project_save = "Lưu" %}</button>
+                      <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang project_cancel = "Bỏ qua" %}</button>
                   </div>
                   <!-- /.box-footer-->
               </form>
@@ -90,7 +90,7 @@
           <!-- /.box -->
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">{{ LANG.t('global_helper_close',"Đóng") }}</button>
+        <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_helper_close = "Đóng" %}</button>
       </div>
     </div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->

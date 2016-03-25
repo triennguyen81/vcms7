@@ -18,8 +18,9 @@ class VSLanguageTokenParser extends Twig_TokenParser
 
         $params[] = $stream->expect(Twig_Token::NAME_TYPE)->getValue();
         if($stream->test(Twig_Token::NAME_TYPE)) $params[] = $stream->expect(Twig_Token::NAME_TYPE)->getValue();
-        $stream->expect(Twig_Token::OPERATOR_TYPE, '=');
-        $value = $parser->getExpressionParser()->parseExpression();
+        if($stream->test(Twig_Token::OPERATOR_TYPE)) $stream->expect(Twig_Token::OPERATOR_TYPE, '=');
+        $value = null;
+        if(!$stream->test(\Twig_Token::BLOCK_END_TYPE)) $value = $parser->getExpressionParser()->parseExpression();
         $stream->expect(Twig_Token::BLOCK_END_TYPE);
 
         return new VSLanguageNode(new \Twig_Node($params), $value, $token->getLine(), $this->getTag());

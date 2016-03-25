@@ -1,5 +1,5 @@
 {% extends 'layout.tpl' %}
-{% block header %}{{ LANG.t('path_index_header',"Quản lý đường dẫn hệ thống") }} {% endblock %}
+{% block header %}{% lang path_index_header = "Quản lý đường dẫn hệ thống" %} {% endblock %}
 {% block custom_css %}
 <style>
 @media(min-width: 1377px){
@@ -16,8 +16,8 @@
     <div class="box-header with-border">
         {% if not edit %}<i data-widget="collapse" class="fa fa-plus-circle text-light-blue"></i>
         {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
-        <h3 class="box-title">{% if not edit %}{{ LANG.t('path_create',"Tạo Đường Dẫn Mới") }}
-            {% else %}{{ LANG.t('path_edit',"Chỉnh Sửa Đường Dẫn") }}{% endif %}
+        <h3 class="box-title">{% if not edit %}{% lang path_create = "Tạo Đường Dẫn Mới" %}
+            {% else %}{% lang path_edit = "Chỉnh Sửa Đường Dẫn" %}{% endif %}
         </h3>
         <div class="box-tools pull-right">
             <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-{% if not edit %}plus{% else %}minus{% endif %}"></i></button>
@@ -29,26 +29,26 @@
         {% if pathdata.getId %}<input type="hidden" name="paths_id" value="{{ pathdata.getId }}" />{% endif %}
         <div class="col-md-5">
             <div class="form-group">
-                <label>{{ LANG.t('path_real',"Đường dẫn thực") }}</label>
+                <label>{% lang path_real = "Đường dẫn thực" %}</label>
                 <input type="text" class="form-control" name="paths_real" value="{{ pathdata.getReal }}" />
-                <p class="help-block">{{ LANG.t('path_real_help',"Đường dẫn theo module hệ thống. Ví dụ: products/detail/123") }}</p>
+                <p class="help-block">{% lang path_real_help = "Đường dẫn theo module hệ thống. Ví dụ: products/detail/123" %}</p>
             </div>
         </div>
         <div class="col-md-5">
             <div class="form-group">
-                <label>{{ LANG.t('path_alias',"Đường dẫn ảo") }}</label>
+                <label>{% lang path_alias = "Đường dẫn ảo" %}</label>
                 <input type="text" class="form-control" name="paths_alias" value="{{ pathdata.getAlias }}" />
-                <p class="help-block">{{ LANG.t('path_alias_help',"Đường dẫn hiển thị. Lưu ý: Hệ thống sẽ tự động điều chỉnh nếu đường dẫn bị trùng lặp. Ví dụ: san-pham/ten-san-pham") }}</p>
+                <p class="help-block">{% lang path_alias_help = "Đường dẫn hiển thị. Lưu ý: Hệ thống sẽ tự động điều chỉnh nếu đường dẫn bị trùng lặp. Ví dụ: san-pham/ten-san-pham" %}</p>
             </div>
         </div>
         <div class="col-md-2">
             <div class="btn-padding"></div>
             <button type="submit" name="submit" class="btn btn-primary">
-                {% if not edit %}{{ LANG.t('path_add_btn',"Thêm mới") }}
-                {% else %}{{ LANG.t('path_edit_btn',"Sửa") }}{% endif %}
+                {% if not edit %}{% lang path_add_btn = "Thêm mới" %}
+                {% else %}{% lang path_edit_btn = "Sửa" %}{% endif %}
             </button>
-            {% if not edit %}<button type="reset" class="btn btn-default">{{ LANG.t('path_cancel_btn',"Bỏ qua") }}</button>
-            {% else %}<button type="submit" name="cancel" value="1" class="btn btn-default">{{ LANG.t('path_cancel_btn',"Bỏ qua") }}</button>{% endif %}
+            {% if not edit %}<button type="reset" class="btn btn-default">{% lang path_cancel_btn = "Bỏ qua" %}</button>
+            {% else %}<button type="submit" name="cancel" value="1" class="btn btn-default">{% lang path_cancel_btn = "Bỏ qua" %}</button>{% endif %}
         </div>
     </div>
     </form>
@@ -58,17 +58,17 @@
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{{ LANG.t('path_current_list',"Danh sách đường dẫn") }}</h3>
+            <h3 class="box-title">{% lang path_current_list = "Danh sách đường dẫn" %}</h3>
             <div class="col-md-6 pull-right">
                 <form method="post" action="{{ MODULE_URL }}search">
                     <div class="col-md-2">
-                        <label>{{ LANG.t('path_search',"Tìm kiếm") }}</label>
+                        <label>{% lang path_search = "Tìm kiếm" %}</label>
                     </div>
                     <div class="col-md-8">
-                        <input name="keyword" type="text" class="form-control" placeholder="{{ LANG.t('path_search_placeholder',"Nhập vào đường dẫn") }}" />
+                        <input name="keyword" type="text" class="form-control" placeholder="{% lang noedit path_search_placeholder = "Nhập vào đường dẫn" %}" />
                     </div>
                     <div class="col-md-2">
-                        <button class="btn btn-primary">{{ LANG.t('path_btn_search',"Tìm") }}</button>
+                        <button class="btn btn-primary">{% lang path_btn_search = "Tìm" %}</button>
                     </div>
                 </form>
             </div>
@@ -76,10 +76,10 @@
         <div class="box-body no-padding">
             <table class="table table-responsive table-hover table-striped">
                 <tr>
-                <th style="width: 40px;">{{ LANG.t('path_id',"ID") }}</th>
-                <th>{{ LANG.t('path_real') }}</th>
-                <th>{{ LANG.t('path_alias') }}</th>
-                <th style="width: 40px">{{ LANG.t('path_delete_action',"Xoá") }}</th>
+                <th style="width: 40px;">{% lang path_id = "ID" %}</th>
+                <th>{% lang path_real %}</th>
+                <th>{% lang path_alias %}</th>
+                <th style="width: 40px">{% lang path_delete_action = "Xoá" %}</th>
             </tr>
             {% for item in items %}<tr>
                 <td>{{ item.getId }}</td>

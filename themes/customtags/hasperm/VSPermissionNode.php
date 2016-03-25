@@ -67,7 +67,7 @@ class VSPermissionNode extends \Twig_Node
            if($path == 'nolock') break;
            if($adminMode == 'permission') {
                $content .= '<a title="'.VSLanguageBackend::getInstance()->t('global_add_permission',"Thiết lập tính năng này vào phân quyền").
-               '" href="'.BASE_URL.BASE_ADMIN.'?vs=permission/add&path='.$path.'&url='.VSRequest::vs().'"><i class="text-red fa fa-unlock-alt"></i></a>';
+               '" href="'.BASE_URL.BASE_ADMIN.'?vs=permission/add&path='.$path.'&url='.VSRequest::vs().'"><i class="text-red fa fa-unlock-alt"></i></a> ';
                continue;
            }
 
@@ -76,7 +76,10 @@ class VSPermissionNode extends \Twig_Node
        }
        // If admin mode is permission, priority to process the followings
        if($adminMode == 'permission') {
-           if(in_array('nolock',$params)) return;
+           if(in_array('nolock',$params)) {
+               echo preg_replace("/<hasperm>(.*)<\/hasperm>/s","",$body), PHP_EOL;
+               return;
+           }
            // Make sure admin has add permission
            if($admin->hasPermission('permission/add')) {
                if($hasPermTag !== false) {

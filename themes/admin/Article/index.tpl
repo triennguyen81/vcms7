@@ -127,7 +127,7 @@
                 </tr>
                 {% for key, row in list %}
                     <tr>
-                        {% hasperm 'nolock' 'article/edit' %}
+                        {% hasperm nolock 'article/edit' %}
                         <td>
                             <hasperm>
                             <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ row.getId }}">
