@@ -4,8 +4,8 @@
 {% block header %}{{ LANG.t('articles_header',"Quản lý Bài viết") }}{% endblock %}
 {% block body %}
 {% hasperm 'article/add' 'article/edit' %}
-<hasperm>
 <div class="col-md-6">
+    <hasperm>
     <!-- Default box -->
     <div class="box">
         <div class="box-header with-border">
@@ -71,8 +71,8 @@
         </form>
     </div>
     <!-- /.box -->
+    </hasperm>
 </div>
-</hasperm>
 {% endperm %}
 <div class="col-md-6">
     <div class="box box-info">
@@ -111,15 +111,15 @@
             <table id="treetable" class="table table-responsive table-hover table-striped">
                 <tr>
                     {% hasperm 'article/edit' %}
-                    <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
+                    <th style="width: 20px"><hasperm><input name="chkAll" class="minimal" type="checkbox"></hasperm></th>
                     {% endperm %}
                     <th>ID</th>
                     <th>{{ LANG.t('articles_title',"Tiêu đề") }}</th>
                     {% hasperm 'article/edit' %}
-                    <th style="width: 100px">{{ LANG.t('global_order',"Thứ tự") }}</th>
-                    <th style="width: 80px">{{ LANG.t('articles_status',"Trạng thái") }}</th>
-                    <th style="width: 40px">{{ LANG.t('global_file', 'File') }}</th>
-                    <th style="width: 40px">{{ LANG.t('articles_edit',"Sửa") }}</th>
+                    <th style="width: 100px"><hasperm>{{ LANG.t('global_order',"Thứ tự") }}</hasperm></th>
+                    <th style="width: 80px"><hasperm>{{ LANG.t('articles_status',"Trạng thái") }}</hasperm></th>
+                    <th style="width: 40px"><hasperm>{{ LANG.t('global_file', 'File') }}</hasperm></th>
+                    <th style="width: 40px"><hasperm>{{ LANG.t('articles_edit',"Sửa") }}</hasperm></th>
                     {% endperm %}
                     {% hasperm 'article/delete' %}
                     <th style="width: 40px">{{ LANG.t('articles_delete',"Xoá") }}</th>
@@ -129,36 +129,30 @@
                     <tr>
                         {% hasperm 'article/edit' %}
                         <td>
-                            <hasperm><input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ row.getId }}"></hasperm>
+                            <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ row.getId }}">
                         </td>
                         {% endperm %}
                         <td>{{ row.getId }}</td>
                         <td><a href="#" id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                         {% hasperm 'article/edit' %}
                         <td>
-                            <hasperm>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
-                            </hasperm>
                         </td>
                         <td id="td-{{ row.getId }}">
-                        <hasperm>
-                        {% if row.getStatus %}
-                        <a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('global_btn_active',"Trạng thái đang bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on"></i></a>
-                        {% else %}
-                        <a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Trạng thái đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off"></i></a>
-                        {% endif %}
-                        </hasperm>
+                            {% if row.getStatus %}
+                            <a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('global_btn_active',"Trạng thái đang bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on"></i></a>
+                            {% else %}
+                            <a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Trạng thái đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off"></i></a>
+                            {% endif %}
                         </td>
                         <td>
-                            <hasperm>
-                            <a href="#" data-toggle="lightbox" data-remote="{{ REQUEST.r }}file/popup/image/Article/{{ row.getId }}" data-title="{{ LANG.t('file_list', 'Danh sách file') }}" title="{{ LANG.t('file_list', 'Danh sách file') }}"><i class="fa fa-2x fa-files-o"></i></a>
-                            </hasperm>
+                            <a href="{{ REQUEST.r }}file/popup/image/Article/{{ row.getId }}" data-popup="vsbox" data-type="iframe" data-title="{{ LANG.t('file_list', 'Danh sách file') }}" title="{{ LANG.t('file_list', 'Danh sách file') }}"><i class="fa fa-2x fa-file-photo-o">&nbsp;</i></a>
                         </td>
-                        <td><hasperm><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></hasperm></td>
+                        <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         {% endperm %}
                         {% hasperm 'article/delete' %}
-                        <td><hasperm><a data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></hasperm></td>
+                        <td><a data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                         {% endperm %}
                     </tr>
                 {% endfor %}
