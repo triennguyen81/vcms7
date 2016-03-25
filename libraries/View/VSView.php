@@ -43,9 +43,7 @@ class VSView
         }
         // Adding VCMS token parser, just for admin only
         if(defined('VS_ADMIN')) {
-            // Adding has permission tag
-            self::$__templateEngine->addTokenParser(new VSPermissionTokenParser());
-            self::$__templateEngine->addTokenParser(new VSLanguageTokenParser());
+            VSCustomTag::add(self::$__templateEngine);
         }
         // set template variables
         self::addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes/vendor/');

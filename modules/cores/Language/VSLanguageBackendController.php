@@ -28,6 +28,20 @@ class VSLanguageBackendController extends VSControllerBackend
         $this->view->addNav($title,'language');
     }
 
+    public function postQuickEdit() {
+        $key    = $this->request->post('pk');
+        $name  = $this->request->post('name');
+        $value = $this->request->post('value');
+
+        try {
+            $this->lang->set($key,$value);
+            $value = $this->lang->t($key);
+            VSJson::response(array('value'=> $value));
+        } catch (VSException $e) {
+            VSJson::response(array('status' => 'error', 'msg' => $e->message()));
+        }
+    }
+
     public function change() {
         $url = $this->request->get('url');
         $languageId = $this->request->vs(2);
@@ -44,7 +58,7 @@ class VSLanguageBackendController extends VSControllerBackend
 
     public function postSearch() {
         $this->view->addNav($this->lang->t('language_nav_search',"Tìm kiếm"));
-        
+
         $keyword = $this->request->post('lang_search_value');
         $langType = $this->request->post('lang_search_type');
         $langItems = array();

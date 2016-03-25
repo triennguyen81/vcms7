@@ -16,34 +16,6 @@ class VSLanguage extends VSModelBackend {
 
 	private $_langItemModel = null;
 
-	public static function display() {
-		$params = func_get_args();
-        $body = array_shift($params);
-        $hasPermTag = strpos($body,"<hasperm>");
-
-        $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
-        $adminMode = VSSession::get('admin_mode');
-        $result = true;
-		$result = "";
-        foreach($params as $path) {
-            if($adminMode == 'permission') {
-                $result .= '<a title="'.VSLanguageBackend::getInstance()->t('global_add_permission',"Thiết lập tính năng này vào phân quyền").
-                '" href="'.BASE_URL.BASE_ADMIN.'?vs=permission/add&path='.$path.'&url='.VSRequest::vs().'"><i class="text-red fa fa-unlock-alt"></i></a> ';
-                // echo str_replace("{ var }",$str, $body), PHP_EOL;
-            }
-            else { $result = $admin->hasPermission($path); }
-        }
-		// If user has permission and admin mode is not permission, just output body
-        if($result===true && $adminMode !== 'permission') {
-            $str = str_replace(arrray('<hasperm>','</hasperm>'),"",$body);
-            echo "{$str}", PHP_EOL;
-			return;
-        }
-		if($hasPermTag)
-			echo preg_replace("/<hasperm>(.*)<\/hasperm>/",$result,$body), PHP_EOL;
-		else echo $result,PHP_EOL;
-	}
-
 	public function getLanguageByCode($languageCode = "") {
 		$languageData = $this->get(array(),array($this->_fieldPrefix."code" => $languageCode));
 
