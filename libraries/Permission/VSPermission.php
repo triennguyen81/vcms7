@@ -38,21 +38,37 @@
 
         $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
         $adminMode = VSSession::get('admin_mode');
-        $result = true;
+        $result = false;
+        $content = "";
         foreach($params as $path) {
             if($adminMode == 'permission') {
-                $str = '<a title="'.VSLanguageBackend::getInstance()->t('global_add_permission',"Thiết lập tính năng này vào phân quyền").
+                $content .= '<a title="'.VSLanguageBackend::getInstance()->t('global_add_permission',"Thiết lập tính năng này vào phân quyền").
                 '" href="'.BASE_URL.BASE_ADMIN.'?vs=permission/add&path='.$path.'&url='.VSRequest::vs().'"><i class="text-red fa fa-unlock-alt"></i></a>';
-                if($hasPermTag !== false)
-                    echo preg_replace("/<hasperm>(.*)<\/hasperm>/",$str,$body), PHP_EOL;
-                else echo $str;
-                // echo str_replace("{ var }",$str, $body), PHP_EOL;
+                continue;
             }
-            else { $result = $admin->hasPermission($path); }
+
+            if($result===true && $admin->hasPermission($path)===true)
+                $result = true;
+        }
+        // If admin mode is permission, priority to process the followings
+        if($adminMode == 'permission') {
+            // Make sure admin has add permission
+            if($admin->hasPermission('permission/add')) {
+                if($hasPermTag !== false) {
+                    echo preg_replace("/<hasperm>(.*)<\/hasperm>/s",$content,$body), PHP_EOL;
+                }
+                else echo $content;
+            }
+
+            return; // Ignore the other process
         }
 
-        if($result===true && $adminMode != 'permission') echo "{$body}", PHP_EOL;
-        //echo "params = ", implode(', ', $params), PHP_EOL;
+        // If user has permission output body
+        if($result===true) {
+            $str = str_replace(array('<hasperm>','</hasperm>'),"",$body);
+            echo "{$str}", PHP_EOL;
+            return;
+        }
     }
 
     public function getAll($active=false)

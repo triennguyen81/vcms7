@@ -6,6 +6,9 @@
 
 class VSPermissionTokenParser extends Twig_TokenParser
 {
+    private $__openTag = "hasperm";
+    private $__closeTag = "endperm";
+
     public function parse(\Twig_Token $token)
     {
        $lineno = $token->getLine();
@@ -18,7 +21,7 @@ class VSPermissionTokenParser extends Twig_TokenParser
        $continue = true;
        while ($continue)
        {
-          // create subtree until the decideMyTagFork() callback returns true
+          // create subtree until the decideEndTag() callback returns true
           $body = $this->parser->subparse(array ($this, 'decideEndTag'));
 
           // I like to put a switch here, in case you need to add middle tags, such
@@ -27,11 +30,11 @@ class VSPermissionTokenParser extends Twig_TokenParser
 
           switch ($tag)
           {
-             case 'endperm':
+             case $this->__closeTag:
                 $continue = false;
                 break;
              default:
-                throw new \Twig_Error_Syntax(sprintf('Unexpected end of template. Twig was looking for the following tags "endperm" to close the "mytag" block started at line %d)', $lineno), -1);
+                throw new \Twig_Error_Syntax(sprintf('Unexpected end of template. Twig was looking for the following tags "'.$this->__closeTag.'" to close the "'.$this->__openTag.'" block started at line %d)', $lineno), -1);
           }
 
           // you want $body at the beginning of your arguments
@@ -73,7 +76,7 @@ class VSPermissionTokenParser extends Twig_TokenParser
      */
     public function decideEndTag(\Twig_Token $token)
     {
-       return $token->test(array ('endperm'));
+       return $token->test(array ($this->__closeTag));
     }
 
     /**
@@ -84,7 +87,7 @@ class VSPermissionTokenParser extends Twig_TokenParser
      */
     public function getTag()
     {
-       return 'hasperm';
+       return $this->__openTag;
     }
 
     public function __construct()
