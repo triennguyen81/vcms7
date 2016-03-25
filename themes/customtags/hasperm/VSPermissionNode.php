@@ -64,8 +64,8 @@ class VSPermissionNode extends \Twig_Node
        $result = null;
        $content = "";
        foreach($params as $path) {
-           if($path == 'nolock') break;
            if($adminMode == 'permission') {
+               if($path == 'nolock') break;
                $content .= '<a title="'.VSLanguageBackend::getInstance()->t('global_add_permission',"Thiết lập tính năng này vào phân quyền").
                '" href="'.BASE_URL.BASE_ADMIN.'?vs=permission/add&path='.$path.'&url='.VSRequest::vs().'"><i class="text-red fa fa-unlock-alt"></i></a> ';
                continue;

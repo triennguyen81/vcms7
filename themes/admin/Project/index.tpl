@@ -1,5 +1,10 @@
 {% extends 'layout.tpl' %}
 {% block header %}{% lang project_header = "Dự Án" %}{% endblock %}
+{% block custom_css %}
+<style type="text/css">
+.select2 { width: 100% !important; }
+</style>
+{% endblock %}
 {% block body %}
 <div class="col-md-12">
     <div class="box">
@@ -34,7 +39,7 @@
                     <td>{{ status[row.getStatus] }}</td>
                     <td>{{ circumstance[row.getCircumstance] }}</td>
                     <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                    <td><a href="javascript:confirmDelete('{% lang noedit project_confirm_delete = "Bạn có thật sự muốn xóa?" %}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
+                    <td><a data-objact="delete" data-objname="{{ row.getName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
                 </tr>
                 {% endfor %}
             </table>
@@ -46,6 +51,12 @@
 {% include 'Project/form.tpl' %}
 {% endblock %}
 {% block custom_js %}
+{% if edit or error %}
+<script type="text/javascript">
+$('#frm-project').modal('show');
+</script>
+{% endif %}
 {% include 'partials/setStatus.tpl' %}
+{% include 'partials/confirm.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
 {% endblock custom_js %}

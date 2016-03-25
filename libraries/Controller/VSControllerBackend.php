@@ -55,7 +55,7 @@ class VSControllerBackend extends VSController
     {
         $itemId      = $this->request->vs(2);
         $callerClass = get_class($this);
-        $moduleName  = strtolower(VSString::getModuleName($callerClass));
+        $moduleName  = strtolower(VSModule::parse($callerClass));
 
         try {
             $item  = $this->model->getItem($itemId);

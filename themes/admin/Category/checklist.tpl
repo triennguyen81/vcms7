@@ -19,7 +19,7 @@ ul.check-list {
     {% endfor %}
     </ul>
 </div>
-<script type="text/javascript">
+{% if ajax %}<script type="text/javascript">
 jQuery(function ($) {
     //iCheck for checkbox and radio inputs
     $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
@@ -28,3 +28,4 @@ jQuery(function ($) {
     });
 });
 </script>
+{% endif %}

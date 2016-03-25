@@ -1,14 +1,14 @@
-<div id="frm-project" class="modal fade" tabindex="-1" role="dialog">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-        <h4 class="modal-title"><i class="fa fa-plus-circle text-light-blue"></i> {% lang project_create_title = "Tạo Dự Án Mới" %}</h4>
-      </div>
-      <div class="modal-body">
-          <!-- Default box -->
-          <div class="box">
-              <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
+<form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
+    <div id="frm-project" class="modal fade" tabindex="-1" role="dialog">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            <h4 class="modal-title"><i class="fa fa-plus-circle text-light-blue"></i> {% lang project_create_title = "Tạo Dự Án Mới" %}</h4>
+          </div>
+          <div class="modal-body">
+              <!-- Default box -->
+              <div class="box">
                   <div class="box-body">
                       <div class="form-group">
                           <label for="projects_name">{% lang project_name = "Tên dự án" %} <small class="label bg-red">{% lang project_required = "Bắt buộc" %}</small></label>
@@ -26,7 +26,7 @@
                                       <div class="input-group-addon">
                                           <i class="fa fa-calendar"></i>
                                       </div>
-                                      <input type="text" name="projects_start_date" class="datepicker form-control" data-date-format='{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}' placeholder="{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}" />
+                                      <input value="{{ data.getStartDate }}" type="text" name="projects_start_date" class="datepicker form-control" data-date-format='{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}' placeholder="{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}" />
                                   </div>
                               </div>
                               <div class="col-md-6">
@@ -35,14 +35,17 @@
                                       <div class="input-group-addon">
                                           <i class="fa fa-calendar"></i>
                                       </div>
-                                      <input type="text" name="projects_end_date" class="datepicker form-control" data-date-format='{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}' placeholder="{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}" />
+                                      <input value="{{ data.getEndDate }}" type="text" name="projects_end_date" class="datepicker form-control" data-date-format='{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}' placeholder="{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}" />
                                   </div>
                               </div>
                           </div>
                       </div>
                       <div class="form-group">
                           <label for="projects_parent_id">{% lang project_parent = "Dự án cha" %}<small class="label bg-red"></small></label>
-                          <select class="form-control select2" name="projects_parent_id">
+                          <select class="form-control select2" id="projects_parent_id" name="projects_parent_id">
+                              {% for row in list %}
+                              <option{% if data.getParentId == row.getId %} selected{% endif %} value="{{ row.getId }}">{{ row.getName }}</option>
+                              {% endfor %}
                           </select>
                       </div>
                       <div class="form-group">
@@ -71,7 +74,7 @@
                               <div class="col-md-4">
                                   <div class="radio">
                                       <label>
-                                          <input type="radio" name="projects_circumstance" value="{{ key }}"{{ data.getStatus == key ? 'checked="checked"' }} /> {{ label }}
+                                          <input type="radio" name="projects_circumstance" value="{{ key }}"{{ data.getCircumstance == key ? 'checked="checked"' }} /> {{ label }}
                                       </label>
                                   </div>
                               </div>
@@ -79,19 +82,14 @@
                           </div>
                       </div>
                   </div>
-                  <!-- /.box-body -->
-                  <div class="box-footer">
-                      <button type="submit" class="btn btn-primary">{% lang project_save = "Lưu" %}</button>
-                      <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang project_cancel = "Bỏ qua" %}</button>
-                  </div>
-                  <!-- /.box-footer-->
-              </form>
+              </div>
+              <!-- /.box -->
           </div>
-          <!-- /.box -->
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">{% lang global_helper_close = "Đóng" %}</button>
-      </div>
-    </div><!-- /.modal-content -->
-  </div><!-- /.modal-dialog -->
-</div><!-- /.modal -->
+          <div class="modal-footer">
+            <button type="submit" class="pull-left btn btn-primary">{% lang project_save = "Lưu" %}</button>
+            <button type="button" class="btn btn-default" {% if edit %}onclick="location.href='{{ MODULE_URL }}'"{% else %}data-dismiss="modal"{% endif %}>{% lang global_helper_close = "Đóng" %}</button>
+          </div>
+        </div><!-- /.modal-content -->
+      </div><!-- /.modal-dialog -->
+    </div><!-- /.modal -->
+</form>

@@ -24,17 +24,21 @@ class VSProjectBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+        $this->categoryModel = VSModel::getInstance()->load('Category');
+
         $this->view->addNav($this->lang->t('project_nav',"Dự án"),'project');
     }
 
     public function postEdit()
     {
         if ($this->request->post('cancel')) {
-            VSRedirect::to('helper');
+            VSRedirect::to('project');
             return;
         }
 
         $list = $this->model->getAll();
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+
         $this->validate->filterRules(array(
             'list_content' => 'basic_tags',
         ));
@@ -46,31 +50,38 @@ class VSProjectBackendController extends VSControllerBackend
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('helper/index', array(
+            $this->view->render('project/index', array(
                 'data' => $this->model->getEntity($this->request->post()),
                 'list'    => $list,
                 'edit'       => true,
                 'paging'     => $paging,
+                'categories' => $categories
             ));
             return;
         }
 
-        $helperId = $this->request->post('list_id');
+        $dataId = $this->request->post('list_id');
 
         try {
-            $helper = $this->model->getItem($helperId);
-            $this->model->edit($helperId, $data);
+            $data['projects_start_date'] = VSDatetime::getDateString(
+                VSSetting::s('datetime_date_format','d/m/Y'),$data['projects_start_date']);
+            $data['projects_end_date'] = VSDatetime::getDateString(
+                VSSetting::s('datetime_date_format','d/m/Y'),$data['projects_end_date']);
+
+            $data = $this->model->getItem($dataId);
+            $this->model->edit($dataId, $data);
             $msg = sprintf($this->lang->t('project_edit_success', "Nội dung hướng dẫn %s (#%d) được cập nhật thành công"),
-                $helper->getTitle(), $helperId);
+                $data->getTitle(), $dataId);
             $this->setMessage($msg);
-            VSRedirect::to('helper');
+            VSRedirect::to('project');
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->render('helper/index', array(
+            $this->view->render('project/index', array(
                 'data' => $data,
                 'list'    => $list,
                 'edit'       => true,
                 'paging'     => $paging,
+                'categories' => $categories
             ));
         }
     }
@@ -78,21 +89,26 @@ class VSProjectBackendController extends VSControllerBackend
     public function edit()
     {
         $this->view->addNav($this->lang->t('project_nav_edit',"Chỉnh sửa"));
-        $helperId = $this->request->vs(2);
+        $dataId = $this->request->vs(2);
 
         try {
-            $helper  = $this->model->getItem($helperId);
+            $data  = $this->model->getItem($dataId);
             $list = $this->model->getAll();
             $paging  = $this->model->getPagingElements();
-            $this->view->render('helper/index', array(
+            $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+
+            $this->view->render('project/index', array(
                 'list'    => $list,
-                'data' => $helper,
+                'data' => $data,
                 'edit'       => true,
                 'paging'     => $paging,
+                'status' => $this->__getStatus(),
+                'circumstance' => $this->__getCircumstance(),
+                'categories' => $categories
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            VSRedirect::to('helper');
+            VSRedirect::to('project');
         }
     }
 
@@ -124,12 +140,14 @@ class VSProjectBackendController extends VSControllerBackend
 
         $list = $this->model->getAll();
         $paging  = $this->model->getPagingElements();
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         $this->view->make(array(
             'list' => $list,
             'paging' => $paging,
             'status' => $this->__getStatus(),
-            'circumstance' => $this->__getCircumstance()
+            'circumstance' => $this->__getCircumstance(),
+            'categories' => $categories
         ));
     }
 
@@ -142,6 +160,7 @@ class VSProjectBackendController extends VSControllerBackend
 
         $list = $this->model->getAll();
         $paging  = $this->model->getPagingElements();
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -150,7 +169,9 @@ class VSProjectBackendController extends VSControllerBackend
                 'list'    => $list,
                 'paging'     => $paging,
                 'status' => $this->__getStatus(),
-                'circumstance' => $this->__getCircumstance()
+                'circumstance' => $this->__getCircumstance(),
+                'categories' => $categories,
+                'error' => true
             ));
             return;
         }
@@ -172,7 +193,9 @@ class VSProjectBackendController extends VSControllerBackend
                 'list'    => $list,
                 'paging'     => $paging,
                 'status' => $this->__getStatus(),
-                'circumstance' => $this->__getCircumstance()
+                'circumstance' => $this->__getCircumstance(),
+                'categories' => $categories,
+                'error' => true
             ));
         }
     }
