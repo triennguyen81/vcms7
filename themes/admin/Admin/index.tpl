@@ -5,6 +5,7 @@
 {% block body %}
 {% hasperm 'admin/add' 'admin/edit' %}
 <div class="col-md-4">
+    <hasperm>
     <!-- Default box -->
     <div class="box">
         <div class="box-header with-border">
@@ -86,6 +87,7 @@
         </form>
     </div>
     <!-- /.box -->
+    </hasperm>
 </div>
 {% endperm %}
 <div class="col-md-8">
@@ -114,15 +116,16 @@
                     <td>{{ row.getEmail }}</td>
                     {% hasperm 'admin/edit' %}
                     <td id="td-{{ row.getId }}">
-                    <hasperm>
-                    {% if row.getStatus %}<a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('global_btn_enable',"Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa") }}"><i class="fa fa-2x fa-toggle-on">
-                    {% else %}<a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a>
-                    </hasperm>
+                        {% if row.getStatus %}
+                        <a href="javascript:setStatus({{ row.getId }},'disable')" title="{{ LANG.t('global_btn_enable',"Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa") }}"><i class="fa fa-2x fa-toggle-on"></i></a>
+                        {% else %}
+                        <a href="javascript:setStatus({{ row.getId }},'enable')" title="{{ LANG.t('global_btn_disable',"Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt") }}"><i class="fa fa-2x fa-toggle-off"></i></a>
+                        {% endif %}
                     </td>
-                    <td><hasperm><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></hasperm></td>
+                    <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     {% endperm %}
                     {% hasperm 'admin/delete' %}
-                    <td><hasperm><a href="javascript:confirmDelete('{{ LANG.t('admin_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></hasperm></td>
+                    <td><a href="javascript:confirmDelete('{{ LANG.t('admin_confirm_delete',"Bạn có thật sự muốn xóa?") }}', '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
                     {% endperm %}
                 </tr>
                 {% endfor %}

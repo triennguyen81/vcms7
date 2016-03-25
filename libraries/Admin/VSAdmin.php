@@ -4,12 +4,13 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  */
 
-class VSAdmin extends VSModelBackend {
+class VSAdmin extends VSModelBackend
+{
     protected $_tableName   = TABLE_PREFIX . 'admin';
     protected $_primaryKey  = 'admin_id';
     protected $_fieldPrefix = 'admin_';
 
-    private static $__instance = null;
+    private static $__instance   = null;
     private $_authenticatedAdmin = null;
     private $_login;
 
@@ -23,12 +24,12 @@ class VSAdmin extends VSModelBackend {
             return;
         }
 
-        $admin   = $this->__authenticatedAdmin;
+        $admin   = $this->_authenticatedAdmin;
         $adminId = $admin->getId();
         // Type when permission just loaded
         $defaultType = false;
         // Type when permission is assigned
-        $setType     = true;
+        $setType = true;
         // First getting all defined permissions
         $permissions = VSPermission::getInstance()->getAll(true);
         foreach ($permissions as $permission) {
@@ -62,7 +63,7 @@ class VSAdmin extends VSModelBackend {
 
     /**
      * Load current authenticated login admin data.
-     * Loaded admin will be stored in $this->__authenticatedAdmin.
+     * Loaded admin will be stored in $this->_authenticatedAdmin.
      */
     private function __loadAdmin()
     {
@@ -74,11 +75,11 @@ class VSAdmin extends VSModelBackend {
                 'admin_email'      => 'root@vietsol.net',
                 'admin_first_name' => 'Root',
             );
-            $this->__authenticatedAdmin = $this->getEntity($adminData);
+            $this->_authenticatedAdmin = $this->getEntity($adminData);
             return;
         }
 
-        $this->__authenticatedAdmin = $this->getItem($adminId);
+        $this->_authenticatedAdmin = $this->getItem($adminId);
         // If permission module is installed, load it for this logged in admin
         $this->__loadPermissions();
     }
@@ -93,7 +94,9 @@ class VSAdmin extends VSModelBackend {
         $token   = VSSession::get('admin_login_token');
 
         $result = $this->_login->validate($adminId, $token);
-        if ($result === false) return false;
+        if ($result === false) {
+            return false;
+        }
 
         $this->__loadAdmin();
         return true;
@@ -101,7 +104,7 @@ class VSAdmin extends VSModelBackend {
 
     public function getAuthenticatedAdmin()
     {
-        return $this->__authenticatedAdmin;
+        return $this->_authenticatedAdmin;
     }
 
     /**
@@ -117,12 +120,15 @@ class VSAdmin extends VSModelBackend {
         return self::$__instance;
     }
 
-	public function __construct() {
-		parent::__construct();
+    public function __construct()
+    {
+        parent::__construct();
 
-		$this->_entity = VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::getInstance()->load($this);
         // Only load login if this is exactly VSAdmin
-        if(get_class($this) == 'VSAdmin')
-            $this->_login  = VSModel::getInstance()->load($this, 'VSAdminLogin');
-	}
+        if (get_class($this) == 'VSAdmin') {
+            $this->_login = VSModel::getInstance()->load($this, 'VSAdminLogin');
+        }
+
+    }
 }
