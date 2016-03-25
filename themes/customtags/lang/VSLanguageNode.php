@@ -10,12 +10,16 @@ class VSLanguageNode extends \Twig_Node
 
       public function compile(Twig_Compiler $compiler)
       {
-          // Writing key value
-          $compiler
-              ->addDebugInfo($this)
-              ->write('$_mytag[] = "'.$this->getAttribute('name').'"')
-              ->raw(';')
-              ->raw(PHP_EOL);
+          $count = count($this->getAttribute('name'));
+
+          for($i=0;$i < $count; $i++) {
+              // Writing key value
+              $compiler
+                  ->addDebugInfo($this)
+                  ->write('$_mytag[] = "'.$this->getAttribute('name')->getNode($i).'"')
+                  ->raw(';')
+                  ->raw(PHP_EOL);
+          }
           // Writing text value
           $compiler
               ->write('$_mytag[] = ')
@@ -37,9 +41,19 @@ class VSLanguageNode extends \Twig_Node
       public static function display() {
   		$params = func_get_args();
         $adminMode = VSSession::get('admin_mode');
-        $text = VSLanguageBackend::getInstance()->t($params[0],$params[1]);
 
-        if($adminMode == 'language') {
+        if(count($params) > 2) {
+            $key = $params[1];
+            $value = $params[2];
+        }
+        else {
+            $key = $params[0];
+            $value = $params[1];
+        }
+
+        $text = VSLanguageBackend::getInstance()->t($key,$value);
+
+        if($adminMode == 'language' && $params[0] != 'noedit') {
             echo '<a href="#" id="lang_key" class="editableText" data-type="text" data-pk="'.
                 $params[0].'" data-value="'.$text.'" data-url="'.BASE_URL.BASE_ADMIN.'?vs=language/quickedit">'.
                 $text."</a>";
