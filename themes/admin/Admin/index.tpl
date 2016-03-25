@@ -4,7 +4,6 @@
 {% block header %}{{ LANG.t('admin_header',"Quản lý Admin") }}{% endblock %}
 {% block body %}
 {% hasperm 'admin/add' 'admin/edit' %}
-<hasperm>
 <div class="col-md-4">
     <!-- Default box -->
     <div class="box">
@@ -88,7 +87,6 @@
     </div>
     <!-- /.box -->
 </div>
-</hasperm>
 {% endperm %}
 <div class="col-md-8">
     <div class="box">

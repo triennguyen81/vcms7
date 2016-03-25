@@ -4,7 +4,6 @@
 {% block header %}{{ LANG.t('articles_header',"Quản lý Bài viết") }}{% endblock %}
 {% block body %}
 {% hasperm 'article/add' 'article/edit' %}
-<hasperm>
 <div class="col-md-6">
     <!-- Default box -->
     <div class="box">
@@ -72,7 +71,6 @@
     </div>
     <!-- /.box -->
 </div>
-</hasperm>
 {% endperm %}
 <div class="col-md-6">
     <div class="box box-info">
