@@ -23,17 +23,16 @@ class VSCategoryBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->__dataSetting = VSSetting::s('category_data', 0);
+        $this->model = VSModel::getInstance()->load($this);
     }
 
     private function __validateModule($moduleName = "")
     {
         // Check if module is installed
-        $moduleModel = VSModel::getInstance()->load('Module');
+        $moduleModel  = VSModel::getInstance()->load('Module');
         $virtualModel = VSModel::getInstance()->load('Virtual');
         if ($moduleModel->checkInstall($moduleName) === false
-        && $virtualModel->hasModule($moduleName) === false) {
+            && $virtualModel->hasModule($moduleName) === false) {
             $msg = sprintf(
                 $this->lang->t('category_module_not_install', "Module %s chưa được cài đặt để quản lý danh mục"),
                 ucfirst($moduleName));
@@ -41,7 +40,7 @@ class VSCategoryBackendController extends VSControllerBackend
             VSRedirect::to('admin');
         }
 
-        $this->__dataSetting = VSSetting::s($moduleName . '_category_data', 0);
+        $this->__dataSetting = VSSetting::s($moduleName . '_category_data');
     }
 
     public function index()
@@ -106,10 +105,11 @@ class VSCategoryBackendController extends VSControllerBackend
             $data = $this->model->getItem($id);
             $list = $this->model->getModuleCategories($moduleName);
             $this->view->render('Category/index', array(
-                'list'   => $list,
-                'data'   => $data,
-                'module' => $moduleName,
-                'edit'   => true,
+                'list'        => $list,
+                'data'        => $data,
+                'module'      => $moduleName,
+                'datasetting' => $this->__dataSetting,
+                'edit'        => true,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
