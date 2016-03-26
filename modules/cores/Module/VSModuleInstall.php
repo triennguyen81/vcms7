@@ -23,8 +23,8 @@ class VSModuleInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản trị module");
-        $this->_setDescription("Module quản lý các module trong VCMS: Tạo mới, cài đặt, nâng cấp, cấu hình");
+        $this->_setTitle("Module");
+        $this->_setDescription("Chức năng quản lý các module trong VCMS: Tạo mới, cài đặt, nâng cấp, cấu hình.");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS

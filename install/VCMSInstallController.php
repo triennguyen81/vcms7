@@ -1,6 +1,9 @@
 <?php
 /**
- * Class VSInstallController
+ * Class VSCMSInstallController
+ * @version: 1.0
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * Start: December 2015
  */
 
 class VCMSInstallController
@@ -41,22 +44,7 @@ class VCMSInstallController
 
     public function setErrors($errorMsgs = null)
     {
-        if (empty($errorMsgs)) {
-            return;
-        }
-
-        $storedMsgs = VSSessionFlash::get('errors');
-        if (empty($storedMsgs)) {
-            $storedMsgs = array();
-        }
-
-        if (is_array($errorMsgs)) {
-            $storedMsgs = array_merge($storedMsgs, $errorMsgs);
-        } else {
-            $storedMsgs[] = (string) $errorMsgs;
-        }
-
-        VSSessionFlash::set('errors', $storedMsgs);
+        VSController::getInstance()->setErrors($errorMsgs);
     }
 
     public function __construct()
@@ -188,37 +176,29 @@ class VCMSInstallController
         }
     }
 
-    private function __validateInstaller($moduleName = "")
+    private function __validateInstaller($installer = null)
     {
-        if (empty($moduleName)) {
-            throw new Exception(__METHOD__ . " - Module name must be specified to validate");
-        }
-
-        $installerClass  = $this->__getInstallerClass($moduleName);
-        $moduleInstaller = $this->__loadInstaller($installerClass);
-        $checkedModules  = VSSession::get('checked_modules');
-
-        if (!$moduleInstaller instanceof VSInstallerInterface) {
+        if (!$installer instanceof VSInstallerInterface) {
             $this->setErrors("Installer phải là class thừa kế VSIntallerInterface");
             return false;
         }
 
         // Check if this module is compatible to VCMS version
-        if ($moduleInstaller->isCompatible() === false) {
-            $this->setErrors(sprintf("Module %s không tương thích với version của VCMS", $moduleInstaller->getTitle()));
+        if ($installer->isCompatible() === false) {
+            $this->setErrors(sprintf("Module %s không tương thích với version của VCMS", $installer->getTitle()));
             return false;
         }
 
         // Init for installation
-        $moduleInstaller->init();
+        $installer->init();
 
-        if (!$moduleInstaller->validateInstall()) {
-            $this->setErrors("LỖI " . strtoupper($moduleName) . " INSTALLER:");
-            $this->setErrors($moduleInstaller->getErrors());
+        if (!$installer->validateInstall()) {
+            $this->setErrors("LỖI " . $installer->getTitle() . " INSTALLER:");
+            $this->setErrors($installer->getErrors());
             return false;
         }
 
-        return $moduleInstaller;
+        return $installer;
     }
 
     private function __createTableSchema($installer)
@@ -227,7 +207,7 @@ class VCMSInstallController
         if (!$installer->install()) {
             $installer->back();
             $this->setErrors($installer->getErrors());
-            $this->redirect('install');
+            return false;
         }
 
         if (method_exists($installer, 'createData')) {
@@ -236,7 +216,7 @@ class VCMSInstallController
             } catch (Exception $e) {
                 $installer->back();
                 $this->setErrors($e->getMessage());
-                $this->redirect('install');
+                return false;
             }
         }
 
@@ -252,39 +232,41 @@ class VCMSInstallController
                 continue;
             }
 
-            $installerClass = $this->__getInstallerClass($moduleName);
-            $dep            = $this->__loadInstaller($installerClass);
+            $dep            = VSInstaller::getInstance()->load($moduleName);
             if ($dep->hasDependencies()) {
                 $this->__addModuleDependencies($dep);
             }
 
-            $this->__modules[$moduleName] = $moduleName;
+            $this->__modules[$moduleName] = $dep;
         }
     }
 
+    /**
+     * Sort module list to priority to module has no dependencies first.
+     */
     private function __sortModules($checkedModules)
     {
         foreach ($checkedModules as $moduleName) {
-            $installerClass = $this->__getInstallerClass($moduleName);
-            $installer      = $this->__loadInstaller($installerClass);
+            $installer      = VSInstaller::getInstance()->load($moduleName);
             if ($installer->hasDependencies()) {
                 $this->__addModuleDependencies($installer);
             }
 
-            $this->__modules[$moduleName] = $moduleName;
+            $this->__modules[$moduleName] = $installer;
         }
 
-        $this->session->set('checked_modules', $this->__modules);
+        $this->session->set('checked_modules', array_keys($this->__modules));
     }
 
     private function __addMenus($installer)
     {
         // Creating menu for this module
         // Getting menu model
-        $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
         $menuItems = $installer->getMenuItems();
 
-        if(empty($menuItems)) return;
+        if(empty($menuItems)) return; // Do nothing
+
+        $menuModel = VSModel::getInstance()->load('VSAdminmenuModel');
 
         $menuTitle = $menuItems['title'][0];
         $menuIcon  = 'fa-' . $menuItems['icon'][0];
@@ -353,42 +335,49 @@ class VCMSInstallController
 
     private function __addModule($installer)
     {
-        if (!$this->__addMenus($installer)) {
+        if ($this->__addMenus($installer) === false) {
             return false;
         }
 
-        if (!$this->__registerModule($installer)) {
+        if ($this->__registerModule($installer)===false) {
             return false;
         }
 
         return true;
     }
 
+    /**
+     * Action called when user click next after choose module in list.
+     */
     public function postModule()
     {
+        // Getting core module and merge it with checked extend module
         $coreModules    = VSModule::getCores();
-        $checkedModules = $this->request->post('modules');
 
-        // Check if all core modules have been checked
-        $intersectCores = array_intersect($coreModules, $checkedModules);
-        if (count($intersectCores) != count($coreModules)) {
-            $diffCores = array_diff($coreModules, $intersectCores);
-            $this->setErrors("NHỮNG MODULE SAU BẮT BUỘC PHẢI ĐƯỢC CHỌN ĐỂ TIẾN HÀNH CÀI ĐẶT");
-            $this->setErrors(implode(", ", $diffCores));
-            $this->redirect('module');
-        }
+        $checkedModules = $this->request->post('modules');
+        // Make sure $checkModules is an array
+        if(empty($checkModules)) $checkedModules = array();
+
+        $checkedModules = array_merge($coreModules,$checkedModules);
+
         // Sorting module to make dependencies valid
         $this->__sortModules($checkedModules);
+        // Sorted testing
+        // foreach($this->__modules as $module) {
+        //     echo $module->getClass()." - Dependencies: ".implode(", ",$module->getDependencies())."<br />";
+        // }
+        // exit();
 
-        // First validate some necessary modules
+        // First validate some necessary modules, validate core first
         $validCore     = true;
         $coreInstaller = array();
-        foreach ($coreModules as $moduleName) {
-            $result = $this->__validateInstaller($moduleName);
+        foreach ($this->__modules as $installer) {
+            if(!$installer->isCore()) continue;
+            $result = $this->__validateInstaller($installer);
             if ($result === false) {
                 $validCore = false;
             } else {
-                $coreInstaller[$moduleName] = $result;
+                $coreInstaller[$installer->getClass()] = $result;
             }
         }
 
@@ -398,28 +387,27 @@ class VCMSInstallController
 
         // No neccessary core invalid? Start installing
         // Installing all schema first
-        foreach ($coreModules as $moduleName) {
-            $result = $this->__createTableSchema($coreInstaller[$moduleName]);
+        foreach ($coreInstaller as $installer) {
+            $result = $this->__createTableSchema($installer);
             if ($result === false) {
                 $this->redirect('install');
             }
         }
 
-        foreach ($coreModules as $moduleName) {
-            $result = $this->__addModule($coreInstaller[$moduleName]);
+        foreach ($coreInstaller as $installer) {
+            $result = $this->__addModule($installer);
             if ($result === false) {
-                $this->redirect('install');
+                break;
             }
         }
 
         $this->redirect('install');
     }
 
-    private function __getInstallerClass($moduleName = "")
-    {
-        return VS . ucfirst($moduleName) . INSTALL;
-    }
-
+    /**
+     * Module action, listing core & extends module for users to choose to install.
+     * Core modules must be checked to install.
+     */
     public function module()
     {
         // Getting core modules
@@ -431,18 +419,17 @@ class VCMSInstallController
         $modules   = array();
 
         $installer = VSInstaller::getInstance();
-
+        // Checking if core modules is valid and assign it to list
         $noInstaller = array();
         foreach ($coreModules as $moduleName) {
-            $path           = VSModule::getPath($moduleName);
-            $installerClass = $this->__getInstallerClass($moduleName);
-            $installerPath  = $path . $installerClass . PHP_EXT;
+            $installerClass = $installer->parse($moduleName);
+            $installerPath  = $installer->getPath($moduleName);
 
             if (!file_exists($installerPath)) {
                 $coreValid     = false;
                 $noInstaller[] = $moduleName;
             } else {
-                $modules[] = $installer->load($installerClass);
+                $modules['core'][] = $installer->load($installerClass);
             }
         }
 
@@ -461,10 +448,10 @@ class VCMSInstallController
                 continue;
             }
 
-            $installerClass = $this->__getInstallerClass($moduleName);
-            $installerPath  = $path . $installerClass . PHP_EXT;
+            $installerClass = $installer->parse($moduleName);
+            $installerPath  = $installer->getPath($moduleName);
             if (file_exists($installerPath)) {
-                $modules[] = $installer->load($installerClass);
+                $modules['extend'][] = $installer->load($installerClass);
             }
 
         }

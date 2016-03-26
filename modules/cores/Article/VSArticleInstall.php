@@ -23,8 +23,8 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản trị Bài viết");
-        $this->_setDescription("Module quản lý Bài viết dành cho quản trị viên VCMS");
+        $this->_setTitle("Bài viết");
+        $this->_setDescription("Chức năng quản lý Bài viết.");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS

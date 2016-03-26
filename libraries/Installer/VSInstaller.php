@@ -164,6 +164,10 @@
          return $this->__class;
      }
 
+     /**
+      * Checking if this installer is for a core module.
+      * @return boolean.
+      */
      public function isCore() {
          $coreModules    = VSModule::getCores();
 
@@ -223,16 +227,31 @@
         $this->__version = $version;
      }
 
+     /**
+      * Get installer file name from specified class.
+      * @param $className - Specified class name to get installer filename.
+      * @return string - File name of installer.
+      */
      public static function getFileName($className="") {
          return self::parse($className).PHP_EXT;
      }
 
+     /**
+      * Parse a class to installer class.
+      * @param $className (string) - Specified class to identify its installer.
+      * @return string - Installer class with format VS[Name]Installer.
+      */
      public static function parse($className = "") {
          $moduleName = VSModule::parse($className);
 
          return VS.$moduleName.INSTALL;
      }
 
+     /**
+      * Get installer path from a class name.
+      * @param $className (string) - Specified class name to get installer path.
+      * @return string - path to installer, false if installer not exists.
+      */
      public static function getPath($className = "") {
          $modulePath = VSModule::getPath($className);
          if($modulePath === false) return false;
@@ -254,8 +273,8 @@
              throw new Exception(__METHOD__." - Could not identify the entity to load");
          }
 
-         $installerPath = self::getPath($className);
-         $installerClass = self::parse($className);
+         $installerPath = $this->getPath($className);
+         $installerClass = $this->parse($className);
          if ($installerPath===false) {
              throw new VSException(__METHOD__." - Could not locate installer: ".$installerPath);
          }

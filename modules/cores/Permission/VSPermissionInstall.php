@@ -23,7 +23,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản trị phân quyền");
+        $this->_setTitle("Phân quyền");
         $this->_setDescription("Chức năng phân quyền quản trị viên theo nhóm, vai trò, quyền đặc biệt cho từng quản trị viên.");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package

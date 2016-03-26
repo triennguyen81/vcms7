@@ -765,26 +765,40 @@ class VSInstallerData
 
             $refTables[] = $refTable;
 
-            // Check if column exist
+            // Check if column in current module exist to make it as foreign key
             if (!in_array($foreignKey, $this->__columns[$table])) {
                 $this->__errorMsgs[] = $this->__buildMessage('install_foreign_keys_not_exist', "Cột (Column) %s không tồn tại để thiết lập Khoá ngoại (Foreign Key)", $foreignKey);
                 $result              = false;
                 continue;
             }
 
-            // Check if reference table exist
-            if (!isset($this->__columns[$refTable]) && !in_array($refTable,$this->__dependentTables)) {
-                $this->__errorMsgs[] = $this->__buildMessage('install_ref_table_not_exist', "Bảng tham chiếu (Reference Table) %s không tồn tại", $refTable);
-                $result              = false;
-                continue;
-            }
+            $dependentExist = false;
+            if(in_array($refTable,$this->__dependentTables)) $dependentExist = true;
 
-            // Check if reference column exist
+            // Check if reference table exist in columns array
             $refCol = $this->__foreignKeys[$table]['column'][$kFK];
-            if (!in_array($refCol, $this->__columns[$refTable]) && !in_array($refCol,$this->__dependentColumns[$refTable])) {
-                $this->__errorMsgs[] = $this->__buildMessage('install_reference_keys_not_exist', "Khoá ngoại (Foreign Key) %s không tồn tại", $refCol);
-                $result              = false;
-                continue;
+            if (!isset($this->__columns[$refTable])) {
+                // If not checking in dependencies
+                if($dependentExist === false) {
+                    $this->__errorMsgs[] = $this->__buildMessage('install_ref_table_not_exist', "Bảng tham chiếu (Reference Table) %s không tồn tại", $refTable);
+                    $result              = false;
+                    continue;
+                }
+                // If dependencies table exist, check if it has reference column
+                if(!in_array($refCol,$this->__dependentColumns[$refTable])) {
+                    $this->__errorMsgs[] = $this->__buildMessage('install_reference_keys_not_exist', "Khoá ngoại (Foreign Key) %s không tồn tại", $refCol);
+                    $result              = false;
+                    continue;
+                }
+            }
+            // reference table exist in column array but not ref column does not exist
+            elseif(!in_array($refCol, $this->__columns[$refTable])) {
+                // Check it in dependent columns
+                if(!in_array($refCol,$this->__dependentColumns[$refTable])) {
+                    $this->__errorMsgs[] = $this->__buildMessage('install_reference_keys_not_exist', "Khoá ngoại (Foreign Key) %s không tồn tại", $refCol);
+                    $result              = false;
+                    continue;
+                }
             }
 
             // Check data type of both column match

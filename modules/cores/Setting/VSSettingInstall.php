@@ -23,7 +23,7 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản trị cấu hình");
+        $this->_setTitle("Cấu hình hệ thống");
         $this->_setDescription("Module quản lý các thông tin cấu hình trong VCMS");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package

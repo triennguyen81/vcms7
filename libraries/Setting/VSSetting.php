@@ -12,6 +12,8 @@ class VSSetting extends VSModelBackend
     private static $__settings = array();
     private static $__instance = null;
 
+    protected static $_settingPath = VS_CONFIG_PATH.'setting'.DS;
+
     /**
      * getInstance
      * @return $instance
@@ -64,7 +66,7 @@ class VSSetting extends VSModelBackend
             return self::$__settings[$groupKey][$key];
         }
 
-        $groupFile = VS_CONFIG_PATH . $groupKey . INI_EXT;
+        $groupFile = self::$_settingPath . $groupKey . INI_EXT;
 
         // Check if the group file not exist
         if (is_file($groupFile) && file_exists($groupFile)) {

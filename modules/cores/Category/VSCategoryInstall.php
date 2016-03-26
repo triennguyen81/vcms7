@@ -23,8 +23,8 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản trị Danh mục");
-        $this->_setDescription("Module quản lý Danh mục dành cho quản trị viên VCMS");
+        $this->_setTitle("Danh mục");
+        $this->_setDescription("Chức năng quản lý tất cả Danh mục cây nhị phân cho nhiều module khác có sử dụng danh mục.");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS

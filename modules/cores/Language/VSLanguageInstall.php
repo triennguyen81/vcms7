@@ -23,8 +23,8 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản trị ngôn ngữ");
-        $this->_setDescription("Chức năng quản lý ngôn ngữ dành cho admin & public, công cụ hỗ trợ dịch ngôn ngữ đối với website sử dụng nhiều ngôn ngữ");
+        $this->_setTitle("Ngôn ngữ hệ thống");
+        $this->_setDescription("Chức năng quản lý ngôn ngữ frontend và backend, công cụ hỗ trợ dịch ngôn ngữ đối với website sử dụng nhiều ngôn ngữ.");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
@@ -67,7 +67,7 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
 
     public function createData()
     {
-        $languageModel = VSModel::getInstance()->load('VSLanguageModel');
+        $language = VSLanguage::getInstance();
         $languages     = array(
             array(
                 'languages_code'   => 'vi',
@@ -102,7 +102,7 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
         );
 
         foreach ($languages as $data) {
-            if (!$languageModel->add($data)) {
+            if (!$language->add($data)) {
                 throw new Exception("Có lỗi xảy ra trong quá trình tạo data cho ngôn ngữ");
             }
         }

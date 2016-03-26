@@ -23,13 +23,13 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Path");
-        $this->_setDescription("Module quản lý đường dẫn, tạo alias cho hệ thống VCMS");
+        $this->_setTitle("Đường dẫn hệ thống");
+        $this->_setDescription("Chức năng quản lý đường dẫn, tạo alias, redirect.");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
-        // $this->_setDependencies(array('dep1','dep2'));
+        $this->_setDependencies('Setting');
         parent::__construct();
     }
 

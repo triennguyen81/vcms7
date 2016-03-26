@@ -9,7 +9,8 @@ class VSProjectModel extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . "projects";
     protected $_primaryKey  = "projects_id";
     protected $_fieldPrefix = "projects_";
-
+    protected $_multipleCategory = true;
+    
     /**
      * GetInstance
      * @return $__instance
