@@ -102,7 +102,7 @@ class VSView
             $functionName = str_replace($value, "", $functionName);
         }
         $moduleName = VSModule::parse($className);
-        $baseModule = VSString::getModuleURI(VSRequest::vs(0));
+        $baseModule = VSModule::getURI(VSRequest::vs(0));
         VSSession::set('MODULE_NAME', strtolower($moduleName));
         self::addGlobal('BASE_MODULE', $baseModule);
         if (defined('VS_ADMIN')) {
@@ -132,7 +132,7 @@ class VSView
     {
         $views = explode("/", $viewFile);
 
-        $baseModule = VSString::getModuleURI(VSRequest::vs(0));
+        $baseModule = VSModule::getURI(VSRequest::vs(0));
         if (defined('VS_ADMIN')) {
             self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
         } else {

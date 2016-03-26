@@ -4,5 +4,5 @@
 /logs/*.html
 /languages/*
 /config/*.ini
-/config/setting/*.ini
+/config/setting/*
 /uploads/*

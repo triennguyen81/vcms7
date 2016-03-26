@@ -6,7 +6,6 @@
 class VSInstallerData
 {
     private static $__instance  = null;
-    private $__lang             = null;
     private $__pdo              = null;
     private $__versionMajors    = array();
     private $__versionMinors    = array();
@@ -232,7 +231,7 @@ class VSInstallerData
 
         $strEval = 'sprintf(';
         if(defined('VS_INSTALL')) $strEval .= '$text';
-        else $strEval .= '$this->__lang->t($key,$text)';
+        else $strEval .= 'VSLanguageBackend::getInstance()->t($key,$text)';
         $strEval .= ',$arguments['.implode('],$arguments[',array_keys($arguments)).']);';
 
         $strEval = '$msg = '.$strEval;
@@ -940,8 +939,8 @@ class VSInstallerData
         }
 
         if (!empty($this->__columnProperties[$column]['unsigned'])) {
-            if ($stringType) {
-                $this->__errorMsgs[] = $this->__buildMessage('install_column_type_unsigned_invalid', "Cột (Column) %s không phù hợp với thuộc tính UNSIGNED", $column);
+            if ($stringType === true) {
+                $this->__errorMsgs[] = $this->__buildMessage('install_column_type_unsigned_invalid', "Cột (Column) %s với kiểu dữ liệu TEXT, CHAR, VARCHAR không phù hợp với thuộc tính UNSIGNED", $column);
                 return false;
             } else {
                 $sqlCol .= " UNSIGNED";
@@ -1495,6 +1494,5 @@ class VSInstallerData
 
     public function __construct()
     {
-        if(!defined('VS_INSTALL')) $this->__lang = VSLanguageBackend::getInstance();
     }
 }

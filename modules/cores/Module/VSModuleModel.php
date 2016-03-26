@@ -49,9 +49,8 @@ class VSModuleModel extends VSModule
         $moduleItem = $this->getItem($moduleId);
 
         $moduleClass    = ucfirst($moduleItem->getClass());
-        $modulePath     = $this->getPath($moduleClass);
-        $installerClass = $this->__getInstallerClass($moduleClass);
-        $installerPath  = $modulePath . $installerClass . PHP_EXT;
+        $installerClass = VSInstaller::parse($moduleClass);
+        $installerPath  = VSInstaller::getPath($moduleClass);
 
         if (!file_exists($installerPath)) {
             throw new VSException(
@@ -105,7 +104,7 @@ class VSModuleModel extends VSModule
 
         $moduleClass    = ucfirst($moduleItem->getClass());
         $modulePath     = $this->getPath($moduleClass);
-        $installerClass = $this->__getInstallerClass($moduleClass);
+        $installerClass = VSInstaller::parse($moduleClass);
         $installerPath  = $modulePath . $installerClass . PHP_EXT;
 
         if (!file_exists($installerPath)) {
@@ -413,11 +412,6 @@ class VSModuleModel extends VSModule
         }
     }
 
-    private function __getInstallerClass($moduleName = "")
-    {
-        return VS . ucfirst($moduleName) . INSTALL;
-    }
-
     public function getUninstalledModules()
     {
         // Get all installed module
@@ -441,7 +435,7 @@ class VSModuleModel extends VSModule
                 continue;
             }
 
-            $installerClass = $this->__getInstallerClass($moduleName);
+            $installerClass = VSInstaller::parse($moduleName);
             $installerPath  = $path . $installerClass . PHP_EXT;
             if (file_exists($installerPath)) {
                 $uninstalledModules[] = VSInstaller::getInstance()->load($installerClass);

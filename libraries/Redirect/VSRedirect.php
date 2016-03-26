@@ -24,7 +24,8 @@ class VSRedirect
     }
 
     /**
-     * Just 301 redirect
+     * 301 Redirect (Moved Parmanently)
+     * @param $path (string) - path to redirect.
      */
     public static function r301($path)
     {
@@ -33,16 +34,14 @@ class VSRedirect
     }
 
     /**
-     * To the defined page
-     *
-     * @param $path
+     * Normal redirect to a page (302 Moved Temporary)
+     * @param $path (string) - path to redirect.
      */
     public static function to($path)
     {
         // Checking for virtual module
-        $virtualModel = VSModel::getInstance()->load('Virtual');
         $replace = VSRequest::vs(0);
-        if($virtualModel->hasModule($replace)) {
+        if(VSVirtual::getInstance()->hasModule($replace)) {
             $moduleName = VSString::getFirstElement($path);
             if($replace != $moduleName && !empty($replace)) {
                 $path = str_replace($moduleName,$replace,$path);
@@ -55,7 +54,7 @@ class VSRedirect
         }
         if (defined('VS_ADMIN')) {
             if ($path != '/') {
-                $uri = VSString::getModuleURI($path);
+                $uri = VSModule::getURI($path);
             }
             header("location: " . BASE_URL . BASE_ADMIN . $uri);
         } else {

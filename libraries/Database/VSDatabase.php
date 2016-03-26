@@ -50,11 +50,7 @@ class VSDatabase
         $dbConfig   = array("host" => $host, "dbname" => $database, "username" => $username, "password" => $password);
         self::$__db = new PdoWrapper($dbConfig);
         // Setting error logs
-        // if (empty(VSSetting::s('database_error_log', 0))) {
-        //     self::$__db->setErrorLog(false);
-        // } else {
-        //     self::$__db->setErrorLog(true);
-        // }
+        self::$__db->setErrorLog(SQL_DEBUG);
 
         return self::$__db;
     }

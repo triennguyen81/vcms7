@@ -14,6 +14,16 @@ class VSModule extends VSModelBackend {
     private static $__instance = null;
 
     /**
+     * Get module URI with specified class name
+     * @param $className (string) - Specified class name to get module URI.
+     * @return string - URI of module.
+     */
+    public static function getURI($className = "") {
+        $moduleName = self::parse($className);
+        return VS_URI . strtolower($moduleName);
+    }
+
+    /**
      * Get path of module by a class name.
      * @param $className (string) - class name to identify module path.
      * @return string - path to folder of module, false if path does not exists.
@@ -75,7 +85,7 @@ class VSModule extends VSModelBackend {
 
         $modules        = VSJson::decode(self::$_jsonPath);
         self::$__decodedJson = $modules;
-        
+
         return $modules['modules_cores'];
     }
 

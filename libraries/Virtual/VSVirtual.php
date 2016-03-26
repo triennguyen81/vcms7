@@ -5,6 +5,8 @@
 
 class VSVirtual extends VSModelBackend
 {
+    private static $__instance = null;
+
     protected $_tableName   = TABLE_PREFIX . "virtuals";
     protected $_primaryKey  = "virtuals_id";
     protected $_fieldPrefix = "virtuals_";

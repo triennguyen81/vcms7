@@ -72,16 +72,6 @@ class VSString
     }
 
     /**
-     * GetModuleURI
-     * @param  string $moduleName
-     * @return string
-     */
-    public static function getModuleURI($moduleName = '')
-    {
-        return VS_URI . strtolower($moduleName);
-    }
-
-    /**
      * GetLibraryPath
      * @param  string $libName
      * @return string
