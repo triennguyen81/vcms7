@@ -130,40 +130,6 @@ $(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {
     $(this).venobox();
 });*/
 </script>
-{% if ADMIN.mode == 'adminmenu '%}
-<script type="text/javascript">
-// Drag & drop
-var options = {
-    placeholderClass: 'menu-item-placeholder',
-    hintClass: 'menu-item-hint',
-    hintWrapperClass: 'menu-hint-wrapper',
-    // onChange: function( cEl )
-    // {
-    //     var menuitems = $('#menu-items').sortableListsToArray();
-    //     var menuitem;
-    //     var url = "{{ MODULE_URL }}move";
-    //     menuitems.forEach(function(entry) {
-    //         if(entry.id==cEl.attr("id")) {
-    //             menuitem = entry;
-    //             return;
-    //         }
-    //     });
-    //     $.post( url, { item_id: menuitem.id, parent_id: menuitem.parentId,order: menuitem.order }, function() {
-    //       var msg = '{{ LANG.t('menu_move_success',"Vị trí mới đã được lưu") }}';
-    //       notie.alert(1,msg,3);
-    //     }).fail(function(jqXHR, textStatus) {
-    //         notie.alert(3, "Request failed: " + textStatus,3 );
-    //     });
-    // },
-    opener: {
-        active: true,
-        as: 'html',  // if as is not set plugin uses background image
-        close: '<i class="fa fa-minus-circle text-red"></i>',  // or 'fa-minus c3',  // or './imgs/Remove2.png',
-        open: '<i class="fa fa-plus-circle text-light-blue"></i>',  // or 'fa-plus',  // or'./imgs/Add2.png',
-        openerClass: 'menu-opener'
-    },
-    ignoreClass: 'clickable'
-};
-$('#sidebar-menu').sortableLists( options );
-</script>
+{% if ADMIN.mode == 'adminmenu' %}
+{% include 'Adminmenu/editsidebar_js.tpl' %}
 {% endif %}

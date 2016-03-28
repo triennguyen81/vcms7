@@ -27,6 +27,19 @@ class VSAdminmenuBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0)."_nav","Quản lý menu admin"),'adminmenu');
     }
 
+    public function postMove() {
+        $id = $this->request->post('item_id');
+        $order = $this->request->post('order');
+
+        try {
+            $this->model->move($id,$order);
+            echo "true";
+        }
+        catch(VSException $e) {
+            echo $e->message();
+        }
+    }
+
     public function postEdit() {
         if($this->request->post('cancel')) {
             VSRedirect::to('adminmenu');
