@@ -28,6 +28,43 @@ class VSAdminmenuModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function move($id = 0, $order = 0) {
+        if(empty($id)) {
+            throw new VSException(__METHOD__." - Menu id cannot be empty");
+        }
+        $order = intval($order);
+        $item = $this->getItem($id);
+
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'parent_id' => 0,
+            $this->_fieldPrefix.'status' => 1,
+        ),"ORDER BY ".$this->_fieldPrefix."order LIMIT ".intval($order).",1");
+
+        if(empty($data) || $order == 0) {
+            $maxId = $this->max($this->_fieldPrefix.'id');
+            $after = $this->getItem($maxId);
+            $item->setOrder($after->getOrder()-1);
+        }
+        else {
+            $before = clone $this->_entity->init(current($data));
+            $item->setOrder($before->getOrder()+1);
+        }
+
+        $result = $this->update(
+            array($this->_fieldPrefix.'order' => $item->getOrder()),
+            array($this->_primaryKey => $item->getId())
+        );
+
+        if($result == false) {
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình cập nhật vị trí menu",
+                'adminmenu_move_error'
+            );
+        }
+
+        return true;
+    }
+
     public function getLastId() {
         return $this->getLastRowId();
     }
