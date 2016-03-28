@@ -193,7 +193,7 @@ class VSAdminBackendController extends VSControllerBackend
 
         if ($moduleModel->checkInstall('Permission')) {
             $permissionModel = VSModel::getInstance()->load('VSPermissionModel');
-            $roleModel       = VSModel::getInstance()->load($permissionModel, 'VSPermissionRoleModel');
+            $roleModel       = VSModel::getInstance()->load($permissionModel, 'VSRoleModel');
             $roles           = $roleModel->getAll(true);
         }
 
@@ -208,7 +208,7 @@ class VSAdminBackendController extends VSControllerBackend
 
         if ($moduleModel->checkInstall('Permission')) {
             $permissionModel = VSModel::getInstance()->load('VSPermissionModel');
-            $groupModel      = VSModel::getInstance()->load($permissionModel, 'VSPermissionGroupModel');
+            $groupModel      = VSModel::getInstance()->load($permissionModel, 'VSGroupModel');
             $groups          = $groupModel->getAll(true);
         }
 

@@ -3,7 +3,7 @@
  * Class VSPermissionRoleEntity
  */
 
-class VSPermissionRoleEntity extends VSEntity {
+class VSRoleEntity extends VSEntity {
     private $__groups = array();
 
     /**

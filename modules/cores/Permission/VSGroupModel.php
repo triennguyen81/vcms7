@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSPermissionGroupModel
+ * Class VSGroupModel
  */
 
-class VSPermissionGroupModel extends VSModelBackend
+class VSGroupModel extends VSModelBackend
 {
    protected $_tableName   = TABLE_PREFIX . 'groups';
    protected $_primaryKey  = 'groups_id';

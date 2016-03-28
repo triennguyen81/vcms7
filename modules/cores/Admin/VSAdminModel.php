@@ -23,8 +23,8 @@ class VSAdminModel extends VSAdmin
 
         if (VSModule::checkInstall('Permission')) {
             $this->__permissionModel = VSModel::getInstance()->load('VSPermissionModel');
-            $this->__groupModel      = VSModel::getInstance()->load($this->__permissionModel, 'VSPermissionGroupModel');
-            $this->__roleModel       = VSModel::getInstance()->load($this->__permissionModel, 'VSPermissionRoleModel');
+            $this->__groupModel      = VSModel::getInstance()->load($this->__permissionModel, 'VSGroupModel');
+            $this->__roleModel       = VSModel::getInstance()->load($this->__permissionModel, 'VSRoleModel');
         }
     }
 

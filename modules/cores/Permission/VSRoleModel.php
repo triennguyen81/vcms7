@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSPermissionGroupModel
+ * Class VSRoleModel
  */
 
-class VSPermissionRoleModel extends VSModelBackend
+class VSRoleModel extends VSModelBackend
 {
    protected $_tableName   = TABLE_PREFIX . 'roles';
    protected $_primaryKey  = 'roles_id';
@@ -15,7 +15,7 @@ class VSPermissionRoleModel extends VSModelBackend
    {
        parent::__construct();
        $this->_entity = VSEntity::getInstance()->load($this);
-       $this->__groupModel = VSModel::getInstance()->load($this,'VSPermissionGroupModel');
+       $this->__groupModel = VSModel::getInstance()->load($this,'VSGroupModel');
    }
 
    public function removeRole($roleId=0) {

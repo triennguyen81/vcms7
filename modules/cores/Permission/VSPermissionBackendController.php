@@ -25,8 +25,8 @@ class VSPermissionBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        $this->groupModel = VSModel::getInstance()->load($this,'VSPermissionGroupModel');
-        $this->roleModel = VSModel::getInstance()->load($this,'VSPermissionRoleModel');
+        $this->groupModel = VSModel::getInstance()->load($this,'VSGroupModel');
+        $this->roleModel = VSModel::getInstance()->load($this,'VSRoleModel');
         $this->view->addNav($this->lang->t('permission_nav',"Phân quyền"),'permission');
     }
 
