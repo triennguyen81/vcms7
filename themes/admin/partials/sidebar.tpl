@@ -2,7 +2,7 @@
     <!-- sidebar: style can be found in sidebar.less -->
     <section class="sidebar">
         <!-- sidebar menu: : style can be found in sidebar.less -->
-        <ul class="sidebar-menu">
+        <ul class="sidebar-menu" id="sidebar-menu">
             {% for menu in MENU %}
             {% if ADMIN.hasPermission(menu.getPath) %}
             <li class="{% if not menu.getPath() %}treeview{% endif %}{%if menu.isActive() %}active{% endif %}">

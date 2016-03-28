@@ -64,7 +64,7 @@ class VSAdminModel extends VSAdmin
             throw new VSException("Admin này đã bị khóa, bạn vui lòng liên hệ với quản trị viên!", 'admin_has_block');
         }
 
-        $failedLoginModel = VSModel::getInstance()->load($this, 'VSAdminFailedLoginModel');
+        $failedLoginModel = VSModel::getInstance()->load($this, 'VSFailedLoginModel');
         $lastFailedLogin  = $failedLoginModel->getLast($admin->getId());
         if (!empty($lastFailedLogin)) {
             $lockUntil   = strtotime($lastFailedLogin->getLockUntil());
