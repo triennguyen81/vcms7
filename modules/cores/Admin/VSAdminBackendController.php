@@ -30,7 +30,9 @@ class VSAdminBackendController extends VSControllerBackend
     public function switchMode() {
         $mode = $this->request->get('mode');
         $url = $this->request->get('url');
-        VSSession::set('admin_mode',$mode);
+
+        VSAdmin::getInstance()->getAuthenticatedAdmin()->setMode($mode);
+
         VSRedirect::to($url);
     }
 

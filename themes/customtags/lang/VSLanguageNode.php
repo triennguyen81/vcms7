@@ -41,7 +41,6 @@ class VSLanguageNode extends \Twig_Node
 
       public static function display() {
   		$params = func_get_args();
-        $adminMode = VSSession::get('admin_mode');
 
         if($params[0] == 'noedit') {
             $key = $params[1];
@@ -53,8 +52,9 @@ class VSLanguageNode extends \Twig_Node
         }
 
         $text = VSLanguageBackend::getInstance()->t($key,$value);
-
-        if($adminMode == 'language' && $params[0] != 'noedit') {
+        $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        
+        if($admin->mode() == 'language' && $params[0] != 'noedit') {
             echo '<a href="#" id="lang_key" class="editableText" data-type="text" data-pk="'.
                 $params[0].'" data-value="'.$text.'" data-url="'.BASE_URL.BASE_ADMIN.'?vs=language/quickedit">'.
                 $text."</a>";

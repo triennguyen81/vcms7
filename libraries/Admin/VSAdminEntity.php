@@ -31,6 +31,14 @@ class VSAdminEntity extends VSEntity
     {
     }
 
+    public function setMode($mode="") {
+        VSSession::set('admin_mode',$mode);
+    }
+
+    public function mode() {
+        return VSSession::get('admin_mode');
+    }
+
     public function setPermission($path,$type) {
         if(empty($path))
             throw new VSException(__METHOD__." - Path cannot be empty to add permission");
