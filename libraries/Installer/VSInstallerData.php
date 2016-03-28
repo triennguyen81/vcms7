@@ -464,12 +464,12 @@ class VSInstallerData
         // Declare diff rename columns for later use
         $diffRenameColumns = $renameColumns['old'];
         foreach ($tables as $table) {
-            // Table must have primary
-            if (!isset($this->__primaries[$table])) {
-                $this->__errorMsgs[] = $this->__buildMessage('install_table_no_primary', "Bảng (Table) %s không có khoá chính (Primary Key)", $table);
-                $result              = false;
-                continue;
-            }
+            // // Table must have primary
+            // if (!isset($this->__primaries[$table])) {
+            //     $this->__errorMsgs[] = $this->__buildMessage('install_table_no_primary', "Bảng (Table) %s không có khoá chính (Primary Key)", $table);
+            //     $result              = false;
+            //     continue;
+            // }
 
             // Getting current columns
             $resultColumns = $this->__getColumns($table);
@@ -658,12 +658,12 @@ class VSInstallerData
         $result = true;
 
         foreach ($tables as $table) {
-            // Table must have primary
-            if (!isset($this->__primaries[$table])) {
-                $this->__errorMsgs[] = $this->__buildMessage('install_table_no_primary', "Bảng (Table) %s không có khoá chính (Primary Key)", $table);
-                $result              = false;
-                continue;
-            }
+            // // Table must have primary
+            // if (!isset($this->__primaries[$table])) {
+            //     $this->__errorMsgs[] = $this->__buildMessage('install_table_no_primary', "Bảng (Table) %s không có khoá chính (Primary Key)", $table);
+            //     $result              = false;
+            //     continue;
+            // }
 
             $columnStrings = array();
             foreach ($this->__columns[$table] as $column) {
@@ -695,7 +695,9 @@ class VSInstallerData
             }
 
             // Adding primary key
-            $columnStrings[] = "PRIMARY KEY (`" . $this->__primaries[$table] . "`)";
+            if (isset($this->__primaries[$table])) {
+                $columnStrings[] = "PRIMARY KEY (`" . $this->__primaries[$table] . "`)";
+            }
             // Adding index
             if (isset($this->__indexs[$table])) {
                 foreach ($this->__indexs[$table]['index'] as $indexKey => $iColumns) {
@@ -934,11 +936,13 @@ class VSInstallerData
             $stringType = true;
         }
 
+        // Limit string
         if (!empty($this->__columnProperties[$column]['limit'])) {
             $sqlCol .= "(" . $this->__columnProperties[$column]['limit'] . ")";
         }
-
+        // Unsign string
         if (!empty($this->__columnProperties[$column]['unsigned'])) {
+            // String type cannot be unsigned
             if ($stringType === true) {
                 $this->__errorMsgs[] = $this->__buildMessage('install_column_type_unsigned_invalid', "Cột (Column) %s với kiểu dữ liệu TEXT, CHAR, VARCHAR không phù hợp với thuộc tính UNSIGNED", $column);
                 return false;
@@ -946,16 +950,19 @@ class VSInstallerData
                 $sqlCol .= " UNSIGNED";
             }
         }
-
-        if (!empty($this->__columnProperties[$column]['notnull']) || $this->__primaries[$table] == $column) {
+        // Not null string
+        if (!empty($this->__columnProperties[$column]['notnull'])) {
             $sqlCol .= " NOT NULL";
         }
-
-        if ($this->__primaries[$table] == $column) {
-            $sqlCol .= " AUTO_INCREMENT";
+        // Primary must be not null and auto increment
+        elseif(isset($this->__primaries[$table])) {
+            if ($this->__primaries[$table] == $column) {
+                $sqlCol .= " NOT NULL AUTO_INCREMENT";
+            }
         }
-
+        // Default value string
         if (!empty($this->__columnProperties[$column]['default'])) {
+            // Text type cannot have default value
             if (strpos($this->__columnProperties[$column]['type'], 'TEXT') !== false) {
                 $this->__errorMsgs[] = $this->__buildMessage('install_column_default_invalid', "Cột (Column) %s với kiểu BLOB/TEXT không phù hợp với thuộc tính DEFAULT", $column);
                 return false;
@@ -969,11 +976,11 @@ class VSInstallerData
             }
 
         }
-
+        // On update string
         if (!empty($this->__columnProperties[$column]['onupdate'])) {
             $sqlCol .= ' ON UPDATE ' . $this->__columnProperties[$column]['onupdate'];
         }
-
+        // Comment string
         if (!empty($this->__columnProperties[$column]['comment'])) {
             $sqlCol .= " COMMENT '" . $this->__columnProperties[$column]['comment'] . "'";
         }

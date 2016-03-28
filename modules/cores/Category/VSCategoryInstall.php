@@ -55,7 +55,7 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex(array('parent_id', 'left', 'right', 'slug'))
             ->addIndex('title')->fullText()
         //Data
-            ->addTable('category_data')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('category_data')//No need primary key for relation ship ->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('categories_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Danh mục')
             ->addColumn('content')->setText()->addComment('Nội dung Danh mục')
             ->addCreatedAt()->addUpdatedAt()

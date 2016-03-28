@@ -7,17 +7,35 @@ class VSModel
 {
     private static $__instance = null;
     private $__db;
+
     protected $_tableName;
     protected $_primaryKey;
+
     protected $_variables;
     protected static $loadPath = '';
+
     protected $_entity;
+
     protected $_items = array();
 
     protected $_pagingElements = array();
 
+    /**
+     * Flag to auto process multiple categories.
+     * @var boolean
+     */
     protected $_multipleCategory = false;
 
+    /**
+     * Flag to prevent commit of some inside process.
+     * @var boolean
+     */
+    protected $_noCommit = false; // Prevent commit of VSModel & its inheritance in their process
+
+    /**
+     * Check if model support multiple categories
+     * @return boolean.
+     */
     public function hasMultipleCategories()
     {
         return $this->_multipleCategory;

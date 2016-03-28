@@ -24,7 +24,7 @@ class VSAdminBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model               = VSModel::getInstance()->load($this);
-        $this->modelPasswordResets = VSModel::getInstance()->load($this->model, 'VSAdminPasswordResetModel');
+        $this->modelPasswordResets = VSModel::getInstance()->load($this->model, 'VSPasswordResetModel');
     }
 
     public function switchMode() {

@@ -19,7 +19,7 @@ class VSAdminModel extends VSAdmin
     {
         parent::__construct();
         $this->_entity       = VSEntity::getInstance()->load($this);
-        $this->_login  = VSModel::getInstance()->load($this, 'VSAdminLoginModel');
+        $this->_login  = VSModel::getInstance()->load($this, 'VSLoginModel');
 
         if (VSModule::checkInstall('Permission')) {
             $this->__permissionModel = VSModel::getInstance()->load('VSPermissionModel');

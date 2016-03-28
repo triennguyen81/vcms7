@@ -27,7 +27,7 @@ class VSModuleEntity extends VSEntity
 
     public function getSettingURL()
     {
-        $settingURI = VSString::getModuleURI('Setting');
+        $settingURI = VSModule::getURI('Setting');
         return BASE_URL . BASE_ADMIN . $settingURI . '/group/' . strtolower($this->getClass());
     }
 

@@ -10,7 +10,7 @@ class VSProjectModel extends VSModelBackend
     protected $_primaryKey  = "projects_id";
     protected $_fieldPrefix = "projects_";
     protected $_multipleCategory = true;
-    
+
     /**
      * GetInstance
      * @return $__instance
@@ -28,6 +28,40 @@ class VSProjectModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    private function __has($code = "",$ignoreId=0) {
+        if(empty($code)) return false;
+
+        $result = $this->count(
+            $this->_fieldPrefix.'code='.$this->doQuote($code).
+            (empty($ignoreId)?"":" AND ".$this->_fieldPrefix.'id <> '.intval($ignoreId))
+        );
+        if($result > 0) return true;
+
+        return false;
+    }
+
+    /**
+     * Overwrite edit method of backend model.
+     */
+    public function edit($id=0, $data=array()) {
+        if($this->__has($data[$this->_fieldPrefix.'code'],$id)) {
+            throw new VSException("Mã dự án bị trùng lặp với mã của dự án khác",'project_add_duplicate_code');
+        }
+
+        parent::edit($data);
+    }
+
+    /**
+     * Overwrite add method of backend model.
+     */
+    public function add($data = array()) {
+        // Check if code is duplicate
+        if($this->__has($data[$this->_fieldPrefix.'code'])) {
+            throw new VSException("Mã dự án bị trùng lặp với mã của dự án khác",'project_add_duplicate_code');
+        }
+        parent::add($data);
     }
 
     public function getAll($getActive = false)
