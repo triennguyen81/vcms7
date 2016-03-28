@@ -5,12 +5,12 @@ $('.btn-save').click(function() {
     var url = "{{ MODULE_URL }}edititem";
     $.post( url, { item_id: id, item_title: value }, function(data) {
         if(data == 'false') {
-            var msg = '{{ LANG.t('menu_title_save_error',"Quá trình lưu bị lỗi, vui lòng thử lại!") }}';
+            var msg = "{% lang noedit menu_title_save_error = 'Quá trình lưu bị lỗi, vui lòng thử lại!' %}";
             notie.alert(3,msg,3);
         }
         else {
             $('#menu-content-'+id).html(data);
-            var msg = '{{ LANG.t('menu_title_save',"Tiêu đề đã được lưu") }}';
+            var msg = "{% lang noedit menu_title_save = 'Tiêu đề đã được lưu' %}";
             notie.alert(1,msg,3);
         }
     }).fail(function(jqXHR, textStatus) {

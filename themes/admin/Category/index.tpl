@@ -2,7 +2,7 @@
 {% block custom_css %}
 {% include 'Category/menuitem_css.tpl' %}
 {% endblock custom_css %}
-{% block header %}{{ LANG.t('categories_header',"Quản lý Danh mục") }}{% endblock %}
+{% block header %}{% lang categories_header = 'Quản lý Danh mục' %}{% endblock %}
 {% block body %}
 <div class="col-md-6">
     {% hasperm 'category/edit' 'category/add' %}
@@ -12,23 +12,23 @@
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">
-                {% if not edit %}{{ LANG.t('categories_create_title',"Tạo Danh mục mới") }}
-                {% else %}{{ LANG.t('categories_edit_title',"Chỉnh sửa Danh mục: ") }} <b>{{ data.getTitle }}</b>{% endif %}
+                {% if not edit %}{% lang categories_create_title = 'Tạo Danh mục mới' %}
+                {% else %}{% lang categories_edit_title = 'Chỉnh sửa Danh mục: ' %} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
         </div>
         <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}/{{ module }}" method="post" enctype="multipart/form-data">
             {% if data.getId %}<input type="hidden" id="categories_id" name="categories_id" value="{{ data.getId }}" />{% endif %}
             <div class="box-body">
                 <div class="form-group">
-                    <label for="categories_title">{{ LANG.t('categories_title','Tiêu đề') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
+                    <label for="categories_title">{% lang categories_title = 'Tiêu đề' %} <small class="label bg-red">{% lang categories_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="form-control inputSlug" id="categories_title" name="categories_title" placeholder="" value="{{ data.getTitle }}">
                 </div>
                 <div class="form-group">
-                    <label for="categories_slug">{{ LANG.t('categories_slug','SEO link') }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
+                    <label for="categories_slug">{% lang categories_slug = 'SEO link' %} <small class="label bg-red">{% lang categories_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="form-control returnSlug" id="categories_slug" name="categories_slug" placeholder="" value="{{ data.getSlug }}"/>
                 </div>
                 <div class="form-group">
-                    <label>{{ LANG.t('categories_parent_id',"Danh mục cha") }} <small class="label bg-red">{{ LANG.t('categories_required', 'Bắt buộc') }}</small></label>
+                    <label>{% lang categories_parent_id = 'Danh mục cha' %} <small class="label bg-red">{% lang categories_required = 'Bắt buộc' %}</small></label>
                     <select class="form-control select2" id="categories_parent_id" name="categories_parent_id">
                         {% for key, row in list %}
                         <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getCategoryTitle() }}</option>
@@ -36,26 +36,26 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="categories_intro">{{ LANG.t('categories_intro','Intro') }}</label>
+                    <label for="categories_intro">{% lang categories_intro = 'Intro' %}</label>
                     <textarea rows="3" class="form-control" id="categories_intro" name="categories_intro" placeholder="">{{ data.getIntro }}</textarea>
                 </div>
                 <div class="form-group">
-                    <label for="categories_title_tag">{{ LANG.t('categories_title_tag','Tag tiêu đề') }}</label>
+                    <label for="categories_title_tag">{% lang categories_title_tag = 'Tag tiêu đề' %}</label>
                     <input type="text" class="form-control" id="categories_title_tag" name="categories_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
                 </div>
                 <div class="form-group">
-                    <label for="categories_keyword">{{ LANG.t('categories_keyword','Từ khóa') }}</label>
+                    <label for="categories_keyword">{% lang categories_keyword = 'Từ khóa' %}</label>
                     <input type="text" class="form-control" id="categories_keyword" name="categories_keyword" placeholder="" value="{{ data.getKeyword }}"/>
                 </div>
                 <div class="form-group">
-                    <label for="categories_description">{{ LANG.t('categories_description','Mô tả') }}</label>
+                    <label for="categories_description">{% lang categories_description = 'Mô tả' %}</label>
                     <input type="text" class="form-control" id="categories_description" name="categories_description" placeholder="" value="{{ data.getDescription }}"/>
                 </div>
                 <div class="row">
-                    <div class="col-xs-4"><label>{{ LANG.t('categories_status','Trạng thái') }}</label>
+                    <div class="col-xs-4"><label>{% lang categories_status = 'Trạng thái' %}</label>
                         <div class="checkbox">
                             <input type="hidden" name="categories_status" value="0">
-                            <input type="checkbox" id="categories_status" name="categories_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {{ LANG.t('categories_active',"Kích hoạt") }}
+                            <input type="checkbox" id="categories_status" name="categories_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang categories_active = 'Kích hoạt' %}
                         </div>
                     </div>
                 </div>
@@ -64,8 +64,8 @@
                 {% endif %}
                 </div>
             <div class="box-footer">
-                <button type="submit" class="btn btn-primary">{{ LANG.t('categories_save','Lưu') }}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{{ LANG.t('categories_cancel',"Bỏ qua") }}</button>
+                <button type="submit" class="btn btn-primary">{% lang categories_save = 'Lưu' %}</button>
+                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang categories_cancel = 'Bỏ qua' %}</button>
             </div>
             <!-- /.box-footer-->
         </form>
@@ -77,7 +77,7 @@
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{{ LANG.t('categories_list',"Danh sách Danh mục") }}</h3>
+            <h3 class="box-title">{% lang categories_list = 'Danh sách Danh mục' %}</h3>
         </div>
         <!-- /.box-header -->
         <div class="box-body no-padding">
@@ -128,7 +128,6 @@ var options = {
     onChange: function( cEl )
     {
         var items = $('#menu-items').sortableListsToArray();
-        console.log(items)
         var item;
         var url = "{{ MODULE_URL }}move";
         items.forEach(function(entry) {
@@ -139,7 +138,7 @@ var options = {
         });
         if(item.parentId){
             $.post( url, { item_id: item.id, parent_id: item.parentId, order: item.order }, function() {
-                var msg = '{{ LANG.t('menu_move_success',"Vị trí mới đã được lưu") }}';
+                var msg = "{% lang noedit menu_move_success = 'Vị trí mới đã được lưu' %}";
                 notie.alert(1,msg,3);
             }).fail(function(jqXHR, textStatus) {
                 notie.alert(3, "Request failed: " + textStatus,3 );
@@ -156,9 +155,6 @@ var options = {
     ignoreClass: 'clickable'
 };
 $('#menu-items').sortableLists( options );
-$('.menu-content').dblclick(function() {
-    editItem($(this));
-});
 // Get edit item form
 function editItem(obj) {
     var url = "{{ MODULE_URL }}edititem";
@@ -170,5 +166,8 @@ function editItem(obj) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
 }
+$('.menu-content').dblclick(function() {
+    editItem($(this));
+});
 </script>
 {% endblock custom_js %}
