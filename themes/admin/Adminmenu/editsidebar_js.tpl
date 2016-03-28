@@ -10,7 +10,7 @@ var options = {
         // Be carefull if you test some ul/ol elements here.
         // Sometimes ul/ols are dynamically generated and so they have not some attributes as natural ul/ols.
         // Be careful also if the hint is not visible. It has only display none so it is at the previouse place where it was before(excluding first moves before showing).
-        if( typeof target.data('module') !== 'undefined' || typeof hint.parents('li').data('module') == 'undefined')
+        if( typeof target.data('module') !== 'undefined')
         {
             hint.css('background-color', '#f00');
             hint.css('border-color', '#fff');
