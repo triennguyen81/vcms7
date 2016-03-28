@@ -6,13 +6,22 @@
 class VSCategoryModel extends VSBinaryTree
 {
     private static $__instance = null;
+
+    // Schema config
     protected $_tableName      = TABLE_PREFIX . 'categories';
     protected $_primaryKey     = 'categories_id';
     protected $_fieldPrefix    = 'categories_';
     protected $_keyField       = 'categories_key';
+    protected $_coPrefix = "categories_objects_";
+    protected $_coTable = TABLE_PREFIX.'categories_objects';
+
     protected $_menuTree;
     protected $_rootModules = array();
     protected $_dataModel   = null;
+    /**
+     * Flag to identify if module use this module want to store category data.
+     * @var boolean
+     */
     public $dataSetting     = false;
 
     /**
@@ -50,13 +59,12 @@ class VSCategoryModel extends VSBinaryTree
 
         $moduleName = VSModule::parse($className);
 
-        $coTable  = TABLE_PREFIX . "categories_objects";
-        $coPrefix = "categories_objects_";
+        $this->_coTable  = TABLE_PREFIX . 'categories_objects';
 
-        $sqlString = "SELECT c.* FROM " . $coTable . " AS co " .
-        "LEFT JOIN " . $this->_tableName . " AS c ON co." . $coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
-            "WHERE co." . $coPrefix . "object_type=? AND co." . $coPrefix . "item_id=? " .
-            "ORDER BY co." . $coPrefix . "id";
+        $sqlString = "SELECT c.* FROM " . $this->_coTable . " AS co " .
+        "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
+            "WHERE co." . $this->_coPrefix . "object_type=? AND co." . $this->_coPrefix . "item_id=? " .
+            "ORDER BY co." . $this->_coPrefix . "id";
 
         $results = $this->query($sqlString, array($moduleName, $itemId));
 
@@ -71,12 +79,20 @@ class VSCategoryModel extends VSBinaryTree
         return $categories;
     }
 
+    /**
+     * Add multiple categories to an object.
+     * @param $object (mixed) - object to add categories.
+     * @param $itemId (int) - Id of item to add categories.
+     * @param $categoryIds (array) - array of categories' id.
+     * @return boolean.
+     * @author BabyWolf (Tony Nguyen)
+     */
     public function addCategories($object, $itemId = 0, $categoryIds = array())
     {
-        if (empty($itemId) || empty($categoryIds)) {
-            return;
+        if (empty($itemId)) {
+            throw new VSException(__METHOD__." - Item id cannot be empty to add categories");
         }
-
+        // Identify class name
         if (is_object($object)) {
             $className = get_class($object);
         } else {
@@ -84,35 +100,39 @@ class VSCategoryModel extends VSBinaryTree
         }
 
         $moduleName = VSModule::parse($className);
-
+        // If module name is category, no thing to do next
         if ($moduleName == 'Category') {
             return;
         }
 
         $itemId = intval($itemId);
-
-        $deleteString = "DELETE FROM " . TABLE_PREFIX . "categories_objects WHERE " .
-            "`categories_objects_object_type`= ? AND `categories_objects_item_id`= ?";
+        // First deleting current relationship
+        $deleteString = "DELETE FROM " . $this->_coTable." WHERE " .
+            "`".$this->_coPrefix."object_type`= ? AND `".$this->_coPrefix."item_id`= ?";
 
         $result = $this->query($deleteString, array($moduleName, $itemId));
 
         if ($result === false) {
             throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
         }
-
+        // If categories' ids is empty, nothing to do next
+        if(empty($categoryIds)) {
+            return;
+        }
+        // Start building mass insert query
         $data = array(
-            'categories_objects_object_type' => $moduleName,
-            'categories_objects_item_id'     => $itemId,
+            $this->_coPrefix.'object_type' => $moduleName,
+            $this->_coPrefix.'item_id'     => $itemId,
         );
 
         $vlString = array();
         $values   = array();
         foreach ($categoryIds as $id) {
-            $data['categories_objects_categories_id'] = $id;
+            $data[$this->_coPrefix.'categories_id'] = intval($id);
             $values                                   = array_merge(array_values($data), $values);
             $vlString[]                               = "(?,?,?)";
         }
-        $sqlString = "INSERT INTO " . TABLE_PREFIX . "categories_objects (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
+        $sqlString = "INSERT INTO " . $this->_coTable." (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
         $sqlString .= " VALUES " . implode(",", $vlString);
 
         $result = $this->query($sqlString, $values);

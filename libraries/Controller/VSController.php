@@ -55,9 +55,10 @@ class VSController
         }
 
         if (is_array($errorMsgs)) {
+            array_walk($errorMsgs,'addslashes');
             $storedMsgs = array_merge($storedMsgs, $errorMsgs);
         } else {
-            $storedMsgs[] = (string) $errorMsgs;
+            $storedMsgs[] = (string) addslashes($errorMsgs);
         }
 
         VSSessionFlash::set('errors', $storedMsgs);

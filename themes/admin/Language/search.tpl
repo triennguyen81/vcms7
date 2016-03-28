@@ -1,12 +1,12 @@
 {% extends 'layout.tpl' %}
-{% block header %}{{ LANG.t('language_index_header',"Quản lý ngôn ngữ") }}{% endblock %}
+{% block header %}{% lang language_index_header = "Quản lý ngôn ngữ" %}{% endblock %}
 {% block body %}
 <div class="col-md-12">
     {% include 'Language/quicksearch.tpl' %}
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-book text-light-blue"></i>
-            <h3 class="box-title">{{ LANG.t('language_search_result',"Kết quả tìm kiếm cho cụm từ") }}: <b>{{ keyword }}</b></h3>
+            <h3 class="box-title">{% lang language_search_result = "Kết quả tìm kiếm cho cụm từ" %}: <b>{{ keyword }}</b></h3>
         </div>
         <div class="box-body" id="group-items">
             {% for key,langitem in langitems %}
@@ -20,7 +20,7 @@
                         <div class="box-tools pull-right">
                             <button id="btn-{{ key }}-{{ language.getId }}" value="{{ key }}" class="btn btn-success btn-save" disabled><i class="fa fa-save"></i></button>
                         </div>
-                        <textarea id="li-{{ key }}-{{ language.getId }}" class="form-control" {% if not langitem[language.getId] %}placeholder="{{ LANG.t('language_not_translated',"Chưa được dịch") }}"{% endif %}>{{ langitem[language.getId] }}</textarea>
+                        <textarea id="li-{{ key }}-{{ language.getId }}" class="form-control" {% if not langitem[language.getId] %}placeholder="{% lang noedit language_not_translated = "Chưa được dịch" %}"{% endif %}>{{ langitem[language.getId] }}</textarea>
                         <input type="hidden" id="hi-{{key}}-{{ language.getId }}" value="{{ language.getId }}" />
                     </div>
                     {% endfor %}
@@ -63,7 +63,7 @@ function saveLangItem(btn) {
 
     request.done(function(msg) {
         if(msg=='true') {
-            successMsg = '{{ LANG.t("language_save_item_success","Đoạn văn bản đã được lưu thành công: ") }}' + key;
+            successMsg = '{% lang language_save_item_success = "Đoạn văn bản đã được lưu thành công: " %}' + key;
             notie.alert(1, successMsg, 3);
         }
         else notie.alert(3,msg,3);

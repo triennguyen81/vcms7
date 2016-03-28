@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSPermissionGroupEntity
+ * Class VSGroupEntity
  */
 
-class VSPermissionGroupEntity extends VSEntity {
+class VSGroupEntity extends VSEntity {
     private $__permissions = array();
 
     /**

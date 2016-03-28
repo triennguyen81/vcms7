@@ -37,47 +37,68 @@ class VSProjectInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Dự án','project')->setIcon('th-list')
-            ->addMenu('Lĩnh vực','category/index/project')->setIcon('list')
-            ->addMenu('Danh sách dự án','project/index')->setIcon('list');
+            ->addMenu('Lĩnh vực','category/index/project')->setIcon('flag')
+            ->addMenu('Danh sách dự án','project/index')->setIcon('th-list')
+            ->addMenu('Danh sách website','project/website')->setIcon('globe');
         // Adding settings
 
         // Table schema
         $this->_installerData->setVersion("1.0")
-        // Project table
+        /**
+         * Project schema. A project must belong to one or more fields or subjects.
+         * But VCMS already supported multiple categories so no schema here for it.
+         */
             ->addTable('projects')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
                 ->addColumn('name')->setVarchar(128)->notNull()->addComment('Tên dự án')
-                ->addColumn('code')->setVarchar(12)->addComment('Mã dự án')
+                ->addColumn('code')->setVarchar(12)->notNull()->addComment('Mã dự án')
                 ->addColumn('start_date')->setDate()->addComment('Ngày bắt đầu')
                 ->addColumn('end_date')->setDate()->addComment('Ngày kết thúc')
                 ->addColumn('parent_id')->setMediumInt(8)->notNull()->defaultValue(0)->addComment('Id dự án cha')
                 ->addColumn('status')->setVarchar(20)->addComment('Tình trạng')
                 ->addColumn('circumstance')->setVarchar(20)->addComment('Trạng thái')
                 ->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('name','code'))->fullText()
-                ->addIndex('parent_id')
-        // Website table
+                ->addIndex(array('name','status','circumstance'))->fullText()
+                ->addIndex('code')->unique()
+                ->addIndex(array('parent_id','start_date','end_date'))
+        /**
+         * Website schema. A website must belong to one or more fields or subjects.
+         * But VCMS already supported multiple categories so no schema here for it.
+         */
             ->addTable('websites')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('name')->setVarchar(128)->notNull()->addComment('Tên website')
-                ->addColumn('homepage')->setVarchar(1024)->addComment('URL Homepage')
+                ->addColumn('homepage')->setVarchar(1024)->addComment('URL Trang chủ')
+                ->addColumn('description')->setVarchar(255)->addComment('Mô tả website')
                 ->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('name','homepage'))->fullText()
-        // Website >< Project
+                ->addIndex(array('name','homepage','description'))->fullText()
+        /**
+         * Website & project relationship schema. A website can have many projects for it.
+         * A projects can have many website as well.
+         */
             ->addTable('projects_websites')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('projects_id')->setSmallInt(6)->unsigned()->notNull()->addComment('Id dự án')
                 ->addColumn('websites_id')->setInt(11)->unsigned()->notNull()->addComment('Id website')
                 ->addIndex(array('projects_id','websites_id'))->unique()
                 ->addForeignKey('projects_id', 'id', 'projects')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('websites_id', 'id', 'websites')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        // Keywords table
+        /**
+         * Keywords schema. Keywords is belong to one or more fields or subjects.
+         * But VCMS already supported multiple categories so no schema here for it.
+         */
             ->addTable('keywords')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('websites_id')->setInt(11)->unsigned()->notNull()->addComment('Id website')
                 ->addColumn('keyword')->setVarchar(64)->notNull()->addComment('Từ khoá')
-                ->addColumn('landingpage')->setVarchar(1024)->addComment('Đường dẫn URL cho landing page')
-                ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('keyword','landingpage'))->fullText()
-                ->addIndex('websites_id')
-                ->addForeignKey('websites_id', 'id', 'websites')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-
+                ->addIndex('keyword')->fullText()
+        /**
+         * Keywords & website relationship. One website can have many keywords.
+         * One keyword can be in many websites.
+         */
+             ->addTable('websites_keywords')
+                 ->addColumn('websites_id')->setInt(11)->unsigned()->notNull()->addComment('Id website')
+                 ->addColumn('keywords_id')->setInt(11)->unsigned()->notNull()->addComment('Id keyword')
+                 ->addColumn('landingpage')->setVarchar(1024)->addComment('Đường dẫn URL cho landing page')
+                 ->addIndex(array('websites_id','keywords_id'))->unique()
+                 ->addIndex('landingpage')->fullText()
+                 ->addForeignKey('websites_id', 'id', 'websites')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                 ->addForeignKey('keywords_id', 'id', 'keywords')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
 
     }

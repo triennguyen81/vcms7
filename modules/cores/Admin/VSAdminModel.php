@@ -19,12 +19,12 @@ class VSAdminModel extends VSAdmin
     {
         parent::__construct();
         $this->_entity       = VSEntity::getInstance()->load($this);
-        $this->_login  = VSModel::getInstance()->load($this, 'VSAdminLoginModel');
+        $this->_login  = VSModel::getInstance()->load($this, 'VSLoginModel');
 
         if (VSModule::checkInstall('Permission')) {
             $this->__permissionModel = VSModel::getInstance()->load('VSPermissionModel');
-            $this->__groupModel      = VSModel::getInstance()->load($this->__permissionModel, 'VSPermissionGroupModel');
-            $this->__roleModel       = VSModel::getInstance()->load($this->__permissionModel, 'VSPermissionRoleModel');
+            $this->__groupModel      = VSModel::getInstance()->load($this->__permissionModel, 'VSGroupModel');
+            $this->__roleModel       = VSModel::getInstance()->load($this->__permissionModel, 'VSRoleModel');
         }
     }
 
@@ -64,7 +64,7 @@ class VSAdminModel extends VSAdmin
             throw new VSException("Admin này đã bị khóa, bạn vui lòng liên hệ với quản trị viên!", 'admin_has_block');
         }
 
-        $failedLoginModel = VSModel::getInstance()->load($this, 'VSAdminFailedLoginModel');
+        $failedLoginModel = VSModel::getInstance()->load($this, 'VSFailedLoginModel');
         $lastFailedLogin  = $failedLoginModel->getLast($admin->getId());
         if (!empty($lastFailedLogin)) {
             $lockUntil   = strtotime($lastFailedLogin->getLockUntil());

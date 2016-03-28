@@ -1,14 +1,14 @@
 {% extends 'layout.tpl' %}
-{% block header %}{{ LANG.t('language_index_header',"Quản lý ngôn ngữ") }}: <b>{{ language.getName }}</b> ({{ language.getNative }}){% endblock %}
+{% block header %}{% lang language_index_header = "Quản lý ngôn ngữ" %}: <b>{{ language.getName }}</b> ({{ language.getNative }}){% endblock %}
 {% block body %}
 <div class="col-md-3">
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{{ LANG.t('language_group_list',"Danh Sách Nhóm Từ") }}</h3>
+            <h3 class="box-title">{% lang language_group_list = "Danh Sách Nhóm Từ" %}</h3>
         </div>
         <div class="box-body">
-            <p>{{ LANG.t('language_choose_group',"Chọn nhóm từ để chỉnh sửa hoặc dịch") }}</p>
+            <p>{% lang language_choose_group = "Chọn nhóm từ để chỉnh sửa hoặc dịch" %}</p>
             <ul class="list-group">
             {% for group in groups %}
                 <li class="list-group-item">
@@ -55,7 +55,7 @@ function saveLangItem(btn) {
 
     request.done(function(msg) {
         if(msg=='true') {
-            successMsg = '{{ LANG.t("language_save_item_success","Đoạn văn bản đã được lưu thành công: ") }}' + key;
+            successMsg = '{% lang noedit language_save_item_success = "Đoạn văn bản đã được lưu thành công: " %}' + key;
             notie.alert(1, successMsg, 3);
         }
         else notie.alert(3,msg,3);
@@ -94,7 +94,7 @@ $(document).ready(function(){
 
         request.done(function(msg) {
             if(msg == 'true') {
-                successMsg = '{{ LANG.t("language_delete_item_success","Xoá đoạn văn bản thành công: ") }}' + key;
+                successMsg = '{% lang noedit language_delete_item_success = "Xoá đoạn văn bản thành công: " %}' + key;
                 notie.alert(1,successMsg,3);
                 $('#tr-' + key).remove();
 

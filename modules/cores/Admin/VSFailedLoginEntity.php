@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSAdminFailedLoginEntity
+ * Class VSFailedLoginEntity
  */
 
-class VSAdminFailedLoginEntity extends VSEntity
+class VSFailedLoginEntity extends VSEntity
 {
     private static $__instance = null;
     private $__lang;

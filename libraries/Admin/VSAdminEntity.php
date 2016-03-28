@@ -9,6 +9,10 @@ class VSAdminEntity extends VSEntity
     private $__groups = array();
     private $__roles = array();
     private $__permissions = array();
+    private $__ignorePath = array(
+        'admin/login','admin/forgotpass','admin/existed','admin/resetpath',
+        'admin/logout'
+    );
 
     /**
      * GetInstance
@@ -27,6 +31,14 @@ class VSAdminEntity extends VSEntity
     {
     }
 
+    public function setMode($mode="") {
+        VSSession::set('admin_mode',$mode);
+    }
+
+    public function mode() {
+        return VSSession::get('admin_mode');
+    }
+
     public function setPermission($path,$type) {
         if(empty($path))
             throw new VSException(__METHOD__." - Path cannot be empty to add permission");
@@ -39,6 +51,8 @@ class VSAdminEntity extends VSEntity
         if($this->isRoot()) return true;
         // If permission module is not installed, user has all access
         if(!VSModule::checkInstall('Permission')) return true;
+
+        if(in_array($path,$this->__ignorePath)) return true;
 
         // Initalize for not defined permission type
         // If type is 'Allow', then all not define is allow, else disallow

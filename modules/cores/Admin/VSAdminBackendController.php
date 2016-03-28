@@ -24,13 +24,15 @@ class VSAdminBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model               = VSModel::getInstance()->load($this);
-        $this->modelPasswordResets = VSModel::getInstance()->load($this->model, 'VSAdminPasswordResetModel');
+        $this->modelPasswordResets = VSModel::getInstance()->load($this->model, 'VSPasswordResetModel');
     }
 
     public function switchMode() {
         $mode = $this->request->get('mode');
         $url = $this->request->get('url');
-        VSSession::set('admin_mode',$mode);
+
+        VSAdmin::getInstance()->getAuthenticatedAdmin()->setMode($mode);
+
         VSRedirect::to($url);
     }
 
@@ -193,7 +195,7 @@ class VSAdminBackendController extends VSControllerBackend
 
         if ($moduleModel->checkInstall('Permission')) {
             $permissionModel = VSModel::getInstance()->load('VSPermissionModel');
-            $roleModel       = VSModel::getInstance()->load($permissionModel, 'VSPermissionRoleModel');
+            $roleModel       = VSModel::getInstance()->load($permissionModel, 'VSRoleModel');
             $roles           = $roleModel->getAll(true);
         }
 
@@ -208,7 +210,7 @@ class VSAdminBackendController extends VSControllerBackend
 
         if ($moduleModel->checkInstall('Permission')) {
             $permissionModel = VSModel::getInstance()->load('VSPermissionModel');
-            $groupModel      = VSModel::getInstance()->load($permissionModel, 'VSPermissionGroupModel');
+            $groupModel      = VSModel::getInstance()->load($permissionModel, 'VSGroupModel');
             $groups          = $groupModel->getAll(true);
         }
 

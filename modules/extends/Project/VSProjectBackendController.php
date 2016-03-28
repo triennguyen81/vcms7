@@ -24,28 +24,97 @@ class VSProjectBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+        $this->modelWebsite = VSModel::getInstance()->load($this,'VSWebsiteModel');
         $this->categoryModel = VSModel::getInstance()->load('Category');
 
         $this->view->addNav($this->lang->t('project_nav',"Dự án"),'project');
     }
 
-    public function postEdit()
-    {
-        if ($this->request->post('cancel')) {
-            VSRedirect::to('project');
+    public function deleteWebsite() {
+        $itemId      = $this->request->vs(2);
+
+        try {
+            $item  = $this->modelWebsite->getItem($itemId);
+
+            $this->modelWebsite->remove($itemId);
+            $msg = sprintf($this->lang->t('project_website_delete_success', "%s (#%d) đã được xoá thành công"),
+                $item->getName(), $item->getId());
+            $this->setMessage($msg);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to('project/website');
+    }
+
+    public function postWebsite() {
+        $data = $this->validate->run($this->request->post(), array(
+            'websites_name' => 'required',
+            'websites_homepage' => 'required',
+        ));
+
+        $list = $this->modelWebsite->getAll();
+        $paging  = $this->modelWebsite->getPagingElements();
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $projects = $this->model->getAll();
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->make(array(
+                'data' => $this->model->getEntity($this->request->post()),
+                'list'    => $list,
+                'paging'     => $paging,
+                'categories' => $categories,
+                'projects' => $projects
+            ));
             return;
         }
 
+        try {
+            // Fix the posts because data after validate didn't return multiple select
+            $data['websites_projects'] = $this->request->post('websites_projects');
+            $data['websites_categories'] = $this->request->post('websites_categories');
+            $this->modelWebsite->add($data);
+            $msg = $this->lang->t('project_add_website_success', "Thêm website mới thành công");
+            $this->setMessage($msg);
+            VSRedirect::to('project/website');
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->make(array(
+                'data' => $this->modelWebsite->getEntity($data),
+                'list'    => $list,
+                'paging'     => $paging,
+                'categories' => $categories,
+                'error' => true,
+                'projects' => $projects
+            ));
+        }
+    }
+
+    public function website() {
+        // Getting category
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        // Getting projects
+        $projects = $this->model->getAll();
+        $list = $this->modelWebsite->getAll();
+        $paging = $this->modelWebsite->getPagingElements();
+
+        $this->view->make(array(
+            'categories' => $categories,
+            'projects' => $projects,
+            'paging' => $paging,
+            'list' => $list
+        ));
+    }
+
+    public function postEdit()
+    {
         $list = $this->model->getAll();
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
-        $this->validate->filterRules(array(
-            'list_content' => 'basic_tags',
-        ));
-
         $data = $this->validate->run($this->request->post(), array(
-            'list_title' => 'required',
-            'list_path'  => 'required',
+            'projects_name' => 'required',
+            'projects_code'  => 'required',
         ), false);
 
         if ($data === false) {
@@ -55,7 +124,9 @@ class VSProjectBackendController extends VSControllerBackend
                 'list'    => $list,
                 'edit'       => true,
                 'paging'     => $paging,
-                'categories' => $categories
+                'categories' => $categories,
+                'status' => $this->__getStatus(),
+                'circumstance' => $this->__getCircumstance(),
             ));
             return;
         }
@@ -81,7 +152,9 @@ class VSProjectBackendController extends VSControllerBackend
                 'list'    => $list,
                 'edit'       => true,
                 'paging'     => $paging,
-                'categories' => $categories
+                'categories' => $categories,
+                'status' => $this->__getStatus(),
+                'circumstance' => $this->__getCircumstance(),
             ));
         }
     }
@@ -155,7 +228,7 @@ class VSProjectBackendController extends VSControllerBackend
     {
         $data = $this->validate->run($this->request->post(), array(
             'projects_name' => 'required',
-            'projects_name' => 'required',
+            'projects_code' => 'required',
         ));
 
         $list = $this->model->getAll();

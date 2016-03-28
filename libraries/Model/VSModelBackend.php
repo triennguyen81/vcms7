@@ -103,8 +103,10 @@ class VSModelBackend extends VSModel
 
         // Check if this entity has slug field, insert to path
         $this->_addPath($this->_entity);
-
-        $this->end();
+        // Ignore commit if flag has been set to true
+        if($this->_noCommit === false) {
+            $this->end();
+        }
 
         return $itemId;
     }
@@ -201,7 +203,11 @@ class VSModelBackend extends VSModel
 
         $this->_editPath($oldItem);
 
-        $this->end();
+        // Ignore commit if flag has been set to true
+        if($this->_noCommit === false) {
+            $this->end();
+        }
+
         return true;
     }
 

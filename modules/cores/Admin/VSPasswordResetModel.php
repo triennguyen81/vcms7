@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSAdminPasswordResetModel
+ * Class VSPasswordResetModel
  */
 
-class VSAdminPasswordResetModel extends VSModelBackend
+class VSPasswordResetModel extends VSModelBackend
 {
     private static $__instance = null;
     protected $_tableName      = TABLE_PREFIX . 'admin_password_resets';
