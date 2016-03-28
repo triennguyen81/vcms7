@@ -27,10 +27,10 @@ class VSControllerPublic extends VSController
         $this->lang    = VSLanguagePublic::getInstance();
         $this->setting = VSSetting::getInstance();
 
-        $publicTheme = $this->setting->s('global_public_theme','public');
-        $publicThemePath = VS_THEME_PATH.$publicTheme.'/';
-        $publicThemeUrl = BASE_URL . 'themes/'.$publicTheme.'/';
-        $this->view     = VSView::getInstance($this, $publicThemePath);
+        $publicTheme     = $this->setting->s('global_public_theme', 'public');
+        $publicThemePath = VS_THEME_PATH . $publicTheme . '/';
+        $publicThemeUrl  = BASE_URL . 'themes/' . $publicTheme . '/';
+        $this->view      = VSView::getInstance($this, $publicThemePath);
 
         $this->view->addGlobal('PUBLIC_THEME_URL', $publicThemeUrl);
         $this->view->addGlobal('PUBLIC_ASSETS_URL', $publicThemeUrl . 'assets/');
@@ -42,6 +42,8 @@ class VSControllerPublic extends VSController
 
         $this->menu = VSMenu::getInstance();
         $this->view->addGlobal('MENU', $this->menu);
+        $this->category = VSCategory::getInstance();
+        $this->view->addGlobal('CATEGORY', $this->category);
     }
 
 }
