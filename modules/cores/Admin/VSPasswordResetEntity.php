@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSAdminPasswordResetEntity
+ * Class VSPasswordResetEntity
  */
 
-class VSAdminPasswordResetEntity extends VSEntity
+class VSPasswordResetEntity extends VSEntity
 {
     private static $__instance = null;
     private $__lang;
