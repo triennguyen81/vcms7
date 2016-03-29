@@ -36,6 +36,7 @@ class VSController
         $this->validate = VSValidate::getInstance();
         $this->request  = VSRequest::getInstance();
         $this->session  = VSSession::getInstance();
+        $this->setting = VSSetting::getInstance();
     }
 
     public function setMessage($msg = "")

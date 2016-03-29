@@ -27,7 +27,6 @@ class VSControllerBackend extends VSController
         parent::__construct();
         $this->admin   = VSAdmin::getInstance()->getAuthenticatedAdmin();
         $this->lang    = VSLanguageBackend::getInstance();
-        $this->setting = VSSetting::getInstance();
 
         $this->view = VSView::getInstance($this);
         $this->view->addGlobal('BASE_ADMIN', BASE_ADMIN);

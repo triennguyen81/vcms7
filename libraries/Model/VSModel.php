@@ -447,7 +447,7 @@ class VSModel
             } else {
                 $callerClass = get_class($argument);
                 // Adding to call real modal
-                if ($callerClass != 'VSVirtualBackendController') {
+                if (strpos($callerClass,'Virtual') === false) {
                     $callerClass = str_replace('Virtual', '', $callerClass);
                 }
 

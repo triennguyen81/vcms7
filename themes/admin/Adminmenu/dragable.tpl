@@ -29,6 +29,9 @@
 }
 </style>
 <ul class="sidebar-menu" id="sidebar-menu">
+    <li class="clickable">
+        
+    </li>
     {% for menu in MENU %}
     {% if ADMIN.hasPermission(menu.getPath) %}
     <li id="{{ menu.getId }}" data-isparent="{{ menu.hasChild }}" class="{% if menu.hasChild %}active {%endif%}{% if not menu.getPath() %}treeview{% endif %}">

@@ -68,8 +68,12 @@ class VSProjectModel extends VSModelBackend
         try {
             parent::add($data);
             $labelIds = $data[$this->_fieldPrefix.'labels'];
-        $this->_entity->addCategoryIds($categoryIds);
-        $categoryModel->addCategories($this,$itemId,$categoryIds);
+            $this->_entity->addCategoryIds($categoryIds);
+            $categoryModel->addCategories($this,$itemId,$categoryIds);
+        }
+        catch(VSException $e) {
+            
+        }
     }
 
     public function getAll($getActive = false)

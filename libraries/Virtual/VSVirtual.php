@@ -6,6 +6,7 @@
 class VSVirtual extends VSModelBackend
 {
     private static $__instance = null;
+    private $__moduleName = "";
 
     protected $_tableName   = TABLE_PREFIX . "virtuals";
     protected $_primaryKey  = "virtuals_id";
@@ -31,6 +32,73 @@ class VSVirtual extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    /**
+     * Checking if view file for virtual module is exist.
+     * If yes, return virtual module, else return passed module.
+     * @param  string $moduleName   Module name to check.
+     * @param  string $functionName Function name to check.
+     * @return string               Module name after checking.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function translateView($moduleName="",$functionName="") {
+        if(empty($moduleName) || empty($functionName)) {
+            throw new VSException(__METHOD__." - Module name and function name is empty");
+        }
+
+        if(!$this->isInVirtualApp()) return $moduleName;
+
+        if(file_exists($this->__getTemplatePath($functionName))) {
+            return $this->getModuleName();
+        }
+
+        return $moduleName;
+    }
+
+    /**
+     * Get theme path of virtual module.
+     * @param  string $functionName - Function name to identify path to template.
+     * @return string               - Path to template.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    private function __getTemplatePath($functionName="") {
+        if(empty($functionName)) {
+            throw new VSException(__METHOD__." - Function name is empty");
+        }
+
+        $moduleName = $this->getModuleName();
+        $themePath = VSView::getInstance()->getPath();
+
+        return $themePath.$moduleName.DS.$functionName.VIEW_EXT;
+    }
+
+    /**
+     * Get virtual module that is running.
+     * @return string Name of virtual module.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function getModuleName() {
+        if(!empty($this->__moduleName)) return $this->__moduleName;
+
+        $this->__moduleName = ucfirst(VSRequest::vs(0));
+
+        return $this->__moduleName;
+    }
+
+    /**
+     * Check if a request is in virtual application.
+     * @return boolean
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function isInVirtualApp() {
+        $moduleName = VSRequest::vs(0);
+        if($this->hasModule($moduleName)) {
+            $this->__moduleName = ucfirst($moduleName);
+            return true;
+        }
+
+        return false;
+    }
+
     public function getModuleByClass($className="") {
         if(empty($className)) {
             throw new VSException(__METHOD__." - Class name cannot be empty");
@@ -43,6 +111,26 @@ class VSVirtual extends VSModelBackend
         $this->_items[$item->getId()] = $item;
 
         return $item;
+    }
+
+    /**
+     * Check if module is installed and activated.
+     * @param $moduleClass (string) - Module name to check.
+     * @return boolean - result if module is activated.
+     */
+    public function publicCheck($moduleClass="") {
+        if (empty($moduleClass)) {
+            return false;
+        }
+
+        $result = $this->count(
+            $this->_fieldPrefix."class=".$this->doQuote($moduleClass)
+            ." AND ".$this->_fieldPrefix."status=1"
+        );
+
+        if ($result > 0) {
+            return true;
+        }
     }
 
     public function hasModule($moduleName = "") {
