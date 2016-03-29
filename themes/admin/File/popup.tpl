@@ -90,7 +90,14 @@
 				</form>
 			</div><!-- .pull-left -->
 			<div class="pull-right">
-				<input class="form-control" placeholder="Text filter..."></input>
+				<form id="form_popup_multi_update_file" method="post" action="{{ MODULE_URL }}search/{{ dataUrl }}/folder/{{ indexFolder.getId }}">
+					<div class="input-group">
+						<input name="kw" class="form-control" placeholder="{% lang global_search_keyword 'Nhập từ khóa tìm kiếm ...' %}"></input>
+						<span class="input-group-btn">
+							<button class="btn btn-default"><i class="fa fa-search"></i></button>
+						</span>
+					</div>
+				</form>
 			</div>
 
 			<div class="clearfix"></div>
@@ -98,7 +105,7 @@
 			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
 			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t(REQUEST.vs(0) ~ '_start_upload',"Start upload") }}</button>
 		</div><!-- .box-header -->
-		<form id="form_popup_multi_update_file" method="post" action="{{ MODULE_URL }}popUpMultiUpdate/{{ dataUrl }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
+		<form id="form_popup_multi_update_file" method="post" action="{{ MODULE_URL }}popUpMultiUpdate/{{ dataUrl }}/folder/{{ indexFolder.getId }}">
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
