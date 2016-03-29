@@ -9,8 +9,8 @@ class VSProjectModel extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . "projects";
     protected $_primaryKey  = "projects_id";
     protected $_fieldPrefix = "projects_";
-    protected $_multipleCategory = true;
 
+    private $__labelModel = null;
     /**
      * GetInstance
      * @return $__instance
@@ -28,6 +28,7 @@ class VSProjectModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+        $this->__labelModel = VSModel::getInstance()->load('Label');
     }
 
     private function __has($code = "",$ignoreId=0) {
@@ -61,7 +62,14 @@ class VSProjectModel extends VSModelBackend
         if($this->__has($data[$this->_fieldPrefix.'code'])) {
             throw new VSException("Mã dự án bị trùng lặp với mã của dự án khác",'project_add_duplicate_code');
         }
-        parent::add($data);
+        // Begin transaction
+        $this->_noCommit = true;
+        $this->start();
+        try {
+            parent::add($data);
+            $labelIds = $data[$this->_fieldPrefix.'labels'];
+        $this->_entity->addCategoryIds($categoryIds);
+        $categoryModel->addCategories($this,$itemId,$categoryIds);
     }
 
     public function getAll($getActive = false)

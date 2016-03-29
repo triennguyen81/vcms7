@@ -121,9 +121,14 @@ var options = {
                 return;
             }
         });
-        $.post( url, { item_id: menuitem.id, parent_id: menuitem.parentId,order: menuitem.order }, function() {
-          var msg = '{{ LANG.t('menu_move_success',"Vị trí mới đã được lưu") }}';
-          notie.alert(1,msg,3);
+        $.post( url, { item_id: menuitem.id, parent_id: menuitem.parentId,order: menuitem.order }, function(msg) {
+            if(msg=='true') {
+                var successMsg = "{% lang noedit label_move_success = 'Vị trí mới đã được lưu' %}";
+                notie.alert(1,successMsg,3);
+            }
+            else {
+                notie.alert(3,msg,3);
+            }
         }).fail(function(jqXHR, textStatus) {
             notie.alert(3, "Request failed: " + textStatus,3 );
         });

@@ -40,7 +40,7 @@ class VSBinaryTree extends VSModelBackend
         if (!empty($this->_items)) {
             reset($this->_items); // Make sure pointer at the first element
             $root = current($this->_items);
-            if (strstr($root->getKey(), "@" . $this->_currentLang)) {
+            if ($root->getKey() == "@" . $this->_currentLang) {
                 return $root->getId();
             }
 
@@ -167,15 +167,10 @@ class VSBinaryTree extends VSModelBackend
             "ORDER BY " . $this->_fieldPrefix . "left"
         );
 
-        $previousLeft = 0;
         foreach ($treeItemsData as $k => $v) {
             $treeItem                         = clone $this->_entity->init($v);
             $treeIds[]                        = $treeItem->getId();
             $this->_items[$treeItem->getId()] = $treeItem;
-            if($previousLeft == ($treeItem->getLeft()-1)) {
-                $this->_items[$treeItem->getParentId()]->setHasChildren();
-            }
-            $previousLeft = $treeItem->getLeft();
         }
 
         if (count($treeIds) > 0) {

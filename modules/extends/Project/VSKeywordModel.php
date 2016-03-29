@@ -41,7 +41,7 @@ class VSKeywordModel extends VSModelBackend
         if(empty($keyword)) return false;
 
         $result = $this->count(
-            $this->_fieldPrefix.'keyword='.$this->doQuote($code)
+            $this->_fieldPrefix.'keyword='.$this->doQuote($keyword)
         );
         if($result > 0) return true;
 

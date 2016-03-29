@@ -82,6 +82,7 @@ class VSMenuBackendController extends VSControllerBackend
         try {
             if(empty($data['parent_id'])) $data['parent_id'] = $this->__getChosenMenuId();
             $this->model->move($data['item_id'],$data['parent_id'],$data['order']);
+            echo 'true';
         }
         catch(VSException $e) {
             echo $e->message();

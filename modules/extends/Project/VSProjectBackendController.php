@@ -25,9 +25,34 @@ class VSProjectBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
         $this->modelWebsite = VSModel::getInstance()->load($this,'VSWebsiteModel');
-        $this->categoryModel = VSModel::getInstance()->load('Category');
+        $this->modelLabel = VSModel::getInstance()->load('Label');
 
         $this->view->addNav($this->lang->t('project_nav',"Dự án"),'project');
+    }
+
+    public function editWebsite() {
+        $itemId = $this->request->vs(2);
+
+        try {
+            $item = $this->modelWebsite->getItem($itemId);
+
+            $list = $this->modelWebsite->getAll();
+            $paging  = $this->modelWebsite->getPagingElements();
+            $labels = $this->modelLabel->getModuleLabels('fields');
+            $projects = $this->model->getAll();
+
+            $this->view->render('Project/website',array(
+                'data' => $item,
+                'list' => $list,
+                'paging' => $paging,
+                'labels' => $labels,
+                'projects' => $projects
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('project/website');
+        }
     }
 
     public function deleteWebsite() {
@@ -55,7 +80,7 @@ class VSProjectBackendController extends VSControllerBackend
 
         $list = $this->modelWebsite->getAll();
         $paging  = $this->modelWebsite->getPagingElements();
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $labels = $this->modelLabel->getModuleLabels('fields');
         $projects = $this->model->getAll();
 
         if ($data === false) {
@@ -64,7 +89,7 @@ class VSProjectBackendController extends VSControllerBackend
                 'data' => $this->model->getEntity($this->request->post()),
                 'list'    => $list,
                 'paging'     => $paging,
-                'categories' => $categories,
+                'labels' => $labels,
                 'projects' => $projects
             ));
             return;
@@ -73,7 +98,7 @@ class VSProjectBackendController extends VSControllerBackend
         try {
             // Fix the posts because data after validate didn't return multiple select
             $data['websites_projects'] = $this->request->post('websites_projects');
-            $data['websites_categories'] = $this->request->post('websites_categories');
+            $data['websites_labels'] = $this->request->post('websites_labels');
             $this->modelWebsite->add($data);
             $msg = $this->lang->t('project_add_website_success', "Thêm website mới thành công");
             $this->setMessage($msg);
@@ -84,7 +109,7 @@ class VSProjectBackendController extends VSControllerBackend
                 'data' => $this->modelWebsite->getEntity($data),
                 'list'    => $list,
                 'paging'     => $paging,
-                'categories' => $categories,
+                'labels' => $labels,
                 'error' => true,
                 'projects' => $projects
             ));
@@ -93,14 +118,14 @@ class VSProjectBackendController extends VSControllerBackend
 
     public function website() {
         // Getting category
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $labels = $this->modelLabel->getModuleLabels('fields');
         // Getting projects
         $projects = $this->model->getAll();
         $list = $this->modelWebsite->getAll();
         $paging = $this->modelWebsite->getPagingElements();
 
         $this->view->make(array(
-            'categories' => $categories,
+            'labels' => $labels,
             'projects' => $projects,
             'paging' => $paging,
             'list' => $list
@@ -110,7 +135,7 @@ class VSProjectBackendController extends VSControllerBackend
     public function postEdit()
     {
         $list = $this->model->getAll();
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $labels = $this->modelLabel->getModuleLabels('fields');
 
         $data = $this->validate->run($this->request->post(), array(
             'projects_name' => 'required',
@@ -124,7 +149,7 @@ class VSProjectBackendController extends VSControllerBackend
                 'list'    => $list,
                 'edit'       => true,
                 'paging'     => $paging,
-                'categories' => $categories,
+                'labels' => $labels,
                 'status' => $this->__getStatus(),
                 'circumstance' => $this->__getCircumstance(),
             ));
@@ -152,7 +177,7 @@ class VSProjectBackendController extends VSControllerBackend
                 'list'    => $list,
                 'edit'       => true,
                 'paging'     => $paging,
-                'categories' => $categories,
+                'labels' => $labels,
                 'status' => $this->__getStatus(),
                 'circumstance' => $this->__getCircumstance(),
             ));
@@ -168,7 +193,7 @@ class VSProjectBackendController extends VSControllerBackend
             $data  = $this->model->getItem($dataId);
             $list = $this->model->getAll();
             $paging  = $this->model->getPagingElements();
-            $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+            $labels = $this->modelLabel->getModuleLabels('fields');
 
             $this->view->render('project/index', array(
                 'list'    => $list,
@@ -177,7 +202,7 @@ class VSProjectBackendController extends VSControllerBackend
                 'paging'     => $paging,
                 'status' => $this->__getStatus(),
                 'circumstance' => $this->__getCircumstance(),
-                'categories' => $categories
+                'labels' => $labels
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -213,14 +238,14 @@ class VSProjectBackendController extends VSControllerBackend
 
         $list = $this->model->getAll();
         $paging  = $this->model->getPagingElements();
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $labels = $this->modelLabel->getModuleLabels('fields');
 
         $this->view->make(array(
             'list' => $list,
             'paging' => $paging,
             'status' => $this->__getStatus(),
             'circumstance' => $this->__getCircumstance(),
-            'categories' => $categories
+            'labels' => $labels
         ));
     }
 
@@ -233,7 +258,7 @@ class VSProjectBackendController extends VSControllerBackend
 
         $list = $this->model->getAll();
         $paging  = $this->model->getPagingElements();
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $labels = $this->modelLabel->getModuleLabels('fields');
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -243,7 +268,7 @@ class VSProjectBackendController extends VSControllerBackend
                 'paging'     => $paging,
                 'status' => $this->__getStatus(),
                 'circumstance' => $this->__getCircumstance(),
-                'categories' => $categories,
+                'labels' => $labels,
                 'error' => true
             ));
             return;
@@ -254,7 +279,8 @@ class VSProjectBackendController extends VSControllerBackend
                 VSSetting::s('datetime_date_format','d/m/Y'),$data['projects_start_date']);
             $data['projects_end_date'] = VSDatetime::getDateString(
                 VSSetting::s('datetime_date_format','d/m/Y'),$data['projects_end_date']);
-
+            $data['projects_fields'] = $this->request->post('projects_labels');
+            
             $this->model->add($data);
             $msg = $this->lang->t('project_add_success', "Thêm dự án mới thành công");
             $this->setMessage($msg);
@@ -267,7 +293,7 @@ class VSProjectBackendController extends VSControllerBackend
                 'paging'     => $paging,
                 'status' => $this->__getStatus(),
                 'circumstance' => $this->__getCircumstance(),
-                'categories' => $categories,
+                'labels' => $labels,
                 'error' => true
             ));
         }
