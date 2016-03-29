@@ -14,7 +14,7 @@
         <div class="box-header with-border">
         	{{ listFileTitle }}
 		</div><!-- .box-header -->
-		<form id="form_popup_multi_update_file_data" method="post" action="{{ MODULE_URL }}popUpMultiUpdate/{{ dataUrl }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
+		<form id="form_popup_multi_update_file_data" method="post" action="{{ MODULE_URL }}popUpMultiUpdateData/{{ dataUrl }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
@@ -64,8 +64,11 @@
 		</div><!-- .box-body -->
 		<div class="box-footer">
 			<div class="btn-group">
-				<button name="action_multi_delete_data" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_button_delete_title', "Xóa hết các mục đã chọn") }}">
-                	<i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}
+				<button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang global_button_order_title = "Cập nhật thứ tự" %}">
+					<i class="fa fa-sort-numeric-asc"></i> {% lang global_button_order = "Sắp xếp" %}
+				</button>
+				<button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang global_button_delete_title = "Xóa hết các mục đã chọn" %}">
+                	<i class="fa fa-remove"></i> {% lang global_button_delete = "Xóa" %}
                 </button>
             </div>
 		</div><!-- .box-footer -->
@@ -113,7 +116,7 @@
 						<td colspan="6">
 							<a href="{{ url }}/folder/{{ indexFolder.getParentId }}">
 								<i class="fa fa-long-arrow-left fa-3x"></i><br/>
-								{{ LANG.t('global_back', 'Quay lại')}}
+								{% lang global_back = 'Quay lại' %}
 							</a>
 						</td>
 					</tr>

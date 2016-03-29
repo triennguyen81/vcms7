@@ -98,7 +98,7 @@
                             {% else %}<a href="javascript:setStatus({{ type.getId }},'enable')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_disable',"Loại file này đang bị vô hiệu hóa, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a>
                         </td>
                         <td>
-                            <a data-popup="vsbox" data-type="iframe" href="{{ MODULE_URL }}popup/image/filetype/{{ type.getId }}"><i class="fa fa-2x fa-file-photo-o">&nbsp;</i></a>
+                            <a data-popup="vsbox" data-type="iframe" href="{{ MODULE_URL }}popup/image/FileType/{{ type.getId }}"><i class="fa fa-2x fa-file-photo-o">&nbsp;</i></a>
                         </td>
                         <td>
                             <a href="{{ MODULE_URL }}types/{{ type.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>

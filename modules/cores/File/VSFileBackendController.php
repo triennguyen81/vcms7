@@ -494,6 +494,16 @@ class VSFileBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0) . "/popup/$type/$model/$itemId/folder/$folderId");
     }
 
+    public function postPopUpMultiUpdateData()
+    {
+        $type     = VSRequest::vs(2);
+        $model    = preg_replace("/[^a-zA-Z0-9]+/", '', VSRequest::vs(3));
+        $itemId   = intval(VSRequest::vs(4));
+        $folderId = intval(VSRequest::vs(6));
+
+        $this->postMultiUpdate("/popup/$type/$model/$itemId/folder/$folderId", $this->modelData);
+    }
+
     public function popUpDeleteData()
     {
         $type     = VSRequest::vs(5);
