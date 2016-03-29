@@ -15,7 +15,7 @@
                             <span class="texthotline">Hotline: </span><span class="number"><!--hot line--></span>
                         </div>
                         <!--support-->
-                        <form name="Fsearch" id="Fsearch" class="Fsearch" action="" method="GET">
+                        <form name="Fsearch" id="Fsearch" class="Fsearch" action="action form" method="GET">
                             <input type="text" name="title" id="title" class="inputSearch" placeholder="Tìm kiếm ..." />
                         </form>
                     </div>
