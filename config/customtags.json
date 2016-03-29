@@ -1,4 +1,5 @@
 {
     "lang": "Language",
-    "hasperm": "Permission"
+    "hasperm": "Permission",
+    "setting": "Setting"
 }
