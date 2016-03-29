@@ -37,13 +37,20 @@ class VSArticlePublicController extends VSControllerPublic
     {
         $slug = $this->request->vs(2);
 
-        $item   = $this->modelCategory->getCategoryBySlug($slug);
-        $list   = $this->model->getByCategory($item->getId(), 1);
-        $paging = $this->model->getPagingElements();
+        $products = $this->modelCategory->getItemsBySlug("Article", $slug);
+        $items    = array();
 
-        $this->view->render('article/list', array(
-            'list'   => $list,
-            'paging' => $paging,
+        foreach ($products as $key => $row) {
+            $items[] = $row['categories_objects_item_id'];
+        }
+
+        $products = array();
+        foreach ($items as $key => $row) {
+            $products[] = $this->model->getItem($row);
+        }
+
+        $this->view->make(array(
+            'list' => $products
         ));
     }
 
@@ -55,7 +62,7 @@ class VSArticlePublicController extends VSControllerPublic
             $data = $this->model->getItem($id);
             //s($data);exit;
 
-            $this->view->render('article/detail', array(
+            $this->view->make(array(
                 'data' => $data,
             ));
         } catch (VSException $e) {

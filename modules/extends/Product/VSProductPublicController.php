@@ -45,6 +45,25 @@ class VSProductPublicController extends VSControllerPublic
             $products[] = $this->model->getItem($row);
         }
 
-        $this->view->make(array('products' => $products));
+        $this->view->make(array(
+            'list' => $products
+        ));
+    }
+
+    public function detail()
+    {
+        $id = $this->request->vs(2);
+
+        try {
+            $data = $this->model->getItem($id);
+            //s($data);exit;
+
+            $this->view->make(array(
+                'data' => $data,
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('/');
+        }
     }
 }

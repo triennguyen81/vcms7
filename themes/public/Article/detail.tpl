@@ -24,7 +24,7 @@
             <h1 class="title">{{ data.getTitle }}</h1>
             <div class="content editor">
                 {# Just for testing #}
-                <a href="{{ BASE_URL }}{{ data.getItemSlug() }}">Test item slug</a>
+                <a href="{{ data.getLink }}">{{ data.getTitle }}</a>
                 {{ data.getContent }}
             </div>
         </section><!-- #article -->
