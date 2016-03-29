@@ -417,12 +417,12 @@ class VSFileBackendController extends VSControllerBackend
 
         switch ($type) {
             case 'image':
-                $listFileData = $this->model->getByListIds($this->modelData->getFileData($model, $itemId));
+                $listFileData = $this->modelData->getFileData($model, $itemId);
                 $listFiles    = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png')));
 
-                foreach ($listFiles as $k => $v) {
-                    if (array_key_exists($k, $listFileData)) {
-                        unset($listFiles[$k]);
+                foreach ($listFileData as $k => $v) {
+                    if (array_key_exists($v['file']->getId(), $listFiles)) {
+                        unset($listFiles[$v['file']->getId()]);
                     }
                 }
 

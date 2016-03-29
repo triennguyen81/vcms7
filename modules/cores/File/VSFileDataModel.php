@@ -31,16 +31,21 @@ class VSFileDataModel extends VSModelBackend
     public function getFileData($model, $id)
     {
         $list = $this->get(
-            array($this->_fieldPrefix . 'files_id'),
+            array($this->_primaryKey, $this->_fieldPrefix . 'files_id', $this->_fieldPrefix . 'order'),
             array(
                 $this->_fieldPrefix . 'object_type' => $model,
                 $this->_fieldPrefix . 'item_id'     => $id,
             )
         );
-        $data = array();
+        $modelFile = VSModel::getInstance()->load($this, 'VSFileModel');
+        $data      = array();
 
         foreach ($list as $k => $v) {
-            $data[] = $v[$this->_fieldPrefix . 'files_id'];
+            $item                         = $modelFile->getItem($v[$this->_fieldPrefix . 'files_id']);
+            $data[$v[$this->_primaryKey]] = array(
+                'file'  => $item,
+                'order' => $v[$this->_fieldPrefix . 'order'],
+            );
         }
 
         return $data;

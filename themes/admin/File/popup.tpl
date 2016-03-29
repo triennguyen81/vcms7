@@ -20,35 +20,40 @@
 				<tr>
 					<th><input id="chk_all_file_data" name="chkAll" class="minimal" type="checkbox"></th>
 					<th></th>
-					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
-					<th>{{ LANG.t('global_type', 'Type') }}</th>
-					<th>{{ LANG.t('global_size', 'Size') }}</th>
-					<th>{{ LANG.t('global_date', 'Date') }}</th>
-					<th>{{ LANG.t('global_action', 'Action') }}</th>
+					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'Tên file') }}</th>
+					<th>{% lang global_type = 'Loại' %}</th>
+					<th>{% lang global_size = 'Dung lượng' %}</th>
+					<th>{% lang global_date_created = 'Ngày tạo' %}</th>
+					<th>{% lang global_order = 'Thứ tự' %}</th>
+					<th>{% lang global_action = 'Thao tác' %}</th>
 				</tr>
-				{% for file in itemData %}
+				{% for fileDataId,item in itemData %}
 					<tr>
 						<td>
-							<input name="chkId[]" class="minimal chk_file_data" type="checkbox" value="{{ file.getId }}">
+							<input name="chkId[]" class="minimal chk_file_data" type="checkbox" value="{{ item.file.getId }}">
 						</td>
 						<td class="file_image">
-							<img src="{{ file.getImageThumbUrl(45, 30) }}" alt="{{ file.getName }}">
+							<img src="{{ item.file.getImageThumbUrl(45, 30) }}" alt="{{ item.file.getName }}">
 						</td>
-						<td>{{ file.getName }}</td>
-						<td>{{ file.getExtension }}</td>
-						<td>{{ file.getSizeFormatBytes }}</td>
-						<td>{{ file.getDateTimeCreated }}</td>
+						<td>{{ item.file.getName }}</td>
+						<td>{{ item.file.getExtension }}</td>
+						<td>{{ item.file.getSizeFormatBytes }}</td>
+						<td>{{ item.file.getDateTimeCreated }}</td>
+						<td>
+                            <input name="chkOrder[]" type="text" class="form-control" value="{{ item.order }}" style="width: 60px" />
+                            <input name="hdId[]" type="hidden" class="form-control" value="{{ fileDataId }}" />
+                        </td>
 						<td>
 							<div class="btn-group pull-right">
-								{% if file.getImageUrl %}
-									<a href="{{ file.getImageUrl }}" class="btn btn-success" data-toggle="lightbox" data-gallery="file_data_images" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
+								{% if item.file.getImageUrl %}
+									<a href="{{ item.file.getImageUrl }}" class="btn btn-success" data-toggle="lightbox" data-gallery="file_data_images" data-title="{{ item.file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 										<i class="fa fa-eye"></i>
 									</a>
 								{% endif %}
-								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
+								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ item.file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
 									<i class="fa fa-edit "></i>
 								</a>
-								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}popUpDeleteData/{{ file.getId }}/folder/{{ file.getCategoriesId }}/{{ dataUrl }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}popUpDeleteData/{{ item.file.getId }}/folder/{{ item.file.getCategoriesId }}/{{ dataUrl }}" data-objname="{{ item.file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
 							</div>
@@ -96,11 +101,11 @@
 				<tr>
 					<th><input id="chk_all_file" name="chkAll" class="minimal" type="checkbox"></th>
 					<th></th>
-					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
-					<th>{{ LANG.t('global_type', 'Type') }}</th>
-					<th>{{ LANG.t('global_size', 'Size') }}</th>
-					<th>{{ LANG.t('global_date', 'Date') }}</th>
-					<th>{{ LANG.t('global_action', 'Action') }}</th>
+					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'Tên file') }}</th>
+					<th>{% lang global_type = 'Loại' %}</th>
+					<th>{% lang global_size = 'Dung lượng' %}</th>
+					<th>{% lang global_date_created = 'Ngày tạo' %}</th>
+					<th>{% lang global_action = 'Thao tác' %}</th>
 				</tr>
 				{% if not isRoot %}
 					<tr>
