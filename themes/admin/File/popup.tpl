@@ -30,7 +30,7 @@
 				{% for fileDataId,item in itemData %}
 					<tr>
 						<td>
-							<input name="chkId[]" class="minimal chk_file_data" type="checkbox" value="{{ item.file.getId }}">
+							<input name="chkId[]" class="minimal chk_file_data" type="checkbox" value="{{ fileDataId }}">
 						</td>
 						<td class="file_image">
 							<img src="{{ item.file.getImageThumbUrl(45, 30) }}" alt="{{ item.file.getName }}">

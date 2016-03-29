@@ -235,7 +235,8 @@ class VSModel
     public function getWithFile()
     {
         $list          = $this->get(array(), array(), 'ORDER BY file_types_order');
-        $modelFileData = $this->load($this, 'VSFileDataModel');
+        $modleFile     = $this->load('VSFileModel');
+        $modelFileData = $this->load($modleFile, 'VSFileDataModel');
         $data          = array();
 
         foreach ($list as $k => $v) {
