@@ -36,10 +36,10 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Quản trị phân quyền','permission')->setIcon('key')
+        $this->addMenu('Phân quyền','permission')->setIcon('key')
             ->addMenu('Danh sách quyền', 'permission/index')->setIcon('list')
-            ->addMenu('Quản lý nhóm', 'permission/group')->setIcon('group')
-            ->addMenu('Quản trị nhóm quyền', 'permission/role')->setIcon('user-md')
+            ->addMenu('Nhóm người dùng', 'permission/group')->setIcon('group')
+            ->addMenu('Nhóm quyền', 'permission/role')->setIcon('user-md')
         ;
         // Adding settings
 

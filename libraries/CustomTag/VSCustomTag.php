@@ -2,7 +2,7 @@
 
 class VSCustomTag
 {
-    protected static $__jsonPath = VS_CONFIG_PATH . 'customtags' . JSON_EXT;
+    private static $__jsonPath = VS_CONFIG_PATH . 'customtags' . JSON_EXT;
     private static $__customTagPath = VS_THEME_PATH.'customtags'.DS;
 
     private static function __getTokenClass($class) {
@@ -23,7 +23,7 @@ class VSCustomTag
             // Require file
             require_once self::$__customTagPath.$tag.DS.$tokenClass.PHP_EXT;
             require_once self::$__customTagPath.$tag.DS.$nodeClass.PHP_EXT;
-            
+
             $twig->addTokenParser(new $tokenClass());
         }
     }
