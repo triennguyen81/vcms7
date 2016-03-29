@@ -28,15 +28,16 @@ class VSAdminmenuModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function move($id = 0, $order = 0) {
+    public function move($id = 0, $parentId = 0, $order = 0) {
         if(empty($id)) {
             throw new VSException(__METHOD__." - Menu id cannot be empty");
         }
         $order = intval($order);
         $item = $this->getItem($id);
+        $item->setParentId($parentId);
 
         $data = $this->get(array(),array(
-            $this->_fieldPrefix.'parent_id' => 0,
+            $this->_fieldPrefix.'parent_id' => $item->getParentId(),
             $this->_fieldPrefix.'status' => 1,
         ),"ORDER BY ".$this->_fieldPrefix."order LIMIT ".intval($order).",1");
 
@@ -51,7 +52,10 @@ class VSAdminmenuModel extends VSModelBackend
         }
 
         $result = $this->update(
-            array($this->_fieldPrefix.'order' => $item->getOrder()),
+            array(
+                $this->_fieldPrefix.'order' => $item->getOrder(),
+                $this->_fieldPrefix.'parent_id' => $item->getParentId(),
+            ),
             array($this->_primaryKey => $item->getId())
         );
 

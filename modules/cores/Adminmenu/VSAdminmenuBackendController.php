@@ -30,9 +30,10 @@ class VSAdminmenuBackendController extends VSControllerBackend
     public function postMove() {
         $id = $this->request->post('item_id');
         $order = $this->request->post('order');
+        $parentId = $this->request->post('parent_id');
 
         try {
-            $this->model->move($id,$order);
+            $this->model->move($id,$parentId,$order);
             echo "true";
         }
         catch(VSException $e) {

@@ -39,9 +39,6 @@ class VSMenu extends VSBinaryTree {
 	            $node = $this->_items[$id];
 	            $node->setLevel($level-1);
 	            $menuItems[$id] = $node;
-				if($level > 1) {
-					$menuItems[$node->getParentId()]->setHasChildren();
-				}
 	        }
 
             $view = VSView::getInstance();
