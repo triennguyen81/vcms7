@@ -72,9 +72,6 @@ class VSCategory extends VSBinaryTree
                 $node->setLevel($level - 1);
                 $node->setKey($categoryName);
                 $categoryItems[$id] = $node;
-                if ($level > 1) {
-                    $categoryItems[$node->getParentId()]->setHasChildren();
-                }
             }
 
             $view = VSView::getInstance();
