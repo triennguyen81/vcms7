@@ -1,6 +1,7 @@
 <?php
 /**
  * Class VSArticlePublicController
+ * @author Nam Nguyen (nam.nv@vietsol.net)
  */
 
 class VSArticlePublicController extends VSControllerPublic
