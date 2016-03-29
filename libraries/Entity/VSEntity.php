@@ -99,6 +99,11 @@ class VSEntity
         return false;
     }
 
+    /**
+     * Get public real path of entity
+     * @return string - The public real path of entity.
+     * @author BabyWolf (Tony Nguyen)
+     */
     public function getRealPath()
     {
         $path = VSPath::getInstance();
@@ -108,9 +113,14 @@ class VSEntity
             return $realPath;
         }
 
-        $actionName = VSSetting::s('path_detail_action', 'detail');
-        $path->setActionName($actionName);
-        $realPath = strtolower($this->getModuleName()) . "/" . $actionName . "/" . $this->getId();
+        $actionName = $path->getActionName();
+        $moduleName = "";
+        if(VSVirtual::getInstance()->isInVirtualApp()) {
+            $moduleName = VSVirtual::getInstance()->getModuleName();
+        }
+        else $moduleName = $this->getModuleName();
+
+        $realPath = strtolower($moduleName) . "/" . $actionName . "/" . $this->getId();
 
         return $realPath;
     }

@@ -14,6 +14,10 @@ class VSPath extends VSModelBackend
     private $__aliasPaths   = array();
     private $__actionName   = "detail";
 
+    public function getActionName() {
+        return $this->__actionName;
+    }
+
     public function setActionName($name)
     {
         $this->__actionName = $name;
@@ -195,6 +199,12 @@ class VSPath extends VSModelBackend
         return true;
     }
 
+    /**
+     * Build item slug by slug format.
+     * @param  VSEntity $entity - Entity to build its slug.
+     * @return string         - The built slug.
+     * @author BabyWolf (Tony Nguyen)
+     */
     private function __buildItemSlug($entity) {
         $slugFormat  = VSSetting::s('seo_slug_format', "%detail%/%itemname%");
         $categoryVar = "%category%";
@@ -216,8 +226,13 @@ class VSPath extends VSModelBackend
         }
         if($this->__hasVar($slugFormat,$detailVar)) {
             // Module name
-            $moduleSlug = VSString::slugify($entity->getModuleName());
-            $detailSlug = $moduleSlug . "/" . $this->__actionName;
+            $moduleName = "";
+            if(VSVirtual::getInstance()->isInVirtualApp()) {
+                $moduleName = VSVirtual::getInstance()->getModuleName();
+            }
+            else $moduleName = $entity->getModuleName();
+
+            $detailSlug = strtolower($moduleName) . "/" . $this->__actionName;
             $replaceFormat[$detailVar] = $detailSlug;
         }
         if($this->__hasVar($slugFormat,$itemVar)) {
