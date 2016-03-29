@@ -18,6 +18,15 @@
     border:1px dashed #f00;
     margin-bottom: 2px;
 }
+.hint-disallow {
+    background-color: #f00;
+    border-color: #fff;
+    text-align: center;
+}
+.hint-allow {
+    background-color: #f4f4f4;
+    border-color: #f00;
+}
 </style>
 <ul class="sidebar-menu" id="sidebar-menu">
     {% for menu in MENU %}

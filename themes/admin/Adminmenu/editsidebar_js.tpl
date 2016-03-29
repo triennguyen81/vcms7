@@ -6,20 +6,21 @@ var options = {
     hintClass: 'menu-item-hint',
     hintWrapperClass: 'menu-hint-wrapper',
     isAllowed: function( cEl, hint, target )
-    {console.log(hint.parents('li').data('module'));
+    {
         // Be carefull if you test some ul/ol elements here.
         // Sometimes ul/ols are dynamically generated and so they have not some attributes as natural ul/ols.
         // Be careful also if the hint is not visible. It has only display none so it is at the previouse place where it was before(excluding first moves before showing).
-        if( typeof target.data('module') !== 'undefined')
+        if(!hint.parent().is('ul#sidebar-menu'))
         {
-            hint.css('background-color', '#f00');
-            hint.css('border-color', '#fff');
+            hint.removeClass('hint-allow');
+            hint.addClass('hint-disallow');
             return false;
         }
         else
         {
-            hint.css('background-color', '#f4f4f4');
-            hint.css('border-color', '#f00');
+            hint.removeClass('hint-disallow');
+            hint.addClass('hint-allow');
+            // hint.html('');
             return true;
         }
     },
