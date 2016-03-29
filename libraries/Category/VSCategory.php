@@ -56,13 +56,13 @@ class VSCategory extends VSBinaryTree
 
     public function render($categoryName = "", $templateName = "")
     {
-        $menuKey = strtolower(preg_replace('~[^a-z0-9]+~i', '', $categoryName));
+        $categoryKey = strtolower(preg_replace('~[^a-z0-9]+~i', '', $categoryName));
 
         try {
-            $menu   = $this->getMenuByKey($menuKey, true);
+            $menu   = $this->getMenuByKey($categoryKey, true);
             $levels = $this->_getLevels($menu->getId());
 
-            $menuItems = array();
+            $categoryItems = array();
             foreach ($levels as $id => $level) {
                 if ($id == $menu->getId()) {
                     continue;
@@ -71,16 +71,17 @@ class VSCategory extends VSBinaryTree
                 $node = $this->_items[$id];
                 $node->setLevel($level - 1);
                 $node->setKey($categoryName);
-                $menuItems[$id] = $node;
+                $categoryItems[$id] = $node;
+                if ($level > 1) {
+                    $categoryItems[$node->getParentId()]->setHasChildren();
+                }
             }
 
             $view = VSView::getInstance();
 
-            if (empty($templateName)) {
-                $templateName = "Category/category";
-            }
+            $templateName = "Category/".$categoryName;
 
-            $view->renderFile($templateName, array('menuitems' => $menuItems));
+            $view->renderFile($templateName, array('menuitems' => $categoryItems));
         } catch (VSException $e) {
             return;
         }

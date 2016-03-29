@@ -78,13 +78,17 @@ class VSControllerBackend extends VSController
         VSRedirect::to($moduleName);
     }
 
-    public function postMultiUpdate($urlSuffix = '')
+    public function postMultiUpdate($urlSuffix = '', $model = '')
     {
         $postData = $this->request->post();
 
+        if (empty($model) || !($model instanceof VSModel)) {
+            $model = $this->model;
+        }
+
         if (isset($postData['action_multi_change_order'])) {
             foreach ($postData['hdId'] as $k => $v) {
-                $this->model->updateOrder(intval($v), intval($postData['chkOrder'][$k]));
+                $model->updateOrder(intval($v), intval($postData['chkOrder'][$k]));
             }
 
             $this->setMessage($this->lang->t('global_multi_change_order_success', "Cập nhập thứ tự thành công."));
@@ -92,7 +96,7 @@ class VSControllerBackend extends VSController
 
         if (isset($postData['action_multi_delete'])) {
             foreach ($postData['chkId'] as $k => $v) {
-                $this->model->delete($v);
+                $model->delete($v);
             }
 
             $this->setMessage($this->lang->t('global_multi_delete_success', "Xóa các đối tượng đã chọn thành công."));
@@ -141,12 +145,12 @@ class VSControllerBackend extends VSController
         try {
             $this->model->updateField($id, $name, $value);
             VSJson::response(array(
-                'status' => 'success'
+                'status' => 'success',
             ));
         } catch (VSException $e) {
             VSJson::response(array(
-                'msg' => $e->message(),
-                'status' => 'error'
+                'msg'    => $e->message(),
+                'status' => 'error',
             ));
         }
     }

@@ -14,41 +14,46 @@
         <div class="box-header with-border">
         	{{ listFileTitle }}
 		</div><!-- .box-header -->
-		<form id="form_popup_multi_update_file_data" method="post" action="{{ MODULE_URL }}popUpMultiUpdate/{{ dataUrl }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
+		<form id="form_popup_multi_update_file_data" method="post" action="{{ MODULE_URL }}popUpMultiUpdateData/{{ dataUrl }}/folder/{{ indexFolder.getId }}" enctype="multipart/form-data">
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
 					<th><input id="chk_all_file_data" name="chkAll" class="minimal" type="checkbox"></th>
 					<th></th>
-					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
-					<th>{{ LANG.t('global_type', 'Type') }}</th>
-					<th>{{ LANG.t('global_size', 'Size') }}</th>
-					<th>{{ LANG.t('global_date', 'Date') }}</th>
-					<th>{{ LANG.t('global_action', 'Action') }}</th>
+					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'Tên file') }}</th>
+					<th>{% lang global_type = 'Loại' %}</th>
+					<th>{% lang global_size = 'Dung lượng' %}</th>
+					<th>{% lang global_date_created = 'Ngày tạo' %}</th>
+					<th>{% lang global_order = 'Thứ tự' %}</th>
+					<th>{% lang global_action = 'Thao tác' %}</th>
 				</tr>
-				{% for file in itemData %}
+				{% for fileDataId,item in itemData %}
 					<tr>
 						<td>
-							<input name="chkId[]" class="minimal chk_file_data" type="checkbox" value="{{ file.getId }}">
+							<input name="chkId[]" class="minimal chk_file_data" type="checkbox" value="{{ fileDataId }}">
 						</td>
 						<td class="file_image">
-							<img src="{{ file.getImageThumbUrl(45, 30) }}" alt="{{ file.getName }}">
+							<img src="{{ item.file.getImageThumbUrl(45, 30) }}" alt="{{ item.file.getName }}">
 						</td>
-						<td>{{ file.getName }}</td>
-						<td>{{ file.getExtension }}</td>
-						<td>{{ file.getSizeFormatBytes }}</td>
-						<td>{{ file.getDateTimeCreated }}</td>
+						<td>{{ item.file.getName }}</td>
+						<td>{{ item.file.getExtension }}</td>
+						<td>{{ item.file.getSizeFormatBytes }}</td>
+						<td>{{ item.file.getDateTimeCreated }}</td>
+						<td>
+                            <input name="chkOrder[]" type="text" class="form-control" value="{{ item.order }}" style="width: 60px" />
+                            <input name="hdId[]" type="hidden" class="form-control" value="{{ fileDataId }}" />
+                        </td>
 						<td>
 							<div class="btn-group pull-right">
-								{% if file.getImageUrl %}
-									<a href="{{ file.getImageUrl }}" class="btn btn-success" data-toggle="lightbox" data-gallery="file_data_images" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
+								{% if item.file.getImageUrl %}
+									<a href="{{ item.file.getImageUrl }}" class="btn btn-success" data-toggle="lightbox" data-gallery="file_data_images" data-title="{{ item.file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 										<i class="fa fa-eye"></i>
 									</a>
 								{% endif %}
-								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
+								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ item.file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
 									<i class="fa fa-edit "></i>
 								</a>
-								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}popUpDeleteData/{{ file.getId }}/folder/{{ file.getCategoriesId }}/{{ dataUrl }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}popUpDeleteData/{{ item.file.getId }}/folder/{{ item.file.getCategoriesId }}/{{ dataUrl }}" data-objname="{{ item.file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
 							</div>
@@ -59,8 +64,11 @@
 		</div><!-- .box-body -->
 		<div class="box-footer">
 			<div class="btn-group">
-				<button name="action_multi_delete_data" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_button_delete_title', "Xóa hết các mục đã chọn") }}">
-                	<i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}
+				<button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang global_button_order_title = "Cập nhật thứ tự" %}">
+					<i class="fa fa-sort-numeric-asc"></i> {% lang global_button_order = "Sắp xếp" %}
+				</button>
+				<button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang global_button_delete_title = "Xóa hết các mục đã chọn" %}">
+                	<i class="fa fa-remove"></i> {% lang global_button_delete = "Xóa" %}
                 </button>
             </div>
 		</div><!-- .box-footer -->
@@ -96,11 +104,11 @@
 				<tr>
 					<th><input id="chk_all_file" name="chkAll" class="minimal" type="checkbox"></th>
 					<th></th>
-					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
-					<th>{{ LANG.t('global_type', 'Type') }}</th>
-					<th>{{ LANG.t('global_size', 'Size') }}</th>
-					<th>{{ LANG.t('global_date', 'Date') }}</th>
-					<th>{{ LANG.t('global_action', 'Action') }}</th>
+					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'Tên file') }}</th>
+					<th>{% lang global_type = 'Loại' %}</th>
+					<th>{% lang global_size = 'Dung lượng' %}</th>
+					<th>{% lang global_date_created = 'Ngày tạo' %}</th>
+					<th>{% lang global_action = 'Thao tác' %}</th>
 				</tr>
 				{% if not isRoot %}
 					<tr>
@@ -108,7 +116,7 @@
 						<td colspan="6">
 							<a href="{{ url }}/folder/{{ indexFolder.getParentId }}">
 								<i class="fa fa-long-arrow-left fa-3x"></i><br/>
-								{{ LANG.t('global_back', 'Quay lại')}}
+								{% lang global_back = 'Quay lại' %}
 							</a>
 						</td>
 					</tr>

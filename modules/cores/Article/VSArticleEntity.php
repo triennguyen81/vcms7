@@ -28,7 +28,7 @@ class VSArticleEntity extends VSEntity
 
     public function getLink()
     {
-        return BASE_URL . "article/detail/" . $this->getSlug();
+        return BASE_URL . "article/detail/".$this->getSlug();
     }
 
     public function getDate()

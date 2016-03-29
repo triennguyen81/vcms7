@@ -8,6 +8,7 @@
                 </nav><!-- #max-menu-page -->
 
                 {{ CATEGORY.render('product') }}
+                {{ CATEGORY.render('article') }}
 
                 <nav id="nav-menu-page" class="visible-sm visible-xs">
                     <div class="but" data-toggle="offcanvas" data-target="#min-menu-page" data-canvas="body">
