@@ -40,13 +40,7 @@ class VSRedirect
     public static function to($path)
     {
         // Checking for virtual module
-        if(VSVirtual::getInstance()->isInVirtualApp()) {
-            $moduleName = VSString::getFirstElement($path);
-            $replace = VSRequest::vs(0);
-            if($replace != $moduleName && !empty($replace)) {
-                $path = str_replace($moduleName,$replace,$path);
-            }
-        }
+        $path = VSVirtual::getInstance()->translatePath($path);
 
         if (strpos($path, VSRequest::scheme(), 0)) {
             header("location: " . $path);

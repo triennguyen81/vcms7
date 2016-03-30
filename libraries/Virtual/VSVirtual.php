@@ -33,11 +33,36 @@ class VSVirtual extends VSModelBackend
     }
 
     /**
+     * Translate path if request is in virtual application.
+     * @param  string $path - Path to translate.
+     * @return string       - Path after translated.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function translatePath($path = "") {
+        // If path is empty, nothing to translate
+        if(empty($path)) return $path;
+        // Checking if request is in virtual app
+        if($this->isInVirtualApp()) {
+            // Get module name from path
+            $moduleName = VSString::getFirstElement($path);
+            $aliasModules = VSModule::getAlias();
+            // If path is not module that allow to be alias, don't translate
+            if(!in_array($moduleName,$aliasModules)) return $path;
+            // Get module from request
+            $requestModule = VSRequest::vs(0);
+            if($requestModule != $moduleName && !empty($requestModule)) {
+                $path = str_replace($moduleName,$requestModule,$path);
+            }
+        }
+
+        return $path;
+    }
+    /**
      * Checking if view file for virtual module is exist.
      * If yes, return virtual module, else return passed module.
-     * @param  string $moduleName   Module name to check.
-     * @param  string $functionName Function name to check.
-     * @return string               Module name after checking.
+     * @param  string $moduleName   - Module name to check.
+     * @param  string $functionName - Function name to check.
+     * @return string               - Module name after checking.
      * @author BabyWolf (Tony Nguyen)
      */
     public function translateView($moduleName="",$functionName="") {
