@@ -9,10 +9,11 @@ class VSSetting extends VSModelBackend
 {
     protected $_tableName      = TABLE_PREFIX . 'settings';
     protected $_primaryKey     = 'settings_id';
+    protected $_fieldPrefix    = 'settings_';
     private static $__settings = array();
     private static $__instance = null;
 
-    protected static $_settingPath = VS_CONFIG_PATH.'setting'.DS;
+    protected static $_settingPath = VS_CONFIG_PATH . 'setting' . DS;
 
     /**
      * getInstance
@@ -31,7 +32,7 @@ class VSSetting extends VSModelBackend
     {
         parent::__construct();
 
-        // $this->_entity = VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 
     public function checkKeyExist($key)
@@ -261,6 +262,14 @@ class VSSetting extends VSModelBackend
     {
         return $this->deleteByWhere(
             array('settings_key' => $key)
+        );
+    }
+
+    public function getByKey($key)
+    {
+        $item = $this->get(
+            array($this->_primaryKey),
+            array($this->_fieldPrefix . 'key' => $key)
         );
     }
 }
