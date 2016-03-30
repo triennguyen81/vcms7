@@ -52,8 +52,8 @@
                       </div>
                       <div class="form-group">
                           <label for="projects_categories">{% lang project_categories = "Lĩnh vực" %} <small class="label bg-red"></small></label>
-                          {% set catprefix = 'projects_' %}
-                          {% include 'Category/checklist.tpl' %}
+                          {% set fieldName = 'projects_labels' %}
+                          {% include 'Label/checklist.tpl' %}
                       </div>
                       <div class="form-group">
                           <label>{% lang project_status = "Trạng thái" %}</label>

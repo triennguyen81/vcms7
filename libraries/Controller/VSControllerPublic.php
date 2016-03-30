@@ -25,7 +25,6 @@ class VSControllerPublic extends VSController
         parent::__construct();
         $this->module  = VSModel::getInstance()->load('VSModuleModel');
         $this->lang    = VSLanguagePublic::getInstance();
-        $this->setting = VSSetting::getInstance();
 
         $publicTheme     = $this->setting->s('global_public_theme', 'public');
         $publicThemePath = VS_THEME_PATH . $publicTheme . '/';

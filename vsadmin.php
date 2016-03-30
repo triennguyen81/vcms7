@@ -9,14 +9,12 @@ define('VS_ADMIN', true);
 //Load file main
 require 'main.php';
 
-//Backend
-//VSModel::getInstance()->load('VSSettingModel', null, 'init');
+// Get controller & action
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
-
+// If null, set them to default controller & action
 $controllerName = $controllerName ? $controllerName : 'VSAdminBackendController';
 $actionName     = $actionName ? $actionName : 'index';
-// echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
 
 // Check admin login
 $admin       = VSAdmin::getInstance();
@@ -58,7 +56,7 @@ if ($adminLoginStatus === true) {
             $actionName = $moduleName;
         }
         else {
-            VSControllerBackend::getInstance()->setErrors(sprintf(VSLanguageBackend::getInstance()->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
+            VSController::getInstance()->setErrors(sprintf(VSLanguageBackend::getInstance()->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
             if ($loggedAdmin->hasPermission('module/install')) {
                 VSRedirect::to('module/install');
             } else {

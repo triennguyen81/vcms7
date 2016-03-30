@@ -35,7 +35,8 @@ class VSFileDataModel extends VSModelBackend
             array(
                 $this->_fieldPrefix . 'object_type' => $model,
                 $this->_fieldPrefix . 'item_id'     => $id,
-            )
+            ),
+            'ORDER BY ' . $this->_fieldPrefix . 'order DESC'
         );
         $modelFile = VSModel::getInstance()->load($this, 'VSFileModel');
         $data      = array();
