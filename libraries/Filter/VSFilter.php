@@ -2,7 +2,8 @@
 /**
  * Class VSFilter
  */
-require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Filter' . PHP_EXT;
+// Commented by Tony Nguyen, this should be implemented in autoLoader
+// require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Filter' . PHP_EXT;
 
 class VSFilter
 {

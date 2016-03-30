@@ -2,11 +2,30 @@
 /**
  * Class VSFile
  */
-require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'FS' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Excel' . DS . 'PHPExcel' . PHP_EXT;
 
-class VSFile
+class VSFile implements VSInterfaceLibrary
 {
+    /**
+     * Autoloader implement. @see VSInterfaceLibrary
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function autoLoader() {
+        $vendors = array(
+            'PHPExcel' => VS_VENDOR_PATH . 'Excel' . DS . 'PHPExcel' . PHP_EXT,
+            'FS' => VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'FS' . PHP_EXT
+        );
+
+        spl_autoload_register(function($name) {
+            if(isset($vendors[$name])) {
+                require_once $vendors[$name];
+            }
+        });
+    }
+
+    public function __construct() {
+        $this->autoLoader();
+    }
+
     public static function create($folder, $mode = 0777, $recursive = true)
     {
         mkdir($folder, $mode, $recursive);
@@ -21,7 +40,7 @@ class VSFile
     public static function getClassPath($className = "")
     {
         if(empty($className)) return "";
-        
+
         $reflector = new ReflectionClass($className);
         return $reflector->getFileName();
     }

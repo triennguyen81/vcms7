@@ -38,16 +38,22 @@ class VSConfig {
 			try {
 				// Added by Tony Nguyen
 				return self::load($property, $path)->get((!empty($args[1]) ? $args[1] : null), $args[0]);
-			} catch (Exception $e) {
-				return null;
+			} catch (VSException $e) {
+				throw $e;
+			}
+			catch(Exception $e) {
+				throw new VSException(__METHOD__.$e->getMessage());
 			}
 		}
 		if (substr($method, 0, 3) == 'set') {
 			try {
 				self::load($property, $path)->set((!empty($args[2]) ? $args[2] : null), $args[0], $args[1]);
 				self::load($property, $path)->save();
-			} catch (Exception $e) {
-				return null;
+			} catch (VSException $e) {
+				throw $e;
+			}
+			catch(Exception $e) {
+				throw new VSException(__METHOD__.$e->getMessage());
 			}
 		}
 	}
@@ -57,8 +63,8 @@ class VSConfig {
 			try {
 				self::$__configs[$key] = new ConfigLite($path);
 			} catch (Exception $e) {
-				VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - " . $e->getMessage() . ": " . __LINE__);
-				return null;
+				// Catch the loading exception
+				throw new VSException(__METHOD__.$e->getMessage());
 			}
 		}
 

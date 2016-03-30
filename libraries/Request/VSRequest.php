@@ -3,10 +3,7 @@
  * Class VSRequest
  */
 
-require_once VS_VENDOR_PATH . 'Requests' . DS . 'library' . DS . 'Requests' . PHP_EXT;
-Requests::register_autoloader();
-
-class VSRequest
+class VSRequest implements VSInterfaceLibrary
 {
     private static $__instance = null;
     private static $__vs       = null;
@@ -79,6 +76,25 @@ class VSRequest
     public function __construct()
     {
         self::__setVS();
+        $this->autoLoader();
+    }
+
+    public function autoLoader() {
+        $vendors = array(
+            'Requests' => VS_VENDOR_PATH . 'Requests' . DS . 'library' . DS . 'Requests' . PHP_EXT
+        );
+        
+        spl_autoload_register(function($name) {
+            if(isset($vendors[$name])) {
+                require_once $vendors[$name];
+            }
+
+            switch($name) {
+                case 'Requests':
+                    Requests::register_autoloader();
+                    break;
+            }
+        });
     }
 
     /**
