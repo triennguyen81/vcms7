@@ -33,7 +33,8 @@ class VSController
      */
     public function __construct()
     {
-        $this->validate = VSValidate::getInstance();
+        if(VSRequest::method()=='POST')
+            $this->validate = VSValidate::getInstance();
         $this->request  = VSRequest::getInstance();
         $this->session  = VSSession::getInstance();
         $this->setting = VSSetting::getInstance();

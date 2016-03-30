@@ -83,8 +83,8 @@ class VSRequest implements VSInterfaceLibrary
         $vendors = array(
             'Requests' => VS_VENDOR_PATH . 'Requests' . DS . 'library' . DS . 'Requests' . PHP_EXT
         );
-        
-        spl_autoload_register(function($name) {
+
+        spl_autoload_register(function($name) use ($vendors) {
             if(isset($vendors[$name])) {
                 require_once $vendors[$name];
             }
