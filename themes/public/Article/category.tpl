@@ -27,7 +27,7 @@
                 <div class="col-md-3 col-sm-6 wrap-news-item">
                     <div class="news-item">
                         <a class="img" href="{{ row.getLink }}" title="{{ row.getTitle }}">
-                            <img class="img-responsive img-full" src="{{ PUBLIC_ASSETS_URL }}img/news/01.jpg"/>
+                            <img class="img-responsive img-full" src="{{ listImages[key].getName }}"/>
                             <h2 class="title">{{ row.getTitle }}</h2>
                         </a>
                         <div class="date"><i class="fa fa-calendar-check-o"></i> {{ row.getDate }}</div>
@@ -37,8 +37,6 @@
                         </div>
                     </div><!-- .news-item -->
                 </div><!-- .wrap-news-item -->
-
-                <div class="clearfix visible-sm" bd-if="!($k%2)"></div>
             {% endfor %}
         </div><!-- .row -->
     </main>
