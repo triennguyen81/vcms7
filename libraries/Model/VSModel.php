@@ -219,7 +219,7 @@ class VSModel
     protected function get($columns = array(), $where = array(), $sql = '')
     {
         if (!empty($this->_entity) && defined('VS_ADMIN')
-        && !$this instanceof VSBinaryTree) {
+            && !$this instanceof VSBinaryTree) {
             if ($this->_entity->hasField('virtual')) {
                 $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
             }
@@ -447,7 +447,7 @@ class VSModel
             } else {
                 $callerClass = get_class($argument);
                 // Adding to call real modal
-                if (strpos($callerClass,'Virtual') === false) {
+                if (strpos($callerClass, 'Virtual') === false) {
                     $callerClass = str_replace('Virtual', '', $callerClass);
                 }
 
@@ -457,7 +457,7 @@ class VSModel
         }
 
         if (!file_exists($modelPath)) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not locate model file: " . $modelPath);
+            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Could not locate model file: " . $modelPath);
         }
 
         $model = VSLoad::getInstance()->load($loadClass, $modelPath);
