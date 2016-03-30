@@ -29,7 +29,7 @@ class VSVirtual extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
+        // $this->_entity = VSEntity::getInstance()->load($this);
     }
 
     /**
@@ -132,6 +132,7 @@ class VSVirtual extends VSModelBackend
         if(empty($data)) {
             throw new VSException("Không tìm thấy đối tượng với class được truyền vào",'virtual_get_class_error');
         }
+        $this->_entity = VSEntity::getInstance()->load($this);
         $item = $this->_entity->init(current($data));
         $this->_items[$item->getId()] = $item;
 

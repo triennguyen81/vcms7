@@ -145,7 +145,7 @@ class VSModule extends VSModelBackend {
 
 	public function __construct() {
 		parent::__construct();
-
-		$this->_entity = VSEntity::getInstance()->load($this);
+        // No need entity here
+		// $this->_entity = VSEntity::getInstance()->load($this);
 	}
 }
