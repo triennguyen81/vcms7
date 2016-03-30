@@ -420,7 +420,11 @@ class VSFileBackendController extends VSControllerBackend
             $mainModel = VSModel::getInstance()->load(VSModel::parse($arrModel[0]));
             $itemModel = VSModel::getInstance()->load($mainModel, VSModel::parse($arrModel[1]));
         } else {
-            $itemModel = VSModel::getInstance()->load(VSModel::parse($arrModel[0]));
+            try {
+                $itemModel = VSModel::getInstance()->load(VSModel::parse($arrModel[0]));
+            } catch (VSException $e) {
+                $itemModel = ('VS' . $arrModel[0])::getInstance();
+            }
         }
 
         $objItem = $itemModel->getItem($itemId);
