@@ -15,7 +15,7 @@ class VSFile implements VSInterfaceLibrary
             'FS' => VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'FS' . PHP_EXT
         );
 
-        spl_autoload_register(function($name) {
+        spl_autoload_register(function($name) use ($vendors) {
             if(isset($vendors[$name])) {
                 require_once $vendors[$name];
             }

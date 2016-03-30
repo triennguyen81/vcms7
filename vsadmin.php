@@ -46,7 +46,7 @@ if ($adminLoginStatus === true) {
 
     // Check if module is installed
     $moduleName  = VSRequest::vs(0);
-    if (!VSModule::checkInstall($moduleName)
+    if (!VSModule::getInstance()->checkInstall($moduleName)
         && $controllerName != 'VSAdminBackendController'
         && $controllerName != 'VSModuleBackendController') {
         // If requested module is not installed
