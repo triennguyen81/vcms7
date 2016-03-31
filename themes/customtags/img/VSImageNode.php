@@ -38,6 +38,6 @@ class VSImageNode extends \Twig_Node
         $params = func_get_args();
         $key    = $params[0];
 
-        echo VSSetting::getInstance()->s($key, $value);
+        VSSetting::getInstance()->s($key);
     }
 }

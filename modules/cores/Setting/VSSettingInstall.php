@@ -59,7 +59,7 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('created_at')->setDateTime()->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')->notNull()
             ->addColumn('updated_at')->setDateTime()->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')->notNull()
             ->addIndex('key')->unique()
-            ->addIndex(array('setting_groups_id', 'module_class', 'type'))
+            ->addIndex('setting_groups_id')
             ->addForeignKey('setting_groups_id', 'id', 'setting_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
     }
