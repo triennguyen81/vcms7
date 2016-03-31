@@ -268,5 +268,11 @@ class VSSetting extends VSModelBackend
             array($this->_primaryKey),
             array($this->_fieldPrefix . 'key' => $key)
         );
+
+        if (isset($item[0][$this->_primaryKey]) && !empty($item[0][$this->_primaryKey])) {
+            return $this->getItem($item[0][$this->_primaryKey]);
+        }
+
+        return false;
     }
 }
