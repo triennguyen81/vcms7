@@ -106,8 +106,6 @@ class VSSetting extends VSModelBackend
         if (!$queryResult) {
             self::getInstance()->insert(array(
                 'settings_setting_groups_id' => $settingGroupId,
-                // 'settings_module_class'      => $module,
-                // 'settings_type'              => $type,
                 'settings_key'               => $key,
                 'settings_value'             => $value,
             ));
@@ -177,7 +175,6 @@ class VSSetting extends VSModelBackend
             $arrSelect = array(
                 'settings_id',
                 'settings_field_type',
-                'settings_type',
                 'settings_key',
                 'settings_value',
                 'settings_description',
