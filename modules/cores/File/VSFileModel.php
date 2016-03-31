@@ -70,6 +70,14 @@ class VSFileModel extends VSModelBackend
         return $data;
     }
 
+    public function getByData($model, $itemId)
+    {
+        $modelFileData = VSModel::getInstance()->load($this, 'VSFileDataModel');
+        $listFileIds   = $modelFileData->getFileIdByData($model, $itemId);
+
+        return $this->getByListIds($listFileIds);
+    }
+
     public function getByExt($cateId, $listExts)
     {
         $orList = array();

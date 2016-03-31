@@ -262,7 +262,7 @@ class VSSetting extends VSModelBackend
         );
     }
 
-    public function getByKey($key)
+    public function getIdByKey($key)
     {
         $item = $this->get(
             array($this->_primaryKey),
@@ -270,7 +270,7 @@ class VSSetting extends VSModelBackend
         );
 
         if (isset($item[0][$this->_primaryKey]) && !empty($item[0][$this->_primaryKey])) {
-            return $this->getItem($item[0][$this->_primaryKey]);
+            return $item[0][$this->_primaryKey];
         }
 
         return false;
