@@ -17,7 +17,7 @@ $controllerName = $controllerName ? $controllerName : 'VSFrontpagePublicControll
 $actionName     = $actionName ? $actionName : 'home';
 // Check if module is installed
 $moduleName  = VSRequest::vs(0);
-if (!VSModule::publicCheck($moduleName)) {
+if (!VSModule::publicCheck($moduleName) && !empty($moduleName)) {
     // If requested module is not valid for public
     // Check if module is virtual
     if(VSVirtual::getInstance()->publicCheck($moduleName)) {

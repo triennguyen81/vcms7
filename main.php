@@ -39,7 +39,7 @@ include VARDUMP_LIBS_PATH;
 
 //Autoload files class
 spl_autoload_register(function ($className) {
-    $object       = 'vs' . substr($className, 2, strlen($className));
+    // $object       = 'vs' . substr($className, 2, strlen($className));
     $libraryName  = substr($className, 2, strlen($className));
     $libraryNames = array($libraryName);
     $arr          = preg_split('/(?=[A-Z])/', $libraryName);
@@ -48,17 +48,14 @@ spl_autoload_register(function ($className) {
             $libraryNames[] = $value;
         }
     }
+    $libraryNames = array_unique($libraryNames);
     //var_dump($libraryNames);exit;
     foreach ($libraryNames as $key => $libraryName) {
         if (strpos($className, $libraryName)) {
-            $paths = array(
-                VS_LIBS_PATH . $libraryName . DS . $className . PHP_EXT,
-            );
-            foreach ($paths as $value) {
-                if (file_exists($value)) {
-                    include $value;
-                    return;
-                }
+            $path = VS_LIBS_PATH . $libraryName . DS . $className . PHP_EXT;
+            if (file_exists($path)) {
+                include $path;
+                return;
             }
         }
     }
