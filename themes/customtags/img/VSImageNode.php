@@ -39,5 +39,6 @@ class VSImageNode extends \Twig_Node
         $key    = $params[0];
 
         VSSetting::getInstance()->s($key);
+        $settingId = VSSetting::getInstance()->getIdByKey($key);
     }
 }

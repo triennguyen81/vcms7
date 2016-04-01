@@ -5,25 +5,47 @@
 
 class VSFile implements VSInterfaceLibrary
 {
+    protected $_tableName   = TABLE_PREFIX . "files";
+    protected $_primaryKey  = "files_id";
+    protected $_fieldPrefix = "files_";
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->autoLoader();
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
     /**
      * Autoloader implement. @see VSInterfaceLibrary
      * @author BabyWolf (Tony Nguyen)
      */
-    public function autoLoader() {
+    public function autoLoader()
+    {
         $vendors = array(
             'PHPExcel' => VS_VENDOR_PATH . 'Excel' . DS . 'PHPExcel' . PHP_EXT,
-            'FS' => VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'FS' . PHP_EXT
+            'FS'       => VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'FS' . PHP_EXT,
         );
 
-        spl_autoload_register(function($name) use ($vendors) {
-            if(isset($vendors[$name])) {
+        spl_autoload_register(function ($name) use ($vendors) {
+            if (isset($vendors[$name])) {
                 require_once $vendors[$name];
             }
         });
-    }
-
-    public function __construct() {
-        $this->autoLoader();
     }
 
     public static function create($folder, $mode = 0777, $recursive = true)
@@ -39,7 +61,9 @@ class VSFile implements VSInterfaceLibrary
      */
     public static function getClassPath($className = "")
     {
-        if(empty($className)) return "";
+        if (empty($className)) {
+            return "";
+        }
 
         $reflector = new ReflectionClass($className);
         return $reflector->getFileName();
