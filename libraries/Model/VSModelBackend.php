@@ -245,7 +245,8 @@ class VSModelBackend extends VSModel
         if ($result === false) {
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
         }
-        return true;
+        
+        return $value;
     }
 
     /**

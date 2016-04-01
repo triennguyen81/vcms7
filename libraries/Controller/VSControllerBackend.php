@@ -142,10 +142,8 @@ class VSControllerBackend extends VSController
         $value = $this->request->post('value');
 
         try {
-            $this->model->updateField($id, $name, $value);
-            VSJson::response(array(
-                'status' => 'success',
-            ));
+            $newValue = $this->model->updateField($id, $name, $value);
+            VSJson::response(array('value'=> $newValue));
         } catch (VSException $e) {
             VSJson::response(array(
                 'msg'    => $e->message(),

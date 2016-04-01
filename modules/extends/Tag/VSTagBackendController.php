@@ -1,0 +1,147 @@
+<?php
+/**
+ * Class VSTagBackendController
+ * @category Module
+ * @package Tag
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS GroupGroup
+ * @version 1.0
+ */
+class VSTagBackendController extends VSControllerBackend
+{
+    private static $__instance = null;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->model = VSModel::getInstance()->load($this);
+    }
+
+    public function postUpdateField()
+    {
+        $name  = $this->request->post('name');
+        // Normal text update, just pass to parent
+        if($name != 'tags_slug') {
+            parent::postUpdateField();
+            return;
+        }
+
+        $id = $this->request->post('pk');
+        $value = $this->request->post('value');
+        try {
+            $newValue = $this->model->editSlug($id, $value);
+            VSJson::response(array('value'=> $newValue));
+        } catch (VSException $e) {
+            VSJson::response(array('status' => 'error', 'msg' => $e->message()));
+        }
+    }
+
+    public function index()
+    {
+        $list = $this->model->getAll();
+        $this->view->render('Tag/index', array(
+            'list'        => $list,
+        ));
+    }
+
+    public function postIndex()
+    {
+        $data = $this->validate->run($this->request->post(), array(
+            'tags_name'     => 'required',
+            'tags_slug' => 'required',
+        ));
+
+        $list = $this->model->getAll();
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $item = $this->model->getEntity($this->request->post());
+            $this->view->render('Tag/index', array(
+                'data'   => $item,
+                'list'   => $list
+            ));
+            return;
+        }
+
+        try {
+            $id  = $this->model->add($data);
+            $msg = sprintf($this->lang->t('tags_add_success', "Thêm thẻ %s mới thành công!"),$data['tags_name']);
+            $this->setMessage($msg);
+            VSRedirect::to('tag');
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('tag/index', array(
+                'data'   => $this->model->getEntity($data),
+                'list'   => $list
+            ));
+        }
+    }
+
+    public function edit()
+    {
+        $id = $this->request->vs(2);
+
+        try {
+            $data = $this->model->getItem($id);
+            $list = $this->model->getAll();
+            $this->view->render('Tag/index', array(
+                'list'        => $list,
+                'data'        => $data,
+                'edit'        => true,
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('tag');
+        }
+    }
+
+    public function postEdit()
+    {
+        $list = $this->model->getAll();
+
+        $data = $this->validate->run($this->request->post(), array(
+            'tags_name'     => 'required',
+            'tags_slug' => 'required',
+        ));
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->render('Tag/index', array(
+                'data'   => $this->model->getEntity($this->request->post()),
+                'list'   => $list,
+                'edit'   => true
+            ));
+            return;
+        }
+
+        $id    = $data['tags_id'];
+        $title = $data['tags_name'];
+
+        try {
+            $this->model->edit($id, $data);
+            $msg = sprintf($this->lang->t('tags_edit_success', "Thẻ %s (#%d) được cập nhật thành công!"), $title, $id);
+            $this->setMessage($msg);
+            VSRedirect::to('tag');
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('Tag/index', array(
+                'data'   => $data,
+                'list'   => $list,
+                'edit'   => true
+            ));
+        }
+    }
+}

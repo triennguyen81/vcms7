@@ -31,6 +31,12 @@ class VSEntity
     public $listFiles            = array();
     protected $_id               = null;
 
+    /**
+     * Check if entity is in category.
+     * @param  integer $categoryId - Id of category to check.
+     * @return boolean
+     * @author BabyWolf (Tony Nguyen)
+     */
     public function isInCategory($categoryId = 0)
     {
         if (in_array($categoryId, $this->_categoryIds)) {
