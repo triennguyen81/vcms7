@@ -1270,7 +1270,7 @@ class VSInstallerData
             case 'TINYINT':
             case 'SMALLINT':
             case 'MEDIUMIN':
-            case 'BIGINT':$default = intval($value);
+            case 'BIGINT': $default = intval($value);
                 break;
             case 'FLOAT':
             case 'DOUBLE':$default = floatval($value);

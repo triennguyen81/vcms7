@@ -9,6 +9,15 @@ class VSModelBackend extends VSModel
     private $__db;
 
     /**
+     * Get field prefix property
+     * @return string - Field prefix.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function getFieldPrefix() {
+        return $this->_fieldPrefix;
+    }
+
+    /**
      * GetInstance
      * @return $__instance
      */

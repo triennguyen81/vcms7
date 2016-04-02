@@ -56,7 +56,7 @@ class VSKeywordModel extends VSModelBackend
     public function getKeywordEntity($keyword = "") {
         if(empty($keyword)) return false;
 
-        $data = $this->get(array(),array($this->_fieldPrefix.'keyword='.$this->doQuote($keyword)));
+        $data = $this->get(array(),array($this->_fieldPrefix.'keyword' => $keyword));
         if(empty($data)) return false;
 
         $item = clone $this->_entity->init(current($data));

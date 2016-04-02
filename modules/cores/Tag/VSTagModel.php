@@ -32,7 +32,7 @@ class VSTagModel extends VSTag {
      public function getTagEntity($name = "") {
          if(empty($name)) return false;
 
-         $data = $this->get(array(),array($this->_fieldPrefix.'name='.$this->doQuote($name)));
+         $data = $this->get(array(),array($this->_fieldPrefix.'name' => $name));
          if(empty($data)) return false;
 
          $item = clone $this->_entity->init(current($data));

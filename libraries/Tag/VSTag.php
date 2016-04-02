@@ -41,9 +41,24 @@
         return $tags;
      }
 
+     /**
+      * Get most used tags.
+      * @return array - Most used tags.
+      * @author BabyWolf (Tony Nguyen)
+      */
      public function getPopular() {
-        //  $sql = "SELECT t.*,count(to.".$this->_toPrefix."tags_id) FROM ".$_tableName." t"
-        //     " LEFT JOIN ".$this->_toTable." to ON to.".$this->_toPrefix."tags_id = t.".$this->_primaryKey
+        $sql = "SELECT `t`.`".$this->_fieldPrefix."name`, count(`to`.`".$this->_toPrefix."item_id`) as num_used FROM `".$this->_tableName."` `t`".
+            " RIGHT JOIN `".$this->_toTable."` `to` ON `to`.`".$this->_toPrefix.$this->_primaryKey."` = `t`.`".$this->_primaryKey."`".
+            " GROUP BY `to`.`".$this->_toPrefix.$this->_primaryKey."` ORDER BY num_used DESC LIMIT 0, 10";
+
+        $result = $this->query($sql);
+
+        $tags = array();
+        foreach($result as $tag) {
+            $tags[] = $tag[$this->_fieldPrefix.'name'];
+        }
+
+        return $tags;
      }
 
      /**

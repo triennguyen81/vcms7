@@ -49,9 +49,8 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('alias')->setVarchar(1024)->notNull()->addComment('Đường dẫn thay thế')
             ->addColumn('item_slug')->setVarchar(1024)->addComment('Slug item')
             ->addColumn('duplicated_count')->setSmallInt(6)->unsigned()->addComment('Bộ đếm trùng lặp slug')
-            ->addCreatedAt()->addUpdatedAt()
+            ->addColumn('redirect')->setTinyInt(1)->unsigned()->notNull()->defaultValue(0)->addComment('Đường dẫn redirect')
             ->addIndex(array('languages_id', 'real', 'alias'))
-            ->addIndex('real')->unique()
             ->addIndex(array('real','alias','item_slug'))->fullText()
         ;
     }

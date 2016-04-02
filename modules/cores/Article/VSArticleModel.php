@@ -55,7 +55,8 @@ class VSArticleModel extends VSModelBackend
      */
     public function add($data = array()) {
         $this->_noCommit = true;
-
+        parent::setNoCommit();
+        
         $this->start();
         $itemId = parent::add($data);
 
