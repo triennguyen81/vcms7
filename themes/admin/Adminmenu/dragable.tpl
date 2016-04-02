@@ -29,11 +29,12 @@
 }
 </style>
 <ul class="sidebar-menu" id="sidebar-menu">
+    {% include 'Adminmenu/method.tpl' %}
     {% for menu in MENU %}
     {% if ADMIN.hasPermission(menu.getPath) %}
-    <li id="{{ menu.getId }}" data-module="{{ loop.index }}" class="{% if not menu.getPath() %}treeview{% endif %}">
+    <li id="{{ menu.getId }}" data-isparent="{{ menu.hasChild }}" class="{% if menu.hasChild %}active {%endif%}{% if not menu.getPath() %}treeview{% endif %}">
             <div data-id="{{ menu.getId }}">
-                <a href="{% if not menu.getPath() %}#{% else %}{{ BASE_URL }}{{ BASE_ADMIN }}?vs={{ menu.getPath() }}{% endif %}">
+                <a href="#">
                 <i class="fa {{ menu.getIcon() }}"></i> <span>{{ menu.getTitle() }}</span>
                 {% if menu.hasChild() %}<i class="fa fa-angle-left pull-right"></i>{% endif %}
                 </a>
@@ -41,9 +42,9 @@
             {% if menu.hasChild() %}<ul class="treeview-menu">
                 {% for childmenu in menu.getChildren() %}
                 {% if ADMIN.hasPermission(childmenu.getPath) %}
-                <li id="{{ childmenu.getId }}">
+                <li data-ischild="1" id="{{ childmenu.getId }}">
                     <div data-id="{{ childmenu.getId }}">
-                        <a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs={{ childmenu.getPath() }}">
+                        <a href="#">
                             <i class="fa {{ childmenu.getIcon() }}"></i> {{ childmenu.getTitle() }}
                         </a>
                     </div>

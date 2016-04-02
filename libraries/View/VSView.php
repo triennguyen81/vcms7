@@ -10,12 +10,18 @@ require_once VS_VENDOR_PATH . 'Twig' . DS . 'lib' . DS . 'Twig' . DS . 'Autoload
 class VSView
 {
     private static $__instance = null;
+    private static $__path = "";
+
     private static $__loader;
     private static $__templateEngine;
     public static $loadPath      = '';
     public static $hasCache      = 'no';
     private static $__breadcrumb = array();
     public static $output = "";
+
+    public function getPath() {
+        return self::$__path;
+    }
 
     /**
      * GetInstance
@@ -25,6 +31,7 @@ class VSView
     {
         if (self::$__instance === null) {
             self::$__instance = new self($object, $path, $cache);
+            self::$__path = $path;
         }
 
         return self::$__instance;
@@ -123,6 +130,8 @@ class VSView
         // Adding breadcrumb
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
         // load template
+        // Translate module name if this request is in virutal app
+        $moduleName = VSVirtual::getInstance()->translateView($moduleName,$functionName);
         $template = self::$__templateEngine->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);
         // render template
         echo $template->render($viewData);
@@ -256,10 +265,6 @@ class VSView
     }
 
     public function resetPath()
-    {
-    }
-
-    public function getPath()
     {
     }
 

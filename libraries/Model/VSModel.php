@@ -218,7 +218,8 @@ class VSModel
      */
     protected function get($columns = array(), $where = array(), $sql = '')
     {
-        if (!empty($this->_entity) && defined('VS_ADMIN')) {
+        if (!empty($this->_entity) && defined('VS_ADMIN')
+            && !$this instanceof VSBinaryTree) {
             if ($this->_entity->hasField('virtual')) {
                 $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
             }
@@ -235,7 +236,8 @@ class VSModel
     public function getWithFile()
     {
         $list          = $this->get(array(), array(), 'ORDER BY file_types_order');
-        $modelFileData = $this->load($this, 'VSFileDataModel');
+        $modleFile     = $this->load('VSFileModel');
+        $modelFileData = $this->load($modleFile, 'VSFileDataModel');
         $data          = array();
 
         foreach ($list as $k => $v) {
@@ -445,7 +447,7 @@ class VSModel
             } else {
                 $callerClass = get_class($argument);
                 // Adding to call real modal
-                if ($callerClass != 'VSVirtualBackendController') {
+                if (strpos($callerClass, 'Virtual') === false) {
                     $callerClass = str_replace('Virtual', '', $callerClass);
                 }
 
@@ -455,7 +457,7 @@ class VSModel
         }
 
         if (!file_exists($modelPath)) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not locate model file: " . $modelPath);
+            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Could not locate model file: " . $modelPath);
         }
 
         $model = VSLoad::getInstance()->load($loadClass, $modelPath);

@@ -414,6 +414,21 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         $listFolder = $this->modelCategory->getCategoryChildren($indexFolder->getId());
+        $arrModel   = explode('-', $model);
+
+        if (count($arrModel) > 1) {
+            $mainModel = VSModel::getInstance()->load(VSModel::parse($arrModel[0]));
+            $itemModel = VSModel::getInstance()->load($mainModel, VSModel::parse($arrModel[1]));
+        } else {
+            try {
+                $itemModel = VSModel::getInstance()->load(VSModel::parse($arrModel[0]));
+            } catch (VSException $e) {
+                $modelName = 'VS' . $arrModel[0];
+                $itemModel = $modelName::getInstance();
+            }
+        }
+
+        $objItem = $itemModel->getItem($itemId);
 
         switch ($type) {
             case 'image':
@@ -430,8 +445,10 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         $this->view->clearNav();
+        $this->view->addNav($objItem->getTitle() . $objItem->getName());
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"), VSRequest::vs(), 'folder');
         $this->view->render('File/popup', array(
+            'objItem'       => $objItem,
             'items'         => $listFiles,
             'itemData'      => $listFileData,
             'listFolder'    => $listFolder,
@@ -492,6 +509,16 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         VSRedirect::to(VSRequest::vs(0) . "/popup/$type/$model/$itemId/folder/$folderId");
+    }
+
+    public function postPopUpMultiUpdateData()
+    {
+        $type     = VSRequest::vs(2);
+        $model    = preg_replace("/[^a-zA-Z0-9]+/", '', VSRequest::vs(3));
+        $itemId   = intval(VSRequest::vs(4));
+        $folderId = intval(VSRequest::vs(6));
+
+        $this->postMultiUpdate("/popup/$type/$model/$itemId/folder/$folderId", $this->modelData);
     }
 
     public function popUpDeleteData()

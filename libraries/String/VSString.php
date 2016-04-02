@@ -2,17 +2,34 @@
 /**
  * Class VSString
  */
+// Commented by Tony Nguyen, this should be implemented in autoLoader
+// require_once VS_VENDOR_PATH . 'funct' . DS . 'src' . DS . 'Strings' . PHP_EXT;
+// require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Slug' . PHP_EXT;
+// require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Str' . PHP_EXT;
+// require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Ser' . PHP_EXT;
 
-require_once VS_VENDOR_PATH . 'funct' . DS . 'src' . DS . 'Strings' . PHP_EXT;
 require_once VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'Stringy' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Slug' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Str' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Ser' . PHP_EXT;
-use \Stringy\Stringy as S;
+use Stringy\Stringy as S;
 
-class VSString
+class VSString implements VSInterfaceLibrary
 {
     private static $__instance = null;
+
+    /**
+     * Autoloader implement. @see VSInterfaceLibrary
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function autoLoader() {
+        // $vendors = array(
+        //     'Stringy' => VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'Stringy' . PHP_EXT
+        // );
+        //
+        // spl_autoload_register(function($name) {
+        //     if(isset($vendors[$name])) {
+        //         require_once $vendors[$name];
+        //     }
+        // });
+    }
 
     /**
      * GetInstance
@@ -29,7 +46,7 @@ class VSString
 
     public function __construct()
     {
-        // parent::__construct();
+        $this->autoLoader();
     }
 
     /**

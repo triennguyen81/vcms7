@@ -9,10 +9,11 @@ class VSSetting extends VSModelBackend
 {
     protected $_tableName      = TABLE_PREFIX . 'settings';
     protected $_primaryKey     = 'settings_id';
+    protected $_fieldPrefix    = 'settings_';
     private static $__settings = array();
     private static $__instance = null;
 
-    protected static $_settingPath = VS_CONFIG_PATH.'setting'.DS;
+    protected static $_settingPath = VS_CONFIG_PATH . 'setting' . DS;
 
     /**
      * getInstance
@@ -31,7 +32,7 @@ class VSSetting extends VSModelBackend
     {
         parent::__construct();
 
-        $this->_entity = clone VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 
     public function checkKeyExist($key)
@@ -97,7 +98,7 @@ class VSSetting extends VSModelBackend
             ));
         }
 
-        $arrColumns  = array('settings_setting_groups_id', 'settings_module_class', 'settings_value');
+        $arrColumns  = array('settings_setting_groups_id', 'settings_value');
         $arrWhere    = array('settings_key' => $key);
         $queryResult = self::getInstance()->first($arrColumns, $arrWhere);
 
@@ -105,8 +106,6 @@ class VSSetting extends VSModelBackend
         if (!$queryResult) {
             self::getInstance()->insert(array(
                 'settings_setting_groups_id' => $settingGroupId,
-                // 'settings_module_class'      => $module,
-                // 'settings_type'              => $type,
                 'settings_key'               => $key,
                 'settings_value'             => $value,
             ));
@@ -176,7 +175,6 @@ class VSSetting extends VSModelBackend
             $arrSelect = array(
                 'settings_id',
                 'settings_field_type',
-                'settings_type',
                 'settings_key',
                 'settings_value',
                 'settings_description',
@@ -262,5 +260,19 @@ class VSSetting extends VSModelBackend
         return $this->deleteByWhere(
             array('settings_key' => $key)
         );
+    }
+
+    public function getIdByKey($key)
+    {
+        $item = $this->get(
+            array($this->_primaryKey),
+            array($this->_fieldPrefix . 'key' => $key)
+        );
+
+        if (isset($item[0][$this->_primaryKey]) && !empty($item[0][$this->_primaryKey])) {
+            return $item[0][$this->_primaryKey];
+        }
+
+        return false;
     }
 }

@@ -1,33 +1,7 @@
 <?php
 /**
  * Class VSMail
- *
- * A simple PHP wrapper class for sending email using the mail() method.
- *
- * PHP version 5
- *
- * LICENSE: This source file is subject to the MIT license, which is
- * available through the world-wide-web at the following URI:
- * http://github.com/eoghanobrien/php-simple-mail/LICENCE.txt
- *
- * @category  VSMail
- * @package   VSMail
- * @author    Eoghan O'Brien <eoghan@eoghanobrien.com>
- * @copyright 2009 - 2014 Eoghan O'Brien
- * @license   http://github.com/eoghanobrien/php-simple-mail/LICENCE.txt MIT
  * @version   1.5
- * @link      http://github.com/eoghanobrien/php-simple-mail
- */
-
-/**
- * Simple Mail class.
- *
- * @category  VSMail
- * @package   VSMail
- * @author    Eoghan O'Brien <eoghan@eoghanobrien.com>
- * @copyright 2009 - 2014 Eoghan O'Brien
- * @license   http://github.com/eoghanobrien/php-simple-mail/LICENCE.txt MIT
- * @version   1.4
  * @link      http://github.com/eoghanobrien/php-simple-mail
  */
 

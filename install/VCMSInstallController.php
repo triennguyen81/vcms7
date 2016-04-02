@@ -44,7 +44,22 @@ class VCMSInstallController
 
     public function setErrors($errorMsgs = null)
     {
-        VSController::getInstance()->setErrors($errorMsgs);
+        if (empty($errorMsgs)) {
+            return;
+        }
+
+        $storedMsgs = VSSessionFlash::get('errors');
+        if (empty($storedMsgs)) {
+            $storedMsgs = array();
+        }
+
+        if (is_array($errorMsgs)) {
+            $storedMsgs = array_merge($storedMsgs, $errorMsgs);
+        } else {
+            $storedMsgs[] = (string) addslashes($errorMsgs);
+        }
+
+        VSSessionFlash::set('errors', $storedMsgs);
     }
 
     public function __construct()

@@ -37,7 +37,8 @@ class VSVirtualModel extends VSVirtual
         // Begin transaction
         $this->start();
         // Checking if modules has virtual field
-        if(!$parentEntity->hasField('virtual')) {
+        if(!$parentEntity->hasField('virtual')
+        && !$parentModel instanceof VSBinaryTree) {
             // If not, adding it
             $result = $parentModel->addColumn(array(
                 'name' => "virtual",

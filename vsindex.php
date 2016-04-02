@@ -9,11 +9,25 @@ define('VS_VCMS', true);
 //Load main file
 require 'main.php';
 VSPath::getInstance()->check();
-//Public
+// Get controller & action
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
-
+// If null, set them to default controller & action
 $controllerName = $controllerName ? $controllerName : 'VSFrontpagePublicController';
 $actionName     = $actionName ? $actionName : 'home';
-//echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
+// Check if module is installed
+$moduleName  = VSRequest::vs(0);
+if (!VSModule::publicCheck($moduleName) && !empty($moduleName)) {
+    // If requested module is not valid for public
+    // Check if module is virtual
+    if(VSVirtual::getInstance()->publicCheck($moduleName)) {
+        $controllerName = "VSVirtualPublicController";
+        $actionName = $moduleName;
+    }
+    else {
+        // Should be page not found
+        echo "Page not found!";
+        exit();
+    }
+}
 VSController::getInstance()->load($controllerName, $actionName);

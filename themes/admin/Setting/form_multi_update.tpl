@@ -22,7 +22,17 @@
                         {% if s.settings_field_type == 'text' %}
                             <input id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
                         {% endif %}
-                        {% if s.settings_field_type not in ['text', 'textarea'] %}
+                        {% if s.settings_field_type == "textarea" %}
+                            <textarea id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">{{ s.settings_value }}</textarea>
+                        {% endif %}
+                        {% if s.settings_field_type == "image" %}
+                            <div class="input-group-btn pull-left">
+                                <a href="{{ REQUEST.r }}file/popup/image/Setting/{{ s.settings_id }}" class="btn btn-default" data-popup="vsbox" data-type="iframe">
+                                    <i class="fa fa-image"></i>
+                                </a>
+                            </div>
+                        {% endif %}
+                        {% if s.settings_field_type not in ['text', 'textarea', 'image'] %}
                             {% set list = STRING.convertStr2ListOption(s.settings_field_type) %}
                             <select id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">
                                 {% for k, v in list %}
@@ -32,11 +42,10 @@
                                 {% endfor %}
                             </select>
                         {% endif %}
-                        {% if s.settings_field_type == "textarea" %}
-                            <textarea id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">{{ s.settings_value }}</textarea>
-                        {% endif %}
                         <div class="input-group-btn">
-                            <button class="btn btn-success quick_update_single" type="button" value="{{ s.settings_key }}" title="{{ LANG.t('setting_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
+                            {% if s.settings_field_type != "image" %}
+                                <button class="btn btn-success quick_update_single" type="button" value="{{ s.settings_key }}" title="{{ LANG.t('setting_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
+                            {% endif %}
                             <a href="{{ MODULE_URL }}edit/{{ s.settings_id }}" class="btn btn-info" value="{{ s.settings_key }}" title="{{ LANG.t('global_edit',"Sửa") }}"><i class="fa fa-edit"></i></a>
                             <button class="btn btn-danger quick_delete_single" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_quick_delete', "Xóa nhanh cấu hình này") }}"><i class="fa fa-remove"></i></button>
                         </div>

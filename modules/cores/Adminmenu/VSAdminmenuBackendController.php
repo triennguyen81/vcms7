@@ -27,12 +27,34 @@ class VSAdminmenuBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0)."_nav","Quản lý menu admin"),'adminmenu');
     }
 
+    public function postEditTitle() {
+        $name  = $this->request->post('name');
+        $id = $this->request->post('pk');
+        $value = $this->request->post('value');
+
+        try {
+            $item = $this->model->getItem($id);
+            $item->setTitle($value);
+            VSJson::response(array('value'=> $value));
+        } catch (VSException $e) {
+            VSJson::response(array('status' => 'error', 'msg' => $e->message()));
+        }
+    }
+
+    public function changeMethod() {
+        $method = $this->request->get('method');
+        $url = $this->request->get('url');
+        VSSession::set('adminmenu_method',$method);
+        VSRedirect::to($url);
+    }
+
     public function postMove() {
         $id = $this->request->post('item_id');
         $order = $this->request->post('order');
+        $parentId = $this->request->post('parent_id');
 
         try {
-            $this->model->move($id,$order);
+            $this->model->move($id,$parentId,$order);
             echo "true";
         }
         catch(VSException $e) {

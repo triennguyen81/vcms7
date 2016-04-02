@@ -1,9 +1,12 @@
 <?php
 /**
  * Class VSAdmin
+ * @category Library
+ * @package Admin
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS GroupGroup
+ * @version 1.0
  */
-
 class VSAdmin extends VSModelBackend
 {
     protected $_tableName   = TABLE_PREFIX . 'admin';

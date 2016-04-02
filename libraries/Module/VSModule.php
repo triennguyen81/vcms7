@@ -90,6 +90,26 @@ class VSModule extends VSModelBackend {
     }
 
     /**
+     * Check if module is installed and activated for public.
+     * @param $moduleClass (string) - Module name to check.
+     * @return boolean - result if module is valid for public.
+     */
+     public static function publicCheck($moduleClass="") {
+         if (empty($moduleClass)) {
+             return false;
+         }
+
+         $result = self::getInstance()->count(
+             self::getInstance()->_fieldPrefix."class=".self::getInstance()->doQuote(ucfirst($moduleClass))
+             ." AND ".self::getInstance()->_fieldPrefix."is_public=1"
+         );
+
+         if ($result > 0) {
+             return true;
+         }
+     }
+
+    /**
      * Checking if a module is installed.
      * @param $moduleClass (string) - Module name to check.
      * @return boolean - result if module is istalled.
@@ -125,7 +145,7 @@ class VSModule extends VSModelBackend {
 
 	public function __construct() {
 		parent::__construct();
-
-		$this->_entity = VSEntity::getInstance()->load($this);
+        // No need entity here
+		// $this->_entity = VSEntity::getInstance()->load($this);
 	}
 }

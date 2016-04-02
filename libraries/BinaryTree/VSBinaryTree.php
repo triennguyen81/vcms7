@@ -40,7 +40,7 @@ class VSBinaryTree extends VSModelBackend
         if (!empty($this->_items)) {
             reset($this->_items); // Make sure pointer at the first element
             $root = current($this->_items);
-            if (strstr($root->getKey(), "@" . $this->_currentLang)) {
+            if ($root->getKey() == "@" . $this->_currentLang) {
                 return $root->getId();
             }
 
@@ -52,8 +52,8 @@ class VSBinaryTree extends VSModelBackend
         // There is no root? Auto creating it
         if (empty($rootData)) {
             // Get super root
-            $superRoot = $this->__getSuperRoot();
             $rootId    = $this->_appendChild();
+            return $rootId;
         }
 
         $root                         = clone $this->_entity->init(current($rootData));
@@ -167,15 +167,10 @@ class VSBinaryTree extends VSModelBackend
             "ORDER BY " . $this->_fieldPrefix . "left"
         );
 
-        $previousLeft = 0;
         foreach ($treeItemsData as $k => $v) {
             $treeItem                         = clone $this->_entity->init($v);
             $treeIds[]                        = $treeItem->getId();
             $this->_items[$treeItem->getId()] = $treeItem;
-            if($previousLeft == ($treeItem->getLeft()-1)) {
-                $this->_items[$treeItem->getParentId()]->setHasChildren();
-            }
-            $previousLeft = $treeItem->getLeft();
         }
 
         if (count($treeIds) > 0) {
@@ -477,7 +472,8 @@ class VSBinaryTree extends VSModelBackend
     }
 
     /**
-     * Create and append a node as last child of a parent node. If no parent is given, the new node will become the root node.
+     * Create and append a node as last child of a parent node.
+     * If no parent is given, the new node will become the root node.
      * @param $parent_id (int or NULL) - id of parent node
      * @param $data array
      * @return id (int) of new nodenode
@@ -494,7 +490,7 @@ class VSBinaryTree extends VSModelBackend
             if (empty($data)) {
                 $data[$this->_keyField] = '@' . $this->_currentLang;
             }
-            $parentId = $superRoot->getParentId();
+            $parentId = $superRoot->getId();
         } else {
             // Parent Id not null, create last child of parent node
             // First get parent
@@ -505,13 +501,13 @@ class VSBinaryTree extends VSModelBackend
             }
             $parentRight = $parentNode->getRight();
 
-            // Parent is super root? Then this one should be language node
-            if ($parentNode->isSuperRoot()) {
-                if (empty($data)) {
-                    $data[$this->_keyField]              = "@" . $this->_currentLang;
-                    $data[$this->_fieldPrefix . "title"] = "Root";
-                }
-            }
+            // // Parent is super root? Then this one should be language node
+            // if ($parentNode->isSuperRoot()) {
+            //     if (empty($data)) {
+            //         $data[$this->_keyField]              = "@" . $this->_currentLang;
+            //         $data[$this->_fieldPrefix . "title"] = "Root";
+            //     }
+            // }
         }
 
         // Enough parent info, now just start creating node
@@ -537,8 +533,14 @@ class VSBinaryTree extends VSModelBackend
 
         // Updating parent right, just make sure in case there is multiple append childs in one process
         if (!empty($parentId)) {
-            $parentNode = $this->_getNode($parentId);
-            $parentNode->setRight($parentRight + 2);
+            try {
+                $parentNode = $this->_getNode($parentId);
+                $parentNode->setRight($parentRight + 2);
+            }
+            catch(VSException $e) {
+                // Nothing to do, just in case parent id is super root.
+                // $this->__getSuperRoot();
+            }
         }
 
         return $itemId;
