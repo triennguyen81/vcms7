@@ -25,12 +25,18 @@ class VSModel
      * @var boolean
      */
     protected $_multipleCategory = false;
-
     /**
      * Flag to prevent commit of some inside process.
      * @var boolean
      */
     protected $_noCommit = false; // Prevent commit of VSModel & its inheritance in their process
+    /**
+     * Setting no commit property to true.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function setNoCommit() {
+        $this->_noCommit = true;
+    }
 
     /**
      * Check if model support multiple categories

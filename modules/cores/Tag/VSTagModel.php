@@ -7,11 +7,134 @@
  * @copyright 2004-2016 VCMS GroupGroup
  * @version 1.0
  */
-class VSTagModel extends VSModelBackend {
+class VSTagModel extends VSTag {
      private static $__instance = null;
      protected $_tableName      = TABLE_PREFIX . 'tags';
      protected $_primaryKey     = 'tags_id';
      protected $_fieldPrefix    = 'tags_';
+
+     private function __has($name = "") {
+         if(empty($name)) return null;
+
+         $result = $this->count(
+             $this->_fieldPrefix.'name='.$this->doQuote($name)
+         );
+         if($result > 0) return true;
+
+         return false;
+     }
+
+     /**
+      * Get keyword entity from database by keyword.
+      * @param $keyword (string) - keyword to get keyword entity.
+      * @param instance of VSEntity.
+      */
+     public function getTagEntity($name = "") {
+         if(empty($name)) return false;
+
+         $data = $this->get(array(),array($this->_fieldPrefix.'name='.$this->doQuote($name)));
+         if(empty($data)) return false;
+
+         $item = clone $this->_entity->init(current($data));
+
+         $this->_items[$item->getId()] = $item;
+
+         return $item;
+     }
+
+     /**
+      * Adding tags to an object.
+      * @param  string $tagsString - Tag list separated by comma.
+      * @author BabyWolf (Tony Nguyen)
+      */
+     public function addTags($object, $itemId = 0, $tagsString = "") {
+         if (empty($itemId)) {
+             throw new VSException(__METHOD__ . " - Item id cannot be empty to add categories");
+         }
+
+         // Identify class name
+         if (is_object($object)) {
+             $className = get_class($object);
+         } else {
+             $className = $object;
+         }
+
+         $moduleName = VSModule::parse($className);
+         $itemId = intval($itemId);
+
+         // Beginning transaction
+         $this->start();
+         // First deleting current relationship
+         $deleteString = "DELETE FROM " . $this->_toTable . " WHERE " .
+         "`" . $this->_toPrefix . "object_type`= ? AND `" . $this->_toPrefix . "item_id`= ?";
+
+         $result = $this->query($deleteString, array($moduleName, $itemId));
+
+         if ($result === false) {
+             $this->back();
+             throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
+         }
+
+         // Explore tag separated by comma
+         $tags = explode(",",$tagsString);
+
+         // Make array of tags unique
+         $tags = array_unique($tags);
+
+         $path = VSPath::getInstance();
+
+         $data = array(
+             $this->_toPrefix.'object_type' => $moduleName,
+             $this->_toPrefix.'item_id' => $itemId
+         );
+
+         $vlString = array();
+         $values = array();
+         foreach($tags as $tag) {
+             // Ignore tag process if it is empty
+             if(empty($tag)) continue;
+
+             $tag = trim($tag);
+             // Get tag id, first check if tag existed
+             if($this->__has($tag)) {
+                 // Just getting entity and return id
+                 $tagId = $this->getTagEntity($tag)->getId();
+             }
+             else {
+                 // Insert new tag
+                 $tagData = array(
+                     $this->_fieldPrefix.'name' => $tag,
+                     $this->_fieldPrefix.'slug' => $path->doSlug($tag)
+                 );
+                 try {
+                     $tagId = $this->add($tagData);
+                 }
+                 catch(VSException $e) {
+                     $this->back();
+                     throw $e;
+                 }
+             }
+
+             $data[$this->_toPrefix.$this->_primaryKey] = $tagId;
+             $values = array_merge(array_values($data),$values);
+             $vlString[]                               = "(?,?,?)";
+         }
+
+         $sqlString = "INSERT INTO " . $this->_toTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
+         $sqlString .= " VALUES " . implode(",", $vlString);
+
+         $result = $this->query($sqlString, $values);
+         if ($result === false) {
+             $this->back();
+             throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
+         }
+
+         if($this->_noCommit === false) {
+             $this->end();
+         }
+
+         return true;
+     }
 
      /**
       * Overwrite edit method of parent.

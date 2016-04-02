@@ -13,6 +13,59 @@ class VSArticleModel extends VSModelBackend
     protected $_multipleCategory = true;
 
     /**
+     * Overwite edit method of parent.
+     * @param  integer $itemId - Item id to edit.
+     * @param  array   $data   - Data to update.
+     * @return boolean
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function edit($itemId = 0, $data = array()) {
+        $this->_noCommit = true;
+        $itemId = intval($itemId);
+
+        $this->start();
+        parent::edit($data);
+
+        $this->__addTags($itemId, $data[$this->_fieldPrefix.'tags']);
+
+        $this->end();
+
+        return true;
+    }
+
+    /**
+     * Add tags to article.
+     * @param  integer $itemId - Article id to add.
+     * @param  string  $tags   - Tag string separated by comma.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    private function __addTags($itemId=0,$tags="") {
+        if(empty($tags)) return;
+
+        // Adding tags
+        $tagModel = VSModel::getInstance()->load('Tag');
+        $tagModel->setNoCommit();
+        $tagModel->addTags($this, $itemId, $tags);
+    }
+
+    /**
+     * Overwrite add method of parent.
+     * @param  array $data - Data to add.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function add($data = array()) {
+        $this->_noCommit = true;
+
+        $this->start();
+        $itemId = parent::add($data);
+
+        $this->__addTags($itemId, $data[$this->_fieldPrefix.'tags']);
+
+        $this->end();
+
+        return $itemId;
+    }
+    /**
      * GetInstance
      * @return $__instance
      */

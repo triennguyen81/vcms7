@@ -32,7 +32,7 @@ class VSProjectModel extends VSModelBackend
     }
 
     private function __has($code = "",$ignoreId=0) {
-        if(empty($code)) return false;
+        if(empty($code)) return null;
 
         $result = $this->count(
             $this->_fieldPrefix.'code='.$this->doQuote($code).
@@ -72,7 +72,7 @@ class VSProjectModel extends VSModelBackend
             $categoryModel->addCategories($this,$itemId,$categoryIds);
         }
         catch(VSException $e) {
-            
+
         }
     }
 

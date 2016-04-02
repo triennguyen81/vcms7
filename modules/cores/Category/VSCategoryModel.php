@@ -165,6 +165,7 @@ class VSCategoryModel extends VSBinaryTree
             $values                                   = array_merge(array_values($data), $values);
             $vlString[]                               = "(?,?,?)";
         }
+
         $sqlString = "INSERT INTO " . $this->_coTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
         $sqlString .= " VALUES " . implode(",", $vlString);
 

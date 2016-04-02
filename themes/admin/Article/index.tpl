@@ -39,6 +39,7 @@
                     <label for="articles_content">{% lang articles_content = 'Nội dung' %}</label>
                     <textarea rows="3" class="form-control vcms-rte" id="articles_content" name="articles_content" placeholder="">{{ data.getContent }}</textarea>
                 </div>
+                {% taginput articles_tags = data.getId %}
                 <div class="form-group">
                     <label for="articles_title_tag">{% lang articles_title_tag = 'Tag tiêu đề' %}</label>
                     <input type="text" class="form-control" id="articles_title_tag" name="articles_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
