@@ -5,8 +5,8 @@
         <div class="main_header">
             <div class="row margin0">
                 <div class="logo col-xs-4 col-sm-5 col-md-3 col-lg-4 padding0">
-                    <!--logo here-->
-                    <span class="slogan"><!--Slogan--></span>
+                    <a href=""><img src="http://www.vinarem.com/public/uploads/files/logo/1_VINAREM-LOGO.png"></a>
+                    <span class="slogan"> {{ LANG.t('home_slogan',"Không gian quyến rủ") }}</span>
 
                 </div>
                 <div class="menu col-xs-8 col-sm-7 col-md-9 col-lg-8 padding0">
