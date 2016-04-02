@@ -98,7 +98,7 @@ class VSSetting extends VSModelBackend
             ));
         }
 
-        $arrColumns  = array('settings_setting_groups_id', 'settings_module_class', 'settings_value');
+        $arrColumns  = array('settings_setting_groups_id', 'settings_value');
         $arrWhere    = array('settings_key' => $key);
         $queryResult = self::getInstance()->first($arrColumns, $arrWhere);
 
