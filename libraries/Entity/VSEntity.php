@@ -120,6 +120,7 @@ class VSEntity
         }
 
         $actionName = $path->getActionName();
+        // Identify module name
         $moduleName = "";
         if(VSVirtual::getInstance()->isInVirtualApp()) {
             $moduleName = VSVirtual::getInstance()->getModuleName();
@@ -129,11 +130,6 @@ class VSEntity
         $realPath = strtolower($moduleName) . "/" . $actionName . "/" . $this->getId();
 
         return $realPath;
-    }
-
-    public function buildItemSlug()
-    {
-        return VSPath::getInstance()->buildSlug($this);
     }
 
     public function getItemSlug($returnModuleSlug = true)

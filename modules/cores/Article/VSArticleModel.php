@@ -24,7 +24,12 @@ class VSArticleModel extends VSModelBackend
         $itemId = intval($itemId);
 
         $this->start();
-        parent::edit($data);
+        // Check if modified slug duplicated with others
+        $slug = $data[$this->_fieldPrefix.'slug'];
+        if($this->__hasSlug($slug,$itemId)) {
+            $data[$this->_fieldPrefix.'slug'] = VSPath::getInstance()->doSlug($slug);
+        }
+        parent::edit($itemId, $data);
 
         $this->__addTags($itemId, $data[$this->_fieldPrefix.'tags']);
 
@@ -48,6 +53,21 @@ class VSArticleModel extends VSModelBackend
         $tagModel->addTags($this, $itemId, $tags);
     }
 
+    private function __hasSlug($slug = "", $ignoreId=0) {
+        if(empty($slug)) {
+            throw new VSException(__METHOD__." - Slug cannot be empty to check.");
+        }
+
+        $result = $this->count(
+            $this->_fieldPrefix.'slug='.$this->doQuote($slug).
+            (empty($ignoreId)?"":" AND ".$this->_primaryKey."<>".intval($ignoreId))
+        );
+
+        if($result > 0) return true;
+
+        return false;
+    }
+
     /**
      * Overwrite add method of parent.
      * @param  array $data - Data to add.
@@ -56,8 +76,11 @@ class VSArticleModel extends VSModelBackend
     public function add($data = array()) {
         $this->_noCommit = true;
         parent::setNoCommit();
-        
+
         $this->start();
+        // Make sure slug won't be duplicated when user input manually
+        $data[$this->_fieldPrefix.'slug'] = VSPath::getInstance()->doSlug($data[$this->_fieldPrefix.'slug']);
+
         $itemId = parent::add($data);
 
         $this->__addTags($itemId, $data[$this->_fieldPrefix.'tags']);
@@ -113,6 +136,7 @@ class VSArticleModel extends VSModelBackend
             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
         }
         $elements['where'] = $where;
+        $elements['order'] = $this->_fieldPrefix.'created_at DESC';
         //$elements['pagesize'] = 1;
 
         $data     = $this->getPaging($elements);
