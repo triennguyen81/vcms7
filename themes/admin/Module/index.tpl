@@ -19,12 +19,14 @@
             {{ module.getDescription }}
         </div>
         <div class="box-footer">
-            {% if not module.isCore %}<div class="row">
+            <div class="row">
+                {% if not module.isCore %}
                 <div class="col-xs-4">
                     {% if module.isAdmin() %}<a href="{{ MODULE_URL }}disableadmin/{{ module.getId }}" title="{{ LANG.t('module_disable_admin','Tắt Admin') }}"><i class="fa fa-toggle-on"></i></a>
                     {% else %}<a href="{{ MODULE_URL }}enableadmin/{{ module.getId }}" title="{{ LANG.t('module_enable_admin','Bật Admin') }}"><i class="fa fa-toggle-off"></i></a>{% endif %}
                     <label>{{ LANG.t('module_admin') }}</label>
                 </div>
+                {% endif %}
                 <div class="col-xs-4">
                     {% if module.isPublic() %}<a href="{{ MODULE_URL }}disablepublic/{{ module.getId }}" title="{{ LANG.t('module_disable_public','Tắt Public') }}"><i class="fa fa-toggle-on"></i></a>
                     {% else %}<a href="{{ MODULE_URL }}enablepublic/{{ module.getId }}" title="{{ LANG.t('module_enable_public','Bật Public') }}"><i class="fa fa-toggle-off"></i></a>{% endif %}
@@ -35,7 +37,7 @@
                     {% else %}<a href="{{ MODULE_URL }}enable/{{ module.getId }}" title="{{ LANG.t('module_enable_status','Bật') }}"><i class="fa fa-toggle-off"></i></a>{% endif %}
                     <label>{{ LANG.t('module_status') }}</label>
                 </div>
-            </div>{% endif %}
+            </div>
         </div>
     </div>
 </div>

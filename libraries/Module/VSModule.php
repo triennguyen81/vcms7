@@ -100,13 +100,17 @@ class VSModule extends VSModelBackend {
          }
 
          $result = self::getInstance()->count(
-             self::getInstance()->_fieldPrefix."class=".self::getInstance()->doQuote(ucfirst($moduleClass))
-             ." AND ".self::getInstance()->_fieldPrefix."is_public=1"
+             self::getInstance()->_fieldPrefix."class=".
+             self::getInstance()->doQuote(ucfirst($moduleClass)).
+             " AND ".self::getInstance()->_fieldPrefix."is_public=1".
+             " AND ".self::getInstance()->_fieldPrefix."status=1"
          );
 
          if ($result > 0) {
              return true;
          }
+
+         return false;
      }
 
     /**
