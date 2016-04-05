@@ -53,7 +53,12 @@ class VSLanguageNode extends \Twig_Node
         $key = array_shift($params);
         $value = array_shift($params);
 
-        $text = VSLanguageBackend::getInstance()->t($key,$value);
+        if(define('VS_ADMIN')) {
+            $lang = VSLanguageBackend::getInstance();
+        }
+        else $lang = VSLanguagePublic::getInstance();
+
+        $text = $lang->t($key,$value);
         $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
 
         if($admin->mode() == 'language' && !$noEdit) {
