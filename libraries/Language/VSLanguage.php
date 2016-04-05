@@ -6,7 +6,7 @@
 
 class VSLanguage extends VSModelBackend {
 	private static $__instance = null;
-	
+
 	protected $_tableName = TABLE_PREFIX."languages";
     protected $_primaryKey = "languages_id";
 	protected $_fieldPrefix = "languages_";

@@ -15,6 +15,11 @@ $actionName     = VSRequest::getInstance()->getActionName();
 // If null, set them to default controller & action
 $controllerName = $controllerName ? $controllerName : 'VSFrontpagePublicController';
 $actionName     = $actionName ? $actionName : 'home';
+
+// Check admin login
+$admin       = VSAdmin::getInstance();
+$adminLoginStatus = $admin->authenticate();
+
 // Check if module is installed
 $moduleName  = VSRequest::vs(0);
 if (!VSModule::publicCheck($moduleName) && !empty($moduleName)) {

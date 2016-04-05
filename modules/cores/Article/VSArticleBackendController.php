@@ -198,7 +198,7 @@ class VSArticleBackendController extends VSControllerBackend
         if (empty($categoryIds)) {
             $msg = $this->lang->t('article_add_no_category', "Bạn chưa chọn danh mục nào");
             $this->setErrors($msg);
-            $this->view->make(array(
+            $this->view->render('Article/index',array(
                 'data'       => $this->model->getEntity($this->request->post()),
                 'list'       => $list,
                 'paging'     => $paging,

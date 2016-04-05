@@ -8,17 +8,23 @@ class VSPathEntity extends VSEntity {
     protected $_real = "";
     protected $_alias = "";
     protected $_itemSlug = "";
+    private $__altReal = "";
+    private $__altAlias = "";
 
-    public function getType() {
-        if($this->getRedirect() == VSPath::REDIRECT) {
-            return VSLanguageBackend::getInstance()->t('path_type_redirect',"Chuyển hướng");
-        }
-
-        return VSLanguageBackend::getInstance()->t('path_type_none',"Đích");
+    public function getAltAlias() {
+        return $this->__altAlias;
     }
 
-    public function setType($type=0) {
-        $this->__type = $type;
+    public function getAltReal() {
+        return $this->__altReal;
+    }
+
+    public function setAltAlias($alias = "") {
+        $this->__altAlias = $alias;
+    }
+
+    public function setAltReal($real="") {
+        $this->__altReal = $real;
     }
 
     public function setItemSlug($itemSlug="") {

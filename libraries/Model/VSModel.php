@@ -215,6 +215,15 @@ class VSModel
         return $this->get($columns, $where, $sql);
     }
 
+    private function __virtualChecking() {
+        if(!VSVirtual::getInstance()->isInvirtualApp()) return false;
+        if(!defined('VS_ADMIN')) return false;
+        if(empty($this->_entity)) return false;
+        if($this instanceof VSBinaryTree) return false;
+
+        return true;
+    }
+
     /**
      * Get method
      * @param  array  $columns
@@ -224,8 +233,7 @@ class VSModel
      */
     protected function get($columns = array(), $where = array(), $sql = '')
     {
-        if (!empty($this->_entity) && defined('VS_ADMIN')
-            && !$this instanceof VSBinaryTree) {
+        if ($this->__virtualChecking()) {
             if ($this->_entity->hasField('virtual')) {
                 $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
             }

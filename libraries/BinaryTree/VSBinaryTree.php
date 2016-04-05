@@ -27,7 +27,10 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException("Key field must be specified to use " . __CLASS__);
         }
 
-        $this->_currentLang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        if(defined('VS_ADMIN'))
+            $this->_currentLang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        else
+            $this->_currentLang = VSLanguagePublic::getInstance()->getLanguage()->getCode();
     }
 
     /**

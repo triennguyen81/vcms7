@@ -53,9 +53,7 @@ class VSLanguageNode extends \Twig_Node
         $key = array_shift($params);
         $value = array_shift($params);
 
-        if(define('VS_ADMIN')) {
-            $lang = VSLanguageBackend::getInstance();
-        }
+        if(defined('VS_ADMIN')) $lang = VSLanguageBackend::getInstance();
         else $lang = VSLanguagePublic::getInstance();
 
         $text = $lang->t($key,$value);
@@ -67,6 +65,7 @@ class VSLanguageNode extends \Twig_Node
                 $text."</a>";
             return;
         }
+
         $text = vsprintf($text,$params);
         echo $text;
   	}

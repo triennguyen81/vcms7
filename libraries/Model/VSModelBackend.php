@@ -106,7 +106,7 @@ class VSModelBackend extends VSModel
         // Getting item with old data
         $oldItem = $this->getItem($itemId);
         $item    = $this->getEntity($data);
-
+// $this->back();ddd($item->getMappingData());
         $this->start();
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
         if ($result === false) {

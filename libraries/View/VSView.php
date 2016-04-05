@@ -49,9 +49,9 @@ class VSView
             }
         }
         // Adding VCMS token parser, just for admin only
-        if(defined('VS_ADMIN')) {
+        // if(defined('VS_ADMIN')) {
             VSCustomTag::add(self::$__templateEngine);
-        }
+        // }
         // set template variables
         self::addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes/vendor/');
         self::addGlobal('BASE_URL', BASE_URL);

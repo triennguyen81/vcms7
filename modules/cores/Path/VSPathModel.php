@@ -263,6 +263,9 @@ class VSPathModel extends VSPath
             $languageId      = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
             $realPath        = $entity->getRealPath();
             $aliasPath       = $this->__buildSlug($entity);
+
+            $this->validate($realPath, $aliasPath);
+            
             $itemSlug        = $this->_getOriginalSlug($entity->getSlug());
             $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
 
@@ -414,6 +417,9 @@ class VSPathModel extends VSPath
             );
         }
 
+        VSSession::set('path_input_real',$real);
+        VSSession::set('path_input_alias',$alias);
+
         // Check if row and alias duplicated together with others
         $result = $this->first(array(),array(
             $this->_fieldPrefix.'real' => $real,
@@ -428,8 +434,6 @@ class VSPathModel extends VSPath
             // if($path->getRedirect() == self::NON_REDIRECT) return;
             if($path->getAlias() == $alias) return true;
 
-            VSSession::set('path_input_real',$real);
-            VSSession::set('path_input_alias',$alias);
             VSSession::set('path_real',$real);
             VSSession::set('path_alias',$alias);
             VSRedirect::to('path/confirm/real');
@@ -443,8 +447,20 @@ class VSPathModel extends VSPath
         ));
         if(!empty($result)) {
             $path = $this->getEntity($result);
-            VSSession::set('path_input_real',$real);
-            VSSession::set('path_input_alias',$alias);
+            // Check if alias also in alias column and in different row.
+            $result = $this->first(array(),array(
+                $this->_fieldPrefix.'alias =' => $alias,
+                'AND '.$this->_fieldPrefix.'languages_id =' => $this->__langId,
+                'AND '.$this->_primaryKey.' <>' => $path->getId()
+            ));
+            if(!empty($result)) {
+                $path2 = $this->getEntity($result);
+                VSSession::set('path_real',$real);
+                VSSession::set('path_alias',$path2->getReal());
+                VSRedirect::to('path/confirm/alias');
+                return;
+            }
+
             VSSession::set('path_real',$path->getReal());
             VSSession::set('path_alias',$alias);
             VSRedirect::to('path/confirm/real');
@@ -458,8 +474,6 @@ class VSPathModel extends VSPath
         ));
         if(!empty($result)) {
             $path = $this->getEntity($result);
-            VSSession::set('path_input_real',$real);
-            VSSession::set('path_input_alias',$alias);
             VSSession::set('path_real',$real);
             VSSession::set('path_alias',$alias);
             VSRedirect::to('path/confirm/alias');
@@ -473,8 +487,6 @@ class VSPathModel extends VSPath
 
         if(!empty($result)) {
             $path = $this->getEntity($result);
-            VSSession::set('path_input_real',$real);
-            VSSession::set('path_input_alias',$alias);
             VSSession::set('path_real',$real);
             VSSession::set('path_alias',$path->getReal());
             VSRedirect::to('path/confirm/alias');
@@ -489,6 +501,40 @@ class VSPathModel extends VSPath
         return $data;
     }
 
+    private function __disableObject($realPath = "") {
+        if(empty($realPath)) {
+            return;
+        }
+
+        $modulePath = VSString::getFirstElement($realPath);
+        $id = VSString::getLastElement($realPath);
+
+        if($modulePath == $id || !is_numeric($id)) {
+            return;
+        }
+
+        try {
+            $moduleName = ucfirst($modulePath);
+            if(!VSModule::checkInstall($modulePath)) {
+                if(!VSVirtual::getInstance()->hasModule($modulePath)) return;
+
+                $virtualModel = VSModel::getInstance()->load('Virtual');
+                $module = $virtualModel->getModule($modulePath);
+                $moduleName = $module->getClass();
+            }
+
+            $objModel = VSModel::getInstance()->load($moduleName);
+            $item = $objModel->getItem($id);
+
+            if(!$item->hasField('status')) return;
+
+            $item->setStatus(false);
+            $objModel->edit($item->getId(),$item->getMappingData());
+        }
+        catch(VSException $e) {
+            return;
+        }
+    }
     /**
      * Add path after validated base on alias.
      * @param  string $real  - Real path to add.
@@ -525,6 +571,8 @@ class VSPathModel extends VSPath
                 $updateReal = $path->getReal();
                 // Later insert should be redirect in this case
                 $redirectType = self::REDIRECT;
+                // Should set object related to old real to be inactive here
+                $this->__disableObject($path->getReal());
             }
         }
         else {
@@ -695,16 +743,27 @@ class VSPathModel extends VSPath
         $elms['where'][$this->_fieldPrefix.'languages_id'] = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
         $elms['order'] = $this->_fieldPrefix.'alias';
 
-        $pathData = $this->getPaging($elms);
-        $paths = array();
-        foreach ($pathData as $k => $v) {
-            $path = clone $this->_entity->init($v);
-            $paths[$path->getId()] = $path;
+        $data = $this->getPaging($elms);
+        $items = array();
+        $reals = array();
+        foreach ($data as $k => $v) {
+            $item = clone $this->_entity->init($v);
+            if($item->getRedirect() == self::REDIRECT) {
+                if(!isset($reals[$item->getReal()])) {
+                    $path = $this->getByReal($item->getReal(),self::NON_REDIRECT);
+                    $reals[$item->getReal()] = clone $path;
+                }
+                else $path = $reals[$item->getReal()];
+
+                $item->setAltReal($item->getAlias());
+                $item->setAltAlias($path->getAlias());
+            }
+            $items[$item->getId()] = $item;
         }
 
-        $this->_items = array_merge($paths,$this->_items);
+        $this->_items = array_merge($items,$this->_items);
 
-        return $paths;
+        return $items;
     }
 
     /**

@@ -29,14 +29,14 @@
         {% if data.getId %}<input type="hidden" name="paths_id" value="{{ data.getId }}" />{% endif %}
         <div class="col-md-5">
             <div class="form-group">
-                <label>{% lang path_real = "Đường dẫn thực" %}</label>
+                <label>{% lang path_real = "Đường dẫn nguồn" %}</label>
                 <input type="text" class="form-control" name="paths_real" value="{{ data.getReal }}" />
                 <p class="help-block">{% lang path_real_help = "Đường dẫn theo module hệ thống. Ví dụ: products/detail/123" %}</p>
             </div>
         </div>
         <div class="col-md-5">
             <div class="form-group">
-                <label>{% lang path_alias = "Đường dẫn ảo" %}</label>
+                <label>{% lang path_alias = "Đường dẫn đích" %}</label>
                 <input type="text" class="form-control" name="paths_alias" value="{{ data.getAlias }}" />
                 <p class="help-block">{% lang path_alias_help = "Đường dẫn hiển thị. Lưu ý: Hệ thống sẽ tự động điều chỉnh nếu đường dẫn bị trùng lặp. Ví dụ: san-pham/ten-san-pham" %}</p>
             </div>
@@ -82,19 +82,21 @@
                 <th style="width: 100px;">{% lang path_type = "Loại" %}</th>
                 <th style="width: 40px">{% lang path_delete_action = "Xoá" %}</th>
             </tr>
-            {% for item in list %}<tr>
-                <td>{{ item.getId }}</td>
-                <td>{{ item.getReal }}</td>
-                <td>{% if item.getRedirect == nonredirect %}<a href="#" id="paths_alias" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getAlias }}" data-url="{{ MODULE_URL }}updateField">{{ item.getAlias }}</a>
-                {% else %}{{ item.getAlias }}{% endif %}
-                </td>
-                <td>{{ item.getType }}</td>
-                <td><a href="{{ MODULE_URL }}delete/{{ item.getId }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
-                </tr>
-            {% endfor %}
+
+            {% if SESSION.get('path_view_type') == 'content' %}
+                {% include 'Path/content.tpl' %}
+            {% else %}
+                {% include 'Path/redirect.tpl' %}
+            {% endif %}
+
             </table>
         </div>
-        <div class="box-footer">{% include 'partials/paging.tpl' %}</div>
+        <div class="box-footer">
+            <a title="{% lang noedit path_view_switch = "Chuyển đổi kiểu hiển thị theo nội dung hoặc nguồn/đích" %}" href="{{ MODULE_URL }}switchview" class="btn btn-default">
+            {% if SESSION.get('path_view_type') == 'content' %}<i class="fa fa-arrows-v"></i>
+            {% else %}<i class="fa fa-arrows-h"></i>{% endif %}</a>
+            {% include 'partials/paging.tpl' %}
+        </div>
     </div>
 </div>
 {% endblock %}
