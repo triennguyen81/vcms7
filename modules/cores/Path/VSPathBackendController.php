@@ -26,6 +26,16 @@ class VSPathBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('path_nav', "Đường dẫn hệ thống"), 'path');
     }
 
+    public function switchView() {
+        $view = VSSession::get('path_view_type');
+        if($view != 'content') {
+            VSSession::set('path_view_type','content');
+        }
+        else VSSession::set('path_view_type','redirect');
+
+        VSRedirect::to('path');
+    }
+
     public function postAlias()
     {
         //$real = $this->request->post('real');

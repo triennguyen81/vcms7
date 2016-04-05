@@ -34,7 +34,6 @@ class VSArticleEntity extends VSEntity
 
     public function __construct()
     {
-        $this->__lang = VSLanguageBackend::getInstance();
     }
 
     public function getDate()

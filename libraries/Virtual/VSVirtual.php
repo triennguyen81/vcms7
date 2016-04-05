@@ -36,7 +36,6 @@ class VSVirtual extends VSModelBackend
      * Translate path if request is in virtual application.
      * @param  string $path - Path to translate.
      * @return string       - Path after translated.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function translatePath($path = "") {
         // If path is empty, nothing to translate
@@ -63,7 +62,6 @@ class VSVirtual extends VSModelBackend
      * @param  string $moduleName   - Module name to check.
      * @param  string $functionName - Function name to check.
      * @return string               - Module name after checking.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function translateView($moduleName="",$functionName="") {
         if(empty($moduleName) || empty($functionName)) {

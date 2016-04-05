@@ -11,7 +11,9 @@ class VSException extends Exception {
         if(!empty($key))
             $this->__exceptionKey = $key;
 
-        $this->__lang = VSLanguageBackend::getInstance();
+        if(defined('VS_ADMIN'))
+            $this->__lang = VSLanguageBackend::getInstance();
+        else $this->__lang = VSLanguagePublic::getInstance();
 
         $numArgument = func_num_args();
         if($numArgument > 2) {

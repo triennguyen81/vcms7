@@ -101,6 +101,11 @@ class VSVirtualModel extends VSVirtual
         return parent::add($data);
     }
 
+    /**
+     * Get real module specified by class name of virtual module.
+     * @param  string $className - Class name of virtual module.
+     * @return VSModuleEntity
+     */
     public function getModule($className = "") {
         $data = $this->get(array(),array($this->_fieldPrefix.'class' => $className));
 

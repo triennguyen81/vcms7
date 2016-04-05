@@ -53,22 +53,19 @@ class VSLanguageNode extends \Twig_Node
         $key = array_shift($params);
         $value = array_shift($params);
 
-        if(defined('VS_ADMIN')) {
-            $lang = VSLanguageBackend::getInstance();
-            $text = $lang->t($key,$value);
-            $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        if(defined('VS_ADMIN')) $lang = VSLanguageBackend::getInstance();
+        else $lang = VSLanguagePublic::getInstance();
 
-            if($admin->mode() == 'language' && !$noEdit) {
-                echo '<a href="#" id="lang_key" class="editableText" data-type="text" data-pk="'.
-                    $key.'" data-value="'.$text.'" data-url="'.BASE_URL.BASE_ADMIN.'?vs=language/quickedit">'.
-                    $text."</a>";
-                return;
-            }
+        $text = $lang->t($key,$value);
+        $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+
+        if($admin->mode() == 'language' && !$noEdit) {
+            echo '<a href="#" id="lang_key" class="editableText" data-type="text" data-pk="'.
+                $key.'" data-value="'.$text.'" data-url="'.BASE_URL.BASE_ADMIN.'?vs=language/quickedit">'.
+                $text."</a>";
+            return;
         }
 
-        $lang = VSLanguagePublic::getInstance();
-        $text = $lang->t($key,$value);
-        
         $text = vsprintf($text,$params);
         echo $text;
   	}
