@@ -360,7 +360,7 @@ class VSCategoryModel extends VSBinaryTree
 
         $this->_entity->setId($id);
 
-        $this->_addPath();
+        VSModel::getInstance()->load('Path')->addPath($this->_entity);
 
         // Add category data
         if ($this->dataSetting) {
@@ -424,7 +424,7 @@ class VSCategoryModel extends VSBinaryTree
             }
         }
 
-        $this->_editPath($oldItem);
+        $this->_editPath($oldItem,$this->_entity);
 
         $this->end();
         return true;
