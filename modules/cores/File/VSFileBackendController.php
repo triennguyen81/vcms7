@@ -257,7 +257,6 @@ class VSFileBackendController extends VSControllerBackend
         if (empty($kw)) {
             $this->setErrors($this->lang->t(VSRequest::vs(0) . '_search_keyword_required', 'Từ khóa tìm kiếm không được rỗng'));
         } else {
-            $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', 'Thư mục gốc'), VSRequest::vs(0) . $this->__rteUrl);
             $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_search_title', 'Tìm file'));
             $this->view->addNav($kw);
 
@@ -267,6 +266,8 @@ class VSFileBackendController extends VSControllerBackend
                 } else {
                     $listFiles = $this->model->searchByAll($kw);
                 }
+
+                $this->setMessage($this->lang->t(VSRequest::vs(0) . '_search_success', 'Tìm kiếm file thành công'));
             } catch (VSException $e) {
                 $this->setErrors($e);
             }
@@ -275,6 +276,7 @@ class VSFileBackendController extends VSControllerBackend
 
     public function postSearch()
     {
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', 'Thư mục gốc'), VSRequest::vs(0) . $this->__rteUrl);
         $this->__searchFile();
         $this->view->render('File/index', array(
             'items' => $listFiles,
@@ -425,7 +427,7 @@ class VSFileBackendController extends VSControllerBackend
         $this->__removeFolder(intval(VSRequest::vs(2)), VSRequest::vs(0) . '/index');
     }
 
-    public function popUp()
+    public function popUp($callFromSearch = false)
     {
         $type       = VSRequest::vs(2);
         $model      = VSRequest::vs(3);
@@ -468,23 +470,29 @@ class VSFileBackendController extends VSControllerBackend
 
         $objItem = $itemModel->getItem($itemId);
 
+        $this->view->clearNav();
+        $this->view->addNav($objItem->getTitle() . $objItem->getName());
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"), VSRequest::vs(), 'folder');
+
         switch ($type) {
             case 'image':
                 $listFileData = $this->modelData->getFileData($model, $itemId);
                 $listFiles    = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png')));
-
-                foreach ($listFileData as $k => $v) {
-                    if (array_key_exists($v['file']->getId(), $listFiles)) {
-                        unset($listFiles[$v['file']->getId()]);
-                    }
-                }
-
                 break;
         }
 
-        $this->view->clearNav();
-        $this->view->addNav($objItem->getTitle() . $objItem->getName());
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc"), VSRequest::vs(), 'folder');
+        if ($callFromSearch) {
+            $this->__searchFile();
+        }
+
+        if (isset($listFileData) && isset($listFiles) && !empty($listFileData) && !empty($listFiles)) {
+            foreach ($listFileData as $k => $v) {
+                if (array_key_exists($v['file']->getId(), $listFiles)) {
+                    unset($listFiles[$v['file']->getId()]);
+                }
+            }
+        }
+
         $this->view->render('File/popup', array(
             'objItem'       => $objItem,
             'items'         => $listFiles,
@@ -513,23 +521,7 @@ class VSFileBackendController extends VSControllerBackend
 
     public function postPopUpSearch()
     {
-        $type   = VSRequest::vs(5);
-        $model  = VSRequest::vs(6);
-        $itemId = intval(VSRequest::vs(7));
-
-        $this->__searchFile();
-
-        $this->view->render('File/popup', array(
-            'objItem'       => $objItem,
-            'items'         => $listFiles,
-            'itemData'      => $listFileData,
-            'listFolder'    => $listFolder,
-            'indexFolder'   => $indexFolder,
-            'isRoot'        => $isRoot,
-            'url'           => $url,
-            'dataUrl'       => $dataUrl,
-            'listFileTitle' => sprintf($this->lang->t(VSRequest::vs(0) . '_data_list_title', 'Danh sách file của đối tượng #%d'), $itemId),
-        ));
+        $this->popup(true);
     }
 
     public function popUpDelete()

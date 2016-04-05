@@ -21,7 +21,7 @@
 				</form>
 			</div><!-- .pull-left -->
 			<div class="pull-right">
-				<form id="form_popup_multi_update_file" method="post" action="{{ MODULE_URL }}search">
+				<form id="form_popup_multi_update_file" method="post" action="{{ MODULE_URL }}search{{ RTE_URL }}">
 					<div class="input-group">
 						<input name="kw" class="form-control" placeholder="{% lang global_search_keyword 'Nhập từ khóa tìm kiếm ...' %}" value="{{ REQUEST.post('kw') }}" />
 						<span class="input-group-btn">
