@@ -2,14 +2,7 @@
 
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
-<style type="text/css">
-	.file_image img{
-		max-width: 100px
-	}
-	.icon-folder{
-		color: #EAD946
-	}
-</style>
+	{% include 'File/css.tpl' %}
 {% endblock custom_css %}
 {% block body %}
 <div class="col-md-12">
@@ -104,7 +97,7 @@
 				{% for file in items %}
 					<tr>
 						<td>
-							<input id="chkFile" name="chkId[]" class="minimal" type="checkbox" value="{{ file.getId }}">
+							<input id="chkFile" name="chkId[]" class="minimal chkFile" type="checkbox" value="{{ file.getId }}">
 						</td>
 						<td class="file_image">
 							{% if file.getImageUrl %}
@@ -158,46 +151,11 @@
 	</div><!-- .box-info -->
 </div>
 {% endblock body %}
+
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
 initCheckAll('#form_multi_update_file', '#chkAllFile', '.chkFile');
-
-$(document).ready(function(){
-	$('#files_to_upload').change(function(){
-		var input = document.getElementById("files_to_upload");
-		var ul = document.getElementById("list_file_input");
-
-		while (ul.hasChildNodes()) {
-			ul.removeChild(ul.firstChild);
-		}
-
-		for (var i = 0; i < input.files.length; i++) {
-			var li = document.createElement("li");
-			li.setAttribute('class', 'list-group-item');
-			li.innerHTML = input.files[i].name;
-			ul.appendChild(li);
-		}
-
-		if(ul.hasChildNodes()) {
-			$('#start_upload').show();
-		}
-	});
-
-	$('#start_upload').click(function(){
-		$('#form_upload_files').submit();
-	});
-
-	{% if RTE_URL %}
-		$('.apply_img').click(function(){
-	        var img_url = $(this).attr('data-img-url');
-	        var dialogArguments = top.tinymce.activeEditor.windowManager.getParams();
-
-	        dialogArguments.window.$('#' + dialogArguments.input).val(img_url);
-
-	        top.tinymce.activeEditor.windowManager.close();
-	    });
-	{% endif %}
-});
 </script>
+{% include 'File/js.tpl' %}
 {% endblock custom_js %}

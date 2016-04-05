@@ -36,7 +36,7 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Đường dẫn hệ thống','path')->setIcon('code-fork')
+        $this->addMenu('Đường dẫn hệ thống', 'path')->setIcon('code-fork')
 //            ->addMenu('Menu con','actionname')->setIcon('list')
         ;
         // Adding settings
@@ -44,14 +44,14 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData->setVersion("1.0")
             ->addTable('paths')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('languages_id')->setTinyInt(3)->unsigned()->notNull()->addComment('Id ngôn ngữ')
-                ->addColumn('real')->setVarchar(128)->notNull()->addComment('Đường dẫn thực')
-                ->addColumn('alias')->setVarchar(512)->notNull()->addComment('Đường dẫn thay thế')
-                ->addColumn('item_slug')->setVarchar(1024)->addComment('Slug item')
-                ->addColumn('duplicated_count')->setSmallInt(6)->unsigned()->addComment('Bộ đếm trùng lặp slug')
-                ->addColumn('redirect')->setTinyInt(1)->unsigned()->notNull()->defaultValue(VSPath::NON_REDIRECT)->addComment('Đường dẫn redirect')
-                ->addIndex(array('languages_id', 'alias'))->unique()
-                ->addIndex(array('real','alias','item_slug'))->fullText()
+            ->addColumn('languages_id')->setTinyInt(3)->unsigned()->notNull()->addComment('Id ngôn ngữ')
+            ->addColumn('real')->setVarchar(128)->notNull()->addComment('Đường dẫn thực')
+            ->addColumn('alias')->setVarchar(255)->notNull()->addComment('Đường dẫn thay thế')
+            ->addColumn('item_slug')->setVarchar(1024)->addComment('Slug item')
+            ->addColumn('duplicated_count')->setSmallInt(6)->unsigned()->addComment('Bộ đếm trùng lặp slug')
+            ->addColumn('redirect')->setTinyInt(1)->unsigned()->notNull()->defaultValue(VSPath::NON_REDIRECT)->addComment('Đường dẫn redirect')
+            ->addIndex(array('languages_id', 'alias'))->unique()
+            ->addIndex(array('real', 'alias', 'item_slug'))->fullText()
         ;
     }
 

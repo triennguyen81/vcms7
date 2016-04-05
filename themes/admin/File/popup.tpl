@@ -2,14 +2,7 @@
 
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
-<style type="text/css">
-	.file_image img{
-		max-width: 100px
-	}
-	.icon-folder{
-		color: #EAD946
-	}
-</style>
+	{% include 'File/css.tpl' %}
 {% endblock custom_css %}
 {% block body %}
 <div class="col-md-12">
@@ -217,31 +210,6 @@
 <script type="text/javascript">
 initCheckAll('#form_popup_multi_update_file', '#chk_all_file', '.chk_file');
 initCheckAll('#form_popup_multi_update_file_data', '#chk_all_file_data', '.chk_file_data');
-
-$(document).ready(function(){
-	$('#files_to_upload').change(function(){
-		var input = document.getElementById("files_to_upload");
-		var ul = document.getElementById("list_file_input");
-
-		while (ul.hasChildNodes()) {
-			ul.removeChild(ul.firstChild);
-		}
-
-		for (var i = 0; i < input.files.length; i++) {
-			var li = document.createElement("li");
-			li.setAttribute('class', 'list-group-item');
-			li.innerHTML = input.files[i].name;
-			ul.appendChild(li);
-		}
-
-		if(ul.hasChildNodes()) {
-			$('#start_upload').show();
-		}
-	});
-
-	$('#start_upload').click(function(){
-		$('#form_upload_files').submit();
-	});
-});
 </script>
+{% include 'File/js.tpl' %}
 {% endblock custom_js %}
