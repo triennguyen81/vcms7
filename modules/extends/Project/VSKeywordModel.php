@@ -38,7 +38,7 @@ class VSKeywordModel extends VSModelBackend
     }
 
     private function __has($keyword = "") {
-        if(empty($keyword)) return false;
+        if(empty($keyword)) return null;
 
         $result = $this->count(
             $this->_fieldPrefix.'keyword='.$this->doQuote($keyword)
@@ -56,7 +56,7 @@ class VSKeywordModel extends VSModelBackend
     public function getKeywordEntity($keyword = "") {
         if(empty($keyword)) return false;
 
-        $data = $this->get(array(),array($this->_fieldPrefix.'keyword='.$this->doQuote($keyword)));
+        $data = $this->get(array(),array($this->_fieldPrefix.'keyword' => $keyword));
         if(empty($data)) return false;
 
         $item = clone $this->_entity->init(current($data));
@@ -95,6 +95,9 @@ class VSKeywordModel extends VSModelBackend
 
             $parts = explode("=",$row);
             $keyword = trim($parts[0]);
+            // Ignore process if keyword is empty
+            if(empty($keyword)) continue;
+
             if($this->__has($keyword)) {
                 $itemId = $this->getKeywordEntity($keyword)->getId();
             }

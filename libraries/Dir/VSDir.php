@@ -131,16 +131,13 @@ class VSDir
 
                 if (!is_dir($megerPath)) {
                     mkdir($megerPath);
-
-                    VSFile::create($megerPath . '/index.html', '');
+                    mkdir($megerPath . '/index.html', '');
                 }
 
             }
-
         } else {
             mkdir($dirPath);
-
-            VSFile::create($dirPath . '/index.html', '');
+            mkdir($dirPath . '/index.html', '');
         }
 
     }

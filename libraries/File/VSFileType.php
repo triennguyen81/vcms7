@@ -3,11 +3,12 @@
  * Class VSHelperModel
  */
 
-class VSFileTypeModel extends VSModelBackend
+class VSFileType extends VSModelBackend
 {
-    protected $_tableName   = TABLE_PREFIX . "file_types";
-    protected $_primaryKey  = "file_types_id";
-    protected $_fieldPrefix = "file_types_";
+    protected $_tableName      = TABLE_PREFIX . "file_types";
+    protected $_primaryKey     = "file_types_id";
+    protected $_fieldPrefix    = "file_types_";
+    private static $__instance = null;
 
     /**
      * GetInstance

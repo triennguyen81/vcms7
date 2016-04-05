@@ -5,6 +5,9 @@
 
 class VSPath extends VSModelBackend
 {
+    const NON_REDIRECT = 1;
+    const REDIRECT = 2;
+
     private static $__instance = null;
 
     protected $_tableName   = TABLE_PREFIX . "paths";
@@ -12,45 +15,62 @@ class VSPath extends VSModelBackend
     protected $_fieldPrefix = "paths_";
     private $__realPaths    = array();
     private $__aliasPaths   = array();
-    private $__actionName   = "detail";
+
+    protected $_actionName   = "detail";
 
     public function getActionName() {
-        return $this->__actionName;
+        return $this->_actionName;
     }
 
     public function setActionName($name)
     {
-        $this->__actionName = $name;
+        $this->_actionName = $name;
     }
 
-    public function getItem($itemId = 0,$reload=false)
-    {
-        try {
-            $item = parent::getItem($itemId,$reload);
-            $this->__savePath($item);
-            return $item;
-        } catch (VSException $e) {
-            throw $e;
-        }
-    }
-
+    /**
+     * Public checking for redirection.
+     * @return [type] [description]
+     * @author BabyWolf (Tony Nguyen)
+     */
     public function check()
     {
+        // Check the setting
         $setting = VSSetting::s('path_redirect_real', 1);
+        // If setting is not set or set to no need to redirect for real path.
+        // Just do nothing and return.
         if (empty($setting)) {
             return;
         }
 
         $vs = trim(VSRequest::get('vs'), "/");
-
-        if ($this->hasAlias($vs) === false) {
-            return;
+        // Check if this request path has alias
+        if ($this->__hasAlias($vs) === true) {
+            // Get path that redirection type in non redirect
+            $requestPath = $this->getByReal($vs,self::NON_REDIRECT);
+            // Redirect to alias
+            if($requestPath !== false) {
+                VSRedirect::r301($requestPath->getAlias());
+                return;
+            }
         }
 
-        $alias = $this->getAlias($vs);
-        VSRedirect::r301($alias);
+        if($this->__has($vs) === true) {
+            $requestPath = $this->getByAlias($vs);
+            if($requestPath === false) return;
+
+            if($requestPath->getRedirect() == self::NON_REDIRECT) return;
+            // Get non redirect path that have same real of this
+            $path = $this->getByReal($requestPath->getReal(),self::NON_REDIRECT);
+            if($path === false) return;
+            // Redirect to non redirect destination
+            VSRedirect::r301($path->getAlias());
+        }
     }
 
+    /**
+     * Save path to array cache if there is other process need it.
+     * @param  VSPathEntity $path - Path to save.
+     */
     private function __savePath($path)
     {
         if (!$path instanceof VSPathEntity) {
@@ -58,226 +78,76 @@ class VSPath extends VSModelBackend
         }
 
         $this->_items[$path->getId()]          = $path;
-        $this->__realPaths[$path->getReal()]   = $path;
         $this->__aliasPaths[$path->getAlias()] = $path;
     }
 
-    public function getPathByReal($real = "")
-    {
-        if(empty($real)) {
-            throw new VSException(
-                "Không tìm thấy path với đường dẫn thực được truyền vào",
-                'path_no_path_by_real'
-            );
-        }
+    /**
+     * Check if there is path with alias path.
+     * @param  string  $real - Real path to check.
+     * @return boolean
+     */
+    private function __has($alias="") {
+        $result = $this->count($this->_fieldPrefix."alias=".$this->doQuote($alias));
 
-        if (isset($this->__realPaths[$real])) {
-            return $this->__realPaths[$real];
-        }
-
-        $pathData = $this->get(array(), array($this->_fieldPrefix . "real" => $real));
-
-        if (empty($pathData)) {
-            throw new VSException(
-                "Không tìm thấy path với đường dẫn thực được truyền vào",
-                'path_no_path_by_real'
-            );
-        }
-
-        $path = $this->_entity->init(current($pathData));
-        $this->__savePath($path);
-
-        return $path;
-    }
-
-    public function getAlias($real = "")
-    {
-        if (empty($real)) {
-            return;
-        }
-
-        try {
-            $path = $this->getPathByReal($real);
-            return $path->getAlias();
-        } catch (VSException $e) {
-            return $real;
-        }
-    }
-
-    public function hasAlias($real = "")
-    {
-        $result = $this->count($this->_fieldPrefix . "real='" . $real . "'");
-
-        if (empty($result)) {
-            return false;
-        }
-
-        return true;
-    }
-
-    public function getOriginalSlug($slug = "")
-    {
-        if (empty($slug)) {
-            return;
-        }
-
-        // Identify duplicate slug
-        $lastValue = substr($slug, strrpos($slug, "-") + 1);
-        if (is_numeric($lastValue)) {
-            $slug = substr($slug, 0, strrpos($slug, "-"));
-        }
-
-        return $slug;
-    }
-
-    public function getPathByAlias($alias = "")
-    {
-        if(empty($alias)) {
-            throw new VSException(
-                "Không tìm thấy path với alias được truyền vào",
-                'path_no_path_by_alias'
-            );
-        }
-
-        if (isset($this->__aliasPaths[$alias])) {
-            return $this->__aliasPaths[$alias];
-        }
-
-        $pathData = $this->get(array(), array($this->_fieldPrefix . "alias" => $alias));
-
-        if (empty($pathData)) {
-            throw new VSException(
-                "Không tìm thấy path với alias được truyền vào",
-                'path_no_path_by_alias'
-            );
-        }
-
-        $path = $this->_entity->init(current($pathData));
-        $this->__savePath($path);
-
-        return $path;
-    }
-
-    public function getCategorySlug($entity)
-    {
-        if($entity->hasMultipleCategories()) {
-            $categoryId = $entity->getFirstCategoryId();
-        }
-        else {
-            if (!$entity->hasField('categories_id')) {
-                return;
-            }
-            $categoryId = $entity->getCategoriesId();
-        }
-
-        if (empty($categoryId)) {
-            return;
-        }
-
-        $categoryModel = VSModel::getInstance()->load("VSCategoryModel");
-        $path = $categoryModel->getPath($categoryId);
-        if(empty($path)) return '';
-
-        $slug = "";
-        foreach($path as $category) {
-            $slug .= $category->getSlug()."/";
-        }
-
-        return trim($slug,"/");
-    }
-
-    private function __hasVar($slugFormat = "", $var = "")
-    {
-        if (empty($slugFormat) || empty($var)) {
-            return true;
-        }
-
-        if (strpos($slugFormat, $var) === false) {
-            return false;
-        }
+        if($result > 0) return false;
 
         return true;
     }
 
     /**
-     * Build item slug by slug format.
-     * @param  VSEntity $entity - Entity to build its slug.
-     * @return string         - The built slug.
-     * @author BabyWolf (Tony Nguyen)
+     * Check if a real path has alias
+     * @param  string  $real - Real path to check.
+     * @return boolean
      */
-    private function __buildItemSlug($entity) {
-        $slugFormat  = VSSetting::s('seo_slug_format', "%detail%/%itemname%");
-        $categoryVar = "%category%";
-        $dateVar = "%date%";
-        $detailVar = "%detail%";
-        $itemVar = "%itemname%";
-
-        // Checking this to save category query
-        $replaceFormat = array();
-        if ($this->__hasVar($slugFormat, $categoryVar)) {
-            // Category name
-            $categorySlug                = $this->getCategorySlug($entity);
-            $replaceFormat[$categoryVar] = $categorySlug;
-        }
-        if($this->__hasVar($slugFormat,$dateVar)) {
-            // Setting date, month, day, year
-            $currentTime = strtotime($entity->getCreatedAt());
-            $replaceFormat[$dateVar] = date("Y/m/d", $currentTime);
-        }
-        if($this->__hasVar($slugFormat,$detailVar)) {
-            // Module name
-            $moduleName = "";
-            if(VSVirtual::getInstance()->isInVirtualApp()) {
-                $moduleName = VSVirtual::getInstance()->getModuleName();
-            }
-            else $moduleName = $entity->getModuleName();
-
-            $detailSlug = strtolower($moduleName) . "/" . $this->__actionName;
-            $replaceFormat[$detailVar] = $detailSlug;
-        }
-        if($this->__hasVar($slugFormat,$itemVar)) {
-            // Item name
-            $replaceFormat[$itemVar] = $entity->getSlug();
-        }
-
-        $slug = strtr($slugFormat, $replaceFormat);
-
-        return $slug;
-    }
-
-    private function __buildCategorySlug($entity) {
-        $slugFormat  = VSSetting::s('seo_category_slug_format', "%parent%/%category%");
-
-        if(!$this->__hasVar($slugFormat,'%parent%')) {
-            return $entity->getSlug();
-        }
-
-        $currentCategory = clone $entity;
-        // Getting parent item
-        $categoryModel = VSModel::getInstance()->load('VSCategoryModel');
-        $path = $categoryModel->getPath($entity->getParentId());
-
-        $slug = "";
-        foreach($path as $category) {
-            $slug .= $category->getSlug()."/";
-        }
-
-        $slug .= $currentCategory->getSlug();
-
-        return trim($slug,"/");
-    }
-
-    public function buildSlug($entity)
+    private function __hasAlias($real = "")
     {
-        if (!$entity instanceof VSEntity) {
-            throw new VSException(__METHOD__ . " - Argument must be an instance of VSEntity to build slug");
+        $result = $this->count($this->_fieldPrefix . "real=" .$this->doQuote($real));
+
+        if ($result > 0) return true;
+
+        return false;
+    }
+
+    public function getByAlias($alias = "")
+    {
+        if(empty($alias)) return false;
+
+        if(isset($this->__aliasPaths[$alias])) return $this->__aliasPaths[$alias];
+
+        $data = $this->first(array(), array($this->_fieldPrefix . "alias" => $alias));
+
+        if (empty($data)) return false;
+
+        $path = clone $this->_entity->init($data);
+        $this->__savePath($path);
+
+        return $path;
+    }
+
+
+    /**
+     * Get path object by real path.
+     * @param  string $realPath - Real path to get object.
+     * @param  integer $type     - Type of path want to get: 1 => non-redirect, 2 => redirect. Class constant should be used for this.
+     * @return VSPathEntity or boolean false.
+     */
+    public function getByReal($realPath = "", $type = null) {
+        if(empty($realPath)) {
+            return false;
         }
 
-        if($entity instanceof VSCategoryEntity) {
-            return $this->__buildCategorySlug($entity);
-        }
+        $where = array(
+            $this->_fieldPrefix.'real' => $realPath
+        );
+        if(!empty($type)) $where[$this->_fieldPrefix.'redirect'] = $type;
 
-        return $this->__buildItemSlug($entity);
+        $data = $this->first(array(),$where);
+
+        if(empty($data)) return false;
+
+        $this->_entity->init($data);
+
+        return clone $this->_entity;
     }
 
     /**
@@ -293,23 +163,32 @@ class VSPath extends VSModelBackend
         }
 
         // If this item have no slug, return detail slug
-        $slug = $entity->getRealPath();
+        $realPath = $entity->getRealPath();
         if (empty($entity->getSlug())) {
-            return $returnModuleSlug?$slug:false;
+            return $returnModuleSlug?$realPath:false;
         }
 
         try {
-            $path = $this->getPathByReal($slug);
+            $path = $this->getByReal($realPath);
+            if($path === false) {
+                if($returnModuleSlug) return $realPath;
+                return false;
+            }
         }
         catch(VSException $e) {
-            if($returnModuleSlug) return $slug;
+            if($returnModuleSlug) return $realPath;
             return false;
         }
 
         return $path->getAlias();
     }
 
-    public function getDuplicatedCount($slug = "")
+    /**
+     * Get the duplicated number of same slug. Usually used to auto build unique slug.
+     * @param  string $slug - Slug to check duplicate.
+     * @return integer       - Duplicated number.
+     */
+    protected function _getDuplicatedCount($slug = "")
     {
         return $this->max(
             $this->_fieldPrefix . 'duplicated_count',
@@ -317,10 +196,38 @@ class VSPath extends VSModelBackend
         );
     }
 
+    /**
+     * Get original slug by a built slug. Usually used for saving to check duplicate.
+     * @param  string $slug - Built slug to check.
+     * @return string       - Original slug.
+     */
+    protected function _getOriginalSlug($slug = "")
+    {
+        if (empty($slug)) {
+            return;
+        }
+        $lastValue = VSString::getLastElement($slug,"-");
+        if($lastValue == $slug) return $slug;
+
+        if (is_numeric($lastValue)) {
+            $slug = substr($slug, 0, strrpos($slug, "-"));
+        }
+
+        return $slug;
+    }
+
+    /**
+     * Same as slugify but will auto build unique slug if there is duplicated.
+     * @param  string $text - Text to make slug.
+     * @return string       - Slugified string.
+     */
     public function doSlug($text = "")
     {
+        if(empty($text)) return '';
+
         $itemSlug         = VSString::slugify($text)->__toString();
-        $duplicatedNumber = $this->getDuplicatedCount($itemSlug);
+        $itemSlug         = $this->_getOriginalSlug($itemSlug);
+        $duplicatedNumber = $this->_getDuplicatedCount($itemSlug);
         if ($duplicatedNumber > 0) {
             $itemSlug .= "-" . $duplicatedNumber;
         }
@@ -328,6 +235,11 @@ class VSPath extends VSModelBackend
         return $itemSlug;
     }
 
+    /**
+     * Get real path from alias path.
+     * @param  string $alias - Alias to get real path.
+     * @return string        - Real path, if there is no real path, return argument.
+     */
     public function getReal($alias = "")
     {
         if (empty($alias)) {
@@ -335,11 +247,13 @@ class VSPath extends VSModelBackend
         }
 
         try {
-            $path = $this->getPathByAlias($alias);
-            return $path->getReal();
+            $path = $this->getByAlias($alias);
+            if($path === false) return $alias;
         } catch (VSException $e) {
             return $alias;
         }
+
+        return $path->getReal();
     }
 
     /**
@@ -360,6 +274,6 @@ class VSPath extends VSModelBackend
         parent::__construct();
 
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->__actionName = VSSetting::s('path_detail_action','detail');
+        $this->_actionName = VSSetting::s('path_detail_action','detail');
     }
 }

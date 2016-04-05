@@ -19,7 +19,8 @@ class VSString implements VSInterfaceLibrary
      * Autoloader implement. @see VSInterfaceLibrary
      * @author BabyWolf (Tony Nguyen)
      */
-    public function autoLoader() {
+    public function autoLoader()
+    {
         // $vendors = array(
         //     'Stringy' => VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'Stringy' . PHP_EXT
         // );
@@ -56,8 +57,9 @@ class VSString implements VSInterfaceLibrary
      * @return string - first element of string.
      * @author BabyWolf (Tony Nguyen)
      */
-    public static function getFirstElement($string = "", $sep="/") {
-        return current(explode($sep,$string));
+    public static function getFirstElement($string = "", $sep = "/")
+    {
+        return current(explode($sep, $string));
     }
 
     /**
@@ -67,10 +69,14 @@ class VSString implements VSInterfaceLibrary
      * @return string - last element of string.
      * @author BabyWolf (Tony Nguyen)
      */
-    public static function getLastElement($string="",$sep="/") {
+    public static function getLastElement($string = "", $sep = "/")
+    {
         $lpos = strrpos($string, $sep);
-        if($lpos === false) return $string;
-        return substr($string, $lpos+1);
+        if ($lpos === false) {
+            return $string;
+        }
+
+        return substr($string, $lpos + 1);
     }
 
     /**
@@ -80,10 +86,11 @@ class VSString implements VSInterfaceLibrary
      * @param $format (string) - Format of string, must have %s as variable will be replaced with values.
      * @return string - String wrapped with prefix.
      */
-    public static function implode($sep="",$values = array(),$format="") {
-        $count = count($values);
-        $string = trim(str_repeat($format.$sep,$count),$sep);
-        $string = vsprintf($string,$values);
+    public static function implode($sep = "", $values = array(), $format = "")
+    {
+        $count  = count($values);
+        $string = trim(str_repeat($format . $sep, $count), $sep);
+        $string = vsprintf($string, $values);
 
         return $string;
     }
@@ -134,6 +141,16 @@ class VSString implements VSInterfaceLibrary
     public static function filterDataKey($key)
     {
         return preg_replace("/[^a-zA-Z0-9_]+/", '_', $key);
+    }
+
+    /**
+     * filter search keyword
+     * @param  [string] $kw keyword
+     * @return [string]     keyword filtered
+     */
+    public static function filterSearchKeyword($kw)
+    {
+        return preg_replace('~[^a-z0-9]+~i', '', $kw);
     }
 
     /**
