@@ -311,7 +311,8 @@ button {
   position: absolute;
   right: 0;
   color: #d9a451;
-  font-size: 22px
+  font-size: 22px;
+  top: -2px;
 }
 #top .support{
     display: inline-block;
