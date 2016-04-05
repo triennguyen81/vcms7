@@ -146,6 +146,8 @@ class VSSettingBackendController extends VSControllerBackend
                 VSRedirect::to($url);
             }
 
+            $this->model->updateCacheFile($postData['settings_key'], $postData['settings_value']);
+
             $successMsg = $this->lang->t(VSRequest::vs(0) . '_edit_success', "Sửa cấu hình thành công");
         } else {
             $treeGroup = $this->groupModel->getTree();

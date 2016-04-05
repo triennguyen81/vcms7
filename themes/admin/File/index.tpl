@@ -10,24 +10,12 @@
         <div class="box-header with-border">
 			<div class="pull-left">
 				<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}{{ RTE_URL }}" enctype="multipart/form-data">
-					<div class="btn btn-default btn-file">
-						<i class="fa fa-upload"></i> {{ LANG.t(REQUEST.vs(0) ~ '_upload_file',"Tải file") }}
-						<input id="files_to_upload" type="file" name="files[]" multiple="">
-					</div>
-
-					<button type="button" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_add_folder',"Add new folder") }}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}folder/{{ indexFolder.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_insert_folder_name',"Nhập tên thư mục") }}">
-						<i class="fa fa-plus"></i> <i class="fa fa-folder-open"></i>
-					</button>
+					{% include 'File/form_upload.tpl' %}
 				</form>
 			</div><!-- .pull-left -->
 			<div class="pull-right">
-				<form id="form_popup_multi_update_file" method="post" action="{{ MODULE_URL }}search{{ RTE_URL }}">
-					<div class="input-group">
-						<input name="kw" class="form-control" placeholder="{% lang global_search_keyword 'Nhập từ khóa tìm kiếm ...' %}" value="{{ REQUEST.post('kw') }}" />
-						<span class="input-group-btn">
-							<button class="btn btn-default"><i class="fa fa-search"></i></button>
-						</span>
-					</div>
+				<form id="form_popup_search_file" method="post" action="{{ MODULE_URL }}search{{ RTE_URL }}">
+					{% include 'File/form_search.tpl' %}
 				</form>
 			</div>
 
