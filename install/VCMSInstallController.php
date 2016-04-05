@@ -231,7 +231,7 @@ class VCMSInstallController
             } catch (Exception $e) {
                 $installer->back();
                 $errors = array(
-                    "Module bị lỗi: ".$installer->getClass(),
+                    "MODULE BỊ LỖI: ".$installer->getClass(),
                     $e->getMessage()
                 );
                 $this->setErrors($errors);
