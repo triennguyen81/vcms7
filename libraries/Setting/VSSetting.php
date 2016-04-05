@@ -109,6 +109,8 @@ class VSSetting extends VSModelBackend
                 'settings_key'               => $key,
                 'settings_value'             => $value,
             ));
+        } else {
+            $value = $queryResult['settings_value'];
         }
 
         // Save setting into file
