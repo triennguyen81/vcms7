@@ -230,7 +230,11 @@ class VCMSInstallController
                 $installer->createData();
             } catch (Exception $e) {
                 $installer->back();
-                $this->setErrors($e->getMessage());
+                $errors = array(
+                    "Module bị lỗi: ".$installer->getClass(),
+                    $e->getMessage()
+                );
+                $this->setErrors($errors);
                 return false;
             }
         }
