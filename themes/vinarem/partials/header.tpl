@@ -7,7 +7,7 @@
             </div>
             <div class="col-md-8">
                 <div id="top">
-                    <span id="hotline">{{ LANG.t('home_hotline',"Hotline") }}: <span>{% setting global_hotline = "0915 892 895" %}</span></span>
+                    <span id="hotline">{% lang home_hotline = 'Hotline' %}: <span>{% setting global_hotline = "0915 892 895" %}</span></span>
                     <div class="support">
                         <a href="skype:thanhtung.tn007"><img src="{{PUBLIC_ASSETS_URL}}/img/yahoo.png"></a>
                         <a href="skype:thanhtung.tn007"><img src="{{PUBLIC_ASSETS_URL}}/img/skype.png"></a>
@@ -20,7 +20,7 @@
                         <button class="btn btn-info btn-md"><i class="fa fa-navicon"></i></button>
                     </nav><!-- #nav menu page -->                    
                 </div>
-                 {{ MENU.render('topmenu') }}
+                 {{ MENU.render('Main') }}
             </div>
         </div><!-- .row-0 -->
     </div>
