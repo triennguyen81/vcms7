@@ -5,9 +5,10 @@
 
 class VSFileDataModel extends VSModelBackend
 {
-    protected $_tableName   = TABLE_PREFIX . "file_data";
-    protected $_primaryKey  = "file_data_id";
-    protected $_fieldPrefix = "file_data_";
+    protected $_tableName      = TABLE_PREFIX . "file_data";
+    protected $_primaryKey     = "file_data_id";
+    protected $_fieldPrefix    = "file_data_";
+    private static $__instance = null;
 
     /**
      * GetInstance

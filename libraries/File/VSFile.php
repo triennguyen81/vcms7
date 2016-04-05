@@ -3,11 +3,12 @@
  * Class VSFile
  */
 
-class VSFile implements VSInterfaceLibrary
+class VSFile extends VSModelBackend implements VSInterfaceLibrary
 {
-    protected $_tableName   = TABLE_PREFIX . "files";
-    protected $_primaryKey  = "files_id";
-    protected $_fieldPrefix = "files_";
+    protected $_tableName      = TABLE_PREFIX . "files";
+    protected $_primaryKey     = "files_id";
+    protected $_fieldPrefix    = "files_";
+    private static $__instance = null;
 
     /**
      * GetInstance
@@ -48,9 +49,138 @@ class VSFile implements VSInterfaceLibrary
         });
     }
 
-    public static function create($folder, $mode = 0777, $recursive = true)
+    public function getAll($cateId)
     {
-        mkdir($folder, $mode, $recursive);
+        $list = $this->get(
+            array(),
+            array($this->_fieldPrefix . 'categories_id' => $cateId),
+            'ORDER BY ' . $this->_fieldPrefix . 'name'
+        );
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $item;
+        }
+
+        return $data;
+    }
+
+    public function getByListIds($listIds)
+    {
+        if (empty($listIds)) {
+            return array();
+        }
+
+        $orList = array();
+        foreach ($listIds as $v) {
+            $orList[] = $this->_primaryKey . ' = ?';
+        }
+
+        $selectQuery = 'SELECT * FROM ' . $this->_tableName . ' WHERE '
+        . implode(' OR ', $orList) . ' ORDER BY ' . $this->_fieldPrefix . 'name';
+
+        $list = $this->query($selectQuery, $listIds);
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $item;
+        }
+
+        return $data;
+    }
+
+    public function getByData($model, $itemId)
+    {
+        $modelFileData = VSModel::getInstance()->load($this, 'VSFileDataModel');
+        $listFileIds   = $modelFileData->getFileIdByData($model, $itemId);
+
+        return $this->getByListIds($listFileIds);
+    }
+
+    public function getByExt($cateId, $listExts)
+    {
+        $orList = array();
+        foreach ($listExts as $v) {
+            $orList[] = $this->_fieldPrefix . "extension = ?";
+        }
+
+        $selectQuery = 'SELECT * FROM ' . $this->_tableName . ' WHERE '
+        . $this->_fieldPrefix . 'categories_id = ? '
+        . 'AND (' . implode(' OR ', $orList) . ') ' . 'ORDER BY ' . $this->_fieldPrefix . 'name';
+
+        array_unshift($listExts, $cateId);
+
+        $list = $this->query($selectQuery, $listExts);
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $item;
+        }
+
+        return $data;
+    }
+
+    public function searchByAll($keyword)
+    {
+        $cleanKeyword = $this->filterFileName($keyword);
+        if (strlen($cleanKeyword) < 3) {
+            throw new VSException(
+                "Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt",
+                'search_keyword_length_error'
+            );
+        }
+
+        // Prepare query for counting & search
+        $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE '
+        . $this->_fieldPrefix . 'name LIKE ? '
+        . 'ORDER BY ' . $this->_fieldPrefix . 'name';
+
+        $list = $this->query($searchSql, array("%$cleanKeyword%"));
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $item;
+        }
+
+        return $data;
+    }
+
+    public function searchByExt($keyword, $listExts)
+    {
+        $cleanKeyword = $this->filterFileName($keyword);
+        if (strlen($cleanKeyword) < 3) {
+            throw new VSException(
+                "Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt",
+                'search_keyword_length_error'
+            );
+        }
+
+        $orList = array();
+        foreach ($listExts as $v) {
+            $orList[] = $this->_fieldPrefix . "extension = ?";
+        }
+
+        // Prepare query for counting & search
+        $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE '
+        . 'MATCH(' . $this->_fieldPrefix . 'name) AGAINST(\'?\' IN NATURAL LANGUAGE MODE) '
+        . 'AND (' . implode(' OR ', $orList) . ') '
+        . 'ORDER BY ' . $this->_fieldPrefix . 'name';
+
+        array_unshift($listExts, $cleanKeyword);
+
+        $list = $this->query($searchSql, $listExts);
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $item;
+        }
+
+        return $data;
     }
 
     /**

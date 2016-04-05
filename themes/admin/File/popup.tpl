@@ -6,6 +6,9 @@
 	.file_image img{
 		max-width: 100px
 	}
+	.icon-folder{
+		color: #EAD946
+	}
 </style>
 {% endblock custom_css %}
 {% block body %}
@@ -90,7 +93,7 @@
 				</form>
 			</div><!-- .pull-left -->
 			<div class="pull-right">
-				<form id="form_popup_multi_update_file" method="post" action="{{ MODULE_URL }}search/{{ dataUrl }}/folder/{{ indexFolder.getId }}">
+				<form id="form_popup_multi_update_file" method="post" action="{{ MODULE_URL }}popUpSearch/{{ dataUrl }}">
 					<div class="input-group">
 						<input name="kw" class="form-control" placeholder="{% lang global_search_keyword 'Nhập từ khóa tìm kiếm ...' %}"></input>
 						<span class="input-group-btn">
@@ -121,9 +124,8 @@
 					<tr>
 						<td></td>
 						<td colspan="6">
-							<a href="{{ url }}/folder/{{ indexFolder.getParentId }}">
-								<i class="fa fa-long-arrow-left fa-3x"></i><br/>
-								{% lang global_back = 'Quay lại' %}
+							<a href="{{ url }}/folder/{{ indexFolder.getParentId }}" title="{% lang global_back = 'Quay lại' %}">
+								<i class="fa fa-long-arrow-left fa-2x icon-folder"></i>
 							</a>
 						</td>
 					</tr>
@@ -132,18 +134,26 @@
 					<tr>
 						<td></td>
 						<td>
-							<a href="{{ url }}/folder/{{ folder.getId }}">
+							<a href="{{ url }}/folder/{{ folder.getId }}" title="{{ folder.getTitle }}">
 								<i class="fa fa-folder fa-3x text-warning"></i>
 							</a>
 						</td>
 						<td>
-							<a href="{{ url }}/folder/{{ folder.getId }}">
+							<a href="{{ url }}/folder/{{ folder.getId }}" title="{{ folder.getTitle }}">
 								{{ folder.getTitle }}
 							</a>
 						</td>
-						<td>{{ LANG.t(REQUEST.vs(0) ~ '_folder_type', 'Thư mục') }}</td>
+						<td>
+							<a href="{{ url }}/folder/{{ folder.getId }}" title="{{ folder.getTitle }}">
+								{{ LANG.t(REQUEST.vs(0) ~ '_folder_type', 'Thư mục') }}
+							</a>
+						</td>
 						<td></td>
-						<td>{{ folder.getDateTimeCreated }}</td>
+						<td>
+							<a href="{{ url }}/folder/{{ folder.getId }}" title="{{ folder.getTitle }}">
+								{{ folder.getDateTimeCreated }}
+							</a>
+						</td>
 						<td>
 							<div class="btn-group pull-right">
 								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFolder/{{ folder.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}">
@@ -162,7 +172,11 @@
 							<input name="chkId[]" class="minimal chk_file" type="checkbox" value="{{ file.getId }}">
 						</td>
 						<td class="file_image">
-							<img src="{{ file.getImageThumbUrl(45, 30) }}" alt="{{ file.getName }}">
+							{% if file.getImageUrl %}
+								<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
+									<img src="{{ file.getImageThumbUrl(45, 30) }}" alt="{{ file.getName }}" />
+								</a>
+							{% endif %}
 						</td>
 						<td>{{ file.getName }}</td>
 						<td>{{ file.getExtension }}</td>
@@ -171,7 +185,7 @@
 						<td>
 							<div class="btn-group pull-right">
 								{% if file.getImageUrl %}
-									<a href="{{ file.getImageUrl }}" class="btn btn-success" data-toggle="lightbox" data-gallery="file_images" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
+									<a href="{{ file.getImageUrl }}" class="btn btn-success" data-toggle="lightbox" data-gallery="file_images_btns" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 										<i class="fa fa-eye"></i>
 									</a>
 								{% endif %}

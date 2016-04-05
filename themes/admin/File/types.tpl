@@ -29,11 +29,11 @@
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_mime_type',"Mime type") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
                 <input type="text" class="form-control" name="file_types_mime_type" value="{{ fileType.getMimeType }}" />
             </div>
-            {#<div class="form-group">
+            <div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_icon',"Biểu tượng") }}</label>
                 <div class="button"><button id="file_types_icon" class="btn btn-info" role="iconpicker" data-icon="" name="file_types_icon" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
                 </div>
-            </div>#}
+            </div>
             <div class="form-group">
                 <label>{{ LANG.t(REQUEST.vs(0) ~ '_types_order',"Thứ tự") }}</label>
                 <input type="text" class="form-control" name="file_types_order" value="{{ fileType.getOrder }}" />
@@ -75,21 +75,34 @@
             <table class="table table-responsive table-hover table-striped">
                 <tr>
                     <th style="width: 20px"><input id="chkAllType" id="pick_all_file_types" class="minimal" type="checkbox"></th>
+                    <th style="width: 50px">{% lang global_icon = "Icon" %}</th>
                     <th>{{ LANG.t(REQUEST.vs(0) ~ '_types_name', 'Tên loại file') }}</th>
                     <th>{{ LANG.t(REQUEST.vs(0) ~ '_types_extensions',"Phần mở rộng") }}</th>
-                    <th style="width: 100px">{{ LANG.t('global_order',"Thứ tự") }}</th>
-                    <th style="width: 100px">{{ LANG.t('global_status',"Trạng thái") }}</th>
-                    <th style="width: 40px">{{ LANG.t('global_file',"File") }}</th>
-                    <th style="width: 40px">{{ LANG.t('global_edit',"Sửa") }}</th>
-                    <th style="width: 40px">{{ LANG.t('global_delete',"Xoá") }}</th>
+                    <th style="width: 100px">{% lang global_order = "Thứ tự" %}</th>
+                    <th style="width: 100px">{% lang global_status = "Trạng thái" %}</th>
+                    <th style="width: 40px">{% lang global_edit = "Sửa" %}</th>
+                    <th style="width: 40px">{% lang global_delete = "Xoá" %}</th>
                 </tr>
                 {% for type in listTypes %}
                     <tr>
                         <td>
                             <input name="chkId[]" class="minimal chkType" type="checkbox" value="{{ type.getId }}">
                         </td>
-                        <td>{{ type.getName }}</td>
-                        <td>{{ type.getExtension }}</td>
+                        <td>
+                            <a href="{{ MODULE_URL }}types/{{ type.getId }}" title="{{ type.getName }}" title="{{ type.getName }}">
+                                <i class="fa fa-2x {{ type.getIcon }}"></i>
+                            </a>
+                        </td>
+                        <td>
+                            <a href="{{ MODULE_URL }}types/{{ type.getId }}" title="{{ type.getName }}" title="{{ type.getName }}">
+                                {{ type.getName }}
+                            </a>
+                        </td>
+                        <td>
+                            <a href="{{ MODULE_URL }}types/{{ type.getId }}" title="{{ type.getName }}" title="{{ type.getName }}">
+                                {{ type.getExtension }}
+                            </a>
+                        </td>
                         <td>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ type.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ type.getId }}" />
@@ -98,10 +111,7 @@
                             {% else %}<a href="javascript:setStatus({{ type.getId }},'enable')" title="{{ LANG.t(REQUEST.vs(0) ~ '_types_btn_disable',"Loại file này đang bị vô hiệu hóa, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a>
                         </td>
                         <td>
-                            <a data-popup="vsbox" data-type="iframe" href="{{ MODULE_URL }}popup/image/File-FileType/{{ type.getId }}"><i class="fa fa-2x fa-file-photo-o">&nbsp;</i></a>
-                        </td>
-                        <td>
-                            <a href="{{ MODULE_URL }}types/{{ type.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
+                            <a href="{{ MODULE_URL }}types/{{ type.getId }}" title="{{ type.getName }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a>
                         </td>
                         <td>
                             <a data-objact="delete" data-objname="{{ type.getName }}" data-objid="{{ type.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
