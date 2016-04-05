@@ -1,219 +1,25 @@
-@media (max-width:1200px) and (min-width: 992px){
-	.slogan{
-		float: left;
-		position: relative;
-		margin-top: 0px;
-		margin-left: -5px;
+@media only screen and (max-width: 991px) {
+	#nav-menu-page{
+		display: inline-block !important
 	}
-	.logo img {
-	    margin-left: 21px;
-	}
-	
-}
-@media (max-width: 991px){
-
-	.toggle-nav{
-		display: block;
-	}
-	.hotline input {
-	    background-color: transparent;
-	    background-image: url("../images/bg_hotline.png");
-	    border: 1px solid #aaa19b;
-	    display: block;
-	    height: 30px;
-	    margin-right: 65px;
-	    margin-top: 17px;
-	    width: 195px;
-	}
-	.bread li h1{
-		line-height: 80px !important;
-	}
-	.close-menu{
-		display: inline-block;
-	}
-
-}
-
-
-@media (max-width: 991px) and (min-width: 768px){
-	.menu{
-	    display: block;
-	    float: right;
-	    position: absolute;
-	    right: 10px;
-	    
-	}
-	.bread li {
-		line-height: 70px;
-	}
-	.bread li h1{
-		line-height: 70px;
-	}
-	.pp{
-		display: block;
-	}
-	.slogan{
-		margin-top: 27px;
-	}
-	
-	.main_header{
-		padding-bottom: 10px;
-	}
-	.specialtab{
-		display: block;
-	}
-	.special{
-		display: none;
-	}
-	.product-main{
-		padding-left: 15px;
-		padding-right: 15px;
-	}
-	.sitebarleft{
-		padding-right: 0px;
-	}
-	.mainproduct{
-		padding-right: 0px;
-	}
-	.menutab{
-		padding-left: 15px;
-		padding-right: 15px;
-	}
-	.cate1 {
-		margin-top: 0px;
-		margin-bottom: 5px;
-	}
-	.siteproduct{
-		margin-bottom: 5px;
-	}
-	.cate2{
-		margin-top: -5px;
-	}
-	.styleproduct{
+	#top{
 		margin-top: 15px;
 	}
-	.col1,.col2{
-		padding: 0px !important;
-	}
-	.prev{
-		left: 0px;
-	}
-	.next{
-		right: 0px;
+	#special-left{
+		display: none;
 	}
 }
-@media (max-width: 767px){
-	.hotline input{
-		display: none;
-	}
-	.texthotline{
-		font-size: 11px;
-	}
-	.number{
-		font-size: 15px;
-	}
-	.pp{
-		margin-right: 0px;
-	}
-	.logo img{
-		width: 120px;
-	}
-	.slogan{
-		font-size: 17px;
-		margin: 0px;
-		width: 150px;
-		float: left;
-		position: relative;
-	}
-	.bread li{
-		font-size: 18px;
-	}
-	.activebread{
-		font-size: 14px;
-	}
-	.specialtab{
-		display: block;
-	}
-	.special{
-		display: none;
-	}
-	.product-main{
-		padding-left: 15px;
-		padding-right: 15px;
-	}
-	.sitebarleft{
-		padding-right: 0px;
-	}
-	.mainproduct{
-		padding-right: 0px;
-	}
-	.styleproduct{
-		display: none;
-	}
-	.sitebarleft{
-		display: none;
-	}
-	.mmenubt{
-		display: block;
-	}
+@media only screen and (max-width: 767px) {
 	.support{
+		display: none !important;
+	}
+	#hotline{
+		margin-bottom: 15px;
+		display: block;
+	}
+}
+@media only screen and (max-width: 600px) {
+	.bgban{
 		display: none;
 	}
-	.itemfoot.pull-right{
-		text-align: left;
-	}
-	.imgnar{
-		margin-bottom: 10px
-	}
-	.bread li{
-		line-height: 80px
-	}
-	.prev{
-		left: 0px;
-	}
-	.next{
-		right: 0px;
-	}
-	.itempro{
-		float: none;
-	}
-	.col1,.col2{
-		padding: 0
-	}
-	#gmap_wrapper{
-		padding: 0 20px
-	}
-	#gmap{
-		height: 300px
-	}
-}
-@media (max-width: 767px) and (min-width: 361px){
-	.itempromain {
-		width: 50% !important
-	}
-	.itempromain img{
-		width:100% !important;
-	}
-	.titlecons{
-		text-align: center;
-		font-size: 17px;
-	}
-}
-@media (max-width: 390px) {
-	.itempromain img{
-		width:100% !important;
-	}
-}
-@media (min-width: 320px){
-	.product{
-		padding-left: 20px;
-		padding-right: 20px
-	}
-	@media (min-width: 570px) and (max-width: 767px){
-		.bread{top:-50px;}
-	}
-	@media (min-width: 370px) and (max-width: 569px){
-		.bread{top:-42px;}
-	}
-
 }
