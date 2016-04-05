@@ -9,6 +9,16 @@ class VSModelBackend extends VSModel
     private $__db;
 
     /**
+     * Get field prefix property
+     * @return string - Field prefix.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function getFieldPrefix()
+    {
+        return $this->_fieldPrefix;
+    }
+
+    /**
      * GetInstance
      * @return $__instance
      */
@@ -32,38 +42,6 @@ class VSModelBackend extends VSModel
         }
 
         parent::__construct($this->__db);
-    }
-
-    protected function _addPath()
-    {
-        if (!$this->_entity->hasField('slug')) {
-            return;
-        }
-
-        try {
-            $pathData = array();
-            $path     = VSPath::getInstance();
-
-            $item            = clone $this->_entity;
-            $realPath        = $item->getRealPath();
-            $aliasPath       = $item->buildItemSlug();
-            $itemSlug        = $path->getOriginalSlug($item->getSlug());
-            $duplicatedCount = $path->getDuplicatedCount($itemSlug);
-
-            $languageId = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
-            $pathData   = array(
-                'paths_languages_id'     => $languageId,
-                'paths_real'             => $realPath,
-                'paths_alias'            => $aliasPath,
-                'paths_item_slug'        => $itemSlug,
-                'paths_duplicated_count' => ($duplicatedCount + 1),
-            );
-
-            VSPath::getInstance()->add($pathData);
-        } catch (VSException $e) {
-            $this->back();
-            throw $e;
-        }
     }
 
     /**
@@ -101,65 +79,16 @@ class VSModelBackend extends VSModel
         }
 
         // Check if this entity has slug field, insert to path
-        $this->_addPath($this->_entity);
+        if ($this->_entity->hasField('slug')) {
+            $pathModel = VSModel::getInstance()->load('Path');
+            $pathModel->addPath($this->_entity);
+        }
         // Ignore commit if flag has been set to true
         if ($this->_noCommit === false) {
             $this->end();
         }
 
         return $itemId;
-    }
-
-    protected function _editPath($oldItem)
-    {
-        // Just make sure this function called with entity has slug field
-        if (!$this->_entity->hasField('slug')) {
-            return;
-        }
-
-        if (!$oldItem instanceof VSEntity) {
-            throw new VSException("Old item must be instance of VSEntity");
-        }
-
-        // Get old slug, old item slug to compare and update later
-        $oldSlug = $oldItem->getSlug();
-        // Get path object with old item slug
-        $oldItemSlug = $oldItem->getItemSlug(false);
-        // If old item slug does not exist in path, just add it
-        if ($oldItemSlug === false) {
-            $this->_addPath();
-            return;
-        }
-
-        // Start editing slug
-        $item        = clone $this->_entity;
-        $currentSlug = $item->getSlug();
-
-        // Just update when new input slug is different from old one
-        if ($oldSlug != $currentSlug) {
-            // Get new item slug
-            $newItemSlug = $item->buildItemSlug();
-            // Do new slug to make sure new one won't duplicate
-            $path            = VSPath::getInstance();
-            $newSlug         = $path->doSlug($currentSlug);
-            $newSlug         = $path->getOriginalSlug($newSlug);
-            $duplicatedCount = $path->getDuplicatedCount($newSlug);
-
-            $pathData = array(
-                'paths_alias'            => $newItemSlug,
-                'paths_item_slug'        => $newSlug,
-                'paths_duplicated_count' => ($duplicatedCount + 1),
-            );
-            $real = $item->getRealPath();
-
-            try {
-                $pathItem = $path->getPathByReal($real);
-                $path->edit($pathItem->getId(), $pathData);
-            } catch (VSException $e) {
-                $this->back();
-                throw $e;
-            }
-        }
     }
 
     /**
@@ -176,7 +105,7 @@ class VSModelBackend extends VSModel
 
         // Getting item with old data
         $oldItem = $this->getItem($itemId);
-        $item    = $this->_entity->init($data);
+        $item    = $this->getEntity($data);
 
         $this->start();
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
@@ -198,7 +127,10 @@ class VSModelBackend extends VSModel
             }
         }
 
-        $this->_editPath($oldItem);
+        if ($this->_entity->hasField('slug')) {
+            $pathModel = VSModel::getInstance()->load('Path');
+            $pathModel->editPath($oldItem, $item);
+        }
 
         // Ignore commit if flag has been set to true
         if ($this->_noCommit === false) {

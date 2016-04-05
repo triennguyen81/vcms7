@@ -13,7 +13,8 @@
         "Permission",
         "File",
         "Frontpage",
-        "Virtual"
+        "Virtual",
+        "Tag"
     ],
     "allow_alias": [
         "Article",

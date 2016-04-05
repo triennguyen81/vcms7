@@ -53,6 +53,11 @@ class VSVirtualModel extends VSVirtual
                     'virtual_add_column_error', $virtual->getParentClass()
                 );
             }
+
+            // Updating old content with parent class for virtual field
+            $sql = "UPDATE ".$parentModel->getTableName()." SET ".
+                $parentModel->getFieldPrefix()."virtual = ?";
+            $this->query($sql,array($virtual->getParentClass()));
         }
         // Creating menu
         try {

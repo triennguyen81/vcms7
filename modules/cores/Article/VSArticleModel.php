@@ -13,6 +13,83 @@ class VSArticleModel extends VSModelBackend
     protected $_multipleCategory = true;
 
     /**
+     * Overwite edit method of parent.
+     * @param  integer $itemId - Item id to edit.
+     * @param  array   $data   - Data to update.
+     * @return boolean
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function edit($itemId = 0, $data = array()) {
+        $this->_noCommit = true;
+        $itemId = intval($itemId);
+
+        $this->start();
+        // Check if modified slug duplicated with others
+        $slug = $data[$this->_fieldPrefix.'slug'];
+        if($this->__hasSlug($slug,$itemId)) {
+            $data[$this->_fieldPrefix.'slug'] = VSPath::getInstance()->doSlug($slug);
+        }
+        parent::edit($itemId, $data);
+
+        $this->__addTags($itemId, $data[$this->_fieldPrefix.'tags']);
+
+        $this->end();
+
+        return true;
+    }
+
+    /**
+     * Add tags to article.
+     * @param  integer $itemId - Article id to add.
+     * @param  string  $tags   - Tag string separated by comma.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    private function __addTags($itemId=0,$tags="") {
+        if(empty($tags)) return;
+
+        // Adding tags
+        $tagModel = VSModel::getInstance()->load('Tag');
+        $tagModel->setNoCommit();
+        $tagModel->addTags($this, $itemId, $tags);
+    }
+
+    private function __hasSlug($slug = "", $ignoreId=0) {
+        if(empty($slug)) {
+            throw new VSException(__METHOD__." - Slug cannot be empty to check.");
+        }
+
+        $result = $this->count(
+            $this->_fieldPrefix.'slug='.$this->doQuote($slug).
+            (empty($ignoreId)?"":" AND ".$this->_primaryKey."<>".intval($ignoreId))
+        );
+
+        if($result > 0) return true;
+
+        return false;
+    }
+
+    /**
+     * Overwrite add method of parent.
+     * @param  array $data - Data to add.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function add($data = array()) {
+        $this->_noCommit = true;
+        parent::setNoCommit();
+
+        $this->start();
+        // Make sure slug won't be duplicated when user input manually
+        $data[$this->_fieldPrefix.'slug'] = VSPath::getInstance()->doSlug($data[$this->_fieldPrefix.'slug']);
+
+        $itemId = parent::add($data);
+
+        $this->__addTags($itemId, $data[$this->_fieldPrefix.'tags']);
+
+        $this->end();
+
+        return $itemId;
+    }
+    /**
      * GetInstance
      * @return $__instance
      */
@@ -59,6 +136,7 @@ class VSArticleModel extends VSModelBackend
             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
         }
         $elements['where'] = $where;
+        $elements['order'] = $this->_fieldPrefix.'created_at DESC';
         //$elements['pagesize'] = 1;
 
         $data     = $this->getPaging($elements);

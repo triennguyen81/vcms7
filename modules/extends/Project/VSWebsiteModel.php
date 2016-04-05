@@ -48,13 +48,13 @@ class VSWebsiteModel extends VSModelBackend
      * @return boolean.
      */
     private function __has($homepage = "",$ignoreId=0) {
-        if(empty($homepage)) return false;
+        if(empty($homepage)) return null;
 
         $result = $this->count(
             $this->_fieldPrefix.'homepage='.$this->doQuote($homepage).
             (empty($ignoreId)?"":" AND ".$this->_fieldPrefix.'id <> '.intval($ignoreId))
         );
-        
+
         if($result > 0) return true;
 
         return false;

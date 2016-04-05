@@ -49,70 +49,7 @@ class VSPathBackendController extends VSControllerBackend
         $this->view->render("Path/index", array('items' => $items, 'paging' => $paging));
     }
 
-    // public function postEdit()
-    // {
-    //     if ($this->request->post('cancel')) {
-    //         VSRedirect::to('path');
-    //         return;
-    //     }
-    //
-    //     $paths = $this->model->getAll();
-    //     $pathData = $this->validate->run($this->request->post(), array(
-    //         'paths_real' => 'required',
-    //         'paths_alias'  => 'required',
-    //     ));
-    //
-    //     if ($pathData === false) {
-    //         $this->setErrors($this->validate->getErrors($this));
-    //         $this->view->render('path/index', array(
-    //             'pathdata' => $this->model->getEntity($this->request->post()),
-    //             'items'    => $paths,
-    //             'edit'       => true,
-    //             'paging'     => $paging,
-    //         ));
-    //         return;
-    //     }
-    //
-    //     $pathId = $this->request->post('paths_id');
-    //
-    //     try {
-    //         $path = $this->model->getItem($pathId);
-    //         $this->model->edit($pathId, $pathData);
-    //         $msg = sprintf($this->lang->t('path_edit_success', "Nội dung hướng dẫn %s (#%d) được cập nhật thành công"),
-    //             $path->getTitle(), $pathId);
-    //         $this->setMessage($msg);
-    //         VSRedirect::to('path');
-    //     } catch (VSException $e) {
-    //         $this->setErrors($e->message());
-    //         $this->view->render('helper/index', array(
-    //             'pathdata' => $pathData,
-    //             'items'    => $paths,
-    //             'edit'       => true,
-    //             'paging'     => $paging,
-    //         ));
-    //     }
-    // }
-    //
-    // public function edit()
-    // {
-    //     $this->view->addNav($this->lang->t('path_nav_edit',"Chỉnh sửa"));
-    //     $pathId = $this->request->vs(2);
-    //
-    //     try {
-    //         $path  = $this->model->getItem($pathId);
-    //         $paths = $this->model->getAll();
-    //         $paging  = $this->model->getPagingElements();
-    //         $this->view->render('path/index', array(
-    //             'items'    => $paths,
-    //             'pathdata' => $path,
-    //             'edit'       => true,
-    //             'paging'     => $paging,
-    //         ));
-    //     } catch (VSException $e) {
-    //         $this->setErrors($e->message());
-    //         VSRedirect::to('path');
-    //     }
-    // }
+    
 
     public function index()
     {
