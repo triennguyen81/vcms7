@@ -23,7 +23,161 @@ class VSPathBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        $this->view->addNav($this->lang->t('path_nav',"Đường dẫn hệ thống"),'path');
+        $this->view->addNav($this->lang->t('path_nav', "Đường dẫn hệ thống"), 'path');
+    }
+
+    public function postAlias()
+    {
+        //$real = $this->request->post('real');
+        $alias       = $this->request->post('alias');
+        $real        = $this->request->post('view');
+        $destination = $this->request->post('destination');
+        $newInput    = $this->request->post('input_new');
+        $inputReal   = VSSession::get('path_input_real');
+        $inputAlias  = VSSession::get('path_input_alias');
+
+        if ($destination == 'new') {
+            if (empty($newInput)) {
+                $this->setErrors($this->lang->t('path_no_input_new', "Bạn phải nhập vào đường dẫn mới"));
+                $this->view->render('Path/alias', array(
+                    'list'       => $list,
+                    'real'       => $real,
+                    'alias'      => $alias,
+                    'inputreal'  => $inputReal,
+                    'inputalias' => $inputAlias,
+                    'redirect'   => VSPath::REDIRECT,
+                ));
+                return;
+            }
+            // Change alias to new input
+            $alias = $newInput;
+
+            try {
+                $this->validate($real, $alias);
+            } catch (VSException $e) {
+                $this->view->render('Path/alias', array(
+                    'list'       => $list,
+                    'real'       => $real,
+                    'alias'      => $alias,
+                    'inputreal'  => $inputReal,
+                    'inputalias' => $inputAlias,
+                    'redirect'   => VSPath::REDIRECT,
+                ));
+                return;
+            }
+        } else {
+            $alias = $destination;
+        }
+
+        try {
+            $this->model->setValidate();
+            $this->model->addByAlias($real, $alias);
+            $msg = $this->lang->t('path_update_success', "Hệ thống đường dẫn được cập nhật thành công");
+            $this->setMessage($msg);
+            VSRedirect::to('path');
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('Path/alias', array(
+                'list'       => $list,
+                'real'       => $real,
+                'alias'      => $alias,
+                'inputreal'  => $inputReal,
+                'inputalias' => $inputAlias,
+                'redirect'   => VSPath::REDIRECT,
+            ));
+        }
+    }
+
+    public function postReal()
+    {
+        $real        = $this->request->post('real');
+        $alias       = $this->request->post('alias');
+        $destination = $this->request->post('destination');
+        $newInput    = $this->request->post('input_new');
+        $list        = $this->model->getAllByReal($real);
+        $inputReal   = VSSession::get('path_input_real');
+        $inputAlias  = VSSession::get('path_input_alias');
+
+        if ($destination == 'new') {
+            if (empty($newInput)) {
+                $this->setErrors($this->lang->t('path_no_input_new', "Bạn phải nhập vào đường dẫn mới"));
+                $this->view->render('Path/real', array(
+                    'list'       => $list,
+                    'real'       => $real,
+                    'alias'      => $alias,
+                    'inputreal'  => $inputReal,
+                    'inputalias' => $inputAlias,
+                    'redirect'   => VSPath::REDIRECT,
+                ));
+                return;
+            }
+            // Change alias to new input
+            $alias = $newInput;
+
+            try {
+                $this->model->validate($real, $alias);
+            } catch (VSException $e) {
+                $this->view->render('Path/real', array(
+                    'list'       => $list,
+                    'real'       => $real,
+                    'alias'      => $alias,
+                    'inputreal'  => $inputReal,
+                    'inputalias' => $inputAlias,
+                    'redirect'   => VSPath::REDIRECT,
+                ));
+                return;
+            }
+        } else {
+            $alias = $destination;
+        }
+
+        try {
+            $this->model->setValidate();
+            $this->model->addByReal($real, $alias);
+            $msg = $this->lang->t('path_update_success', "Hệ thống đường dẫn được cập nhật thành công");
+            $this->setMessage($msg);
+            VSRedirect::to('path');
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('Path/real', array(
+                'list'       => $list,
+                'real'       => $real,
+                'alias'      => $alias,
+                'inputreal'  => $inputReal,
+                'inputalias' => $inputAlias,
+                'redirect'   => VSPath::REDIRECT,
+            ));
+        }
+    }
+
+    public function confirm()
+    {
+        $type = $this->request->vs(2);
+
+        $real       = VSSession::get('path_real');
+        $alias      = VSSession::get('path_alias');
+        $inputReal  = VSSession::get('path_input_real');
+        $inputAlias = VSSession::get('path_input_alias');
+
+        switch ($type) {
+            case 'real':
+                $list   = $this->model->getAllByReal($real);
+                $render = "Path/real";
+                break;
+            case 'alias':
+                $list   = $this->model->getAllByReal($alias);
+                $render = "Path/alias";
+                break;
+        }
+
+        $this->view->render($render, array(
+            'list'       => $list,
+            'real'       => $real,
+            'alias'      => $alias,
+            'inputreal'  => $inputReal,
+            'inputalias' => $inputAlias,
+            'redirect'   => VSPath::REDIRECT,
+        ));
     }
 
     public function postUpdateField()
@@ -34,63 +188,73 @@ class VSPathBackendController extends VSControllerBackend
 
         try {
             $value = $this->model->editField($id, $name, $value);
-            VSJson::response(array('value'=> $value));
+            VSJson::response(array('value' => $value));
         } catch (VSException $e) {
             VSJson::response(array('status' => 'error', 'msg' => $e->message()));
         }
     }
 
-    public function postSearch() {
-        $this->view->addNav($this->lang->t('path_nav_search',"Tìm đường dẫn"));
+    public function postSearch()
+    {
+        $this->view->addNav($this->lang->t('path_nav_search', "Tìm đường dẫn"));
         $keyword = $this->request->post('keyword');
-        $items = $this->model->search($keyword,array('real','alias','item_slug'));
+        $list    = $this->model->search($keyword, array('real', 'alias', 'item_slug'));
         $paging  = $this->model->getPagingElements();
 
-        $this->view->render("Path/index", array('items' => $items, 'paging' => $paging));
+        $this->view->render("Path/index", array('list' => $list, 'paging' => $paging));
     }
-
-    
 
     public function index()
     {
-        $this->view->addNav($this->lang->t('path_nav_index',"Danh sách"));
-        $items = $this->model->getAll();
-        $paging  = $this->model->getPagingElements();
+        $this->view->addNav($this->lang->t('path_nav_index', "Danh sách"));
+        $list   = $this->model->getAll();
+        $paging = $this->model->getPagingElements();
 
-        $this->view->make(array('items' => $items, 'paging' => $paging));
+        $this->view->make(array(
+            'list' => $list,
+            'paging' => $paging,
+            'nonredirect' => VSPath::NON_REDIRECT
+        ));
     }
 
     public function postIndex()
     {
-        $pathData = $this->validate->run($this->request->post(), array(
-            'paths_real' => 'required',
-            'paths_alias'  => 'required',
+        $data = $this->validate->run($this->request->post(), array(
+            'paths_real'  => 'required',
+            'paths_alias' => 'required',
         ));
 
-        $paths = $this->model->getAll();
-        $paging  = $this->model->getPagingElements();
+        $list   = $this->model->getAll();
+        $paging = $this->model->getPagingElements();
 
-        if ($pathData === false) {
+        if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'pathdata' => $this->model->getEntity($this->request->post()),
-                'items'    => $paths,
-                'paging'     => $paging,
+                'data'   => $this->model->getEntity($this->request->post()),
+                'list'   => $list,
+                'paging' => $paging,
+                'edit'   => true,
+                'nonredirect' => VSPath::NON_REDIRECT
             ));
             return;
         }
 
         try {
-            $this->model->add($pathData);
+            $data = $this->model->validate($data['paths_real'], $data['paths_alias']);
+            if($data !== true) {
+                $this->model->add($data);
+            }
             $msg = $this->lang->t('path_add_success', "Thêm đường dẫn mới thành công");
             $this->setMessage($msg);
             VSRedirect::to('path');
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
-                'pathdata' => $pathData,
-                'items'    => $paths,
-                'paging'     => $paging,
+                'data'   => $this->model->getEntity($data),
+                'list'   => $list,
+                'paging' => $paging,
+                'edit'   => true,
+                'nonredirect' => VSPath::NON_REDIRECT
             ));
         }
     }

@@ -8,11 +8,9 @@ class VSPathEntity extends VSEntity {
     protected $_real = "";
     protected $_alias = "";
     protected $_itemSlug = "";
-    private $__disallowEdit = false;
-    private $__type = VSPath::NON_REDIRECT;
 
     public function getType() {
-        if($this->__type == VSPath::REDIRECT) {
+        if($this->getRedirect() == VSPath::REDIRECT) {
             return VSLanguageBackend::getInstance()->t('path_type_redirect',"Chuyển hướng");
         }
 
@@ -21,14 +19,6 @@ class VSPathEntity extends VSEntity {
 
     public function setType($type=0) {
         $this->__type = $type;
-    }
-
-    public function disallowEdit() {
-        return $this->__disallowEdit;
-    }
-
-    public function setDisallowEdit() {
-        $this->__disallowEdit = true;
     }
 
     public function setItemSlug($itemSlug="") {

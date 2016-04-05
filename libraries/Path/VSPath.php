@@ -71,7 +71,7 @@ class VSPath extends VSModelBackend
      * Save path to array cache if there is other process need it.
      * @param  VSPathEntity $path - Path to save.
      */
-    private function __savePath($path)
+    protected function _savePath($path)
     {
         if (!$path instanceof VSPathEntity) {
             return;
@@ -119,7 +119,7 @@ class VSPath extends VSModelBackend
         if (empty($data)) return false;
 
         $path = clone $this->_entity->init($data);
-        $this->__savePath($path);
+        $this->_savePath($path);
 
         return $path;
     }

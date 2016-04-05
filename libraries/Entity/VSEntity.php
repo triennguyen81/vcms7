@@ -48,7 +48,7 @@ class VSEntity
 
     public function addCategories($categories = array())
     {
-        if (!$this->_multipleCategory || empty($categories)) {
+        if (!$this->_multipleCategory || !is_array($categories)) {
             return;
         }
 

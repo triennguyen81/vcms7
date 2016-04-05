@@ -22,12 +22,14 @@ class VSLanguageNode extends \Twig_Node
                   ->raw(PHP_EOL);
           }
           // Writing text value
-         if(!empty($this->getNode('value')))
-         $compiler
-              ->write('$_mytag[] = ')
-              ->subcompile($this->getNode('value'))
-              ->raw(';')
-              ->raw(PHP_EOL);
+         $vcount = count($this->getNode('value'));
+         for($i=0;$i < $vcount; $i++) {
+             $compiler
+                  ->write('$_mytag[] = ')
+                  ->subcompile($this->getNode('value')->getNode($i))
+                  ->raw(';')
+                  ->raw(PHP_EOL);
+          }
           // Calling display
           $compiler
              ->write('call_user_func_array(')
@@ -43,25 +45,24 @@ class VSLanguageNode extends \Twig_Node
       public static function display() {
   		$params = func_get_args();
 
+        $noEdit = false;
         if($params[0] == 'noedit') {
-            $key = $params[1];
-            $value = $params[2];
+            $noEdit = true;
+            array_shift($params);
         }
-        else {
-            $key = $params[0];
-            $value = empty($params[1])?"":$params[1];
-        }
+        $key = array_shift($params);
+        $value = array_shift($params);
 
         $text = VSLanguageBackend::getInstance()->t($key,$value);
         $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
 
-        if($admin->mode() == 'language' && $params[0] != 'noedit') {
+        if($admin->mode() == 'language' && !$noEdit) {
             echo '<a href="#" id="lang_key" class="editableText" data-type="text" data-pk="'.
-                $params[0].'" data-value="'.$text.'" data-url="'.BASE_URL.BASE_ADMIN.'?vs=language/quickedit">'.
+                $key.'" data-value="'.$text.'" data-url="'.BASE_URL.BASE_ADMIN.'?vs=language/quickedit">'.
                 $text."</a>";
             return;
         }
-
+        $text = vsprintf($text,$params);
         echo $text;
   	}
 }

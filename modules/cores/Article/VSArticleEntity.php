@@ -7,6 +7,17 @@ class VSArticleEntity extends VSEntity
 {
     private static $__instance = null;
     private $__lang;
+    private $__tagNames = array();
+
+    public function getTagsString() {
+        return implode(", ",$this->__tagNames);
+    }
+
+    public function addTagNames($tagNames = array()) {
+        if(!is_array($tagNames)) return;
+
+        $this->__tagNames = array_merge($tagNames, $this->__tagNames);
+    }
 
     /**
      * GetInstance
@@ -24,11 +35,6 @@ class VSArticleEntity extends VSEntity
     public function __construct()
     {
         $this->__lang = VSLanguageBackend::getInstance();
-    }
-
-    public function getLink()
-    {
-        return BASE_URL . "article/detail/".$this->getSlug();
     }
 
     public function getDate()

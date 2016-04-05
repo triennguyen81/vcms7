@@ -44,12 +44,20 @@ class VSTaginputNode extends \Twig_Node
         $moduleName = VSRequest::vs(0);
         $tag = VSTag::getInstance();
         // Current tags of object
-        $tags = $tag->getTags($moduleName,$value);
+        if(VSRequest::isPOST()) {
+            $tagsString = VSRequest::post($key);
+        }
+        else {
+            $tags = $tag->getTags($moduleName,$value);
+            $tagsString = implode(", ", $tags);
+        }
+        $popularFormat = '<a href="javascript:void(0);" class="tagElement">%s</a>';
+
         $html = '
         <div class="form-group">
             <label for="'.$key.'">'.$lang->t('tag_form_input',"Thẻ nội dung").'</label>
-            <input type="text" class="form-control" id="'.$key.'" name="'.$key.'" placeholder="'.$lang->t('tag_form_placeholder',"Nhập vào thẻ hoặc chọn bên dưới").'" value="'.implode(", ",$tags).'" />
-            '.implode(", ", $tag->getPopular()).'
+            <input type="text" class="tagInput form-control" id="'.$key.'" name="'.$key.'" placeholder="'.$lang->t('tag_form_placeholder',"Nhập vào thẻ hoặc chọn bên dưới").'" value="'.$tagsString.'" />
+            '.VSString::implode(", ", $tag->getPopular(),$popularFormat).'
         </div>
         ';
 

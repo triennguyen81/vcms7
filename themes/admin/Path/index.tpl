@@ -25,19 +25,19 @@
         </div>
     </div>
     <div class="box-body">
-        <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit{% endif %}" method="post">
-        {% if pathdata.getId %}<input type="hidden" name="paths_id" value="{{ pathdata.getId }}" />{% endif %}
+        <form action="{{ MODULE_URL }}index" method="post">
+        {% if data.getId %}<input type="hidden" name="paths_id" value="{{ data.getId }}" />{% endif %}
         <div class="col-md-5">
             <div class="form-group">
                 <label>{% lang path_real = "Đường dẫn thực" %}</label>
-                <input type="text" class="form-control" name="paths_real" value="{{ pathdata.getReal }}" />
+                <input type="text" class="form-control" name="paths_real" value="{{ data.getReal }}" />
                 <p class="help-block">{% lang path_real_help = "Đường dẫn theo module hệ thống. Ví dụ: products/detail/123" %}</p>
             </div>
         </div>
         <div class="col-md-5">
             <div class="form-group">
                 <label>{% lang path_alias = "Đường dẫn ảo" %}</label>
-                <input type="text" class="form-control" name="paths_alias" value="{{ pathdata.getAlias }}" />
+                <input type="text" class="form-control" name="paths_alias" value="{{ data.getAlias }}" />
                 <p class="help-block">{% lang path_alias_help = "Đường dẫn hiển thị. Lưu ý: Hệ thống sẽ tự động điều chỉnh nếu đường dẫn bị trùng lặp. Ví dụ: san-pham/ten-san-pham" %}</p>
             </div>
         </div>
@@ -82,11 +82,12 @@
                 <th style="width: 100px;">{% lang path_type = "Loại" %}</th>
                 <th style="width: 40px">{% lang path_delete_action = "Xoá" %}</th>
             </tr>
-            {% for item in items %}<tr>
+            {% for item in list %}<tr>
                 <td>{{ item.getId }}</td>
-                <td>{% if not item.disallowEdit %}<a href="#" id="paths_real" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getReal }}" data-url="{{ MODULE_URL }}updateField">{{ item.getReal }}</a>
-                    {% else %}{{ item.getReal }}{% endif %}</td>
-                <td><a href="#" id="paths_alias" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getAlias }}" data-url="{{ MODULE_URL }}updateField">{{ item.getAlias }}</a></td>
+                <td>{{ item.getReal }}</td>
+                <td>{% if item.getRedirect == nonredirect %}<a href="#" id="paths_alias" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getAlias }}" data-url="{{ MODULE_URL }}updateField">{{ item.getAlias }}</a>
+                {% else %}{{ item.getAlias }}{% endif %}
+                </td>
                 <td>{{ item.getType }}</td>
                 <td><a href="{{ MODULE_URL }}delete/{{ item.getId }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                 </tr>
