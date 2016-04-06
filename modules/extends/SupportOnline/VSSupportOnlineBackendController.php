@@ -66,11 +66,10 @@ class VSSupportOnlineBackendController extends VSControllerBackend
         $postData = $this->validate->run($this->request->post(),
             array(
                 'support_online_name'   => 'required',
-                'support_online_phone'  => 'phone_number',
-                'support_online_mobile' => 'phone_number',
+                'support_online_phone'  => 'required',
+                'support_online_mobile' => 'required',
                 'support_online_email'  => 'valid_email',
-                'support_online_skype'  => 'alpha_dash',
-                'support_online_yahoo'  => 'alpha_dash',
+              
             )
         );
 
