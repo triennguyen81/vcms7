@@ -177,10 +177,14 @@ class VSArticleBackendController extends VSControllerBackend
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $paging     = $this->model->getPagingElements();
 
+        $this->validate->filterRules(array(
+            'articles_content' => 'basic_tags',
+        ));
+
         $data = $this->validate->run($this->request->post(), array(
             'articles_title' => 'required',
             'articles_slug'  => 'required',
-        ));
+        ),false);
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -193,7 +197,7 @@ class VSArticleBackendController extends VSControllerBackend
             ));
             return;
         }
-
+ddd($data);
         $categoryIds = $this->request->post('articles_categories');
         if (empty($categoryIds)) {
             $msg = $this->lang->t('article_add_no_category', "Bạn chưa chọn danh mục nào");
