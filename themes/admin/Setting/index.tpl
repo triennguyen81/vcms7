@@ -1,6 +1,10 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
-
+<style type="text/css">
+    .group_link{
+        display: block;
+    }
+</style>
 {% endblock custom_css %}
 {% block header %}{{ LANG.t('setting_index_header',"Quản lý cấu hình") }} {% endblock %}
 {% block body %}
@@ -20,9 +24,11 @@
             {% for group in treeGroup %}
                 <tr id="setting_groups_{{ group.setting_groups_id }}">
                     <td>
-                        <a href="{{ MODULE_URL }}group/{{ group.setting_groups_key }}">{{ group.setting_groups_name }}</a>
+                        <a href="{{ MODULE_URL }}group/{{ group.setting_groups_key }}" title="{{ group.setting_groups_name }}" class="group_link">
+                            {{ group.setting_groups_name }}
+                        </a>
                     </td>
-                    <td>
+                    <td style="width: 85px">
                         <div class="btn-group btn-group-xs pull-right">
                             <a href="{{ MODULE_URL }}addGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{{ LANG.t('global_add',"Thêm mới") }}"><i class="fa fa-plus"></i></a>
                             <a href="{{ MODULE_URL }}editGroup/{{ group.setting_groups_id }}" class="btn btn-info" title="{{ LANG.t('global_edit',"Sửa") }}"><i class="fa fa-edit"></i></a>
