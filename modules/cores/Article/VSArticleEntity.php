@@ -6,8 +6,15 @@
 class VSArticleEntity extends VSEntity
 {
     private static $__instance = null;
-    private $__lang;
+    protected $_lang;
     private $__tagNames = array();
+
+    public function getLang() {
+        if(defined('VS_ADMIN')) $lang = VSLanguageBackend::getInstance()->getContentLanguage();
+        else $lang = VSLanguagePublic::getInstance()->getLanguage();
+
+        $this->_lang = $lang->getCode();
+    }
 
     public function getTagsString() {
         return implode(", ",$this->__tagNames);
