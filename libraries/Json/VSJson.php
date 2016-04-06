@@ -189,7 +189,7 @@ class VSJson {
 		if(empty($path)) {
 			throw new VSException(__METHOD__." - Path is empty!");
 		}
-		
+
 		$path = self::__validatePath($path);
 
 		if (!file_exists($dir = dirname($path))) {

@@ -13,7 +13,7 @@ class VSPathModel extends VSPath
     private $__lang;
     private $__langId = 0;
     private $__validate = false;
-    private $__jsonPath = VS_CONFIG_PATH . 'path' . JSON_EXT;
+    private $__jsonName = 'path';
 
     public function setValidate() {
         $this->__validate = true;
@@ -259,9 +259,9 @@ class VSPathModel extends VSPath
             return;
         }
 
-        $ignorePath = VSJson::decode($this->__jsonPath);
-        $moduleName = VSModule::parse(get_class($entity));
-        if(!in_array($moduleName,$ignorePath)) return;
+        $ignorePath = VSJson::decodeFile($this->__jsonName);
+        $moduleName = $entity->getModuleName();
+        if(in_array($moduleName,$ignorePath)) return;
 
         try {
             // Make sure slug won't be duplicate even when user type it on slug field
