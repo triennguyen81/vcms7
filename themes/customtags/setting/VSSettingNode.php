@@ -45,8 +45,8 @@ class VSSettingNode extends \Twig_Node
     public static function display()
     {
         $params = func_get_args();
-        $key    = $params[0];
-        $value  = empty($params[1]) ? "" : $params[1];
+        $key    = array_shift($params);
+        $value  = array_shift($params);
 
         echo VSSetting::getInstance()->s($key, $value);
     }

@@ -20,8 +20,9 @@ tinymce.init({
     convert_urls : false,
     image_dimensions: true,
     content_css: [
-        '//fast.fonts.net/cssapi/e6dc9b99-64fe-4292-ad98-6974f93cd2a2.css',
-        '//www.tinymce.com/css/codepen.min.css'
+        '{{ BASE_URL|replace({'http:':''}) }}themes/{% setting global_public_theme = "public" %}/assets/css/main.css'
+        // '//fast.fonts.net/cssapi/e6dc9b99-64fe-4292-ad98-6974f93cd2a2.css',
+        // '//www.tinymce.com/css/codepen.min.css'
     ],
     file_browser_callback: function(field_name, url, type, win) {
         tinyMCE.activeEditor.windowManager.open({

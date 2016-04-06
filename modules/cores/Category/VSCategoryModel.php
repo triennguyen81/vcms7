@@ -424,7 +424,7 @@ class VSCategoryModel extends VSBinaryTree
             }
         }
 
-        $this->_editPath($oldItem,$this->_entity);
+        VSModel::getInstance()->load('Path')->editPath($oldItem, $this->_entity);
 
         $this->end();
         return true;
