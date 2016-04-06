@@ -1,6 +1,8 @@
 <script type="text/javascript">
-$('.tagElement').on("click",function() {
-    var value = $('.tagInput').val() + ", " +$(this).html();
+$('.tagElement').click(function() {
+    var value = $.trim($('.tagInput').val());
+    if(value == '') value = $(this).html();
+    else value = value + ", " + $(this).html();
     $('.tagInput').val(value);
 });
 </script>

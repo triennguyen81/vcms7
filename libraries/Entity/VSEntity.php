@@ -35,7 +35,6 @@ class VSEntity
      * Check if entity is in category.
      * @param  integer $categoryId - Id of category to check.
      * @return boolean
-     * @author BabyWolf (Tony Nguyen)
      */
     public function isInCategory($categoryId = 0)
     {

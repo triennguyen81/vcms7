@@ -93,6 +93,7 @@ class VSModel
         if ($this->_multipleCategory) {
             $categoryModel = VSModel::getInstance()->load('Category');
             $categories    = $categoryModel->getItemCategories($this, $item->getId());
+            
             $item->addCategories($categories);
         }
 
