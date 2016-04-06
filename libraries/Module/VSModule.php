@@ -9,7 +9,7 @@ class VSModule extends VSModelBackend {
     protected $_primaryKey  = 'modules_id';
     protected $_fieldPrefix = 'modules_';
 
-    protected static $_jsonPath = VS_CONFIG_PATH . 'modules' . JSON_EXT;
+    protected static $_jsonName = 'modules';
     private static $__decodedJson;
     private static $__instance = null;
 
@@ -70,7 +70,7 @@ class VSModule extends VSModelBackend {
     public static function getAlias() {
         if(!empty(self::$__decodedJson)) return self::$__decodedJson['allow_alias'];
 
-        $modules        = VSJson::decode(self::$_jsonPath);
+        $modules        = VSJson::decodeFile(self::$_jsonName);
         self::$__decodedJson = $modules;
 
         return $modules['allow_alias'];
@@ -83,7 +83,7 @@ class VSModule extends VSModelBackend {
     public static function getCores() {
         if(!empty(self::$__decodedJson)) return self::$__decodedJson['modules_cores'];
 
-        $modules        = VSJson::decode(self::$_jsonPath);
+        $modules        = VSJson::decodeFile(self::$_jsonName);
         self::$__decodedJson = $modules;
 
         return $modules['modules_cores'];

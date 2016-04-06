@@ -2,7 +2,7 @@
 
 class VSCustomTag
 {
-    private static $__jsonPath = VS_CONFIG_PATH . 'customtags' . JSON_EXT;
+    private static $__jsonName = 'customtags';
     private static $__customTagPath = VS_THEME_PATH.'customtags'.DS;
 
     private static function __getTokenClass($class) {
@@ -14,7 +14,7 @@ class VSCustomTag
     }
 
     public static function add(Twig_Environment $twig) {
-        $customTags = VSJson::decode(self::$__jsonPath);
+        $customTags = VSJson::decodeFile(self::$__jsonName);
 
         foreach($customTags as $tag => $class) {
             // Getting class

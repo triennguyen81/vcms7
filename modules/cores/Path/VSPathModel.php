@@ -13,6 +13,7 @@ class VSPathModel extends VSPath
     private $__lang;
     private $__langId = 0;
     private $__validate = false;
+    private $__jsonPath = VS_CONFIG_PATH . 'path' . JSON_EXT;
 
     public function setValidate() {
         $this->__validate = true;
@@ -254,9 +255,13 @@ class VSPathModel extends VSPath
      * @param  VSEntity $entity - Entity to add path, entity must be instance of VSEntity.
      */
     public function addPath($entity) {
-        if (!$entity->hasField('slug')) {
+        if (!$entity->hasField('slug') || !$entity instanceof VSEntity) {
             return;
         }
+
+        $ignorePath = VSJson::decode($this->__jsonPath);
+        $moduleName = VSModule::parse(get_class($entity));
+        if(!in_array($moduleName,$ignorePath)) return;
 
         try {
             // Make sure slug won't be duplicate even when user type it on slug field
@@ -265,7 +270,7 @@ class VSPathModel extends VSPath
             $aliasPath       = $this->__buildSlug($entity);
 
             $this->validate($realPath, $aliasPath);
-            
+
             $itemSlug        = $this->_getOriginalSlug($entity->getSlug());
             $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
 
