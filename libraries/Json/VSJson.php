@@ -55,6 +55,8 @@ class VSJson {
 	 * @return value of encoded in json.
 	 */
 	public static function decode($json = "", $type = null, $depth = null, $options = null) {
+		if(empty($json)) return false;
+
 		$type = is_null($type)?(self::DEFAULT_TYPE):$type;
 		$depth = is_null($depth)?(self::MAX_DEPTH):$depth;
 		$options = is_null($options)?(self::DEFAULT_OPTIONS):$options;
@@ -83,6 +85,8 @@ class VSJson {
 	 * @return string       - Path after complied.
 	 */
 	public static function __pathValidate($path = "") {
+		if(empty($path)) return false;
+
 		// First checking if path is full path
 		$isFullPath = strpos($path,"/");
 
@@ -111,6 +115,8 @@ class VSJson {
 	 * @return value of encoded in json.
 	 */
 	public static function decodeFile($path = "", $type = null, $depth = null , $options = null) {
+		if(empty($path)) return false;
+		
 		$path = self::__pathValidate($path);
 
 		// Make caching array

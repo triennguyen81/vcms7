@@ -221,7 +221,10 @@ class VSEntity
             }
         }
         if ($property == 'Lang') {
-            $this->__vars[$property] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+            if(defined('VS_ADMIN')) $lang = VSLanguageBackend::getInstance()->getContentLanguage();
+            else $lang = VSLanguagePublic::getInstance()->getLanguage();
+
+            $this->__vars[$property] = $lang->getCode();
         }
     }
 
