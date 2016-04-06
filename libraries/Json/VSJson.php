@@ -115,8 +115,10 @@ class VSJson {
 	 * @return value of encoded in json.
 	 */
 	public static function decodeFile($path = "", $type = null, $depth = null , $options = null) {
-		if(empty($path)) return false;
-		
+		if(empty($path)) {
+			throw new VSException(__METHOD__." - Path is empty!");
+		}
+
 		$path = self::__pathValidate($path);
 
 		// Make caching array
@@ -160,6 +162,8 @@ class VSJson {
 	 * @return string          - String of jason data type.
 	 */
 	public static function encode($data, $options = null, $depth = null) {
+		if(empty($data)) return false;
+
 		$depth = is_null($depth)?(self::MAX_DEPTH):$depth;
 		$options = is_null($options)?(self::DEFAULT_OPTIONS):$options;
 
@@ -182,6 +186,10 @@ class VSJson {
 	 * @return boolean          - True if success.
 	 */
 	public static function encodeFile($data, $path, $options = null, $depth = null) {
+		if(empty($path)) {
+			throw new VSException(__METHOD__." - Path is empty!");
+		}
+		
 		$path = self::__validatePath($path);
 
 		if (!file_exists($dir = dirname($path))) {
