@@ -259,7 +259,7 @@ class VSSetting extends VSModelBackend
 
     public function deleteByKey($key)
     {
-        return $this->deleteByWhere(
+        return $this->massDelete(
             array('settings_key' => $key)
         );
     }
