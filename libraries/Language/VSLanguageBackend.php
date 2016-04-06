@@ -5,7 +5,6 @@
 
 class VSLanguageBackend extends VSLanguage
 {
-    private $__defaultLangCode = DEFAULT_LANGUAGE;
     private static $__instance = null;
     private $__contentLanguage = null;
 
@@ -35,7 +34,7 @@ class VSLanguageBackend extends VSLanguage
     public function __construct()
     {
         parent::__construct();
-        $languageCode = VSSetting::s('global_admin_lang', $this->__defaultLangCode);
+        $languageCode = VSSetting::s('global_admin_lang', self::DEFAULT_LANGUAGE);
         $languageId   = VSSession::get('admin_language_id');
         if (!empty($languageId)) {
             $languageCode = $this->getItem($languageId)->getCode();
@@ -49,7 +48,7 @@ class VSLanguageBackend extends VSLanguage
         $contentLanguageCode = VSSession::get('content_language_code');
         // No language defined in session? Getting default
         if (empty($contentLanguageCode)) {
-            $contentLanguageCode = VSSetting::s('global_public_lang', $this->__defaultLangCode);
+            $contentLanguageCode = VSSetting::s('global_public_lang', self::DEFAULT_LANGUAGE);
         }
 
         $contentLanguage = $this->getLanguageByCode($contentLanguageCode);
