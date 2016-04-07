@@ -151,76 +151,15 @@
 	<div class="container">
 		<h2>{{ LANG.t('home_producthot','Sản phẩm nổi bật') }}</h2>
 		<div class="row">
+			{% for product in recentproducts %}
 			<div class="col-md5">
 				<a href="?p=product-detail">
 					<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/product/pr1.jpg">
-					<h3>Vinarem</h3>
+					<h3>{{ product.getTitle }}</h3>
 				</a>
 				<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg_bottompro.png">
 			</div>
-			<div class="col-md5">
-				<a href="?p=product-detail">
-					<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/product/pr2.jpg">
-					<h3>Vinarem</h3>
-				</a>
-				<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg_bottompro.png">
-			</div>
-			<div class="col-md5">
-				<a href="?p=product-detail">
-					<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/product/pr3.jpg">
-					<h3>Vinarem</h3>
-				</a>
-				<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg_bottompro.png">
-			</div>
-			<div class="col-md5">
-				<a href="?p=product-detail">
-					<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/product/pr4.jpg">
-					<h3>Vinarem</h3>
-				</a>
-				<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg_bottompro.png">
-			</div>
-			<div class="col-md5">
-				<a href="?p=product-detail">
-					<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/product/pr5.jpg">
-					<h3>Vinarem</h3>
-				</a>
-				<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg_bottompro.png">
-			</div>
-			<div class="col-md5">
-				<a href="?p=product-detail">
-					<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/product/pr6.jpg">
-					<h3>Vinarem</h3>
-				</a>
-				<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg_bottompro.png">
-			</div>
-			<div class="col-md5">
-				<a href="?p=product-detail">
-					<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/product/pr7.jpg">
-					<h3>Vinarem</h3>
-				</a>
-				<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg_bottompro.png">
-			</div>
-			<div class="col-md5">
-				<a href="?p=product-detail">
-					<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/product/pr8.jpg">
-					<h3>Vinarem</h3>
-				</a>
-				<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg_bottompro.png">
-			</div>
-			<div class="col-md5">
-				<a href="?p=product-detail">
-					<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/product/pr9.jpg">
-					<h3>Vinarem</h3>
-				</a>
-				<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg_bottompro.png">
-			</div>
-			<div class="col-md5">
-				<a href="?p=product-detail">
-					<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/product/pr10.jpg">
-					<h3>Vinarem</h3>
-				</a>
-				<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg_bottompro.png">
-			</div>
+			{% endfor %}
 			<div class="col-md-12">
 				<a id="more" href="?p=product"><i class="fa fa-sign-in"></i> Tất cả sản phẩm</a>
 			</div>

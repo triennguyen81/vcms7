@@ -30,10 +30,12 @@ class VSFrontpagePublicController extends VSControllerPublic
     {
         // Loading article model
         $articleModel = VSModel::getInstance()->load("Article");
+        $productModel = VSModel::getInstance()->load("Product");
         // Getting setting
-        $limit = VSSetting::s('frontpage_recent_limit',10);
-        $categoryId = VSSetting::s('frontpage_article_category',3);
+        $limit          = VSSetting::s('frontpage_recent_limit', 10);
+        $categoryId     = VSSetting::s('frontpage_article_category', 3);
         $recentArticles = $articleModel->getRecent($categoryId, $limit);
-        $this->view->make(array('recentarticles' => $recentArticles));
+        $recentProducts = $productModel->getRecent($categoryId, $limit);
+        $this->view->make(array('recentarticles' => $recentArticles, 'recentproducts' => $recentProducts));
     }
 }
