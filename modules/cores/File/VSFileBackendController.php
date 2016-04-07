@@ -358,6 +358,27 @@ class VSFileBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0) . '/index/folder/' . $folderId . $this->__rteUrl);
     }
 
+    public function info()
+    {
+        $this->view->make(array(
+            'fileId' => intval(VSRequest::vs(2)),
+        ));
+    }
+
+    public function postInfo()
+    {
+        $id    = intval($this->request->post('id'));
+        $title = $this->request->post('title');
+        $desc  = $this->request->post('desc');
+        $url   = $this->request->post('url');
+
+        $this->lang->set(VSRequest::vs(0) . "_info_title_$id", $title);
+        $this->lang->set(VSRequest::vs(0) . "_info_desc_$id", $desc);
+        $this->lang->set(VSRequest::vs(0) . "_info_url_$id", $url);
+
+        echo $this->lang->t(VSRequest::vs(0) . '_info_update_success', 'Cập nhật thông tin file thành công');
+    }
+
     public function folder()
     {
         $this->view->make(array(

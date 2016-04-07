@@ -110,6 +110,9 @@
 										<i class="fa fa-eye"></i>
 									</a>
 								{% endif %}
+								<a href="#" class="btn btn-default" title="{{ LANG.t(REQUEST.vs(0) ~ '_info_update',"Cập nhật thông tin file") }}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}info/{{ file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_info_update',"Cập nhật thông tin file") }}">
+									<i class="fa fa-info"></i>
+								</a>
 								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
 									<i class="fa fa-edit"></i>
 								</a>
