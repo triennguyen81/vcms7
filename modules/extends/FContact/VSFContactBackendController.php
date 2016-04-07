@@ -27,9 +27,24 @@ class VSFContactBackendController extends VSControllerBackend
 
     public function index() {
         $outputData = array(
-            'firstname' => 'Foo',
-            'lastname'  => 'Bar'
+             'items'        => $this->model->getAll(),
         );
         $this->view->make($outputData);
+    }
+    public function view() {
+  
+        $id = $this->request->vs(2);
+
+        try {
+            $data       = $this->model->getItem($id);
+            
+            $this->view->render('fcontact/index', array(
+                'data'       => $data,
+                'items'        => $this->model->getAll(),               
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('fcontact');
+        }
     }
 }
