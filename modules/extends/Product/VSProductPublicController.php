@@ -69,7 +69,7 @@ class VSProductPublicController extends VSControllerPublic
     public function getRecent($categoryId = 0, $limit = 15)
     {
         if (empty($limit)) {
-            $limit = VSSetting::s('article_recent_limit', 15);
+            $limit = VSSetting::s('product_recent_limit', 15);
         }
 
         $limit = intval($limit);

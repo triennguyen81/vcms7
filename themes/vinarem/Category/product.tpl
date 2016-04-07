@@ -1,35 +1,26 @@
-<ul class="lv1">
-    {% set previousLevel = 0 %} {# khởi tạo level để so sánh #}
-    {% set openUl = 0 %} {# biến để track có bao nhiêu ul được mở #}
-    {% set openLi = 0 %} {# biến để track có bao nhiêu li được mở #}
-    {% for item in menuitems %}
-        {# menu hiện tại ngang cấp với menu trước, đóng li #}
-        {% if item.getLevel == previousLevel and openLi > 0 %}</li>
-            {% set openLi = openLi-1 %}
-        {% endif %}
-        {# menu hiện tại không ngang cấp, không phải menu con => nhảy cấp #}
-        {% if (item.getLevel < previousLevel) %}
-            {% set jumpLevel = previousLevel-item.getLevel %} {# tính toán số cấp nhảy #}
-            {% for i in 1..jumpLevel %}
-        </li></ul></li>
-                {% set openUl=openUl-1 %}
-                {% set openLi=openLi-2 %}
-            {% endfor %}
-        {% endif %}
-        {# menu hiện tại là menu con của menu trước, mở thêm ul #}
-        {% if item.getLevel == previousLevel+1 %}
-        {% set openUl = openUl+1 %}
-        <ul class="lv{{ openUrl+2 }}">
-        {% endif %}
-        <li><a href="{{ BASE_URL }}{{ item.getKey }}/category/{{ item.getSlug }}">{{ item.getTitle }}</a>
-        {% set openLi = openLi+1 %}
-        {% set previousLevel = item.getLevel %}
-    {% endfor %}
-    {% if openUl > 0 %}
-        {% for j in 1..openUl %}
-        </li></ul>
-        {% set openLi=openLi-1 %}
-        {% endfor %}
-    {% endif %}
-    {% if openLi %}{% for k in 1..openLi %}</li>{% endfor %}{% endif %}
-</ul><!-- .lv1 -->
+{% for item in menuitems %}
+<div class="item"><!--item-->
+                <div class="clip-wrap">
+                    <div class="clip-each border-style-thin bg">
+                    </div>
+                    <div class="clip-each border-style-thin bgorange">
+                    </div>
+                    <div class="clip-each img">
+                        <img src="http://www.vinarem.com/public/uploads/vscms/shop/category/3/image/pro-1.jpg">
+                    </div>
+                    <a href="{{ BASE_URL }}{{ item.getPath }}">
+                        <img class="add" src="http://vstatic.net/vinarem/img/add.png">
+                    </a>
+                </div>
+                <svg class="clip-svg">
+                    <defs>
+                        <clipPath id="octagon-clip" clipPathUnits="objectBoundingBox">
+                            <polygon points="0.15 0.15, 0.5 0, 0.85 0.15, 1 0.5, 0.85 0.85, 0.5 1, 0.15 0.85, 0 0.5"></polygon>
+                        </clipPath>
+                    </defs>
+                </svg>
+                <h3 class="itemintro">
+                    <a class="aitem" href="{{ BASE_URL }}{{ item.getPath }}">{{ item.getTitle }}</a>
+                </h3>
+</div><!--end item-->
+{% endfor %}

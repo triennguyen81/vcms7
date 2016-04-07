@@ -23,126 +23,7 @@
 <section id="cate"><!--cate-->
 	<div class="container">
 		<div class="owl-carousel-cate owl-theme"><!--slide carousel-->
-			<div class="item"><!--item-->
-			    <div class="clip-wrap">
-			        <div class="clip-each border-style-thin bg">
-			        </div>
-			        <div class="clip-each border-style-thin bgorange">
-			        </div>
-			        <div class="clip-each img">
-			            <img src="http://www.vinarem.com/public/uploads/vscms/shop/category/3/image/pro-1.jpg">
-			        </div>
-			        <a href="http://www.vinarem.com/san-pham/rem-resort-khach-san">
-			        	<img class="add" src="http://vstatic.net/vinarem/img/add.png">
-			        </a>
-			    </div>
-				<svg class="clip-svg">
-					<defs>
-					    <clipPath id="octagon-clip" clipPathUnits="objectBoundingBox">
-					        <polygon points="0.15 0.15, 0.5 0, 0.85 0.15, 1 0.5, 0.85 0.85, 0.5 1, 0.15 0.85, 0 0.5"></polygon>
-					    </clipPath>
-					</defs>
-				</svg>
-				<h3 class="itemintro">
-					<a class="aitem" href="http://www.vinarem.com/san-pham/rem-resort-khach-san">Rèm Resort - Khách Sạn</a>
-				</h3>
-			</div><!--end item-->
-			<div class="item"><!--item-->
-			    <div class="clip-wrap">
-			        <div class="clip-each border-style-thin bg">
-			        </div>
-			        <div class="clip-each border-style-thin bgorange">
-			        </div>
-			        <div class="clip-each img">
-			            <img src="http://www.vinarem.com/public/uploads/vscms/shop/category/3/image/pro-1.jpg">
-			        </div>
-			        <a href="http://www.vinarem.com/san-pham/rem-resort-khach-san">
-			        	<img class="add" src="http://vstatic.net/vinarem/img/add.png">
-			        </a>
-			    </div>
-				<svg class="clip-svg">
-					<defs>
-					    <clipPath id="octagon-clip" clipPathUnits="objectBoundingBox">
-					        <polygon points="0.15 0.15, 0.5 0, 0.85 0.15, 1 0.5, 0.85 0.85, 0.5 1, 0.15 0.85, 0 0.5"></polygon>
-					    </clipPath>
-					</defs>
-				</svg>
-				<h3 class="itemintro">
-					<a class="aitem" href="http://www.vinarem.com/san-pham/rem-resort-khach-san">Rèm Resort - Khách Sạn</a>
-				</h3>
-			</div><!--end item-->
-			<div class="item"><!--item-->
-			    <div class="clip-wrap">
-			        <div class="clip-each border-style-thin bg">
-			        </div>
-			        <div class="clip-each border-style-thin bgorange">
-			        </div>
-			        <div class="clip-each img">
-			            <img src="http://www.vinarem.com/public/uploads/vscms/shop/category/3/image/pro-1.jpg">
-			        </div>
-			        <a href="http://www.vinarem.com/san-pham/rem-resort-khach-san">
-			        	<img class="add" src="http://vstatic.net/vinarem/img/add.png">
-			        </a>
-			    </div>
-				<svg class="clip-svg">
-					<defs>
-					    <clipPath id="octagon-clip" clipPathUnits="objectBoundingBox">
-					        <polygon points="0.15 0.15, 0.5 0, 0.85 0.15, 1 0.5, 0.85 0.85, 0.5 1, 0.15 0.85, 0 0.5"></polygon>
-					    </clipPath>
-					</defs>
-				</svg>
-				<h3 class="itemintro">
-					<a class="aitem" href="http://www.vinarem.com/san-pham/rem-resort-khach-san">Rèm Resort - Khách Sạn</a>
-				</h3>
-			</div><!--end item-->
-			<div class="item"><!--item-->
-			    <div class="clip-wrap">
-			        <div class="clip-each border-style-thin bg">
-			        </div>
-			        <div class="clip-each border-style-thin bgorange">
-			        </div>
-			        <div class="clip-each img">
-			            <img src="http://www.vinarem.com/public/uploads/vscms/shop/category/3/image/pro-1.jpg">
-			        </div>
-			        <a href="http://www.vinarem.com/san-pham/rem-resort-khach-san">
-			        	<img class="add" src="http://vstatic.net/vinarem/img/add.png">
-			        </a>
-			    </div>
-				<svg class="clip-svg">
-					<defs>
-					    <clipPath id="octagon-clip" clipPathUnits="objectBoundingBox">
-					        <polygon points="0.15 0.15, 0.5 0, 0.85 0.15, 1 0.5, 0.85 0.85, 0.5 1, 0.15 0.85, 0 0.5"></polygon>
-					    </clipPath>
-					</defs>
-				</svg>
-				<h3 class="itemintro">
-					<a class="aitem" href="http://www.vinarem.com/san-pham/rem-resort-khach-san">Rèm Resort - Khách Sạn</a>
-				</h3>
-			</div><!--end item-->
-			<div class="item"><!--item-->
-			    <div class="clip-wrap">
-			        <div class="clip-each border-style-thin bg">
-			        </div>
-			        <div class="clip-each border-style-thin bgorange">
-			        </div>
-			        <div class="clip-each img">
-			            <img src="http://www.vinarem.com/public/uploads/vscms/shop/category/3/image/pro-1.jpg">
-			        </div>
-			        <a href="http://www.vinarem.com/san-pham/rem-resort-khach-san">
-			        	<img class="add" src="http://vstatic.net/vinarem/img/add.png">
-			        </a>
-			    </div>
-				<svg class="clip-svg">
-					<defs>
-					    <clipPath id="octagon-clip" clipPathUnits="objectBoundingBox">
-					        <polygon points="0.15 0.15, 0.5 0, 0.85 0.15, 1 0.5, 0.85 0.85, 0.5 1, 0.15 0.85, 0 0.5"></polygon>
-					    </clipPath>
-					</defs>
-				</svg>
-				<h3 class="itemintro">
-					<a class="aitem" href="http://www.vinarem.com/san-pham/rem-resort-khach-san">Rèm Resort - Khách Sạn</a>
-				</h3>
-			</div><!--end item-->
+			{{ CATEGORY.render('product','Category/product') }}
 		</div><!--end caroulsel-->
 	</div>
 </section><!--cate-->
@@ -153,7 +34,7 @@
 		<div class="row">
 			{% for key,product in recentproducts %}
 			<div class="col-md5">
-				<a href="?p=product-detail">
+				<a href="{{ BASE_URL }}{{ product.getItemSlug }}">
 					<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/product/pr{{ key - 1 }}.jpg">
 					<h3>{{ product.getTitle }}</h3>
 				</a>
