@@ -132,9 +132,16 @@ class VSArticleModel extends VSModelBackend
     {
         $elements = array();
         $where    = array($this->_fieldPrefix . 'lang' => $this->__lang->getContentLanguage()->getCode());
+
+        $requestModule = VSRequest::vs(0);
+        if($this->_entity->hasField('virtual') && !empty($requestModule)) {
+            $where[$this->_fieldPrefix.'virtual'] = $requestModule;
+        }
+
         if ($active) {
             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
         }
+
         $elements['where'] = $where;
         $elements['order'] = $this->_fieldPrefix.'created_at DESC';
         //$elements['pagesize'] = 1;

@@ -1,3 +1,10 @@
+<style type="text/css">
+.sidebar-menu .child-menu>li>a {
+    padding: 5px 5px 5px 15px;
+    display: block;
+    font-size: 14px;
+}
+</style>
 <ul class="sidebar-menu" id="sidebar-menu">
     {% include 'Adminmenu/method.tpl' %}
     {% for menu in MENU %}
@@ -8,7 +15,7 @@
             <span id="admin_menus_path" data-value="{{ menu.getPath }}" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=adminmenu/updatefield" data-type="text" data-pk="{{ menu.getId }}" class="editableText">{{ menu.getPath }}</span>
             {% if menu.hasChild %}<i class="fa fa-angle-left pull-right"></i>{% endif %}
         </a>
-        {% if menu.hasChild %}<ul class="treeview-menu">
+        {% if menu.hasChild %}<ul class="child-menu">
             {% for childmenu in menu.getChildren %}
             {% if ADMIN.hasPermission(childmenu.getPath) %}
             <li>

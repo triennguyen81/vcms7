@@ -10,15 +10,11 @@ class VSSettingTokenParser extends Twig_TokenParser
 
     public function parse(\Twig_Token $token)
     {
-        $lineno   = $token->getLine();
-        $parser   = $this->parser;
-        $stream   = $parser->getStream();
-        $params[] = $stream->expect(Twig_Token::NAME_TYPE)->getValue();
-        $value    = null;
-
-        if ($stream->test(Twig_Token::NAME_TYPE)) {
-            $params[] = $stream->expect(Twig_Token::NAME_TYPE)->getValue();
-        }
+        $lineno = $token->getLine();
+        $parser = $this->parser;
+        $stream = $parser->getStream();
+        $key    = $stream->expect(Twig_Token::NAME_TYPE)->getValue();
+        $value  = null;
 
         if ($stream->test(Twig_Token::OPERATOR_TYPE)) {
             $stream->expect(Twig_Token::OPERATOR_TYPE, '=');
@@ -30,7 +26,7 @@ class VSSettingTokenParser extends Twig_TokenParser
 
         $stream->expect(Twig_Token::BLOCK_END_TYPE);
 
-        return new VSSettingNode(new \Twig_Node($params), $value, $token->getLine(), $this->getTag());
+        return new VSSettingNode($key, new \Twig_Node(array($value)), $token->getLine(), $this->getTag());
     }
 
     /**

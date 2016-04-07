@@ -113,6 +113,7 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function postArticle() {
         $articleIds = $this->request->post('chkIdArt');
+
         try {
             $menuId = $this->__getChosenMenuId();
             $this->model->addArticles($menuId,$articleIds);

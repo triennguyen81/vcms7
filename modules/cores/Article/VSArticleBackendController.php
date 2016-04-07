@@ -57,10 +57,14 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function postIndex()
     {
+        $this->validate->filterRules(array(
+            'articles_content' => 'basic_tags',
+        ));
+
         $data = $this->validate->run($this->request->post(), array(
             'articles_title' => 'required',
             'articles_slug'  => 'required',
-        ));
+        ),false);
 
         $list       = $this->model->getAll();
         $paging     = $this->model->getPagingElements();
@@ -177,10 +181,14 @@ class VSArticleBackendController extends VSControllerBackend
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $paging     = $this->model->getPagingElements();
 
+        $this->validate->filterRules(array(
+            'articles_content' => 'basic_tags',
+        ));
+
         $data = $this->validate->run($this->request->post(), array(
             'articles_title' => 'required',
             'articles_slug'  => 'required',
-        ));
+        ),false);
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));

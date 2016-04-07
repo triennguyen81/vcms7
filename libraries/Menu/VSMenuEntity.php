@@ -48,7 +48,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
                 $model = VSModel::getInstance()->load($modelName);
             }
 
-            $item = $model->getItem($this->getItemId());
+            $item = $model->getItem($this->getItemId(),true);
             $this->_object = $item;
         }
         catch(VSException $e) { return null; }
@@ -59,7 +59,7 @@ class VSMenuEntity extends VSBinaryTreeEntity
     public function getPath() {
         try {
             $obj = $this->getObject();
-            if(!empty($obj)) $obj->getItemSlug();
+            if(!empty($obj)) return $obj->getItemSlug();
         }
         catch(VSException $e) {
             return '';

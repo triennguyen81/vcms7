@@ -13,7 +13,7 @@ class VSPathModel extends VSPath
     private $__lang;
     private $__langId = 0;
     private $__validate = false;
-    private $__jsonPath = VS_CONFIG_PATH . 'path' . JSON_EXT;
+    private $__jsonName = 'path';
 
     public function setValidate() {
         $this->__validate = true;
@@ -176,6 +176,7 @@ class VSPathModel extends VSPath
         $dateVar = "%date%";
         $detailVar = "%detail%";
         $itemVar = "%itemname%";
+        $moduleVar = "%modulename%";
 
         // Checking this to save category query
         $replaceFormat = array();
@@ -189,13 +190,30 @@ class VSPathModel extends VSPath
             $currentTime = strtotime($entity->getCreatedAt());
             $replaceFormat[$dateVar] = date("Y/m/d", $currentTime);
         }
-        if($this->__hasVar($slugFormat,$detailVar)) {
+
+        $moduleName = "";
+        if($this->__hasVar($slugFormat,$moduleVar)) {
             // Module name
-            $moduleName = "";
             if(VSVirtual::getInstance()->isInVirtualApp()) {
                 $moduleName = VSVirtual::getInstance()->getModuleName();
             }
             else $moduleName = $entity->getModuleName();
+
+            $path = $this->getByReal($moduleName,self::NON_REDIRECT);
+            if($path !== false) $moduleName = $path->getAlias();
+
+            $replaceFormat[$moduleVar] = $moduleName;
+        }
+
+        if($this->__hasVar($slugFormat,$detailVar)) {
+            // Module name
+            if(empty($moduleName)) {
+                $moduleName = "";
+                if(VSVirtual::getInstance()->isInVirtualApp()) {
+                    $moduleName = VSVirtual::getInstance()->getModuleName();
+                }
+                else $moduleName = $entity->getModuleName();
+            }
 
             $detailSlug = strtolower($moduleName) . "/" . $this->_actionName;
             $replaceFormat[$detailVar] = $detailSlug;
@@ -206,6 +224,7 @@ class VSPathModel extends VSPath
         }
 
         $slug = strtr($slugFormat, $replaceFormat);
+        $slug = str_replace("//","/",$slug);
 
         return $slug;
     }
@@ -218,23 +237,42 @@ class VSPathModel extends VSPath
     private function __buildCategorySlug($entity) {
         $slugFormat  = VSSetting::s('seo_category_slug_format', "%parent%/%category%");
 
-        if(!$this->__hasVar($slugFormat,'%parent%')) {
-            return $entity->getSlug();
+        $moduleVar = "%modulename%";
+        $parentVar = "%parent%";
+
+        $replaceFormat['%category%'] = $entity->getSlug();
+
+        if($this->__hasVar($slugFormat,$moduleVar)) {
+            // Module name
+            // $moduleName = "";
+            // if(VSVirtual::getInstance()->isInVirtualApp()) {
+            //     $moduleName = VSVirtual::getInstance()->getModuleName();
+            // }
+            // else $moduleName = $entity->getModuleName();
+            $moduleName = VSRequest::vs(2);
+            $path = $this->getByReal($moduleName,self::NON_REDIRECT);
+            if($path !== false) $moduleName = $path->getAlias();
+
+            $replaceFormat[$moduleVar] = $moduleName;
         }
 
-        $currentCategory = clone $entity;
-        // Getting parent item
-        $categoryModel = VSModel::getInstance()->load('Category');
-        $path = $categoryModel->getPath($entity->getParentId());
+        if($this->__hasVar($slugFormat,$parentVar)) {
+            // Getting parent item
+            $categoryModel = VSModel::getInstance()->load('Category');
+            $path = $categoryModel->getPath($entity->getParentId());
 
-        $slug = "";
-        foreach($path as $category) {
-            $slug .= $category->getSlug()."/";
+            $parentSlug = "";
+            foreach($path as $category) {
+                $parentSlug .= $category->getSlug()."/";
+            }
+
+            $replaceFormat[$parentVar] = trim($parentSlug,"/");
         }
 
-        $slug .= $currentCategory->getSlug();
+        $slug = strtr($slugFormat, $replaceFormat);
+        $slug = str_replace("//","/",$slug);
 
-        return trim($slug,"/");
+        return $slug;
     }
 
     private function __buildSlug($entity)
@@ -259,9 +297,9 @@ class VSPathModel extends VSPath
             return;
         }
 
-        $ignorePath = VSJson::decode($this->__jsonPath);
-        $moduleName = VSModule::parse(get_class($entity));
-        if(!in_array($moduleName,$ignorePath)) return;
+        $ignorePath = VSJson::decodeFile($this->__jsonName);
+        $moduleName = $entity->getModuleName();
+        if(in_array($moduleName,$ignorePath)) return;
 
         try {
             // Make sure slug won't be duplicate even when user type it on slug field
@@ -305,7 +343,7 @@ class VSPathModel extends VSPath
                 'path_edit_error'
             );
         }
-        $itemId = intval();
+        $itemId = intval($itemId);
         $this->__doInputSlug($value);
         if($this->__realExist($value,$itemId) || $this->__aliasExist($value,$itemId)) {
             throw new VSException(

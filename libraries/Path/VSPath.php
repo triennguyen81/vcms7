@@ -159,6 +159,8 @@ class VSPath extends VSModelBackend
     public function getItemSlug($entity,$returnModuleSlug) {
         // Custom link special case
         if($entity instanceof VSMenuCustomLinkEntity) {
+            $path = $this->getByReal($entity->getUrl());
+            if($path !== false) return $path->getAlias();
             return $entity->getUrl();
         }
 

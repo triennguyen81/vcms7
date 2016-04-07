@@ -5,7 +5,6 @@
 
 class VSLanguagePublic extends VSLanguage
 {
-    private $__defaultLangCode = "vi";
     private static $__instance = null;
 
     /**
@@ -24,7 +23,7 @@ class VSLanguagePublic extends VSLanguage
     public function __construct()
     {
         parent::__construct();
-        $languageCode = VSSetting::s('global_public_lang', $this->__defaultLangCode);
+        $languageCode = VSSetting::s('global_public_lang', self::DEFAULT_LANGUAGE);
         $languageId   = VSSession::get('public_language_id');
         if (!empty($languageId)) {
             $languageCode = $this->getItem($languageId)->getCode();

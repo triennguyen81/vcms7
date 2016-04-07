@@ -1,7 +1,16 @@
 <?php
 /**
  * Class VSEntity
+ * This class is kind of virtual object. It create object base on database schema
+ * and its data. Database field will become object properties. It also can generate
+ * data mapping data appropriate with database schema. This can be considered as
+ * as a data bridge for database schema and model. Using this is easier to process
+ * & control input/output, validate data and well encapsulation.
+ * @category Library
+ * @package Entity
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS GroupGroup
+ * @version 1.0
  */
 
 class VSEntity
@@ -219,12 +228,6 @@ class VSEntity
             } else {
                 $this->__vars[$property] = strval($args[0]);
             }
-        }
-        if ($property == 'Lang') {
-            if(defined('VS_ADMIN')) $lang = VSLanguageBackend::getInstance()->getContentLanguage();
-            else $lang = VSLanguagePublic::getInstance()->getLanguage();
-
-            $this->__vars[$property] = $lang->getCode();
         }
     }
 

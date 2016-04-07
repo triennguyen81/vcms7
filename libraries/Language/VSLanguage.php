@@ -5,6 +5,8 @@
  */
 
 class VSLanguage extends VSModelBackend {
+	const DEFAULT_LANGUAGE = 'vi';
+	
 	private static $__instance = null;
 
 	protected $_tableName = TABLE_PREFIX."languages";
