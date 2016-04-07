@@ -20,7 +20,7 @@
         {# menu hiện tại là menu con của menu trước, mở thêm ul #}
         {% if item.getLevel == previousLevel+1 %}
         {% set openUl = openUl+1 %}
-        <ul class="lv{{ openUrl+2 }}">
+        <ul class="lv{{ previousLevel+2 }}">
         {% endif %}
         <li><a href="{{ BASE_URL }}{{ item.getPath }}">{{ item.getTitle }}</a>
         {% set openLi = openLi+1 %}
@@ -35,7 +35,6 @@
     {% if openLi %}{% for k in 1..openLi %}</li>{% endfor %}{% endif %}
 </ul><!-- .lv1 -->
 </nav>
-
 <div class="m-extend-overlay close-m-extend"></div>
 <nav id="min-menu-page" class="m-extend m-extend-fix-left"> 
     <ul class="lv1">
