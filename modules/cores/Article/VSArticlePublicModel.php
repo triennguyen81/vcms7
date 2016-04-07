@@ -31,26 +31,29 @@ class VSArticlePublicModel extends VSModelPublic
         $this->__lang  = VSLanguagePublic::getInstance();
     }
 
-    public function getRecent($categoryId=0,$limit=15,$virtualFilters = array())
+    public function getRecent($categoryId = 0, $limit = 15, $virtualFilters = array())
     {
-        if(empty($limit)) $limit = VSSetting::s('article_recent_limit',15);
+        if (empty($limit)) {
+            $limit = VSSetting::s('article_recent_limit', 15);
+        }
+        $where = array();
         $limit = intval($limit);
 
-        $sql = "SELECT * FROM ".$this->_tableName." WHERE ".
-            $this->_fieldPrefix."lang = ".$this->__lang->getLanguage()->getCode().
-            " AND ".$this->_fieldPrefix.'status = 1';
+        $sql = "SELECT * FROM " . $this->_tableName . " WHERE " .
+        $this->_fieldPrefix . "lang = " . $this->__lang->getLanguage()->getCode() .
+        " AND " . $this->_fieldPrefix . 'status = 1';
 
         $virtualSql = array();
-        foreach($virtualFilters as $value) {
-            $virtualSql[] = $this->_fieldPrefix."virtual = ".$value;
+        foreach ($virtualFilters as $value) {
+            $virtualSql[] = $this->_fieldPrefix . "virtual = " . $value;
         }
-        $sql .= " AND (".implode(" OR ",$virtualSql).")";
+        $sql .= " AND (" . implode(" OR ", $virtualSql) . ")";
         // $categoryId = intval($categoryId);
         // if(!empty($categoryId)) {
         //     $where[$this->_fieldPrefix.'categories_id'] = $categoryId;
         // }
 
-        $data     = $this->get(array(), $where, "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,'.$limit);
+        $data     = $this->get(array(), $where, "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,' . $limit);
         $articles = array();
         foreach ($data as $k => $v) {
             $item                     = clone $this->_entity->init($v);
