@@ -2,8 +2,9 @@
 {% block custom_css %}
 {% endblock custom_css %}
 {% block header %}{% lang products_header = 'Quản lý Sản phẩm' %}{% endblock %}
+{% block body %}
 {% hasperm 'product/add' 'product/edit' %}
-<div class="col-md-6">
+<div class="col-md-12">
     <hasperm>
     <!-- Default box -->
     <div class="box">

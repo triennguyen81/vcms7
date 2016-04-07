@@ -25,8 +25,12 @@
                 </div>
             </div>
             </div>
-        </div>
             </form>
+            <a href="{{ MODULE_URL }}create" class="btn btn-primary" title="{{ LANG.t('global_add',"Thêm mới") }}">
+                {{ LANG.t('global_add',"Thêm mới") }}
+            </a>
+        </div>
+            
         </div>
     </div>
     <form action="{{ MODULE_URL }}MultiUpdate" method="post">
