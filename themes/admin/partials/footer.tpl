@@ -30,7 +30,6 @@
 <!-- Global js -->
 <script type="text/javascript">
 var admin_id = "{{ SESSION.get('admin_id') }}";
-var rteExternalFileManagerPath = "{{ BASE_URL }}uploads/filemanager/";
 
 function initCheckAll(formId, chkAllId, chkItemClass) {
     var $objChkAll = $(chkAllId);

@@ -102,7 +102,22 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     public function getRepresentative($model, $listItemIds)
     {
         $modelFileData = VSModel::getInstance()->load($this, 'VSFileDataModel');
-        $listItems     = $modelFileData->getDataByItemIds($model, $listItemIds);
+        $listItems     = $modelFileData->getFileIdRepresentative($model, $listItemIds);
+
+        $listFileIds = array();
+        foreach ($listItems as $k => $v) {
+            $listFileIds[] = $v;
+        }
+
+        $listFiles = $this->getByListIds($listFileIds);
+
+        foreach ($listItems as $k => $v) {
+            if (isset($listFiles[$v])) {
+                $listItems[$k] = $listFiles[$v];
+            }
+        }
+
+        return $listItems;
     }
 
     public function getByExt($cateId, $listExts)
