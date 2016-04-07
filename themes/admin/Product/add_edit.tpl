@@ -12,7 +12,7 @@
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">
-                {% if not edit %}{% lang products_create_title = 'Tạo Sản phẩm mới' %}
+                {% if not edit %}<b>{% lang products_create_title = 'Tạo Sản phẩm mới' %}</b>
                 {% else %}{% lang products_edit_title = 'Chỉnh sửa Sản phẩm: ' %} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
         </div>
@@ -31,6 +31,20 @@
                     {% set catprefix = 'products_' %}
                     {% include 'Product/checklist.tpl' %}
                 </div>
+
+                <div class="row">
+                    <div class="col-md-12"><label>{% lang products_option = 'Tùy chọn' %}</label>
+                        <div class="checkbox">
+                            <input type="hidden" name="products_promotion" value="0">
+                            <input type="checkbox" id="products_promotion" name="products_promotion" class="minimal" value="1" {% if data.getPromotion %} checked {% endif %}> {% lang products_promotion = 'Khuyến mãi' %}
+                        </div>
+                        <div class="checkbox">
+                            <input type="hidden" name="products_selling" value="0">
+                            <input type="checkbox" id="products_selling" name="products_selling" class="minimal" value="1" {% if data.getSelling %} checked {% endif %}> {% lang products_selling = 'Bán chạy' %}
+                        </div>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label for="products_intro">{% lang products_intro = 'Intro' %}</label>
                     <textarea rows="3" class="form-control" id="products_intro" name="products_intro" placeholder="">{{ data.getIntro }}</textarea>
