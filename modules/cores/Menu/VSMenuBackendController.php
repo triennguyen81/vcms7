@@ -6,6 +6,7 @@
 class VSMenuBackendController extends VSControllerBackend
 {
     private static $__instance = null;
+    private $__menuCachePath = VS_CACHE_PATH."menus".DS;
 
     /**
      * GetInstance
@@ -27,7 +28,21 @@ class VSMenuBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('menu_nav',"Quản lý menu"));
     }
 
-    public function postTarget() {
+    private function __deleteCache() {
+        if(!file_exists($this->__menuCachePath)) return;
+
+        VSDir::remove($this->__menuCachePath);
+    }
+
+    public function __call($fname, $args) {
+        $this->__deleteCache();
+        call_user_func_array(array($this,$fname),$args);
+    }
+
+    /**
+     * Set menu item target. This function is private to trigger recaching.
+     */
+    private function postTarget() {
         try {
             $id = $this->request->post('item_id');
             $data['menus_target'] = $this->request->post('type');
@@ -49,8 +64,10 @@ class VSMenuBackendController extends VSControllerBackend
 
         }
     }
-
-    public function postEditItem() {
+    /**
+     * Edit title of menu item. This function is private to trigger recaching.
+     */
+    private function postEditItem() {
         try {
             $id = $this->request->post('menus_id');
             $data['menus_title'] = $this->request->post('menus_title');
@@ -77,7 +94,10 @@ class VSMenuBackendController extends VSControllerBackend
         }
     }
 
-    public function postMove() {
+    /**
+     * Add article to menu. This function is private to trigger recaching.
+     */
+    private function postMove() {
         $data = $this->request->post();
         try {
             if(empty($data['parent_id'])) $data['parent_id'] = $this->__getChosenMenuId();
@@ -89,7 +109,10 @@ class VSMenuBackendController extends VSControllerBackend
         }
     }
 
-    public function postCustomLink() {
+    /**
+     * Add custom link to menu. This function is private to trigger recaching.
+     */
+    private function postCustomLink() {
         $data = $this->validate->run($this->request->post(), array(
             'menus_title'   => 'required',
             'menus_custom_links_url'     => 'required'
@@ -111,7 +134,10 @@ class VSMenuBackendController extends VSControllerBackend
         VSRedirect::to('menu');
     }
 
-    public function postArticle() {
+    /**
+     * Add article to menu. This function is private to trigger recaching.
+     */
+    private function postArticle() {
         $articleIds = $this->request->post('chkIdArt');
 
         try {
@@ -126,7 +152,7 @@ class VSMenuBackendController extends VSControllerBackend
         VSRedirect::to('menu');
     }
 
-    public function postCategory() {
+    private function postCategory() {
         $categoryIds = $this->request->post('chkIdCat');
         try {
             $menuId = $this->__getChosenMenuId();
@@ -161,7 +187,10 @@ class VSMenuBackendController extends VSControllerBackend
         }
     }
 
-    public function postAdd() {
+    /**
+     * Add new top level menu. This function is private to trigger recaching.
+     */
+    private function postAdd() {
         $data = $this->validate->run($this->request->post(), array(
             'menus_title'   => 'required',
         ));
