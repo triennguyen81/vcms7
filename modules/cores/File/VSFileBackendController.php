@@ -27,7 +27,7 @@ class VSFileBackendController extends VSControllerBackend
 
         $this->model         = VSFile::getInstance();
         $this->modelTypes    = VSFileType::getInstance();
-        $this->modelData     = VSModel::getInstance()->load($this, 'VSFileDataModel');
+        $this->modelData     = VSModel::getInstance()->load($this->model, 'VSFileDataModel');
         $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
 
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý file"), 'file');
@@ -585,5 +585,23 @@ class VSFileBackendController extends VSControllerBackend
         $this->setMessage(sprintf($this->lang->t(VSRequest::vs(0) . '_data_delete_sucess', 'Xóa file của đối tượng #%d thành công'), $itemId));
 
         VSRedirect::to(VSRequest::vs(0) . "/popup/$type/$model/$itemId/folder/$folderId");
+    }
+
+    public function postChangeRepresentative()
+    {
+        $model  = preg_replace("/[^a-zA-Z0-9]+/", '', VSRequest::vs(3));
+        $itemId = intval(VSRequest::vs(4));
+        $dataId = intval($this->request->post('dataId'));
+
+        if ($fileData = $this->modelData->getItem($dataId)) {
+            try {
+                $this->modelData->changeRepresentative($dataId, $model, $itemId);
+                echo 'true';
+            } catch (VSException $e) {
+                echo $e->message();
+            }
+        } else {
+            echo $this->lang->t(VSRequest::vs(0) . '_data_change_representative_fail', 'Thay đổi file đại diện thất bại');
+        }
     }
 }

@@ -32,21 +32,27 @@ class VSFileDataModel extends VSModelBackend
     public function getFileData($model, $id)
     {
         $list = $this->get(
-            array($this->_primaryKey, $this->_fieldPrefix . 'files_id', $this->_fieldPrefix . 'order'),
+            array(
+                $this->_primaryKey,
+                $this->_fieldPrefix . 'files_id',
+                $this->_fieldPrefix . 'order',
+                $this->_fieldPrefix . 'representative',
+            ),
             array(
                 $this->_fieldPrefix . 'object_type' => $model,
                 $this->_fieldPrefix . 'item_id'     => $id,
             ),
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC'
         );
-        $modelFile = VSModel::getInstance()->load($this, 'VSFileModel');
+        $modelFile = VSFile::getInstance();
         $data      = array();
 
         foreach ($list as $k => $v) {
             $item                         = $modelFile->getItem($v[$this->_fieldPrefix . 'files_id']);
             $data[$v[$this->_primaryKey]] = array(
-                'file'  => $item,
-                'order' => $v[$this->_fieldPrefix . 'order'],
+                'file'           => $item,
+                'order'          => $v[$this->_fieldPrefix . 'order'],
+                'representative' => $v[$this->_fieldPrefix . 'representative'],
             );
         }
 
@@ -90,7 +96,7 @@ class VSFileDataModel extends VSModelBackend
 
         $list        = $this->query($selectQuery, $listIds);
         $listItemIds = array();
-        $modelFile   = VSModel::getInstance()->load($this, 'VSFileModel');
+        $modelFile   = VSFile::getInstance();
 
         foreach ($list as $k => $v) {
             $itemId = $v[$this->_fieldPrefix . 'item_id'];
@@ -121,5 +127,27 @@ class VSFileDataModel extends VSModelBackend
         );
 
         return $this->massDelete($arrWhere);
+    }
+
+    public function changeRepresentative($id, $model, $itemId)
+    {
+        $this->update(
+            array(
+                $this->_fieldPrefix . 'representative' => 1,
+            ),
+            array(
+                $this->_fieldPrefix . 'object_type' => $model,
+                $this->_fieldPrefix . 'item_id'     => $itemId,
+            )
+        );
+
+        $this->update(
+            array(
+                $this->_fieldPrefix . 'representative' => 2,
+            ),
+            array(
+                $this->_primaryKey => $id,
+            )
+        );
     }
 }

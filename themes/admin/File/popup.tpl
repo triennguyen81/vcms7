@@ -18,31 +18,35 @@
 					<th></th>
 					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'Tên file') }}</th>
 					<th>{% lang global_type = 'Loại' %}</th>
-					<th>{% lang global_size = 'Dung lượng' %}</th>
-					<th>{% lang global_date_created = 'Ngày tạo' %}</th>
 					<th>{% lang global_order = 'Thứ tự' %}</th>
+					<th>{{ LANG.t(REQUEST.vs(0) ~ '_representative', 'File đại diện') }}</th>
 					<th>{% lang global_action = 'Thao tác' %}</th>
 				</tr>
 				{% for fileDataId,item in itemData %}
-					<tr>
+					<tr{{ item.representative == 2 ? ' class="tr_representative"' }}>
 						<td>
 							<input name="chkId[]" class="minimal chk_file_data" type="checkbox" value="{{ fileDataId }}">
 						</td>
 						<td class="file_image">
-							<img src="{{ item.file.getImageThumbUrl(45, 30) }}" alt="{{ item.file.getName }}">
+							{% if item.file.getImageUrl %}
+								<a href="{{ item.file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_data_images_1" data-title="{{ item.file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
+									<img src="{{ item.file.getImageThumbUrl(45, 30) }}" alt="{{ item.file.getName }}">
+								</a>
+							{% endif %}
 						</td>
 						<td>{{ item.file.getName }}</td>
 						<td>{{ item.file.getExtension }}</td>
-						<td>{{ item.file.getSizeFormatBytes }}</td>
-						<td>{{ item.file.getDateTimeCreated }}</td>
 						<td>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ item.order }}" style="width: 60px" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ fileDataId }}" />
                         </td>
+                        <td>
+                        	<input name="rdo_representative" class="file_representative" type="radio" class="form-control" value="{{ fileDataId }}"{{ item.representative == 2 ? ' checked="checked"' }}/>
+                        </td>
 						<td>
 							<div class="btn-group pull-right">
 								{% if item.file.getImageUrl %}
-									<a href="{{ item.file.getImageUrl }}" class="btn btn-success" data-toggle="lightbox" data-gallery="file_data_images" data-title="{{ item.file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
+									<a href="{{ item.file.getImageUrl }}" class="btn btn-success" data-toggle="lightbox" data-gallery="file_data_images_2" data-title="{{ item.file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 										<i class="fa fa-eye"></i>
 									</a>
 								{% endif %}
