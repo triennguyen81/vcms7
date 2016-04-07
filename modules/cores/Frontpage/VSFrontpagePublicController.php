@@ -28,14 +28,10 @@ class VSFrontpagePublicController extends VSControllerPublic
 
     public function home()
     {
-        // Loading article model
-        $articleModel = VSModel::getInstance()->load("Article");
-        $productModel = VSModel::getInstance()->load("Product");
-        // Getting setting
-        $limit          = VSSetting::s('frontpage_recent_limit', 10);
-        $categoryId     = VSSetting::s('frontpage_article_category', 3);
-        $recentArticles = $articleModel->getRecent($categoryId, $limit);
-        $recentProducts = $productModel->getRecent($categoryId, $limit);
-        $this->view->make(array('recentarticles' => $recentArticles, 'recentproducts' => $recentProducts));
+        $publicTheme = $this->setting->s('global_public_theme', 'public');
+        require_once VS_THEME_PATH.$publicTheme.DS."VSThemeLoader".PHP_EXT;
+
+        $publicLoader = VSThemeLoader::getInstance();
+        $publicLoader->home($this);
     }
 }
