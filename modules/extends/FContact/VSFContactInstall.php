@@ -1,0 +1,69 @@
+<?php
+/**
+ * Class VSSupportOnlineInstall
+ */
+
+class VSFContactInstall extends VSInstaller implements VSInstallerInterface
+{
+    private static $__instance = null;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        // These must be declared, the latest info of module
+        $this->_setTitle("Quản trị Form liên hệ");
+        $this->_setDescription("Module quản lý danh sách khách hàng liên hệ");
+        $this->_setClass($this);
+        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        // $this->_setParentClass('SampleClass');
+        // $this->_setDependencies('Category');
+        parent::__construct();
+    }
+
+    public function init()
+    {
+        // Adding menu
+        $this->addMenu('Form liên hệ', 'fcontact')->setIcon('support')       
+        ;
+
+        // Table schema
+        $this->_installerData->setVersion("1.0")
+            ->addTable('fcontacts')
+            ->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('name')->setVarchar(100)->notNull()->addComment('Tên khách hàng')
+            ->addColumn('address')->setVarchar(200)->addComment('Địa chỉ')
+            ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại')
+            ->addColumn('email')->setVarchar(100)->addComment('Email')
+            ->addColumn('title')->setVarchar(500)->addComment('Tiêu đề')
+            ->addColumn('content')->setVarchar(1000)->addComment('Nội dung')
+            ->addCreatedAt()->addUpdatedAt()            
+        ;
+
+        parent::_init();
+        // Just sample functions
+        // ->setVersion("1.1")
+        //     ->addTable('test4')->setPrimaryKey('id')->setInt(8)
+        //     ->dropColumn('col_2','test3_groups')
+        //     ->dropColumn('col_3','test3_groups')
+        // ->setVersion("1.2")
+        //      ->dropColumn('col_4','test3_groups')
+        //      ->renameColumn('col_5','col_6','test3_groups')
+        // ->setVersion("2.1")
+        //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
+        // ->setVersion("3.2")
+        //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
+    }
+}
