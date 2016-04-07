@@ -28,7 +28,15 @@ class VSProductPublicController extends VSControllerPublic
         $this->model         = VSModel::getInstance()->load("Product");
         $this->modelCategory = VSModel::getInstance()->load("Category");
     }
+    public function index()
+    {
+       
+        $products = $this->model->getAll();
+        $this->view->make(array(
+            'list' => $products
+        ));
 
+    }
     public function category()
     {
         $slug = $this->request->vs(2);
