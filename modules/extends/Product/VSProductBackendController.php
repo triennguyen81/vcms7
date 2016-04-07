@@ -143,7 +143,7 @@ class VSProductBackendController extends VSControllerBackend
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
             $paging     = $this->model->getPagingElements();
 
-            $this->view->render('product/index', array(
+            $this->view->render('product/add_edit', array(
                 'list'       => $list,
                 'data'       => $data,
                 'categories' => $categories,
