@@ -151,10 +151,10 @@
 	<div class="container">
 		<h2>{{ LANG.t('home_producthot','Sản phẩm nổi bật') }}</h2>
 		<div class="row">
-			{% for product in recentproducts %}
+			{% for key,product in recentproducts %}
 			<div class="col-md5">
 				<a href="?p=product-detail">
-					<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/product/pr1.jpg">
+					<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/product/pr{{ key - 1 }}.jpg">
 					<h3>{{ product.getTitle }}</h3>
 				</a>
 				<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg_bottompro.png">
