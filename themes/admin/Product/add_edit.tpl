@@ -31,20 +31,6 @@
                     {% set catprefix = 'products_' %}
                     {% include 'Product/checklist.tpl' %}
                 </div>
-
-                <div class="row">
-                    <div class="col-md-12"><label>{% lang products_option = 'Tùy chọn' %}</label>
-                        <div class="checkbox">
-                            <input type="hidden" name="products_promotion" value="0">
-                            <input type="checkbox" id="products_promotion" name="products_promotion" class="minimal" value="1" {% if data.getPromotion %} checked {% endif %}> {% lang products_promotion = 'Khuyến mãi' %}
-                        </div>
-                        <div class="checkbox">
-                            <input type="hidden" name="products_selling" value="0">
-                            <input type="checkbox" id="products_selling" name="products_selling" class="minimal" value="1" {% if data.getSelling %} checked {% endif %}> {% lang products_selling = 'Bán chạy' %}
-                        </div>
-                    </div>
-                </div>
-
                 <div class="form-group">
                     <label for="products_intro">{% lang products_intro = 'Intro' %}</label>
                     <textarea rows="3" class="form-control" id="products_intro" name="products_intro" placeholder="">{{ data.getIntro }}</textarea>
@@ -54,12 +40,39 @@
                     <textarea rows="3" class="form-control vcms-rte" id="products_content" name="products_content" placeholder="">{{ data.getContent }}</textarea>
                 </div>
                 <div class="row">
+                    <div class="col-md-12">
+                        <label>{% lang products_option = 'Tùy chọn' %}</label>                    
+                        <div class="checkbox">
+                            <input type="hidden" name="products_promotion" value="0">
+                            <input type="checkbox" id="products_promotion" name="products_promotion" class="minimal" value="1" {% if data.getPromotion %} checked {% endif %}> {% lang products_promotion = 'Khuyến mãi' %}
+                        </div>
+                        <div class="checkbox">
+                            <input type="hidden" name="products_selling" value="0">
+                            <input type="checkbox" id="products_selling" name="products_selling" class="minimal" value="1" {% if data.getSelling %} checked {% endif %}> {% lang products_selling = 'Bán chạy' %}
+                        </div>
+                        <div class="checkbox">
+                            <input type="hidden" name="products_save" value="0">
+                            <input type="checkbox" id="products_save" name="products_save" class="minimal" value="1" {% if data.getSave %} checked {% endif %}> {% lang products_save = 'Còn hàng' %}
+                        </div>                  
+                     </div>   
+                </div>
+                <div class="row">
                     <div class="col-xs-4">
                         <div class="form-group">
+                            <label for="products_orgin">{% lang products_orgin = 'Xuất xứ' %}</label>
+                            <input type="text" class="form-control" id="products_orgin" name="products_orgin" placeholder="" value="{{ data.getOrgin }}"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                {% if SETTING.s(REQUEST.vs(0) ~ '_price', '1') %}
+                    <div class="col-xs-4">
+                        <div class="form-group" title="{{SETTING.s(REQUEST.vs(0) ~ '_price', '1')}}">
                             <label for="products_price">{% lang products_price = 'Giá bán' %}</label>
                             <input type="text" class="form-control" id="products_price" name="products_price" placeholder="" value="{{ data.getPrice }}" data-inputmask="'alias': 'numeric'"/>
                         </div>
                     </div>
+                {% endif %}
                     <div class="col-xs-4">
                         <div class="form-group">
                             <label for="products_discount_price">{% lang products_discount_price = 'Giá giảm' %}</label>
