@@ -55,7 +55,7 @@
 			<div class="col-md-12">
 				<div class="owl-carousel owl-theme"><!--slide carousel-->
 				 	<div class="item">
-				 		<img class="img-responsive" src="<?php thumb('img/partner/pn1.png', 100, 100, 2);?>">
+				 		<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}">
 					</div>
 					<div class="item">
 				 		<img class="img-responsive" src="<?php thumb('img/partner/pn2.png', 100, 100, 2);?>">

@@ -26,20 +26,22 @@
             </div>
             </div>
             </form>
-            <a href="{{ MODULE_URL }}create" class="btn btn-primary" title="{{ LANG.t('global_add',"Thêm mới") }}">
-                {{ LANG.t('global_add',"Thêm mới") }}
-            </a>
+           
         </div>
             
-        </div>
+        
     </div>
-    <form action="{{ MODULE_URL }}MultiUpdate" method="post">
+    
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang products_list = 'Danh sách Sản phẩm' %}</h3>
+            <div class="pull-right">
+                <button data-toggle="modal" data-target="#frm-project" class="btn btn-default" title="{% lang products_add = 'Thêm' %}"><i class="fa fa-plus"></i></button>
+            </div>
         </div>
         <!-- /.box-header -->
+        <form action="{{ MODULE_URL }}MultiUpdate" method="post">
         <div class="box-body table-responsive no-padding">
             <table id="treetable" class="table table-responsive table-hover table-striped">
                 <tr>
@@ -122,6 +124,7 @@
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
+{% include 'Product/form.tpl' %}
 {% if not edit %}
 {% include 'partials/slug.tpl' %}
 {% endif %}
@@ -147,5 +150,8 @@ jQuery(function ($) {
         });
     });
 });
+</script>
+<script type="text/javascript">
+$('#frm-project').modal('show');
 </script>
 {% endblock custom_js %}

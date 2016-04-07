@@ -96,7 +96,7 @@ class VSFileDataModel extends VSModelBackend
         $selectQuery = 'SELECT * FROM ' . $this->_tableName . ' WHERE '
         . $this->_fieldPrefix . 'object_type = ? '
         . 'AND (' . implode(' OR ', $orList) . ') '
-        . 'ORDER BY' . $this->_fieldPrefix . 'order DESC';
+        . 'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
 
         array_unshift($listIds, $objectType);
 
@@ -112,6 +112,36 @@ class VSFileDataModel extends VSModelBackend
         }
 
         return $listItemIds;
+    }
+
+    public function getFileIdRepresentative($objectType, $listItemId)
+    {
+        if (empty($objectType) || empty($listItemId)) {
+            return array();
+        }
+
+        $objectType = $this->__filterObjectType($objectType);
+
+        $orList = $bindParamList = $data = array();
+
+        foreach ($listItemId as $v) {
+            $orList[] = '(' . $this->_fieldPrefix . 'object_type = ? AND '
+            . $this->_fieldPrefix . 'item_id = ? AND '
+            . $this->_fieldPrefix . 'representative = ? )';
+
+            $bindParamList[] = $objectType;
+            $bindParamList[] = $v;
+            $bindParamList[] = 2;
+        }
+
+        $selectQuery = 'SELECT ' . $this->_fieldPrefix . 'files_id,' . $this->_fieldPrefix . 'item_id FROM ' . $this->_tableName . ' WHERE ' . implode(' OR ', $orList);
+        $list        = $this->query($selectQuery, $bindParamList);
+
+        foreach ($list as $v) {
+            $data[$v[$this->_fieldPrefix . 'item_id']] = $v[$this->_fieldPrefix . 'files_id'];
+        }
+
+        return $data;
     }
 
     public function addFileData($filesId, $objectType, $itemId)

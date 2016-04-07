@@ -27,8 +27,8 @@ class VSArticlePublicController extends VSControllerPublic
         parent::__construct();
         $this->model         = VSModel::getInstance()->load($this);
         $this->modelCategory = VSModel::getInstance()->load("VSCategoryModel");
-        $this->modelFile = VSModel::getInstance()->load("VSFileModel");
-        $this->modelFileData = VSModel::getInstance()->load($this->modelFile,"VSFileDataModel");
+        $this->modelFile     = VSFile::getInstance();
+        $this->modelFileData = VSModel::getInstance()->load($this->modelFile, "VSFileDataModel");
     }
 
     public function home()
@@ -49,7 +49,7 @@ class VSArticlePublicController extends VSControllerPublic
 
         $articles = array();
         foreach ($items as $key => $row) {
-            $item = $this->model->getItem($row);
+            $item                     = $this->model->getItem($row);
             $articles[$item->getId()] = $item;
         }
 
@@ -57,7 +57,7 @@ class VSArticlePublicController extends VSControllerPublic
         //s($fileData);exit;
 
         $this->view->make(array(
-            'list' => $articles,
+            'list'      => $articles,
             'listImage' => $fileData,
         ));
     }
