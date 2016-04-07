@@ -50,6 +50,13 @@ class VSThemeLoader {
         $categoryId     = VSSetting::s('frontpage_article_category', 3);
         $recentArticles = $articleModel->getRecent($categoryId, $limit);
         $recentProducts = $productModel->getRecent($categoryId, $limit);
+        $listid         = $productModel->getIdProduct($categoryId, $limit);
+        $imageUrl       = array();
+        $img            = VSFile::getInstance()->getRepresentative('Product', $listid);
+        foreach ($img as $k => $item) {
+            $imageUrl[$k] = $item->getImageUrl();
+        }
+
         $controller->view->make(array('recentarticles' => $recentArticles, 'recentproducts' => $recentProducts));
     }
 }
