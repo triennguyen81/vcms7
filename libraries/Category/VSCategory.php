@@ -11,6 +11,7 @@ class VSCategory extends VSBinaryTree
     protected $_fieldPrefix    = "categories_";
     protected $_keyField       = "categories_key";
     private static $__instance = null;
+    private $__cachePath       = VS_CACHE_PATH . 'category' . DS;
 
     /**
      * GetInstance
@@ -58,6 +59,17 @@ class VSCategory extends VSBinaryTree
     {
         $categoryKey = strtolower(preg_replace('~[^a-z0-9]+~i', '', $categoryName));
 
+        $cacheSetting = VSSetting::s('category_cache', 1);
+
+        if ($cacheSetting) {
+            $fileCachePath = $this->__cachePath . $categoryKey . ".html";
+            if (file_exists($fileCachePath)) {
+                $html = file_get_contents($fileCachePath);
+                echo $html;
+                return;
+            }
+        }
+
         try {
             $menu   = $this->getMenuByKey($categoryKey, true);
             $levels = $this->_getLevels($menu->getId());
@@ -76,9 +88,21 @@ class VSCategory extends VSBinaryTree
 
             $view = VSView::getInstance();
 
-            $templateName = "Category/".$categoryName;
+            if (empty($templateName)) {
+                $templateName = "Category/category";
+            }
 
-            $view->renderFile($templateName, array('menuitems' => $categoryItems));
+            $html = $view->renderFile($templateName, array('menuitems' => $categoryItems), false);
+
+            if ($cacheSetting) {
+                if (!file_exists($this->__cachePath)) {
+                    VSDir::create($this->__cachePath);
+                }
+
+                file_put_contents($fileCachePath, $html);
+            }
+
+            echo $html;
         } catch (VSException $e) {
             return;
         }

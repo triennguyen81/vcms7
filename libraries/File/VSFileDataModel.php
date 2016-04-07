@@ -29,7 +29,12 @@ class VSFileDataModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getFileData($model, $id)
+    private function __filterObjectType($objectType)
+    {
+        return preg_replace("/[^a-zA-Z0-9]+/", '', $objectType);
+    }
+
+    public function getFileData($objectType, $id)
     {
         $list = $this->get(
             array(
@@ -39,16 +44,16 @@ class VSFileDataModel extends VSModelBackend
                 $this->_fieldPrefix . 'representative',
             ),
             array(
-                $this->_fieldPrefix . 'object_type' => $model,
+                $this->_fieldPrefix . 'object_type' => $objectType,
                 $this->_fieldPrefix . 'item_id'     => $id,
             ),
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC'
         );
-        $modelFile = VSFile::getInstance();
+        $objectTypeFile = VSFile::getInstance();
         $data      = array();
 
         foreach ($list as $k => $v) {
-            $item                         = $modelFile->getItem($v[$this->_fieldPrefix . 'files_id']);
+            $item                         = $objectTypeFile->getItem($v[$this->_fieldPrefix . 'files_id']);
             $data[$v[$this->_primaryKey]] = array(
                 'file'           => $item,
                 'order'          => $v[$this->_fieldPrefix . 'order'],
@@ -59,12 +64,12 @@ class VSFileDataModel extends VSModelBackend
         return $data;
     }
 
-    public function getFileIdByData($model, $id)
+    public function getFileIdByData($objectType, $id)
     {
         $list = $this->get(
             array($this->_primaryKey, $this->_fieldPrefix . 'files_id', $this->_fieldPrefix . 'order'),
             array(
-                $this->_fieldPrefix . 'object_type' => $model,
+                $this->_fieldPrefix . 'object_type' => $objectType,
                 $this->_fieldPrefix . 'item_id'     => $id,
             )
         );
@@ -77,9 +82,9 @@ class VSFileDataModel extends VSModelBackend
         return $data;
     }
 
-    public function getDataByItemIds($model, $listIds)
+    public function getDataByItemIds($objectType, $listIds)
     {
-        if (empty($model) || empty($listIds)) {
+        if (empty($objectType) || empty($listIds)) {
             return array();
         }
 
@@ -90,19 +95,20 @@ class VSFileDataModel extends VSModelBackend
 
         $selectQuery = 'SELECT * FROM ' . $this->_tableName . ' WHERE '
         . $this->_fieldPrefix . 'object_type = ? '
-        . 'AND (' . implode(' OR ', $orList) . ')';
+        . 'AND (' . implode(' OR ', $orList) . ') '
+        . 'ORDER BY ' $this->_fieldPrefix . 'order DESC';
 
-        array_unshift($listIds, $model);
+        array_unshift($listIds, $objectType);
 
         $list        = $this->query($selectQuery, $listIds);
         $listItemIds = array();
-        $modelFile   = VSFile::getInstance();
+        $objectTypeFile   = VSFile::getInstance();
 
         foreach ($list as $k => $v) {
             $itemId = $v[$this->_fieldPrefix . 'item_id'];
             $fileId = $v[$this->_fieldPrefix . 'files_id'];
 
-            $listItemIds[$itemId][$fileId] = $modelFile->getItem($fileId);
+            $listItemIds[$itemId][$fileId] = $objectTypeFile->getItem($fileId);
         }
 
         return $listItemIds;
@@ -129,14 +135,14 @@ class VSFileDataModel extends VSModelBackend
         return $this->massDelete($arrWhere);
     }
 
-    public function changeRepresentative($id, $model, $itemId)
+    public function changeRepresentative($id, $objectType, $itemId)
     {
         $this->update(
             array(
                 $this->_fieldPrefix . 'representative' => 1,
             ),
             array(
-                $this->_fieldPrefix . 'object_type' => $model,
+                $this->_fieldPrefix . 'object_type' => $objectType,
                 $this->_fieldPrefix . 'item_id'     => $itemId,
             )
         );

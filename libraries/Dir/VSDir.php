@@ -131,13 +131,13 @@ class VSDir
 
                 if (!is_dir($megerPath)) {
                     mkdir($megerPath);
-                    mkdir($megerPath . '/index.html', '');
+                    // mkdir($megerPath . '/index.html', '');
                 }
 
             }
         } else {
             mkdir($dirPath);
-            mkdir($dirPath . '/index.html', '');
+            // mkdir($dirPath . '/index.html', '');
         }
 
     }
