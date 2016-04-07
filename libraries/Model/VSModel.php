@@ -35,7 +35,8 @@ class VSModel
      * Setting no commit property to true.
      * @author BabyWolf (Tony Nguyen)
      */
-    public function setNoCommit() {
+    public function setNoCommit()
+    {
         $this->_noCommit = true;
     }
 
@@ -237,7 +238,7 @@ class VSModel
     public function getWithFile()
     {
         $list          = $this->get(array(), array(), 'ORDER BY file_types_order');
-        $modleFile     = $this->load('VSFileModel');
+        $modleFile     = VSFile::getInstance();
         $modelFileData = $this->load($modleFile, 'VSFileDataModel');
         $data          = array();
 
