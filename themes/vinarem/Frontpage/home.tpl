@@ -149,7 +149,7 @@
 
 <section id="special"><!--speacial-->
 	<div class="container">
-		<h2>Sản phẩm nổi bật</h2>
+		<h2>{{ LANG.t('home_producthot','Sản phẩm nổi bật') }}</h2>
 		<div class="row">
 			<div class="col-md5">
 				<a href="?p=product-detail">
