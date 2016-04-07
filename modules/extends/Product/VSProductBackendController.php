@@ -169,8 +169,8 @@ class VSProductBackendController extends VSControllerBackend
                 'list'       => $list,
                 'data'       => $data,
                 'categories' => $categories,
-                'paging'     => $paging,
-                'edit'       => true,
+                // 'paging'     => $paging,
+                // 'edit'       => true,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
