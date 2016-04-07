@@ -35,7 +35,7 @@
 			{% for key,product in recentproducts %}
 			<div class="col-md5">
 				<a href="{{ BASE_URL }}{{ product.getItemSlug }}">
-					<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/product/pr{{ key - 1 }}.jpg">
+					<img class="img-responsive" src="{{ imageurl[product.getId] }}">
 					<h3>{{ product.getTitle }}</h3>
 				</a>
 				<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg_bottompro.png">
