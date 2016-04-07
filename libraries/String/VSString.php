@@ -1,12 +1,12 @@
 <?php
 /**
  * Class VSString
+ * @category Library
+ * @package String
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-// Commented by Tony Nguyen, this should be implemented in autoLoader
-// require_once VS_VENDOR_PATH . 'funct' . DS . 'src' . DS . 'Strings' . PHP_EXT;
-// require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Slug' . PHP_EXT;
-// require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Str' . PHP_EXT;
-// require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Ser' . PHP_EXT;
 
 require_once VS_VENDOR_PATH . 'Stringy' . DS . 'src' . DS . 'Stringy' . PHP_EXT;
 use Stringy\Stringy as S;
@@ -17,7 +17,6 @@ class VSString implements VSInterfaceLibrary
 
     /**
      * Autoloader implement. @see VSInterfaceLibrary
-     * @author BabyWolf (Tony Nguyen)
      */
     public function autoLoader()
     {
@@ -51,15 +50,39 @@ class VSString implements VSInterfaceLibrary
     }
 
     /**
-     * Getting firt element of a string separated by a characters.
+     * Removing last element of a string separated by a character.
+     * @param  string $string - String to remove.
+     * @param  string $sep    - Separated character.
+     * @return string         - String after removed.
+     */
+    public static function removeLast($string = "", $sep = ".") {
+        $lpos = strrpos($string, $sep);
+        if ($lpos === false) {
+            return $string;
+        }
+
+        return substr($string, 0, $lpos);
+    }
+
+    /**
+     * Removing first element of a string separated by a character.
+     * @param  string $string - String to remove.
+     * @param  string $sep    - Separated character.
+     * @return string         - String after removed.
+     */
+    public static function removeFirst($string = "", $sep = ".") {
+        return trim(strstr($string,$sep),$sep);
+    }
+
+    /**
+     * Getting first element of a string separated by a character.
      * @param $string (string) - string to get its first element.
      * @param $sep (string) - separated characters.
      * @return string - first element of string.
-     * @author BabyWolf (Tony Nguyen)
      */
     public static function getFirstElement($string = "", $sep = "/")
     {
-        return current(explode($sep, $string));
+        return strstr($string,$sep,true);
     }
 
     /**
@@ -67,7 +90,6 @@ class VSString implements VSInterfaceLibrary
      * @param $string (string) - string to get its last element.
      * @param $sep (string) - separated characters.
      * @return string - last element of string.
-     * @author BabyWolf (Tony Nguyen)
      */
     public static function getLastElement($string = "", $sep = "/")
     {
@@ -80,7 +102,7 @@ class VSString implements VSInterfaceLibrary
     }
 
     /**
-     * Like php implode() function but can wrap with format
+     * Like php implode() function but can wrap with format.
      * @param $sep (string) - Separator string.
      * @param $values (array) - array of values.
      * @param $format (string) - Format of string, must have %s as variable will be replaced with values.
@@ -144,13 +166,13 @@ class VSString implements VSInterfaceLibrary
     }
 
     /**
-     * filter search keyword
-     * @param  [string] $kw keyword
-     * @return [string]     keyword filtered
+     * Filter a string and only allow alphanumeric characters.
+     * @param  string $string - String to filter.
+     * @return string - String after filtered.
      */
-    public static function filterSearchKeyword($kw)
+    public static function alphaNumeric($string)
     {
-        return preg_replace('~[^a-z0-9]+~i', '', $kw);
+        return preg_replace('~[^a-z0-9]+~i', '', $string);
     }
 
     /**
@@ -993,17 +1015,6 @@ class VSString implements VSInterfaceLibrary
         $text = implode(" ", $text);
         $text = strtolower(VSFTextCode::removeAccent($text, " "));
         return $text;
-    }
-
-    public static function getIdBySlug($slug, $space = "-", $extension = "html")
-    {
-        if ($extension) {
-            $slug = preg_replace("/\.{$extension}$/i", "", rtrim($slug));
-        }
-
-        $query = explode($space, $slug);
-
-        return intval($query[count($query) - 1]);
     }
 
     public static function ipAddress()

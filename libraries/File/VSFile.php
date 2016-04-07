@@ -228,7 +228,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     public static function filterFileName($fileName)
     {
         $fileNameSafe = preg_replace('/[^a-zA-Z0-9_\.]+/', '-', $fileName);
-        $ext          = self::getExtension($fileNameSafe, true);
+        $ext          = ".".self::getExtension($fileNameSafe);
 
         if ($fileNameSafe === "-$ext") {
             return md5($fileName) . $ext;
@@ -290,7 +290,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     }
 
     /**
-     * Read description]
+     * Read description
      * @param  string $file
      * @return file
      */
@@ -317,26 +317,20 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     public static function getName($fileName = '')
     {
         if (!empty($fileName)) {
-            return strstr($fileName, self::getExtension($fileName, true), true);
+            return VSString::removeLast($fileName);
         }
 
         return false;
     }
 
     /**
-     * Get extension of file name (ex: jpg, gif, png, pdf)
-     * @param  string $fileName file name
-     * @param  bool $dot return dot in result or not?
-     * @return string|bool return extension of false if file name not valid
-     * @author Leo <nam.nv@vietsol.net> (edited by asmking)
+     * Get extension of file name (ex: jpg, gif, png, pdf).
+     * @param  string $fileName - File name to get extension.
+     * @return string|bool - Return extension of false if file name not valid.
      */
-    public static function getExtension($fileName = '', $dot = false)
+    public static function getExtension($fileName = '')
     {
-        if (preg_match('/\.(\w+)$/i', $fileName, $matches)) {
-            return $dot ? $matches[0] : $matches[1];
-        }
-
-        return false;
+        return VSString::getLastElement($fileName,".");
     }
 
     /**
