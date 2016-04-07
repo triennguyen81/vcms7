@@ -235,7 +235,7 @@ class VSLanguageItem extends VSModelBackend
 		if (!isset($this->__configs[$this->_languageId][$group])) {
 			try {
 				// Check if the languages code folder exist
-				if (!VSFile::exists($this->_langPath)) {
+				if (!file_exists($this->_langPath)) {
 					VSDir::create($this->_langPath);
 				}
 
