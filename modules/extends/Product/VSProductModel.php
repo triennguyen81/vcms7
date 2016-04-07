@@ -50,6 +50,20 @@ class VSProductModel extends VSModelBackend
 
         return $this->__data;
     }
+    public function getIdProduct($categoryId = '', $limit = '')
+    {
+        $orderlimit = "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,' . $limit;
+        if (empty($limit)) {
+            $orderlimit = "ORDER BY " . $this->_fieldPrefix . 'created_at DESC';
+        }
+        $productIds    = array();
+        $listProductId = $this->get(array($this->_fieldPrefix . 'id'), array(), $orderlimit);
+        foreach ($listProductId as $k => $v) {
+            $item         = clone $this->_entity->init($v);
+            $productIds[] = $item->getId();
+        }
+        return $productIds;
+    }
     public function getRecent($categoryId = 0, $limit = 15)
     {
         if (empty($limit)) {
