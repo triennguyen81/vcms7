@@ -20,7 +20,25 @@ class VSSupportOnlineModel extends VSModelBackend
     {
         $supportonlinesData = $this->get(array(), array(), "LIMIT 0,10");
         foreach ($supportonlinesData as $k => $v) {
-            $supportonlineItem                                 = clone $this->_entity->init($v);
+            $supportonlineItem = clone $this->_entity->init($v);
+            $this->_supportOnline[$supportonlineItem->getId()] = $supportonlineItem;
+        }
+
+        return $this->_supportOnline;
+    }
+
+    public function getAllPublic()
+    {
+        $supportonlinesData = $this->get(
+            array(
+
+                $this->_primaryKey,
+                $this->_fieldPrefix . 'skype',
+                $this->_fieldPrefix . 'yahoo'
+            ),
+            array($this->_fieldPrefix . 'status >' => 0), "LIMIT 0,10");
+        foreach ($supportonlinesData as $k => $v) {
+            $supportonlineItem = clone $this->_entity->init($v);
             $this->_supportOnline[$supportonlineItem->getId()] = $supportonlineItem;
         }
 
