@@ -30,10 +30,10 @@ class VSProductPublicController extends VSControllerPublic
     }
     public function index()
     {
-       
+
         $products = $this->model->getAll();
         $this->view->make(array(
-            'list' => $products
+            'list' => $products,
         ));
 
     }

@@ -36,6 +36,12 @@ class VSFrontpagePublicController extends VSControllerPublic
         $categoryId     = VSSetting::s('frontpage_article_category', 3);
         $recentArticles = $articleModel->getRecent($categoryId, $limit);
         $recentProducts = $productModel->getRecent($categoryId, $limit);
-        $this->view->make(array('recentarticles' => $recentArticles, 'recentproducts' => $recentProducts));
+        $listid         = $productModel->getIdProduct($categoryId, $limit);
+        $imageUrl       = array();
+        $img            = VSFile::getInstance()->getRepresentative('Product', $listid);
+        foreach ($img as $k => $item) {
+            $imageUrl[$k] = $item->getImageUrl();
+        }
+        $this->view->make(array('recentarticles' => $recentArticles, 'recentproducts' => $recentProducts, 'imageurl' => $imageUrl));
     }
 }
