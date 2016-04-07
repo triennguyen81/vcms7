@@ -16,7 +16,7 @@
                 {% else %}{% lang products_edit_title = 'Chỉnh sửa Sản phẩm: ' %} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
         </div>
-        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post" enctype="multipart/form-data">
+        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}/{{ data.getId }}" method="post" enctype="multipart/form-data">
             <div class="box-body">
                 <div class="form-group">
                     <label for="products_title">{% lang products_title = 'Tiêu đề' %} <small class="label bg-red">{% lang products_required = 'Bắt buộc' %}</small></label>
@@ -24,7 +24,7 @@
                 </div>
                 <div class="form-group">
                     <label for="products_slug">{% lang products_slug = 'SEO link' %} <small class="label bg-red">{% lang products_required = 'Bắt buộc' %}</small></label>
-                    {{ data.getParentSlug }}<input type="text" class="form-control returnSlug" id="products_slug" name="products_slug" placeholder="" value="{{ data.getSlug }}"/>
+                    {{ data.getParentSlug }}<input type="text" class="form-control returnSlug inputSlug" id="products_slug" name="products_slug" placeholder="" value="{{ data.getSlug }}"/>
                 </div>
                 <div class="form-group">
                     <label>{% lang products_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang products_required = 'Bắt buộc' %}</small></label>
@@ -73,18 +73,22 @@
                         </div>
                     </div>
                 {% endif %}
+                 {% if SETTING.s(REQUEST.vs(0) ~ 'discount_price', '1') %}
                     <div class="col-xs-4">
                         <div class="form-group">
                             <label for="products_discount_price">{% lang products_discount_price = 'Giá giảm' %}</label>
                             <input type="text" class="form-control" id="products_discount_price" name="products_discount_price" placeholder="" value="{{ data.getDiscountPrice }}" data-inputmask="'alias': 'numeric'"/>
                         </div>
                     </div>
+                {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_stock', '1') %}
                     <div class="col-xs-4">
                         <div class="form-group">
                             <label for="products_stock">{% lang products_stock = 'Tồn kho' %}</label>
                             <input type="text" class="form-control" id="products_stock" name="products_stock" placeholder="" value="{{ data.getStock }}" data-inputmask="'alias': 'numeric'"/>
                         </div>
                     </div>
+                {% endif %}
                 </div>
                 <div class="form-group">
                     <label for="products_title_tag">{% lang products_title_tag = 'Tag tiêu đề' %}</label>
@@ -121,4 +125,16 @@
     </hasperm>
 </div>
 {% endperm %}
-{% endblock %}
+{% endblock body %}
+{% block custom_js %}
+{% include 'Tag/taginput_js.tpl' %}
+{% include 'partials/rte.tpl' %}
+{% include 'partials/filer.tpl' %}
+{% include 'partials/setStatus.tpl' %}
+{% include 'partials/editable.tpl' %}
+{% include 'partials/confirm.tpl' %}
+{% if not edit %}
+{% include 'partials/slug.tpl' %}
+{% endif %}
+
+{% endblock custom_js %}
