@@ -57,6 +57,6 @@ class VSThemeLoader {
             $imageUrl[$k] = $item->getImageUrl();
         }
 
-        $controller->view->make(array('recentarticles' => $recentArticles, 'recentproducts' => $recentProducts));
+        $controller->view->render('Frontpage/home', array('recentarticles' => $recentArticles, 'recentproducts' => $recentProducts));
     }
 }
