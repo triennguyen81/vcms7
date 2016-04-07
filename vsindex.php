@@ -21,12 +21,7 @@ $admin            = VSAdmin::getInstance();
 $adminLoginStatus = $admin->authenticate();
 
 // Check if module is installed
-<<<<<<< HEAD
-$moduleName = VSRequest::vs(0);
-=======
 $moduleName  = VSRequest::vs(0);
-
->>>>>>> 95eb6c1455c96251fedb2c30f74f1b0be21fb820
 if (!VSModule::publicCheck($moduleName) && !empty($moduleName)) {
     // If requested module is not valid for public
     // Check if module is virtual
