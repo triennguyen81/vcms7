@@ -1,10 +1,14 @@
 <div class="form-group">
-    <label for="file_title">{% lang global_title = 'Tiêu đề' %} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
+    <label for="file_title">{% lang global_title = 'Tiêu đề' %}</label>
     <input type="text" class="form-control" id="file_title" value="{{ LANG.t(REQUEST.vs(0) ~ '_info_title_' ~ fileId) }}" />
 </div>
 <div class="form-group">
     <label for="file_desc">{% lang global_description = 'Mô tả' %}</label>
     <input type="text" class="form-control" id="file_desc" value="{{ LANG.t(REQUEST.vs(0) ~ '_info_desc_' ~ fileId) }}" />
+</div>
+<div class="form-group">
+    <label for="file_alt">{% lang global_alt = 'Nội dung thay thế' %}</label>
+    <input type="text" class="form-control" id="file_alt" value="{{ LANG.t(REQUEST.vs(0) ~ '_info_alt_' ~ fileId) }}" />
 </div>
 <div class="form-group">
     <label for="file_url">{% lang global_url = 'Liên kết URL' %}</label>
@@ -20,28 +24,10 @@ $(document).ready(function() {
 	$('#file_title').focus();
 
 	$('#btn_save_data').click(function(event) {
-		var file_title = $('#file_title');
-		var title = file_title.val();
-        var file_desc = $('#file_desc');
-        var desc = file_desc.val();
-        var file_url = $('#file_url');
-        var url = file_url.val();
-
-        if (title == '') {
-			notie.alert(3, '{{ LANG.t(REQUEST.vs(0) ~ "_info_title", "Tiêu đề file không được để trống") }}', 3);
-			file_title.focus();
-			return false;
-		}
-
-        if (desc == '') {
-            notie.alert(3, '{{ LANG.t(REQUEST.vs(0) ~ "_info_desc", "Mô tả file không được để trống") }}', 3);
-            return false;
-        }
-
-        if (url == '') {
-            notie.alert(3, '{{ LANG.t(REQUEST.vs(0) ~ "_info_url", "Liên kết URL file không được để trống") }}', 3);
-            return false;
-        }
+		var title = $('#file_title').val();
+        var alt = $('#file_alt').val();
+        var desc = $('#file_desc').val();
+        var url = $('#file_url').val();
 
         var request = $.ajax({
             url: "{{ MODULE_URL }}Info",
@@ -49,6 +35,7 @@ $(document).ready(function() {
             data: {
             	title : title,
                 desc : desc,
+                alt : alt,
                 url : url,
                 id : {{ fileId }}
             }

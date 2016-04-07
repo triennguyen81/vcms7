@@ -370,10 +370,12 @@ class VSFileBackendController extends VSControllerBackend
         $id    = intval($this->request->post('id'));
         $title = $this->request->post('title');
         $desc  = $this->request->post('desc');
+        $alt   = $this->request->post('alt');
         $url   = $this->request->post('url');
 
         $this->lang->set(VSRequest::vs(0) . "_info_title_$id", $title);
         $this->lang->set(VSRequest::vs(0) . "_info_desc_$id", $desc);
+        $this->lang->set(VSRequest::vs(0) . "_info_alt_$id", $alt);
         $this->lang->set(VSRequest::vs(0) . "_info_url_$id", $url);
 
         echo $this->lang->t(VSRequest::vs(0) . '_info_update_success', 'Cập nhật thông tin file thành công');
