@@ -30,11 +30,15 @@ class VSMenu extends VSBinaryTree {
     public function render($menuName="",$templateName="") {
 		$menuKey = strtolower(preg_replace('~[^a-z0-9]+~i', '', $menuName));
 
-		$fileCachePath = $this->__menuCachePath.$menuKey.".html";
-		if(file_exists($fileCachePath)) {
-			$html = file_get_contents($fileCachePath);
-			echo $html;
-			return;
+		$cacheSetting = VSSetting::s('menu_cache',1);
+		if($cacheSetting)
+		{
+			$fileCachePath = $this->__menuCachePath.$menuKey.".html";
+			if(file_exists($fileCachePath)) {
+				$html = file_get_contents($fileCachePath);
+				echo $html;
+				return;
+			}
 		}
 
         try {
@@ -53,11 +57,13 @@ class VSMenu extends VSBinaryTree {
 
             if(empty($templateName)) $templateName = "Menu/menu";
 			$html = $view->renderFile($templateName,array('menuitems' => $menuItems),false);
-			if(!file_exists($this->__menuCachePath)) {
-				VSDir::create($this->__menuCachePath);
-			}
+			if($cacheSetting) {
+				if(!file_exists($this->__menuCachePath)) {
+					VSDir::create($this->__menuCachePath);
+				}
 
-			file_put_contents($fileCachePath, $html);
+				file_put_contents($fileCachePath, $html);
+			}
 			echo $html;
         }
         catch(VSException $e) {
