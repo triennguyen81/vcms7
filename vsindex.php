@@ -19,8 +19,9 @@ $actionName     = $actionName ? $actionName : 'home';
 // Check admin login
 $admin            = VSAdmin::getInstance();
 $adminLoginStatus = $admin->authenticate();
-$moduleName       = VSRequest::vs(0);
 
+// Check if module is installed
+$moduleName  = VSRequest::vs(0);
 if (!VSModule::publicCheck($moduleName) && !empty($moduleName)) {
     // If requested module is not valid for public
     // Check if module is virtual
