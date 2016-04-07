@@ -50,7 +50,7 @@ class VSFileDataModel extends VSModelBackend
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC'
         );
         $objectTypeFile = VSFile::getInstance();
-        $data      = array();
+        $data           = array();
 
         foreach ($list as $k => $v) {
             $item                         = $objectTypeFile->getItem($v[$this->_fieldPrefix . 'files_id']);
@@ -96,13 +96,13 @@ class VSFileDataModel extends VSModelBackend
         $selectQuery = 'SELECT * FROM ' . $this->_tableName . ' WHERE '
         . $this->_fieldPrefix . 'object_type = ? '
         . 'AND (' . implode(' OR ', $orList) . ') '
-        . 'ORDER BY ' $this->_fieldPrefix . 'order DESC';
+        . 'ORDER BY' . $this->_fieldPrefix . 'order DESC';
 
         array_unshift($listIds, $objectType);
 
-        $list        = $this->query($selectQuery, $listIds);
-        $listItemIds = array();
-        $objectTypeFile   = VSFile::getInstance();
+        $list           = $this->query($selectQuery, $listIds);
+        $listItemIds    = array();
+        $objectTypeFile = VSFile::getInstance();
 
         foreach ($list as $k => $v) {
             $itemId = $v[$this->_fieldPrefix . 'item_id'];
