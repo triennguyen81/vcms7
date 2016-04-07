@@ -456,14 +456,13 @@ class VSFileBackendController extends VSControllerBackend
         $arrModel   = explode('-', $model);
 
         if (count($arrModel) > 1) {
-            $mainModel = VSModel::getInstance()->load(VSModel::parse($arrModel[0]));
-            $itemModel = VSModel::getInstance()->load($mainModel, VSModel::parse($arrModel[1]));
+            $mainModel = VSModel::getInstance()->load(VSModel::parse(ucfirst($arrModel[0])));
+            $itemModel = VSModel::getInstance()->load($mainModel, VSModel::parse(ucfirst($arrModel[1])));
         } else {
             try {
-                $itemModel = VSModel::getInstance()->load(VSModel::parse($arrModel[0]));
+                $itemModel = VSModel::getInstance()->load(VSModel::parse(ucfirst($arrModel[0])));
             } catch (VSException $e) {
                 $modelName = VS . $arrModel[0];
-
                 $itemModel = $modelName::getInstance();
             }
         }
