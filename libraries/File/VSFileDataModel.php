@@ -96,7 +96,7 @@ class VSFileDataModel extends VSModelBackend
         $selectQuery = 'SELECT * FROM ' . $this->_tableName . ' WHERE '
         . $this->_fieldPrefix . 'object_type = ? '
         . 'AND (' . implode(' OR ', $orList) . ') '
-        . 'ORDER BY' . $this->_fieldPrefix . 'order DESC';
+        . 'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
 
         array_unshift($listIds, $objectType);
 
