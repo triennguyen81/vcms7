@@ -57,4 +57,8 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
                 ;
 
     }
+
+    public function createData() {
+        VSSetting::s('menu_cache',1);
+    }
 }

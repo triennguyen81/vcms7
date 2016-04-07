@@ -1,8 +1,8 @@
 /*.lock
-/cache/views/*
+/cache/*
 /logs/*.log
 /logs/*.html
 /languages/*
 /config/*.ini
-/config/setting/*
+/config/setting/*.ini
 /uploads/*

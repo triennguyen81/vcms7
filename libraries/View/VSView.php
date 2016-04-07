@@ -86,14 +86,19 @@ class VSView
         self::$__templateEngine->addGlobal($key, $value);
     }
 
-    public function renderFile($viewFile, $viewData = array())
+    public function renderFile($viewFile, $viewData = array(),$output = true)
     {
         $views = explode("/", $viewFile);
 
         // load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($views[0]) . DS . strtolower($views[1]) . VIEW_EXT);
         // render template
-        echo $template->render($viewData);
+        if($output) {
+            echo $template->render($viewData);
+            return;
+        }
+
+        return $template->render($viewData);
     }
 
     public function make($viewData = array())
