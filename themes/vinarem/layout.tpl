@@ -15,6 +15,7 @@
         <meta name="google-site-verification" content="{{ GOOGLE_SITE_VERIFICATION }}" bd-if="GOOGLE_SITE_VERIFICATION"/>
         <meta name="SKYPE_TOOLBAR" content="SKYPE_TOOLBAR_PARSER_COMPATIBLE" />
         <meta http-equiv="Content-Language" content="vi" />
+        <base href="{{ BASE_URL }}" >
         <link rel="alternate" href="http://{{ SERVER['SERVER_NAME'] }}/" hreflang="vn-vi" />
         <!-- Place favicon.ico and apple-touch-icon.png in the root directory -->
         {% block custom_css %}{% endblock %}
