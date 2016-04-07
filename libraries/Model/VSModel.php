@@ -30,6 +30,7 @@ class VSModel
      * @var boolean
      */
     protected $_noCommit = false; // Prevent commit of VSModel & its inheritance in their process
+
     /**
      * Setting no commit property to true.
      * @author BabyWolf (Tony Nguyen)
@@ -93,7 +94,7 @@ class VSModel
         if ($this->_multipleCategory) {
             $categoryModel = VSModel::getInstance()->load('Category');
             $categories    = $categoryModel->getItemCategories($this, $item->getId());
-            
+
             $item->addCategories($categories);
         }
 
@@ -216,15 +217,6 @@ class VSModel
         return $this->get($columns, $where, $sql);
     }
 
-    private function __virtualChecking() {
-        if(!VSVirtual::getInstance()->isInvirtualApp()) return false;
-        if(!defined('VS_ADMIN')) return false;
-        if(empty($this->_entity)) return false;
-        if($this instanceof VSBinaryTree) return false;
-
-        return true;
-    }
-
     /**
      * Get method
      * @param  array  $columns
@@ -234,12 +226,6 @@ class VSModel
      */
     protected function get($columns = array(), $where = array(), $sql = '')
     {
-        if ($this->__virtualChecking()) {
-            if ($this->_entity->hasField('virtual')) {
-                $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
-            }
-        }
-
         return $this->__db->get($this->_tableName, $columns, $where, $sql);
     }
 
