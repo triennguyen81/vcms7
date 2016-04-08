@@ -69,8 +69,8 @@ class VSFileDataModel extends VSModelBackend
         $list = $this->get(
             array($this->_primaryKey, $this->_fieldPrefix . 'files_id', $this->_fieldPrefix . 'order'),
             array(
-                $this->_fieldPrefix . 'object_type' => $objectType,
-                $this->_fieldPrefix . 'item_id'     => $id,
+                $this->_fieldPrefix . 'object_type' => $this->__filterObjectType($objectType),
+                $this->_fieldPrefix . 'item_id'     => intval($id),
             )
         );
         $data = array();
@@ -144,14 +144,21 @@ class VSFileDataModel extends VSModelBackend
         return $data;
     }
 
-    public function addFileData($filesId, $objectType, $itemId)
+    public function addFileData($filesId, $objectType, $itemId, $order = 1, $representative = 1)
     {
         $data = array(
-            $this->_fieldPrefix . 'files_id'    => $filesId,
-            $this->_fieldPrefix . 'object_type' => $objectType,
-            $this->_fieldPrefix . 'item_id'     => $itemId,
+            $this->_fieldPrefix . 'files_id'       => intval($filesId),
+            $this->_fieldPrefix . 'object_type'    => $this->__filterObjectType($objectType),
+            $this->_fieldPrefix . 'item_id'        => intval($itemId),
+            $this->_fieldPrefix . 'order'          => intval($order),
+            $this->_fieldPrefix . 'representative' => intval($representative),
         );
-        return $this->add($data);
+
+        try {
+            return $this->add($data);
+        } catch (VSException $e) {
+            return false;
+        }
     }
 
     public function deleteFileData($filesId, $objectType, $itemId)
