@@ -13,7 +13,6 @@ class VSPath extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . "paths";
     protected $_primaryKey  = "paths_id";
     protected $_fieldPrefix = "paths_";
-    private $__realPaths    = array();
     private $__aliasPaths   = array();
 
     protected $_actionName   = "detail";
@@ -157,11 +156,19 @@ class VSPath extends VSModelBackend
      * @return string or false
      */
     public function getItemSlug($entity,$returnModuleSlug) {
+        $uniqueIndex = $entity->getModuleName().$entity->getId();
+        if(isset($this->__itemSlugs[$uniqueIndex])) return $this->__itemSlugs[$uniqueIndex];
+
         // Custom link special case
         if($entity instanceof VSMenuCustomLinkEntity) {
             $path = $this->getByReal($entity->getUrl());
-            if($path !== false) return $path->getAlias();
-            return $entity->getUrl();
+            if($path !== false)
+                $itemSlug = $path->getAlias();
+            else
+                $itemSlug = $entity->getUrl();
+
+            $this->__itemSlugs[$uniqueIndex] = $itemSlug;
+            return $itemSlug;
         }
 
         // If this item have no slug, return detail slug
@@ -172,7 +179,6 @@ class VSPath extends VSModelBackend
 
         try {
             $path = $this->getByReal($realPath);
-
             if($path === false) {
                 if($returnModuleSlug) return $realPath;
                 return false;
@@ -182,8 +188,10 @@ class VSPath extends VSModelBackend
             if($returnModuleSlug) return $realPath;
             return false;
         }
-
-        return $path->getAlias();
+        
+        $itemSlug = $path->getAlias();
+        $this->__itemSlugs[$uniqueIndex] = $itemSlug;
+        return $itemSlug;
     }
 
     /**

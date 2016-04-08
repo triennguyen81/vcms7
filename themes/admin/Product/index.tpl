@@ -26,12 +26,12 @@
             </div>
             </div>
             </form>
-           
+
         </div>
-            
-        
+
+
     </div>
-    
+
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
@@ -151,7 +151,9 @@ jQuery(function ($) {
     });
 });
 </script>
+{% if edit or error %}
 <script type="text/javascript">
 $('#frm-project').modal('show');
 </script>
+{% endif %}
 {% endblock custom_js %}

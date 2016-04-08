@@ -1,0 +1,50 @@
+<?php
+
+class VSThemeLoader {
+    private static $__instance;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    private function __construct()
+    {
+    }
+
+    public function globalLoad($controller) {
+        if(!$controller instanceof VSControllerPublic) {
+            throw new VSException(__METHOD__." - This function can be only called from class inherit VSControllerPublic");
+        }
+
+        $supportOnlineModel = VSModel::getInstance()->load('VSSupportOnlineModel');
+        $controller->view->addGlobal('listSupportOnline', $supportOnlineModel->getAllPublic());
+    }
+
+    public function home($controller) {
+        if(!$controller instanceof VSFrontpagePublicController) {
+            throw new VSException(__METHOD__." - This function can be only called from VSFrontpagePublicController");
+        }
+
+        // Loading article model
+        $articleModel = VSModel::getInstance()->load("Article");
+        // Getting recent articles
+        $recentArticles = $articleModel->virtualFilters(array('announcement','services','news'))
+            ->getRecent(VSSetting::s('frontpage_recent_limit', 10));
+        // Getting consulting articles
+        $rightArticles = $articleModel->virtualFilters('consulting')
+            ->getRecent(VSSetting::s('frontpage_right_recent_limit', 3));
+        $controller->view->render('Frontpage/home', array(
+            'recentarticles' => $recentArticles,
+            'rightrecent' => $rightArticles
+        ));
+    }
+}

@@ -202,6 +202,7 @@ function showListFiles(listFileIds)
 
 }
 </script>
+{% if SESSION.get('admin_mode') == 'language' %}{% include 'partials/editable.tpl' %}{% endif %}
 {% if ADMIN.mode == 'adminmenu' %}
 <style type="text/css">
 .method {

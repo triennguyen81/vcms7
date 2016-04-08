@@ -57,7 +57,7 @@ class VSController
         }
 
         if (is_array($errorMsgs)) {
-            array_walk($errorMsgs,'addslashes');
+            array_map('addslashes',$errorMsgs);
             $storedMsgs = array_merge($storedMsgs, $errorMsgs);
         } else {
             $storedMsgs[] = (string) addslashes($errorMsgs);
