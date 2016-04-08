@@ -208,5 +208,6 @@ jQuery(function ($) {
         });
     });
 });
+
 </script>
 {% endblock custom_js %}

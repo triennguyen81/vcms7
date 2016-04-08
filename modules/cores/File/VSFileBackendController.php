@@ -7,6 +7,7 @@ class VSFileBackendController extends VSControllerBackend
 {
     private static $__instance = null;
     private $__rteUrl          = '';
+    private $__iframeUrl       = '';
 
     /**
      * getInstance
@@ -32,9 +33,14 @@ class VSFileBackendController extends VSControllerBackend
 
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý file"), 'file');
 
-        if (VSRequest::get('rte')) {
-            $this->__rteUrl = '&rte=1';
+        if (VSRequest::get('call-from') == 'rte') {
+            $this->__rteUrl = 'call-from=rte';
             $this->view->addGlobal('RTE_URL', $this->__rteUrl);
+        }
+
+        if (VSRequest::get('call-from') == 'form') {
+            $this->__iframeUrl = 'call-from=form';
+            $this->view->addGlobal('IFRAME_URL', $this->__iframeUrl);
         }
     }
 
@@ -448,6 +454,18 @@ class VSFileBackendController extends VSControllerBackend
     public function deleteFolder()
     {
         $this->__removeFolder(intval(VSRequest::vs(2)), VSRequest::vs(0) . '/index');
+    }
+
+    public function getList()
+    {
+        $listFileIds = $this->request->get('listFileIds');
+
+        $this->view->render('File/list',
+            array(
+                'listFiles' => $this->model->getByListIds($listFileIds),
+                'listData'  => array(),
+            )
+        );
     }
 
     public function popUp($callFromSearch = false)

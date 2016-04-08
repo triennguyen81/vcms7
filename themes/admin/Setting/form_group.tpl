@@ -52,6 +52,7 @@
                             {% endfor %}
 	                    </select>
 	                </div>
+	                {% include 'File/data.tpl' %}
 	            </div><!-- .box-body -->
 	            <div class="box-footer">
 	                <button class="btn btn-primary" type="submit"><i class="fa fa-save"></i> {{ LANG.t('global_button_save', 'Lưu') }}</button>

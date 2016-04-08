@@ -42,6 +42,26 @@
         .sidebar-mini.sidebar-collapse .main-header .logo > .logo-mini{
             font-size: 15px
         }
+        .tr_representative{
+            background: #E6C736;
+            box-shadow: 5px 1px 10px 0 #343434
+        }
+        .file_representative{
+            cursor: pointer
+        }
+        #list_files{
+            margin: 5px 0
+        }
+        #list_files .input-group{
+            margin-bottom: 5px
+        }
+        .file_image{
+            text-align: center;
+            vertical-align: middle;
+        }
+        .file_image img{
+            margin-bottom: 5px
+        }
     </style>
     {% block custom_css %}{% endblock %}
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
