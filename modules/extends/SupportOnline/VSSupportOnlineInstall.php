@@ -29,7 +29,7 @@ class VSSupportOnlineInstall extends VSInstaller implements VSInstallerInterface
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
-        $this->_setDependencies('Category');
+        $this->_setDependencies('Label');
         parent::__construct();
     }
 
@@ -37,8 +37,8 @@ class VSSupportOnlineInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Hỗ trợ trực tuyến', 'supportonline')->setIcon('support')
-            ->addMenu('Danh sách', 'supportonline/index')->setIcon('support')
-            ->addMenu('Danh mục', 'category/module/supportonline')->setIcon('list')
+            ->addMenu('Nhân sự hỗ trợ', 'supportonline/index')->setIcon('group')
+            ->addMenu('Phòng ban/Bộ phận', 'spdepartment')->setIcon('cubes')
         ;
 
         // Table schema
@@ -47,16 +47,11 @@ class VSSupportOnlineInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('name')->setVarchar(100)->notNull()->addComment('Tên tài khoản')
             ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại')
             ->addColumn('mobile')->setVarchar(20)->addComment('Số điện thoại di động')
-            ->addColumn('email')->setVarchar(128)
-            ->addColumn('skype')->setVarchar(50)
-            ->addColumn('yahoo')->setVarchar(50)
-            ->addColumn('order')->setInt(10)->defaultValue(1)->addComment('Thứ tự hiển thị tài khoản')
-            ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng tài khoản (Kích hoạt = 1 | Vô hiệu hóa = 0)')
-            ->addColumn('categories_id')->setInt(11)->unsigned()->addComment('Id của Danh mục')->notNull()
-            ->addCreatedAt()->addUpdatedAt()
-            ->addIndex('categories_id')
-            ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        // ->addForeignKey($column, $refColumn, $refTable)->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addColumn('email')->setVarchar(128)->addComment('Địa chỉ email')
+            ->addColumn('skype')->setVarchar(50)->addComment('Tài khoản Skype')
+            ->addColumn('yahoo')->setVarchar(50)->addComment('Tài khoản Yahoo')
+            ->addColumn('order')->setSmallInt(6)->defaultValue(1)->addComment('Thứ tự hiển thị tài khoản')
+            ->addStatus()
         ;
 
         parent::_init();
@@ -72,5 +67,16 @@ class VSSupportOnlineInstall extends VSInstaller implements VSInstallerInterface
         //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
         // ->setVersion("3.2")
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
+    }
+
+    public function createData() {
+        $virtualModel = VSModel::getInstance()->load('Virtual');
+        $virtualModel->add(array(
+            'virtuals_name' => "Bộ phận hỗ trợ",
+            'virtuals_into' => "Chức năng phân chia nhóm/bộ phận hỗ trợ trực tuyến",
+            'virtuals_class' => "spdepartment",
+            'virtuals_parent_class' => "Label",
+            'virtuals_status' => 1
+        ));
     }
 }
