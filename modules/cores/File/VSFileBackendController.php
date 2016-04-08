@@ -367,7 +367,7 @@ class VSFileBackendController extends VSControllerBackend
 
     public function postInfo()
     {
-        $id    = intval($this->request->post('id'));
+        $id    = intval($this->request->post('id')); // file data id
         $title = $this->request->post('title');
         $desc  = $this->request->post('desc');
         $alt   = $this->request->post('alt');
