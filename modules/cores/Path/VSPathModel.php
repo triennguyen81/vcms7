@@ -19,6 +19,10 @@ class VSPathModel extends VSPath
         $this->__validate = true;
     }
 
+    public function removeByReal($real = "") {
+        return $this->massDelete(array($this->_fieldPrefix.'real' => $real));
+    }
+
     /**
      * Overwrite getItem method of parent.
      * @param  integer $itemId - Id to get item.

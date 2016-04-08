@@ -56,6 +56,7 @@ class VSArticlePublicModel extends VSModelPublic
 
         if(!empty($this->__virtualFilters)) {
             $sql .= " AND ".$this->_fieldPrefix."virtual IN (" . VSString::implode(",", $this->__virtualFilters,"'%s'") . ")";
+            $this->__virtualFilters = array();
         }
 
 

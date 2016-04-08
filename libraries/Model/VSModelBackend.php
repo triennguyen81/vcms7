@@ -208,15 +208,11 @@ class VSModelBackend extends VSModel
             return;
         }
 
-        $itemSlug = $item->getItemSlug(false);
-        if (empty($itemSlug)) {
-            return;
-        }
+        $itemPath = $item->getRealPath();
 
         try {
-            $path     = VSPath::getInstance();
-            $pathItem = $path->getPathByAlias($itemSlug);
-            $path->remove($pathItem->getId());
+            $pathModel = VSModel::getInstance()->load('Path');
+            $result = $pathModel->removeByReal($itemPath);
         } catch (VSException $e) {
             $this->back();
             throw $e;

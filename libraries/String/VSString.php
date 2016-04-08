@@ -82,7 +82,9 @@ class VSString implements VSInterfaceLibrary
      */
     public static function getFirstElement($string = "", $sep = "/")
     {
-        return strstr($string,$sep,true);
+        $str = strstr($string,$sep,true);
+        if($str === false) $str = $string;
+        return $str;
     }
 
     /**
