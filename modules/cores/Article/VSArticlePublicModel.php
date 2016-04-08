@@ -10,6 +10,7 @@ class VSArticlePublicModel extends VSModelPublic
     protected $_primaryKey     = 'articles_id';
     protected $_fieldPrefix    = 'articles_';
     private $__lang;
+    private $__virtualFilters = array();
 
     /**
      * GetInstance
@@ -31,7 +32,17 @@ class VSArticlePublicModel extends VSModelPublic
         $this->__lang  = VSLanguagePublic::getInstance();
     }
 
-    public function getRecent($categoryId = 0, $limit = 15, $virtualFilters = array())
+    public function virtualFilters($values = array()) {
+        $vValues = array();
+        if(!is_array($values)) $vValues[] = $values;
+        else $vValues = $values;
+
+        $this->__virtualFilters = array_unique(array_merge($vValues, $this->__virtualFilters));
+
+        return $this;
+    }
+
+    public function getRecent($limit = 15)
     {
         if (empty($limit)) {
             $limit = VSSetting::s('article_recent_limit', 15);
@@ -40,20 +51,16 @@ class VSArticlePublicModel extends VSModelPublic
         $limit = intval($limit);
 
         $sql = "SELECT * FROM " . $this->_tableName . " WHERE " .
-        $this->_fieldPrefix . "lang = " . $this->__lang->getLanguage()->getCode() .
+        $this->_fieldPrefix . "lang = " . $this->doQuote($this->__lang->getLanguage()->getCode()) .
         " AND " . $this->_fieldPrefix . 'status = 1';
 
-        $virtualSql = array();
-        foreach ($virtualFilters as $value) {
-            $virtualSql[] = $this->_fieldPrefix . "virtual = " . $value;
+        if(!empty($this->__virtualFilters)) {
+            $sql .= " AND ".$this->_fieldPrefix."virtual IN (" . VSString::implode(",", $this->__virtualFilters,"'%s'") . ")";
         }
-        $sql .= " AND (" . implode(" OR ", $virtualSql) . ")";
-        // $categoryId = intval($categoryId);
-        // if(!empty($categoryId)) {
-        //     $where[$this->_fieldPrefix.'categories_id'] = $categoryId;
-        // }
 
-        $data     = $this->get(array(), $where, "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,' . $limit);
+
+
+        $data     = $this->query($sql);
         $articles = array();
         foreach ($data as $k => $v) {
             $item                     = clone $this->_entity->init($v);
