@@ -29,8 +29,8 @@ class VSThemeLoader {
     }
 
     public function globalLoad($controller) {
-        if(get_class($controller) != 'VSControllerPublic') {
-            throw new VSException(__METHOD__." - This function can be only called from VSControllerPublic");
+        if(!$controller instanceof VSControllerPublic) {
+            throw new VSException(__METHOD__." - This function can be only called from class inherit VSControllerPublic");
         }
 
         $supportOnlineModel = VSModel::getInstance()->load('VSSupportOnlineModel');
