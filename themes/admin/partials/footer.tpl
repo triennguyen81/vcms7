@@ -108,7 +108,7 @@ function unBlockPage()
 }
 
 $(document).ready(function() {
-	$('[data-popup="vsbox"]').venobox();
+	var vsbox = $('[data-popup="vsbox"]').venobox();
 
 	//iCheck for checkbox and radio inputs
     $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
@@ -124,10 +124,35 @@ $(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {
     $(this).ekkoLightbox();
 });
 
-/*$(document).delegate('*[data-popup="vsbox"]', 'click', function(event) {
-    event.preventDefault();
-    $(this).venobox();
-});*/
+function showListFiles(listFileIds)
+{
+    var arrTmp = [];
+
+    for (i = 0; i < listFileIds.length; i++) {
+        if (listFileIds[i].type == "checkbox") {
+            arrTmp.push(listFileIds[i].value);
+        }
+    }
+
+    var request = $.get(
+        "{{ REQUEST.r }}file/getList",
+        { listFileIds : arrTmp }
+    );
+
+    request.done(function(data) {
+        $('#list_files').html(data);
+        $('.file_representative').change(function() {
+            $('.tr_representative').removeClass('tr_representative');
+            $(this).parent().parent().parent().addClass('tr_representative');
+        });
+    });
+
+    request.fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus, 3);
+    });
+
+    $('.vbox-close, .vbox-overlay').trigger('click');
+}
 </script>
 {% if SESSION.get('admin_mode') == 'language' %}{% include 'partials/editable.tpl' %}{% endif %}
 {% if ADMIN.mode == 'adminmenu' %}

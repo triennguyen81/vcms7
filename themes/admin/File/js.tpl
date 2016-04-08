@@ -66,5 +66,20 @@ $(document).ready(function(){
 	        top.tinymce.activeEditor.windowManager.close();
 	    });
 	{% endif %}
+
+	{% if IFRAME_URL %}
+	    $('#btn_select_file').click(function(){
+	    	var listFileIds = document.getElementsByName('chkId[]');
+	    	var listFileChecked = [];
+
+	    	for (i = 0; i < listFileIds.length; i++) {
+		        if (listFileIds[i].type == "checkbox" && listFileIds[i].checked) {
+		            listFileChecked.push(listFileIds[i]);
+		        }
+		    }
+
+	        parent.showListFiles(listFileChecked);
+	    });
+	{% endif %}
 });
 </script>

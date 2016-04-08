@@ -1,4 +1,4 @@
-{% extends REQUEST.get('rte') ? 'ajax.tpl' : 'layout.tpl' %}
+{% extends REQUEST.get('call-from') in ['rte', 'form'] ? 'ajax.tpl' : 'layout.tpl' %}
 
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
@@ -85,7 +85,7 @@
 				{% for file in items %}
 					<tr>
 						<td>
-							<input id="chkFile" name="chkId[]" class="minimal chkFile" type="checkbox" value="{{ file.getId }}">
+							<input name="chkId[]" class="minimal chkFile" type="checkbox" value="{{ file.getId }}">
 						</td>
 						<td class="file_image">
 							{% if file.getImageUrl %}
@@ -124,6 +124,11 @@
 		</div><!-- .box-body -->
 		<div class="box-footer">
 			<div class="btn-group">
+				{% if IFRAME_URL %}
+					<button id="btn_select_file" type="button" class="btn btn-info" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}" data-img-url="{{ file.getImageUrl }}">
+						<i class="fa fa-check"></i>
+					</button>
+				{% endif %}
                 <button name="action_multi_copy" class="btn btn-info" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_copy_title', "Sao chép file") }}">
                 	<i class="fa fa-copy"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_copy', "Sao chép") }}
                 </button>
