@@ -125,7 +125,7 @@
 		<div class="box-footer">
 			<div class="btn-group">
 				{% if IFRAME_URL %}
-					<button id="btn_select_file" type="button" class="btn btn-info" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}" data-img-url="{{ file.getImageUrl }}">
+					<button id="btn_select_file" type="button" class="btn btn-warning" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}" data-img-url="{{ file.getImageUrl }}">
 						<i class="fa fa-check"></i>
 					</button>
 				{% endif %}

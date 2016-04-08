@@ -36,6 +36,9 @@
                     <label for="articles_intro">{% lang article_intro = 'Intro' %}</label>
                     <textarea rows="3" class="form-control" id="articles_intro" name="articles_intro" placeholder="">{{ data.getIntro }}</textarea>
                 </div>
+                <input id="file_data_object_type" type="hidden" value="{{ REQUEST.vs(0) }}" />
+                <input id="file_data_item_id" type="hidden" value="{{ data.getId }}" />
+                {% include 'File/data.tpl' %}
                 <div class="form-group">
                     <label for="articles_content">{% lang article_content = 'Nội dung' %}</label>
                     <textarea rows="3" class="form-control vcms-rte" id="articles_content" name="articles_content" placeholder="">{{ data.getContent }}</textarea>
@@ -120,7 +123,6 @@
                     {% hasperm 'article/edit' %}
                     <th style="width: 100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
                     <th style="width: 80px"><hasperm>{% lang article_status = 'Trạng thái' %}</hasperm></th>
-                    <th style="width: 40px"><hasperm>{% lang global_file = 'File' %}</hasperm></th>
                     <th style="width: 40px"><hasperm>{% lang article_edit = 'Sửa' %}</hasperm></th>
                     {% endperm %}
                     {% hasperm 'article/delete' %}
@@ -149,9 +151,6 @@
                             {% else %}
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
-                        </td>
-                        <td>
-                            <a href="{{ REQUEST.r }}file/popup/image/Article/{{ row.getId }}" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}"><i class="fa fa-2x fa-file-photo-o">&nbsp;</i></a>
                         </td>
                         <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         {% endperm %}

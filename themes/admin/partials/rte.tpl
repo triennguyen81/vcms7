@@ -26,7 +26,7 @@ tinymce.init({
     ],
     file_browser_callback: function(field_name, url, type, win) {
         tinyMCE.activeEditor.windowManager.open({
-            file : '{{ REQUEST.r }}file&rte=1',
+            file : '{{ REQUEST.r }}file&call-from=rte',
             title : 'VS File Browser',
             width : 1000,  // Your dimensions may differ - toy around with them!
             height : 600,
