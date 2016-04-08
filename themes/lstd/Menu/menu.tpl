@@ -19,7 +19,7 @@
         {# menu hiện tại là menu con của menu trước, mở thêm ul #}
         {% if item.getLevel == previousLevel+1 %}
         {% set openUl = openUl+1 %}
-        <ul class="lv{{ openUrl+2 }}">
+        <ul class="lv{{ openUl+1 }}">
         {% endif %}
         <li><a href="{{ BASE_URL }}{{ item.getPath }}">{{ item.getTitle }}</a>
         {% set openLi = openLi+1 %}

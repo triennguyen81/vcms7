@@ -64,11 +64,12 @@ class VSArticleBackendController extends VSControllerBackend
         $data = $this->validate->run($this->request->post(), array(
             'articles_title' => 'required',
             'articles_slug'  => 'required',
-        ),false);
+        ), false);
 
-        $list       = $this->model->getAll();
-        $paging     = $this->model->getPagingElements();
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $list        = $this->model->getAll();
+        $paging      = $this->model->getPagingElements();
+        $categories  = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $listFileIds = $this->request->post('hd_file_ids');
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -96,7 +97,12 @@ class VSArticleBackendController extends VSControllerBackend
 
         try {
             $data['articles_categories'] = $categoryIds;
-            $this->model->add($data);
+            $articleId                   = $this->model->add($data);
+
+            if ($articleId) {
+                VSFile::getInstance()->addData($listFileIds, $this->request->vs(0), $articleId);
+            }
+
             $msg = $this->lang->t('articles_add_success', "Thêm Bài viết mới thành công!");
             $this->setMessage($msg);
             VSRedirect::to('article');
@@ -154,8 +160,10 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $id = $this->request->vs(2);
-
+        $id            = intval($this->request->vs(2));
+        $modelFileData = VSModel::getInstance()->load('VSFile', 'VSFileDataModel');
+        $listFileIds   = $modelFileData->getFileIdByData($this->request->vs(0), $id);
+        // ddd($modelFileData->getData($this->request->vs(0), $id));
         try {
             $data       = $this->model->getItem($id);
             $list       = $this->model->getAll();
@@ -168,6 +176,8 @@ class VSArticleBackendController extends VSControllerBackend
                 'data'       => $data,
                 'paging'     => $paging,
                 'edit'       => true,
+                'listFiles'  => VSFile::getInstance()->getByListIds($listFileIds),
+                'listData'   => $modelFileData->getData($this->request->vs(0), $id),
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -177,9 +187,10 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function postEdit()
     {
-        $list       = $this->model->getAll();
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-        $paging     = $this->model->getPagingElements();
+        $list        = $this->model->getAll();
+        $categories  = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $paging      = $this->model->getPagingElements();
+        $listFileIds = $this->request->post('hd_file_ids');
 
         $this->validate->filterRules(array(
             'articles_content' => 'basic_tags',
@@ -188,7 +199,7 @@ class VSArticleBackendController extends VSControllerBackend
         $data = $this->validate->run($this->request->post(), array(
             'articles_title' => 'required',
             'articles_slug'  => 'required',
-        ),false);
+        ), false);
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -206,7 +217,7 @@ class VSArticleBackendController extends VSControllerBackend
         if (empty($categoryIds)) {
             $msg = $this->lang->t('article_add_no_category', "Bạn chưa chọn danh mục nào");
             $this->setErrors($msg);
-            $this->view->render('Article/index',array(
+            $this->view->render('Article/index', array(
                 'data'       => $this->model->getEntity($this->request->post()),
                 'list'       => $list,
                 'paging'     => $paging,
@@ -222,6 +233,11 @@ class VSArticleBackendController extends VSControllerBackend
         try {
             $data['articles_categories'] = $categoryIds;
             $this->model->edit($id, $data);
+
+            if ($id) {
+                VSFile::getInstance()->addData($listFileIds, $this->request->vs(0), $id);
+            }
+
             $msg = sprintf($this->lang->t('articles_edit_success', "Bài viết %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
             VSRedirect::to('article');

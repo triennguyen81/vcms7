@@ -107,6 +107,120 @@ function unBlockPage()
     $.unblockUI();
 }
 
+function updateFileInfo(obj, key) {
+    obj.next().remove();
+    obj.parent().removeClass('has-success has-feedback').addClass('has-feedback')
+    obj.after('<i class="fa fa-spinner fa-pulse form-control-feedback"></i>');
+
+    var request = $.ajax({
+        url: "{{ REQUEST.r }}file/UpdateInfo",
+        method: "POST",
+        data: {
+            key : key,
+            value : obj.val(),
+            id : obj.attr('idata')
+        }
+    });
+
+    request.done(function(data) {
+        obj.parent().addClass('has-success');
+        obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-check');
+    });
+
+    request.fail(function( jqXHR, textStatus ) {
+        obj.parent().addClass('has-error');
+        obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-close');
+    });
+}
+
+$('body').on('blur', '.file_title', function() {
+    updateFileInfo($(this), 'title');
+});
+
+$('body').on('blur', '.file_desc', function() {
+    updateFileInfo($(this), 'desc');
+});
+
+$('body').on('blur', '.file_alt', function() {
+    updateFileInfo($(this), 'alt');
+});
+
+$('body').on('blur', '.file_url', function() {
+    updateFileInfo($(this), 'url');
+});
+
+$('body').on('blur', '.file_order', function() {
+    updateFileInfo($(this), 'order');
+});
+
+$('body').on('change', '.file_representative', function() {
+    blockPage();
+
+    var dataId = $(this).val();
+
+    var request = $.ajax({
+        url: "{{ REQUEST.r }}file/ChangeRepresentative",
+        method: "POST",
+        data: { dataId : dataId }
+    });
+
+    request.done(function(data) {
+        var msg = '';
+
+        if (data == 'true') {
+            msg = '{{ LANG.t(REQUEST.vs(0) ~ '_data_change_representative_sucess', 'Thay đổi file đại diện thành công') }}';
+            notie.alert(1, msg, 3);
+        } else {
+            notie.alert(3,data,3);
+        }
+    });
+
+    request.fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus, 3);
+    });
+
+    unBlockPage();
+
+    $('.tr_representative').removeClass('tr_representative');
+    $(this).parent().parent().parent().addClass('tr_representative');
+});
+
+$('body').on('click', '.delete_file_data', function() {
+    blockPage();
+
+    var id = $(this).attr('idata');
+    if (id == '') {
+        $(this).parents('tr').remove();
+        unBlockPage();
+        return;
+    }
+
+    var request = $.ajax({
+        url: "{{ REQUEST.r }}file/deleteData",
+        method: "POST",
+        data: {
+            id : $(this).attr('idata')
+        }
+    });
+
+    request.done(function(data) {
+        var msg = '';
+
+        if (data == 'true') {
+            msg = '{{ LANG.t(REQUEST.vs(0) ~ '_file_data_delete_sucess', 'Xóa file thành công') }}';
+            notie.alert(1, msg, 3);
+        } else {
+            notie.alert(3,data,3);
+        }
+    });
+
+    request.fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus, 3);
+    });
+
+    unBlockPage();
+});
+
 $(document).ready(function() {
 	var vsbox = $('[data-popup="vsbox"]').venobox();
 
@@ -127,6 +241,8 @@ $(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {
 function showListFiles(listFileIds)
 {
     var arrTmp = [];
+    var objType = $('#file_data_object_type').val();
+    var itemId = $('#file_data_item_id').val();
 
     for (i = 0; i < listFileIds.length; i++) {
         if (listFileIds[i].type == "checkbox") {
@@ -136,15 +252,15 @@ function showListFiles(listFileIds)
 
     var request = $.get(
         "{{ REQUEST.r }}file/getList",
-        { listFileIds : arrTmp }
+        {
+            listFileIds : arrTmp,
+            objectType : objType,
+            itemId : itemId
+        }
     );
 
     request.done(function(data) {
         $('#list_files').html(data);
-        $('.file_representative').change(function() {
-            $('.tr_representative').removeClass('tr_representative');
-            $(this).parent().parent().parent().addClass('tr_representative');
-        });
     });
 
     request.fail(function( jqXHR, textStatus ) {
@@ -152,6 +268,8 @@ function showListFiles(listFileIds)
     });
 
     $('.vbox-close, .vbox-overlay').trigger('click');
+
+
 }
 </script>
 {% if SESSION.get('admin_mode') == 'language' %}{% include 'partials/editable.tpl' %}{% endif %}
