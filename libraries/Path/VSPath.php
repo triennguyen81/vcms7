@@ -172,7 +172,6 @@ class VSPath extends VSModelBackend
 
         try {
             $path = $this->getByReal($realPath);
-
             if($path === false) {
                 if($returnModuleSlug) return $realPath;
                 return false;

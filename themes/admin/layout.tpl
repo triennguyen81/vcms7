@@ -94,7 +94,6 @@
     {% include 'partials/footer.tpl' %}
     {% include 'partials/notification.tpl' %}
     {% include 'Helper/helperview.tpl' %}
-    {% if SESSION.get('admin_mode') == 'language' %}{% include 'partials/editable.tpl' %}{% endif %}
     {% block custom_js %}{% endblock %}
 </body>
 </html>
