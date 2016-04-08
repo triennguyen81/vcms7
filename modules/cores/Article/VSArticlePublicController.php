@@ -29,11 +29,13 @@ class VSArticlePublicController extends VSControllerPublic
         $this->modelCategory = VSModel::getInstance()->load("VSCategoryModel");
         $this->modelFile     = VSFile::getInstance();
         $this->modelFileData = VSModel::getInstance()->load($this->modelFile, "VSFileDataModel");
+        $this->view->addNav($this->lang->t(VSRequest::vs(0)."_nav",ucfirst(VSRequest::vs(0))),VSRequest::vs(0));
     }
 
-    public function home()
+    public function index()
     {
         $this->view->render('article/home', array());
+        $this->view->addNav($this->lang->t(VSRequest::vs(0)."_nav",ucfirst(VSRequest::vs(0))),VSRequest::vs(0));
     }
 
     public function category()
@@ -41,6 +43,8 @@ class VSArticlePublicController extends VSControllerPublic
         $slug = $this->request->vs(2);
 
         $articles = $this->modelCategory->getItemsBySlug("Article", $slug);
+        $this->view->setTitle($articles);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0)."_nav",ucfirst(VSRequest::vs(0))),VSRequest::vs(0));
         $items    = array();
 
         foreach ($articles as $key => $row) {
@@ -68,8 +72,9 @@ class VSArticlePublicController extends VSControllerPublic
 
         try {
             $data = $this->model->getItem($id);
-            //s($data);exit;
-
+            // ddd($data);exit;
+            $this->view->setTitle($data);
+            $this->view->addNav($this->lang->t(VSRequest::vs(0)."_nav",ucfirst(VSRequest::vs(0))),VSRequest::vs(0));
             $this->view->make(array(
                 'data' => $data,
             ));
@@ -77,5 +82,6 @@ class VSArticlePublicController extends VSControllerPublic
             $this->setErrors($e->message());
             VSRedirect::to('/');
         }
+
     }
 }

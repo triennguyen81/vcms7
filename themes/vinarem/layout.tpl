@@ -6,7 +6,7 @@
 <html xmlns:og="http://opengraphprotocol.org/schema/" xmlns:fb="http://www.facebook.com/2008/fbml" class="no-js" lang="{{ AppgetLocale }}">
 <!--<![endif]-->
     <head>
-        <title>{{ Themegettitle }}</title>
+        <title>{{ TITLETAG }}</title>
         {{ Headrender }}
         <link href="{{ RequestgetUri }}" rel="canonical">
         <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
@@ -25,6 +25,9 @@
     </head>
     <body dir='{{ LocalizationgetCurrentLocaleDirection }}'>
         {% include 'partials/header.tpl' %}
+        {% block breadcrumb %}        
+        {% include 'partials/breadcrumb.tpl' %}
+        {% endblock %}
         {% block body %}{% endblock %}
         {% include 'partials/footer.tpl' %}
 

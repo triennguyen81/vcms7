@@ -127,7 +127,9 @@ class VSArticleModel extends VSModelBackend
 
         return $articles;
     }
-
+    public function tesst(){
+        return "kakakak";
+    }
     public function getAll($active = false)
     {
         $elements = array();
