@@ -130,10 +130,16 @@ class VSEntity
         $actionName = $path->getActionName();
         // Identify module name
         $moduleName = "";
-        if(VSVirtual::getInstance()->isInVirtualApp()) {
-            $moduleName = VSVirtual::getInstance()->getModuleName();
+        if(defined('VS_ADMIN')) {
+            if(VSVirtual::getInstance()->isInVirtualApp()) {
+                $moduleName = VSVirtual::getInstance()->getModuleName();
+            }
         }
-        else $moduleName = $this->getModuleName();
+        elseif($this->hasField('virtual')) {
+            $moduleName = $this->getVirtual();
+        }
+
+        if(empty($moduleName)) $moduleName = $this->getModuleName();
 
         $realPath = strtolower($moduleName) . "/" . $actionName . "/" . $this->getId();
 

@@ -236,20 +236,6 @@ class VSModelBackend extends VSModel
     }
 
     /**
-     * Query method
-     * @param  string $sql
-     * @param  array  $arrayBindWhere
-     * @return array
-     */
-    protected function query($sql, $arrayBindWhere = array())
-    {
-        // Does not allow to query to get schema info
-        $sql = str_replace('information_schema.', '', $sql);
-
-        return $this->__db->query($sql, $arrayBindWhere);
-    }
-
-    /**
      * Search description.
      * @param  $keyword (string) - Must have at least 3 characters exclude space and special characters.
      * @param $columns (array) - Optional, if this parameter isn't passed, this method will search some default text field.

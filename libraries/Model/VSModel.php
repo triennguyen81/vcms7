@@ -382,6 +382,26 @@ class VSModel
         return $this->__db->showQuery();
     }
 
+    /**
+     * Query method
+     * @param  string $sql
+     * @param  array  $arrayBindWhere
+     * @return array
+     */
+    protected function query($sql, $arrayBindWhere = array())
+    {
+        // Does not allow to query to get schema info
+        $sql = str_replace('information_schema.', '', $sql);
+        if(!defined('VS_ADMIN')) {
+            $select = substr($sql,0,6);
+            if($select !== 'SELECT') {
+                throw new VSException(__METHOD__." - Query restricted");
+            }
+        }
+
+        return $this->__db->query($sql, $arrayBindWhere);
+    }
+
     public static function parse($className = "")
     {
         $moduleName = VSModule::parse($className);

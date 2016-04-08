@@ -145,17 +145,6 @@ class VSString implements VSInterfaceLibrary
     }
 
     /**
-     * GetObjectName
-     * @param  string $className
-     * @return string
-     */
-    public static function getObjectName($className = '')
-    {
-        $object = 'vs' . substr($className, 2, strlen($className));
-        return $object;
-    }
-
-    /**
      * [filterDataKey Use for setting and language key]
      * @param  string $key data key need filter
      * @return string return data key safe
