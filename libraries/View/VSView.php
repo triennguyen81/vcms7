@@ -26,7 +26,7 @@ class VSView
         return self::$__path;
     }
 
-    public function setTtitleTag($titleTag = "")
+    public function setTitleTag($titleTag = "")
     {
         self::$__titleTag = $titleTag;
     }
