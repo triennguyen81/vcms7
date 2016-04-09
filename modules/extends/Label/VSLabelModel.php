@@ -108,8 +108,6 @@ class VSLabelModel extends VSBinaryTree
         "`" . $this->_coPrefix . "object_type`= ? AND `" . $this->_coPrefix . "item_id`= ?";
 
         $result = $this->query($deleteString, array($moduleName, $itemId));
-        $this->showQuery();
-$this->back();ddd($result,$sqlString,$values);
         if ($result === false) {
             $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'label_add_object_error');

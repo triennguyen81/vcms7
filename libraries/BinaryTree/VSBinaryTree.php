@@ -573,12 +573,12 @@ class VSBinaryTree extends VSModelBackend
         "WHERE `" . $this->_fieldPrefix . "right` >= ? AND " . $this->_primaryKey . " <> ?";
 
         $result = $this->query($updateLeftQuery, array($greater, $node->getId()));
-        if (!$result) {
+        if ($result === false) {
             throw new VSException(__METHOD__ . " - there was an error while updating left+2");
         }
 
         $result = $this->query($updateRightQuery, array($greater, $node->getId()));
-        if (!$result) {
+        if ($result === false) {
             throw new VSException(__METHOD__ . " - there was an error while updating right+2");
         }
 
@@ -737,7 +737,7 @@ class VSBinaryTree extends VSModelBackend
         "AND " . $this->_fieldPrefix . "right <= ?";
         $result = $this->query($updateQuery, array($node->getLeft(), $node->getRight()));
 
-        if (!$result) {
+        if ($result === false) {
             throw new VSException(__METHOD__ . " - An error ooccur while trying to pushing node");
         }
         return $pushingNumber;
@@ -758,7 +758,7 @@ class VSBinaryTree extends VSModelBackend
 
         $greater = $this->_getSize() * 2;
         $result  = $this->query($updateQuery, array($greater));
-        if (!$result) {
+        if ($result === false) {
             throw new VSException(__METHOD__ . " - An error ooccur while trying to pushing back");
         }
 
@@ -804,12 +804,12 @@ class VSBinaryTree extends VSModelBackend
         "WHERE " . $this->_fieldPrefix . "right >= ? AND " . $this->_fieldPrefix . "right < ?"; // < new left and > node left
 
         $result = $this->query($updateLeftQuery, array($greater, $lesser));
-        if (!$result) {
+        if ($result === false) {
             throw new VSException(__METHOD__ . " - An error ooccur while trying shift left");
         }
 
         $result = $this->query($updateRightQuery, array($greater, $lesser));
-        if (!$result) {
+        if ($result === false) {
             throw new VSException(__METHOD__ . " - An error ooccur while trying to shift right");
         }
 
@@ -865,12 +865,12 @@ class VSBinaryTree extends VSModelBackend
         "WHERE " . $this->_fieldPrefix . "right >= ? AND " . $this->_fieldPrefix . "right < ?"; // < new left and > node left
 
         $result = $this->query($updateLeftQuery, array($greater, $lesser));
-        if (!$result) {
+        if ($result === false) {
             throw new VSException(__METHOD__ . " - An error occur while trying shift left");
         }
 
         $result = $this->query($updateRightQuery, array($greater, $lesser));
-        if (!$result) {
+        if ($result === false) {
             throw new VSException(__METHOD__ . " - An error occur while trying to shift right");
         }
 
@@ -933,12 +933,12 @@ class VSBinaryTree extends VSModelBackend
             "WHERE " . $this->_fieldPrefix . "right >= ? AND " . $this->_fieldPrefix . "right < ?"; // < new left and > node left
 
             $result = $this->query($updateLeftQuery, array($greater, $lesser));
-            if (!$result) {
+            if ($result === false) {
                 throw new VSException(__METHOD__ . " - An error occur while trying shift left");
             }
 
             $result = $this->query($updateRightQuery, array($greater, $lesser));
-            if (!$result) {
+            if ($result === false) {
                 throw new VSException(__METHOD__ . " - An error occur while trying to shift right");
             }
 
@@ -987,7 +987,7 @@ class VSBinaryTree extends VSModelBackend
         }
 
         $result = $this->delete($node->getId());
-        if (!$result) {
+        if ($result === false) {
             throw new VSException(__METHOD__ . " - Error while deleting");
         }
 
