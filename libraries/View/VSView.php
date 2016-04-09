@@ -149,7 +149,9 @@ class VSView
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
 
         if (empty(self::$__title)) {
-            self::$__title = VSSetting::s('home_title', 'Viet Solution');
+            if (defined(VS_VCMS)) {
+                self::$__title = VSSetting::s('home_title', 'Viet Solution');
+            }
         }
         self::addGlobal('TITLE', self::$__title);
 
@@ -187,7 +189,9 @@ class VSView
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
 
         if (empty(self::$__title)) {
-            self::$__title = VSSetting::s('home_title', 'Viet Solution');
+            if (defined(VS_VCMS)) {
+                self::$__title = VSSetting::s('home_title', 'Viet Solution');
+            }
         }
         self::addGlobal('TITLE', self::$__title);
 
@@ -195,7 +199,7 @@ class VSView
             self::$__titleTag = self::$__title;
         }
         self::addGlobal('TITLETAG', self::$__titleTag);
-        
+
         // load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($views[0]) . DS . strtolower($views[1]) . VIEW_EXT);
         // render template

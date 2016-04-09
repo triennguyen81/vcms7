@@ -28,37 +28,38 @@ class VSMenuInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setDependencies('Setting');
         parent::__construct();
     }
 
     public function init()
     {
         // Adding menu
-        $this->addMenu('Menu','menu')->setIcon('bars');
+        $this->addMenu('Menu', 'menu')->setIcon('bars');
         // Adding settings
 
         // Table schema
         $this->_installerData->setVersion("1.0")
             ->addTable('menus')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của menu')
-                ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Menu trái')
-                ->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('Menu phải')
-                ->addColumn('key')->setVarchar(32)->addComment('Khóa menu')
-                ->addColumn('title')->setVarchar(255)->notNull()->addComment('Tên menu')
-                ->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
-                ->addColumn('item_id')->setInt(11)->unsigned()->addComment('Item Id')
-                ->addColumn('target')->setVarchar(7)->addComment('Cách mở (1: New | 2: Same)')
-                ->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('parent_id', 'left', 'right', 'key'))
-                ->addIndex(array('title'))->fullText()
+            ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của menu')
+            ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Menu trái')
+            ->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('Menu phải')
+            ->addColumn('key')->setVarchar(32)->addComment('Khóa menu')
+            ->addColumn('title')->setVarchar(255)->notNull()->addComment('Tên menu')
+            ->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
+            ->addColumn('item_id')->setInt(11)->unsigned()->addComment('Item Id')
+            ->addColumn('target')->setVarchar(7)->addComment('Cách mở (1: New | 2: Same)')
+            ->addCreatedAt()->addUpdatedAt()
+            ->addIndex(array('parent_id', 'left', 'right', 'key'))
+            ->addIndex(array('title'))->fullText()
             ->addTable('menus_custom_links')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('url')->setVarchar(1024)->addComment('Link menu')
-                ->addCreatedAt()->addUpdatedAt()
-                ;
-
+            ->addColumn('url')->setVarchar(1024)->addComment('Link menu')
+            ->addCreatedAt()->addUpdatedAt();
+        parent::_init();
     }
 
-    public function createData() {
-        VSSetting::s('menu_cache',1);
+    public function createData()
+    {
+        VSSetting::s('menu_cache', 1);
     }
 }
