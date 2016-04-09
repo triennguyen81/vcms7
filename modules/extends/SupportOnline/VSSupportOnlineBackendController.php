@@ -45,7 +45,7 @@ class VSSupportOnlineBackendController extends VSControllerBackend
             $labels        = $this->modelLabel->getModuleLabels($this->__labelKey);
             $this->view->render('SupportOnline/index', array(
                 'labels'        => $labels,
-                'supportOnline' => $supportOnline,
+                'data' => $supportOnline,
                 'items'         => $this->model->getAll(),
                 'edit'          => true,
             ));
@@ -63,7 +63,7 @@ class VSSupportOnlineBackendController extends VSControllerBackend
             'support_online_order'  => 'intval',
             'support_online_status' => 'intval',
         ));
-        $postData = $this->validate->run($this->request->post(),
+        $data = $this->validate->run($this->request->post(),
             array(
                 'support_online_name'  => 'required',
                 'support_online_email' => 'valid_email',
@@ -71,29 +71,31 @@ class VSSupportOnlineBackendController extends VSControllerBackend
             )
         );
 
-        if ($postData === false) {
+        if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
 
             $this->view->render('SupportOnline/index', array(
                 'items'         => $this->model->getAll(),
                 'labels'        => $this->modelLabel->getModuleLabels($this),
-                'supportOnline' => $this->model->getEntity($this->request->post()),
+                'data' => $this->model->getEntity($this->request->post()),
                 'error'         => true
             ));
 
             return;
         }
 
+        $data['support_online_labels'] = $this->request->post('support_online_labels');
+
         // Add new
         if (empty($id)) {
             try {
-                $this->model->add($postData);
+                $this->model->add($data);
             } catch (VSException $e) {
                 $this->setErrors($e->message());
                 $this->view->render('SupportOnline/index', array(
                     'items'         => $this->model->getAll(),
                     'labels'        => $this->modelLabel->getModuleLabels($this),
-                    'supportOnline' => $this->model->getEntity($this->request->post()),
+                    'data' => $this->model->getEntity($data),
                     'error'         => true,
                 ));
 
@@ -104,14 +106,13 @@ class VSSupportOnlineBackendController extends VSControllerBackend
         } else {
             // Edit
             try {
-                $supportOnline = $this->model->getItem($id);
-                $this->model->edit($supportOnline->getId(), $postData);
+                $this->model->edit($id, $data);
             } catch (VSException $e) {
                 $this->setErrors($e->message());
                 $this->view->render('SupportOnline/add_edit', array(
                     'items'         => $this->model->getAll(),
                     'labels'        => $this->modelLabel->getModuleLabels($this),
-                    'supportOnline' => $supportOnline,
+                    'data' => $this->model->getEntity($data),
                     'error'         => true,
                 ));
 

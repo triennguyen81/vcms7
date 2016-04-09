@@ -64,7 +64,7 @@ class VSCategoryModel extends VSBinaryTree
         $sqlString = "SELECT c.* FROM " . $this->_coTable . " AS co " .
         "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
         "WHERE co." . $this->_coPrefix . "object_type=? AND co." . $this->_coPrefix . "item_id=? " .
-        "ORDER BY co." . $this->_coPrefix . "id";
+        "ORDER BY co." . $this->_coPrefix . "categories_id";
 
         $results = $this->query($sqlString, array($moduleName, $itemId));
 
@@ -105,7 +105,7 @@ class VSCategoryModel extends VSBinaryTree
         $sqlString = "SELECT co.* FROM " . $this->_coTable . " AS co " .
         "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
         "WHERE co." . $this->_coPrefix . "object_type=? AND c." . $this->_fieldPrefix . "slug=? " .
-        "ORDER BY co." . $this->_coPrefix . "id";
+        "ORDER BY co." . $this->_coPrefix . "categories_id";
 
         $categories = $this->query($sqlString, array($moduleName, $slug));
 

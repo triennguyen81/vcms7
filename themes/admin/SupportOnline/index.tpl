@@ -19,12 +19,12 @@
             <table class="table table-responsive table-hover table-striped">
                 <tr>
                     <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
-                    <th>{% lang supportonline_name %}</th>
-                    <th>{% lang supportonline_email %}</th>
-                    <th>{% lang supportonline_phone %}</th>
-                    <th>{% lang supportonline_mobile %}</th>
-                    <th>{% lang supportonline_skype %}</th>
-                    <th>{% lang supportonline_yahoo %}</th>
+                    <th>{% lang supportonline_name = "Tên" %}</th>
+                    <th>{% lang supportonline_email = "Email" %}</th>
+                    <th>{% lang supportonline_phone = "Số điện thoại" %}</th>
+                    <th>{% lang supportonline_mobile = "Số di động" %}</th>
+                    <th>{% lang supportonline_skype = "Skype" %}</th>
+                    <th>{% lang supportonline_yahoo = "Yahoo" %}</th>
                     <th style="width: 100px">{% lang global_order = "Thứ tự" %}</th>
                     <th style="width: 100px">{% lang global_status = "Trạng thái" %}</th>
                     <th style="width: 40px">{% lang global_edit = "Sửa" %}</th>
@@ -45,7 +45,7 @@
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ so.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ so.getId }}" />
                         </td>
-                        <td id="td-{{ so.getId }}">{% if so.getStatus %}<a href="javascript:setStatus({{ so.getId }},'disable')" title="{% lang supportonline_btn_active = "Trạng thái đang bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
+                        <td id="td-{{ so.getId }}">{% if so.getStatus %}<a href="javascript:setStatus({{ so.getId }},'disable')" title="{% lang noedit supportonline_btn_active = "Trạng thái đang bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
                             {% else %}<a href="javascript:setStatus({{ so.getId }},'enable')" title="{% lang noedit supportonline_btn_disable = "Trạng thái đang tắt, bấm vào đây để BẬT" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a>
                         </td>
                         <td>
