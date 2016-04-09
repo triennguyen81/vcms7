@@ -147,15 +147,15 @@ class VSView
         }
         // Adding breadcrumb
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
+
         if (empty(self::$__title)) {
             self::$__title = VSSetting::s('home_title', 'Viet Solution');
         }
-
         self::addGlobal('TITLE', self::$__title);
+
         if (empty(self::$__titleTag)) {
             self::$__titleTag = self::$__title;
         }
-
         self::addGlobal('TITLETAG', self::$__titleTag);
         // load template
         // Translate module name if this request is in virutal app
@@ -185,16 +185,17 @@ class VSView
         }
         // Adding breadcrumb
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
+
         if (empty(self::$__title)) {
             self::$__title = VSSetting::s('home_title', 'Viet Solution');
         }
-
         self::addGlobal('TITLE', self::$__title);
-        if (empty(self::$__titleTag)) {
-            self::$__titleTag = VSSetting::s('home_title_tag', 'SEO: Viet Solution');
-        }
 
+        if (empty(self::$__titleTag)) {
+            self::$__titleTag = self::$__title;
+        }
         self::addGlobal('TITLETAG', self::$__titleTag);
+        
         // load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($views[0]) . DS . strtolower($views[1]) . VIEW_EXT);
         // render template
