@@ -387,6 +387,40 @@ class VSFileBackendController extends VSControllerBackend
         echo $this->lang->t(VSRequest::vs(0) . '_info_update_success', 'Cập nhật thông tin file thành công');
     }
 
+    public function postUpdateInfo()
+    {
+        $id    = $this->request->post('id');
+        $key   = $this->request->post('key');
+        $value = $this->request->post('value');
+
+        if ($key == 'title') {
+            $this->lang->set(VSRequest::vs(0) . "_info_title_$id", $value);
+        }
+
+        if ($key == 'desc') {
+            $this->lang->set(VSRequest::vs(0) . "_info_desc_$id", $value);
+        }
+
+        if ($key == 'alt') {
+            $this->lang->set(VSRequest::vs(0) . "_info_alt_$id", $value);
+        }
+
+        if ($key == 'url') {
+            $this->lang->set(VSRequest::vs(0) . "_info_url_$id", $value);
+        }
+
+        if ($key == 'order') {
+            $this->modelData->updateOrder($id, $value);
+        }
+    }
+
+    public function deleteData()
+    {
+        $id = intval(VSRequest::vs(2));
+
+        echo $this->lang->t(VSRequest::vs(0) . '_data_delete_error', 'Xóa file thất bại');
+    }
+
     public function folder()
     {
         $this->view->make(array(
@@ -459,11 +493,20 @@ class VSFileBackendController extends VSControllerBackend
     public function getList()
     {
         $listFileIds = $this->request->get('listFileIds');
+        $objectType  = $this->request->get('objectType');
+        $itemId      = $this->request->get('itemId');
+        $listFids    = $this->modelData->getFileIdByData($objectType, $itemId);
+
+        foreach ($listFids as $v) {
+            if (!in_array($v, $listFileIds)) {
+                $listFileIds[] = $v;
+            }
+        }
 
         $this->view->render('File/list',
             array(
                 'listFiles' => $this->model->getByListIds($listFileIds),
-                'listData'  => array(),
+                'listData'  => $this->modelData->getData($objectType, $itemId),
             )
         );
     }
@@ -629,13 +672,11 @@ class VSFileBackendController extends VSControllerBackend
 
     public function postChangeRepresentative()
     {
-        $model  = preg_replace("/[^a-zA-Z0-9]+/", '', VSRequest::vs(3));
-        $itemId = intval(VSRequest::vs(4));
-        $dataId = intval($this->request->post('dataId'));
+        $dataId = $this->request->post('dataId');
 
         if ($fileData = $this->modelData->getItem($dataId)) {
             try {
-                $this->modelData->changeRepresentative($dataId, $model, $itemId);
+                $this->modelData->changeRepresentative($dataId);
                 echo 'true';
             } catch (VSException $e) {
                 echo $e->message();

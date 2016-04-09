@@ -40,7 +40,8 @@ class VSFContactBackendController extends VSControllerBackend
             
             $this->view->render('fcontact/index', array(
                 'data'       => $data,
-                'items'        => $this->model->getAll(),               
+                'items'      => $this->model->getAll(),  
+                'view'       => true,      
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());

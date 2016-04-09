@@ -46,7 +46,9 @@
 checkAll();
 </script>
 {% include 'fcontact/view.tpl' %}
+{% if view %}
 <script type="text/javascript">
 $('#frm-project').modal('show');
 </script>
+{% endif %}
 {% endblock custom_js %}

@@ -22,8 +22,9 @@
                         <button class="btn btn-info btn-md"><i class="fa fa-navicon"></i></button>
                     </nav><!-- #nav menu page -->                    
                 </div>
-                 {{ MENU.render('Main') }}
+                 {{ MENU.render('main') }}
             </div>
         </div><!-- .row-0 -->
     </div>
 </header><!-- #header -->
+

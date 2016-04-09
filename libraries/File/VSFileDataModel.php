@@ -34,7 +34,32 @@ class VSFileDataModel extends VSModelBackend
         return preg_replace("/[^a-zA-Z0-9]+/", '', $objectType);
     }
 
-    public function getFileData($objectType, $id)
+    public function getData($objectType, $itemId)
+    {
+        $list = $this->get(
+            array(
+                $this->_primaryKey,
+                $this->_fieldPrefix . 'files_id',
+                $this->_fieldPrefix . 'order',
+                $this->_fieldPrefix . 'representative',
+            ),
+            array(
+                $this->_fieldPrefix . 'object_type' => $this->__filterObjectType($objectType),
+                $this->_fieldPrefix . 'item_id'     => intval($itemId),
+            )
+        );
+        $data = array();
+
+        foreach ($list as $v) {
+            $data[$v[$this->_fieldPrefix . 'files_id']] = array(
+                $v[$this->_primaryKey] => clone $this->_entity->init($v),
+            );
+        }
+
+        return $data;
+    }
+
+    public function getFileData($objectType, $itemId)
     {
         $list = $this->get(
             array(
@@ -45,7 +70,7 @@ class VSFileDataModel extends VSModelBackend
             ),
             array(
                 $this->_fieldPrefix . 'object_type' => $objectType,
-                $this->_fieldPrefix . 'item_id'     => $id,
+                $this->_fieldPrefix . 'item_id'     => $itemId,
             ),
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC'
         );
@@ -64,19 +89,19 @@ class VSFileDataModel extends VSModelBackend
         return $data;
     }
 
-    public function getFileIdByData($objectType, $id)
+    public function getFileIdByData($objectType, $itemId)
     {
         $list = $this->get(
-            array($this->_primaryKey, $this->_fieldPrefix . 'files_id', $this->_fieldPrefix . 'order'),
+            array($this->_fieldPrefix . 'files_id'),
             array(
                 $this->_fieldPrefix . 'object_type' => $this->__filterObjectType($objectType),
-                $this->_fieldPrefix . 'item_id'     => intval($id),
+                $this->_fieldPrefix . 'item_id'     => intval($itemId),
             )
         );
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[] = $this->_fieldPrefix . 'files_id';
+            $data[] = $v[$this->_fieldPrefix . 'files_id'];
         }
 
         return $data;
@@ -161,6 +186,18 @@ class VSFileDataModel extends VSModelBackend
         }
     }
 
+    public function updateOrder($id, $order)
+    {
+        try {
+            return $this->update(
+                array($this->_fieldPrefix . 'order' => intval($order)),
+                array($this->_primaryKey => $id)
+            );
+        } catch (VSException $e) {
+            return false;
+        }
+    }
+
     public function deleteFileData($filesId, $objectType, $itemId)
     {
         $arrWhere = array(
@@ -172,15 +209,21 @@ class VSFileDataModel extends VSModelBackend
         return $this->massDelete($arrWhere);
     }
 
-    public function changeRepresentative($id, $objectType, $itemId)
+    public function changeRepresentative($id)
     {
+        $fileData = $this->getItem(intval($id));
+
+        if (!$fileData) {
+            throw new VSException('File đại diện không tồn tại', 'file_data_representative_not_exist');
+        }
+
         $this->update(
             array(
                 $this->_fieldPrefix . 'representative' => 1,
             ),
             array(
-                $this->_fieldPrefix . 'object_type' => $objectType,
-                $this->_fieldPrefix . 'item_id'     => $itemId,
+                $this->_fieldPrefix . 'object_type' => $fileData->getObjectType(),
+                $this->_fieldPrefix . 'item_id'     => $fileData->getItemId(),
             )
         );
 
@@ -189,7 +232,7 @@ class VSFileDataModel extends VSModelBackend
                 $this->_fieldPrefix . 'representative' => 2,
             ),
             array(
-                $this->_primaryKey => $id,
+                $this->_primaryKey => $fileData->getId(),
             )
         );
     }

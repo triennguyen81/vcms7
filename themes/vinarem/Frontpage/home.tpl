@@ -1,6 +1,8 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 {% endblock custom_css %}
+{% block breadcrumb %}
+{% endblock %}
 {% block body %}
 <section id="banner"><!--banner-->
     <ul id="slippry-demo">

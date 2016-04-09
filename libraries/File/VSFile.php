@@ -224,10 +224,10 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         foreach ($listFileIds as $fid) {
             $order = $representative = 1;
-            if ($this->request->post("file_title_$fid")) {
-                $order = $this->request->post("file_title_$fid");
+            if (VSRequest::post("file_title_$fid")) {
+                $order = VSRequest::post("file_title_$fid");
             }
-            if ($this->request->post("file_representative") == $fid) {
+            if (VSRequest::post("file_representative") == $fid) {
                 $representative = 2;
             }
             if ($fdid = $modelFileData->addFileData($fid, $objectType, $itemId, $order, $representative)) {
@@ -237,16 +237,16 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         // insert file info
         foreach ($listFileData as $fid => $fdid) {
-            if ($this->request->post("file_title_$fid")) {
-                $this->lang->set("file_info_title_$fdid", $this->request->post("file_title_$fid"));
+            if (VSRequest::post("file_title_$fid")) {
+                $this->lang->set("file_info_title_$fdid", VSRequest::post("file_title_$fid"));
             }
-            if ($this->request->post("file_desc_$fid")) {
-                $this->lang->set("file_info_desc_$fdid", $this->request->post("file_desc_$fid"));
+            if (VSRequest::post("file_desc_$fid")) {
+                $this->lang->set("file_info_desc_$fdid", VSRequest::post("file_desc_$fid"));
             }
-            if ($this->request->post("file_alt_$fid")) {
-                $this->lang->set("file_info_alt_$fdid", $this->request->post("file_alt_$fid"));
+            if (VSRequest::post("file_alt_$fid")) {
+                $this->lang->set("file_info_alt_$fdid", VSRequest::post("file_alt_$fid"));
             }
-            if ($this->request->post("file_url_$fid")) {
+            if (VSRequest::post("file_url_$fid")) {
                 $this->lang->set("file_info_url_$fdid", $this->request->post("file_url_$fid"));
             }
         }
