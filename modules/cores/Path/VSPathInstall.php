@@ -53,6 +53,8 @@ class VSPathInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex(array('languages_id', 'alias'))->unique()
             ->addIndex(array('real', 'alias', 'item_slug'))->fullText()
         ;
+
+        parent::_init();
     }
 
     public function createData()
