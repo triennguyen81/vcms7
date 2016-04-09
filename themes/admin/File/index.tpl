@@ -124,7 +124,7 @@
 		</div><!-- .box-body -->
 		<div class="box-footer">
 			<div class="btn-group">
-				{% if IFRAME_URL %}
+				{% if CALL_FROM_URL %}
 					<button id="btn_select_file" type="button" class="btn btn-warning" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}" data-img-url="{{ file.getImageUrl }}">
 						<i class="fa fa-check"></i>
 					</button>
