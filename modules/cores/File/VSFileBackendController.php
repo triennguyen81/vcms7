@@ -6,8 +6,7 @@
 class VSFileBackendController extends VSControllerBackend
 {
     private static $__instance = null;
-    private $__rteUrl          = '';
-    private $__iframeUrl       = '';
+    private $__callFromUrl     = '';
 
     /**
      * getInstance
@@ -34,13 +33,13 @@ class VSFileBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý file"), 'file');
 
         if (VSRequest::get('call-from') == 'rte') {
-            $this->__rteUrl = 'call-from=rte';
-            $this->view->addGlobal('RTE_URL', $this->__rteUrl);
+            $this->__callFromUrl = 'call-from=rte';
+            $this->view->addGlobal('CALL_FROM_URL', $this->__callFromUrl);
         }
 
         if (VSRequest::get('call-from') == 'form') {
-            $this->__iframeUrl = 'call-from=form';
-            $this->view->addGlobal('IFRAME_URL', $this->__iframeUrl);
+            $this->__callFromUrl = 'call-from=form';
+            $this->view->addGlobal('CALL_FROM_URL', $this->__callFromUrl);
         }
     }
 
@@ -159,7 +158,7 @@ class VSFileBackendController extends VSControllerBackend
 
         if (!$indexFolder->getId()) {
             $this->setErrors('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
-            VSRedirect::to(VSRequest::vs(0) . $this->__rteUrl);
+            VSRedirect::to(VSRequest::vs(0) . $this->__callFromUrl);
         }
 
         if ($indexFolder->getId() == $rootFolder->getId()) {
@@ -172,10 +171,10 @@ class VSFileBackendController extends VSControllerBackend
         foreach ($listFolderPath as $k => $path) {
             if ($path->getId() == $rootFolder->getId()) {
                 $title = $this->lang->t(VSRequest::vs(0) . '_nav_index', "Thư mục gốc");
-                $url   = $isRoot ? '' : VSRequest::vs(0) . $this->__rteUrl;
+                $url   = $isRoot ? '' : VSRequest::vs(0) . $this->__callFromUrl;
             } else {
                 $title = $path->getTitle();
-                $url   = $path->getId() == $indexFolder->getId() ? '' : VSRequest::vs(0) . '/index/folder/' . $path->getId() . $this->__rteUrl;
+                $url   = $path->getId() == $indexFolder->getId() ? '' : VSRequest::vs(0) . '/index/folder/' . $path->getId() . $this->__callFromUrl;
             }
 
             $this->view->addNav($title, $url);
@@ -282,7 +281,7 @@ class VSFileBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', 'Thư mục gốc'), VSRequest::vs(0) . $this->__rteUrl);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', 'Thư mục gốc'), VSRequest::vs(0) . $this->__callFromUrl);
         $this->__searchFile();
         $this->view->render('File/index', array(
             'items' => $listFiles,
@@ -295,12 +294,12 @@ class VSFileBackendController extends VSControllerBackend
 
         if (!$indexFolder->getId()) {
             $this->setErrors('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
-            VSRedirect::to(VSRequest::vs(0) . $this->__rteUrl);
+            VSRedirect::to(VSRequest::vs(0) . $this->__callFromUrl);
         }
 
         $this->__processUpload($indexFolder->getId());
 
-        VSRedirect::to(VSRequest::vs(0) . '/index/folder/' . $indexFolder->getId() . $this->__rteUrl);
+        VSRedirect::to(VSRequest::vs(0) . '/index/folder/' . $indexFolder->getId() . $this->__callFromUrl);
     }
 
     private function __deleteFile($fileId, $folderId, $callFromAjax = false)
@@ -312,7 +311,7 @@ class VSFileBackendController extends VSControllerBackend
                 VSDebug::logError('Không tìm thấy thư mục chứa file tải lên');
             } else {
                 $this->setErrors($this->lang->t(VSRequest::vs(0) . '_folder_upload_not_found', 'Không tìm thấy thư mục chứa file tải lên.'));
-                VSRedirect::to(VSRequest::vs(0) . $this->__rteUrl);
+                VSRedirect::to(VSRequest::vs(0) . $this->__callFromUrl);
             }
         }
 
@@ -323,7 +322,7 @@ class VSFileBackendController extends VSControllerBackend
                 VSDebug::logError(sprintf('File cần xóa "%s" không tồn tại', $file->getFileName()));
             } else {
                 $this->setErrors($this->lang->t(VSRequest::vs(0) . '_delete_file_not_exists', 'File cần xóa không tồn tại'));
-                VSRedirect::to(VSRequest::vs(0) . '/index/folder/' . $folder->getId() . $this->__rteUrl);
+                VSRedirect::to(VSRequest::vs(0) . '/index/folder/' . $folder->getId() . $this->__callFromUrl);
             }
         }
 
@@ -361,7 +360,7 @@ class VSFileBackendController extends VSControllerBackend
 
         $this->__deleteFile($id, $folderId);
 
-        VSRedirect::to(VSRequest::vs(0) . '/index/folder/' . $folderId . $this->__rteUrl);
+        VSRedirect::to(VSRequest::vs(0) . '/index/folder/' . $folderId . $this->__callFromUrl);
     }
 
     public function info()
@@ -460,7 +459,7 @@ class VSFileBackendController extends VSControllerBackend
 
         if (!$indexFolder->getId()) {
             $this->setErrors('Không tìm thấy thư mục đã chọn', VSRequest::vs(0) . '_folder_not_found');
-            VSRedirect::to(VSRequest::vs(0) . $this->__rteUrl);
+            VSRedirect::to(VSRequest::vs(0) . $this->__callFromUrl);
         }
 
         $this->view->render('File/folder', array(
@@ -482,7 +481,7 @@ class VSFileBackendController extends VSControllerBackend
             $this->setErrors($this->lang->t(VSRequest::vs(0) . '_delete_folder_error', 'Chỉ cho phép xóa thư mục rỗng'));
         }
 
-        VSRedirect::to($urlBack . '/folder/' . $folder->getParentId() . $this->__rteUrl);
+        VSRedirect::to($urlBack . '/folder/' . $folder->getParentId() . $this->__callFromUrl);
     }
 
     public function deleteFolder()
