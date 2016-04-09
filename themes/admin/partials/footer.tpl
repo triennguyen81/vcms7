@@ -125,4 +125,4 @@ $(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {
 });
 </script>
 {% include 'partials/filer.tpl' %}
-{% include 'patials/adminmode.tpl' %}
+{% include 'partials/adminmode.tpl' %}
