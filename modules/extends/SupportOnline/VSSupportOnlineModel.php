@@ -29,7 +29,7 @@ class VSSupportOnlineModel extends VSModelBackend
 
     public function edit($id = 0, $data = array()) {
         // Beginning transaction
-        $this->back();
+        $this->start();
         parent::setNoCommit();
 
         parent::edit($id, $data);
@@ -37,6 +37,8 @@ class VSSupportOnlineModel extends VSModelBackend
         $labelIds = $data[$this->_fieldPrefix.'labels'];
         $this->__addLabels($id, $labelIds);
 
+        $this->end();
+        
         return true;
     }
 
