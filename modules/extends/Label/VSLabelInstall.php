@@ -59,7 +59,6 @@ class VSLabelInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
             ->addColumn('labels_id')->setInt(11)->unsigned()->addComment('Id nhãn')
             ->addColumn('item_id')->setInt(11)->unsigned()->addComment('Id đối tượng')
-            ->addCreatedAt()->addUpdatedAt()
             ->addForeignKey('labels_id', 'id', 'labels')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();

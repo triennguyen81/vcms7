@@ -7,7 +7,6 @@
 class VSCategoryObjectEntity extends VSEntity
 {
     private static $__instance = null;
-    private $__lang;
 
     /**
      * GetInstance
@@ -24,6 +23,5 @@ class VSCategoryObjectEntity extends VSEntity
 
     public function __construct()
     {
-        $this->__lang = VSLanguageBackend::getInstance();
     }
 }

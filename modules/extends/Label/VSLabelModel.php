@@ -1,8 +1,12 @@
 <?php
 /**
  * Class VSLabelModel
+ * @category Module
+ * @package Label
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS GroupGroup
+ * @version 1.0
  */
-
 class VSLabelModel extends VSBinaryTree
 {
     private static $__instance = null;
@@ -56,7 +60,7 @@ class VSLabelModel extends VSBinaryTree
         $sqlString = "SELECT c.* FROM " . $this->_coTable . " AS co " .
         "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "labels_id=c." . $this->_fieldPrefix . "id " .
         "WHERE co." . $this->_coPrefix . "object_type=? AND co." . $this->_coPrefix . "item_id=? " .
-        "ORDER BY co." . $this->_coPrefix . "id";
+        "ORDER BY co." . $this->_coPrefix . "labels_id";
 
         $results = $this->query($sqlString, array($moduleName, $itemId));
 
@@ -77,7 +81,6 @@ class VSLabelModel extends VSBinaryTree
      * @param $itemId (int) - Id of item to add labels.
      * @param $labelIds (array) - array of labels' id.
      * @return boolean.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function addLabels($object, $itemId = 0, $labelIds = array())
     {
@@ -97,14 +100,18 @@ class VSLabelModel extends VSBinaryTree
             return;
         }
 
+        // Beginning transaction
+        $this->start();
         $itemId = intval($itemId);
         // First deleting current relationship
         $deleteString = "DELETE FROM " . $this->_coTable . " WHERE " .
         "`" . $this->_coPrefix . "object_type`= ? AND `" . $this->_coPrefix . "item_id`= ?";
 
         $result = $this->query($deleteString, array($moduleName, $itemId));
-
+        $this->showQuery();
+$this->back();ddd($result,$sqlString,$values);
         if ($result === false) {
+            $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'label_add_object_error');
         }
         // If labels' ids is empty, nothing to do next
@@ -128,8 +135,15 @@ class VSLabelModel extends VSBinaryTree
         $sqlString .= " VALUES " . implode(",", $vlString);
 
         $result = $this->query($sqlString, $values);
+        $this->showQuery();
         if ($result === false) {
+            $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'label_add_object_error');
+        }
+
+        // Ignore commit if flag has been set to true
+        if ($this->_noCommit === false) {
+            $this->end();
         }
 
         return true;
