@@ -65,13 +65,16 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex(array('name', 'categories_id', 'types_id'))
             ->addForeignKey('types_id', 'id', 'file_types')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
             ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('RESTRICT')->fkUpdate('CASCADE')
-            ->addTable('file_data')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('file_data')
             ->addColumn('files_id')->setInt(11)->unsigned()
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng sử dụng file')
             ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng sử dụng file')
             ->addColumn('order')->setInt(10)->defaultValue(1)
             ->addColumn('representative')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('File đại diện')
-            ->addCreatedAt()->addUpdatedAt()
+            ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của đối tượng sử dụng file')
+            ->addColumn('description')->setVarchar(255)->addComment('Mô tả của đối tượng sử dụng file')
+            ->addColumn('alt')->setVarchar(255)->addComment('Nội dung thay thế của đối tượng sử dụng file')
+            ->addColumn('url')->setVarchar(255)->addComment('Url liên kết đến đối tượng sử dụng file')
             ->addIndex(array('files_id', 'object_type', 'item_id'))->unique()
             ->addForeignKey('files_id', 'id', 'files')->fkDelete('CASCADE')->fkUpdate('CASCADE');
 

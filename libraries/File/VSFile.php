@@ -5,10 +5,12 @@
 
 class VSFile extends VSModelBackend implements VSInterfaceLibrary
 {
-    protected $_tableName      = TABLE_PREFIX . "files";
-    protected $_primaryKey     = "files_id";
-    protected $_fieldPrefix    = "files_";
-    private static $__instance = null;
+    protected $_tableName       = TABLE_PREFIX . "files";
+    protected $_dataTableName   = TABLE_PREFIX . "file_data";
+    protected $_primaryKey      = "files_id";
+    protected $_fieldPrefix     = "files_";
+    protected $_dataFieldPrefix = "file_data_";
+    private static $__instance  = null;
 
     /**
      * GetInstance
