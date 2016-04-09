@@ -149,7 +149,7 @@ class VSView
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
 
         if (empty(self::$__title)) {
-            if (defined(VS_VCMS)) {
+            if (defined('VS_VCMS')) {
                 self::$__title = VSSetting::s('home_title', 'Viet Solution');
             }
         }
@@ -189,7 +189,7 @@ class VSView
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
 
         if (empty(self::$__title)) {
-            if (defined(VS_VCMS)) {
+            if (defined('VS_VCMS')) {
                 self::$__title = VSSetting::s('home_title', 'Viet Solution');
             }
         }
