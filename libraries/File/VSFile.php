@@ -204,6 +204,59 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         return $data;
     }
 
+    public function addData($listFileIds, $objectType, $itemId)
+    {
+        $modelFileData = VSModel::getInstance()->load($this, 'VSFileDataModel');
+        $listFids      = $modelFileData->getFileIdByData($objectType, $itemId);
+
+        if (empty($listFids)) {
+            $this->insertDataInfo($listFileIds, $objectType, $itemId);
+        } elseif ($listFileIds != $listFids) {
+            $listFidNew = array_diff($listFileIds, $listFids);
+            $this->insertDataInfo($listFidNew, $objectType, $itemId);
+        }
+    }
+
+    public function insertDataInfo($listFileIds, $objectType, $itemId)
+    {
+        $modelFileData = VSModel::getInstance()->load($this, 'VSFileDataModel');
+        $listFileData  = array();
+
+        foreach ($listFileIds as $fid) {
+            $order = $representative = 1;
+            if ($this->request->post("file_title_$fid")) {
+                $order = $this->request->post("file_title_$fid");
+            }
+            if ($this->request->post("file_representative") == $fid) {
+                $representative = 2;
+            }
+            if ($fdid = $modelFileData->addFileData($fid, $objectType, $itemId, $order, $representative)) {
+                $listFileData[$fid] = $fdid;
+            }
+        }
+
+        // insert file info
+        foreach ($listFileData as $fid => $fdid) {
+            if ($this->request->post("file_title_$fid")) {
+                $this->lang->set("file_info_title_$fdid", $this->request->post("file_title_$fid"));
+            }
+            if ($this->request->post("file_desc_$fid")) {
+                $this->lang->set("file_info_desc_$fdid", $this->request->post("file_desc_$fid"));
+            }
+            if ($this->request->post("file_alt_$fid")) {
+                $this->lang->set("file_info_alt_$fdid", $this->request->post("file_alt_$fid"));
+            }
+            if ($this->request->post("file_url_$fid")) {
+                $this->lang->set("file_info_url_$fdid", $this->request->post("file_url_$fid"));
+            }
+        }
+    }
+
+    public function updateData($listFileIds, $objectType, $itemId)
+    {
+        $modelFileData = VSModel::getInstance()->load($this, 'VSFileDataModel');
+    }
+
     /**
      * Get path of a class name.
      * @param $className (string) - Class name want to get path.
@@ -228,7 +281,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     public static function filterFileName($fileName)
     {
         $fileNameSafe = preg_replace('/[^a-zA-Z0-9_\.]+/', '-', $fileName);
-        $ext          = ".".self::getExtension($fileNameSafe);
+        $ext          = "." . self::getExtension($fileNameSafe);
 
         if ($fileNameSafe === "-$ext") {
             return md5($fileName) . $ext;
@@ -330,7 +383,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
      */
     public static function getExtension($fileName = '')
     {
-        return VSString::getLastElement($fileName,".");
+        return VSString::getLastElement($fileName, ".");
     }
 
     /**

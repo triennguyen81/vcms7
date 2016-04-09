@@ -77,6 +77,6 @@ class VSSupportOnlineInstall extends VSInstaller implements VSInstallerInterface
             'virtuals_class' => "spdepartment",
             'virtuals_parent_class' => "Label",
             'virtuals_status' => 1
-        ));
+        ),false);
     }
 }

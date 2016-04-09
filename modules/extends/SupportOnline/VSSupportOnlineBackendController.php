@@ -6,7 +6,7 @@
 class VSSupportOnlineBackendController extends VSControllerBackend
 {
     private static $__instance = null;
-    private $__labelKey = 'spdepartment';
+    private $__labelKey        = 'spdepartment';
 
     /**
      * getInstance
@@ -24,7 +24,7 @@ class VSSupportOnlineBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model         = VSModel::getInstance()->load($this);
+        $this->model      = VSModel::getInstance()->load($this);
         $this->modelLabel = VSModel::getInstance()->load('Label');
     }
 
@@ -32,45 +32,41 @@ class VSSupportOnlineBackendController extends VSControllerBackend
     {
         $listLabel = $this->modelLabel->getModuleLabels($this->__labelKey);
         $this->view->make(array(
-            'items'        => $this->model->getAll(),
+            'items'  => $this->model->getAll(),
             'labels' => $listLabel,
-        ));
-    }
-
-    public function create()
-    {
-        $listCategory = $this->modelCategory->getModuleCategories($this);
-        $this->view->render('SupportOnline/add_edit', array(
-            'listCategory' => $listCategory,
         ));
     }
 
     public function edit()
     {
-        $id            = intval(VSRequest::vs(2));
-        $supportOnline = $id ? $this->model->getItem($id) : array();
-        $listCategory  = $this->modelCategory->getModuleCategories($this);
-        $this->view->render('SupportOnline/add_edit', array(
-            'listCategory'  => $listCategory,
-            'supportOnline' => $supportOnline,
-        ));
+        $id = intval(VSRequest::vs(2));
+        try {
+            $supportOnline = $id ? $this->model->getItem($id) : array();
+            $labels        = $this->modelLabel->getModuleLabels($this->__labelKey);
+            $this->view->render('SupportOnline/index', array(
+                'labels'        => $labels,
+                'supportOnline' => $supportOnline,
+                'items'         => $this->model->getAll(),
+                'edit'          => true,
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('supportonline');
+        }
     }
 
     public function postSave()
     {
-        $id            = intval(VSRequest::vs(2));
-        $supportOnline = $id ? $this->model->getItem($id) : array();
-        $listCategory  = $this->modelCategory->getModuleCategories($this);
+        $id = intval(VSRequest::vs(2));
+
         $this->validate->filterRules(array(
             'support_online_order'  => 'intval',
             'support_online_status' => 'intval',
         ));
         $postData = $this->validate->run($this->request->post(),
             array(
-                'support_online_name'   => 'required',
-                'support_online_phone'  => 'required',
-                'support_online_mobile' => 'required',
-                'support_online_email'  => 'valid_email',
+                'support_online_name'  => 'required',
+                'support_online_email' => 'valid_email',
 
             )
         );
@@ -78,23 +74,27 @@ class VSSupportOnlineBackendController extends VSControllerBackend
         if ($postData === false) {
             $this->setErrors($this->validate->getErrors($this));
 
-            $this->view->render('SupportOnline/add_edit', array(
-                'listCategory'  => $listCategory,
+            $this->view->render('SupportOnline/index', array(
+                'items'         => $this->model->getAll(),
+                'labels'        => $this->modelLabel->getModuleLabels($this),
                 'supportOnline' => $this->model->getEntity($this->request->post()),
+                'error'         => true
             ));
 
             return;
         }
 
         // Add new
-        if (empty($supportOnline)) {
+        if (empty($id)) {
             try {
                 $this->model->add($postData);
             } catch (VSException $e) {
                 $this->setErrors($e->message());
-                $this->view->render('SupportOnline/add_edit', array(
-                    'listCategory'  => $listCategory,
+                $this->view->render('SupportOnline/index', array(
+                    'items'         => $this->model->getAll(),
+                    'labels'        => $this->modelLabel->getModuleLabels($this),
                     'supportOnline' => $this->model->getEntity($this->request->post()),
+                    'error'         => true,
                 ));
 
                 return;
@@ -104,12 +104,15 @@ class VSSupportOnlineBackendController extends VSControllerBackend
         } else {
             // Edit
             try {
+                $supportOnline = $this->model->getItem($id);
                 $this->model->edit($supportOnline->getId(), $postData);
             } catch (VSException $e) {
                 $this->setErrors($e->message());
                 $this->view->render('SupportOnline/add_edit', array(
-                    'listCategory'  => $listCategory,
+                    'items'         => $this->model->getAll(),
+                    'labels'        => $this->modelLabel->getModuleLabels($this),
                     'supportOnline' => $supportOnline,
+                    'error'         => true,
                 ));
 
                 return;

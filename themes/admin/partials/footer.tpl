@@ -107,6 +107,52 @@ function unBlockPage()
     $.unblockUI();
 }
 
+function updateFileInfo(obj, key) {
+    obj.next().remove();
+    obj.parent().removeClass('has-success has-feedback').addClass('has-feedback')
+    obj.after('<i class="fa fa-spinner fa-pulse form-control-feedback"></i>');
+
+    var request = $.ajax({
+        url: "{{ REQUEST.r }}file/updateInfo",
+        method: "POST",
+        data: {
+            key : key,
+            value : obj.val(),
+            id : obj.attr('idata')
+        }
+    });
+
+    request.done(function(data) {
+        obj.parent().addClass('has-success');
+        obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-check');
+    });
+
+    request.fail(function( jqXHR, textStatus ) {
+        obj.parent().addClass('has-error');
+        obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-close');
+    });
+}
+
+$('body').on('blur', '.file_title', function() {
+    updateFileInfo($(this), 'title');
+});
+
+$('body').on('blur', '.file_desc', function() {
+    updateFileInfo($(this), 'desc');
+});
+
+$('body').on('blur', '.file_alt', function() {
+    updateFileInfo($(this), 'alt');
+});
+
+$('body').on('blur', '.file_url', function() {
+    updateFileInfo($(this), 'url');
+});
+
+$('body').on('blur', '.file_order', function() {
+    updateFileInfo($(this), 'order');
+});
+
 $(document).ready(function() {
 	var vsbox = $('[data-popup="vsbox"]').venobox();
 
@@ -152,6 +198,8 @@ function showListFiles(listFileIds)
     });
 
     $('.vbox-close, .vbox-overlay').trigger('click');
+
+
 }
 </script>
 {% if SESSION.get('admin_mode') == 'language' %}{% include 'partials/editable.tpl' %}{% endif %}

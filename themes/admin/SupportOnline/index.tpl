@@ -1,26 +1,34 @@
 {% extends 'layout.tpl' %}
 {% block header %}
-    {{ LANG.t('supportonline_index_header',"Hỗ Trợ Trực Tuyến") }}
+    {% lang supportonline_index_header = "Hỗ Trợ Trực Tuyến" %}
 {% endblock header %}
 {% block body %}
-{% include 'SupportOnline/form.tpl' %}
-<div class="col-md-8">
-    <form action="{{ MODULE_URL }}MultiUpdate" method="post">
+<div class="col-md-12">
     <div class="box box-default">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{{ LANG.t(REQUEST.vs(0) ~ '_list_title',"Danh sách tài khoản hỗ trợ trực tuyến") }}</h3>
+            <h3 class="box-title">{% lang supportonline_list_title = "Danh sách tài khoản hỗ trợ trực tuyến" %}</h3>
+            <div class="pull-right">
+                <button data-toggle="modal" data-target="#frm-support" class="btn btn-info">
+                    {% lang supportonline_btn_create = "Thêm mới" %}
+                </button>
+            </div>
         </div>
+        <form action="{{ MODULE_URL }}MultiUpdate" method="post">
         <div class="box-body table-responsive no-padding">
             <table class="table table-responsive table-hover table-striped">
                 <tr>
                     <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
-                    <th>{{ LANG.t('global_name', 'Tên') }}</th>
-                    <th>{{ LANG.t('global_category', 'Danh mục') }}</th>
-                    <th style="width: 100px">{{ LANG.t('global_order',"Thứ tự") }}</th>
-                    <th style="width: 100px">{{ LANG.t('global_status',"Trạng thái") }}</th>
-                    <th style="width: 40px">{{ LANG.t('global_edit',"Sửa") }}</th>
-                    <th style="width: 40px">{{ LANG.t('global_delete',"Xoá") }}</th>
+                    <th>{% lang supportonline_name %}</th>
+                    <th>{% lang supportonline_email %}</th>
+                    <th>{% lang supportonline_phone %}</th>
+                    <th>{% lang supportonline_mobile %}</th>
+                    <th>{% lang supportonline_skype %}</th>
+                    <th>{% lang supportonline_yahoo %}</th>
+                    <th style="width: 100px">{% lang global_order = "Thứ tự" %}</th>
+                    <th style="width: 100px">{% lang global_status = "Trạng thái" %}</th>
+                    <th style="width: 40px">{% lang global_edit = "Sửa" %}</th>
+                    <th style="width: 40px">{% lang global_delete = "Xoá" %}</th>
                 </tr>
                 {% for so in items %}
                     <tr>
@@ -28,13 +36,17 @@
                             <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ type.getId }}">
                         </td>
                         <td>{{ so.getName }}</td>
-                        <td>{{ listCategory[so.getCategoriesId].getTitle }}</td>
+                        <td>{{ so.getEmail }}</td>
+                        <td>{{ so.getPhone }}</td>
+                        <td>{{ so.getMobile }}</td>
+                        <td>{{ so.getSkype }}</td>
+                        <td>{{ so.getYahoo }}</td>
                         <td>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ so.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ so.getId }}" />
                         </td>
-                        <td id="td-{{ so.getId }}">{% if so.getStatus %}<a href="javascript:setStatus({{ so.getId }},'disable')" title="{{ LANG.t('adminmenu_btn_active',"Menu này đang được bật, bấm vào đây để TẮT") }}"><i class="fa fa-2x fa-toggle-on">
-                            {% else %}<a href="javascript:setStatus({{ so.getId }},'enable')" title="{{ LANG.t('adminmenu_btn_disable',"Menu này đang tắt, bấm vào đây để BẬT") }}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a>
+                        <td id="td-{{ so.getId }}">{% if so.getStatus %}<a href="javascript:setStatus({{ so.getId }},'disable')" title="{% lang supportonline_btn_active = "Trạng thái đang bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
+                            {% else %}<a href="javascript:setStatus({{ so.getId }},'enable')" title="{% lang noedit supportonline_btn_disable = "Trạng thái đang tắt, bấm vào đây để BẬT" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a>
                         </td>
                         <td>
                             <a href="{{ MODULE_URL }}edit/{{ so.getId() }}">
@@ -50,17 +62,23 @@
         </div>
         <div class="box-footer">
             <div class="btn-group">
-            <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{{ LANG.t('global_button_order_title', "Cập nhật thứ tự") }}"><i class="fa fa-sort-numeric-asc"></i> {{ LANG.t('global_button_order', "Sắp xếp") }}</button>
-            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_button_delete_title', "Xóa hết các mục đã chọn") }}"><i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}</button>
+            <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = "Cập nhật thứ tự" %}"><i class="fa fa-sort-numeric-asc"></i> {% lang global_button_order = "Sắp xếp" %}</button>
+            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_button_delete = "Xóa" %}</button>
         </div>
+        </form>
         </div>
     </div>
-    </form>
 </div><!-- .col-md-12 -->
+{% include 'SupportOnline/form.tpl' %}
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/confirm.tpl' %}
+{% if edit or error %}
+<script type="text/javascript">
+$('#frm-support').modal('show');
+</script>
+{% endif %}
 <script type="text/javascript">
 checkAll();
 </script>
