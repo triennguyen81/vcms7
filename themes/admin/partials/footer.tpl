@@ -168,7 +168,7 @@ $('body').on('change', '.file_representative', function() {
         var msg = '';
 
         if (data == 'true') {
-            msg = '{{ LANG.t(REQUEST.vs(0) ~ '_data_change_representative_sucess', 'Thay đổi file đại diện thành công') }}';
+            msg = '{% lang noedit file_data_change_representative_success = "Thay đổi file đại diện thành công" %}';
             notie.alert(1, msg, 3);
         } else {
             notie.alert(3,data,3);
@@ -207,7 +207,7 @@ $('body').on('click', '.delete_file_data', function() {
         var msg = '';
 
         if (data == 'true') {
-            msg = '{{ LANG.t(REQUEST.vs(0) ~ '_file_data_delete_sucess', 'Xóa file thành công') }}';
+            msg = '{% lang noedit file_data_delete_sucess = "Xóa file thành công" %}';
             notie.alert(1, msg, 3);
         } else {
             notie.alert(3,data,3);
