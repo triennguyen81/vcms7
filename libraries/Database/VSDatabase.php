@@ -124,7 +124,19 @@ class VSDatabase
      */
     public function query($sql, $arrayBindWhere = array())
     {
-        return self::$__db->pdoQuery($sql, $arrayBindWhere)->results();
+        $operation = strtoupper(VSString::getFirstElement($sql, ' '));
+
+        switch ($operation) {
+            case 'SELECT':
+                return self::$__db->pdoQuery($sql, $arrayBindWhere)->results();
+                break;
+            case 'INSERT':
+                return self::$__db->pdoQuery($sql, $arrayBindWhere)->getLastInsertId();
+            case 'UPDATE':
+            case 'DELETE':
+                return self::$__db->pdoQuery($sql, $arrayBindWhere)->affectedRows();
+                break;
+        }
     }
 
     /**

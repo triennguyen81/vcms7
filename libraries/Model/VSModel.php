@@ -392,10 +392,10 @@ class VSModel
     {
         // Does not allow to query to get schema info
         $sql = str_replace('information_schema.', '', $sql);
-        if(!defined('VS_ADMIN')) {
-            $select = substr($sql,0,6);
-            if($select !== 'SELECT') {
-                throw new VSException(__METHOD__." - Query restricted");
+        if (!defined('VS_ADMIN')) {
+            $select = VSString::getFirstElement($sql, ' ');
+            if ($select !== 'SELECT') {
+                throw new VSException(__METHOD__ . " - Query restricted");
             }
         }
 
