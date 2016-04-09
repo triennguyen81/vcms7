@@ -262,7 +262,7 @@ class VSLabelModel extends VSBinaryTree
 
         $this->_entity->setId($id);
 
-        $this->_addPath();
+        VSModel::getInstance()->load('Path')->addPath($this->_entity);
 
         // Commit transaction
         $this->end();

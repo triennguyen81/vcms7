@@ -10,30 +10,32 @@ require_once VS_VENDOR_PATH . 'Twig' . DS . 'lib' . DS . 'Twig' . DS . 'Autoload
 class VSView
 {
     private static $__instance = null;
-    private static $__path = "";
+    private static $__path     = "";
 
     private static $__loader;
     private static $__templateEngine;
     public static $loadPath      = '';
     public static $hasCache      = 'no';
     private static $__breadcrumb = array();
-    private static $__titleTag="";
-    private static $__title="";
-    public static $output = "";
+    private static $__titleTag   = "";
+    private static $__title      = "";
+    public static $output        = "";
 
-    public function getPath() {
+    public function getPath()
+    {
         return self::$__path;
     }
-    public function setTitle(VSEntity $entity)
+
+    public function setTitleTag($titleTag = "")
     {
-        $title = "";
-        if($entity->hasField('name')) $title=$entity->getName();
-        if($entity->hasField('title')) $title=$entity->getTitle();
-       self::$__title=$title;
-       self::$__titleTag=empty($entity->getTitleTag())?$title:$entity->getTitleTag();
-       
+        self::$__titleTag = $titleTag;
     }
-    
+
+    public function setTitle($title = "")
+    {
+        self::$__title = $title;
+    }
+
     /**
      * GetInstance
      * @return $__instance
@@ -42,7 +44,7 @@ class VSView
     {
         if (self::$__instance === null) {
             self::$__instance = new self($object, $path, $cache);
-            self::$__path = $path;
+            self::$__path     = $path;
         }
 
         return self::$__instance;
@@ -61,7 +63,7 @@ class VSView
         }
         // Adding VCMS token parser, just for admin only
         // if(defined('VS_ADMIN')) {
-            VSCustomTag::add(self::$__templateEngine);
+        VSCustomTag::add(self::$__templateEngine);
         // }
         // set template variables
         self::addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes/vendor/');
@@ -97,14 +99,14 @@ class VSView
         self::$__templateEngine->addGlobal($key, $value);
     }
 
-    public function renderFile($viewFile, $viewData = array(),$output = true)
+    public function renderFile($viewFile, $viewData = array(), $output = true)
     {
         $views = explode("/", $viewFile);
 
         // load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($views[0]) . DS . strtolower($views[1]) . VIEW_EXT);
         // render template
-        if($output) {
+        if ($output) {
             echo $template->render($viewData);
             return;
         }
@@ -145,16 +147,20 @@ class VSView
         }
         // Adding breadcrumb
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
-        if(empty(self::$__title))
-            self::$__title=VSSetting::s('home_title', 'Viet Solution');
+
+        if (empty(self::$__title)) {
+            self::$__title = VSSetting::s('home_title', 'Viet Solution');
+        }
         self::addGlobal('TITLE', self::$__title);
-        if(empty(self::$__titleTag))
-            self::$__titleTag=VSSetting::s('home_title_tag', 'SEO: Viet Solution');
+
+        if (empty(self::$__titleTag)) {
+            self::$__titleTag = self::$__title;
+        }
         self::addGlobal('TITLETAG', self::$__titleTag);
         // load template
         // Translate module name if this request is in virutal app
-        $moduleName = VSVirtual::getInstance()->translateView($moduleName,$functionName);
-        $template = self::$__templateEngine->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);
+        $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
+        $template   = self::$__templateEngine->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);
         // render template
         echo $template->render($viewData);
     }
@@ -179,12 +185,17 @@ class VSView
         }
         // Adding breadcrumb
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
-        if(empty(self::$__title))
-            self::$__title=VSSetting::s('home_title', 'Viet Solution');
+
+        if (empty(self::$__title)) {
+            self::$__title = VSSetting::s('home_title', 'Viet Solution');
+        }
         self::addGlobal('TITLE', self::$__title);
-        if(empty(self::$__titleTag))
-            self::$__titleTag=VSSetting::s('home_title_tag', 'SEO: Viet Solution');
+
+        if (empty(self::$__titleTag)) {
+            self::$__titleTag = self::$__title;
+        }
         self::addGlobal('TITLETAG', self::$__titleTag);
+        
         // load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($views[0]) . DS . strtolower($views[1]) . VIEW_EXT);
         // render template

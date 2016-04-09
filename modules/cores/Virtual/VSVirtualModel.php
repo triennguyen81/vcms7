@@ -27,7 +27,7 @@ class VSVirtualModel extends VSVirtual
         $this->lang = VSLanguageBackend::getInstance();
     }
 
-    public function add($data=array()) {
+    public function add($data=array(), $createMenu = true) {
         // Init virtual module
         $virtual = $this->getEntity($data);
         // Getting parent model
@@ -61,36 +61,38 @@ class VSVirtualModel extends VSVirtual
         }
         // Creating menu
         try {
-            $menuModel = VSModel::getInstance()->load('Adminmenu');
-            $menuData = array(
-                'admin_menus_title' => $virtual->getName(),
-                'admin_menus_path' => strtolower($virtual->getClass()),
-                'admin_menus_icon' => 'fa-android',
-                'admin_menus_status' => 'on'
-            );
-
-            $menuParentId = $menuModel->add($menuData);
-
-            // Identify if module has category
-            if($parentModel->hasMultipleCategories() || $parentEntity->hasField('categories_id')) {
-                // Category menu
+            if($createMenu) {
+                $menuModel = VSModel::getInstance()->load('Adminmenu');
                 $menuData = array(
-                    'admin_menus_title' => $this->lang->t('global_category',"Danh mục"),
-                    'admin_menus_path' => 'category/index/'.strtolower($virtual->getClass()),
-                    'admin_menus_icon' => 'fa-bars',
-                    'admin_menus_status' => 'on',
-                    'admin_menus_parent_id' => $menuParentId
+                    'admin_menus_title' => $virtual->getName(),
+                    'admin_menus_path' => strtolower($virtual->getClass()),
+                    'admin_menus_icon' => 'fa-android',
+                    'admin_menus_status' => 'on'
                 );
-                $menuModel->add($menuData);
-                // List menu
-                $menuData = array(
-                    'admin_menus_title' => $this->lang->t('global_list',"Danh sách"),
-                    'admin_menus_path' => strtolower($virtual->getClass()).'/index',
-                    'admin_menus_icon' => 'fa-list',
-                    'admin_menus_status' => 'on',
-                    'admin_menus_parent_id' => $menuParentId
-                );
-                $menuModel->add($menuData);
+
+                $menuParentId = $menuModel->add($menuData);
+
+                // Identify if module has category
+                if($parentModel->hasMultipleCategories() || $parentEntity->hasField('categories_id')) {
+                    // Category menu
+                    $menuData = array(
+                        'admin_menus_title' => $this->lang->t('global_category',"Danh mục"),
+                        'admin_menus_path' => 'category/index/'.strtolower($virtual->getClass()),
+                        'admin_menus_icon' => 'fa-bars',
+                        'admin_menus_status' => 'on',
+                        'admin_menus_parent_id' => $menuParentId
+                    );
+                    $menuModel->add($menuData);
+                    // List menu
+                    $menuData = array(
+                        'admin_menus_title' => $this->lang->t('global_list',"Danh sách"),
+                        'admin_menus_path' => strtolower($virtual->getClass()).'/index',
+                        'admin_menus_icon' => 'fa-list',
+                        'admin_menus_status' => 'on',
+                        'admin_menus_parent_id' => $menuParentId
+                    );
+                    $menuModel->add($menuData);
+                }
             }
         }
         catch(VSException $e) {
