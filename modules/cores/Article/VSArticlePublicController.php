@@ -73,7 +73,9 @@ class VSArticlePublicController extends VSControllerPublic
         try {
             $data = $this->model->getItem($id);
             // ddd($data);exit;
-            $this->view->setTitle($data);
+            $this->view->setTitle($data->getTitle());
+            $titleTag=$data->getTitleTag()?$data->getTitleTag():$data->getTitle();
+            $this->view->setTitleTag($titleTag);
             $this->view->addNav($this->lang->t(VSRequest::vs(0)."_nav",ucfirst(VSRequest::vs(0))),VSRequest::vs(0));
             $this->view->make(array(
                 'data' => $data,
