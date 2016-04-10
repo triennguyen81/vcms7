@@ -51,6 +51,32 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         });
     }
 
+    private function __checkDataExist($filesId, $objectType, $itemId)
+    {
+        $filesId    = intval($filesId);
+        $objectType = $this->__filterObjectType($objectType);
+        $itemId     = intval($itemId);
+        $file       = $this->getItem(intval($filesId));
+
+        if (!$file) {
+            throw new VSException(sprintf('File #%d không tồn tại', $filesId), 'file_not_exist');
+        }
+
+        $fileData = $this->get(
+            array(
+                $this->_dataFieldPrefix . $this->_primaryKey,
+            ),
+            array(
+                $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
+                $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
+                $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
+            )
+        );
+
+        if (!$fileData) {
+            throw new VSException(sprintf('File "%s" chưa được kết nối với đối tượng "%s#%d"', $file->getFileName(), $objectType, $itemId), 'file_data_representative_not_exist');
+        }
+    }
     private function __getStringDataFields()
     {
         $dataFiledsSelect = array(
@@ -324,21 +350,54 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         }
     }
 
-    public function addFileData($filesId, $objectType, $itemId, $order = 1, $representative = 1)
+    public function setRepresentative($filesId, $objectType, $itemId)
     {
-        $data = array(
-            $this->_dataFieldPrefix . $this->_primaryKey => intval($filesId),
-            $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
-            $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
-            $this->_dataFieldPrefix . 'order'            => intval($order),
-            $this->_dataFieldPrefix . 'representative'   => intval($representative),
+        $this->__checkDataExist($filesId, $objectType, $itemId);
+
+        $this->update(
+            array(
+                $this->_dataFieldPrefix . 'representative' => 1,
+            ),
+            array(
+                $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
+                $this->_dataFieldPrefix . 'object_type'      => $objectType,
+                $this->_dataFieldPrefix . 'item_id'          => $itemId,
+            ),
+            '', $this->_dataTableName
         );
 
+        $this->update(
+            array(
+                $this->_dataFieldPrefix . 'representative' => 2,
+            ),
+            array(
+                $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
+                $this->_dataFieldPrefix . 'object_type'      => $objectType,
+                $this->_dataFieldPrefix . 'item_id'          => $itemId,
+            ),
+            '', $this->_dataTableName
+        );
     }
 
-    public function updateData($listFileIds, $objectType, $itemId)
+    public function updateData($filesId, $objectType, $itemId, $data = array())
     {
-        $modelFileData = VSModel::getInstance()->load($this, 'VSFileDataModel');
+        $this->__checkDataExist($filesId, $objectType, $itemId);
+
+        $updateData = array();
+
+        foreach ($data as $k => $v) {
+            $updateData[$this->_dataFieldPrefix . $k] = $v;
+        }
+
+        $this->update(
+            $data,
+            array(
+                $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
+                $this->_dataFieldPrefix . 'object_type'      => $objectType,
+                $this->_dataFieldPrefix . 'item_id'          => $itemId,
+            ),
+            '', $this->_dataTableName
+        );
     }
 
     /**

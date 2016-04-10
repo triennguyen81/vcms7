@@ -1,10 +1,10 @@
 <div class="box-body table-responsive no-padding">
 	<table class="table">
 	{% for fid,file in listFiles %}
-		<tr{{ file.getRepresentative == 2 ? ' class="tr_representative"' }}>
+		<tr{{ file.getData('representative') == 2 ? ' class="tr_representative"' }}>
             <td class="file_image" style="width: 100px">
             	<div>
-					<input name="file_representative" class="file_representative" type="radio" class="form-control" value="{{ listData[fid].getId ? file.getId : fid }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getRepresentative == 2 ? ' checked="checked"' }}/>
+					<input name="file_representative" class="file_representative" type="radio" class="form-control" value="{{ file.getData('representative') }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 ? ' checked="checked"' }}/>
 					<input name="hd_file_ids[]" type="hidden" value="{{ fid }}" />
 				</div>
 				{% if file.getImageUrl %}
@@ -18,28 +18,40 @@
 					</button>
 				</div>
 			</td>
+			{% if (SETTING.s(objectType ~ '_file_data', '1')) %}
 			<td>
+				{% if (SETTING.s(objectType ~ '_file_data_title', '1')) %}
 				<div class="input-group">
 				    <span class="input-group-addon">{% lang global_title = 'Tiêu đề' %}</span>
-				    <input name="file_title_{{ fid }}" type="text" class="form-control{{ file.getId ? ' file_title' }}" value="{{ file.getId ? LANG.t('file_info_title_' ~ file.getId) }}" idata="{{ file.getId }}" />
+				    <input name="file_title_{{ fid }}" type="text" class="form-control{{ file.getData('title') ? ' file_title' }}" value="{{ file.getData('title') }}" idata="{{ file.getId }}" />
 				</div>
+				{% endif %}
+				{% if (SETTING.s(objectType ~ '_file_data_description', '1')) %}
 				<div class="input-group">
 				    <span class="input-group-addon">{% lang global_description = 'Mô tả' %}</span>
-				    <input name="file_desc_{{ fid }}" type="text" class="form-control{{ file.getId ? ' file_desc' }}" value="{{ file.getId ? LANG.t('file_info_desc_' ~ file.getId) }}" idata="{{ file.getId }}" />
+				    <input name="file_desc_{{ fid }}" type="text" class="form-control{{ file.getData('description') ? ' file_desc' }}" value="{{ file.getData('description') }}" idata="{{ file.getId }}" />
 				</div>
+				{% endif %}
+				{% if (SETTING.s(objectType ~ '_file_data_alt', '1')) %}
 				<div class="input-group">
 				    <span class="input-group-addon">{% lang global_alt = 'Nội dung thay thế' %}</span>
-				    <input name="file_alt_{{ fid }}" type="text" class="form-control{{ file.getId ? ' file_alt' }}" value="{{ file.getId ? LANG.t('file_info_alt_' ~ file.getId) }}" idata="{{ listData.fid.getId }}" />
+				    <input name="file_alt_{{ fid }}" type="text" class="form-control{{ file.getData('alt') ? ' file_alt' }}" value="{{ file.getData('alt') }}" idata="{{ file.getId }}" />
 				</div>
+				{% endif %}
+				{% if (SETTING.s(objectType ~ '_file_data_url', '1')) %}
 				<div class="input-group">
 				    <span class="input-group-addon">{% lang global_url = 'Liên kết URL' %}</span>
-				    <input name="file_url_{{ fid }}" type="text" class="form-control{{ listData.fid.getId ? ' file_url' }}" value="{{ listData.fid.getId ? LANG.t('file_info_url_' ~ listData.fid.getId) }}" idata="{{ listData.fid.getId }}" />
+				    <input name="file_url_{{ fid }}" type="text" class="form-control{{ file.getData('url') ? ' file_url' }}" value="{{ file.getData('url') }}" idata="{{ file.getId }}" />
 				</div>
+				{% endif %}
+				{% if (SETTING.s(objectType ~ '_file_data_order', '1')) %}
 				<div class="input-group">
 				    <span class="input-group-addon">{% lang global_order = 'Thứ tự' %}</span>
-				    <input name="file_order_{{ fid }}" type="text" class="form-control{{ listData.fid.getId ? ' file_order' }}" value="{{ listData.fid.getOrder }}" idata="{{ listData.fid.getId }}" />
+				    <input name="file_order_{{ fid }}" type="text" class="form-control{{ file.getData('order') ? ' file_order' }}" value="{{ file.getData('order') }}" idata="{{ file.getId }}" />
 				</div>
+				{% endif %}
 			</td>
+			{% endif %}
 		</tr>
 	{% endfor %}
 	</table>

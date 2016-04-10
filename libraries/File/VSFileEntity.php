@@ -39,7 +39,7 @@ class VSFileEntity extends VSEntity
         if (!empty($dataFieldPrefix)) {
             foreach ($data as $k => $v) {
                 if (!$this->hasField($k)) {
-                    $this->setDataField(str_replace($dataFieldPrefix, '', $k), $v);
+                    $this->setData(str_replace($dataFieldPrefix, '', $k), $v);
                 }
             }
         }
@@ -47,14 +47,14 @@ class VSFileEntity extends VSEntity
         return parent::init($data);
     }
 
-    public function setDataField($key, $value)
+    public function setData($key, $value)
     {
         if (property_exists($this, "__$key")) {
             $this->{"__$key"} = $value;
         }
     }
 
-    public function getDataField($key)
+    public function getData($key)
     {
         if (property_exists($this, "__$key")) {
             return $this->{"__$key"};

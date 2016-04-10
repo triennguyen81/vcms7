@@ -1,16 +1,25 @@
 <script type="text/javascript">
+var objType = $('#file_data_object_type').val();
+var itemId = $('#file_data_item_id').val();
+
 function updateFileInfo(obj, key) {
+    if (itemId == '') {
+        return;
+    }
+
     obj.next().remove();
     obj.parent().removeClass('has-success has-feedback').addClass('has-feedback')
     obj.after('<i class="fa fa-spinner fa-pulse form-control-feedback"></i>');
 
     var request = $.ajax({
-        url: "{{ REQUEST.r }}file/UpdateInfo",
+        url: "{{ REQUEST.r }}file/UpdateData",
         method: "POST",
         data: {
             key : key,
             value : obj.val(),
-            id : obj.attr('idata')
+            id : obj.attr('idata'),
+            objectType : objType,
+            itemId : itemId
         }
     });
 
@@ -50,26 +59,32 @@ $('body').on('change', '.file_representative', function() {
 
     var dataId = $(this).val();
 
-    var request = $.ajax({
-        url: "{{ REQUEST.r }}file/ChangeRepresentative",
-        method: "POST",
-        data: { dataId : dataId }
-    });
+    if (itemId != '') {
+        var request = $.ajax({
+            url: "{{ REQUEST.r }}file/ChangeRepresentative",
+            method: "POST",
+            data: {
+                dataId : dataId,
+                objectType : objType,
+                itemId : itemId
+            }
+        });
 
-    request.done(function(data) {
-        var msg = '';
+        request.done(function(data) {
+            var msg = '';
 
-        if (data == 'true') {
-            msg = '{% lang noedit file_data_change_representative_success = "Thay đổi file đại diện thành công" %}';
-            notie.alert(1, msg, 3);
-        } else {
-            notie.alert(3,data,3);
-        }
-    });
+            if (data == 'true') {
+                msg = '{% lang noedit file_data_change_representative_success = "Thay đổi file đại diện thành công" %}';
+                notie.alert(1, msg, 3);
+            } else {
+                notie.alert(3,data,3);
+            }
+        });
 
-    request.fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus, 3);
-    });
+        request.fail(function( jqXHR, textStatus ) {
+            notie.alert(3, "Request failed: " + textStatus, 3);
+        });
+    }
 
     unBlockPage();
 
@@ -81,7 +96,8 @@ $('body').on('click', '.delete_file_data', function() {
     blockPage();
 
     var id = $(this).attr('idata');
-    if (id == '') {
+
+    if (itemId == '') {
         $(this).parents('tr').remove();
         unBlockPage();
         return;
@@ -91,7 +107,9 @@ $('body').on('click', '.delete_file_data', function() {
         url: "{{ REQUEST.r }}file/deleteData",
         method: "POST",
         data: {
-            id : $(this).attr('idata')
+            id : $id,
+            objectType : objType,
+            itemId : itemId
         }
     });
 
@@ -116,8 +134,6 @@ $('body').on('click', '.delete_file_data', function() {
 function showListFiles(listFileIds)
 {
     var arrTmp = [];
-    var objType = $('#file_data_object_type').val();
-    var itemId = $('#file_data_item_id').val();
 
     for (i = 0; i < listFileIds.length; i++) {
         if (listFileIds[i].type == "checkbox") {
@@ -143,7 +159,5 @@ function showListFiles(listFileIds)
     });
 
     $('.vbox-close, .vbox-overlay').trigger('click');
-
-
 }
 </script>
