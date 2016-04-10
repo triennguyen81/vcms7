@@ -212,7 +212,7 @@ class VSModelBackend extends VSModel
 
         try {
             $pathModel = VSModel::getInstance()->load('Path');
-            $result = $pathModel->removeByReal($itemPath);
+            $result    = $pathModel->removeByReal($itemPath);
         } catch (VSException $e) {
             $this->back();
             throw $e;
@@ -339,9 +339,13 @@ class VSModelBackend extends VSModel
      * @param  array $data
      * @return integer
      */
-    protected function insert($data = array())
+    protected function insert($data = array(), $tableName = '')
     {
-        return $this->__db->insert($this->_tableName, $data);
+        if (empty($tableName)) {
+            return $this->__db->insert($this->_tableName, $data);
+        }
+
+        return $this->__db->insert($tableName, $data);
     }
 
     /**
