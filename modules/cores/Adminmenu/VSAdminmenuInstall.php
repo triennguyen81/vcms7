@@ -69,4 +69,8 @@ class VSAdminmenuInstall extends VSInstaller implements VSInstallerInterface
         // ->setVersion("3.2")
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
     }
+
+    public function createData() {
+        
+    }
 }

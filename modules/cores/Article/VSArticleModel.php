@@ -80,7 +80,9 @@ class VSArticleModel extends VSModelBackend
         $this->start();
         // Make sure slug won't be duplicated when user input manually
         $data[$this->_fieldPrefix.'slug'] = VSPath::getInstance()->doSlug($data[$this->_fieldPrefix.'slug']);
-
+        $posterId = VSAdmin::getInstance()->getAuthenticatedAdmin()->getId();
+        $data[$this->_fieldPrefix.'author_id'] = intval($posterId);
+        
         $itemId = parent::add($data);
 
         $this->__addTags($itemId, $data[$this->_fieldPrefix.'tags']);

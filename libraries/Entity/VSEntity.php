@@ -358,7 +358,7 @@ class VSEntity
      * @param $object - Object inherit VSModel.
      * @return object - entity object.
      */
-    public function load($object, $customEntity = "")
+    public function load($object)
     {
         // Object must be passed to load entity
         if (!is_object($object)) {

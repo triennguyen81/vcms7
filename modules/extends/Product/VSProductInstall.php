@@ -68,4 +68,8 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
         ;
         parent::_init();
     }
+
+    public function createData() {
+
+    }
 }

@@ -21,7 +21,7 @@
             <li>
                 <a href="#">
                     <i class="fa {{ childmenu.getIcon }}"></i>
-                    <span id="admin_menus_path" data-value="{{ childmenu.getTitle }}" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=adminmenu/updatefield" data-type="text" data-pk="{{ childmenu.getId }}" class="editableText">{{ childmenu.getPath }}</span>
+                    <span id="admin_menus_path" data-value="{{ childmenu.getPath }}" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=adminmenu/updatefield" data-type="text" data-pk="{{ childmenu.getId }}" class="editableText">{{ childmenu.getPath }}</span>
                 </a>
             </li>
             {% endif %}

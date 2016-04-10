@@ -396,7 +396,7 @@ class VSInstallerData
         // Build queries for table need to alter
         $alterTables = array_diff($tables, $newTables);
         $alterResult = $this->__buildAlterTableQueries($alterTables, $dropColumns, $renameColumns);
-        if ($alterReult === false) {
+        if ($alterResult === false) {
             $result = $alterResult;
         }
 
@@ -462,15 +462,16 @@ class VSInstallerData
         // Declare diff drop columns for later use
         $diffDropColumns = $dropColumns;
         // Declare diff rename columns for later use
-        $diffRenameColumns = $renameColumns['old'];
-        foreach ($tables as $table) {
-            // // Table must have primary
-            // if (!isset($this->__primaries[$table])) {
-            //     $this->__errorMsgs[] = $this->__buildMessage('install_table_no_primary', "Bảng (Table) %s không có khoá chính (Primary Key)", $table);
-            //     $result              = false;
-            //     continue;
-            // }
+        $diffRenameColumns = array();
+        if(!empty($renameColumns)) {
+            $diffRenameColumns = $renameColumns['old'];
+        }
+        else {
+            $renameColumns['old'] = array();
+            $renameColumns['new'] = array();
+        }
 
+        foreach ($tables as $table) {
             // Getting current columns
             $resultColumns = $this->__getColumns($table);
             // Getting new columns
@@ -571,27 +572,30 @@ class VSInstallerData
             }
 
             // Adding foreign keys
-            // Getting current foreign keys
-            $resultKeys = $this->__getForeignKeys($table);
-            // Getting new foreign key
-            $intersectFK = array_intersect($this->__foreignKeys[$table]['key'], $resultKeys);
-            foreach ($intersectFK as $keyFK => $v) {
-                unset($this->__foreignKeys[$table]['key'][$keyFK]);
-                unset($this->__foreignKeys[$table]['table'][$keyFK]);
-                unset($this->__foreignKeys[$table]['column'][$keyFK]);
-                unset($this->__foreignKeys[$table]['delete'][$keyFK]);
-                unset($this->__foreignKeys[$table]['update'][$keyFK]);
-            }
-            if (isset($this->__foreignKeys[$table])) {
-                $fkResult = $this->__buildForeignKey($table, $dropColumns, $renameColumns);
-                if ($fkResult !== false) {
-                    $fkStrings     = "ADD " . implode(", ADD ", $fkResult);
-                    $columnStrings = array_merge($columnStrings, explode(",", $fkStrings));
-                } else {
-                    $result = $fkResult;
+            if(isset($this->__foreignKeys[$table])) {
+                // Getting current foreign keys
+                $resultKeys = $this->__getForeignKeys($table);
+                // Getting new foreign key
+                $intersectFK = array_intersect($this->__foreignKeys[$table]['key'], $resultKeys);
+                foreach ($intersectFK as $keyFK => $v) {
+                    unset($this->__foreignKeys[$table]['key'][$keyFK]);
+                    unset($this->__foreignKeys[$table]['table'][$keyFK]);
+                    unset($this->__foreignKeys[$table]['column'][$keyFK]);
+                    unset($this->__foreignKeys[$table]['delete'][$keyFK]);
+                    unset($this->__foreignKeys[$table]['update'][$keyFK]);
                 }
+                if (isset($this->__foreignKeys[$table])) {
+                    $fkResult = $this->__buildForeignKey($table, $dropColumns, $renameColumns);
+                    if ($fkResult !== false) {
+                        $fkStrings     = "ADD " . implode(", ADD ", $fkResult);
+                        $columnStrings = array_merge($columnStrings, explode(",", $fkStrings));
+                    } else {
+                        $result = $fkResult;
+                    }
 
+                }
             }
+
 
             $sqlTable          = $this->__getQuery('alter_table');
             $this->__queries[] = sprintf($sqlTable, $table, implode(", ", $columnStrings));

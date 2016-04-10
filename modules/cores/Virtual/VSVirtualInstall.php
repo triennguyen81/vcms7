@@ -54,4 +54,8 @@ class VSVirtualInstall extends VSInstaller implements VSInstallerInterface
         ;
         parent::_init();
     }
+
+    public function createData() {
+
+    }
 }

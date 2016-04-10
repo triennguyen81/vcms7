@@ -1,8 +1,12 @@
 <?php
 /**
  * Class VSModuleBackendController
+ * @category Module
+ * @package Module
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSModuleBackendController extends VSControllerBackend
 {
     private static $__instance = null;
@@ -50,9 +54,10 @@ class VSModuleBackendController extends VSControllerBackend
         $moduleId = $this->request->vs(2);
 
         try {
+            $module = $this->model->getItem($moduleId);
             $this->model->upgrade($moduleId);
             $msg = $this->lang->t('module_upgrade_success', "Module %s đã được nâng cấp thành công");
-            $msg = sprintf($msg, $installer->getTitle());
+            $msg = sprintf($msg, $module->getTitle());
             $this->setMessage($msg);
         } catch (VSException $e) {
             $this->setErrors($e->message());

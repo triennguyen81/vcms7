@@ -47,10 +47,10 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
             ->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(100)->notNull()->addComment('Tên khách hàng')
             ->addColumn('email')->setVarchar(300)->addComment('Email khách hàng')
-            
+
             ->addColumn('order')->setInt(10)->defaultValue(1)->addComment('Thứ tự hiển thị')
             ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng (Kích hoạt = 1 | Vô hiệu hóa = 0)')
-            
+
         ;
 
         parent::_init();
@@ -66,5 +66,9 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
         //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
         // ->setVersion("3.2")
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
+    }
+
+    public function createData() {
+
     }
 }

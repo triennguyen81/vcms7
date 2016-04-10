@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSModuleModel
+ * @category Module
+ * @package Module
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSModuleModel extends VSModule
@@ -154,6 +159,7 @@ class VSModuleModel extends VSModule
             'admin_menus_status'    => 1,
         );
 
+        $menuModel->setNoCommit();
         $menuResult = $menuModel->count("admin_menus_path='" . $menuPath . "'");
         if ($menuResult < 1) {
             $menuId = $menuModel->add($menuData);
@@ -177,7 +183,7 @@ class VSModuleModel extends VSModule
             $menuData = array(
                 'admin_menus_title'     => $title,
                 'admin_menus_parent_id' => $menuId,
-                'admin_menus_path'      => $menuPath . "/" . $menuItems['path'][$key],
+                'admin_menus_path'      => $menuItems['path'][$key],
                 'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key],
                 'admin_menus_order'     => ($count - 1),
                 'admin_menus_status'    => 1,
