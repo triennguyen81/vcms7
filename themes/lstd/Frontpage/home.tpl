@@ -44,15 +44,36 @@
             <section id="main-home">
                 <div class="row">
                     <div class="col-md-8">
-                        <h3>TIN TỨC PHÁP LUẬT</h3>
+                        <h3>{% lang home_news = "TIN TỨC PHÁP LUẬT" %}</h3>
                         {% for article in recentarticles %}
-                            {% if loop.index < 3 %}
-                            <div class="main-article">
+                            {% if loop.index == 1 %}
+                            <div class="first-post col-md-6">
+                                <div class="row">
+                            {% endif %}
+                            {% if loop.index <= SETTING.s('frontpage_main_post',2) %}
+                            <article class="main-article">
                                 <figure>
                                     <a title="{{ article.getTitle }}" href="{{ BASE_URL }}{{ article.getItemSlug }}">
-                                        <img width="390" height="205" />
+                                        <img src="http://localhost/vcms/uploads/article/2016/3/20/cong-ty-luat-the-light.jpg" width="390" height="205" />
                                     </a>
                                 </figure>
+                                <header>
+                                    <h4><a href="{{ BASE_URL }}{{ article.getItemSlug }}">{{ article.getTitle }}</a></h4>
+                                    <p>{{ article.getIntro }}</p>
+                                </header>
+                            </article>
+                            {% else %}
+                            <article>
+                                <figure>
+                                    <a><img /></a>
+                                </figure>
+                                <header>
+                                    <h4>{{ article.getTitle }}</h4>
+                                </header>
+                            </article>
+                            {% endif %}
+                            {% if loop.index == SETTING.s('frontpage_main_post',2) %}
+                                </div>
                             </div>
                             {% endif %}
                         {% endfor %}

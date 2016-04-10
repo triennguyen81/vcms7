@@ -50,9 +50,10 @@ class VSModuleBackendController extends VSControllerBackend
         $moduleId = $this->request->vs(2);
 
         try {
+            $module = $this->model->getItem($moduleId);
             $this->model->upgrade($moduleId);
             $msg = $this->lang->t('module_upgrade_success', "Module %s đã được nâng cấp thành công");
-            $msg = sprintf($msg, $installer->getTitle());
+            $msg = sprintf($msg, $module->getTitle());
             $this->setMessage($msg);
         } catch (VSException $e) {
             $this->setErrors($e->message());

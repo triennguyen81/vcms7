@@ -51,15 +51,15 @@ class VSArticlePublicModel extends VSModelPublic
         $limit = intval($limit);
 
         $sql = "SELECT * FROM " . $this->_tableName . " WHERE " .
-        $this->_fieldPrefix . "lang = " . $this->doQuote($this->__lang->getLanguage()->getCode()) .
-        " AND " . $this->_fieldPrefix . 'status = 1';
+            $this->_fieldPrefix . "lang = " . $this->doQuote($this->__lang->getLanguage()->getCode()) .
+            " AND " . $this->_fieldPrefix . 'status = 1';
 
         if(!empty($this->__virtualFilters)) {
             $sql .= " AND ".$this->_fieldPrefix."virtual IN (" . VSString::implode(",", $this->__virtualFilters,"'%s'") . ")";
             $this->__virtualFilters = array();
         }
 
-
+        $sql .= " ORDER BY ".$this->_fieldPrefix."created_at DESC";
 
         $data     = $this->query($sql);
         $articles = array();

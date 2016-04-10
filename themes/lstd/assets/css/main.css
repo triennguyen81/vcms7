@@ -345,6 +345,12 @@ a:hover,a:active,a:focus{
     padding-top: 15px;
     padding-bottom: 15px;
 }
+#main-home h3 { padding-bottom: 15px; }
+#main-home .first-post img {
+    max-width: 100%;
+    height: auto;
+}
+
 .content-wrap { padding: 15px; }
 
 /* ---- Right ---- */
