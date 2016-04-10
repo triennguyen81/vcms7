@@ -1,34 +1,15 @@
 {% extends 'layout.tpl' %}
-{% block custom_css %}
-{% endblock custom_css %}
 {% block body %}
-<section id="wrap-breadcrumb">
 <div class="container">
-    <div class="row">
-        <div class="col-md-3">
-        </div>
-
-        <div class="col-md-9">
-        </div>
-    </div><!-- .row -->
-</div><!-- .container -->
-</section><!-- #wrap-breadcrumb -->
-
-<div id="article-page" class="page">
-<div class="container">
-    <header class="page-head spec-head">
-    <h2 class="title">{{ data.getTitle }}</h2>
-    </header><!-- .page-head -->
-    <main>
-        <section id="article">
-            <h1 class="title">{{ data.getTitle }}</h1>
-            <div class="content editor">
+    <main class="col-md-12 col-lg-10 wrapper">
+        <div class="row">
+            <article class="col-lg-8">
+                <header>
+                <h1>{{ data.getTitle }}</h1>
+                </header><!-- .page-head -->
                 {{ data.getContent | raw }}
-            </div>
-        </section><!-- #article -->
+            </article>
+        </div>
     </main>
 </div><!-- .container -->
-</div><!-- #article-page -->
 {% endblock %}
-{% block custom_js %}
-{% endblock custom_js %}
