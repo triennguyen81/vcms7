@@ -337,6 +337,7 @@ class VSModelBackend extends VSModel
     /**
      * Insert method
      * @param  array $data
+     * @param  string $tableName
      * @return integer
      */
     protected function insert($data = array(), $tableName = '')
@@ -353,11 +354,16 @@ class VSModelBackend extends VSModel
      * @param  array $data
      * @param  array  $where
      * @param  string $sql
+     * @param  string $tableName
      * @return integer
      */
-    protected function update($data = array(), $where = array(), $sql = '')
+    protected function update($data = array(), $where = array(), $sql = '', $tableName = '')
     {
-        return $this->__db->update($this->_tableName, $data, $where, $sql);
+        if (empty($tableName)) {
+            return $this->__db->update($this->_tableName, $data, $where, $sql);
+        }
+
+        return $this->__db->update($tableName, $data, $where, $sql);
     }
 
     /**

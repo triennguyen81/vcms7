@@ -223,11 +223,16 @@ class VSModel
      * @param  array  $columns
      * @param  array  $where
      * @param  string $sql
+     * @param  string $tableName
      * @return array
      */
-    protected function get($columns = array(), $where = array(), $sql = '')
+    protected function get($columns = array(), $where = array(), $sql = '', $tableName = '')
     {
-        return $this->__db->get($this->_tableName, $columns, $where, $sql);
+        if (empty($tableName)) {
+            return $this->__db->get($this->_tableName, $columns, $where, $sql);
+        }
+
+        return $this->__db->get($tableName, $columns, $where, $sql);
     }
 
     /**
