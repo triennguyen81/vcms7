@@ -47,9 +47,9 @@
                     <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
                     <th>ID</th>
                     <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
-                    <th>{% lang article_title = 'Tiêu đề' %}</th>
-                    <th>{% lang article_author = 'Người gửi' %}</th>
-                    <th>{% lang article_published = 'Thời gian đăng' %}</th>
+                    <th><a href="{{ MODULE_URL }}index&sort=title">{% lang article_title = 'Tiêu đề' %}</a></th>
+                    <th><a href="{{ MODULE_URL }}index&sort=author_id">{% lang article_author = 'Người gửi' %}</a></th>
+                    <th><a href="{{ MODULE_URL }}index&sort=published_at">{% lang article_published = 'Thời gian đăng' %}</a></th>
                     <th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>
                     <th style="width: 40px">{% lang article_edit = 'Sửa' %}</th>
                     <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>
@@ -62,7 +62,7 @@
                         <td>{{ row.getId }}</td>
                         <td><b class="text-red">Đang chờ hình đại diện của mr. Nguyên :P</b></td>
                         <td><a id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
-                        <td><a href="{{MODULE_URL}}index/{{ row.getAuthorId }}">{% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}</a></td>
+                        <td><a href="{{MODULE_URL}}&author={{ row.getAuthorId }}">{% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}</a></td>
                         <td>{{ row.publishedTime }}</td>
                         <td id="td-{{ row.getId }}">
                             {% if row.getStatus %}

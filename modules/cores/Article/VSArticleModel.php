@@ -159,7 +159,7 @@ class VSArticleModel extends VSModelBackend
             $where[$this->_fieldPrefix.'virtual'] = $requestModule;
         }
 
-        if($authorId !== null) {
+        if(is_numeric($authorId)) {
             $where[$this->_fieldPrefix.'author_id'] = intval($authorId);
         }
 
