@@ -12,6 +12,8 @@ class VSFileEntity extends VSEntity
     private $__description     = '';
     private $__alt             = '';
     private $__url             = '';
+    private $__representative  = '';
+    private $__order           = '';
 
     /**
      * GetInstance
