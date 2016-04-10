@@ -32,15 +32,8 @@ class VSFileBackendController extends VSControllerBackend
 
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý file"), 'file');
 
-        if (VSRequest::get('call-from') == 'rte') {
-            $this->__callFromUrl = 'call-from=rte';
-            $this->view->addGlobal('CALL_FROM_URL', $this->__callFromUrl);
-        }
-
-        if (VSRequest::get('call-from') == 'form') {
-            $this->__callFromUrl = 'call-from=form';
-            $this->view->addGlobal('CALL_FROM_URL', $this->__callFromUrl);
-        }
+        $this->__callFromUrl = 'call-from=' . VSRequest::get('call-from');
+        $this->view->addGlobal('CALL_FROM_URL', VSRequest::get('call-from'));
     }
 
     public function types()

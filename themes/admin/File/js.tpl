@@ -56,7 +56,7 @@ $(document).ready(function(){
 		$(this).parent().parent().addClass('tr_representative');
 	});
 
-	{% if RTE_URL %}
+	{% if CALL_FROM_URL == 'rte' %}
 		$('.apply_img').click(function(){
 	        var img_url = $(this).attr('data-img-url');
 	        var dialogArguments = top.tinymce.activeEditor.windowManager.getParams();
@@ -67,7 +67,7 @@ $(document).ready(function(){
 	    });
 	{% endif %}
 
-	{% if IFRAME_URL %}
+	{% if CALL_FROM_URL == 'form' %}
 	    $('#btn_select_file').click(function(){
 	    	var listFileIds = document.getElementsByName('chkId[]');
 	    	var listFileChecked = [];
