@@ -42,23 +42,23 @@ class VSArticleBackendController extends VSControllerBackend
         }
     }
 
-    public function create() {
+    public function create()
+    {
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-        $this->view->render('Article/form',array(
+        $this->view->render('Article/form', array(
             'categories' => $categories,
         ));
     }
 
     public function index()
     {
-        $list       = $this->model->getAll();
-        $paging     = $this->model->getPagingElements();
-
+        $list   = $this->model->getAll();
+        $paging = $this->model->getPagingElements();
 
         $this->view->make(array(
-            'list'       => $list,
-            'paging'     => $paging,
-            'listFiles'  => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
+            'list'      => $list,
+            'paging'    => $paging,
+            'listFiles' => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
         ));
     }
 
@@ -173,7 +173,7 @@ class VSArticleBackendController extends VSControllerBackend
             $list       = $this->model->getAll();
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
             $paging     = $this->model->getPagingElements();
-            ddd(VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id));
+
             $this->view->render('article/index', array(
                 'list'       => $list,
                 'categories' => $categories,

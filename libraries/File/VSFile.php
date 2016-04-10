@@ -11,10 +11,6 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     protected $_fieldPrefix     = "files_";
     protected $_dataFieldPrefix = "file_data_";
     private static $__instance  = null;
-    private $title              = '';
-    private $description        = '';
-    private $alt                = '';
-    private $url                = '';
 
     /**
      * GetInstance
@@ -158,7 +154,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
+            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v, $this->_dataFieldPrefix);
         }
 
         return $data;

@@ -8,6 +8,10 @@ class VSFileEntity extends VSEntity
     private $__lang;
     private static $__instance = null;
     private $__imageExts       = array();
+    private $__title           = '';
+    private $__description     = '';
+    private $__alt             = '';
+    private $__url             = '';
 
     /**
      * GetInstance
@@ -28,6 +32,35 @@ class VSFileEntity extends VSEntity
 
         $this->__lang      = VSLanguageBackend::getInstance();
         $this->__imageExts = explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png'));
+    }
+
+    public function init($data = array(), $dataFieldPrefix = '')
+    {
+        if (!empty($dataFieldPrefix)) {
+            foreach ($data as $k => $v) {
+                if (!$this->hasField($k)) {
+                    $this->setDataField(str_replace($dataFieldPrefix, '', $k), $v);
+                }
+            }
+        }
+
+        return parent::init($data);
+    }
+
+    public function setDataField($key, $value)
+    {
+        if (property_exists($this, "__$key")) {
+            $this->{"__$key"} = $value;
+        }
+    }
+
+    public function getDataField($key)
+    {
+        if (property_exists($this, "__$key")) {
+            return $this->{"__$key"};
+        }
+
+        return null;
     }
 
     public function getSizeFormatBytes($precision = 2)
