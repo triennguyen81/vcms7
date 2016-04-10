@@ -385,7 +385,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
      */
     public static function getExtension($fileName = '')
     {
-        return VSString::getLastElement($fileName, ".");
+        return VSString::getLast($fileName, ".");
     }
 
     /**
