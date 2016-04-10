@@ -88,66 +88,67 @@ a:hover,a:active,a:focus{
     text-align: left;
     padding-left: 10px;
 }
-@media(max-width: 991px){
-    #logo img{
-        max-width: 300px;
-    }
-}
 /* -- Company name -- */
-#company {
-    padding-left: 25px;
-}
-
-#company .for-home-mobile {
-    display: none;
-}
-
-@media(max-width: 991px){
-    #banner .wrap-search{
-        text-align: center;
-        margin-bottom: 15px;
+@media (min-width: 1200px) {
+    #company {
+        padding-left: 25px;
     }
 }
-/* -- Hotline -- */
-#banner .wrap-hotline{
-    text-align: right;
+
+@media (min-width: 992px) {
+    #company {
+        padding-left: 0px;
+    }
 }
+
+@media (min-width: 768px) {
+    #company .for-home-desktop {
+        display: none;
+    }
+
+    #navbar-collapse.collapse {
+        display: block !important;
+    }
+
+    #topmenu li {
+        float: left;
+    }
+}
+
+/* -- Hotline -- */
 #banner .hotline{
     display: inline-block;
     margin: 15px 65px 0px 0px;
 }
 
-#banner #social {
+#banner .wrap-hotline{
+    text-align: right;
+}
+
+
+.social {
     position: absolute;
     top: 10px;
     right: 0px;
 }
 
-#social ul li {
+.social ul li {
     display: inline;
 }
-#social i.fa {
+.social i.fa {
     font-size: 23px;
     padding: 0px 10px;
 }
-#social i.fa-facebook {
+.social i.fa-facebook {
     color: #3B5A9B;
 }
-#social i.fa-twitter {
+.social i.fa-twitter {
     color: #1BB2E9;
 }
-#social i.fa-google-plus {
+.social i.fa-google-plus {
     color: #DC4937;
 }
-@media(max-width: 991px){
-    #banner .wrap-cart{
-        text-align: center;
-    }
-    #banner .hotline{
-        line-height: inherit;
-        margin-bottom: 15px;
-    }
-}
+
 /* -------- Top menu -------- */
 #topmenu nav {
     background-color: #3b2e44;
@@ -169,19 +170,21 @@ a:hover,a:active,a:focus{
     display:block;
 }
 #topmenu li {
-    float: left;
     font-family: 'Roboto Condensed',sans-serif;
     font-weight: 300;
     position: relative;
     padding: 10px 21px;
+    display: block;
+    z-index: 10000;
 }
 #topmenu a {
     color: #FFF;
     text-transform: uppercase;
     line-height: 20px;
     font-size: 14px;
-    font-weight: 400px;
+    font-weight: 400;
  }
+
 #topmenu .dropdown-menu {
     border-radius: 0px;
     background-color: #e49804;
@@ -213,6 +216,38 @@ a:hover,a:active,a:focus{
     background-color: #3b2e44;
 }
 
+@media screen and (max-width: 950px) {
+    #topmenu li {
+        padding: 10px 12px;
+    }
+    #topmenu a {
+        font-size: 13px;
+    }
+}
+
+.navbar-toggle {
+    color: #fff;
+    float: left;
+    line-height: 1.2;
+    font-size: 18px;
+    font-weight: 400;
+    margin: 0;
+    padding: 8px 5px;
+}
+
+@media screen and (max-width: 768px) {
+    #navbar-collapse {
+        margin-top: 40px;
+    }
+    #navbar-collapse li {
+        background-color: #3b2e44;
+    }
+    .dropdown-menu {
+        position: relative;
+        float: none;
+    }
+
+}
 #topmenu #quick-search {
     background-color: #edbb59;
     padding: 5px;
@@ -341,11 +376,11 @@ a:hover,a:active,a:focus{
     padding-top: 15px;
 }
 
-#ft-menu ul.lv1>li {
-    width: 25%;
-    float: left;
-}
-
 #ft-menu .lv1>li>a { color: #fff; text-transform: uppercase; }
 #ft-menu .lv2>li { padding: 3px 0px; }
 #ft-menu .lv2 a { color: #d0cdd2; font-size: 12px;}
+
+#copyright .row {
+    padding-top: 15px;
+    padding-bottom: 15px;
+}

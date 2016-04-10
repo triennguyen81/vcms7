@@ -188,7 +188,7 @@ class VSPath extends VSModelBackend
             if($returnModuleSlug) return $realPath;
             return false;
         }
-        
+
         $itemSlug = $path->getAlias();
         $this->__itemSlugs[$uniqueIndex] = $itemSlug;
         return $itemSlug;
@@ -217,7 +217,7 @@ class VSPath extends VSModelBackend
         if (empty($slug)) {
             return;
         }
-        $lastValue = VSString::getLastElement($slug,"-");
+        $lastValue = VSString::getLast($slug,"-");
         if($lastValue == $slug) return $slug;
 
         if (is_numeric($lastValue)) {

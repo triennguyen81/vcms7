@@ -21,7 +21,7 @@
         {% set openUl = openUl+1 %}
         <ul class="lv{{ openUl+1 }}">
         {% endif %}
-        <li><a href="{{ BASE_URL }}{{ item.getPath }}">{{ item.getTitle }}</a>
+        <li{% if openUl == 0 %} class="col-md-3 col-sm-3 col-xs-6"{% endif %}><a href="{{ BASE_URL }}{{ item.getPath }}">{{ item.getTitle }}</a>
         {% set openLi = openLi+1 %}
         {% set previousLevel = item.getLevel %}
     {% endfor %}
