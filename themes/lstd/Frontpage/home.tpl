@@ -4,7 +4,7 @@
 {% block body %}
 <main id="home-page">
     <div class="container">
-        <div class="col-md-10 wrapper">
+        <div class="col-md-12 col-lg-10 wrapper">
             <section id="main-slider">
                 <div class="row">
                     <div id="slider">
@@ -58,16 +58,20 @@
                         {% endfor %}
                     </div>
                     <div class="col-md-4">
-                        <h3>HỎI ĐÁP - TƯ VẤN</h3>
-                        <ul>
-                        {% for article in rightrecent %}
-                        <li>
-                            <a href="{{ article.getItemSlug }}"><img width="150" height="150" /></a>
-                            <h5><a href="{{ article.getItemSlug }}">{{ article.getTitle }}</h5></a>
-                        </li>
-                        {% endfor %}
-                        </ul>
-                        {% include 'SupportOnline/block.tpl' %}
+                        <div class="col-md-12 col-sm-6">
+                            <h3>HỎI ĐÁP - TƯ VẤN</h3>
+                            <ul>
+                            {% for article in rightrecent %}
+                            <li>
+                                <a href="{{ article.getItemSlug }}"><img width="150" height="150" /></a>
+                                <h5><a href="{{ article.getItemSlug }}">{{ article.getTitle }}</h5></a>
+                            </li>
+                            {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="col-md-12 col-sm-6">
+                            {% include 'SupportOnline/block.tpl' %}
+                        </div>
                     </div>
                 </div>
             </section>

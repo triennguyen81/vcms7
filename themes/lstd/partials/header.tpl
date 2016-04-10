@@ -1,17 +1,17 @@
 <header id="header">
     <section id="banner">
         <div class="container">
-            <div class="col-md-10 wrapper">
+            <div class="col-md-12 col-lg-10 wrapper">
                 <div class="row">
-                    <div class="col-md-2 col-lg-2">
+                    <div class="col-lg-2 col-md-2 col-sm-2 col-xs-3">
                         <div class="row">
                             <a id="logo" href=""><img class="img-responsive" src="{{ PUBLIC_ASSETS_URL }}img/logo.png" alt=""/></a>
                         </div>
                     </div>
-                    <div class="col-md-4 col-lg-5">
+                    <div class="col-md-6 col-lg-6 col-sm-6 col-xs-6">
                         <div id="company">
-                             <div class="for-home-mobile"><img src="{{ PUBLIC_ASSETS_URL }}img/company.png" /></div>
-                            <div class="for-home-destop">
+                             <div class="hidden-md hidden-lg hidden-xs"><img src="{{ PUBLIC_ASSETS_URL }}img/company.png" /></div>
+                            <div class="visible-md visible-lg">
                                 <object classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" codebase="http://download.macromedia.com/pub/shockwave/cabs/flash/swflash.cab#version=6,0,29,0" width="481" height="111">
                                     <param name="movie" value="{{ PUBLIC_ASSETS_URL }}img/danzko_new.swf">
                                     <param name="wmode" value="transparent" />
@@ -21,8 +21,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6 col-lg-5 wrap-hotline">
-                        <div id="social">
+                    <div class="col-md-4 col-lg-4 col-sm-3">
+                        <div class="social">
                             <ul>
                                 <li><a href="{{ SETTING.s('global_social_facebook',"https://www.facebook.com/vietsol.net") }}"><i class="fa fa-facebook"></i></a></li>
                                 <li><a href="{{ SETTING.s('global_social_twitter',"https://twitter.com/vietsolution") }}"><i class="fa fa-twitter"></i></a></li>
@@ -39,7 +39,7 @@
     </section><!-- #banner -->
     <section id="topmenu">
         <div class="container">
-            <div class="col-md-10 wrapper">
+            <div class="col-md-12 col-lg-10 wrapper">
                 <div class="row">
                     <nav>
                         {{ MENU.render('topmenu','Menu/topmenu') }}
