@@ -70,7 +70,8 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
                 $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
                 $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
                 $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
-            )
+            ),
+            '', $this->_dataTableName
         );
 
         if (!$fileData) {
@@ -359,9 +360,8 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
                 $this->_dataFieldPrefix . 'representative' => 1,
             ),
             array(
-                $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
-                $this->_dataFieldPrefix . 'object_type'      => $objectType,
-                $this->_dataFieldPrefix . 'item_id'          => $itemId,
+                $this->_dataFieldPrefix . 'object_type' => $objectType,
+                $this->_dataFieldPrefix . 'item_id'     => $itemId,
             ),
             '', $this->_dataTableName
         );
