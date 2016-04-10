@@ -175,7 +175,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $selectQuery = 'SELECT ' . $this->_tableName . '.*,' . $this->__getStringDataFields() . ' FROM ' . $this->_tableName
         . ' LEFT JOIN ' . $this->_dataTableName . ' ON ' . $this->__getJoinOn()
         . ' WHERE ' . implode(' AND ', $arrWhere)
-        . ' ORDER BY ' . $this->_dataFieldPrefix . 'representative';
+        . ' ORDER BY ' . $this->_dataFieldPrefix . 'order DESC';
 
         $list = $this->query($selectQuery);
         $data = array();
@@ -390,7 +390,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         }
 
         $this->update(
-            $data,
+            $updateData,
             array(
                 $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
                 $this->_dataFieldPrefix . 'object_type'      => $objectType,
