@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSModuleInstall
+ * @category Module
+ * @package Module
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSModuleInstall extends VSInstaller implements VSInstallerInterface
@@ -67,5 +72,9 @@ class VSModuleInstall extends VSInstaller implements VSInstallerInterface
         //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
         // ->setVersion("3.2")
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
+    }
+
+    public function createData() {
+        
     }
 }

@@ -45,4 +45,8 @@ class VSFrontpageInstall extends VSInstaller implements VSInstallerInterface
         $this->_installerData->setVersion("1.0");
 
     }
+
+    public function createData() {
+
+    }
 }

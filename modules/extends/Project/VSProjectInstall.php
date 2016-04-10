@@ -102,4 +102,8 @@ class VSProjectInstall extends VSInstaller implements VSInstallerInterface
         ;
 
     }
+
+    public function createData() {
+
+    }
 }

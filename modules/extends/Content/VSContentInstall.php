@@ -94,4 +94,8 @@ class VSContentInstall extends VSInstaller implements VSInstallerInterface
 
         parent::_init();
     }
+
+    public function createData() {
+
+    }
 }

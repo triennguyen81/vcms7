@@ -26,11 +26,10 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Bài viết");
         $this->_setDescription("Chức năng quản lý Bài viết.");
         $this->_setClass($this);
-        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.3"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
-        $this->_setDependencies('Category');
+        $this->_setDependencies(array('Category','Admin'));
         // ->_setParentClass('SampleClass');
-        // ->_setDependencies(array('dep1','dep2'));
         parent::__construct();
     }
 
@@ -61,8 +60,15 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         ->setVersion("1.1")
             ->addTable('articles')
                 ->addColumn('published_at')->setDateTime()->notNull()
-                    ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian hiển thị');
+                    ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian hiển thị')
+                ->dropColumn('order','articles')
+                ->addColumn('author_id')->setInt(11)->unsigned()
+                ->addForeignKey('author_id', 'id', 'admin')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         ;
         parent::_init();
+    }
+
+    public function createData() {
+
     }
 }

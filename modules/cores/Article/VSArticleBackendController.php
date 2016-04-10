@@ -42,16 +42,22 @@ class VSArticleBackendController extends VSControllerBackend
         }
     }
 
+    public function create() {
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $this->view->render('Article/form',array(
+            'categories' => $categories,
+        ));
+    }
+
     public function index()
     {
         $list       = $this->model->getAll();
         $paging     = $this->model->getPagingElements();
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+
 
         $this->view->make(array(
             'list'       => $list,
             'paging'     => $paging,
-            'categories' => $categories,
             'listFiles'  => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
         ));
     }

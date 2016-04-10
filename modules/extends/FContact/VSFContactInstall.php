@@ -36,7 +36,7 @@ class VSFContactInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Form liên hệ', 'fcontact')->setIcon('support')       
+        $this->addMenu('Form liên hệ', 'fcontact')->setIcon('support')
         ;
 
         // Table schema
@@ -49,7 +49,7 @@ class VSFContactInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('email')->setVarchar(100)->addComment('Email')
             ->addColumn('title')->setVarchar(500)->addComment('Tiêu đề')
             ->addColumn('content')->setVarchar(1000)->addComment('Nội dung')
-            ->addCreatedAt()->addUpdatedAt()            
+            ->addCreatedAt()->addUpdatedAt()
         ;
 
         parent::_init();
@@ -65,5 +65,9 @@ class VSFContactInstall extends VSInstaller implements VSInstallerInterface
         //     ->addTable('test6')->setPrimaryKey('id')->setInt(8)->unsigned()
         // ->setVersion("3.2")
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
+    }
+
+    public function createData() {
+
     }
 }
