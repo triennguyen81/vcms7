@@ -80,7 +80,7 @@ class VSString implements VSInterfaceLibrary
      * @param $sep (string) - separated characters.
      * @return string - first element of string.
      */
-    public static function getFirstElement($string = "", $sep = "/")
+    public static function getFirst($string = "", $sep = "/")
     {
         $str = strstr($string,$sep,true);
         if($str === false) $str = $string;
@@ -93,7 +93,7 @@ class VSString implements VSInterfaceLibrary
      * @param $sep (string) - separated characters.
      * @return string - last element of string.
      */
-    public static function getLastElement($string = "", $sep = "/")
+    public static function getLast($string = "", $sep = "/")
     {
         $lpos = strrpos($string, $sep);
         if ($lpos === false) {

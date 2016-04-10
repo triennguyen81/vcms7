@@ -16,8 +16,8 @@ class VSLabelModel extends VSBinaryTree
     protected $_primaryKey  = 'labels_id';
     protected $_fieldPrefix = 'labels_';
     protected $_keyField    = 'labels_key';
-    protected $_coTable     = TABLE_PREFIX . 'labels_objects';
-    protected $_coPrefix    = "labels_objects_";
+    protected $_loTable     = TABLE_PREFIX . 'labels_objects';
+    protected $_loPrefix    = "labels_objects_";
 
     protected $_rootModules = array();
 
@@ -55,12 +55,12 @@ class VSLabelModel extends VSBinaryTree
 
         $moduleName = VSModule::parse($className);
 
-        $this->_coTable = TABLE_PREFIX . 'labels_objects';
+        $this->_loTable = TABLE_PREFIX . 'labels_objects';
 
-        $sqlString = "SELECT c.* FROM " . $this->_coTable . " AS co " .
-        "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "labels_id=c." . $this->_fieldPrefix . "id " .
-        "WHERE co." . $this->_coPrefix . "object_type=? AND co." . $this->_coPrefix . "item_id=? " .
-        "ORDER BY co." . $this->_coPrefix . "labels_id";
+        $sqlString = "SELECT c.* FROM " . $this->_loTable . " AS co " .
+        "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_loPrefix . "labels_id=c." . $this->_fieldPrefix . "id " .
+        "WHERE co." . $this->_loPrefix . "object_type=? AND co." . $this->_loPrefix . "item_id=? " .
+        "ORDER BY co." . $this->_loPrefix . "labels_id";
 
         $results = $this->query($sqlString, array($moduleName, $itemId));
 
@@ -104,8 +104,8 @@ class VSLabelModel extends VSBinaryTree
         $this->start();
         $itemId = intval($itemId);
         // First deleting current relationship
-        $deleteString = "DELETE FROM " . $this->_coTable . " WHERE " .
-        "`" . $this->_coPrefix . "object_type`= ? AND `" . $this->_coPrefix . "item_id`= ?";
+        $deleteString = "DELETE FROM " . $this->_loTable . " WHERE " .
+        "`" . $this->_loPrefix . "object_type`= ? AND `" . $this->_loPrefix . "item_id`= ?";
 
         $result = $this->query($deleteString, array($moduleName, $itemId));
         if ($result === false) {
@@ -118,18 +118,18 @@ class VSLabelModel extends VSBinaryTree
         }
         // Start building mass insert query
         $data = array(
-            $this->_coPrefix . 'object_type' => $moduleName,
-            $this->_coPrefix . 'item_id'     => $itemId,
+            $this->_loPrefix . 'object_type' => $moduleName,
+            $this->_loPrefix . 'item_id'     => $itemId,
         );
 
         $vlString = array();
         $values   = array();
         foreach ($labelIds as $id) {
-            $data[$this->_coPrefix . 'labels_id'] = intval($id);
+            $data[$this->_loPrefix . 'labels_id'] = intval($id);
             $values                                   = array_merge(array_values($data), $values);
             $vlString[]                               = "(?,?,?)";
         }
-        $sqlString = "INSERT INTO " . $this->_coTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
+        $sqlString = "INSERT INTO " . $this->_loTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
         $sqlString .= " VALUES " . implode(",", $vlString);
 
         $result = $this->query($sqlString, $values);
@@ -161,7 +161,6 @@ class VSLabelModel extends VSBinaryTree
     /**
      * Getting root label of a module.
      * @return VSLabelEntity - root label of module.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function getModuleRootLabel($moduleName = "")
     {
@@ -200,7 +199,6 @@ class VSLabelModel extends VSBinaryTree
     /**
      * Getting all module labels.
      * @return array - all labels entity of module
-     * @author BabyWolf (Tony Nguyen)
      */
     public function getModuleLabels($arg = null)
     {

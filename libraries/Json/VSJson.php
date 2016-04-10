@@ -94,7 +94,7 @@ class VSJson {
 			$path = self::__getInternalPath($path);
 		}
 
-		$ext = VSString::getLastElement($path,".");
+		$ext = VSString::getLast($path,".");
 		if($ext != substr(JSON_EXT,1)) {
 			$path .= JSON_EXT;
 		}
@@ -122,7 +122,7 @@ class VSJson {
 		$path = self::__pathValidate($path);
 
 		// Make caching array
-		$key = VSString::getLastElement($path);
+		$key = VSString::getLast($path);
 		if(isset(self::$__decoded[$key])) return self::$__decoded[$key];
 
 		set_error_handler(function ($errno, $errstr) use (&$errorMessage, &$errorCode) {

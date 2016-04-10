@@ -124,7 +124,7 @@ class VSDatabase
      */
     public function query($sql, $arrayBindWhere = array())
     {
-        $operation = strtoupper(VSString::getFirstElement($sql, ' '));
+        $operation = strtoupper(VSString::getFirst($sql, ' '));
 
         switch ($operation) {
             case 'SELECT':

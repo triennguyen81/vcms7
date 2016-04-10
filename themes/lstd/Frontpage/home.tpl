@@ -66,6 +66,9 @@
                             <h5><a href="{{ article.getItemSlug }}">{{ article.getTitle }}</h5></a>
                         </li>
                         {% endfor %}
+                        </ul>
+                        <h3>HỖ TRỢ TRỰC TUYẾN</h3>
+                        {% include 'SupportOnline/block.tpl' %}
                     </div>
                 </div>
             </section>

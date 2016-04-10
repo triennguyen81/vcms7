@@ -7,6 +7,24 @@ require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 class VSLabelEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
+    private $__items = array();
+
+    public function getItems() {
+        return $this->__items;
+    }
+    
+    public function hasItem() {
+        if(count($this->__items) > 0) return true;
+
+        return false;
+    }
+
+    public function addItem($item) {
+        if(!$item instanceof VSEntity) {
+            throw new VSException(__METHOD__." - Item must be instance of VSEntity");
+        }
+        $this->__items[$item->getId()] = $item;
+    }
 
     /**
      * GetInstance

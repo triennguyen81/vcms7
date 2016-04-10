@@ -362,21 +362,17 @@ class VSEntity
     {
         // Object must be passed to load entity
         if (!is_object($object)) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Object must be specifed to load entity");
+            throw new Exception(__METHOD__ . " - Object must be specifed to load entity");
         }
 
         if (!$object instanceof VSModel) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Object must be instance of VSModel to load entity");
+            throw new Exception(__METHOD__ . " - Object must be instance of VSModel to load entity");
         }
 
         // Getting entity path
         $callerClass = get_class($object);
         $entityPath  = $this->getEntityPath($callerClass);
-        if (!empty($customEntity)) {
-            $entityClass = $customEntity;
-        } else {
-            $entityClass = $this->getEntityName($entityPath);
-        }
+        $entityClass = $this->getEntityName($entityPath);
 
         $entity = clone VSLoad::getInstance()->load($entityClass, $entityPath);
 
