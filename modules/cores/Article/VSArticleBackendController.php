@@ -54,11 +54,11 @@ class VSArticleBackendController extends VSControllerBackend
     {
         $list   = $this->model->getAll();
         $paging = $this->model->getPagingElements();
-
+        // ddd(VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)));
         $this->view->make(array(
             'list'      => $list,
             'paging'    => $paging,
-            'listFiles' => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
+            'listFiles' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
         ));
     }
 

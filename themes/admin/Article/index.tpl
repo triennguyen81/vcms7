@@ -60,7 +60,13 @@
                             <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ row.getId }}">
                         </td>
                         <td>{{ row.getId }}</td>
-                        <td><b class="text-red">Đang chờ hình đại diện của mr. Nguyên :P</b></td>
+                        <td>
+                            {% if listFiles[key].getImageUrl %}
+                                <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                    <img src="{{ listFiles[key].getImageThumbUrl(100, 90) }}" alt="{{ listFiles[key].getName }}" />
+                                </a>
+                            {% endif %}
+                        </td>
                         <td><a id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         <td>{% if row.getAuthorId == 0 %}Root{% else %}{{ row.getAuthorId }}{% endif %}</td>
                         <td>{{ row.publishedTime }}</td>
