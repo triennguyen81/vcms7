@@ -304,6 +304,30 @@ class VSAdminModel extends VSAdmin
         $this->query($sqlDelete, array($adminId));
     }
 
+    /**
+     * Get list of admin by array of ids.
+     * @param  array  $ids - Array of ids to get admin
+     * @return array      - array of VSAdminEntity
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function getAdmins($ids = array()) {
+        if(empty($ids)) return array();
+
+        $sql = "SELECT * FROM ".$this->_tableName.
+            " WHERE ".$this->_fieldPrefix."id IN (".implode(",",$ids).")";
+        $data = $this->query($sql);
+
+        $admins = array();
+        foreach($data as $v) {
+            $item = $this->getEntity($v);
+            $admins[$item->getId()] = $item;
+        }
+
+        $this->_items = array_merge($admins,$this->_items);
+
+        return $admins;
+    }
+
     public function updateAdmin($id = 0, $data = array())
     {
         $id = intval($id);

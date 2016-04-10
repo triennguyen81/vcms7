@@ -193,7 +193,7 @@ class VSModel
         $whereSQL = "";
         $count    = 1;
         foreach ($where as $k => $v) {
-            if ($count == 2) {
+            if ($count > 1) {
                 $whereSQL .= " AND ";
             }
             $whereSQL .= "`" . $k . "`=";

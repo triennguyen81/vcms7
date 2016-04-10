@@ -149,7 +149,7 @@ class VSArticleModel extends VSModelBackend
         return $articles;
     }
 
-    public function getAll($active = false)
+    public function getAll($authorId = null)
     {
         $elements = array();
         $where    = array($this->_fieldPrefix . 'lang' => $this->__lang->getContentLanguage()->getCode());
@@ -159,8 +159,8 @@ class VSArticleModel extends VSModelBackend
             $where[$this->_fieldPrefix.'virtual'] = $requestModule;
         }
 
-        if ($active) {
-            $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        if($authorId !== null) {
+            $where[$this->_fieldPrefix.'author_id'] = intval($authorId);
         }
 
         $elements['where'] = $where;

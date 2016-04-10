@@ -52,12 +52,20 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function index()
     {
-        $list   = $this->model->getAll();
+        $list   = $this->model->getAll(VSRequest::vs(2));
         $paging = $this->model->getPagingElements();
+
+        $authorIds = array();
+        foreach($list as $k => $article) {
+            $authorIds[] = $article->getAuthorId();
+        }
+        $authorIds = array_unique($authorIds);
+        $authors = VSModel::getInstance()->load('Admin')->getAdmins($authorIds);
 
         $this->view->make(array(
             'list'      => $list,
             'paging'    => $paging,
+            'authors'   => $authors,
             'listFiles' => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
         ));
     }

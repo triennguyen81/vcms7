@@ -62,7 +62,7 @@
                         <td>{{ row.getId }}</td>
                         <td><b class="text-red">Đang chờ hình đại diện của mr. Nguyên :P</b></td>
                         <td><a id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
-                        <td>{% if row.getAuthorId == 0 %}Root{% else %}{{ row.getAuthorId }}{% endif %}</td>
+                        <td><a href="{{MODULE_URL}}index/{{ row.getAuthorId }}">{% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}</a></td>
                         <td>{{ row.publishedTime }}</td>
                         <td id="td-{{ row.getId }}">
                             {% if row.getStatus %}
