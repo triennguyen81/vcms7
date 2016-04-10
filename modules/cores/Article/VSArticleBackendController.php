@@ -52,6 +52,7 @@ class VSArticleBackendController extends VSControllerBackend
             'list'       => $list,
             'paging'     => $paging,
             'categories' => $categories,
+            'listFiles'  => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
         ));
     }
 
@@ -160,10 +161,7 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $id            = intval($this->request->vs(2));
-        $modelFileData = VSModel::getInstance()->load('VSFile', 'VSFileDataModel');
-        $listFileIds   = $modelFileData->getFileIdByData($this->request->vs(0), $id);
-        // ddd($modelFileData->getData($this->request->vs(0), $id));
+        $id = intval($this->request->vs(2));
         try {
             $data       = $this->model->getItem($id);
             $list       = $this->model->getAll();
@@ -176,8 +174,7 @@ class VSArticleBackendController extends VSControllerBackend
                 'data'       => $data,
                 'paging'     => $paging,
                 'edit'       => true,
-                'listFiles'  => VSFile::getInstance()->getByListIds($listFileIds),
-                'listData'   => $modelFileData->getData($this->request->vs(0), $id),
+                'listFiles'  => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
