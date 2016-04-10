@@ -44,31 +44,26 @@
         <div class="box-body table-responsive no-padding">
             <table id="treetable" class="table table-responsive table-hover table-striped">
                 <tr>
-                    {% hasperm 'article/edit' %}
-                    <th style="width: 20px"><hasperm><input name="chkAll" class="minimal" type="checkbox"></hasperm></th>
-                    {% endperm %}
+                    <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
                     <th>ID</th>
+                    <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
                     <th>{% lang article_title = 'Tiêu đề' %}</th>
-                    {% hasperm 'article/edit' %}
-                    <th style="width: 80px"><hasperm>{% lang article_status = 'Trạng thái' %}</hasperm></th>
-                    <th style="width: 40px"><hasperm>{% lang article_edit = 'Sửa' %}</hasperm></th>
-                    {% endperm %}
-                    {% hasperm 'article/delete' %}
-                    <th style="width: 40px"><hasperm>{% lang article_delete = 'Xoá' %}</hasperm></th>
-                    {% endperm %}
+                    <th>{% lang article_author = 'Người gửi' %}</th>
+                    <th>{% lang article_published = 'Thời gian đăng' %}</th>
+                    <th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>
+                    <th style="width: 40px">{% lang article_edit = 'Sửa' %}</th>
+                    <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>
                 </tr>
                 {% for key, row in list %}
                     <tr>
-                        {% hasperm nolock 'article/edit' %}
                         <td>
-                            <hasperm>
                             <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ row.getId }}">
-                            </hasperm>
                         </td>
-                        {% endperm %}
                         <td>{{ row.getId }}</td>
+                        <td><b class="text-red">Đang chờ hình đại diện của mr. Nguyên :P</b></td>
                         <td><a id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
-                        {% hasperm 'nolock' 'article/edit' %}
+                        <td>{% if row.getAuthorId == 0 %}Root{% else %}{{ row.getAuthorId }}{% endif %}</td>
+                        <td>{{ row.publishedTime }}</td>
                         <td id="td-{{ row.getId }}">
                             {% if row.getStatus %}
                             <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_active = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
@@ -77,23 +72,16 @@
                             {% endif %}
                         </td>
                         <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        {% endperm %}
-                        {% hasperm 'nolock' 'article/delete' %}
                         <td><a data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
-                        {% endperm %}
                     </tr>
                 {% endfor %}
             </table>
         </div>
         <!-- /.box-body -->
         <div class="box-footer">
-            {% hasperm 'article/edit' %}
-            <hasperm>
             <div class="btn-group">
                 <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_button_delete = 'Xóa' %}</button>
             </div>
-            </hasperm>
-            {% endperm %}
             {% include 'partials/paging.tpl' %}
         </div>
     </div>
