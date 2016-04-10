@@ -167,7 +167,7 @@ class VSArticleBackendController extends VSControllerBackend
             $list       = $this->model->getAll();
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
             $paging     = $this->model->getPagingElements();
-
+            ddd(VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id));
             $this->view->render('article/index', array(
                 'list'       => $list,
                 'categories' => $categories,

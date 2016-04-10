@@ -11,6 +11,10 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     protected $_fieldPrefix     = "files_";
     protected $_dataFieldPrefix = "file_data_";
     private static $__instance  = null;
+    private $title              = '';
+    private $description        = '';
+    private $alt                = '';
+    private $url                = '';
 
     /**
      * GetInstance
@@ -128,7 +132,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         return $data;
     }
 
-    public function getDataByListIds($objectType, $itemId, $listIds)
+    public function getDataByListIds($objectType, $itemId, $listIds = array())
     {
         if (empty($listIds) && empty($itemId)) {
             return array();
@@ -154,8 +158,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $data = array();
 
         foreach ($list as $k => $v) {
-            $item                 = clone $this->_entity->init($v);
-            $data[$item->getId()] = $item;
+            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
         }
 
         return $data;
