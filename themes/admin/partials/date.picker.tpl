@@ -8,7 +8,9 @@
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
-        $(".datepicker").datepicker();
+        $(".datepicker").datepicker({
+			format: '{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}'
+		});
     })
 });
 </script>

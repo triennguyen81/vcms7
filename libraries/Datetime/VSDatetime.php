@@ -34,6 +34,22 @@ class VSDatetime
     }
 
     /**
+     * Get date time string with format yyyy-mm-dd H:i:s (standard date format of database)
+     * @param $format (string) - a format to create from format of DateTime
+     * @param $time (string) - string value of date time.
+     * @param $tz (DateTimeZone) - DateTimeZone PHP object.
+     * @return string - date format, null string if false.
+     */
+    public static function getDateTimeString($format, $time, $tz = null) {
+        try {
+            return self::createFromFormat($format,$time,$tz)->toDateTimeString();
+        }
+        catch(Exception $e) {
+            return '';
+        }
+    }
+
+    /**
      * Getting date string with format yyyy-mm-dd (standard date format of database)
      * @param $format (string) - a format to create from format of DateTime
      * @param $time (string) - string value of date time.

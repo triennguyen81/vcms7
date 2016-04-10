@@ -1,4 +1,7 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
+{% endblock %}
 {% block header %}{% lang article_header = 'Quản lý Bài viết' %}{% endblock %}
 {% block body %}
 <div class="col-md-12">
@@ -12,7 +15,7 @@
                 {% else %}{% lang article_edit_title = 'Chỉnh sửa Bài viết: ' %} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
         </div>
-        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}create{%else%}edit{% endif %}" method="post" enctype="multipart/form-data">
+        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}new{%else%}edit{% endif %}" method="post" enctype="multipart/form-data">
             <div class="box-body">
                 <div class="col-md-9">
                     <div class="col-md-6">
@@ -58,6 +61,35 @@
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
+                        <label>{% lang article_publish_time = "Thời gian đăng bài" %}</label>
+                        <div class="radio">
+                            <label>
+                                <input checked type="radio" name="articles_publish" value="0" />
+                                {% if not edit %}{% lang article_publish_immediately = "Ngay lập tức" %}
+                                {% else %}
+                                {{ data.publishedTime }}
+                                {% endif %}
+                            </label>
+                        </div>
+                        <div class="radio">
+                            <label>
+                                <input id="date_choose" type="radio" name="articles_publish" value="1" /> {% lang article_publish_date = "Chọn ngày" %}:
+                            </label>
+                        </div>
+                        <div class="input-group">
+                            <div class="input-group-addon">
+                                <i class="fa fa-calendar"></i>
+                            </div>
+                            <input id="datepicker" value="" type="text" name="articles_start_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
+                        </div>
+                        <div class="input-group bootstrap-timepicker timepicker">
+                            <div class="input-group-addon">
+                                <i class="fa fa-clock-o"></i>
+                            </div>
+                            <input id="timepicker" value="" type="text" name="articles_start_time" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="form-group">
                         <label>{% lang article_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
                         {% set catprefix = 'articles_' %}
                         {% include 'Category/checklist.tpl' %}
@@ -84,4 +116,18 @@
     </div>
     <!-- /.box -->
 </div>
+{% endblock %}
+{% block custom_js %}
+<script type="text/javascript">
+$('#date_choose').change(function() {
+    if($(this).is(':checked')) {
+        $('#datepicker').focus();
+    }
+});
+</script>
+{% include 'partials/date.picker.tpl' %}
+{% include 'partials/time.picker.tpl' %}
+{% if not edit %}
+{% include 'partials/slug.tpl' %}
+{% endif %}
 {% endblock %}

@@ -9,6 +9,10 @@ class VSArticleEntity extends VSEntity
     protected $_lang;
     private $__tagNames = array();
 
+    public function publishedTime() {
+        return date("d/m/Y H:i",strtotime($this->getPublishedAt()));
+    }
+
     public function getLang() {
         if(defined('VS_ADMIN')) $lang = VSLanguageBackend::getInstance()->getContentLanguage();
         else $lang = VSLanguagePublic::getInstance()->getLanguage();

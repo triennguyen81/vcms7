@@ -62,8 +62,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('published_at')->setDateTime()->notNull()
                     ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian hiển thị')
                 ->dropColumn('order','articles')
-                ->addColumn('author_id')->setInt(11)->unsigned()
-                ->addForeignKey('author_id', 'id', 'admin')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+                ->addColumn('author_id')->setInt(11)->unsigned()->addComment("Id người post")
         ;
         parent::_init();
     }

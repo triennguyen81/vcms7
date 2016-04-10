@@ -29,6 +29,14 @@ class VSArticleModel extends VSModelBackend
         if($this->__hasSlug($slug,$itemId)) {
             $data[$this->_fieldPrefix.'slug'] = VSPath::getInstance()->doSlug($slug);
         }
+
+        if(!empty($data[$this->_fieldPrefix.'publish'])) {
+            $inputDatetime = $data[$this->_fieldPrefix.'start_date']." ".$data['hour'].":".$data['minute'].":00";
+            $datetime = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_datetime_format','d/m/Y H:i:s'),$inputDatetime);
+            $data[$this->_fieldPrefix.'published_at'] = $datetime;
+        }
+
         parent::edit($itemId, $data);
 
         $this->__addTags($itemId, $data[$this->_fieldPrefix.'tags']);
@@ -80,9 +88,20 @@ class VSArticleModel extends VSModelBackend
         $this->start();
         // Make sure slug won't be duplicated when user input manually
         $data[$this->_fieldPrefix.'slug'] = VSPath::getInstance()->doSlug($data[$this->_fieldPrefix.'slug']);
+        // Determine author
         $posterId = VSAdmin::getInstance()->getAuthenticatedAdmin()->getId();
         $data[$this->_fieldPrefix.'author_id'] = intval($posterId);
-        
+        // Proccess publishing time
+        if(empty($data[$this->_fieldPrefix.'publish'])) {
+            $datetime = date("Y-m-d H:i:s",time());ddd($datetime);
+        }
+        else {
+            $inputDatetime = $data[$this->_fieldPrefix.'start_date']." ".$data['hour'].":".$data['minute'].":00";
+            $datetime = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_datetime_format','d/m/Y H:i:s'),$inputDatetime);
+        }
+        $data[$this->_fieldPrefix.'published_at'] = $datetime;
+
         $itemId = parent::add($data);
 
         $this->__addTags($itemId, $data[$this->_fieldPrefix.'tags']);

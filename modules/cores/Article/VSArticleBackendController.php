@@ -62,7 +62,7 @@ class VSArticleBackendController extends VSControllerBackend
         ));
     }
 
-    public function postIndex()
+    public function postNew()
     {
         $this->validate->filterRules(array(
             'articles_content' => 'basic_tags',
@@ -170,15 +170,11 @@ class VSArticleBackendController extends VSControllerBackend
         $id = intval($this->request->vs(2));
         try {
             $data       = $this->model->getItem($id);
-            $list       = $this->model->getAll();
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-            $paging     = $this->model->getPagingElements();
 
-            $this->view->render('article/index', array(
-                'list'       => $list,
+            $this->view->render('article/form', array(
                 'categories' => $categories,
                 'data'       => $data,
-                'paging'     => $paging,
                 'edit'       => true,
                 'listFiles'  => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
             ));

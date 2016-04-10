@@ -35,7 +35,7 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang article_list = 'Danh sách Bài viết' %}</h3>
             <div class="pull-right">
-                <a href="{{ MODULE_URL }}create" class="btn btn-info">
+                <a href="{{ MODULE_URL }}new" class="btn btn-info">
                     {% lang article_btn_create = "Thêm mới" %}
                 </a>
             </div>
@@ -108,9 +108,6 @@
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
-{% if not edit %}
-{% include 'partials/slug.tpl' %}
-{% endif %}
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
