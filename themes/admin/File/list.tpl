@@ -4,7 +4,7 @@
 		<tr{{ file.getData('representative') == 2 ? ' class="tr_representative"' }}>
             <td class="file_image" style="width: 100px">
             	<div>
-					<input name="file_representative" class="file_representative" type="radio" class="form-control" value="{{ file.getData('representative') }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 ? ' checked="checked"' }}/>
+					<input name="file_representative" class="file_representative" type="radio" class="form-control" value="{{ file.getId }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 ? ' checked="checked"' }}/>
 					<input name="hd_file_ids[]" type="hidden" value="{{ fid }}" />
 				</div>
 				{% if file.getImageUrl %}
