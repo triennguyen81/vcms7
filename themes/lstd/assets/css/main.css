@@ -304,14 +304,34 @@ a:hover,a:active,a:focus{
     font-size: 12px;
 }
 
-/* --- Content -- */
+/* ---- Content ---- */
 #main-home .col-md-8,
 #main-home .col-md-4 {
     padding-top: 15px;
     padding-bottom: 15px;
 }
 .content-wrap { padding: 15px; }
-/* --- Footer -- */
+
+/* ---- Right ---- */
+.support-online {
+    background: #e49804;
+    border-radius: 3px;
+    margin-top: 15px;
+    padding: 10px 0;
+}
+.support-online h3 {
+    background: #9e252e;
+    font-size: 14px;
+    color: #fff;
+    height: 36px;
+    line-height: 36px;
+    padding-left: 12px;
+}
+.support-content { margin: 15px; text-align: center; }
+.support-content h4 { color: #f00; font-size: 15px; font-weight: 700; }
+.supporter-skype { margin: -25px 0 -30px;}
+.support-content .mobile { color: #2189ed; font-weight: 400; line-height: 1.6; font-size: 15px; }
+/* ---- Footer --- */
 #ft-content .wrapper .row { background: #3b2e44; }
 .wrap-ft-info {
     background: #edbb59;

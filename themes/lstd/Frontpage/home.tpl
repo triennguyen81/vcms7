@@ -67,7 +67,6 @@
                         </li>
                         {% endfor %}
                         </ul>
-                        <h3>HỖ TRỢ TRỰC TUYẾN</h3>
                         {% include 'SupportOnline/block.tpl' %}
                     </div>
                 </div>

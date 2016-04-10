@@ -7,6 +7,22 @@ class VSSupportOnlineEntity extends VSEntity {
     protected $_labelIds      = array();
     protected $_labels       = array();
 
+    public function hasYahoo() {
+        if(!empty($this->getYahoo())) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public function hasSkype() {
+        if(!empty($this->getSkype())) {
+            return true;
+        }
+
+        return false;
+    }
+
     public function isInLabel($id) {
         if(in_array($id,$this->_labelIds)) return true;
 
