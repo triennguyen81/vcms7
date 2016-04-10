@@ -68,7 +68,7 @@ class VSArticleBackendController extends VSControllerBackend
             'list'      => $list,
             'paging'    => $paging,
             'authors'   => $authors,
-            'listFiles' => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
+            'listFiles' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list))
         ));
     }
 
