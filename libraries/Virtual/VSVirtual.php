@@ -43,7 +43,7 @@ class VSVirtual extends VSModelBackend
         // Checking if request is in virtual app
         if($this->isInVirtualApp()) {
             // Get module name from path
-            $modulePath = VSString::getFirstElement($path);
+            $modulePath = VSString::getFirst($path);
             $moduleName = ucfirst($modulePath);
             $aliasModules = VSModule::getAlias();
             // If path is not module that allow to be alias, don't translate

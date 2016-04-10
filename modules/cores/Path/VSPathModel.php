@@ -553,8 +553,8 @@ class VSPathModel extends VSPath
             return;
         }
 
-        $modulePath = VSString::getFirstElement($realPath);
-        $id = VSString::getLastElement($realPath);
+        $modulePath = VSString::getFirst($realPath);
+        $id = VSString::getLast($realPath);
 
         if($modulePath == $id || !is_numeric($id)) {
             return;
@@ -666,7 +666,7 @@ class VSPathModel extends VSPath
             }
         }
         // Identify item slug field if this field value not passed
-        $itemSlug = VSString::getLastElement($alias);
+        $itemSlug = VSString::getLast($alias);
         // Get duplicated count for item slug
         $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
 
@@ -732,7 +732,7 @@ class VSPathModel extends VSPath
         }
 
         // Identify item slug field if this field value not passed
-        $itemSlug = VSString::getLastElement($alias);
+        $itemSlug = VSString::getLast($alias);
         // Get duplicated count for item slug
         $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
 
@@ -769,7 +769,7 @@ class VSPathModel extends VSPath
         $data[$this->_fieldPrefix.'languages_id'] = $this->__langId;
 
         // Identify item slug field if this field value not passed
-        $itemSlug = VSString::getLastElement($data[$this->_fieldPrefix.'alias']);
+        $itemSlug = VSString::getLast($data[$this->_fieldPrefix.'alias']);
         $data[$this->_fieldPrefix.'item_slug'] = $itemSlug;
         // Get duplicated count for item slug
         $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
