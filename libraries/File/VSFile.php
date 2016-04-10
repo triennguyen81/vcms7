@@ -81,6 +81,8 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     private function __getStringDataFields()
     {
         $dataFiledsSelect = array(
+            // $this->_dataTableName . '.' . $this->_dataFieldPrefix . $this->_primaryKey,
+            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'item_id',
             $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'order',
             $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'representative',
             $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'title',
@@ -187,25 +189,27 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         return $data;
     }
 
-    public function getRepresentative($model, $listItemIds)
+    public function getRepresentative($objectType, $listItemIds)
     {
-        $modelFileData = VSModel::getInstance()->load($this, 'VSFileDataModel');
-        $listItems     = $modelFileData->getFileIdRepresentative($model, $listItemIds);
-
-        $listFileIds = array();
-        foreach ($listItems as $k => $v) {
-            $listFileIds[] = $v;
+        if (empty($listItemIds)) {
+            return array();
         }
 
-        $listFiles = $this->getByListIds($listFileIds);
+        $selectQuery = 'SELECT ' . $this->_tableName . '.*,' . $this->__getStringDataFields() . ' FROM ' . $this->_tableName
+        . ' LEFT JOIN ' . $this->_dataTableName . ' ON ' . $this->__getJoinOn()
+        . ' WHERE ' . $this->_dataFieldPrefix . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
+        . ' AND ' . $this->_dataFieldPrefix . 'item_id IN (' . implode(',', $listItemIds) . ')'
+        . ' AND ' . $this->_dataFieldPrefix . 'representative=2'
+        . ' ORDER BY ' . $this->_dataFieldPrefix . 'order DESC';
 
-        foreach ($listItems as $k => $v) {
-            if (isset($listFiles[$v])) {
-                $listItems[$k] = $listFiles[$v];
-            }
+        $list = $this->query($selectQuery);
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $data[$v[$this->_dataFieldPrefix . 'item_id']] = clone $this->_entity->init($v, $this->_dataFieldPrefix);
         }
 
-        return $listItems;
+        return $data;
     }
 
     public function getByExt($cateId, $listExts)
