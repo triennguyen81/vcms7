@@ -121,7 +121,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
                 'file_types_icon'      => 'fa fa-file-image-o',
                 'file_types_extension' => 'gif',
                 'file_types_mime_type' => 'image/gif',
-                'file_types_order'     => 1,
+                'file_types_order'     => 3,
             )
         );
     }

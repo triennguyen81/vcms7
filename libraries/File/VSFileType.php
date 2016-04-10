@@ -35,7 +35,7 @@ class VSFileType extends VSModelBackend
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[$item->getId()] = clone $this->_entity->init($v);
+            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
         }
 
         return $data;

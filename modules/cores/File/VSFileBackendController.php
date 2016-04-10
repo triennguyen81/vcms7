@@ -39,7 +39,7 @@ class VSFileBackendController extends VSControllerBackend
     public function types()
     {
         $id        = intval(VSRequest::vs(2));
-        $listTypes = $this->modelTypes->getWithFile();
+        $listTypes = $this->modelTypes->getAll();
         $fileType  = $id ? $this->modelTypes->getItem($id) : array();
 
         $this->view->make(array(
@@ -487,7 +487,7 @@ class VSFileBackendController extends VSControllerBackend
         $listFileIds = $this->request->get('listFileIds');
         $objectType  = $this->request->get('objectType');
         $itemId      = $this->request->get('itemId');
-        $listFids    = $this->modelData->getFileIdByData($objectType, $itemId);
+        $listFids    = $this->model->getFileIdByData($objectType, $itemId);
 
         foreach ($listFids as $v) {
             if (!in_array($v, $listFileIds)) {
@@ -498,7 +498,6 @@ class VSFileBackendController extends VSControllerBackend
         $this->view->render('File/list',
             array(
                 'listFiles' => $this->model->getByListIds($listFileIds),
-                'listData'  => $this->modelData->getData($objectType, $itemId),
             )
         );
     }

@@ -51,6 +51,29 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         });
     }
 
+    private function __getStringDataFields()
+    {
+        $dataFiledsSelect = array(
+            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'order',
+            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'representative',
+            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'title',
+            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'description',
+            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'alt',
+            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'url',
+        );
+        return implode(',', $dataFiledsSelect);
+    }
+
+    private function __getJoinOn()
+    {
+        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->_dataTableName . '.' . $this->_dataFieldPrefix . $this->_primaryKey;
+    }
+
+    private function __filterObjectType($objectType)
+    {
+        return preg_replace("/[^a-zA-Z0-9]+/", '', $objectType);
+    }
+
     public function getAll($cateId)
     {
         $list = $this->get(
@@ -74,15 +97,11 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             return array();
         }
 
-        $orList = array();
-        foreach ($listIds as $v) {
-            $orList[] = $this->_primaryKey . ' = ?';
-        }
+        $selectQuery = 'SELECT * FROM ' . $this->_tableName
+        . ' WHERE `' . $this->_primaryKey . '` IN (' . implode(',', $listIds) . ')'
+        . ' ORDER BY ' . $this->_fieldPrefix . 'name';
 
-        $selectQuery = 'SELECT * FROM ' . $this->_tableName . ' WHERE '
-        . implode(' OR ', $orList) . ' ORDER BY ' . $this->_fieldPrefix . 'name';
-
-        $list = $this->query($selectQuery, $listIds);
+        $list = $this->query($selectQuery);
         $data = array();
 
         foreach ($list as $k => $v) {
@@ -93,12 +112,40 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         return $data;
     }
 
+    public function getFileIdByData($objectType, $itemId)
+    {
+        $selectQuery = 'SELECT ' . $this->_dataFieldPrefix . $this->_primaryKey . ' FROM ' . $this->_dataTableName
+        . ' WHERE ' . $this->_dataFieldPrefix . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
+        . ' AND ' . $this->_dataFieldPrefix . 'item_id=' . intval($itemId);
+
+        $list = $this->query($selectQuery);
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $data[] = $v[$this->_dataFieldPrefix . $this->_primaryKey];
+        }
+
+        return $data;
+    }
+
     public function getByData($model, $itemId)
     {
-        $modelFileData = VSModel::getInstance()->load($this, 'VSFileDataModel');
-        $listFileIds   = $modelFileData->getFileIdByData($model, $itemId);
 
-        return $this->getByListIds($listFileIds);
+        $selectQuery = 'SELECT ' . $this->_tableName . '.*,' . $this->__getStringDataFields() . ' FROM ' . $this->_tableName
+        . ' LEFT JOIN ' . $this->_dataTableName . ' ON ' . $this->__getJoinOn()
+        . ' WHERE ' . $this->_dataFieldPrefix . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
+        . ' AND ' . $this->_dataFieldPrefix . 'item_id=' . intval($itemId)
+        . ' ORDER BY ' . $this->_fieldPrefix . 'name';
+
+        $list = $this->query($selectQuery);
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $item;
+        }
+
+        return $data;
     }
 
     public function getRepresentative($model, $listItemIds)
