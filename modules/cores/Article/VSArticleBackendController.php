@@ -64,10 +64,10 @@ class VSArticleBackendController extends VSControllerBackend
 
         $authorIds = array();
         foreach ($list as $k => $article) {
-            $authorIds[] = $article->getAuthorId();
+            $authorIds[] = intval($article->getAuthorId());
         }
         $authorIds = array_unique($authorIds);
-        // $authors = VSModel::getInstance()->load('Admin')->getAdmins($authorIds);
+        $authors = VSModel::getInstance()->load('Admin')->getAdmins($authorIds);
 
         $this->view->make(array(
             'list'      => $list,
