@@ -142,7 +142,7 @@ class VSFileBackendController extends VSControllerBackend
     public function index()
     {
         $rootFolder = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
-        $isRoot     = 0;
+        $isRoot     = $limit     = 0;
 
         if (VSRequest::vs(2) == 'folder') {
             $indexFolder = $this->modelCategory->getItem(intval(VSRequest::vs(3)));
@@ -176,6 +176,7 @@ class VSFileBackendController extends VSControllerBackend
 
         switch (VSRequest::vs(2)) {
             case 'image':
+                $limit     = VSRequest::vs(3);
                 $listFiles = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png')));
                 break;
             default:
@@ -187,6 +188,7 @@ class VSFileBackendController extends VSControllerBackend
             'listFolder'  => $listFolder,
             'indexFolder' => $indexFolder,
             'isRoot'      => $isRoot,
+            'limit'       => $limit,
         ));
     }
 
@@ -527,9 +529,11 @@ class VSFileBackendController extends VSControllerBackend
             }
         }
 
-        $listFileGet = $this->model->getByListIds($listFileIds);
-        foreach ($listFileGet as $k => $v) {
-            $listDataFile[$k] = $v;
+        if (VSSetting::s("{$objectType}_image_limit", 1) > count($listDataFile)) {
+            $listFileGet = $this->model->getByListIds($listFileIds);
+            foreach ($listFileGet as $k => $v) {
+                $listDataFile[$k] = $v;
+            }
         }
 
         $this->view->render('File/list',

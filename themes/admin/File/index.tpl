@@ -28,7 +28,11 @@
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
-					<th><input id="chkAllFile" name="chkAll" class="minimal" type="checkbox"></th>
+					<th>
+						{% if limit > 1 %}
+							<input id="chkAllFile" name="chkAll" class="minimal" type="checkbox">
+						{% endif %}
+					</th>
 					<th></th>
 					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
 					<th>{{ LANG.t('global_type', 'Type') }}</th>
@@ -85,7 +89,11 @@
 				{% for file in items %}
 					<tr>
 						<td>
-							<input name="chkId[]" class="minimal chkFile" type="checkbox" value="{{ file.getId }}">
+							{% if limit > 1 %}
+								<input name="chkId[]" class="minimal chkFile" type="checkbox" value="{{ file.getId }}">
+							{% else %}
+								<input name="chkId" class="minimal chkFile" type="radio" value="{{ file.getId }}">
+							{% endif %}
 						</td>
 						<td class="file_image">
 							{% if file.getImageUrl %}

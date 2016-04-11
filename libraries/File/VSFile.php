@@ -82,7 +82,6 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     {
         $dataFiledsSelect = array(
             // $this->_dataTableName . '.' . $this->_dataFieldPrefix . $this->_primaryKey,
-            $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'object_type',
             $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'item_id',
             $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'order',
             $this->_dataTableName . '.' . $this->_dataFieldPrefix . 'representative',

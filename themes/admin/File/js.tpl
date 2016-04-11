@@ -40,12 +40,16 @@ $(document).ready(function(){
 	    	var listFileIds = document.getElementsByName('chkId[]');
 	    	var listFileChecked = [];
 
-	    	for (i = 0; i < listFileIds.length; i++) {
-		        if (listFileIds[i].type == "checkbox" && listFileIds[i].checked) {
+	    	if (!listFileIds.length) {
+				listFileIds = document.getElementsByName('chkId');
+			}
+
+			for (i = 0; i < listFileIds.length; i++) {
+		        if ((listFileIds[i].type == "checkbox" || listFileIds[i].type == "radio") && listFileIds[i].checked) {
 		            listFileChecked.push(listFileIds[i]);
 		        }
 		    }
-
+		    // console.log(listFileChecked);
 	        parent.showListFiles(listFileChecked);
 	    });
 	{% endif %}
