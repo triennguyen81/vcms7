@@ -7,13 +7,12 @@ require_once VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_
 
 class VSSetting extends VSModelBackend
 {
-    protected $_tableName      = TABLE_PREFIX . 'settings';
-    protected $_primaryKey     = 'settings_id';
-    protected $_fieldPrefix    = 'settings_';
-    private static $__settings = array();
-    private static $__instance = null;
-
-    protected static $_settingPath = VS_CONFIG_PATH . 'setting' . DS;
+    protected $_tableName        = TABLE_PREFIX . 'settings';
+    protected $_primaryKey       = 'settings_id';
+    protected $_fieldPrefix      = 'settings_';
+    private static $__settings   = array();
+    private static $__instance   = null;
+    private static $_settingPath = VS_CONFIG_PATH . 'setting' . DS;
 
     /**
      * getInstance
@@ -129,8 +128,8 @@ class VSSetting extends VSModelBackend
             return;
         }
 
-        $groupFile = VS_CONFIG_PATH . $groupKey . INI_EXT;
-
+        $groupFile = self::$_settingPath . $groupKey . INI_EXT;
+        // ddd($key, $value, $groupKey, self::$__settings[$groupKey][$key], $groupFile);
         // Check if the group file not exist
         if (!VSFile::exists($groupFile)) {
             self::$__settings[$groupKey] = new ConfigLite($groupFile);
@@ -147,7 +146,7 @@ class VSSetting extends VSModelBackend
     public function removeCacheFile($key)
     {
         $groupKey  = strstr($key, '_', true);
-        $groupFile = VS_CONFIG_PATH . $groupKey . INI_EXT;
+        $groupFile = self::$_settingPath . $groupKey . INI_EXT;
 
         // Check if the group file not exist
         if (!VSFile::exists($groupFile)) {
