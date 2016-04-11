@@ -3,7 +3,7 @@
  * Class VSGroupModel
  */
 
-class VSGroupModel extends VSModelBackend
+class VSPermissionGroupModel extends VSModelBackend
 {
    protected $_tableName   = TABLE_PREFIX . 'groups';
    protected $_primaryKey  = 'groups_id';

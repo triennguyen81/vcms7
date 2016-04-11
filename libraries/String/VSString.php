@@ -100,7 +100,7 @@ class VSString implements VSInterfaceLibrary
             return $string;
         }
 
-        return substr($string, $lpos + 1);
+        return substr($string, $lpos + strlen($sep));
     }
 
     /**

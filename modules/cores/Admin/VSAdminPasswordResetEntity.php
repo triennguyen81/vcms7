@@ -3,7 +3,7 @@
  * Class VSPasswordResetEntity
  */
 
-class VSPasswordResetEntity extends VSEntity
+class VSAdminPasswordResetEntity extends VSEntity
 {
     private static $__instance = null;
     private $__lang;

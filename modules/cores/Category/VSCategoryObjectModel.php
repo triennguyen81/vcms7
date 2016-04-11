@@ -13,6 +13,23 @@ class VSCategoryObjectModel extends VSModelBackend
     protected $_cTable         = TABLE_PREFIX . 'categories';
     protected $_cPrefix        = "categories_";
 
+    public function addCategoriesToItems($items, $categories) {
+        if(empty($items) || empty($categories)) return;
+
+        $itemIds = array_keys($items);
+        $sql = "SELECT * FROM ".$this->_tableName.
+            " WHERE ".$this->_fieldPrefix."item_id IN (".implode(",",$itemIds).")".
+            " AND ".$this->_fieldPrefix.'object_type='.$this->doQuote(current($items)->getModuleName());
+
+        $data = $this->query($sql);
+        foreach($data as $coData) {
+            if(isset($categories[$coData[$this->_fieldPrefix.'categories_id']]))
+                $category = $categories[$coData[$this->_fieldPrefix.'categories_id']];
+            if(empty($category)) continue;
+            $items[$coData[$this->_fieldPrefix.'item_id']]->addCategory($categories[$coData[$this->_fieldPrefix.'categories_id']]);
+        }
+    }
+
     /**
      * GetInstance
      * @return $__instance

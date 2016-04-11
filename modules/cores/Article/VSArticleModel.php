@@ -9,6 +9,10 @@ class VSArticleModel extends VSModelBackend
     protected $_tableName      = TABLE_PREFIX . 'articles';
     protected $_primaryKey     = 'articles_id';
     protected $_fieldPrefix    = 'articles_';
+
+    protected $_coTable     = TABLE_PREFIX . 'categories_objects';
+    protected $_coPrefix    = "categories_objects_";
+
     private $__lang;
     protected $_multipleCategory = true;
 
@@ -149,23 +153,58 @@ class VSArticleModel extends VSModelBackend
         return $articles;
     }
 
-    public function getAll($authorId = null)
+    public function getAll($dataFilter = array())
     {
+        if(isset($dataFilter['category'])) {
+            if(is_numeric($dataFilter['category'])) {
+                return $this->getByCategory($dataFilter['category']);
+            }
+        }
+
         $elements = array();
+        // Get categories
+        $categoryModel = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel,"Object");
+
+        /**
+         * Determine condition
+         */
         $where    = array($this->_fieldPrefix . 'lang' => $this->__lang->getContentLanguage()->getCode());
 
         $requestModule = VSRequest::vs(0);
+        $categories = array();
         if($this->_entity->hasField('virtual') && !empty($requestModule)) {
             $where[$this->_fieldPrefix.'virtual'] = $requestModule;
+            $categories = $categoryModel->getModuleCategories($requestModule);
         }
 
-        if(is_numeric($authorId)) {
-            $where[$this->_fieldPrefix.'author_id'] = intval($authorId);
+        if(isset($dataFilter['author'])) {
+            if(is_numeric($dataFilter['author'])) {
+                $where[$this->_fieldPrefix.'author_id'] = intval($dataFilter['author']);
+            }
         }
 
         $elements['where'] = $where;
-        $elements['order'] = $this->_fieldPrefix.'created_at DESC';
-        //$elements['pagesize'] = 1;
+
+        /**
+         * For sorting
+         */
+        $orderBy = "";
+        $sc = "";
+        if(!empty($dataFilter['sort'])) {
+            if($this->_entity->hasField($dataFilter['sort'])) {
+                $orderBy = $this->_fieldPrefix.$dataFilter['sort'];
+            }
+            else $orderBy = $this->_fieldPrefix.'published_at';
+
+            $order = strtoupper(empty($dataFilter['order'])?" DESC":$dataFilter['order']);
+            if($order == "DESC") $sc = " DESC";
+            else {
+                $sc = " ASC";
+            }
+        }
+
+        $elements['order'] = $orderBy.$sc;
 
         $data     = $this->getPaging($elements);
         $articles = array();
@@ -174,30 +213,41 @@ class VSArticleModel extends VSModelBackend
             $articles[$item->getId()] = $item;
         }
 
+        $categoryObjectModel->addCategoriesToItems($articles,$categories);
+
         $this->_items = array_merge($articles, $this->_items);
 
         return $articles;
     }
 
-    public function getByCategory($id = 0, $active = false)
+    public function getByCategory($id = 0)
     {
-        $elements = array();
-        $where    = array();
-        if ($id) {
-            $where = array_merge($where, array($this->_fieldPrefix . 'categories_id' => $id));
-        }
-        if ($active) {
-            $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-        }
-        $elements['where'] = $where;
+        $categoryModel = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel,"Object");
 
-        $data         = $this->getPaging($elements);
-        $this->__data = array();
+        $requestModule = VSRequest::vs(0);
+        $categories = array();
+        if($this->_entity->hasField('virtual') && !empty($requestModule)) {
+            $where[$this->_fieldPrefix.'virtual'] = $requestModule;
+            $categories = $categoryModel->getModuleCategories($requestModule);
+        }
+
+        $sql = "SELECT a.* FROM ".$this->_tableName." a ".
+            "LEFT JOIN ".$this->_coTable." co ".
+            "ON co.".$this->_coPrefix."item_id = a.".$this->_primaryKey." ".
+            "AND co.".$this->_coPrefix."object_type=".$this->doQuote('Article')." ".
+            "WHERE co.".$this->_coPrefix."categories_id=".intval($id);
+
+        $data         = $this->getPagingByCustomSQL($sql);
+
+        $articles = array();
         foreach ($data as $k => $v) {
             $item                         = clone $this->_entity->init($v);
-            $this->__data[$item->getId()] = $item;
+            $articles[$item->getId()] = $item;
         }
 
-        return $this->__data;
+        $categoryObjectModel->addCategoriesToItems($articles,$categories);
+
+        return $articles;
     }
 }

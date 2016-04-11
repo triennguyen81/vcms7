@@ -3,7 +3,7 @@
  * Class VSFailedLoginModel
  */
 
-class VSFailedLoginModel extends VSModelBackend
+class VSAdminFailedLoginModel extends VSModelBackend
 {
     private static $__instance  = null;
     protected $_tableName       = TABLE_PREFIX . 'admin_failed_logins';
