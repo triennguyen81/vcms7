@@ -206,4 +206,14 @@ function showListFiles(listFileIds)
 
     $('.vbox-close, .vbox-overlay').trigger('click');
 }
+
+$(document).ready(function(){
+    //iCheck for checkbox and radio inputs
+    $('#list_files .rdo_representative').iCheck({
+        checkboxClass: 'icheckbox_square-blue',
+        radioClass: 'iradio_square-blue'
+    }).on('ifChecked', function(event){
+        updateRepresentative($(this));
+    });
+});
 </script>
