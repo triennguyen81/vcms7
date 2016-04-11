@@ -154,7 +154,7 @@ $('body').on('click', '.delete_file_data', function() {
 
     request.done(function(data) {
         if (data == 'true') {
-            var msg = '{% lang noedit file_data_delete_sucess = "Xóa file thành công" %}';
+            var msg = '{% lang file_data_delete_sucess = "Xóa file thành công" %}';
             notie.alert(1, msg, 3);
         } else {
             notie.alert(3, data, 3);

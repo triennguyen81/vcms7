@@ -8,7 +8,7 @@
 				</a>
 			{% endif %}
 			<div class="representative">
-				<input name="file_representative" class="rdo_representative" type="radio" class="form-control" value="{{ file.getId }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 ? ' checked="checked"' }}/>
+				<input name="file_representative" class="{{ file.getData('item_id') ? 'rdo_representative' }}" type="radio" class="form-control" value="{{ file.getId }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 ? ' checked="checked"' }}/>
 				<input name="hd_file_ids[]" type="hidden" value="{{ fid }}" />
 			</div>
 			<div class="remove_data">
@@ -22,31 +22,31 @@
 			{% if (SETTING.s(objectType ~ '_file_data_title', '1')) %}
 			<div class="input-group">
 			    <span class="input-group-addon">{% lang global_title = 'Tiêu đề' %}</span>
-			    <input name="file_title_{{ fid }}" type="text" class="form-control{{ file.getData('title') ? ' file_title' }}" value="{{ file.getData('title') }}" idata="{{ file.getId }}" />
+			    <input name="file_title_{{ fid }}" type="text" class="form-control{{ file.getData('item_id') ? ' file_title' }}" value="{{ file.getData('title') }}" idata="{{ file.getId }}" />
 			</div>
 			{% endif %}
 			{% if (SETTING.s(objectType ~ '_file_data_description', '1')) %}
 			<div class="input-group">
 			    <span class="input-group-addon">{% lang global_description = 'Mô tả' %}</span>
-			    <input name="file_desc_{{ fid }}" type="text" class="form-control{{ file.getData('description') ? ' file_desc' }}" value="{{ file.getData('description') }}" idata="{{ file.getId }}" />
+			    <input name="file_desc_{{ fid }}" type="text" class="form-control{{ file.getData('item_id') ? ' file_desc' }}" value="{{ file.getData('description') }}" idata="{{ file.getId }}" />
 			</div>
 			{% endif %}
 			{% if (SETTING.s(objectType ~ '_file_data_alt', '1')) %}
 			<div class="input-group">
 			    <span class="input-group-addon">{% lang global_alt = 'Nội dung thay thế' %}</span>
-			    <input name="file_alt_{{ fid }}" type="text" class="form-control{{ file.getData('alt') ? ' file_alt' }}" value="{{ file.getData('alt') }}" idata="{{ file.getId }}" />
+			    <input name="file_alt_{{ fid }}" type="text" class="form-control{{ file.getData('item_id') ? ' file_alt' }}" value="{{ file.getData('alt') }}" idata="{{ file.getId }}" />
 			</div>
 			{% endif %}
 			{% if (SETTING.s(objectType ~ '_file_data_url', '1')) %}
 			<div class="input-group">
 			    <span class="input-group-addon">{% lang global_url = 'Liên kết URL' %}</span>
-			    <input name="file_url_{{ fid }}" type="text" class="form-control{{ file.getData('url') ? ' file_url' }}" value="{{ file.getData('url') }}" idata="{{ file.getId }}" />
+			    <input name="file_url_{{ fid }}" type="text" class="form-control{{ file.getData('item_id') ? ' file_url' }}" value="{{ file.getData('url') }}" idata="{{ file.getId }}" />
 			</div>
 			{% endif %}
 			{% if (SETTING.s(objectType ~ '_file_data_order', '1')) %}
 			<div class="input-group">
 			    <span class="input-group-addon">{% lang global_order = 'Thứ tự' %}</span>
-			    <input name="file_order_{{ fid }}" type="text" class="form-control{{ file.getData('order') ? ' file_order' }}" value="{{ file.getData('order') }}" idata="{{ file.getId }}" />
+			    <input name="file_order_{{ fid }}" type="text" class="form-control{{ file.getData('item_id') ? ' file_order' }}" value="{{ file.getData('order') }}" idata="{{ file.getId }}" />
 			</div>
 			{% endif %}
 		</div>
