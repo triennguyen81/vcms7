@@ -3,7 +3,7 @@
  * Class VSFileDataModel
  */
 
-class VSFileDataModel extends VSModelBackend
+class VSFileData extends VSModelBackend
 {
     protected $_tableName      = TABLE_PREFIX . "file_data";
     protected $_primaryKey     = "file_data_id";

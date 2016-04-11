@@ -35,25 +35,28 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang article_list = 'Danh sách Bài viết' %}</h3>
             <div class="pull-right">
-                <a href="{{ MODULE_URL }}new" class="btn btn-info">
+                <a href="{{ MODULE_URL }}create" class="btn btn-info">
                     {% lang article_btn_create = "Thêm mới" %}
                 </a>
             </div>
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            <table id="treetable" class="table table-responsive table-hover table-striped">
-                <tr>
-                    <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
-                    <th>ID</th>
-                    <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
-                    <th><a href="{{ MODULE_URL }}index&sort=title">{% lang article_title = 'Tiêu đề' %}</a></th>
-                    <th><a href="{{ MODULE_URL }}index&sort=author_id">{% lang article_author = 'Người gửi' %}</a></th>
-                    <th><a href="{{ MODULE_URL }}index&sort=published_at">{% lang article_published = 'Thời gian đăng' %}</a></th>
-                    <th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>
-                    <th style="width: 40px">{% lang article_edit = 'Sửa' %}</th>
-                    <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>
-                </tr>
+            <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
+                <thead>
+                    <tr>
+                        <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
+                        <th>ID</th>
+                        <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
+                        <th class="sorting"><a href="{{ MODULE_URL }}index&sort=title{% if REQUEST.get('order') == '' %}&order=desc{% endif %}">{% lang article_title = 'Tiêu đề' %}</a></th>
+                        <th><a href="{{ MODULE_URL }}index&sort=author_id{% if REQUEST.get('order') == '' %}&order=desc{% endif %}">{% lang article_author = 'Người gửi' %}</a></th>
+                        <th>{% lang article_category = "Danh mục " %}</th>
+                        <th><a href="{{ MODULE_URL }}index&sort=published_at{% if REQUEST.get('order') == '' %}&order=desc{% endif %}">{% lang article_published = 'Thời gian đăng' %}</a></th>
+                        <th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>
+                        <th style="width: 40px">{% lang article_edit = 'Sửa' %}</th>
+                        <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>
+                    </tr>
+                </thead>
                 {% for key, row in list %}
                     <tr>
                         <td>
@@ -69,6 +72,11 @@
                         </td>
                         <td><a id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         <td><a href="{{MODULE_URL}}&author={{ row.getAuthorId }}">{% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}</a></td>
+                        <td>{% for category in row.getCategories %}
+                            {% if loop.index > 1 %}, {% endif %}
+                            <a href="{{ MODULE_URL }}&category={{ category.getId }}">{{ category.getTitle }}</a>
+                            {% endfor %}
+                        </td>
                         <td>{{ row.publishedTime }}</td>
                         <td id="td-{{ row.getId }}">
                             {% if row.getStatus %}

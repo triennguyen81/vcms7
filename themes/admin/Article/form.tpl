@@ -18,35 +18,37 @@
         <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}new{%else%}edit{% endif %}" method="post" enctype="multipart/form-data">
             <div class="box-body">
                 <div class="col-md-9">
-                    <div class="col-md-6">
-                        <div class="form-group">
+                    <div class="row">
+                        <div class="form-group col-md-6">
                             <label for="articles_title">{% lang article_title = 'Tiêu đề' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
                             <input type="text" class="form-control inputSlug" id="articles_title" name="articles_title" placeholder="{% lang noedit article_title_placeholder = "Nhập vào tên bài viết" %}" value="{{ data.getTitle }}">
                             <p class="help-block">{% lang article_title_help = "Tên bài viết hiển thị trên trang nội dung" %}.</p>
                         </div>
-                        <div class="form-group">
-                            <label for="articles_slug">{% lang article_slug = 'SEO link' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
-                            <input type="text" class="form-control returnSlug" id="articles_slug" name="articles_slug" placeholder="{% lang noedit article_seolink_placeholder = "ten-bai-viet" %}" value="{{ data.getSlug }}"/>
-                            <p class="help-block">{% lang article_slug_help = "SEO link tự động thêm hậu tố nếu bị trùng lặp"%}.</p>
-                        </div>
-                        <div class="form-group">
-                            <label for="articles_intro">{% lang article_intro = 'Giới thiệu ngắn' %}</label>
-                            <textarea rows="3" class="form-control" id="articles_intro" name="articles_intro" placeholder="">{{ data.getIntro }}</textarea>
-                            <p class="help-block">{% lang article_intro_help = "Xuất hiện ở các trang danh sách bài viết" %}.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
+                        <div class="form-group col-md-6">
                             <label for="articles_title_tag">{% lang article_title_tag = 'Thẻ tiêu đề' %}</label>
                             <input type="text" class="form-control" id="articles_title_tag" name="articles_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
                             <p class="help-block">{% lang article_titletag_help = "Thẻ tiêu đề &lt;title&gt; hiển thị trên trình duyệt"%}.</p>
                         </div>
-                        <div class="form-group">
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            <label for="articles_slug">{% lang article_slug = 'SEO link' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
+                            <input type="text" class="form-control returnSlug" id="articles_slug" name="articles_slug" placeholder="{% lang noedit article_seolink_placeholder = "ten-bai-viet" %}" value="{{ data.getSlug }}"/>
+                            <p class="help-block">{% lang article_slug_help = "SEO link tự động thêm hậu tố nếu bị trùng lặp"%}.</p>
+                        </div>
+                        <div class="form-group col-md-6">
                             <label for="articles_keyword">{% lang article_keyword = 'Từ khóa' %}</label>
                             <input type="text" class="form-control" id="articles_keyword" name="articles_keyword" placeholder="" value="{{ data.getKeyword }}"/>
                             <p class="help-block">{% lang article_keyword_help = "Từ khoá cho thẻ meta keywords, thường không được ứng dụng" %}.</p>
                         </div>
-                        <div class="form-group">
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            <label for="articles_intro">{% lang article_intro = 'Giới thiệu ngắn' %}</label>
+                            <textarea rows="3" class="form-control" id="articles_intro" name="articles_intro" placeholder="">{{ data.getIntro }}</textarea>
+                            <p class="help-block">{% lang article_intro_help = "Xuất hiện ở các trang danh sách bài viết" %}.</p>
+                        </div>
+                        <div class="form-group col-md-6">
                             <label for="articles_description">{% lang article_description = 'Mô tả' %}</label>
                             <textarea rows="3" class="form-control" id="articles_description" name="articles_description" placeholder="">{{ data.getDescription }}</textarea>
                             <p class="help-block">{% lang article_description_help = "Mô tả cho meta description, xuất hiện trên Search Engine" %}.</p>

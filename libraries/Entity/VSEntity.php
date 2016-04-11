@@ -53,6 +53,13 @@ class VSEntity
         return false;
     }
 
+    public function addCategory($category) {
+        if(empty($category)) return;
+        
+        $this->_categories[$category->getId()] = $category;
+        $this->_categoryIds[] = $category->getId();
+    }
+
     public function addCategories($categories = array())
     {
         if (!$this->_multipleCategory || !is_array($categories)) {

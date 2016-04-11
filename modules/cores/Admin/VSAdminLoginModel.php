@@ -3,7 +3,7 @@
  * Class VSLoginModel
  */
 
-class VSLoginModel extends VSAdminLogin
+class VSAdminLoginModel extends VSAdminLogin
 {
     private static $__instance = null;
     protected $_tableName      = TABLE_PREFIX . 'admin_logins';

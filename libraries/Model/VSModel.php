@@ -167,6 +167,40 @@ class VSModel
         return $this->__db->all($this->_tableName);
     }
 
+    protected function getPagingByCustomSQL($sql = "") {
+        $pageSize = empty($elms['pagesize']) ? null : intval($elms['pagesize']);
+        if (empty($pageSize)) {
+            $pageSize = VSSetting::s('global_default_pagesize', 15);
+        }
+
+        $currentPage = intval(VSRequest::get('page'));
+        if ($currentPage < 1) {
+            $currentPage = 1;
+        }
+
+        $startRow = ($currentPage - 1) * $pageSize;
+
+        $firstSelect = VSString::removeFirst(VSString::removeLast($sql,"FROM ")," ");
+        $firstSelect = VSString::removeLast($firstSelect,",");
+        $altSql = str_replace($firstSelect,"COUNT(*) as numrows ",$sql);
+
+        $totalRow = current($this->query($altSql))['numrows'];
+        if ($startRow > $totalRow) {
+            $startRow = $totalRow - $pageSize;
+        }
+
+        if ($startRow < 0) {
+            $startRow = 0;
+        }
+
+        $sql .= " LIMIT " . $startRow . "," . $pageSize;
+
+        // $paging                = VSPaging::getInstance();
+        $this->_pagingElements = VSPaging::build($totalRow, $pageSize);
+
+        return $this->query($sql);
+    }
+
     /**
      * Get paging dataset
      * @param $elms (array) - element array with keys: pagesize,columns, where, order
@@ -439,6 +473,27 @@ class VSModel
         return $modulePath . self::parse($className) . PHP_EXT;
     }
 
+    private static function __parseCustom($className = "", $callerClass = "") {
+        $moduleName = VSModule::parse($callerClass);
+        $parsedClassName = VSModule::parse($className);
+        $customName = str_replace($moduleName,"", $parsedClassName);
+
+        if(VSModule::getInstance()->checkInstall($parsedClassName)) {
+            $customClass = VS.$customName;
+        }
+        elseif(VSModule::getInstance()->checkInstall($moduleName)) {
+            $customClass = VS.$moduleName.$customName;
+        }
+        else {
+            $splitedNames = preg_split('/(?=[A-Z])/', $moduleName);
+            $customClass = VS.$splitedNames[1].$customName;
+        }
+
+        if(strpos($callerClass,MODEL)) $customClass .= MODEL;
+
+        return $customClass;
+    }
+
     /**
      * Load VCMS Model.
      * @param $argument (mixed) - String or object to identify model to load.
@@ -463,6 +518,7 @@ class VSModel
         // Loading extend model
         if (!empty($className)) {
             $callerClass = is_object($argument) ? get_class($argument) : $argument;
+            $className = self::__parseCustom($className, $callerClass);
             $path        = VSDir::getClassPath($callerClass);
             $modelPath   = $path . DS . $className . PHP_EXT;
             $loadClass   = $className;

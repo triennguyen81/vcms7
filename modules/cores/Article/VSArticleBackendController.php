@@ -52,9 +52,14 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function index()
     {
-        $authorId = $this->request->get('author');
+        $dataFilter = array(
+            'author' => $this->request->get('author'),
+            'sort'   => $this->request->get('sort'),
+            'order'  => $this->request->get('order'),
+            'category' => $this->request->get('category')
+        );
 
-        $list   = $this->model->getAll($authorId);
+        $list   = $this->model->getAll($dataFilter);
         $paging = $this->model->getPagingElements();
 
         $authorIds = array();

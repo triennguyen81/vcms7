@@ -130,7 +130,7 @@ class VSAdmin extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
         // Only load login if this is exactly VSAdmin
         if (get_class($this) == 'VSAdmin') {
-            $this->_login = VSModel::getInstance()->load($this, 'VSAdminLogin');
+            $this->_login = VSModel::getInstance()->load($this, 'Login');
         }
 
     }

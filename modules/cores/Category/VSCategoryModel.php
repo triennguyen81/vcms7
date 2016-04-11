@@ -17,6 +17,7 @@ class VSCategoryModel extends VSBinaryTree
 
     protected $_menuTree;
     protected $_rootModules = array();
+    protected $_moduleCategories = array();
     protected $_dataModel   = null;
     /**
      * Flag to identify if module use this module want to store category data.
@@ -42,7 +43,7 @@ class VSCategoryModel extends VSBinaryTree
         parent::__construct();
 
         $this->_entity    = VSEntity::getInstance()->load($this);
-        $this->_dataModel = VSModel::getInstance()->load($this, "VSCategoryDataModel");
+        if($this->dataSetting) $this->_dataModel = VSModel::getInstance()->load($this, "Data");
     }
 
     public function getItemCategories($object, $itemId = 0)
@@ -278,6 +279,9 @@ class VSCategoryModel extends VSBinaryTree
         }
 
         $moduleName = ucfirst(VSModule::parse($className));
+        if(isset($this->_moduleCategories[$moduleName]))
+            return $this->_moduleCategories[$moduleName];
+
         // First getting root module category
         $rootCategory = $this->getModuleRootCategory($moduleName);
         $rootCategory->setKey('@' . $moduleName);
@@ -289,6 +293,8 @@ class VSCategoryModel extends VSBinaryTree
             $node->setLevel($level - 1);
             $categories[$id] = $this->_items[$id];
         }
+
+        $this->_moduleCategories[$moduleName] = $categories;
 
         return $categories;
     }
