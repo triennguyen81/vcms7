@@ -97,7 +97,7 @@ class VSArticleModel extends VSModelBackend
         $data[$this->_fieldPrefix.'author_id'] = intval($posterId);
         // Proccess publishing time
         if(empty($data[$this->_fieldPrefix.'publish'])) {
-            $datetime = date("Y-m-d H:i:s",time());ddd($datetime);
+            $datetime = date("Y-m-d H:i:s",time());
         }
         else {
             $inputDatetime = $data[$this->_fieldPrefix.'start_date']." ".$data['hour'].":".$data['minute'].":00";
