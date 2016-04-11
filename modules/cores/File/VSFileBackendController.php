@@ -515,18 +515,25 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         if (empty($listFids)) {
-            $itemId = 0;
+            $listDataFile = array();
+        } else {
+            $listDataFile = $this->model->getDataByListIds($objectType, $itemId, $listFids);
         }
 
-        foreach ($listFids as $v) {
-            if (!in_array($v, $listFileIds)) {
-                $listFileIds[] = $v;
+        foreach ($listFileIds as $k => $v) {
+            if (array_key_exists($v, $listDataFile)) {
+                unset($listFileIds[$k]);
             }
         }
 
+        $listFileGet = $this->model->getByListIds($listFileIds);
+        foreach ($listFileGet as $k => $v) {
+            $listDataFile[$k] = $v;
+        }
+        // ddd($listDataFile);
         $this->view->render('File/list',
             array(
-                'listFiles'  => $this->model->getDataByListIds('', '', $listFileIds),
+                'listFiles'  => $listDataFile,
                 'objectType' => $objectType,
             )
         );

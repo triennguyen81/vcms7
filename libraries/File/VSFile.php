@@ -134,8 +134,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $data = array();
 
         foreach ($list as $k => $v) {
-            $item                 = clone $this->_entity->init($v);
-            $data[$item->getId()] = $item;
+            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
         }
 
         return $data;
