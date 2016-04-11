@@ -32,8 +32,9 @@ class VSFileBackendController extends VSControllerBackend
 
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý file"), 'file');
 
-        $this->__callFromUrl = VSRequest::get('call-from') ? '&call-from=' . VSRequest::get('call-from') : '';
-        $this->view->addGlobal('CALL_FROM_URL', VSRequest::get('call-from'));
+        $this->__callFromUrl = VSRequest::get('call-from') ? ('&call-from=' . VSRequest::get('call-from')) : '';
+        $this->view->addGlobal('CALL_FROM', VSRequest::get('call-from'));
+        $this->view->addGlobal('CALL_FROM_URL', $this->__callFromUrl);
     }
 
     public function types()
@@ -530,7 +531,7 @@ class VSFileBackendController extends VSControllerBackend
         foreach ($listFileGet as $k => $v) {
             $listDataFile[$k] = $v;
         }
-        // ddd($listDataFile);
+
         $this->view->render('File/list',
             array(
                 'listFiles'  => $listDataFile,
