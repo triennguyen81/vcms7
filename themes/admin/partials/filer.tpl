@@ -152,6 +152,14 @@ function showListFiles(listFileIds)
 
     request.done(function(data) {
         $('#list_files').html(data);
+        //iCheck for checkbox and radio inputs
+        /*$('#list_files .rdo_representative').iCheck({
+            checkboxClass: 'icheckbox_square-blue',
+            radioClass: 'iradio_square-blue',
+            inheritClass: true
+        }).on('ifChecked', function(event){
+            alert(event.type + ' callback');
+        });*/
     });
 
     request.fail(function( jqXHR, textStatus ) {

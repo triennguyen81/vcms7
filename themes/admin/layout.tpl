@@ -65,11 +65,14 @@
         }
         .representative,.remove_data{
             position: absolute;
-            top: 0;
-            z-index: 10
+            top: -10px;
+            z-index: 10;
+        }
+        .representative{
+            left: -10px;
         }
         .remove_data{
-            right: 0
+            right: -10px
         }
     </style>
     {% block custom_css %}{% endblock %}
