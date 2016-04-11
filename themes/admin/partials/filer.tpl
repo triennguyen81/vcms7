@@ -59,8 +59,9 @@ function updateRepresentative(obj)
     blockPage();
 
     var dataId = obj.val();
+    var isAjax = obj.attr('data-ajax');
 
-    if (itemId != '') {
+    if (itemId != '' && isAjax != '') {
         var request = $.ajax({
             url: "{{ REQUEST.r }}file/ChangeRepresentative",
             method: "POST",
@@ -134,10 +135,12 @@ function updateRepresentative(obj)
 $('body').on('click', '.delete_file_data', function() {
     blockPage();
 
-    var id = $(this).attr('idata');
+    var obj = $(this);
+    var id = obj.attr('idata');
+    var isAjax = obj.attr('data-ajax');
 
-    if (itemId == '') {
-        $(this).parents('.thumbnail').remove();
+    if (itemId == '' || isAjax == '') {
+        obj.parents('.thumbnail').remove();
         unBlockPage();
         return;
     }
@@ -154,7 +157,9 @@ $('body').on('click', '.delete_file_data', function() {
 
     request.done(function(data) {
         if (data == 'true') {
-            var msg = '{% lang noedit file_data_delete_sucess = "Xóa file thành công" %}';
+            obj.parents('.thumbnail').remove();
+            var msg = '{% lang file_data_delete_sucess = "Xóa file thành công" %}';
+
             notie.alert(1, msg, 3);
         } else {
             notie.alert(3, data, 3);
@@ -210,7 +215,7 @@ $(document).ready(function(){
     $('#list_files .rdo_representative').iCheck({
         checkboxClass: 'icheckbox_square-blue',
         radioClass: 'iradio_square-blue'
-    }).on('ifChecked', function(event){
+    }).on('ifChecked', function(event) {
         updateRepresentative($(this));
     });
 });

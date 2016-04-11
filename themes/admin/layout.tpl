@@ -50,7 +50,7 @@
             cursor: pointer
         }
         #list_files{
-            margin: 5px 0
+            margin: 10px 0 5px
         }
         #list_files .input-group{
             margin-bottom: 5px
