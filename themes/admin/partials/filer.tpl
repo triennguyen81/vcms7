@@ -54,7 +54,7 @@ $('body').on('blur', '.file_order', function() {
     updateFileInfo($(this), 'order');
 });
 
-$('body').on('change', '.file_representative', function() {
+$('body').on('change', '.rdo_representative', function() {
     blockPage();
 
     var dataId = $(this).val();
@@ -88,8 +88,8 @@ $('body').on('change', '.file_representative', function() {
 
     unBlockPage();
 
-    $('.tr_representative').removeClass('tr_representative');
-    $(this).parent().parent().parent().addClass('tr_representative');
+    $('.file_representative').removeClass('file_representative');
+    $(this).parent().parent().parent().addClass('file_representative');
 });
 
 $('body').on('click', '.delete_file_data', function() {

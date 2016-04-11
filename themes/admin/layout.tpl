@@ -58,9 +58,16 @@
         .file_image{
             text-align: center;
             vertical-align: middle;
+            position: relative
         }
         .file_image img{
             margin-bottom: 5px
+        }
+        .representative,.remove_data{
+            position: absolute
+        }
+        .remove_data{
+            right: 0
         }
     </style>
     {% block custom_css %}{% endblock %}
