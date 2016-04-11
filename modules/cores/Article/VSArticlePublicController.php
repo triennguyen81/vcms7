@@ -79,6 +79,7 @@ class VSArticlePublicController extends VSControllerPublic
             $this->view->addNav($this->lang->t(VSRequest::vs(0)."_nav",ucfirst(VSRequest::vs(0))),VSRequest::vs(0));
             $this->view->make(array(
                 'data' => $data,
+                'listFiles' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array($data->getId()))
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());

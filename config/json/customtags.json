@@ -3,5 +3,6 @@
     "hasperm": "Permission",
     "setting": "Setting",
     "img": "Image",
-    "taginput": "Taginput"
+    "taginput": "Taginput",
+    "tag": "Tag"
 }

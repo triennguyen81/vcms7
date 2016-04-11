@@ -48,7 +48,7 @@ class VSTaginputNode extends \Twig_Node
             $tagsString = VSRequest::post($key);
         }
         else {
-            $tags = $tag->getTags($moduleName,$value);
+            $tags = $tag->getTagsInput($moduleName,$value);
             $tagsString = implode(", ", $tags);
         }
         $popularFormat = '<a href="javascript:void(0);" class="tagElement">%s</a>';
