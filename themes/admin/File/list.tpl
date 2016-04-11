@@ -1,16 +1,16 @@
 
 {% for fid,file in listFiles %}
-	<div{{ file.getData('representative') == 2 ? ' class="file_representative"' }}>
+	<div class="thumbnail{{ file.getData('representative') == 2 ? ' file_representative' }}">
         <div class="file_image">
-        	<div class="representative">
-				<input name="file_representative" class="rdo_representative" type="radio" class="form-control" value="{{ file.getId }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 ? ' checked="checked"' }}/>
-				<input name="hd_file_ids[]" type="hidden" value="{{ fid }}" />
-			</div>
 			{% if file.getImageUrl %}
 				<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-					<img src="{{ file.getImageUrl }}" class="img-responsive img-thumbnail" alt="{{ file.getName }}" />
+					<img src="{{ file.getImageUrl }}" class="img-responsive" alt="{{ file.getName }}" />
 				</a>
 			{% endif %}
+			<div class="representative">
+				<input name="file_representative" class="rdo_representative minimal" type="radio" class="form-control" value="{{ file.getId }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 ? ' checked="checked"' }}/>
+				<input name="hd_file_ids[]" type="hidden" value="{{ fid }}" />
+			</div>
 			<div class="remove_data">
 				<button class="btn btn-danger btn-sm delete_file_data" title="{% lang file_delete_file = 'Xóa file' %}" idata="{{ file.getId }}" type="button" >
 					<i class="fa fa-close"></i>
@@ -18,7 +18,7 @@
 			</div>
 		</div>
 		{% if (SETTING.s(objectType ~ '_file_data', '1')) %}
-		<td>
+		<div class="data">
 			{% if (SETTING.s(objectType ~ '_file_data_title', '1')) %}
 			<div class="input-group">
 			    <span class="input-group-addon">{% lang global_title = 'Tiêu đề' %}</span>
@@ -49,7 +49,7 @@
 			    <input name="file_order_{{ fid }}" type="text" class="form-control{{ file.getData('order') ? ' file_order' }}" value="{{ file.getData('order') }}" idata="{{ file.getId }}" />
 			</div>
 			{% endif %}
-		</td>
+		</div>
 		{% endif %}
 	</div>
 {% endfor %}

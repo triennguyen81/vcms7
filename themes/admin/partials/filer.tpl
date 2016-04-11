@@ -98,7 +98,7 @@ $('body').on('click', '.delete_file_data', function() {
     var id = $(this).attr('idata');
 
     if (itemId == '') {
-        $(this).parents('tr').remove();
+        $(this).parents('.thumbnail').remove();
         unBlockPage();
         return;
     }

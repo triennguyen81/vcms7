@@ -42,11 +42,11 @@
         .sidebar-mini.sidebar-collapse .main-header .logo > .logo-mini{
             font-size: 15px
         }
-        .tr_representative{
+        .file_representative{
             background: #E6C736;
             box-shadow: 5px 1px 10px 0 #343434
         }
-        .file_representative{
+        .rdo_representative{
             cursor: pointer
         }
         #list_files{
@@ -64,7 +64,9 @@
             margin-bottom: 5px
         }
         .representative,.remove_data{
-            position: absolute
+            position: absolute;
+            top: 0;
+            z-index: 10
         }
         .remove_data{
             right: 0
