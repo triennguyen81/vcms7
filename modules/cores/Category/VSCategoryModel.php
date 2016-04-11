@@ -249,9 +249,25 @@ class VSCategoryModel extends VSBinaryTree
         }
 
         // Root category doesn't existed?
+        $moduleModel = VSModel::getInstance()->load('Module');
+        $moduleTitle = "Root";
+        if($module = $moduleModel->getModuleByClass($moduleName)) {
+            $moduleTitle = $module->getTitle();
+        }
+        else {
+            $virtualModel = VSModel::getInstance()->load('Virtual');
+            try {
+                $module = $virtualModel->getModuleByClass($moduleName);
+                $moduleTitle = $module->getName();
+            }
+            catch(VSException $e) {
+                $moduleTitle = $moduleName;
+            }
+        }
+
         $data = array(
             $this->_keyField              => $key,
-            $this->_fieldPrefix . 'title' => $moduleName,
+            $this->_fieldPrefix . 'title' => $moduleTitle,
         );
         $itemId                          = $this->_appendChild($rootId, $data);
         $node                            = $this->_getNode($itemId);

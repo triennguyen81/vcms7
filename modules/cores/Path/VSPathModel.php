@@ -58,6 +58,7 @@ class VSPathModel extends VSPath
         $oldSlug     = $oldItem->getSlug();
         // Get path object with old item slug
         $oldItemSlug = $oldItem->getItemSlug(false);
+        
         // If old item slug does not exist in path, just add it
         if($oldItemSlug === false) {
             $this->addPath($newItem);

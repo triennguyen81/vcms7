@@ -210,12 +210,12 @@ class VSArticleModel extends VSModelBackend
         $articles = array();
         foreach ($data as $k => $v) {
             $item                     = clone $this->_entity->init($v);
-            $articles[$item->getId()] = $item;
+            $this->items[$item->getId()] = $articles[$item->getId()] = $item;
         }
 
         $categoryObjectModel->addCategoriesToItems($articles,$categories);
 
-        $this->_items = array_merge($articles, $this->_items);
+        // $this->_items = array_merge($articles, $this->_items);
 
         return $articles;
     }

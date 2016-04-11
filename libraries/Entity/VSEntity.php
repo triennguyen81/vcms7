@@ -15,6 +15,12 @@
 
 class VSEntity
 {
+    protected $_id               = null;
+    private $__moduleName        = "";
+    protected $_multipleCategory = false;
+    protected $_categoryIds      = array();
+    protected $_categories       = array();
+    
     private static $__instance = null;
     private $__vars            = array();
 
@@ -33,11 +39,6 @@ class VSEntity
      * value is datatype as string, boolean, number
      */
     private $__properties        = array();
-    private $__moduleName        = "";
-    protected $_multipleCategory = false;
-    protected $_categoryIds      = array();
-    protected $_categories       = array();
-    protected $_id               = null;
 
     /**
      * Check if entity is in category.
@@ -55,7 +56,7 @@ class VSEntity
 
     public function addCategory($category) {
         if(empty($category)) return;
-        
+
         $this->_categories[$category->getId()] = $category;
         $this->_categoryIds[] = $category->getId();
     }
