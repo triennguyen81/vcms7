@@ -8,11 +8,11 @@
 				</a>
 			{% endif %}
 			<div class="representative">
-				<input name="file_representative" class="{{ file.getData('item_id') ? 'rdo_representative' }}" type="radio" class="form-control" value="{{ file.getId }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 ? ' checked="checked"' }}/>
+				<input name="file_representative" class="rdo_representative" type="radio" class="form-control" value="{{ file.getId }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 ? ' checked="checked"' }} data-ajax="{{ file.getData('item_id') }}"/>
 				<input name="hd_file_ids[]" type="hidden" value="{{ fid }}" />
 			</div>
 			<div class="remove_data">
-				<button class="btn btn-danger btn-sm delete_file_data" title="{% lang file_delete_file = 'Xóa file' %}" idata="{{ file.getId }}" type="button" >
+				<button class="btn btn-danger btn-sm delete_file_data" title="{% lang file_delete_file = 'Xóa file' %}" idata="{{ file.getId }}" data-ajax="{{ file.getData('item_id') }}" type="button">
 					<i class="fa fa-close"></i>
 				</button>
 			</div>

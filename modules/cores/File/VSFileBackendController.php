@@ -526,7 +526,7 @@ class VSFileBackendController extends VSControllerBackend
 
         $this->view->render('File/list',
             array(
-                'listFiles'  => $this->model->getDataByListIds($objectType, $itemId, $listFileIds),
+                'listFiles'  => $this->model->getDataByListIds('', '', $listFileIds),
                 'objectType' => $objectType,
             )
         );
