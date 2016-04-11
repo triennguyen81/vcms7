@@ -172,13 +172,16 @@ class VSPath extends VSModelBackend
         }
 
         // If this item have no slug, return detail slug
-        $realPath = $entity->getRealPath();
-        if (empty($entity->getSlug())) {
-            return $returnModuleSlug?$realPath:false;
+        if($entity instanceof VSCategoryEntity) {
+            if($entity->isRoot()) {
+                $realPath = strtolower(trim($entity->getKey(),"@"));
+            } else $realPath = $entity->getRealPath();
         }
+        else $realPath = $entity->getRealPath();
 
         try {
             $path = $this->getByReal($realPath);
+
             if($path === false) {
                 if($returnModuleSlug) return $realPath;
                 return false;

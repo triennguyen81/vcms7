@@ -32,6 +32,29 @@ class VSArticlePublicModel extends VSModelPublic
         $this->__lang  = VSLanguagePublic::getInstance();
     }
 
+    /**
+     * Overwrite method of parent.
+     * @param  integer $id [description]
+     * @return [type]      [description]
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function getItem($id = 0,$reload=false) {
+        $item = parent::getItem($id,$reload);
+        $categoryModel = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel,"Object");
+
+        $categories = array();
+        $requestModule = VSRequest::vs(0);
+        if($this->_entity->hasField('virtual') && !empty($requestModule)) {
+            $where[$this->_fieldPrefix.'virtual'] = $requestModule;
+            $categories = $categoryModel->getModuleCategories($requestModule);
+        }
+
+        $categoryObjectModel->addCategoriesToItems(array($item->getId() => $item),$categories);
+
+        return $item;
+    }
+
     public function virtualFilters($values = array()) {
         $vValues = array();
         if(!is_array($values)) $vValues[] = $values;

@@ -353,6 +353,18 @@ a:hover,a:active,a:focus{
 
 .content-wrap { padding: 15px; }
 
+#article-detail figure {
+    padding: 15px 0px;
+    text-align: center;
+}
+
+#article-detail h1 {
+    text-transform: uppercase;
+    font-size: 32px;
+    padding: 10px 0 0;
+}
+
+#article-detail .tags-ouput { display: inline; }
 /* ---- Right ---- */
 .support-online {
     background: #e49804;
