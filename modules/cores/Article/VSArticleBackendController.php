@@ -63,17 +63,17 @@ class VSArticleBackendController extends VSControllerBackend
         $paging = $this->model->getPagingElements();
 
         $authorIds = array();
-        foreach($list as $k => $article) {
+        foreach ($list as $k => $article) {
             $authorIds[] = $article->getAuthorId();
         }
         $authorIds = array_unique($authorIds);
-        $authors = VSModel::getInstance()->load('Admin')->getAdmins($authorIds);
+        // $authors = VSModel::getInstance()->load('Admin')->getAdmins($authorIds);
 
         $this->view->make(array(
             'list'      => $list,
             'paging'    => $paging,
             'authors'   => $authors,
-            'listFiles' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list))
+            'listFiles' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
         ));
     }
 

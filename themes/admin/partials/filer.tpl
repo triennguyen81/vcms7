@@ -54,7 +54,46 @@ $('body').on('blur', '.file_order', function() {
     updateFileInfo($(this), 'order');
 });
 
-$('body').on('change', '.file_representative', function() {
+function updateRepresentative(obj)
+{
+    blockPage();
+
+    var dataId = obj.val();
+
+    if (itemId != '') {
+        var request = $.ajax({
+            url: "{{ REQUEST.r }}file/ChangeRepresentative",
+            method: "POST",
+            data: {
+                dataId : dataId,
+                objectType : objType,
+                itemId : itemId
+            }
+        });
+
+        request.done(function(data) {
+            var msg = '';
+
+            if (data == 'true') {
+                msg = '{% lang noedit file_data_change_representative_success = "Thay đổi file đại diện thành công" %}';
+                notie.alert(1, msg, 3);
+            } else {
+                notie.alert(3,data,3);
+            }
+        });
+
+        request.fail(function( jqXHR, textStatus ) {
+            notie.alert(3, "Request failed: " + textStatus, 3);
+        });
+    }
+
+    unBlockPage();
+
+    $('.file_representative').removeClass('file_representative');
+    obj.parents('.thumbnail').addClass('file_representative');
+}
+
+$('body').on('change', '.rdo_representative', function() {
     blockPage();
 
     var dataId = $(this).val();
@@ -88,8 +127,8 @@ $('body').on('change', '.file_representative', function() {
 
     unBlockPage();
 
-    $('.tr_representative').removeClass('tr_representative');
-    $(this).parent().parent().parent().addClass('tr_representative');
+    $('.file_representative').removeClass('file_representative');
+    $(this).parent().parent().parent().addClass('file_representative');
 });
 
 $('body').on('click', '.delete_file_data', function() {
@@ -98,7 +137,7 @@ $('body').on('click', '.delete_file_data', function() {
     var id = $(this).attr('idata');
 
     if (itemId == '') {
-        $(this).parents('tr').remove();
+        $(this).parents('.thumbnail').remove();
         unBlockPage();
         return;
     }
@@ -152,6 +191,13 @@ function showListFiles(listFileIds)
 
     request.done(function(data) {
         $('#list_files').html(data);
+        //iCheck for checkbox and radio inputs
+        $('#list_files .rdo_representative').iCheck({
+            checkboxClass: 'icheckbox_square-blue',
+            radioClass: 'iradio_square-blue'
+        }).on('ifChecked', function(event){
+            updateRepresentative($(this));
+        });
     });
 
     request.fail(function( jqXHR, textStatus ) {

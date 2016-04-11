@@ -71,8 +71,13 @@ $(document).ready(function(){
             data: { key : key, value : value }
         });
 
-        request.done(function(msg) {
-            notie.alert(1, msg, 3);
+        request.done(function(data) {
+            if (data == 'true') {
+                var msg = '{{ LANG.t(REQUEST.vs(0) ~ '_update_success', 'Cập nhật cấu hình thành công') }}';
+                notie.alert(1, msg, 3);
+            } else {
+                notie.alert(3,data,3);
+            }
         });
 
         request.fail(function( jqXHR, textStatus ) {

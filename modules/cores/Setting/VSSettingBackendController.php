@@ -300,13 +300,10 @@ class VSSettingBackendController extends VSControllerBackend
 
         if ($this->model->updateSingle($key, $value)) {
             $this->model->updateCacheFile($key, $value);
-
-            echo $this->lang->t(VSRequest::vs(0) . '_update_success', "Cập nhật cấu hình thành công");
-
-            return;
+            echo 'true';
+        } else {
+            echo $this->lang->t(VSRequest::vs(0) . '_update_error', "Cập nhật cấu hình thất bại");
         }
-
-        echo $this->lang->t(VSRequest::vs(0) . '_update_error', "Cập nhật cấu hình thất bại");
     }
 
     public function postDeleteSingle()

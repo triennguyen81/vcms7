@@ -42,11 +42,11 @@
         .sidebar-mini.sidebar-collapse .main-header .logo > .logo-mini{
             font-size: 15px
         }
-        .tr_representative{
+        .file_representative{
             background: #E6C736;
             box-shadow: 5px 1px 10px 0 #343434
         }
-        .file_representative{
+        .rdo_representative{
             cursor: pointer
         }
         #list_files{
@@ -58,9 +58,21 @@
         .file_image{
             text-align: center;
             vertical-align: middle;
+            position: relative
         }
         .file_image img{
             margin-bottom: 5px
+        }
+        .representative,.remove_data{
+            position: absolute;
+            top: -10px;
+            z-index: 10;
+        }
+        .representative{
+            left: -10px;
+        }
+        .remove_data{
+            right: -10px
         }
     </style>
     {% block custom_css %}{% endblock %}
