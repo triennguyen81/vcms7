@@ -54,6 +54,45 @@ $('body').on('blur', '.file_order', function() {
     updateFileInfo($(this), 'order');
 });
 
+function updateRepresentative(obj)
+{
+    blockPage();
+
+    var dataId = obj.val();
+
+    if (itemId != '') {
+        var request = $.ajax({
+            url: "{{ REQUEST.r }}file/ChangeRepresentative",
+            method: "POST",
+            data: {
+                dataId : dataId,
+                objectType : objType,
+                itemId : itemId
+            }
+        });
+
+        request.done(function(data) {
+            var msg = '';
+
+            if (data == 'true') {
+                msg = '{% lang noedit file_data_change_representative_success = "Thay đổi file đại diện thành công" %}';
+                notie.alert(1, msg, 3);
+            } else {
+                notie.alert(3,data,3);
+            }
+        });
+
+        request.fail(function( jqXHR, textStatus ) {
+            notie.alert(3, "Request failed: " + textStatus, 3);
+        });
+    }
+
+    unBlockPage();
+
+    $('.file_representative').removeClass('file_representative');
+    obj.parents('.thumbnail').addClass('file_representative');
+}
+
 $('body').on('change', '.rdo_representative', function() {
     blockPage();
 
@@ -153,13 +192,12 @@ function showListFiles(listFileIds)
     request.done(function(data) {
         $('#list_files').html(data);
         //iCheck for checkbox and radio inputs
-        /*$('#list_files .rdo_representative').iCheck({
+        $('#list_files .rdo_representative').iCheck({
             checkboxClass: 'icheckbox_square-blue',
-            radioClass: 'iradio_square-blue',
-            inheritClass: true
+            radioClass: 'iradio_square-blue'
         }).on('ifChecked', function(event){
-            alert(event.type + ' callback');
-        });*/
+            updateRepresentative($(this));
+        });
     });
 
     request.fail(function( jqXHR, textStatus ) {

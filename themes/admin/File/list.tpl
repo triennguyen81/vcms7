@@ -8,7 +8,7 @@
 				</a>
 			{% endif %}
 			<div class="representative">
-				<input name="file_representative" class="rdo_representative" type="radio" class="form-control" value="{{ file.getId }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 ? ' checked="checked"' }}/>
+				<input name="file_representative" class="rdo_representative" type="radio" class="form-control" value="{{ file.getId }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 ? ' indeterminate="true"' }}/>
 				<input name="hd_file_ids[]" type="hidden" value="{{ fid }}" />
 			</div>
 			<div class="remove_data">
