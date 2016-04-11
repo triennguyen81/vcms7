@@ -419,11 +419,16 @@ class VSModelBackend extends VSModel
     /**
      * Mass delete by condition method
      * @param  string $where
+     * @param  string $tableName
      * @return integer
      */
-    protected function massDelete($where = array())
+    protected function massDelete($where = array(), $tableName = '')
     {
-        return $this->__db->massDelete($this->_tableName, $where);
+        if (empty($tableName)) {
+            return $this->__db->massDelete($this->_tableName, $where);
+        }
+
+        return $this->__db->massDelete($tableName, $where);
     }
 
 }

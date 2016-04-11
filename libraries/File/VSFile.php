@@ -403,6 +403,20 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         );
     }
 
+    public function deleteData($filesId, $objectType, $itemId)
+    {
+        $this->__checkDataExist($filesId, $objectType, $itemId);
+
+        $this->massDelete(
+            array(
+                $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
+                $this->_dataFieldPrefix . 'object_type'      => $objectType,
+                $this->_dataFieldPrefix . 'item_id'          => $itemId,
+            ),
+            $this->_dataTableName
+        );
+    }
+
     /**
      * Get path of a class name.
      * @param $className (string) - Class name want to get path.

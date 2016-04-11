@@ -419,11 +419,18 @@ class VSFileBackendController extends VSControllerBackend
 
     }
 
-    public function deleteData()
+    public function postDeleteData()
     {
-        $id = intval(VSRequest::vs(2));
+        $id         = $this->request->post('id');
+        $objectType = $this->request->post('objectType');
+        $itemId     = $this->request->post('itemId');
 
-        echo $this->lang->t(VSRequest::vs(0) . '_data_delete_error', 'Xóa file thất bại');
+        try {
+            $this->model->deleteData($id, $objectType, $itemId);
+            echo 'true';
+        } catch (VSException $e) {
+            echo $e->message();
+        }
     }
 
     public function folder()

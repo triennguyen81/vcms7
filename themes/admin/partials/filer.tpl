@@ -2,6 +2,26 @@
 var objType = $('#file_data_object_type').val();
 var itemId = $('#file_data_item_id').val();
 
+$('body').on('blur', '.file_title', function() {
+    updateFileInfo($(this), 'title');
+});
+
+$('body').on('blur', '.file_desc', function() {
+    updateFileInfo($(this), 'desc');
+});
+
+$('body').on('blur', '.file_alt', function() {
+    updateFileInfo($(this), 'alt');
+});
+
+$('body').on('blur', '.file_url', function() {
+    updateFileInfo($(this), 'url');
+});
+
+$('body').on('blur', '.file_order', function() {
+    updateFileInfo($(this), 'order');
+});
+
 function updateFileInfo(obj, key) {
     if (itemId == '') {
         return;
@@ -33,26 +53,6 @@ function updateFileInfo(obj, key) {
         obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-close');
     });
 }
-
-$('body').on('blur', '.file_title', function() {
-    updateFileInfo($(this), 'title');
-});
-
-$('body').on('blur', '.file_desc', function() {
-    updateFileInfo($(this), 'desc');
-});
-
-$('body').on('blur', '.file_alt', function() {
-    updateFileInfo($(this), 'alt');
-});
-
-$('body').on('blur', '.file_url', function() {
-    updateFileInfo($(this), 'url');
-});
-
-$('body').on('blur', '.file_order', function() {
-    updateFileInfo($(this), 'order');
-});
 
 function updateRepresentative(obj)
 {
@@ -93,7 +93,7 @@ function updateRepresentative(obj)
     obj.parents('.thumbnail').addClass('file_representative');
 }
 
-$('body').on('change', '.rdo_representative', function() {
+/*$('body').on('change', '.rdo_representative', function() {
     blockPage();
 
     var dataId = $(this).val();
@@ -129,7 +129,7 @@ $('body').on('change', '.rdo_representative', function() {
 
     $('.file_representative').removeClass('file_representative');
     $(this).parent().parent().parent().addClass('file_representative');
-});
+});*/
 
 $('body').on('click', '.delete_file_data', function() {
     blockPage();
@@ -146,20 +146,18 @@ $('body').on('click', '.delete_file_data', function() {
         url: "{{ REQUEST.r }}file/deleteData",
         method: "POST",
         data: {
-            id : $id,
+            id : id,
             objectType : objType,
             itemId : itemId
         }
     });
 
     request.done(function(data) {
-        var msg = '';
-
         if (data == 'true') {
-            msg = '{% lang noedit file_data_delete_sucess = "Xóa file thành công" %}';
+            var msg = '{% lang noedit file_data_delete_sucess = "Xóa file thành công" %}';
             notie.alert(1, msg, 3);
         } else {
-            notie.alert(3,data,3);
+            notie.alert(3, data, 3);
         }
     });
 
