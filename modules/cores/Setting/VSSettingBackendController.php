@@ -122,6 +122,7 @@ class VSSettingBackendController extends VSControllerBackend
         $postData = $this->validate->run($this->request->post(), array(
             'settings_key'   => 'required',
             'settings_value' => 'required',
+            'settings_title' => 'required',
         ));
 
         if ($postData === false) {

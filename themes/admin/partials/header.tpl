@@ -40,9 +40,9 @@
                 {% if ADMIN.hasPermission('permission/add') %}
                 <li class="dropdown">
                     {% if ADMIN.isPermissionSetup(REQUEST.vs) %}
-                    <a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=permission/add&url={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a>
-                    {% else %}
                     <a title="{{ LANG.t('global_remove_permission',"Gỡ bỏ đường dẫn này khỏi phân quyền") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=permission/remove&url={{ REQUEST.vs }}"><i class="fa fa-unlock-alt text-red"></i></a>
+                    {% else %}
+                    <a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=permission/add&url={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a>
                     {% endif %}
                 </li>
                 {% endif %}

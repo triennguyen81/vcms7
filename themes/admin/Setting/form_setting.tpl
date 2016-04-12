@@ -42,7 +42,7 @@
 	                    <textarea name="settings_value" class="form-control" id="settings_value">{{ setting.settings_value }}</textarea>
 	                </div>
 	                <div class="form-group">
-	                    <label for="settings_value">{% lang global_title = "Tiêu đề" %}</label>
+	                    <label for="settings_value">{% lang global_title = "Tiêu đề" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
 	                    <input name="settings_title" class="form-control" id="settings_title" type="text" value="">
 	                </div>
 	                <div class="form-group">
@@ -85,10 +85,6 @@
 	                    <label for="settings_value">{{ LANG.t(REQUEST.vs(0) ~ '_field_type_radio', "Danh sách tùy chọn") }}</label>
 	                    <textarea name="settings_field_type" class="form-control">{{ setting.settings_field_type }}</textarea>
 	                    <p class="help-block">{{ LANG.t(REQUEST.vs(0) ~ '_list_option_desc', "Mỗi hàng chứa 1 cặp key value theo định dạng sau: key = value") }}</p>
-	                </div>
-	                <div class="form-group">
-	                    <label for="settings_description">{{ LANG.t('global_description',"Mô tả") }}</label>
-	                    <textarea name="settings_description" class="form-control" id="settings_description">{{ setting.settings_description }}</textarea>
 	                </div>
 	            </div><!-- .box-body -->
 	            <div class="box-footer">

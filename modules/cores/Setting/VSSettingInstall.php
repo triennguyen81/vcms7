@@ -55,7 +55,7 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
         // ->addColumn('type')->setTinyInt(1)->defaultValue(1)->addComment('Loại settings (0: admin | 1:both | 2: public)')
             ->addColumn('key')->setVarchar(64)->addComment('Mã khóa của cấu hình, không có 2 khóa trùng nhau')->notNull()
             ->addColumn('value')->setText()->addComment('Giá trị của cấu hình')
-            ->addColumn('description')->setVarchar(255)->addComment('Mô tả thông tin cấu hình')
+        // ->addColumn('description')->setVarchar(255)->addComment('Mô tả thông tin cấu hình')
             ->addColumn('created_at')->setDateTime()->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')->notNull()
             ->addColumn('updated_at')->setDateTime()->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')->notNull()
             ->addIndex('key')->unique()
