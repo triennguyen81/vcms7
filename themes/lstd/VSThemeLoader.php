@@ -1,6 +1,7 @@
 <?php
 
-class VSThemeLoader {
+class VSThemeLoader
+{
     private static $__instance;
 
     /**
@@ -20,35 +21,37 @@ class VSThemeLoader {
     {
     }
 
-    public function globalLoad($controller) {
-        if(!$controller instanceof VSControllerPublic) {
-            throw new VSException(__METHOD__." - This function can be only called from class inherit VSControllerPublic");
+    public function globalLoad($controller)
+    {
+        if (!$controller instanceof VSControllerPublic) {
+            throw new VSException(__METHOD__ . " - This function can be only called from class inherit VSControllerPublic");
         }
 
         $supportOnlineModel = VSModel::getInstance()->load('VSSupportonlineModel');
-        $controller->view->addGlobal('listSupportonline', $supportOnlineModel->getAll());
+        $controller->view->addGlobal('listSupportonline', $supportOnlineModel->getAllByDepartments());
     }
 
-    public function home($controller) {
-        if(!$controller instanceof VSFrontpagePublicController) {
-            throw new VSException(__METHOD__." - This function can be only called from VSFrontpagePublicController");
+    public function home($controller)
+    {
+        if (!$controller instanceof VSFrontpagePublicController) {
+            throw new VSException(__METHOD__ . " - This function can be only called from VSFrontpagePublicController");
         }
 
         // Loading article model
         $articleModel = VSModel::getInstance()->load("Article");
         // Getting recent articles
-        $recentArticles = $articleModel->virtualFilters(array('announcement','services','news'))
+        $recentArticles = $articleModel->virtualFilters(array('announcement', 'services', 'news'))
             ->getRecent(VSSetting::s('frontpage_recent_limit', 10));
         // Getting consulting articles
         $rightArticles = $articleModel->virtualFilters('consulting')
             ->getRecent(VSSetting::s('frontpage_right_recent_limit', 3));
 
-        $articleIds = array_merge(array_keys($recentArticles),array_keys($rightArticles));
-        $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
+        $articleIds = array_merge(array_keys($recentArticles), array_keys($rightArticles));
+        $listFiles  = VSFile::getInstance()->getRepresentative('Article', $articleIds);
         $controller->view->render('Frontpage/home', array(
             'recentarticles' => $recentArticles,
-            'rightrecent' => $rightArticles,
-            'listFiles' => $listFiles
+            'rightrecent'    => $rightArticles,
+            'listFiles'      => $listFiles,
         ));
     }
 }

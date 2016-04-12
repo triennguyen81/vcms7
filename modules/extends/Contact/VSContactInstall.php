@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSSupportonlineInstall
+ * Class VSContactInstall
  */
 
-class VSFContactInstall extends VSInstaller implements VSInstallerInterface
+class VSContactInstall extends VSInstaller implements VSInstallerInterface
 {
     private static $__instance = null;
 
@@ -24,7 +24,7 @@ class VSFContactInstall extends VSInstaller implements VSInstallerInterface
     {
         // These must be declared, the latest info of module
         $this->_setTitle("Quản trị Form liên hệ");
-        $this->_setDescription("Module quản lý danh sách khách hàng liên hệ");
+        $this->_setDescription("Module quản lý thông tin liên hệ của khách hàng");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
@@ -36,23 +36,23 @@ class VSFContactInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Form liên hệ', 'fcontact')->setIcon('support')
+        $this->addMenu('Thông tin liên hệ', 'contact')->setIcon('envelope')
         ;
 
         // Table schema
         $this->_installerData->setVersion("1.0")
-            ->addTable('fcontacts')
+            ->addTable('contacts')
             ->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('name')->setVarchar(100)->notNull()->addComment('Tên khách hàng')
             ->addColumn('address')->setVarchar(200)->addComment('Địa chỉ')
             ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại')
             ->addColumn('email')->setVarchar(100)->addComment('Email')
-            ->addColumn('title')->setVarchar(500)->addComment('Tiêu đề')
+            ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề')
             ->addColumn('content')->setVarchar(1000)->addComment('Nội dung')
             ->addCreatedAt()->addUpdatedAt()
         ;
 
-        parent::_init();
+        // parent::_init();
         // Just sample functions
         // ->setVersion("1.1")
         //     ->addTable('test4')->setPrimaryKey('id')->setInt(8)
@@ -67,7 +67,8 @@ class VSFContactInstall extends VSInstaller implements VSInstallerInterface
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
     }
 
-    public function createData() {
+    public function createData()
+    {
 
     }
 }

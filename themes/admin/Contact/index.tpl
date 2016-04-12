@@ -1,0 +1,56 @@
+{% extends 'layout.tpl' %}
+{% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_index_header',"Quản lý thông tin liên Hệ") }} {% endblock %}
+{% block body %}
+<div class="col-md-12">
+    <form action="{{ MODULE_URL }}MultiUpdate" method="post">
+    <div class="box box-info">
+        <div class="box-header with-border">
+            <i class="fa fa-bars text-light-blue"></i>
+            <h3 class="box-title">{{ LANG.t(REQUEST.vs(0) ~ '_title_header',"Danh sách thông tin liên hệ") }}</h3>
+        </div><!-- .box-header -->
+        <div class="box-body table-responsive no-padding">
+            <table class="table table-responsive table-hover table-striped">
+                <tr>
+                    <th style="width: 20px">
+                        <input id="chkAllContact" name="chkAll" class="minimal" type="checkbox">
+                    </th>
+                    <th>{% lang global_name = 'Tên' %}</th>
+                    <th>{% lang global_name = 'Số điện thoại' %}</th>
+                    <th>{% lang global_email = 'Email' %}</th>
+                    <th>{% lang global_view = 'Xem' %}</th>
+                    <th style="width: 40px">{% lang global_delete = "Xoá" %}</th>
+                </tr>
+                {% for item in items %}
+                    <tr>
+                        <td>
+                            <input name="chkId[]" class="minimal chk_contact" type="checkbox" value="{{ type.getId }}">
+                        </td>
+                        <td>{{ item.getName }}</td>
+                        <td>{{ item.getPhone }}</td>
+                        <td>{{ item.getEmail }}</td>
+                        <td>
+                            <a href="{{ MODULE_URL }}view/{{ item.getId }}"><i class="fa fa-eye"></i></a>
+                        </td>
+                        <td>
+                            <a data-objact="delete" data-objname="{{ item.getName }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div><!-- .box-body -->
+        <div class="box-footer">
+            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = "Xóa hết các mục đã chọn" %}">
+                <i class="fa fa-remove"></i> {% lang global_delete = "Xóa" %}
+            </button>
+            {% include 'partials/paging.tpl' %}
+        </div><!-- .box-footer -->
+    </div><!-- .box -->
+    </form>
+</div>
+{% endblock %}
+{% block custom_js %}
+{% include 'partials/confirm.tpl' %}
+<script type="text/javascript">
+initCheckAll('#form_multi_update_file', '#chkAllContact', '.chk_contact');
+</script>
+{% endblock custom_js %}

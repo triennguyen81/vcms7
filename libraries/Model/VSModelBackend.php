@@ -34,13 +34,14 @@ class VSModelBackend extends VSModel
     public function __construct()
     {
         if (!$this->__db) {
-            $host       = VSConfig::getDatabase('host', 'backend');
-            $database   = VSConfig::getDatabase('database', 'backend');
-            $username   = VSConfig::getDatabase('username', 'backend');
-            $password   = VSConfig::getDatabase('password', 'backend');
+            $config = VSConfig::getInstance();
+            $host       = $config->getDatabase('host', 'backend');
+            $database   = $config->getDatabase('database', 'backend');
+            $username   = $config->getDatabase('username', 'backend');
+            $password   = $config->getDatabase('password', 'backend');
             $this->__db = VSDatabase::getInstance($host, $database, $username, $password);
         }
-
+        
         parent::__construct($this->__db);
     }
 
@@ -132,7 +133,7 @@ class VSModelBackend extends VSModel
         if ($this->_noCommit === false) {
             $this->end();
         }
-        
+
         if ($this->_entity->hasField('slug')) {
             $pathModel = VSModel::getInstance()->load('Path');
             $pathModel->editPath($oldItem, $item);

@@ -25,8 +25,8 @@ class VSControllerBackend extends VSController
     public function __construct()
     {
         parent::__construct();
-        $this->admin   = VSAdmin::getInstance()->getAuthenticatedAdmin();
-        $this->lang    = VSLanguageBackend::getInstance();
+        $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+        $this->lang  = VSLanguageBackend::getInstance();
 
         $this->view = VSView::getInstance($this);
         $this->view->addGlobal('BASE_ADMIN', BASE_ADMIN);
@@ -86,19 +86,27 @@ class VSControllerBackend extends VSController
         }
 
         if (isset($postData['action_multi_change_order'])) {
-            foreach ($postData['hdId'] as $k => $v) {
-                $model->updateOrder(intval($v), intval($postData['chkOrder'][$k]));
-            }
+            if (isset($postData['hdId']) && !empty($postData['hdId'])) {
+                foreach ($postData['hdId'] as $k => $v) {
+                    $model->updateOrder(intval($v), intval($postData['chkOrder'][$k]));
+                }
 
-            $this->setMessage($this->lang->t('global_multi_change_order_success', "Cập nhập thứ tự thành công."));
+                $this->setMessage($this->lang->t('global_multi_change_order_success', "Cập nhập thứ tự thành công."));
+            } else {
+                $this->setErrors($this->lang->t('global_multi_change_order_empty', "Không có đối tượng nào được chọn để cập nhật thứ tự."));
+            }
         }
 
         if (isset($postData['action_multi_delete'])) {
-            foreach ($postData['chkId'] as $k => $v) {
-                $model->delete($v);
-            }
+            if (isset($postData['chkId']) && !empty($postData['chkId'])) {
+                foreach ($postData['chkId'] as $k => $v) {
+                    $model->delete($v);
+                }
 
-            $this->setMessage($this->lang->t('global_multi_delete_success', "Xóa các đối tượng đã chọn thành công."));
+                $this->setMessage($this->lang->t('global_multi_delete_success', "Xóa các đối tượng đã chọn thành công."));
+            } else {
+                $this->setErrors($this->lang->t('global_multi_delete_empty', "Không có đối tượng nào được chọn để xóa."));
+            }
         }
 
         VSRedirect::to(VSRequest::vs(0) . $urlSuffix);
@@ -143,7 +151,7 @@ class VSControllerBackend extends VSController
 
         try {
             $newValue = $this->model->updateField($id, $name, $value);
-            VSJson::response(array('value'=> $newValue));
+            VSJson::response(array('value' => $newValue));
         } catch (VSException $e) {
             VSJson::response(array(
                 'msg'    => $e->message(),

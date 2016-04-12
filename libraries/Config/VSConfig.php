@@ -21,6 +21,10 @@ class VSConfig {
 		return self::$__instance;
 	}
 
+	public static function destroy() {
+		self::$__instance = null;
+	}
+
 	public function __call($method, $args) {
 		return self::processCall($method, $args);
 	}

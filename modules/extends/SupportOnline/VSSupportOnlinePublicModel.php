@@ -49,11 +49,12 @@ class VSSupportonlinePublicModel extends VSModelPublic
         return $deps;
     }
 
-    public function getAll() {
+    public function getAllByDepartments() {
         $deps = $this->__getDeps();
         $sql = "SELECT sp.*,lo.".$this->_loPrefix."labels_id FROM ".$this->_tableName." sp ".
             "LEFT JOIN ".$this->_loTable." lo ".
             "ON sp.".$this->_primaryKey."=lo.".$this->_loPrefix."item_id ".
+            "WHERE sp.".$this->_fieldPrefix."status=1 ".
             "ORDER BY lo.".$this->_loPrefix."labels_id";
         $data = $this->query($sql);
 
@@ -64,5 +65,19 @@ class VSSupportonlinePublicModel extends VSModelPublic
         }
 
         return $deps;
+    }
+
+    public function getAll() {
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'status' => 1
+        ),"ORDER BY ".$this->_fieldPrefix.'order');
+
+        $items = array();
+        foreach($data as $k => $v) {
+            $item = $this->getEntity($v);
+            $items[$item->getId()] = $item;
+        }
+
+        return $items;
     }
 }
