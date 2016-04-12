@@ -56,7 +56,7 @@ class VSView
             Twig_Autoloader::register();
             try {
                 self::$__loader         = new Twig_Loader_Filesystem($path);
-                self::$__templateEngine = new Twig_Environment(self::$__loader, array('cache' => $cache, 'debug' => true));
+                self::$__templateEngine = new Twig_Environment(self::$__loader, array('cache' => $cache, 'debug' => TEMPLATE_DEBUG));
                 self::$__templateEngine->addExtension(new Twig_Extension_Debug());
             } catch (Exception $e) {
             }
@@ -199,9 +199,10 @@ class VSView
             self::$__titleTag = self::$__title;
         }
         self::addGlobal('TITLETAG', self::$__titleTag);
-
+        // Translate module name if this request is in virutal app
+        $moduleName = VSVirtual::getInstance()->translateView($views[0], $views[1]);
         // load template
-        $template = self::$__templateEngine->loadTemplate(ucfirst($views[0]) . DS . strtolower($views[1]) . VIEW_EXT);
+        $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . strtolower($views[1]) . VIEW_EXT);
         // render template
         echo $template->render($viewData);
     }
