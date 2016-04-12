@@ -33,7 +33,7 @@ class VSSetting extends VSModelBackend
 
         $this->_entity = VSEntity::getInstance()->load($this);
 
-        if (VSDir::exists($this->_settingPath)) {
+        if (!VSDir::exists($this->_settingPath)) {
             @mkdir($this->_settingPath, 0755, true);
         }
     }
