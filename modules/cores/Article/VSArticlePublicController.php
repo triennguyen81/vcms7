@@ -54,7 +54,7 @@ class VSArticlePublicController extends VSControllerPublic
         // Get articles
         $articleIds = array();
         $limit = VSSetting::s('article_category_limit',10);
-        $articles = $this->model->getByCategory(array($id), $limit);
+        $articles = $this->model->getByCategory(array($id), $limit, 0, true);
         $articleIds = array_merge(array_keys($articles),$articleIds);
         // Right sidebar data
         $this->__getSidebarData($articleIds);
