@@ -32,6 +32,10 @@ class VSSetting extends VSModelBackend
         parent::__construct();
 
         $this->_entity = VSEntity::getInstance()->load($this);
+
+        if (VSDir::exists($this->_settingPath)) {
+            @mkdir($this->_settingPath, 0755, true);
+        }
     }
 
     public function checkKeyExist($key)
