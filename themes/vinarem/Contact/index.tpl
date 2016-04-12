@@ -1,0 +1,76 @@
+{% extends 'layout.tpl' %}
+{% block custom_css %}
+{% endblock custom_css %}
+{% block body %}
+<section id="main-page">
+	<div class="container">
+		<div class="row">
+			<div style="margin-bottom: 30px; " class="col-md-5"><!--col-5-->
+				<h3 class="title-contact">Liên hệ</h3>
+			  	<table style="table-layout: fixed; border-color: #ff9900;" border="3" cellpadding="5px">
+				<tbody>
+				<tr>
+				<td style="padding: 5px;" width="width: auto;">
+				<p><span style="font-size: 12pt; color: #000000;"><strong>Địa chỉ: <span style="color: #ff0000;">313</span></strong> Cộng Hòa, P.13, Q.Tân Bình, Tp.HCM</span><br><span style="font-size: 12pt; color: #000000;"><strong>Điện thoại</strong>: (08) 39 485 821</span><br><span style="font-size: 12pt; color: #000000;"><em> - Hotline</em>: 0915 892 895</span><br><span style="font-size: 12pt; color: #000000;"><em> - Tư vấn</em>: 0916 35 35 22</span><br><span style="font-size: 12pt; color: #000000;"><em> - Kinh doanh</em>: 0982 743&nbsp;888</span><br><span style="font-size: 12pt; color: #000000;"><strong>Xưởng sản xuất:<br></strong></span><span style="font-size: 12pt;">&nbsp; &nbsp; -1362 Huỳnh Tấn Phát, P. Phú Mỹ, Q.7, Tp.HCM</span><br><span style="font-size: 12pt;">&nbsp; &nbsp; - Số 4 KCN Tân Bình, Tây Thạnh, Tân Phú, HCM</span><br><span style="font-size: 12pt; color: #000000;"><strong>Tài khoản ngân hàng công ty</strong>: Ngân hàng Vietcombank</span><br><span style="font-size: 12pt; color: #000000;"><em> - Số tài khoản</em>: 0071 000 916 073</span></p>
+				<p><span style="font-size: 12pt; color: #000000;"><strong>Trang chủ</strong>: <span style="color: #0000ff;"><em><strong><a style="color: #0000ff;" title="Rèm cửa - Màn cửa" href="http://www.vinarem.com/" target="_blank">www.vinarem.com</a></strong></em></span></span><br><span style="font-size: 12pt; color: #000000;"><strong>Email</strong>: </span><br><span style="font-size: 12pt; color: #000000;"><em>- Công ty:</em> <span style="color: #0000ff;"><em>vinaremlove@gmail.com</em></span></span><br><span style="font-size: 12pt; color: #000000;"><em>- Đặt hàng:</em> <span style="color: #0000ff;"><em>dathangvinarem@gmail.com</em></span></span></p>
+				<p><span style="color: #000000;"><strong><span style="font-size: 12pt;"> Cảm ơn quý khách đã ghé thăm website VINAREM !</span></strong></span></p>
+				</td>
+				</tr>
+				</tbody>
+				</table>
+		  	</div><!--end col-5-->
+			<div class="col-md-7">
+				<h3 class="title-contact">Gửi liên hệ</h3>
+				<div class="wraper-form"><!--wrapper form-->
+					<div class="row">
+						<div class="col-md-12">
+							<form action="{{ MODULE_URL }}"  method="post">
+								<div class="form-group">
+									<label>Họ tên *</label>
+									<input class="form-control" type="text" />
+								</div>
+								<div class="row">
+									<div class="form-group col-md-6 col-sm-6">
+										<label>Số điện thoại *</label>
+										<input class="form-control" type="text" />
+									</div>
+									<div class="form-group col-md-6 col-sm-6">
+										<label>Email *</label>
+										<input class="form-control" type="text" />
+									</div>
+								</div>
+								<div class="form-group">
+									<label>Tiêu đề *</label>
+									<input class="form-control" type="text" />
+								</div>
+								<div class="form-group">
+									<label>Nội dung *</label>
+									<textarea class="form-control"></textarea>
+								</div>
+								<div class="form-group">
+									<img src="img/captcha.jpg">
+									<a href="#">Tạo mới</a>
+								</div>
+								<div class="form-group">
+									<label>Mã bảo mật *</label>
+									<input class="form-control" type="text" />
+								</div>
+								<div class="form-group">
+									<button type="submit">Gửi đi</button>
+									<button type="reset">Nhập lại</button>
+								</div>
+
+							</form>
+						</div><!--end col 12-->
+					</div><!--end row-->
+				</div><!--end wrap form-->
+			</div><!--end col 7-->
+			<div class='col-md-12'>
+				<div id="gmap">
+					<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3106.3084434838506!2d-77.05723249786116!3d38.87118436380632!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89b7b6df29ed2c27%3A0xaf83d0f8c013532f!2zTOG6p3UgTsSDbSBHw7Nj!5e0!3m2!1svi!2s!4v1459787144859" width="100%" height="450" frameborder="0" style="border:0" allowfullscreen></iframe>
+				</div>
+			</div>
+		</div><!--end row-->
+	</div>
+</section>
+{% endblock body %}

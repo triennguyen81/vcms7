@@ -10,4 +10,8 @@ class VSContactPublicController extends VSControllerPublic
         parent::__construct();
     }
 
+    public function index()
+    {
+        $this->view->make();
+    }
 }
