@@ -1,4 +1,3 @@
-
 {% for fid,file in listFiles %}
 	<div class="thumbnail{{ file.getData('representative') == 2 ? ' file_representative' }}">
         <div class="file_image">

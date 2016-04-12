@@ -32,8 +32,9 @@ class VSFileBackendController extends VSControllerBackend
 
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý file"), 'file');
 
-        $this->__callFromUrl = VSRequest::get('call-from') ? '&call-from=' . VSRequest::get('call-from') : '';
-        $this->view->addGlobal('CALL_FROM_URL', VSRequest::get('call-from'));
+        $this->__callFromUrl = VSRequest::get('call-from') ? ('&call-from=' . VSRequest::get('call-from')) : '';
+        $this->view->addGlobal('CALL_FROM', VSRequest::get('call-from'));
+        $this->view->addGlobal('CALL_FROM_URL', $this->__callFromUrl);
     }
 
     public function types()
@@ -141,7 +142,7 @@ class VSFileBackendController extends VSControllerBackend
     public function index()
     {
         $rootFolder = $this->modelCategory->getModuleRootCategory(VSRequest::vs(0));
-        $isRoot     = 0;
+        $isRoot     = $limit     = 0;
 
         if (VSRequest::vs(2) == 'folder') {
             $indexFolder = $this->modelCategory->getItem(intval(VSRequest::vs(3)));
@@ -175,6 +176,7 @@ class VSFileBackendController extends VSControllerBackend
 
         switch (VSRequest::vs(2)) {
             case 'image':
+                $limit     = VSRequest::vs(3);
                 $listFiles = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png')));
                 break;
             default:
@@ -186,6 +188,7 @@ class VSFileBackendController extends VSControllerBackend
             'listFolder'  => $listFolder,
             'indexFolder' => $indexFolder,
             'isRoot'      => $isRoot,
+            'limit'       => $limit,
         ));
     }
 
@@ -515,18 +518,27 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         if (empty($listFids)) {
-            $itemId = 0;
+            $listDataFile = array();
+        } else {
+            $listDataFile = $this->model->getDataByListIds($objectType, $itemId, $listFids);
         }
 
-        foreach ($listFids as $v) {
-            if (!in_array($v, $listFileIds)) {
-                $listFileIds[] = $v;
+        foreach ($listFileIds as $k => $v) {
+            if (array_key_exists($v, $listDataFile)) {
+                unset($listFileIds[$k]);
+            }
+        }
+
+        if (VSSetting::s("{$objectType}_image_limit", 1) > count($listDataFile)) {
+            $listFileGet = $this->model->getByListIds($listFileIds);
+            foreach ($listFileGet as $k => $v) {
+                $listDataFile[$k] = $v;
             }
         }
 
         $this->view->render('File/list',
             array(
-                'listFiles'  => $this->model->getDataByListIds('', '', $listFileIds),
+                'listFiles'  => $listDataFile,
                 'objectType' => $objectType,
             )
         );

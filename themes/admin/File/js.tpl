@@ -24,39 +24,7 @@ $(document).ready(function(){
 		$('#form_upload_files').submit();
 	});
 
-	$('.file_representative').change(function() {
-		blockPage();
-
-        var dataId = $(this).val();
-
-        var request = $.ajax({
-            url: "{{ MODULE_URL }}ChangeRepresentative/{{ dataUrl }}",
-            method: "POST",
-            data: { dataId : dataId }
-        });
-
-        request.done(function(data) {
-        	var msg = '';
-
-        	if (data == 'true') {
-        		msg = '{{ LANG.t(REQUEST.vs(0) ~ '_data_change_representative_sucess', 'Thay đổi file đại diện thành công') }}';
-        		notie.alert(1, msg, 3);
-        	} else {
-        		notie.alert(3,data,3);
-        	}
-        });
-
-        request.fail(function( jqXHR, textStatus ) {
-            notie.alert(3, "Request failed: " + textStatus, 3);
-        });
-
-        unBlockPage();
-
-		$('.tr_representative').removeClass('tr_representative');
-		$(this).parent().parent().addClass('tr_representative');
-	});
-
-	{% if CALL_FROM_URL == 'rte' %}
+	{% if CALL_FROM == 'rte' %}
 		$('.apply_img').click(function(){
 	        var img_url = $(this).attr('data-img-url');
 	        var dialogArguments = top.tinymce.activeEditor.windowManager.getParams();
@@ -67,17 +35,21 @@ $(document).ready(function(){
 	    });
 	{% endif %}
 
-	{% if CALL_FROM_URL == 'form' %}
+	{% if CALL_FROM == 'form' %}
 	    $('#btn_select_file').click(function(){
 	    	var listFileIds = document.getElementsByName('chkId[]');
 	    	var listFileChecked = [];
 
-	    	for (i = 0; i < listFileIds.length; i++) {
-		        if (listFileIds[i].type == "checkbox" && listFileIds[i].checked) {
+	    	if (!listFileIds.length) {
+				listFileIds = document.getElementsByName('chkId');
+			}
+
+			for (i = 0; i < listFileIds.length; i++) {
+		        if ((listFileIds[i].type == "checkbox" || listFileIds[i].type == "radio") && listFileIds[i].checked) {
 		            listFileChecked.push(listFileIds[i]);
 		        }
 		    }
-
+		    // console.log(listFileChecked);
 	        parent.showListFiles(listFileChecked);
 	    });
 	{% endif %}

@@ -8,13 +8,7 @@ class VSFileEntity extends VSEntity
     private $__lang;
     private static $__instance = null;
     private $__imageExts       = array();
-    private $__title           = '';
-    private $__description     = '';
-    private $__alt             = '';
-    private $__url             = '';
-    private $__representative  = '';
-    private $__order           = '';
-    private $__item_id         = '';
+    private $__data            = array();
 
     /**
      * GetInstance
@@ -39,28 +33,31 @@ class VSFileEntity extends VSEntity
 
     public function init($data = array(), $dataFieldPrefix = '')
     {
+        parent::init($data);
+
+        $this->__data = array();
+
         if (!empty($dataFieldPrefix)) {
             foreach ($data as $k => $v) {
-                if (!$this->hasField($k)) {
-                    $this->setData(str_replace($dataFieldPrefix, '', $k), $v);
+                $key = str_replace($dataFieldPrefix, '', $k);
+                if (!$this->hasField($key)) {
+                    $this->setData($key, $v);
                 }
             }
         }
 
-        return parent::init($data);
+        return $this;
     }
 
     public function setData($key, $value)
     {
-        if (property_exists($this, "__$key")) {
-            $this->{"__$key"} = $value;
-        }
+        $this->__data[$key] = $value;
     }
 
     public function getData($key)
     {
-        if (property_exists($this, "__$key")) {
-            return $this->{"__$key"};
+        if (array_key_exists($key, $this->__data)) {
+            return $this->__data[$key];
         }
 
         return null;

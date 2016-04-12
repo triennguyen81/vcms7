@@ -159,8 +159,12 @@ $('body').on('click', '.delete_file_data', function() {
         if (data == 'true') {
             obj.parents('.thumbnail').remove();
             var msg = '{% lang file_data_delete_sucess = "Xóa file thành công" %}';
-
             notie.alert(1, msg, 3);
+
+            // Reload page when delete all file
+            if (!$('#list_files .thumbnail').length) {
+                location.reload();
+            }
         } else {
             notie.alert(3, data, 3);
         }
@@ -178,7 +182,7 @@ function showListFiles(listFileIds)
     var arrTmp = [];
 
     for (i = 0; i < listFileIds.length; i++) {
-        if (listFileIds[i].type == "checkbox") {
+        if (listFileIds[i].type == "checkbox" || listFileIds[i].type == "radio") {
             arrTmp.push(listFileIds[i].value);
         }
     }
