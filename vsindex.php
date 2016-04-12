@@ -6,6 +6,11 @@
 
 //Define CMS
 define('VS_VCMS', true);
+$startTime = microtime();
+function td() {
+    global $startTime;
+    echo ((microtime() - $startTime)*1000);exit();
+}
 //Load main file
 require 'main.php';
 VSPath::getInstance()->check();
