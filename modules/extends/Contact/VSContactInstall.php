@@ -36,7 +36,7 @@ class VSContactInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Thông tin liên hệ', 'contact')->setIcon('support')
+        $this->addMenu('Thông tin liên hệ', 'contact')->setIcon('envelope')
         ;
 
         // Table schema

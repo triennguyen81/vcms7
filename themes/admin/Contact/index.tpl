@@ -11,7 +11,9 @@
         <div class="box-body table-responsive no-padding">
             <table class="table table-responsive table-hover table-striped">
                 <tr>
-                    <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
+                    <th style="width: 20px">
+                        <input id="chkAllContact" name="chkAll" class="minimal" type="checkbox">
+                    </th>
                     <th>{% lang global_name = 'Tên' %}</th>
                     <th>{% lang global_name = 'Số điện thoại' %}</th>
                     <th>{% lang global_email = 'Email' %}</th>
@@ -21,7 +23,7 @@
                 {% for item in items %}
                     <tr>
                         <td>
-                            <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ type.getId }}">
+                            <input name="chkId[]" class="minimal chk_contact" type="checkbox" value="{{ type.getId }}">
                         </td>
                         <td>{{ item.getName }}</td>
                         <td>{{ item.getPhone }}</td>
@@ -40,6 +42,7 @@
             <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = "Xóa hết các mục đã chọn" %}">
                 <i class="fa fa-remove"></i> {% lang global_delete = "Xóa" %}
             </button>
+            {% include 'partials/paging.tpl' %}
         </div><!-- .box-footer -->
     </div><!-- .box -->
     </form>
@@ -48,6 +51,6 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
-initCheckAll('#form_multi_update_file', '#chkAllFile', '.chkFile');
+initCheckAll('#form_multi_update_file', '#chkAllContact', '.chk_contact');
 </script>
 {% endblock custom_js %}
