@@ -25,20 +25,20 @@ class VSBannerPublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-        $this->model         = VSModel::getInstance()->load("Banner");
-        $this->modelCategory = VSModel::getInstance()->load("Category");
+        $this->model = VSModel::getInstance()->load("Banner");
+        // $this->modelCategory = VSModel::getInstance()->load("Category");
     }
 
     public function category()
     {
         $slug = $this->request->vs(2);
 
-        $products = $this->modelCategory->getItemsBySlug("Banner", $slug);
-        $items    = array();
+        // $products = $this->modelCategory->getItemsBySlug("Banner", $slug);
+        $items = array();
 
-        foreach ($products as $key => $row) {
-            $items[] = $row['categories_objects_item_id'];
-        }
+        // foreach ($products as $key => $row) {
+        //     $items[] = $row['categories_objects_item_id'];
+        // }
 
         $products = array();
         foreach ($items as $key => $row) {
@@ -46,7 +46,7 @@ class VSBannerPublicController extends VSControllerPublic
         }
 
         $this->view->make(array(
-            'list' => $products
+            'list' => $products,
         ));
     }
 
