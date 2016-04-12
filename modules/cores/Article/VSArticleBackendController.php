@@ -47,7 +47,7 @@ class VSArticleBackendController extends VSControllerBackend
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $this->view->render('Article/form', array(
             'categories'     => $categories,
-            'fileObjectType' => VSVirtual::getInstance()->translatePath($this->request->vs(0)),
+            'fileObjectType' => VSVirtual::getInstance()->revertPath($this->request->vs(0)),
             'fileItemId'     => '',
             'settingGroup'   => $this->request->vs(0),
         ));
@@ -195,7 +195,7 @@ class VSArticleBackendController extends VSControllerBackend
                 'data'           => $data,
                 'edit'           => true,
                 'listFiles'      => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
-                'fileObjectType' => VSVirtual::getInstance()->translatePath($this->request->vs(0)),
+                'fileObjectType' => VSVirtual::getInstance()->revertPath($this->request->vs(0)),
                 'fileItemId'     => $id,
                 'settingGroup'   => $this->request->vs(0),
             ));
