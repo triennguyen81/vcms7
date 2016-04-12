@@ -4,7 +4,8 @@
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  */
 
-class VSModule extends VSModelBackend {
+class VSModule extends VSModelBackend
+{
     protected $_tableName   = TABLE_PREFIX . 'modules';
     protected $_primaryKey  = 'modules_id';
     protected $_fieldPrefix = 'modules_';
@@ -18,9 +19,15 @@ class VSModule extends VSModelBackend {
      * @param $className (string) - Specified class name to get module URI.
      * @return string - URI of module.
      */
-    public static function getURI($className = "") {
+    public static function getURI($className = "")
+    {
         $moduleName = self::parse($className);
-        return VS_URI . strtolower($moduleName);
+
+        if (defined('VS_ADMIN')) {
+            return VS_URI . strtolower($moduleName);
+        }
+
+        return strtolower($moduleName);
     }
 
     /**
@@ -31,17 +38,25 @@ class VSModule extends VSModelBackend {
     public static function getPath($className = '')
     {
         $moduleName = self::parse($className);
-        if(empty($moduleName)) return false;
+        if (empty($moduleName)) {
+            return false;
+        }
 
-        $coreModules    = self::getCores();
+        $coreModules = self::getCores();
         if (!empty($coreModules) && is_array($coreModules) && in_array($moduleName, $coreModules)) {
             $path = VS_CORE_PATH . $moduleName . DS;
-            if(VSFile::exists($path)) return $path;
-            else return false;
+            if (VSFile::exists($path)) {
+                return $path;
+            } else {
+                return false;
+            }
+
         }
 
         $path = VS_EXTEND_PATH . $moduleName . DS;
-        if(VSFile::exists($path)) return $path;
+        if (VSFile::exists($path)) {
+            return $path;
+        }
 
         return false;
     }
@@ -67,10 +82,13 @@ class VSModule extends VSModelBackend {
      * Getting list of modules that allowed to be alias.
      * @return array - list of alias modules.
      */
-    public static function getAlias() {
-        if(!empty(self::$__decodedJson)) return self::$__decodedJson['allow_alias'];
+    public static function getAlias()
+    {
+        if (!empty(self::$__decodedJson)) {
+            return self::$__decodedJson['allow_alias'];
+        }
 
-        $modules        = VSJson::decodeFile(self::$_jsonName);
+        $modules             = VSJson::decodeFile(self::$_jsonName);
         self::$__decodedJson = $modules;
 
         return $modules['allow_alias'];
@@ -80,10 +98,13 @@ class VSModule extends VSModelBackend {
      * Getting list of core modules.
      * @return array - list of core modules.
      */
-    public static function getCores() {
-        if(!empty(self::$__decodedJson)) return self::$__decodedJson['modules_cores'];
+    public static function getCores()
+    {
+        if (!empty(self::$__decodedJson)) {
+            return self::$__decodedJson['modules_cores'];
+        }
 
-        $modules        = VSJson::decodeFile(self::$_jsonName);
+        $modules             = VSJson::decodeFile(self::$_jsonName);
         self::$__decodedJson = $modules;
 
         return $modules['modules_cores'];
@@ -94,24 +115,25 @@ class VSModule extends VSModelBackend {
      * @param $moduleClass (string) - Module name to check.
      * @return boolean - result if module is valid for public.
      */
-     public static function publicCheck($moduleClass="") {
-         if (empty($moduleClass)) {
-             return false;
-         }
+    public static function publicCheck($moduleClass = "")
+    {
+        if (empty($moduleClass)) {
+            return false;
+        }
 
-         $result = self::getInstance()->count(
-             self::getInstance()->_fieldPrefix."class=".
-             self::getInstance()->doQuote(ucfirst($moduleClass)).
-             " AND ".self::getInstance()->_fieldPrefix."is_public=1".
-             " AND ".self::getInstance()->_fieldPrefix."status=1"
-         );
+        $result = self::getInstance()->count(
+            self::getInstance()->_fieldPrefix . "class=" .
+            self::getInstance()->doQuote(ucfirst($moduleClass)) .
+            " AND " . self::getInstance()->_fieldPrefix . "is_public=1" .
+            " AND " . self::getInstance()->_fieldPrefix . "status=1"
+        );
 
-         if ($result > 0) {
-             return true;
-         }
+        if ($result > 0) {
+            return true;
+        }
 
-         return false;
-     }
+        return false;
+    }
 
     /**
      * Checking if a module is installed.
@@ -125,7 +147,7 @@ class VSModule extends VSModelBackend {
         }
 
         $result = self::getInstance()->count(
-            self::getInstance()->_fieldPrefix."class=".self::getInstance()->doQuote(ucfirst($moduleClass)));
+            self::getInstance()->_fieldPrefix . "class=" . self::getInstance()->doQuote(ucfirst($moduleClass)));
 
         if ($result > 0) {
             return true;
@@ -147,9 +169,10 @@ class VSModule extends VSModelBackend {
         return self::$__instance;
     }
 
-	public function __construct() {
-		parent::__construct();
+    public function __construct()
+    {
+        parent::__construct();
         // No need entity here
-		// $this->_entity = VSEntity::getInstance()->load($this);
-	}
+        // $this->_entity = VSEntity::getInstance()->load($this);
+    }
 }

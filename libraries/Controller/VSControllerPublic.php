@@ -26,10 +26,10 @@ class VSControllerPublic extends VSController
         $this->module = VSModel::getInstance()->load('VSModuleModel');
         $this->lang   = VSLanguagePublic::getInstance();
 
-        $publicTheme        = $this->setting->s('global_public_theme', 'public');
-        $publicThemePath    = VS_THEME_PATH . $publicTheme . '/';
-        $publicThemeUrl     = BASE_URL . 'themes/' . $publicTheme . '/';
-        $this->view         = VSView::getInstance($this, $publicThemePath);
+        $publicTheme     = $this->setting->s('global_public_theme', 'public');
+        $publicThemePath = VS_THEME_PATH . $publicTheme . '/';
+        $publicThemeUrl  = BASE_URL . 'themes/' . $publicTheme . '/';
+        $this->view      = VSView::getInstance($this, $publicThemePath);
 
         $this->view->addGlobal('BASE_URL', BASE_URL);
         $this->view->addGlobal('PUBLIC_THEME_URL', $publicThemeUrl);
@@ -44,7 +44,7 @@ class VSControllerPublic extends VSController
         $this->view->addGlobal('MENU', $this->menu);
         // Just for debuging
         //$this->menu->render('topmenu');
-        require_once VS_THEME_PATH.$publicTheme.DS."VSThemeLoader".PHP_EXT;
+        require_once VS_THEME_PATH . $publicTheme . DS . "VSThemeLoader" . PHP_EXT;
         $publicLoader = VSThemeLoader::getInstance();
         $publicLoader->globalLoad($this);
     }
