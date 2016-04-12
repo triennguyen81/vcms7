@@ -2,7 +2,7 @@
 <div class="support-online">
     <h3>HỖ TRỢ TRỰC TUYẾN</h3>
     <div class="support-content">
-    {% for dep in listSupportOnline %}
+    {% for dep in listSupportonline %}
         <h4>{{ dep.getTitle }}</h4>
         {% if dep.hasItem %}
             {% for item in dep.getItems %}

@@ -56,7 +56,7 @@ class VSTaginputNode extends \Twig_Node
         $html = '
         <div class="form-group">
             <label for="'.$key.'">'.$lang->t('tag_form_input',"Thẻ nội dung").'</label>
-            <input type="text" class="tagInput form-control" id="'.$key.'" name="'.$key.'" placeholder="'.$lang->t('tag_form_placeholder',"Nhập vào thẻ hoặc chọn bên dưới").'" value="'.$tagsString.'" />
+            <textarea class="tagInput form-control" id="'.$key.'" name="'.$key.'" placeholder="'.$lang->t('tag_form_placeholder',"Nhập vào thẻ hoặc chọn bên dưới").'">'.$tagsString.'</textarea>
             '.VSString::implode(", ", $tag->getPopular(),$popularFormat).'
         </div>
         ';

@@ -9,6 +9,10 @@ class VSArticleEntity extends VSEntity
     protected $_lang;
     private $__tagNames = array();
 
+    public function unixTime() {
+        return strtotime($this->getPublishedAt());
+    }
+
     public function publicPublishedTime() {
         return date(VSSetting::s('article_public_published_time',"d/m/Y"),strtotime($this->getPublishedAt()));
     }

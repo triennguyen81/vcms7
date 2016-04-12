@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSSupportOnlineModel
+ * Class VSSupportonlineModel
  */
 
-class VSSupportOnlineModel extends VSModelBackend
+class VSSupportonlineModel extends VSModelBackend
 {
     protected $_tableName     = TABLE_PREFIX . 'support_online';
     protected $_primaryKey    = 'support_online_id';

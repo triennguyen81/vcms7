@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSSupportOnlineInstall
+ * Class VSSupportonlineInstall
  */
 
 class VSEmailInstall extends VSInstaller implements VSInstallerInterface

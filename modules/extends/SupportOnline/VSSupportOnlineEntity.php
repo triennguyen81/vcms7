@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSSupportOnlineEntity
+ * Class VSSupportonlineEntity
  */
 
-class VSSupportOnlineEntity extends VSEntity {
+class VSSupportonlineEntity extends VSEntity {
     protected $_labelIds      = array();
     protected $_labels       = array();
 

@@ -28,6 +28,9 @@ body {
 h1,h2,h3,h3,h3,h5,h6{
     margin:0px;
 }
+h5 {
+    font-size: 16px;
+}
 a{
     color:#323232;
     text-decoration: none;
@@ -337,19 +340,19 @@ a:hover,a:active,a:focus{
     text-align: justify;
     font-size: 12px;
 }
-
 /* ---- Content ---- */
 #main .col-md-8,
 #main .col-md-4 {
     padding-top: 15px;
     padding-bottom: 15px;
 }
-#main h3 { padding-bottom: 15px; }
-#main .first-post img {
+#main-home h2 { padding-bottom: 15px; }
+#main-home .first-post img {
     max-width: 100%;
     height: auto;
 }
-
+#main-home h3 { font-size: 22px; }
+#main-home figure { padding: 0 0 15px; }
 .content-wrap { padding: 15px; }
 /* ---- Article Category ----*/
 #article-category {
@@ -431,16 +434,20 @@ a:hover,a:active,a:focus{
 #right-article {
     padding-top: 30px;
 }
-#right-article a {
+#right-article a,
+#home-consulting a {
     color: #289dcc;
 }
-#right-article figure {
+#right-article figure,
+#home-consulting figure {
     padding-right: 10px;
     float: left;
 }
-#right-article article {
+#right-article article,
+#home-consulting article {
     clear: both;
 }
+
 #right-article h3 {
     padding: 0 0 5px;
     border-bottom: 2px solid #289dcc;

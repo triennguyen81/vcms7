@@ -9,7 +9,7 @@
                 <div id="top">
                     <span id="hotline">{% lang home_hotline = 'Hotline' %}: <span>{% setting global_hotline = "0915 892 895" %}</span></span>
                     <div class="support">
-                        {% for key, support in listSupportOnline %}
+                        {% for key, support in listSupportonline %}
                         <a href="skype:{{ support.getYahoo }}"><img src="{{PUBLIC_ASSETS_URL}}/img/yahoo.png"></a>
                         <a href="skype:{{ support.getSkype }}"><img src="{{PUBLIC_ASSETS_URL}}/img/skype.png"></a>
                         {% endfor %}
