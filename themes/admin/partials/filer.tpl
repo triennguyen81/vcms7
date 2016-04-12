@@ -150,7 +150,7 @@ function showListFiles(listFileIds)
         }
     }
 
-    if (arrTmp.length > 1) {
+    if (arrTmp.length > 0) {
         var request = $.get(
             "{{ REQUEST.r }}file/getList",
             {
