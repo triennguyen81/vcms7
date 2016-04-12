@@ -42,7 +42,8 @@ class VSControllerPublic extends VSController
 
         $this->menu = VSMenu::getInstance();
         $this->view->addGlobal('MENU', $this->menu);
-
+        // Just for debuging
+        //$this->menu->render('topmenu');
         require_once VS_THEME_PATH.$publicTheme.DS."VSThemeLoader".PHP_EXT;
         $publicLoader = VSThemeLoader::getInstance();
         $publicLoader->globalLoad($this);

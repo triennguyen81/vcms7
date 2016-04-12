@@ -31,19 +31,5 @@
 </div>
 {% endblock %}
 {% block rightsidebar %}
-<div class="col-md-4">
-    <div id="category-right">{{ category.render('news') }}</div>
-    <div id="right-article">
-        <h3>{% lang article_hot_news = "TIN TỨC & SỰ KIỆN NỔI BẬT" %}</h3>
-        {% for article in recentByCategories %}
-        <article>
-            <figure>
-                <img src="{{ listFiles[article.getId].getImageThumbUrl(60,60) }}" />
-            </figure>
-            <h4><a href="{{ BASE_URL }}{{ article.getItemSlug }}">{{ article.getTitle }}</a></h4>
-        </article>
-        {% endfor %}
-    </div>
-    {% include 'SupportOnline/block.tpl' %}
-</div>
+{% include 'Article/rightsidebar.tpl' %}
 {% endblock %}

@@ -11,27 +11,11 @@ class VSMenu extends VSBinaryTree {
     private static $__instance = null;
 	private $__menuCachePath = VS_CACHE_PATH."menus".DS;
 
-    public function getMenuByKey($menuKey = "", $autoCreate=false) {
-        if(empty($menuKey)) throw new VSException(__METHOD__." - No key specified to get menu");
-
-		$rootId = $this->_getRoot();
-        $menuData = $this->get(array(), array(
-						$this->_fieldPrefix.'key' => $menuKey,
-						$this->_fieldPrefix.'parent_id' => $rootId
-					));
-        if(empty($menuData)) throw new VSException(__METHOD__." - Menu does not exist with specified key");
-
-        $menu = clone $this->_entity->init(current($menuData));
-        $this->_items[$menu->getId()] = $menu;
-
-        return $menu;
-    }
-
     public function render($menuName="",$templateName="") {
 		$menuKey = strtolower(preg_replace('~[^a-z0-9]+~i', '', $menuName));
 
 		$cacheSetting = intval(VSSetting::s('menu_cache',1));
-		
+
 		if($cacheSetting)
 		{
 			$fileCachePath = $this->__menuCachePath.$menuKey.".html";
@@ -43,7 +27,7 @@ class VSMenu extends VSBinaryTree {
 		}
 
         try {
-            $menu = $this->getMenuByKey($menuKey,true);
+            $menu = $this->_getByKey($menuKey,true);
             $levels = $this->_getLevels($menu->getId());
 
 			$menuItems = array();

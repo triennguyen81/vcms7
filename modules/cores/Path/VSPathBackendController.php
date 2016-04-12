@@ -63,7 +63,7 @@ class VSPathBackendController extends VSControllerBackend
             $alias = $newInput;
 
             try {
-                $this->validate($real, $alias);
+                $this->model->validate($real, $alias);
             } catch (VSException $e) {
                 $this->view->render('Path/alias', array(
                     'list'       => $list,

@@ -33,6 +33,22 @@ class VSBinaryTree extends VSModelBackend
             $this->_currentLang = VSLanguagePublic::getInstance()->getLanguage()->getCode();
     }
 
+    protected function _getByKey($key = "", $autoCreate=false) {
+        if(empty($key)) throw new VSException(__METHOD__." - No key specified to get menu");
+
+		$rootId = $this->_getRoot();
+        $data = $this->get(array(), array(
+						$this->_fieldPrefix.'key' => $key,
+						$this->_fieldPrefix.'parent_id' => $rootId
+					));
+        if(empty($data)) throw new VSException(__METHOD__." - Menu does not exist with specified key");
+
+        $item = clone $this->_entity->init(current($data));
+        $this->_items[$item->getId()] = $item;
+
+        return $item;
+    }
+
     /**
      * Get root item in Binary Tree, considered as language node.
      * @return int - id of root
@@ -271,12 +287,11 @@ class VSBinaryTree extends VSModelBackend
 
         $itemsInPath = array();
         foreach ($data as $k => $v) {
-            $treeItem = clone $this->_entity->init($v);
-            if($treeItem->isRoot()) continue;
-            $itemsInPath[$treeItem->getId()] = $treeItem;
+            $item = clone $this->_entity->init($v);
+            if($item->isRoot()) continue;
+            $itemsInPath[$item->getId()] = $item;
+            $this->_items[$item->getId()] = $item;
         }
-
-        $this->_items = array_merge($itemsInPath,$this->_items);
 
         return $itemsInPath;
     }
@@ -520,7 +535,7 @@ class VSBinaryTree extends VSModelBackend
             $this->_fieldPrefix . "right"     => $parentRight + 1,
         );
         // Make sure $data doesn't have protect fields to damage the tree structure
-        //$data         = $this->__protectFields($data);
+        $data         = $this->__protectFields($data);
         $treeItemData = array_merge($treeItemData, $data);
         $itemId       = $this->insert($treeItemData);
         if (!$itemId) {

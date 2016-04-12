@@ -98,7 +98,7 @@ class VSArticleBackendController extends VSControllerBackend
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->make(array(
+            $this->view->render('Article/form', array(
                 'data'       => $this->model->getEntity($this->request->post()),
                 'list'       => $list,
                 'paging'     => $paging,
@@ -111,7 +111,7 @@ class VSArticleBackendController extends VSControllerBackend
         if (empty($categoryIds)) {
             $msg = $this->lang->t('articles_add_no_category', "Bạn chưa chọn danh mục nào");
             $this->setErrors($msg);
-            $this->view->make(array(
+            $this->view->render('Article/form',array(
                 'data'       => $this->model->getEntity($this->request->post()),
                 'list'       => $list,
                 'paging'     => $paging,
@@ -133,7 +133,7 @@ class VSArticleBackendController extends VSControllerBackend
             VSRedirect::to('article');
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->make(array(
+            $this->view->render('Article/form',array(
                 'data'       => $this->model->getEntity($data),
                 'list'       => $list,
                 'paging'     => $paging,
@@ -190,7 +190,7 @@ class VSArticleBackendController extends VSControllerBackend
             $data       = $this->model->getItem($id);
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
-            $this->view->render('article/form', array(
+            $this->view->render('Article/form', array(
                 'categories'     => $categories,
                 'data'           => $data,
                 'edit'           => true,
@@ -223,7 +223,7 @@ class VSArticleBackendController extends VSControllerBackend
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('article/index', array(
+            $this->view->render('Article/form', array(
                 'data'       => $this->model->getEntity($this->request->post()),
                 'list'       => $list,
                 'categories' => $categories,
@@ -237,7 +237,7 @@ class VSArticleBackendController extends VSControllerBackend
         if (empty($categoryIds)) {
             $msg = $this->lang->t('article_add_no_category', "Bạn chưa chọn danh mục nào");
             $this->setErrors($msg);
-            $this->view->render('Article/index', array(
+            $this->view->render('Article/form', array(
                 'data'       => $this->model->getEntity($this->request->post()),
                 'list'       => $list,
                 'paging'     => $paging,
@@ -263,7 +263,7 @@ class VSArticleBackendController extends VSControllerBackend
             VSRedirect::to('article');
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->render('article/index', array(
+            $this->view->render('Article/form', array(
                 'data'       => $data,
                 'list'       => $list,
                 'categories' => $categories,

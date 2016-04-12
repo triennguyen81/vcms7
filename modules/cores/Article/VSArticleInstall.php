@@ -47,7 +47,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('articles')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
                 ->addColumn('slug')->setVarchar(128)->addComment('Slug Bài viết')
-                ->addColumn('intro')->setVarchar(128)->addComment('Intro Bài viết')
+                ->addColumn('intro')->setVarchar(512)->addComment('Intro Bài viết')
                 ->addColumn('content')->setText()->addComment('Nội dung Bài viết')
                 ->addColumn('title_tag')->setVarchar(128)->addComment('Tag tiêu đề Bài viết')
                 ->addColumn('keyword')->setVarchar(255)->addComment('Từ khóa Bài viết')
