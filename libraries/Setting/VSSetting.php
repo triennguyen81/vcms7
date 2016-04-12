@@ -7,12 +7,12 @@ require_once VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_
 
 class VSSetting extends VSModelBackend
 {
-    protected $_tableName        = TABLE_PREFIX . 'settings';
-    protected $_primaryKey       = 'settings_id';
-    protected $_fieldPrefix      = 'settings_';
-    private static $__settings   = array();
-    private static $__instance   = null;
-    private static $_settingPath = VS_CONFIG_PATH . 'setting' . DS;
+    protected $_tableName         = TABLE_PREFIX . 'settings';
+    protected $_primaryKey        = 'settings_id';
+    protected $_fieldPrefix       = 'settings_';
+    private static $__settings    = array();
+    private static $__instance    = null;
+    private static $__settingPath = VS_CONFIG_PATH . 'setting' . DS;
 
     /**
      * getInstance
@@ -33,8 +33,8 @@ class VSSetting extends VSModelBackend
 
         $this->_entity = VSEntity::getInstance()->load($this);
 
-        if (!VSDir::exists($this->_settingPath)) {
-            @mkdir($this->_settingPath, 0755, true);
+        if (!VSDir::exists(self::$__settingPath)) {
+            @mkdir(self::$__settingPath, 0755, true);
         }
     }
 
@@ -70,7 +70,7 @@ class VSSetting extends VSModelBackend
             return self::$__settings[$groupKey][$key];
         }
 
-        $groupFile = self::$_settingPath . $groupKey . INI_EXT;
+        $groupFile = self::$__settingPath . $groupKey . INI_EXT;
 
         // Check if the group file not exist
         if (is_file($groupFile) && file_exists($groupFile)) {
@@ -132,7 +132,7 @@ class VSSetting extends VSModelBackend
             return;
         }
 
-        $groupFile = self::$_settingPath . $groupKey . INI_EXT;
+        $groupFile = self::$__settingPath . $groupKey . INI_EXT;
         // ddd($key, $value, $groupKey, self::$__settings[$groupKey][$key], $groupFile);
         // Check if the group file not exist
         if (!VSFile::exists($groupFile)) {
@@ -150,7 +150,7 @@ class VSSetting extends VSModelBackend
     public function removeCacheFile($key)
     {
         $groupKey  = strstr($key, '_', true);
-        $groupFile = self::$_settingPath . $groupKey . INI_EXT;
+        $groupFile = self::$__settingPath . $groupKey . INI_EXT;
 
         // Check if the group file not exist
         if (!VSFile::exists($groupFile)) {
