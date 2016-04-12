@@ -127,56 +127,30 @@ class VSView
             $functionName = str_replace($value, "", $functionName);
         }
         $moduleName = VSModule::parse($className);
-        $baseModule = VSModule::getURI(VSRequest::vs(0));
-        VSSession::set('MODULE_NAME', strtolower($moduleName));
-        self::addGlobal('BASE_MODULE', $baseModule);
-        if (defined('VS_ADMIN')) {
-            self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
-        } else {
-            self::addGlobal('MODULE_URL', BASE_URL . $baseModule . SLASH);
-        }
-        self::addGlobal('BASE_ACTION', $functionName);
+        // Commented by Tony Nguyen
+        // $baseModule = VSModule::getURI(VSRequest::vs(0));
+        // VSSession::set('MODULE_NAME', strtolower($moduleName));
+        // self::addGlobal('BASE_MODULE', $baseModule);
 
-        // Check if there is any message need to render
-        if ($errors = VSSessionFlash::get('errors')) {
-            self::addGlobal('ERRORS', $errors);
-        }
+        // self::addGlobal('BASE_ACTION', $functionName);
 
-        if ($msg = VSSessionFlash::get('message')) {
-            self::addGlobal('MESSAGE', $msg);
-        }
-        // Adding breadcrumb
-        self::addGlobal('BREADCRUMB', self::$__breadcrumb);
-
-        if (empty(self::$__title)) {
-            if (defined('VS_VCMS')) {
-                self::$__title = VSSetting::s('home_title', 'Viet Solution');
-            }
-        }
-        self::addGlobal('TITLE', self::$__title);
-
-        if (empty(self::$__titleTag)) {
-            self::$__titleTag = self::$__title;
-        }
-        self::addGlobal('TITLETAG', self::$__titleTag);
-        // load template
-        // Translate module name if this request is in virutal app
-        $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
-        $template   = self::$__templateEngine->loadTemplate($moduleName . DS . $functionName . VIEW_EXT);
-        // render template
-        echo $template->render($viewData);
+        $this->__doOutput($moduleName,$functionName,$viewData);
     }
 
     public function render($viewFile, $viewData = array())
     {
         $views = explode("/", $viewFile);
+        $this->__doOutput($views[0],$views[1],$viewData);
+    }
 
+    private function __doOutput($moduleName,$functionName,$viewData) {
         $baseModule = VSModule::getURI(VSRequest::vs(0));
         if (defined('VS_ADMIN')) {
             self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
         } else {
             self::addGlobal('MODULE_URL', BASE_URL . BASE_INDEX . $baseModule . SLASH);
         }
+
         // Check if there is any message need to render
         if ($errors = VSSessionFlash::get('errors')) {
             self::addGlobal('ERRORS', $errors);
@@ -200,13 +174,12 @@ class VSView
         }
         self::addGlobal('TITLETAG', self::$__titleTag);
         // Translate module name if this request is in virutal app
-        $moduleName = VSVirtual::getInstance()->translateView($views[0], $views[1]);
+        $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
         // load template
-        $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . strtolower($views[1]) . VIEW_EXT);
+        $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . strtolower($functionName) . VIEW_EXT);
         // render template
         echo $template->render($viewData);
     }
-
     /**
      * Similar to render, but accepts an array of separate views to render between the header and footer. Use like
      * the following: $this->view->renderMulti(array('help/index', 'help/banner'));
