@@ -38,7 +38,7 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Banner', 'banner')->setIcon('shopping-cart')
-        //  ->addMenu('Danh mục', 'category/index/banner')->setIcon('folder-o')
+         ->addMenu('Danh mục', 'category/index/banner')->setIcon('folder-o')
             ->addMenu('Danh sách', 'banner/index')->setIcon('list');
         // Adding settings
 

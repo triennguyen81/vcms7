@@ -20,12 +20,16 @@
                     <label for="banners_title">{% lang banners_title = 'Tiêu đề' %} <small class="label bg-red">{% lang banners_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="form-control inputSlug" id="banners_title" name="banners_title" placeholder="" value="{{ data.getTitle }}">
                 </div>
+                <div class="form-group">
+                    <label for="banners_title">{% lang banners_url = 'Url' %} <small class="label bg-red">{% lang banners_required = 'Bắt buộc' %}</small></label>
+                    <input type="text" class="form-control inputSlug" id="banners_title" name="banners_url" placeholder="" value="{{ data.getUrl }}">
+                </div>
 
-               <!--<div class="form-group">
+               <div class="form-group">
                     <label>{% lang banners_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang banners_required = 'Bắt buộc' %}</small></label>
                     {% set catprefix = 'banners_' %}
                     {% include 'banner/checklist.tpl' %}
-                </div>-->
+                </div>
                <!-- <div class="form-group">
                     <label for="banners_content">{% lang products_content = 'Nội dung' %}</label>
                     <textarea rows="3" class="form-control vcms-rte" id="banners_content" name="banners_content" placeholder="">{{ data.getContent }}</textarea>

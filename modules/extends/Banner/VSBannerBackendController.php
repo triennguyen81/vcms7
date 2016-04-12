@@ -23,17 +23,20 @@ class VSBannerBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+        $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
     }
 
     public function index()
     {
         $list       = $this->model->getAll();
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $outputData = array(
             'list'                   => $list,
             'fileObjectType'         => VSVirtual::getInstance()->revertPath($this->request->vs(0)),
             'fileItemId'             => '',
             'settingGroup'           => $this->request->vs(0),
             'listFileRepresensative' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
+            'listCategory'             => $categories,
 
         );
         $this->view->make($outputData);
