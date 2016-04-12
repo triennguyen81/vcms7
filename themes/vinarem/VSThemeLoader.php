@@ -34,7 +34,7 @@ class VSThemeLoader {
         }
 
         $supportOnlineModel = VSModel::getInstance()->load('VSSupportonlineModel');
-        $controller->view->addGlobal('listSupportonline', $supportOnlineModel->getAllPublic());
+        $controller->view->addGlobal('listSupportonline', $supportOnlineModel->getAll());
     }
 
     public function home($controller) {
