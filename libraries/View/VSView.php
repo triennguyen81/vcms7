@@ -76,6 +76,10 @@ class VSView
      */
     public static function addNav($title, $path = "", $icon = "")
     {
+        if(!defined('VS_ADMIN') && !empty($path)) {
+            $pathObj = VSPath::getByReal($path,VSPath::NON_REDIRECT);
+            if($pathObj !== false) $path = $pathObj->getAlias();
+        }
         $nav = array('title' => $title, 'path' => $path);
         if (!empty($icon)) {
             $nav['icon'] = $icon;
