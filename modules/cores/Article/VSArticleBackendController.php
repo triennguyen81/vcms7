@@ -53,10 +53,10 @@ class VSArticleBackendController extends VSControllerBackend
     public function index()
     {
         $dataFilter = array(
-            'author' => $this->request->get('author'),
-            'sort'   => $this->request->get('sort'),
-            'order'  => $this->request->get('order'),
-            'category' => $this->request->get('category')
+            'author'   => $this->request->get('author'),
+            'sort'     => $this->request->get('sort'),
+            'order'    => $this->request->get('order'),
+            'category' => $this->request->get('category'),
         );
 
         $list   = $this->model->getAll($dataFilter);
@@ -67,13 +67,16 @@ class VSArticleBackendController extends VSControllerBackend
             $authorIds[] = intval($article->getAuthorId());
         }
         $authorIds = array_unique($authorIds);
-        $authors = VSModel::getInstance()->load('Admin')->getAdmins($authorIds);
+        $authors   = VSModel::getInstance()->load('Admin')->getAdmins($authorIds);
 
         $this->view->make(array(
-            'list'      => $list,
-            'paging'    => $paging,
-            'authors'   => $authors,
-            'listFiles' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
+            'list'           => $list,
+            'paging'         => $paging,
+            'authors'        => $authors,
+            'listFiles'      => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
+            'fileObjectType' => VSVirtual::getInstance()->translatePath($this->request->vs(0)),
+            'fileItemId'     => '',
+            'settingGroup'   => $this->request->vs(0),
         ));
     }
 
@@ -188,10 +191,13 @@ class VSArticleBackendController extends VSControllerBackend
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
             $this->view->render('article/form', array(
-                'categories' => $categories,
-                'data'       => $data,
-                'edit'       => true,
-                'listFiles'  => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
+                'categories'     => $categories,
+                'data'           => $data,
+                'edit'           => true,
+                'listFiles'      => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
+                'fileObjectType' => VSVirtual::getInstance()->translatePath($this->request->vs(0)),
+                'fileItemId'     => $id,
+                'settingGroup'   => $this->request->vs(0),
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());

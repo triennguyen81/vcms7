@@ -507,10 +507,11 @@ class VSFileBackendController extends VSControllerBackend
 
     public function getList()
     {
-        $listFileIds = $this->request->get('listFileIds');
-        $objectType  = $this->request->get('objectType');
-        $itemId      = $this->request->get('itemId');
-        $listFids    = $this->model->getFileIdByData($objectType, $itemId);
+        $listFileIds  = $this->request->get('listFileIds');
+        $objectType   = $this->request->get('objectType');
+        $itemId       = $this->request->get('itemId');
+        $settingGroup = $this->request->get('settingGroup');
+        $listFids     = $this->model->getFileIdByData($objectType, $itemId);
 
         if (empty($objectType)) {
             echo $this->lang->t('file_data_get_list_error', 'Đối tượng cần thêm file không tồn tại');
@@ -538,8 +539,10 @@ class VSFileBackendController extends VSControllerBackend
 
         $this->view->render('File/list',
             array(
-                'listFiles'  => $listDataFile,
-                'objectType' => $objectType,
+                'listFiles'      => $listDataFile,
+                'fileObjectType' => $objectType,
+                'fileItemId'     => $itemId,
+                'settingGroup'   => $settingGroup,
             )
         );
     }

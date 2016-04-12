@@ -34,12 +34,20 @@
 	            </div><!-- .box-header -->
 	            <div class="box-body">
 	                <div class="form-group">
-	                    <label for="settings_key">{{ LANG.t(REQUEST.vs(0) ~ '_key',"Khóa cấu hình") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
+	                    <label for="settings_key">{{ LANG.t(REQUEST.vs(0) ~ '_key',"Khóa cấu hình") }} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
 	                    <input name="settings_key" class="form-control" id="settings_key" type="text" value="{{ setting.settings_key }}">
 	                </div>
 	                <div class="form-group">
-	                    <label for="settings_value">{{ LANG.t(REQUEST.vs(0) ~ '_value', "Nội dung cấu hình") }} <small class="label bg-red">{{ LANG.t('global_required', 'Bắt buộc') }}</small></label>
+	                    <label for="settings_value">{{ LANG.t(REQUEST.vs(0) ~ '_value', "Nội dung cấu hình") }} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
 	                    <textarea name="settings_value" class="form-control" id="settings_value">{{ setting.settings_value }}</textarea>
+	                </div>
+	                <div class="form-group">
+	                    <label for="settings_value">{% lang global_title = "Tiêu đề" %}</label>
+	                    <input name="settings_title" class="form-control" id="settings_title" type="text" value="">
+	                </div>
+	                <div class="form-group">
+	                    <label for="settings_value">{% lang global_description = "Mô tả" %}</label>
+	                    <textarea name="settings_description" class="form-control" id="settings_description"></textarea>
 	                </div>
 	                <div class="form-group">
 	                    <label for="settings_setting_groups_id">{{ LANG.t(REQUEST.vs(0) ~ '_group', "Nhóm cấu hình") }}</label>

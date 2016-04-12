@@ -1,6 +1,7 @@
 <script type="text/javascript">
 var objType = $('#file_data_object_type').val();
 var itemId = $('#file_data_item_id').val();
+var settingGroup = $('#file_data_setting_group').val();
 
 $('body').on('blur', '.file_title', function() {
     updateFileInfo($(this), 'title');
@@ -192,7 +193,8 @@ function showListFiles(listFileIds)
         {
             listFileIds : arrTmp,
             objectType : objType,
-            itemId : itemId
+            itemId : itemId,
+            settingGroup: settingGroup
         }
     );
 
