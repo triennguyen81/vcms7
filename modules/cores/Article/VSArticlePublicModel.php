@@ -95,9 +95,8 @@ class VSArticlePublicModel extends VSModelPublic
         foreach ($data as $k => $v) {
             $item                     = clone $this->_entity->init($v);
             $articles[$item->getId()] = $item;
+            $this->_items[$item->getId()] = $item;
         }
-
-        $this->_items = array_merge($articles, $this->_items);
 
         return $articles;
     }
@@ -123,6 +122,7 @@ class VSArticlePublicModel extends VSModelPublic
         foreach ($data as $k => $v) {
             $item                         = clone $this->_entity->init($v);
             $articles[$item->getId()] = $item;
+            $this->_items[$item->getId()] = $item;
         }
 
         if($loadCategory) {

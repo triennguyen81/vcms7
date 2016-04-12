@@ -131,12 +131,6 @@ class VSEntity
     public function getRealPath()
     {
         $path = VSPath::getInstance();
-        // Category special case
-        if ($this instanceof VSCategoryEntity) {
-            $realPath = 'category/' . $this->getId();
-            return $realPath;
-        }
-
         $actionName = $path->getActionName();
         // Identify module name
         $moduleName = "";

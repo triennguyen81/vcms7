@@ -13,6 +13,17 @@ class VSCategory extends VSBinaryTree
     private static $__instance = null;
     private $__cachePath       = VS_CACHE_PATH . 'category' . DS;
 
+    public function getPath($id)
+    {
+        try {
+            $path = self::getInstance()->_getPath($id);
+        } catch (VSException $e) {
+            return null;
+        }
+
+        return $path;
+    }
+
     /**
      * GetInstance
      * @return $__instance
@@ -33,28 +44,6 @@ class VSCategory extends VSBinaryTree
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getMenuByKey($menuKey = "", $autoCreate = false)
-    {
-        if (empty($menuKey)) {
-            throw new VSException(__METHOD__ . " - No key specified to get menu");
-        }
-
-        $rootId   = $this->_getRoot();
-        $menuData = $this->get(array(), array(
-            $this->_fieldPrefix . 'key'       => $menuKey,
-            $this->_fieldPrefix . 'parent_id' => $rootId,
-        ));
-
-        if (empty($menuData)) {
-            throw new VSException(__METHOD__ . " - Categories does not exist with specified key");
-        }
-
-        $menu                         = clone $this->_entity->init(current($menuData));
-        $this->_items[$menu->getId()] = $menu;
-
-        return $menu;
-    }
-
     public function render($categoryName = "", $templateName = "")
     {
         $categoryKey = strtolower(preg_replace('~[^a-z0-9]+~i', '', $categoryName));
@@ -71,7 +60,7 @@ class VSCategory extends VSBinaryTree
         }
 
         try {
-            $menu   = $this->getMenuByKey($categoryKey, true);
+            $menu   = $this->_getByKey($categoryKey, true);
             $levels = $this->_getLevels($menu->getId());
 
             $categoryItems = array();

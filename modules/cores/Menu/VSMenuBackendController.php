@@ -220,7 +220,7 @@ class VSMenuBackendController extends VSControllerBackend
     }
 
     public function postChoose() {
-        $menuId = $this->request->post('menu_id');
+        $menuId = $this->request->post('menus_id');
         $this->__chooseMenu($menuId);
 
         VSRedirect::to('menu');

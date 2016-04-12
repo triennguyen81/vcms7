@@ -3,7 +3,7 @@
  * Class VSCategoryModel
  */
 
-class VSCategoryModel extends VSBinaryTree
+class VSCategoryModel extends VSCategory
 {
     private static $__instance = null;
 
@@ -81,39 +81,6 @@ class VSCategoryModel extends VSBinaryTree
     }
 
     /**
-     * GetItemCategories
-     * @param  string  $object
-     * @param  string $slug
-     * @return array
-     * @author Nam Nguyen (nam.nv@vietsol.net)
-     */
-    public function getItemsBySlug($object, $slug = '')
-    {
-        if (empty($slug)) {
-            return array();
-        }
-
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
-
-        $this->_coTable = TABLE_PREFIX . 'categories_objects';
-
-        $sqlString = "SELECT co.* FROM " . $this->_coTable . " AS co " .
-        "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
-        "WHERE co." . $this->_coPrefix . "object_type=? AND c." . $this->_fieldPrefix . "slug=? " .
-        "ORDER BY co." . $this->_coPrefix . "categories_id";
-
-        $categories = $this->query($sqlString, array($moduleName, $slug));
-
-        return $categories;
-    }
-
-    /**
      * Add multiple categories to an object.
      * @param $object (mixed) - object to add categories.
      * @param $itemId (int) - Id of item to add categories.
@@ -176,17 +143,6 @@ class VSCategoryModel extends VSBinaryTree
         }
 
         return true;
-    }
-
-    public function getPath($id)
-    {
-        try {
-            $path = self::getInstance()->_getPath($id);
-        } catch (VSException $e) {
-            return null;
-        }
-
-        return $path;
     }
 
     /**

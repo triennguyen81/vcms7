@@ -6,7 +6,7 @@
 
 class VSLanguage extends VSModelBackend {
 	const DEFAULT_LANGUAGE = 'vi';
-	
+
 	private static $__instance = null;
 
 	protected $_tableName = TABLE_PREFIX."languages";
@@ -42,6 +42,8 @@ class VSLanguage extends VSModelBackend {
 		if (empty($langType)) {
 			$langType = "admin";
 		}
+
+		if(!defined("VS_ADMIN")) $langType = "public";
 
 		$this->__langType = $langType;
 	}

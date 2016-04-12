@@ -78,14 +78,15 @@ class VSModelBackend extends VSModel
             }
         }
 
+        // Ignore commit if flag has been set to true
+        if ($this->_noCommit === false) {
+            $this->end();
+        }
+
         // Check if this entity has slug field, insert to path
         if ($this->_entity->hasField('slug')) {
             $pathModel = VSModel::getInstance()->load('Path');
             $pathModel->addPath($this->_entity);
-        }
-        // Ignore commit if flag has been set to true
-        if ($this->_noCommit === false) {
-            $this->end();
         }
 
         return $itemId;
@@ -127,14 +128,14 @@ class VSModelBackend extends VSModel
             }
         }
 
-        if ($this->_entity->hasField('slug')) {
-            $pathModel = VSModel::getInstance()->load('Path');
-            $pathModel->editPath($oldItem, $item);
-        }
-
         // Ignore commit if flag has been set to true
         if ($this->_noCommit === false) {
             $this->end();
+        }
+        
+        if ($this->_entity->hasField('slug')) {
+            $pathModel = VSModel::getInstance()->load('Path');
+            $pathModel->editPath($oldItem, $item);
         }
 
         return true;

@@ -48,6 +48,9 @@ class VSPathModel extends VSPath
             return;
         }
 
+        // Begin transaction
+        $this->start();
+
         if((!$oldItem instanceof VSEntity)
         || (!$newItem instanceof VSEntity)) {
             $this->back();
@@ -58,7 +61,7 @@ class VSPathModel extends VSPath
         $oldSlug     = $oldItem->getSlug();
         // Get path object with old item slug
         $oldItemSlug = $oldItem->getItemSlug(false);
-        
+
         // If old item slug does not exist in path, just add it
         if($oldItemSlug === false) {
             $this->addPath($newItem);
@@ -115,6 +118,11 @@ class VSPathModel extends VSPath
         catch(VSException $e) {
             $this->back();
             throw $e;
+        }
+
+        // Ignore commit if flag has been set to true
+        if ($this->_noCommit === false) {
+            $this->end();
         }
     }
 
@@ -268,6 +276,7 @@ class VSPathModel extends VSPath
 
             $parentSlug = "";
             foreach($path as $category) {
+                if($category->getId() == $entity->getId()) continue;
                 $parentSlug .= $category->getSlug()."/";
             }
 
@@ -301,6 +310,8 @@ class VSPathModel extends VSPath
         if (!$entity->hasField('slug') || !$entity instanceof VSEntity) {
             return;
         }
+        // Begin transaction
+        $this->start();
 
         $ignorePath = VSJson::decodeFile($this->__jsonName);
         $moduleName = $entity->getModuleName();
@@ -331,6 +342,10 @@ class VSPathModel extends VSPath
         } catch (VSException $e) {
             $this->back();
             throw $e;
+        }
+
+        if($this->_notCommit === false) {
+            $this->end();
         }
     }
 
