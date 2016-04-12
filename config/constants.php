@@ -49,8 +49,6 @@ define('POST', 'POST');
 define('DEFAULT_ADMIN_ACTION', 'index');
 // Image thumbnails
 define('IMAGE_THUMBS', 'thumbs');
-//Local dir
-define('LOCAL_DIR', 'vina/');
 //Base URL
 define('BASE_URL', 'http://' . $_SERVER['HTTP_HOST'] . '/' . LOCAL_DIR);
 //Base Public

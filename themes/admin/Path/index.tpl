@@ -61,14 +61,11 @@
             <h3 class="box-title">{% lang path_current_list = "Danh sách đường dẫn" %}</h3>
             <div class="col-md-6 pull-right">
                 <form method="post" action="{{ MODULE_URL }}search">
-                    <div class="col-md-2">
-                        <label>{% lang path_search = "Tìm kiếm" %}</label>
-                    </div>
-                    <div class="col-md-8">
-                        <input name="keyword" type="text" class="form-control" placeholder="{% lang noedit path_search_placeholder = "Nhập vào đường dẫn" %}" />
-                    </div>
-                    <div class="col-md-2">
-                        <button class="btn btn-primary">{% lang path_btn_search = "Tìm" %}</button>
+                    <div class="input-group">
+                    	<input name="keyword" class="form-control" placeholder="{% lang noedit path_search_placeholder = "Nhập vào đường dẫn cần tìm" %}" value="{{ REQUEST.post('keyword') }}" />
+                    	<span class="input-group-btn">
+                    		<button class="btn btn-default"><i class="fa fa-search"></i></button>
+                    	</span>
                     </div>
                 </form>
             </div>
