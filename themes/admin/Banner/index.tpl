@@ -20,19 +20,17 @@
                     <label for="banners_title">{% lang banners_title = 'Tiêu đề' %} <small class="label bg-red">{% lang banners_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="form-control inputSlug" id="banners_title" name="banners_title" placeholder="" value="{{ data.getTitle }}">
                 </div>
-                <div class="form-group">
+
+               <!--<div class="form-group">
                     <label>{% lang banners_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang banners_required = 'Bắt buộc' %}</small></label>
                     {% set catprefix = 'banners_' %}
                     {% include 'banner/checklist.tpl' %}
-                </div>
-                <div class="form-group">
+                </div>-->
+               <!-- <div class="form-group">
                     <label for="banners_content">{% lang products_content = 'Nội dung' %}</label>
                     <textarea rows="3" class="form-control vcms-rte" id="banners_content" name="banners_content" placeholder="">{{ data.getContent }}</textarea>
-                </div>
-                <div class="form-group">
-                    <label for="banners_url">{% lang banners_url = 'URL Banner' %}</label>
-                    <input type="text" class="form-control" id="banners_url" name="banners_url" placeholder="" value="{{ data.getUrl }}"/>
-                </div>
+                </div>-->
+                {% include "File/data.tpl" %}
                 <div class="row">
                     <div class="col-xs-4"><label>{% lang banners_status = 'Trạng thái' %}</label>
                         <div class="checkbox">
@@ -70,11 +68,11 @@
                     <th style="width: 20px"><hasperm><input name="chkAll" class="minimal" type="checkbox"></hasperm></th>
                     {% endperm %}
                     <th>ID</th>
+                    <th>{% lang banners_avatar = 'Avatar' %}</th>
                     <th>{% lang banners_title = 'Tiêu đề' %}</th>
                     {% hasperm 'banner/edit' %}
                     <th style="width: 100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
                     <th style="width: 80px"><hasperm>{% lang banners_status = 'Trạng thái' %}</hasperm></th>
-                    <th style="width: 40px"><hasperm>{% lang global_file = 'File' %}</hasperm></th>
                     <th style="width: 40px"><hasperm>{% lang banners_edit = 'Sửa' %}</hasperm></th>
                     {% endperm %}
                     {% hasperm 'banner/delete' %}
@@ -91,6 +89,7 @@
                         </td>
                         {% endperm %}
                         <td>{{ row.getId }}</td>
+                        <td></td>
                         <td><a href="#" id="products_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                         {% hasperm 'nolock' 'banner/edit' %}
                         <td>
@@ -106,11 +105,6 @@
                             {% else %}
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
-                            </hasperm>
-                        </td>
-                        <td>
-                            <hasperm>
-                            <a href="{{ REQUEST.r }}file/popup/image/Banner/{{ row.getId }}" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}"><i class="fa fa-2x fa-file-photo-o">&nbsp;</i></a>
                             </hasperm>
                         </td>
                         <td><hasperm><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></hasperm></td>

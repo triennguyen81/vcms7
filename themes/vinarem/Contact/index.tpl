@@ -27,25 +27,25 @@
 							<form action="{{ MODULE_URL }}"  method="post">
 								<div class="form-group">
 									<label>Họ tên *</label>
-									<input class="form-control" type="text" />
+									<input name="contacts_name" class="form-control" type="text" value="{{ contact.getName }}" />
 								</div>
 								<div class="row">
 									<div class="form-group col-md-6 col-sm-6">
 										<label>Số điện thoại *</label>
-										<input class="form-control" type="text" />
+										<input name="contacts_phone" class="form-control" type="text" value="{{ contact.getPhone }}" />
 									</div>
 									<div class="form-group col-md-6 col-sm-6">
 										<label>Email *</label>
-										<input class="form-control" type="text" />
+										<input name="contacts_email" class="form-control" type="text" value="{{ contact.getEmail }}" />
 									</div>
 								</div>
 								<div class="form-group">
 									<label>Tiêu đề *</label>
-									<input class="form-control" type="text" />
+									<input name="contacts_title" class="form-control" type="text" value="{{ contact.getTitle }}" />
 								</div>
 								<div class="form-group">
 									<label>Nội dung *</label>
-									<textarea class="form-control"></textarea>
+									<textarea name="contacts_content" class="form-control">{{ contact.getContent }}</textarea>
 								</div>
 								<div class="form-group">
 									<img src="img/captcha.jpg">
