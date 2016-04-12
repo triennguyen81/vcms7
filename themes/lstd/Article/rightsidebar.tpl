@@ -1,5 +1,5 @@
 <div class="col-md-4">
-    <aside id="category-right">{{ CATEGORY.render('news') }}</aside>
+    <aside id="category-right">{{ CATEGORY.render('consulting') }}</aside>
     <aside id="right-article">
         <h3><span>{% lang article_hot_news = "Tin tức & Sự kiện nổi bật" %}</span></h3>
         {% for article in recentByCategories %}

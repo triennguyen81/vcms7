@@ -5,13 +5,13 @@
 <section id="main-slider">
     <div id="slider">
         <ul class="slides">
-            <li><a title="Tư vấn sử hữu trí tuệ" href="<?php echo get_category_link( 9 ); ?>" target="_self"><img  u="image" src="{{ PUBLIC_ASSETS_URL }}img/slider/tuvanluattritue.jpg" title="Tư vấn sử hữu trí tuệ" alt="Tư vấn sử hữu trí tuệ" /></a></li>
-            <li><a title="Tư vấn luật doanh nghiệp" href="<?php echo get_category_link( 8 ); ?>" target="_self"><img  u="image" src="{{ PUBLIC_ASSETS_URL }}img/slider/tuvanluatdoanhnghiep.jpg" title="Tư vấn luật doanh nghiệp" alt="Tư vấn luật doanh nghiệp" /></a></li>
-            <li><a title="Án hình sự" href="<?php echo get_category_link( 6 ); ?>" target="_self"><img  u="image" src="{{ PUBLIC_ASSETS_URL }}img/slider/Anhinhsu.jpg" title="Án hình sự" alt="Án hình sự" /></a></li>
-            <li><a title="Thủ tục đầu tư nước ngoài" href="<?php echo get_category_link( 11 ); ?>" target="_self"><img  u="image" src="{{ PUBLIC_ASSETS_URL }}img/slider/thutucdautunuocngoai.jpg" title="Thủ tục đầu tư nước ngoài" alt="Thủ tục đầu tư nước ngoài" /></a></li>
-            <li><a title="Tu vấn hôn nhân gia đình" href="<?php echo get_category_link( 7 ); ?>" target="_self"><img  u="image" src="{{ PUBLIC_ASSETS_URL }}img/slider/Tuvanhonnhanvagiadinh.jpg" title="Tu vấn hôn nhân gia đình" alt="Tu vấn hôn nhân gia đình" /></a></li>
-            <li><a title="Án dân sự" href="<?php echo get_category_link( 5 ); ?>" target="_self"><img  u="image" src="{{ PUBLIC_ASSETS_URL }}img/slider/dansu.jpg" title="Án dân sự" alt="Án dân sự" /></a></li>
-            <li><a title="Tư vấn xin giấy phép" href="<?php echo get_category_link( 10 ); ?>" target="_self"><img  u="image" src="{{ PUBLIC_ASSETS_URL }}img/slider/tuvanxinhgiayphep.jpg" title="Tư vấn xin giấy phép" alt="Tư vấn xin giấy phép" /></a></li>
+            <li><a title="Tư vấn sử hữu trí tuệ" href="{{ BASE_URL }}tu-van-phap-luat/tu-van-so-huu-tri-tue" target="_self"><img  u="image" src="{{ PUBLIC_ASSETS_URL }}img/slider/tuvanluattritue.jpg" title="Tư vấn sử hữu trí tuệ" alt="Tư vấn sử hữu trí tuệ" /></a></li>
+            <li><a title="Tư vấn luật doanh nghiệp" href="{{ BASE_URL }}tu-van-phap-luat/tu-van-luat-doanh-nghiep" target="_self"><img  u="image" src="{{ PUBLIC_ASSETS_URL }}img/slider/tuvanluatdoanhnghiep.jpg" title="Tư vấn luật doanh nghiệp" alt="Tư vấn luật doanh nghiệp" /></a></li>
+            <li><a title="Án hình sự" href="{{ BASE_URL }}tu-van-phap-luat/an-hinh-su" target="_self"><img  u="image" src="{{ PUBLIC_ASSETS_URL }}img/slider/Anhinhsu.jpg" title="Án hình sự" alt="Án hình sự" /></a></li>
+            <li><a title="Thủ tục đầu tư nước ngoài" href="{{ BASE_URL }}tu-van-phap-luat/tu-van-dau-tu" target="_self"><img  u="image" src="{{ PUBLIC_ASSETS_URL }}img/slider/thutucdautunuocngoai.jpg" title="Thủ tục đầu tư nước ngoài" alt="Thủ tục đầu tư nước ngoài" /></a></li>
+            <li><a title="Tu vấn hôn nhân gia đình" href="{{ BASE_URL }}tu-van-phap-luat/tu-van-hon-nhan-gia-dinh" target="_self"><img  u="image" src="{{ PUBLIC_ASSETS_URL }}img/slider/Tuvanhonnhanvagiadinh.jpg" title="Tu vấn hôn nhân gia đình" alt="Tu vấn hôn nhân gia đình" /></a></li>
+            <li><a title="Án dân sự" href="{{ BASE_URL }}tu-van-phap-luat/an-dan-su" target="_self"><img  u="image" src="{{ PUBLIC_ASSETS_URL }}img/slider/dansu.jpg" title="Án dân sự" alt="Án dân sự" /></a></li>
+            <li><a title="Tư vấn xin giấy phép" href="{{ BASE_URL }}tu-van-phap-luat/tu-van-xin-giay-phep" target="_self"><img  u="image" src="{{ PUBLIC_ASSETS_URL }}img/slider/tuvanxinhgiayphep.jpg" title="Tư vấn xin giấy phép" alt="Tư vấn xin giấy phép" /></a></li>
         </ul>
     </div><!-- #slider -->
 </section><!-- #main-slider -->
