@@ -6,22 +6,23 @@
 	<div class="container">
 		<div class="row">
 			<div id="wraper-news">
+				{% for item in data %}
 				<div class="col-md-3 col-sm-6">
 					<div class="item">
 						<div class="img-news">
-							<a href="?p=news-detail"><img class="img-responsive" src="img/product/pr1.jpg"></a>
+							<a href="{{ BASE_URL }}{{ item.getItemSlug }}"><img class="img-responsive" src="{{file[item.getId].getImageURL}}"></a>
 							<div class="date">
-								<p>Tháng 3</p>
-								<span>26</span>
-								<p>2016</p>
+								<p>Tháng {{item.getDate[5:2]}}</p>
+								<span>{{item.getDate[8:2]}}</span>
+								<p>{{item.getDate[:4]}}</p>
 							</div>
 						</div>
-						<a href="?p=news-detail"><h3>Mách Bạn Cách Chọn Rèm Cửa Theo Màu Sơn Tường?</h3></a>
-						<p>Sự hài hòa giữa màu sơn tường và màu rèm cửa sẽ mang đến cho ngôi nhà một không gian kiến trúc chuyên nghiệp, mang màu sắc riêng, độc </p>
-						<a href="?p=news-detail">Chi tiết <i class="fa fa-angle-double-right"></i></a>
+						<a href="{{ BASE_URL }}{{ item.getItemSlug }}"><h3>{{item.getTitle}}</h3></a>
+						<p>{{item.getIntro[:110]}}...</p>
+						<a href="{{ BASE_URL }}{{ item.getItemSlug }}">Chi tiết <i class="fa fa-angle-double-right"></i></a>
 					</div>
 				</div>
-				
+				{% endfor %}
 			</div>
 		</div>
 	</div>
