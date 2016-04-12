@@ -124,5 +124,4 @@ $(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {
     $(this).ekkoLightbox();
 });
 </script>
-{# include 'partials/filer.tpl' #}
 {% include 'partials/adminmode.tpl' %}
