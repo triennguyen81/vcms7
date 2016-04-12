@@ -31,6 +31,16 @@ class VSDir
         return self::getPath($reflector->getFileName());
     }
 
+    /**
+     * Checks whether a directory exists
+     * @param  string $dirPath Path to the directory
+     * @return boolean Return TRUE if the directory specified by $dirPath exists, FALSE otherwise
+     */
+    public static function exists($dirPath)
+    {
+        return (is_dir($dirPath) && file_exists($dirPath));
+    }
+
     public static function md5($dir)
     {
         if (!is_dir($dir)) {
