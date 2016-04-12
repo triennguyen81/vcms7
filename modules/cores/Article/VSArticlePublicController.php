@@ -44,7 +44,7 @@ class VSArticlePublicController extends VSControllerPublic
                 "articles" => $recentArticles,
                 "listFiles" => $listFiles,
             ));
-        
+
     }
 
     public function category()

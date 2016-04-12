@@ -49,6 +49,10 @@ class VSString implements VSInterfaceLibrary
         $this->autoLoader();
     }
 
+    public function between($str, $start, $end, $offset=0) {
+        return S::create($str)->between($start,$end,$offset)->__toString();
+    }
+
     /**
      * Removing last element of a string separated by a character.
      * @param  string $string - String to remove.
