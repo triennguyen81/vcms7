@@ -89,6 +89,14 @@ class VSArticlePublicController extends VSControllerPublic
                 $this->view->addGlobal('relatedArticles',$relatedArticles);
                 $articleIds = array_merge(array_keys($relatedArticles),$articleIds);
             }
+            // Getting recent by specific categories
+            if(VSSetting::s('article_show_recent_by_category')) {
+                $categoryIds = VSSetting::s("article_category_recent","0");
+                $limit = VSSetting::s("article_category_recent_limit",10);
+                $recentArticles = $this->model->getByCategory(explode(",",$categoryIds),$limit);
+                $this->view->addGlobal('recentByCategories',$recentArticles);
+                $articleIds = array_merge(array_keys($recentArticles),$articleIds);
+            }
 
             if(VSSetting::s('article_show_category_in_detail',1)) {
                 $category = VSCategory::getInstance();

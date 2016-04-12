@@ -28,7 +28,7 @@
                 <div class="col-md-12 col-lg-10 wrapper">
                     <div class="row">
                     {% block body %}{% endblock %}
-                    {% block sidbarright %}{% endblock %}
+                    {% block rightsidebar %}{% endblock %}
                     </div>
                 </div>
             </div><!-- .container -->

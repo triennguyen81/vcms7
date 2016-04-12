@@ -6,3 +6,4 @@
 /config/*.ini
 /config/setting/*.ini
 /uploads/*
+/tags

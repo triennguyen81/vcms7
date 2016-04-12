@@ -71,7 +71,7 @@ class VSArticlePublicModel extends VSModelPublic
         return $this;
     }
 
-    public function getRecent($limit = 15)
+    public function getRecent($limit = 15, $categoryId = 0)
     {
         if (empty($limit)) {
             $limit = VSSetting::s('article_recent_limit', 15);
@@ -105,10 +105,10 @@ class VSArticlePublicModel extends VSModelPublic
     public function getSameCategory($id = 0, $loadCategory = false, $limit = 0) {
         $item = $this->getItem($id);
 
-        return $this->getByCategory(array_keys($item->getCategories()),$item->getId(), $loadCategory,$limit);
+        return $this->getByCategory(array_keys($item->getCategories()), $limit, $item->getId(), $loadCategory);
     }
 
-    public function getByCategory($ids = array(), $ignoreId = 0, $loadCategory = false, $limit = 0)
+    public function getByCategory($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
     {
         $sql = "SELECT a.* FROM ".$this->_tableName." a ".
             "LEFT JOIN ".$this->_coTable." co ".

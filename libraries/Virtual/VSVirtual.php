@@ -32,6 +32,10 @@ class VSVirtual extends VSModelBackend
         // $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function revertPath($path = "") {
+        return $path;
+    }
+
     /**
      * Translate path if request is in virtual application.
      * @param  string $path - Path to translate.

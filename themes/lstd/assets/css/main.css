@@ -352,15 +352,18 @@ a:hover,a:active,a:focus{
 
 .content-wrap { padding: 15px; }
 
+#article-detail {
+    padding-top: 15px;
+}
 #article-detail figure {
-    padding: 15px 0px;
     text-align: center;
+    padding-bottom: 15px;
 }
 
 #article-detail h1 {
     text-transform: uppercase;
     font-size: 32px;
-    padding: 10px 0 0;
+    padding: 10px 0;
 }
 
 #article-detail header {
@@ -368,7 +371,35 @@ a:hover,a:active,a:focus{
 }
 
 #article-detail .tags-ouput { display: inline; }
+#article-detail h3 { padding: 10px 0 0; }
+#related-post .fa { color: #289dcc; }
 /* ---- Right ---- */
+#category-right {
+    margin-top: 30px;
+    background: #3b2e44;
+    border-radius: 3px;
+    padding: 10px 0;
+}
+#category-right li {
+    padding: 3px 0px 3px 20px;
+    height: 36px;
+    line-height: 36px;
+    color: #fff;
+}
+#category-right li:hover { background: #edbb59; }
+#category-right a { color: #fff; }
+
+#right-article a {
+    color: #289dcc;
+}
+#right-article figure {
+    padding-right: 10px;
+    float: left;
+}
+#right-article article {
+    clear: both;
+}
+
 .support-online {
     background: #e49804;
     border-radius: 3px;

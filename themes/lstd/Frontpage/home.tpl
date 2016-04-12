@@ -73,19 +73,21 @@
         {% endfor %}
     </div>
     <div class="col-md-4">
-        <div class="col-md-12 col-sm-6">
-            <h3>HỎI ĐÁP - TƯ VẤN</h3>
-            <ul>
-            {% for article in rightrecent %}
-            <li>
-                <a href="{{ article.getItemSlug }}"><img src="{{ listFiles[article.getId].getImageThumbUrl(200,150) }}" width="150" height="150" /></a>
-                <h5><a href="{{ article.getItemSlug }}">{{ article.getTitle }}</h5></a>
-            </li>
-            {% endfor %}
-            </ul>
-        </div>
-        <div class="col-md-12 col-sm-6">
-            {% include 'SupportOnline/block.tpl' %}
+        <div class="row">
+            <div class="col-md-12 col-sm-6">
+                <h3>HỎI ĐÁP - TƯ VẤN</h3>
+                <ul>
+                {% for article in rightrecent %}
+                <li>
+                    <a href="{{ article.getItemSlug }}"><img src="{{ listFiles[article.getId].getImageThumbUrl(200,150) }}" width="150" height="150" /></a>
+                    <h5><a href="{{ article.getItemSlug }}">{{ article.getTitle }}</h5></a>
+                </li>
+                {% endfor %}
+                </ul>
+            </div>
+            <div class="col-md-12 col-sm-6">
+                {% include 'SupportOnline/block.tpl' %}
+            </div>
         </div>
     </div>
 </section>
