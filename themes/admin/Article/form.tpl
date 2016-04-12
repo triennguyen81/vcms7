@@ -104,8 +104,6 @@
                             <input type="checkbox" id="articles_status" name="articles_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
                         </div>
                     </div>
-                    <input id="file_data_object_type" type="hidden" value="{{ REQUEST.vs(0) }}" />
-                    <input id="file_data_item_id" type="hidden" value="{{ data.getId }}" />
                     {% include 'File/data.tpl' %}
                     <button type="submit" class="btn btn-primary">{% lang article_save = 'Lưu' %}</button>
                     <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang article_cancel = 'Bỏ qua' %}</button>
