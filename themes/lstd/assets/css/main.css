@@ -310,7 +310,6 @@ a:hover,a:active,a:focus{
     margin-top: -60px;
 }
 #home-service #service-wrap {
-    margin: 0 -15px;
     position: relative;
     background-image: url('../img/slider/bgservice.png');
     background-color: #FFF;
@@ -340,13 +339,13 @@ a:hover,a:active,a:focus{
 }
 
 /* ---- Content ---- */
-#main-home .col-md-8,
-#main-home .col-md-4 {
+#main .col-md-8,
+#main .col-md-4 {
     padding-top: 15px;
     padding-bottom: 15px;
 }
-#main-home h3 { padding-bottom: 15px; }
-#main-home .first-post img {
+#main h3 { padding-bottom: 15px; }
+#main .first-post img {
     max-width: 100%;
     height: auto;
 }
@@ -362,6 +361,10 @@ a:hover,a:active,a:focus{
     text-transform: uppercase;
     font-size: 32px;
     padding: 10px 0 0;
+}
+
+#article-detail header {
+    padding: 15px 0;
 }
 
 #article-detail .tags-ouput { display: inline; }

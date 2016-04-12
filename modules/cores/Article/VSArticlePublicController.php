@@ -71,22 +71,36 @@ class VSArticlePublicController extends VSControllerPublic
         $id = $this->request->vs(2);
 
         try {
+            // Getting item to view detail
             $data = $this->model->getItem($id);
+            $articleIds = array($data->getId());
+
             // Setting title & title tag
             $this->view->setTitle($data->getTitle());
             $titleTag = $data->getTitleTag() ? $data->getTitleTag() : $data->getTitle();
             $this->view->setTitleTag($titleTag);
+            // Set breadcrumb
+            if(VSSetting::s('global_show_breadcrumb',1))
+                $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
+            // Getting related article
+            if(VSSetting::s('article_show_related',1)) {
+                $limit = VSSetting::s('article_related_limit',6);
+                $relatedArticles = $this->model->getSameCategory($data->getId(),false,$limit);
+                $this->view->addGlobal('relatedArticles',$relatedArticles);
+                $articleIds = array_merge(array_keys($relatedArticles),$articleIds);
+            }
 
-            $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
-            $relatedArticles = $this->model->getSameCategory($data->getId(),false,6);
+            if(VSSetting::s('article_show_category_in_detail',1)) {
+                $category = VSCategory::getInstance();
+                $this->view->addGlobal('category',$category);
+            }
 
-            $articleIds = array_keys($relatedArticles);
-            $articleIds[] = $data->getId();
+            $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
 
             $this->view->make(array(
                 'data'      => $data,
                 'relatedArticles' => $relatedArticles,
-                'listFiles' => VSFile::getInstance()->getRepresentative('Article', $articleIds),
+                'listFiles' => $listFiles,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
