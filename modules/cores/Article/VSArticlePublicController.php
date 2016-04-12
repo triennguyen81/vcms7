@@ -34,15 +34,19 @@ class VSArticlePublicController extends VSControllerPublic
     public function index()
     {
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
+
         $recentArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))
             ->getRecent(VSSetting::s('article_recent_limit', 10));
 
         $articleIds=array_keys($recentArticles);
-
-        $listFiles = VSFile::getInstance()->getRepresentative(VSRequest::vs(0), $articleIds);
+        // Right sidebar data
+        $this->__getSidebarData($articleIds);
+        
+        $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
         $this->view->render('article/home', array(
                 "articles" => $recentArticles,
                 "listFiles" => $listFiles,
+                "moduleTitle" => $this->view->getModuleTitle($this)
             ));
 
     }
@@ -70,7 +74,7 @@ class VSArticlePublicController extends VSControllerPublic
         // Right sidebar data
         $this->__getSidebarData($articleIds);
 
-        $listFiles = VSFile::getInstance()->getRepresentative(VSRequest::vs(0), $articleIds);
+        $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
         $this->view->make(array(
             'category' => $category,
             'articles'      => $articles,
@@ -122,7 +126,7 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Right sidebar data
             $this->__getSidebarData($articleIds);
-            $listFiles = VSFile::getInstance()->getRepresentative(VSRequest::vs(0), $articleIds);
+            $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
 
             $this->view->make(array(
                 'data'      => $data,
