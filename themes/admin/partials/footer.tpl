@@ -27,6 +27,7 @@
 <script src="{{ VENDOR_THEME_URL }}blockui/jquery.blockUI.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap3-lightbox/ekko-lightbox.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript"></script>
+
 <!-- Global js -->
 <script type="text/javascript">
 var admin_id = "{{ SESSION.get('admin_id') }}";
@@ -122,6 +123,15 @@ $(document).ready(function() {
 $(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {
     event.preventDefault();
     $(this).ekkoLightbox();
+});
+
+/* Ctrl + Key Combination – Simple Jquery Plugin - http://www.gmarwaha.com/blog/2009/06/16/ctrl-key-combination-simple-jquery-plugin/ */
+$.ctrl=function(t,e,n){$(document).keydown(function(o){return n||(n=[]),o.keyCode==t.charCodeAt(0)&&o.ctrlKey?(e.apply(this,n),!1):void 0})};
+
+/* Click Ctrl + S in any element in any form and it'll submit that form */
+$.ctrl('S', function() {
+    var objFocus = $(':focus');
+    objFocus.parents('form').submit();
 });
 </script>
 {% include 'partials/adminmode.tpl' %}

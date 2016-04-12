@@ -88,7 +88,8 @@
 	                </div>
 	            </div><!-- .box-body -->
 	            <div class="box-footer">
-	                <button class="btn btn-primary" type="submit"><i class="fa fa-save"></i> {{ LANG.t('global_button_save', 'Lưu') }}</button>
+	                <button class="btn btn-primary" type="submit"><i class="fa fa-save"></i> {% lang global_save = 'Lưu' %}</button>
+	                <a href="{{ MODULE_URL }}" class="btn btn-default"><i class="fa fa-close"></i> {% lang global_cancel = 'Hủy' %}</a>
 	            </div><!-- .box-footer -->
 	        </div><!-- .box-info -->
 	    </div><!-- .col-md-12 -->
