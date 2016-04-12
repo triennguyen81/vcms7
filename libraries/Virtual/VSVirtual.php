@@ -37,12 +37,13 @@ class VSVirtual extends VSModelBackend
         $parts = explode("/",$path);
         try {
             $module = $this->getModuleByClass(current($parts));
+            $parts[0] = $module->getParentClass();
         }
         catch(VSException $e) {
             return $path;
         }
 
-        return $module->getParentClass();
+        return implode("/",$parts);
     }
 
     /**
