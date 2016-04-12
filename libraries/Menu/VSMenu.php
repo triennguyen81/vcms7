@@ -12,7 +12,7 @@ class VSMenu extends VSBinaryTree {
 	private $__menuCachePath = VS_CACHE_PATH."menus".DS;
 
     public function render($menuName="",$templateName="") {
-		$menuKey = strtolower(preg_replace('~[^a-z0-9]+~i', '', $menuName));
+		$menuKey = strtolower(VSString::alphaNumeric($menuName));
 
 		$cacheSetting = intval(VSSetting::s('menu_cache',1));
 

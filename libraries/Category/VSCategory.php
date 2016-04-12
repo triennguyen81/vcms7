@@ -46,7 +46,7 @@ class VSCategory extends VSBinaryTree
 
     public function render($categoryName = "", $templateName = "")
     {
-        $categoryKey = strtolower(preg_replace('~[^a-z0-9]+~i', '', $categoryName));
+        $categoryKey = strtolower(VSString::alphaNumeric($categoryName));
 
         $cacheSetting = VSSetting::s('category_cache', 1);
 

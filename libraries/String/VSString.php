@@ -49,8 +49,8 @@ class VSString implements VSInterfaceLibrary
         $this->autoLoader();
     }
 
-    public function between($str, $start, $end, $offset=0) {
-        return S::create($str)->between($start,$end,$offset)->__toString();
+    public function alphaNumeric($str = "") {
+        return preg_replace('~[^a-z0-9]+~i', '', $str);
     }
 
     /**
