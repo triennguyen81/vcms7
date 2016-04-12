@@ -17,6 +17,9 @@
 		margin-bottom: 15px;
 		display: block;
 	}
+	#title-bread #title > h2{
+		font-size: 14px;
+	}
 }
 @media only screen and (max-width: 600px) {
 	.bgban{

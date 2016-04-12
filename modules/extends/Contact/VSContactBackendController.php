@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSFContactBackendController
+ * Class VSContactBackendController
  */
 
-class VSFContactBackendController extends VSControllerBackend
+class VSContactBackendController extends VSControllerBackend
 {
     private static $__instance = null;
     /**
@@ -22,26 +22,23 @@ class VSFContactBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this, 'VSFContactModel');
+        $this->model = VSModel::getInstance()->load($this);
+
+        $moduleUrl = VSRequest::vs(1) ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý thông tin liên hệ"), $moduleUrl);
     }
 
-    public function index() {
-        $outputData = array(
-             'items'        => $this->model->getAll(),
-        );
-        $this->view->make($outputData);
-    }
-    public function view() {
-  
+    public function view()
+    {
         $id = $this->request->vs(2);
 
         try {
-            $data       = $this->model->getItem($id);
-            
+            $data = $this->model->getItem($id);
+
             $this->view->render('fcontact/index', array(
-                'data'       => $data,
-                'items'      => $this->model->getAll(),  
-                'view'       => true,      
+                'data'  => $data,
+                'items' => $this->model->getAll(),
+                'view'  => true,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());

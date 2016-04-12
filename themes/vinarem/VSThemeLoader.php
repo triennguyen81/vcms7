@@ -8,7 +8,8 @@
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */
-class VSThemeLoader {
+class VSThemeLoader
+{
     private static $__instance;
 
     /**
@@ -28,18 +29,20 @@ class VSThemeLoader {
     {
     }
 
-    public function globalLoad($controller) {
-        if(!$controller instanceof VSControllerPublic) {
-            throw new VSException(__METHOD__." - This function can be only called from class inherit VSControllerPublic");
+    public function globalLoad($controller)
+    {
+        if (!$controller instanceof VSControllerPublic) {
+            throw new VSException(__METHOD__ . " - This function can be only called from class inherit VSControllerPublic");
         }
 
-        $supportOnlineModel = VSModel::getInstance()->load('VSSupportonlineModel');
-        $controller->view->addGlobal('listSupportonline', $supportOnlineModel->getAllPublic());
+        $supportOnlineModel = VSModel::getInstance()->load('Supportonline');
+        $controller->view->addGlobal('listSupportonline', $supportOnlineModel->getAll());
     }
 
-    public function home($controller) {
-        if(!$controller instanceof VSFrontpagePublicController) {
-            throw new VSException(__METHOD__." - This function can be only called from VSFrontpagePublicController");
+    public function home($controller)
+    {
+        if (!$controller instanceof VSFrontpagePublicController) {
+            throw new VSException(__METHOD__ . " - This function can be only called from VSFrontpagePublicController");
         }
 
         // Loading article model
