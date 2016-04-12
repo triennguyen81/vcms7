@@ -5,7 +5,7 @@
 
 class VSFileEntity extends VSEntity
 {
-    private $__lang;
+    // private $__lang;
     private static $__instance = null;
     private $__imageExts       = array();
     private $__data            = array();
@@ -27,7 +27,7 @@ class VSFileEntity extends VSEntity
     {
         parent::__construct();
 
-        $this->__lang      = VSLanguageBackend::getInstance();
+        // $this->__lang      = VSLanguageBackend::getInstance();
         $this->__imageExts = explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png'));
     }
 
@@ -135,6 +135,6 @@ class VSFileEntity extends VSEntity
      */
     public function getDateTimeCreated()
     {
-        return date(VSSetting::s('global_date_time_format_' . $this->__lang->getContentLanguage()->getCode(), 'd/m/Y H:i:s'), strtotime($this->getCreatedAt()));
+        return date(VSSetting::s('global_date_time_format_' . VSLanguageBackend::getInstance()->getContentLanguage()->getCode(), 'd/m/Y H:i:s'), strtotime($this->getCreatedAt()));
     }
 }
