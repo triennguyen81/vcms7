@@ -54,7 +54,7 @@
                             <article class="main-article">
                                 <figure>
                                     <a title="{{ article.getTitle }}" href="{{ BASE_URL }}{{ article.getItemSlug }}">
-                                        <img src="http://localhost/vcms/uploads/article/2016/3/20/cong-ty-luat-the-light.jpg" width="390" height="205" />
+                                        <img src="{{ listFiles[article.getId].getImageThumbUrl(312,164) }}" width="390" height="205" />
                                     </a>
                                 </figure>
                                 <header>
@@ -65,7 +65,7 @@
                             {% else %}
                             <article>
                                 <figure>
-                                    <a><img /></a>
+                                    <a><img src="{{ listFiles[article.getId].getImageThumbUrl(200,150) }}" /></a>
                                 </figure>
                                 <header>
                                     <h4>{{ article.getTitle }}</h4>
@@ -84,7 +84,7 @@
                             <ul>
                             {% for article in rightrecent %}
                             <li>
-                                <a href="{{ article.getItemSlug }}"><img width="150" height="150" /></a>
+                                <a href="{{ article.getItemSlug }}"><img src="{{ listFiles[article.getId].getImageThumbUrl(200,150) }}" width="150" height="150" /></a>
                                 <h5><a href="{{ article.getItemSlug }}">{{ article.getTitle }}</h5></a>
                             </li>
                             {% endfor %}

@@ -167,8 +167,7 @@ class VSModel
         return $this->__db->all($this->_tableName);
     }
 
-    protected function getPagingByCustomSQL($sql = "") {
-        $pageSize = empty($elms['pagesize']) ? null : intval($elms['pagesize']);
+    protected function getPagingByCustomSQL($sql = "", $pageSize = null) {
         if (empty($pageSize)) {
             $pageSize = VSSetting::s('global_default_pagesize', 15);
         }

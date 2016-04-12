@@ -9,6 +9,10 @@ class VSArticlePublicModel extends VSModelPublic
     protected $_tableName      = TABLE_PREFIX . 'articles';
     protected $_primaryKey     = 'articles_id';
     protected $_fieldPrefix    = 'articles_';
+
+    protected $_coTable     = TABLE_PREFIX . 'categories_objects';
+    protected $_coPrefix    = "categories_objects_";
+
     private $__lang;
     private $__virtualFilters = array();
 
@@ -39,6 +43,8 @@ class VSArticlePublicModel extends VSModelPublic
      * @author BabyWolf (Tony Nguyen)
      */
     public function getItem($id = 0,$reload=false) {
+        if(isset($this->_items[$id])) return $this->_items[$id];
+
         $item = parent::getItem($id,$reload);
         $categoryModel = VSModel::getInstance()->load('Category');
         $categoryObjectModel = VSModel::getInstance()->load($categoryModel,"Object");
@@ -96,25 +102,38 @@ class VSArticlePublicModel extends VSModelPublic
         return $articles;
     }
 
-    public function getByCategory($id = 0, $active = false)
-    {
-        $elements = array();
-        $where    = array();
-        if ($id) {
-            $where = array_merge($where, array($this->_fieldPrefix . 'categories_id' => $id));
-        }
-        if ($active) {
-            $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-        }
-        $elements['where'] = $where;
+    public function getSameCategory($id = 0, $loadCategory = false, $limit = 0) {
+        $item = $this->getItem($id);
 
-        $data         = $this->getPaging($elements);
-        $this->__data = array();
+        return $this->getByCategory(array_keys($item->getCategories()),$item->getId(), $loadCategory,$limit);
+    }
+
+    public function getByCategory($ids = array(), $ignoreId = 0, $loadCategory = false, $limit = 0)
+    {
+        $sql = "SELECT a.* FROM ".$this->_tableName." a ".
+            "LEFT JOIN ".$this->_coTable." co ".
+            "ON co.".$this->_coPrefix."item_id = a.".$this->_primaryKey." ".
+            "AND co.".$this->_coPrefix."object_type = ".$this->doQuote('Article')." ".
+            "WHERE co.".$this->_coPrefix."categories_id IN (".implode(",", $ids).")";
+
+        if(!empty($ignoreId)) $sql .= " AND a.".$this->_primaryKey." < ".intval($ignoreId);
+
+        $data         = $this->getPagingByCustomSQL($sql, $limit);
+        $articles = array();
         foreach ($data as $k => $v) {
             $item                         = clone $this->_entity->init($v);
-            $this->__data[$item->getId()] = $item;
+            $articles[$item->getId()] = $item;
         }
 
-        return $this->__data;
+        if($loadCategory) {
+            $categoryModel = VSModel::getInstance()->load('Category');
+            $rootCategory = current($categoryModel->getPath(array_shift($ids)));
+            $categories = $categoryModel->getModuleCategories($rootCategory->getKey());
+
+            $categoryObjectModel = VSModel::getInstance()->load($categoryModel,"Object");
+            $categoryObjectModel->addCategoriesToItems($articles, $categories);
+        }
+
+        return $articles;
     }
 }
