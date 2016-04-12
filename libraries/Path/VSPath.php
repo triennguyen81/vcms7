@@ -279,7 +279,6 @@ class VSPath extends VSModelBackend
         if (null === self::$__instance) {
             self::$__instance = new self();
         }
-
         return self::$__instance;
     }
 
