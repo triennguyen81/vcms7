@@ -125,7 +125,7 @@ class VSArticlePublicModel extends VSModelPublic
             $this->_items[$item->getId()] = $item;
         }
 
-        if($loadCategory) {
+        if(!empty($loadCategory)) {
             $categoryModel = VSModel::getInstance()->load('Category');
             $rootCategory = current($categoryModel->getPath(array_shift($ids)));
             $categories = $categoryModel->getModuleCategories($rootCategory->getKey());
