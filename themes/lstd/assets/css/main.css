@@ -401,7 +401,12 @@ a:hover,a:active,a:focus{
 #article-detail header {
     padding: 15px 0;
 }
-
+#article-detail .btn,
+#article-category .btn {
+    padding: 0 4px;
+    border-radius: 2px;
+    margin-bottom: 5px;
+}
 #article-detail .tags-ouput,
 #article-category .tags-ouput
  { display: inline; }
