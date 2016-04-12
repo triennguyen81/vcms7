@@ -23,7 +23,7 @@ class VSControllerPublic extends VSController
     public function __construct()
     {
         parent::__construct();
-        $this->module = VSModel::getInstance()->load('VSModuleModel');
+        $this->module = VSModel::getInstance()->load('Module');
         $this->lang   = VSLanguagePublic::getInstance();
 
         $publicTheme     = $this->setting->s('global_public_theme', 'public');
