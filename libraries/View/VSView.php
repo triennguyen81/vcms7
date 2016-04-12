@@ -134,21 +134,23 @@ class VSView
 
         // self::addGlobal('BASE_ACTION', $functionName);
 
-        $this->__doOutput($moduleName,$functionName,$viewData);
+        $this->__doOutput($moduleName, $functionName, $viewData);
     }
 
     public function render($viewFile, $viewData = array())
     {
         $views = explode("/", $viewFile);
-        $this->__doOutput($views[0],$views[1],$viewData);
+        $this->__doOutput($views[0], $views[1], $viewData);
     }
 
-    private function __doOutput($moduleName,$functionName,$viewData) {
+    private function __doOutput($moduleName, $functionName, $viewData)
+    {
         $baseModule = VSModule::getURI(VSRequest::vs(0));
         if (defined('VS_ADMIN')) {
             self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
         } else {
-            self::addGlobal('MODULE_URL', BASE_URL . $baseModule . SLASH);
+            self::addGlobal('MODULE_URL', BASE_URL . BASE_INDEX . $baseModule . SLASH);
+
         }
 
         // Check if there is any message need to render
