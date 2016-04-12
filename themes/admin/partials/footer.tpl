@@ -123,5 +123,13 @@ $(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {
     event.preventDefault();
     $(this).ekkoLightbox();
 });
+
+/* Ctrl + Key Combination – Simple Jquery Plugin - http://www.gmarwaha.com/blog/2009/06/16/ctrl-key-combination-simple-jquery-plugin/ */
+$.ctrl=function(t,e,n){$(document).keydown(function(o){return n||(n=[]),o.keyCode==t.charCodeAt(0)&&o.ctrlKey?(e.apply(this,n),!1):void 0})};
+
+$.ctrl('S', function() {
+    var objFocus = $(':focus');
+    objFocus.parents('form').submit();
+});
 </script>
 {% include 'partials/adminmode.tpl' %}
