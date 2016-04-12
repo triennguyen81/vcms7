@@ -46,7 +46,10 @@ class VSArticleBackendController extends VSControllerBackend
     {
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $this->view->render('Article/form', array(
-            'categories' => $categories,
+            'categories'     => $categories,
+            'fileObjectType' => VSVirtual::getInstance()->translatePath($this->request->vs(0)),
+            'fileItemId'     => '',
+            'settingGroup'   => $this->request->vs(0),
         ));
     }
 
@@ -70,13 +73,10 @@ class VSArticleBackendController extends VSControllerBackend
         $authors   = VSModel::getInstance()->load('Admin')->getAdmins($authorIds);
 
         $this->view->make(array(
-            'list'           => $list,
-            'paging'         => $paging,
-            'authors'        => $authors,
-            'listFiles'      => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
-            'fileObjectType' => VSVirtual::getInstance()->translatePath($this->request->vs(0)),
-            'fileItemId'     => '',
-            'settingGroup'   => $this->request->vs(0),
+            'list'      => $list,
+            'paging'    => $paging,
+            'authors'   => $authors,
+            'listFiles' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
         ));
     }
 
