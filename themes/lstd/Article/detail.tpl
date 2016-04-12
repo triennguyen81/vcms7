@@ -1,6 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block body %}
-<div class="col-lg-8">
+<div id="article-detail" class="col-lg-8">
     <article>
         <figure>
             <img class="img-responsive" src="{{ listFiles[data.getId].getImageThumbUrl(600, 400) }}" />
@@ -16,8 +16,8 @@
         {{ data.getContent | raw }}
     </article>
     {% if relatedArticles %}
-    <aside>
-        <h3>{% lang article_related = "Bài viết liên quan" %}</h3>
+    <aside id="related-post">
+        <h3><i class="fa fa-thumbs-up"></i> {% lang article_related = "Bài viết liên quan" %}</h3>
         {% for article in relatedArticles %}
         <article class="col-md-4">
             <figure>
@@ -30,5 +30,20 @@
     {% endif %}
 </div>
 {% endblock %}
-{% block sidebarright %}
+{% block rightsidebar %}
+<div class="col-md-4">
+    <div id="category-right">{{ category.render('news') }}</div>
+    <div id="right-article">
+        <h3>{% lang article_hot_news = "TIN TỨC & SỰ KIỆN NỔI BẬT" %}</h3>
+        {% for article in recentByCategories %}
+        <article>
+            <figure>
+                <img src="{{ listFiles[article.getId].getImageThumbUrl(60,60) }}" />
+            </figure>
+            <h4><a href="{{ BASE_URL }}{{ article.getItemSlug }}">{{ article.getTitle }}</a></h4>
+        </article>
+        {% endfor %}
+    </div>
+    {% include 'SupportOnline/block.tpl' %}
+</div>
 {% endblock %}
