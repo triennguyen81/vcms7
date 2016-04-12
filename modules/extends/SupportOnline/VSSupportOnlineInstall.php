@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSSupportOnlineInstall
+ * Class VSSupportonlineInstall
  */
 
-class VSSupportOnlineInstall extends VSInstaller implements VSInstallerInterface
+class VSSupportonlineInstall extends VSInstaller implements VSInstallerInterface
 {
     private static $__instance = null;
 

@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSArticlePublicModel
+ * @category Module
+ * @package Article
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSArticlePublicModel extends VSModelPublic
@@ -13,7 +18,6 @@ class VSArticlePublicModel extends VSModelPublic
     protected $_coTable     = TABLE_PREFIX . 'categories_objects';
     protected $_coPrefix    = "categories_objects_";
 
-    private $__lang;
     private $__virtualFilters = array();
 
     /**
@@ -33,30 +37,39 @@ class VSArticlePublicModel extends VSModelPublic
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->__lang  = VSLanguagePublic::getInstance();
     }
 
     /**
      * Overwrite method of parent.
-     * @param  integer $id [description]
-     * @return [type]      [description]
-     * @author BabyWolf (Tony Nguyen)
+     * @param  integer $id - Id of article want to get.
+     * @param boolean $reload - Flag to set get from array cache or database.
+     * @return VSArticleEntity - Article entity object.
      */
     public function getItem($id = 0,$reload=false) {
         if(isset($this->_items[$id])) return $this->_items[$id];
 
-        $item = parent::getItem($id,$reload);
-        $categoryModel = VSModel::getInstance()->load('Category');
-        $categoryObjectModel = VSModel::getInstance()->load($categoryModel,"Object");
+        try {
+            $item = parent::getItem($id,$reload);
 
-        $categories = array();
-        $requestModule = VSRequest::vs(0);
-        if($this->_entity->hasField('virtual') && !empty($requestModule)) {
-            $where[$this->_fieldPrefix.'virtual'] = $requestModule;
-            $categories = $categoryModel->getModuleCategories($requestModule);
+            if(time() < $item->unixTime()) {
+                throw new VSException(__METHOD__." - Article not found");
+            }
+
+            $categoryModel = VSModel::getInstance()->load('Category');
+            $categoryObjectModel = VSModel::getInstance()->load($categoryModel,"Object");
+
+            $categories = array();
+            $requestModule = VSRequest::vs(0);
+            if($this->_entity->hasField('virtual') && !empty($requestModule)) {
+                $where[$this->_fieldPrefix.'virtual'] = $requestModule;
+                $categories = $categoryModel->getModuleCategories($requestModule);
+            }
+
+            $categoryObjectModel->addCategoriesToItems(array($item->getId() => $item),$categories);
         }
-
-        $categoryObjectModel->addCategoriesToItems(array($item->getId() => $item),$categories);
+        catch(VSExeption $e) {
+            throw new VSException("Nội dung này không tồn tại",'article_not_found');
+        }
 
         return $item;
     }
@@ -79,9 +92,11 @@ class VSArticlePublicModel extends VSModelPublic
         $where = array();
         $limit = intval($limit);
 
+        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
         $sql = "SELECT * FROM " . $this->_tableName . " WHERE " .
-            $this->_fieldPrefix . "lang = " . $this->doQuote($this->__lang->getLanguage()->getCode()) .
-            " AND " . $this->_fieldPrefix . 'status = 1';
+            $this->_fieldPrefix . "lang = " . $this->doQuote($langCode) .
+            " AND " . $this->_fieldPrefix . 'status = 1'.
+            " AND ".$this->_fieldPrefix.'published_at < '.$this->doQuote(date('Y-m-d H:i:s'));
 
         if(!empty($this->__virtualFilters)) {
             $sql .= " AND ".$this->_fieldPrefix."virtual IN (" . VSString::implode(",", $this->__virtualFilters,"'%s'") . ")";

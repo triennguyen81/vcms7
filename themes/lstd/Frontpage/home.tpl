@@ -38,7 +38,7 @@
 </section>
 <section id="main-home">
     <div class="col-md-8">
-        <h3>{% lang home_news = "TIN TỨC PHÁP LUẬT" %}</h3>
+        <h2>{% lang home_news = "TIN TỨC PHÁP LUẬT" %}</h2>
         {% for article in recentarticles %}
             {% if loop.index == 1 %}
             <div class="first-post col-md-6">
@@ -47,22 +47,26 @@
             {% if loop.index <= SETTING.s('frontpage_main_post',2) %}
             <article class="main-article">
                 <figure>
-                    <a title="{{ article.getTitle }}" href="{{ BASE_URL }}{{ article.getItemSlug }}">
-                        <img src="{{ listFiles[article.getId].getImageThumbUrl(312,164) }}" width="390" height="205" />
+                    <a title="{% lang article_view = "Xem bài viết" %}: {{ article.getTitle }}" href="{{ BASE_URL }}{{ article.getItemSlug }}">
+                        <img alt="{{ article.getTitle }}" src="{{ listFiles[article.getId].getImageThumbUrl(330,170) }}" width="330" height="170" />
                     </a>
                 </figure>
                 <header>
-                    <h4><a href="{{ BASE_URL }}{{ article.getItemSlug }}">{{ article.getTitle }}</a></h4>
+                    <h3><a href="{{ BASE_URL }}{{ article.getItemSlug }}">{{ article.getTitle }}</a></h3>
                     <p>{{ article.getIntro }}</p>
                 </header>
             </article>
             {% else %}
             <article>
                 <figure>
-                    <a><img src="{{ listFiles[article.getId].getImageThumbUrl(200,150) }}" /></a>
+                    <a title="{% lang article_view = "Xem bài viết" %}: {{ article.getTitle }}" href="{{ BASE_URL }}{{ article.getItemSlug }}">
+                        <img alt="{{ article.getTitle }}" width="130" height="90" src="{{ listFiles[article.getId].getImageThumbUrl(130,90) }}" />
+                    </a>
                 </figure>
                 <header>
-                    <h4>{{ article.getTitle }}</h4>
+                    <h4><a title="{% lang article_view = "Xem bài viết" %}: {{ article.getTitle }}" href="{{ BASE_URL }}{{ article.getItemSlug }}">
+                        {{ article.getTitle }}
+                    </a></h4>
                 </header>
             </article>
             {% endif %}
@@ -74,19 +78,19 @@
     </div>
     <div class="col-md-4">
         <div class="row">
-            <div class="col-md-12 col-sm-6">
-                <h3>HỎI ĐÁP - TƯ VẤN</h3>
-                <ul>
+            <div class="col-md-12 col-sm-6" id="home-consulting">
+                <h3>{% lang home_consulting = "HỎI ĐÁP - TƯ VẤN" %}</h3>
                 {% for article in rightrecent %}
-                <li>
-                    <a href="{{ article.getItemSlug }}"><img src="{{ listFiles[article.getId].getImageThumbUrl(200,150) }}" width="150" height="150" /></a>
+                <article>
+                    <figure>
+                        <a href="{{ article.getItemSlug }}"><img src="{{ listFiles[article.getId].getImageThumbUrl(75,75) }}" width="75" height="75" /></a>
+                    </figure>
                     <h5><a href="{{ article.getItemSlug }}">{{ article.getTitle }}</h5></a>
-                </li>
+                </article>
                 {% endfor %}
-                </ul>
             </div>
             <div class="col-md-12 col-sm-6">
-                {% include 'SupportOnline/block.tpl' %}
+                {% include 'Supportonline/block.tpl' %}
             </div>
         </div>
     </div>

@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSSupportOnlineInstall
+ * Class VSSupportonlineInstall
  */
 
 class VSFContactInstall extends VSInstaller implements VSInstallerInterface

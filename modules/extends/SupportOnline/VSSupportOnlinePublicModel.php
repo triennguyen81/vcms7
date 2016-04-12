@@ -1,13 +1,13 @@
 <?php
 /**
- * Class VSSupportOnlinePublicModel
+ * Class VSSupportonlinePublicModel
  * @category Module
- * @package SupportOnline
+ * @package Supportonline
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */
-class VSSupportOnlinePublicModel extends VSModelPublic
+class VSSupportonlinePublicModel extends VSModelPublic
 {
     private static $__instance = null;
     protected $_tableName      = TABLE_PREFIX . 'support_online';
