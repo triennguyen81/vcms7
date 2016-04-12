@@ -28,7 +28,7 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
-        $this->_setDependencies('Category');
+        //$this->_setDependencies('Category');
         // ->_setParentClass('SampleClass');
         // ->_setDependencies(array('dep1','dep2'));
         parent::__construct();
@@ -38,7 +38,7 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Banner', 'banner')->setIcon('shopping-cart')
-            ->addMenu('Danh mục', 'category/index/banner')->setIcon('folder-o')
+        //  ->addMenu('Danh mục', 'category/index/banner')->setIcon('folder-o')
             ->addMenu('Danh sách', 'banner/index')->setIcon('list');
         // Adding settings
 
@@ -46,8 +46,8 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
         $this->_installerData->setVersion("1.0")
             ->addTable('banners')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên Banner')
-            ->addColumn('content')->setText()->addComment('Nội dung Banner')
             ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
+            ->addColumn('intro')->setVarchar(1024)->addComment('Intro Banner')
             ->addColumn('url')->setText()->addComment('Url Banner')
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Banner')
             ->addCreatedAt()->addUpdatedAt()
@@ -57,7 +57,8 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData() {
-        
+    public function createData()
+    {
+
     }
 }

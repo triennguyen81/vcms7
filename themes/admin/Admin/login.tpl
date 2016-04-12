@@ -8,7 +8,7 @@
     </div>
     <!-- /.login-logo -->
     <div class="login-box-body">
-        <form id="frm" name="frm" action="{{ MODULE_URL }}{{ BASE_ACTION }}" method="post">
+        <form id="frm" name="frm" action="{{ MODULE_URL }}login" method="post">
             <input type="hidden" name="current_url" value="{{ current_url }}">
             <div class="form-group has-feedback">
                 <input type="email" class="form-control" id="email" name="email" placeholder="{{ LANG.t('admin_email','Email') }}" autofocus>
