@@ -49,10 +49,6 @@ class VSString implements VSInterfaceLibrary
         $this->autoLoader();
     }
 
-    public function alphaNumeric($str = "") {
-        return preg_replace('~[^a-z0-9]+~i', '', $str);
-    }
-
     /**
      * Removing last element of a string separated by a character.
      * @param  string $string - String to remove.
