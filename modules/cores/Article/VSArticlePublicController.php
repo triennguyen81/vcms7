@@ -42,7 +42,7 @@ class VSArticlePublicController extends VSControllerPublic
         // Right sidebar data
         $this->__getSidebarData($articleIds);
         
-        $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
+        $listFiles = VSFile::getInstance()->getRepresentative(VSRequest::vs(0), $articleIds);
         $this->view->render('article/home', array(
                 "articles" => $recentArticles,
                 "listFiles" => $listFiles,
@@ -74,7 +74,7 @@ class VSArticlePublicController extends VSControllerPublic
         // Right sidebar data
         $this->__getSidebarData($articleIds);
 
-        $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
+        $listFiles = VSFile::getInstance()->getRepresentative(VSRequest::vs(0), $articleIds);
         $this->view->make(array(
             'category' => $category,
             'articles'      => $articles,
@@ -126,7 +126,7 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Right sidebar data
             $this->__getSidebarData($articleIds);
-            $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
+            $listFiles = VSFile::getInstance()->getRepresentative(VSRequest::vs(0), $articleIds);
 
             $this->view->make(array(
                 'data'      => $data,
