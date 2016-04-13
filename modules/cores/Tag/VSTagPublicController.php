@@ -46,6 +46,7 @@ class VSTagPublicController extends VSControllerPublic
 
         try {
             $tag = $this->model->getBySlug($tagSlug);
+            $this->view->setTitleTag(empty($tag->getMetaTitle())?$tag->getName():$tag->getMetaTitle());
             $contents = $this->model->getContents($moduleName,$tagSlug);
 
             $templatePath = $this->__getTemplatePath($moduleName);

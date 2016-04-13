@@ -412,9 +412,15 @@ a:hover,a:active,a:focus{
     border-radius: 2px;
     margin-bottom: 5px;
 }
-#article-detail .tags-ouput,
-#article-category .tags-ouput
+#article-detail .tags-output,
+#article-category .tags-output
  { display: inline; }
+ #article-detail .tags-output,
+ #article-category .tags-output,
+ #article-detail .tags-output a,
+ #article-category .tags-output a{
+     color: #888;
+ }
 #article-detail h3 { padding: 10px 0 0; }
 #related-post .fa { color: #289dcc; }
 /* ---- Right ---- */

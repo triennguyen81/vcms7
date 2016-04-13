@@ -50,7 +50,7 @@ class VSTagNode extends \Twig_Node
         }
 
         $html = '
-        <div class="tags-ouput">
+        <div class="tags-output">
             <i class="fa fa-tags"></i> '.trim($tagsString,", ").'
         </div>
         ';
