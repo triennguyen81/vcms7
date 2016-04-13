@@ -13,16 +13,11 @@ tinymce.init({
     toolbar: 'styleselect | fontselect | fontsizeselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent code | link unlink image media | print preview fullpage | forecolor backcolor | save',
     toolbar_items_size: 'small',
     image_advtab: true,
-    /*external_filemanager_path: rteExternalFileManagerPath,
-    filemanager_access_key: "LTT2y7K8eDg0Xsh",
-    filemanager_title: 'Upload',*/
     relative_urls: false,
     convert_urls : false,
     image_dimensions: true,
     content_css: [
-        '{{ BASE_URL|replace({'http:':''}) }}themes/{% setting global_public_theme = "public" %}/assets/css/font.css'
-        // '//fast.fonts.net/cssapi/e6dc9b99-64fe-4292-ad98-6974f93cd2a2.css',
-        // '//www.tinymce.com/css/codepen.min.css'
+        '{{ PUBLIC_THEME_URL|replace({'http:':''}) }}assets/css/font.css'
     ],
     file_browser_callback: function(field_name, url, type, win) {
         tinyMCE.activeEditor.windowManager.open({
