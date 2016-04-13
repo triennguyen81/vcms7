@@ -12,8 +12,8 @@
                 <div class="input-group">
                     <input id="search_title" name="search_title" type="text" class="form-control" placeholder="{% lang noedit products_search_title_placeholder = 'Nhập vào tiêu đề' %}" />
                     <span class="input-group-btn">
-                        <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> {% lang global_search = 'Tìm' %}</button>
-                        <button data-toggle="modal" data-target="#frm-project" class="btn btn-default" title="{% lang products_add = 'Thêm' %}" type="button"><i class="fa fa-plus"></i></button>
+                        <button type="submit" class="btn btn-default"><i class="fa fa-search"></i> {% lang global_search = 'Tìm' %}</button>
+                        <button data-toggle="modal" data-target="#frm-project" class="btn btn-primary" title="{% lang products_add = 'Thêm' %}" type="button"><i class="fa fa-plus"></i></button>
                     </span>
                 </div>
             </form>
@@ -103,7 +103,6 @@ jQuery(function ($) {
         checkAll();
         $("#products_price").inputmask({ alias: "numeric"});
         $("#products_discount_price").inputmask({ alias: "numeric"});
-        $("#products_stock").inputmask({ alias: "numeric"});
         $("#frm").validate({
             rules: {
                 products_title: {
