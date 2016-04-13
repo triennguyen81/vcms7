@@ -249,6 +249,22 @@ class VSPath extends VSModelBackend
         return $itemSlug;
     }
 
+    public function getAlias($real = "") {
+        if (empty($real)) {
+            return;
+        }
+
+        try {
+            $path = $this->getByReal($real);
+            if($path === false) return $real;
+        }
+        catch(VSException $e) {
+            return $real;
+        }
+
+        return $path->getAlias();
+    }
+
     /**
      * Get real path from alias path.
      * @param  string $alias - Alias to get real path.
@@ -262,7 +278,16 @@ class VSPath extends VSModelBackend
 
         try {
             $path = $this->getByAlias($alias);
-            if($path === false) return $alias;
+            if($path === false) {
+                if(substr_count(trim($alias,"/"),"/") < 1) {
+                    return $alias;
+                }
+
+                $noLast = VSString::removeLast($alias,"/");
+                $path = $this->getByAlias($noLast);
+                if($path === false) return $alias;
+                return str_replace($noLast,$path->getReal(), $alias);
+            }
         } catch (VSException $e) {
             return $alias;
         }

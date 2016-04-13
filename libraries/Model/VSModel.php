@@ -31,6 +31,10 @@ class VSModel
      */
     protected $_noCommit = false; // Prevent commit of VSModel & its inheritance in their process
 
+    public function getPrimaryKey() {
+        return $this->_primaryKey;
+    }
+
     /**
      * Setting no commit property to true.
      * @author BabyWolf (Tony Nguyen)

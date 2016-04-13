@@ -36,6 +36,3 @@
     {% endif %}
 </div>
 {% endblock %}
-{% block rightsidebar %}
-{% include 'Article/rightsidebar.tpl' %}
-{% endblock %}

@@ -153,13 +153,13 @@ class VSTagModel extends VSTag {
          }
 
          // First checking if tag is duplicated
-         if($this->isTagExisted($data[$this->_fieldPrefix.'name'],$tagId)) {
+         if($this->__isExisted($data[$this->_fieldPrefix.'name'],$tagId)) {
              throw new VSException("Tag này đã tồn tại",'tag_add_existed');
          }
 
          // Parsing slug in case user input slug directly
          $data[$this->_fieldPrefix.'slug'] = VSString::slugify($data[$this->_fieldPrefix.'slug']);
-         if($this->isSlugExisted($data[$this->_fieldPrefix.'slug'],$tagId)) {
+         if($this->__isSlugExisted($data[$this->_fieldPrefix.'slug'],$tagId)) {
              throw new VSException("Slug bị trùng lặp",'tag_slug_duplicated');
          }
 
@@ -171,9 +171,8 @@ class VSTagModel extends VSTag {
       * @param  string  $name     - Name to check. Tag name must be unique.
       * @param  integer $ignoreId - Id to ignore checking. Usually used for edit item.
       * @return boolean
-      * @author BabyWolf (Tony Nguyen)
       */
-     public function isTagExisted($name="",$ignoreId=0) {
+     private function __isExisted($name="",$ignoreId=0) {
          if(empty($name)) return false;
 
          $result = $this->count(
@@ -191,9 +190,8 @@ class VSTagModel extends VSTag {
       * @param  string  $slug     - Slug to check. Slug must be unique.
       * @param  integer $ignoreId - Id to ignore checking. Usually used for edit item.
       * @return boolean
-      * @author BabyWolf (Tony Nguyen)
       */
-     public function isSlugExisted($slug="",$ignoreId=0) {
+     private function __isSlugExisted($slug="",$ignoreId=0) {
          if(empty($slug)) return false;
 
          $result = $this->count(
@@ -212,34 +210,18 @@ class VSTagModel extends VSTag {
       */
      public function add($data=array()) {
         // First checking if tag is duplicated
-        if($this->isTagExisted($data[$this->_fieldPrefix.'name'])) {
+        if($this->__isExisted($data[$this->_fieldPrefix.'name'])) {
             throw new VSException("Tag này đã tồn tại",'tag_add_existed');
         }
 
         // Parsing slug in case user input slug directly
         $data[$this->_fieldPrefix.'slug'] = VSString::slugify($data[$this->_fieldPrefix.'slug']);
-        if($this->isSlugExisted($data[$this->_fieldPrefix.'slug'])) {
+        if($this->__isSlugExisted($data[$this->_fieldPrefix.'slug'])) {
             throw new VSException("Slug bị trùng lặp",'tag_slug_duplicated');
         }
 
 
         return parent::add($data);
-     }
-
-     /**
-      * Just an overwrite method of parent to prevent parent auto add path.
-      * @author BabyWolf (Tony Nguyen)
-      */
-     protected function _editPath($oldItem) {
-        // Do nothing, just make sure parent won't add tag slug to path
-     }
-
-     /**
-      * Just an overwrite method of parent to prevent parent auto add path.
-      * @author BabyWolf (Tony Nguyen)
-      */
-     protected function _addPath() {
-        // Do nothing, just make sure parent won't add tag slug to path
      }
 
      /**

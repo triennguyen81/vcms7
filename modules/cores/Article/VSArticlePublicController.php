@@ -41,8 +41,8 @@ class VSArticlePublicController extends VSControllerPublic
         $articleIds=array_keys($recentArticles);
         // Right sidebar data
         $this->__getSidebarData($articleIds);
-        
-        $listFiles = VSFile::getInstance()->getRepresentative(VSRequest::vs(0), $articleIds);
+
+        $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
         $this->view->render('article/home', array(
                 "articles" => $recentArticles,
                 "listFiles" => $listFiles,
@@ -74,28 +74,12 @@ class VSArticlePublicController extends VSControllerPublic
         // Right sidebar data
         $this->__getSidebarData($articleIds);
 
-        $listFiles = VSFile::getInstance()->getRepresentative(VSRequest::vs(0), $articleIds);
+        $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
         $this->view->make(array(
             'category' => $category,
             'articles'      => $articles,
             'listFiles' => $listFiles,
         ));
-    }
-
-    private function __getSidebarData(&$articleIds = array()) {
-        // Getting recent by specific categories
-        if(VSSetting::s('article_show_recent_by_category')) {
-            $categoryIds = VSSetting::s("article_category_recent","0");
-            $limit = VSSetting::s("article_category_recent_limit",10);
-            $recentArticles = $this->model->getByCategory(explode(",",$categoryIds),$limit);
-            $this->view->addGlobal('recentByCategories',$recentArticles);
-            $articleIds = array_merge(array_keys($recentArticles),$articleIds);
-        }
-
-        if(VSSetting::s('article_show_category_in_detail',1)) {
-            $category = VSCategory::getInstance();
-            $this->view->addGlobal('CATEGORY',$category);
-        }
     }
 
     public function detail()
@@ -124,9 +108,7 @@ class VSArticlePublicController extends VSControllerPublic
                 $articleIds = array_merge(array_keys($relatedArticles),$articleIds);
             }
 
-            // Right sidebar data
-            $this->__getSidebarData($articleIds);
-            $listFiles = VSFile::getInstance()->getRepresentative(VSRequest::vs(0), $articleIds);
+            $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
 
             $this->view->make(array(
                 'data'      => $data,

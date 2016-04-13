@@ -1,0 +1,100 @@
+<?php
+/**
+ * Class VSTagPublicModel
+ * @category Module
+ * @package Tag
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS GroupGroup
+ * @version 1.0
+ */
+class VSTagPublicModel extends VSTag {
+     private static $__instance = null;
+     protected $_tableName      = TABLE_PREFIX . 'tags';
+     protected $_primaryKey     = 'tags_id';
+     protected $_fieldPrefix    = 'tags_';
+
+     /**
+      * Check if slug is existed.
+      * @param  string  $slug     - Slug to check. Slug must be unique.
+      * @param  integer $ignoreId - Id to ignore checking. Usually used for edit item.
+      * @return boolean
+      */
+     private function __isSlugExisted($slug="") {
+         if(empty($slug)) return false;
+
+         $result = $this->count(
+                        $this->_fieldPrefix.'slug='.$this->doQuote($slug).
+                        (empty($ignoreId)?"":' AND '.$this->_primaryKey.'='.intval($ignoreId))
+                    );
+
+        if($result > 0) return true;
+
+        return false;
+     }
+
+     public function getBySlug($slug = "" ) {
+         if(isset($this->_items[$slug])) return $this->_items[$slug];
+         
+         if(!$this->__isSlugExisted($slug)) {
+             throw new VSException(
+                "Không tồn tại nội dung cho tag: %s",
+                'tag_slug_not_exist',str_replace("-"," ",$slug)
+            );
+         }
+
+         $data = $this->get(array(),array(
+                $this->_fieldPrefix."slug" => $slug
+            ));
+
+        $item = $this->getEntity(current($data));
+
+        $this->_items[$slug] = $item;
+
+        return $item;
+     }
+
+     public function getContents($moduleName="", $slug="") {
+         $tag = $this->getBySlug($slug);
+
+         $objModel = VSModel::getInstance()->load($moduleName);
+         $tblName = $objModel->getTableName();
+         $primaryKey = $objModel->getPrimaryKey();
+
+         $sql = "SELECT `c`.* FROM `".$this->_toTable."` `to` ".
+            "LEFT JOIN `".$tblName."` `c` ON `c`.`".$primaryKey."`=`to`.`".$this->_toPrefix."item_id` ".
+            "WHERE `to`.`".$this->_toPrefix."tags_id`=".$tag->getId()." ".
+            "AND `to`.`".$this->_toPrefix."object_type`=".$this->doQuote($moduleName);
+
+        $data = $this->getPagingByCustomSQL($sql);
+        $contents = array();
+        foreach($data as $k => $v) {
+            $item = $objModel->getEntity($v);
+            $contents[$item->getId()] = $item;
+        }
+
+        return $contents;
+     }
+
+
+     /**
+      * Get instance of object for Singleton.
+      * @return $__instance - Instance of object.
+      */
+     public static function getInstance()
+     {
+         if (null === self::$__instance) {
+             self::$__instance = new self();
+         }
+
+         return self::$__instance;
+     }
+
+     /**
+      * Class constructor. A model need to load an enity.
+      */
+     public function __construct()
+     {
+         parent::__construct();
+         $this->_entity = VSEntity::getInstance()->load($this);
+     }
+}

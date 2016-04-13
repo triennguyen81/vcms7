@@ -28,7 +28,9 @@
                 <div class="col-md-12 col-lg-10 wrapper">
                     <div class="row">
                     {% block body %}{% endblock %}
-                    {% block rightsidebar %}{% endblock %}
+                    {% block rightsidebar %}
+                        {% include 'partials/rightsidebar.tpl' %}
+                    {% endblock %}
                     </div>
                 </div>
             </div><!-- .container -->

@@ -1,6 +1,4 @@
 {% extends 'layout.tpl' %}
-{% block custom_css %}
-{% endblock custom_css %}
 {% block body %}
 <section id="main-slider">
     <div id="slider">
@@ -95,4 +93,7 @@
         </div>
     </div>
 </section>
+{% endblock %}
+{% block rightsidebar %}
+{# just for making global right sidebar blank in this view #}
 {% endblock %}

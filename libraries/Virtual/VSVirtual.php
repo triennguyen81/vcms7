@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSVirtual
+ * @category Library
+ * @package Virtual
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSVirtual extends VSModelBackend
@@ -112,7 +117,6 @@ class VSVirtual extends VSModelBackend
     /**
      * Get virtual module that is running.
      * @return string Name of virtual module.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function getModuleName() {
         if(!empty($this->__moduleName)) return $this->__moduleName;
@@ -125,7 +129,6 @@ class VSVirtual extends VSModelBackend
     /**
      * Check if a request is in virtual application.
      * @return boolean
-     * @author BabyWolf (Tony Nguyen)
      */
     public function isInVirtualApp() {
         $moduleName = VSRequest::vs(0);

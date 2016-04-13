@@ -29,6 +29,25 @@ class VSThemeLoader
 
         $supportOnlineModel = VSModel::getInstance()->load('Supportonline');
         $controller->view->addGlobal('listSupportonline', $supportOnlineModel->getAllByDepartments());
+
+        $articleIds = array();
+        // Getting recent by specific categories
+        if(VSSetting::s('article_show_recent_by_category')) {
+            $categoryIds = VSSetting::s("article_category_recent","0");
+            $limit = VSSetting::s("article_category_recent_limit",10);
+            $articleModel = VSModel::getInstance()->load("Article");
+            $recentArticles = $articleModel->getByCategory(explode(",",$categoryIds),$limit);
+            $controller->view->addGlobal('recentByCategories',$recentArticles);
+            $articleIds = array_merge(array_keys($recentArticles),$articleIds);
+        }
+
+        if(VSSetting::s('article_show_category_in_detail',1)) {
+            $category = VSCategory::getInstance();
+            $controller->view->addGlobal('CATEGORY',$category);
+        }
+
+        $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
+        $controller->view->addGlobal('rightFiles',$listFiles);
     }
 
     public function home($controller)
