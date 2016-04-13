@@ -49,6 +49,7 @@ class VSArticleBackendController extends VSControllerBackend
             'categories'     => $categories,
             'fileObjectType' => VSVirtual::getInstance()->revertPath($this->request->vs(0)),
             'fileItemId'     => '',
+            'fileType'       => 'image',
             'settingGroup'   => $this->request->vs(0),
         ));
     }
@@ -91,10 +92,9 @@ class VSArticleBackendController extends VSControllerBackend
             'articles_slug'  => 'required',
         ), false);
 
-        $list        = $this->model->getAll();
-        $paging      = $this->model->getPagingElements();
-        $categories  = $this->categoryModel->getModuleCategories($this->request->vs(0));
-        $listFileIds = $this->request->post('hd_file_ids');
+        $list       = $this->model->getAll();
+        $paging     = $this->model->getPagingElements();
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -111,7 +111,7 @@ class VSArticleBackendController extends VSControllerBackend
         if (empty($categoryIds)) {
             $msg = $this->lang->t('article_add_no_category', "Bạn chưa chọn danh mục nào");
             $this->setErrors($msg);
-            $this->view->render('Article/form',array(
+            $this->view->render('Article/form', array(
                 'data'       => $this->model->getEntity($this->request->post()),
                 'list'       => $list,
                 'paging'     => $paging,
@@ -125,6 +125,7 @@ class VSArticleBackendController extends VSControllerBackend
             $articleId                   = $this->model->add($data);
 
             if ($articleId) {
+                $listFileIds = $this->request->post('hd_file_ids');
                 VSFile::getInstance()->addData($listFileIds, $this->request->vs(0), $articleId);
             }
 
@@ -133,7 +134,7 @@ class VSArticleBackendController extends VSControllerBackend
             VSRedirect::to('article');
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->render('Article/form',array(
+            $this->view->render('Article/form', array(
                 'data'       => $this->model->getEntity($data),
                 'list'       => $list,
                 'paging'     => $paging,
@@ -194,9 +195,10 @@ class VSArticleBackendController extends VSControllerBackend
                 'categories'     => $categories,
                 'data'           => $data,
                 'edit'           => true,
-                'listFiles'      => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
-                'fileObjectType' => VSVirtual::getInstance()->revertPath($this->request->vs(0)),
+                'listFiles'      => VSFile::getInstance()->getDataByListIds(VSVirtual::getInstance()->revertPath(VSRequest::vs(0)), $id),
+                'fileObjectType' => VSVirtual::getInstance()->revertPath(VSRequest::vs(0)),
                 'fileItemId'     => $id,
+                'fileType'       => 'image',
                 'settingGroup'   => $this->request->vs(0),
             ));
         } catch (VSException $e) {
