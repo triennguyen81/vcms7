@@ -149,6 +149,7 @@ button {
     -webkit-box-shadow: 0 0 5px#888;
     box-shadow: 0 0 5px #888;    
     white-space: nowrap;
+    min-width: 150px
 }
 #max-menu-page ul.lv1 li > ul.lv2 > li > a{
   display: block;
