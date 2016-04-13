@@ -14,8 +14,8 @@
                     <th style="width: 20px">ID</th>
                     <th>{% lang module_title = "Tên" %}</th>
                     <th>{% lang module_description = "Mô tả" %}</th>
-                    <th style="width: 80px">{% lang module_admin = "Public" %}</th>
-                    <th style="width: 80px">{% lang module_public = "Admin" %}</th>
+                    <th style="width: 80px">{% lang module_public = "Public" %}</th>
+                    <th style="width: 80px">{% lang module_admin = "Admin" %}</th>
                     <th style="width: 80px">{% lang module_status = "Trạng thái" %}</th>
                     <th style="width: 160px">{% lang module_action = "Tiện ích" %}</th>
                 </tr>
