@@ -8,21 +8,12 @@
 <div class="col-md-12">
 	<div class="box box-info">
         <div class="box-header with-border">
-        	<table class="table">
-        	<tr>
-				<td>
-					<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}/{{ PARAM_URL }}" enctype="multipart/form-data">
-						{% include 'File/form_upload.tpl' %}
-					</form>
-				</td><!-- .pull-left -->
-				<td class="pull-right">
-					<form id="form_popup_search_file" method="post" action="{{ MODULE_URL }}search/{{ PARAM_URL }}">
-						{% include 'File/form_search.tpl' %}
-					</form>
-				</td>
-			</tr>
-			</table>
-
+			<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}/{{ PARAM_URL }}" enctype="multipart/form-data" class="pull-left">
+				{% include 'File/form_upload.tpl' %}
+			</form>
+			<form id="form_popup_search_file" method="post" action="{{ MODULE_URL }}search/{{ PARAM_URL }}" class="pull-right">
+				{% include 'File/form_search.tpl' %}
+			</form>
 			<div class="clearfix"></div>
 
 			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
