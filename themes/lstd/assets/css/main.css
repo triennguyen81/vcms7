@@ -418,6 +418,10 @@ a:hover,a:active,a:focus{
 #article-detail h3 { padding: 10px 0 0; }
 #related-post .fa { color: #289dcc; }
 /* ---- Right ---- */
+#right-sidebar {
+    padding-left: 30px;
+}
+
 #category-right {
     margin-top: 30px;
     background: #3b2e44;
@@ -435,6 +439,7 @@ a:hover,a:active,a:focus{
 
 #right-article {
     padding-top: 30px;
+    padding-bottom: 15px;
 }
 #right-article a,
 #home-consulting a {
@@ -448,6 +453,7 @@ a:hover,a:active,a:focus{
 #right-article article,
 #home-consulting article {
     clear: both;
+    padding-top: 10px;
 }
 
 #right-article h3 {
@@ -459,6 +465,10 @@ a:hover,a:active,a:focus{
 #right-article h3 span {
     background: #289dcc;
     padding: 6px 12px;
+}
+
+#right-article h4 {
+    margin: 0 0;
 }
 .support-online {
     background: #e49804;

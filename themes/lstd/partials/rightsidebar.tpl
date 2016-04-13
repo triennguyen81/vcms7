@@ -1,4 +1,4 @@
-<div class="col-md-4">
+<div id="right-sidebar" class="col-md-4">
     <aside id="category-right">{{ CATEGORY.render('consulting') }}</aside>
     <aside id="right-article">
         <h3><span>{% lang article_hot_news = "Tin tức & Sự kiện nổi bật" %}</span></h3>

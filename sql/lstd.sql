@@ -1,5 +1,5 @@
-CREATE DATABASE  IF NOT EXISTS `luatsu_db` /*!40100 DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci */;
-USE `luatsu_db`;
+CREATE DATABASE  IF NOT EXISTS `luatsutd_db` /*!40100 DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci */;
+USE `luatsutd_db`;
 -- MySQL dump 10.13  Distrib 5.7.9, for osx10.9 (x86_64)
 --
 -- Host: localhost    Database: lstd
