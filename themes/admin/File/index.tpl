@@ -1,4 +1,4 @@
-{% extends REQUEST.get('call-from') in ['rte', 'form'] ? 'ajax.tpl' : 'layout.tpl' %}
+{% extends CALL_FROM in ['rte', 'form'] ? 'ajax.tpl' : 'layout.tpl' %}
 
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
@@ -8,29 +8,33 @@
 <div class="col-md-12">
 	<div class="box box-info">
         <div class="box-header with-border">
-			<div class="pull-left">
-				<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}/{{ CALL_FROM_URL }}" enctype="multipart/form-data">
-					{% include 'File/form_upload.tpl' %}
-				</form>
-			</div><!-- .pull-left -->
-			<div class="pull-right">
-				<form id="form_popup_search_file" method="post" action="{{ MODULE_URL }}search/{{ CALL_FROM_URL }}">
-					{% include 'File/form_search.tpl' %}
-				</form>
-			</div>
+        	<table class="table">
+        	<tr>
+				<td>
+					<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}/{{ PARAM_URL }}" enctype="multipart/form-data">
+						{% include 'File/form_upload.tpl' %}
+					</form>
+				</td><!-- .pull-left -->
+				<td class="pull-right">
+					<form id="form_popup_search_file" method="post" action="{{ MODULE_URL }}search/{{ PARAM_URL }}">
+						{% include 'File/form_search.tpl' %}
+					</form>
+				</td>
+			</tr>
+			</table>
 
 			<div class="clearfix"></div>
 
 			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
 			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t(REQUEST.vs(0) ~ '_start_upload',"Start upload") }}</button>
 		</div><!-- .box-header -->
-		<form id="form_multi_update_file" method="post" action="{{ MODULE_URL }}MultiUpdate/folder/{{ indexFolder.getId }}/{{ CALL_FROM_URL }}">
+		<form id="form_multi_update_file" method="post" action="{{ MODULE_URL }}MultiUpdate/folder/{{ indexFolder.getId }}/{{ PARAM_URL }}">
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
 					<th>
 						{% if limit > 1 %}
-							<input id="chkAllFile" name="chkAll" class="minimal" type="checkbox">
+							<input id="chkAllFile" name="chkAll" class="chkAllFile" type="checkbox">
 						{% endif %}
 					</th>
 					<th></th>
@@ -44,7 +48,7 @@
 					<tr>
 						<td></td>
 						<td colspan="6">
-							<a href="{{ MODULE_URL }}index/folder/{{ indexFolder.getParentId }}/{{ CALL_FROM_URL }}" style="display: block" title="{{ LANG.t('global_back', 'Quay lại') }}">
+							<a href="{{ MODULE_URL }}index/folder/{{ indexFolder.getParentId }}/{{ PARAM_URL }}" style="display: block" title="{{ LANG.t('global_back', 'Quay lại') }}">
 								<i class="fa fa-long-arrow-left fa-3x"></i>
 							</a>
 						</td>
@@ -54,23 +58,23 @@
 					<tr>
 						<td></td>
 						<td>
-							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}/{{ CALL_FROM_URL }}" title="{{ folder.getTitle }}">
+							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}/{{ PARAM_URL }}" title="{{ folder.getTitle }}">
 								<i class="fa fa-folder fa-2x icon-folder"></i>
 							</a>
 						</td>
 						<td>
-							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}/{{ CALL_FROM_URL }}" title="{{ folder.getTitle }}">
+							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}/{{ PARAM_URL }}" title="{{ folder.getTitle }}">
 								{{ folder.getTitle }}
 							</a>
 						</td>
 						<td>
-							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}/{{ CALL_FROM_URL }}" title="{{ folder.getTitle }}">
+							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}/{{ PARAM_URL }}" title="{{ folder.getTitle }}">
 								{{ LANG.t(REQUEST.vs(0) ~ '_folder_type', 'Thư mục') }}
 							</a>
 						</td>
 						<td></td>
 						<td>
-							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}/{{ CALL_FROM_URL }}" title="{{ folder.getTitle }}">
+							<a href="{{ MODULE_URL }}index/folder/{{ folder.getId }}/{{ PARAM_URL }}" title="{{ folder.getTitle }}">
 								{{ folder.getDateTimeCreated }}
 							</a>
 						</td>
@@ -79,7 +83,7 @@
 								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFolder/{{ folder.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}">
 									<i class="fa fa-edit"></i>
 								</a>
-								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objname="{{ folder.getTitle }}" data-objurl="{{ MODULE_URL }}deleteFolder/{{ folder.getId }}/{{ CALL_FROM_URL }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_folder', 'Xóa thư mục') }}">
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objname="{{ folder.getTitle }}" data-objurl="{{ MODULE_URL }}deleteFolder/{{ folder.getId }}/{{ PARAM_URL }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_folder', 'Xóa thư mục') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
 							</div>
@@ -90,9 +94,9 @@
 					<tr>
 						<td>
 							{% if limit > 1 %}
-								<input name="chkId[]" class="minimal chkFile" type="checkbox" value="{{ file.getId }}">
+								<input name="chkId[]" class="chkFile" type="checkbox" value="{{ file.getId }}">
 							{% else %}
-								<input name="chkId" class="minimal chkFile" type="radio" value="{{ file.getId }}">
+								<input name="chkId" class="chkFile" type="radio" value="{{ file.getId }}">
 							{% endif %}
 						</td>
 						<td class="file_image">
@@ -121,7 +125,7 @@
 								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
 									<i class="fa fa-edit"></i>
 								</a>
-								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}delete/{{ file.getId }}/folder/{{ file.getCategoriesId }}/{{ CALL_FROM_URL }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}delete/{{ file.getId }}/folder/{{ file.getCategoriesId }}/{{ PARAM_URL }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
 							</div>

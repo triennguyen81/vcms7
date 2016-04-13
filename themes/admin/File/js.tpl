@@ -1,5 +1,10 @@
 <script type="text/javascript">
 $(document).ready(function(){
+	$('.chkFile, #chkAllFile').iCheck({
+        checkboxClass: 'icheckbox_square-blue',
+        radioClass: 'iradio_square-blue'
+    });
+
 	$('#files_to_upload').change(function(){
 		var input = document.getElementById("files_to_upload");
 		var ul = document.getElementById("list_file_input");
@@ -37,6 +42,7 @@ $(document).ready(function(){
 
 	{% if CALL_FROM == 'form' %}
 	    $('#btn_select_file').click(function(){
+	    	var limit = {{ limit > 1 ? limit : 1 }};
 	    	var listFileIds = document.getElementsByName('chkId[]');
 	    	var listFileChecked = [];
 
@@ -49,6 +55,12 @@ $(document).ready(function(){
 		            listFileChecked.push(listFileIds[i]);
 		        }
 		    }
+
+		    if (listFileChecked.length > limit) {
+				var msg = '{% lang file_data_over_limit = "Số file chọn đã vượt quá giới hạn cho phép" %}';
+        		alert(msg);
+        		return false;
+			}
 		    // console.log(listFileChecked);
 	        parent.showListFiles(listFileChecked);
 	    });
