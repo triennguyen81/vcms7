@@ -519,6 +519,12 @@ class VSFileBackendController extends VSControllerBackend
 
         if (VSSetting::s("{$objectType}_image_limit", 1) > count($listDataFile)) {
             $listFileGet = $this->model->getByListIds($listFileIds);
+
+            if (VSSetting::s("{$objectType}_image_limit", 1) < (count($listDataFile)) + count($listFileGet)) {
+                echo $this->lang->t('file_data_over_limit', 'Số file chọn đã vượt quá giới hạn cho phép');
+                return;
+            }
+
             foreach ($listFileGet as $k => $v) {
                 $listDataFile[$k] = $v;
             }
