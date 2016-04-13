@@ -4,43 +4,20 @@
 {% block header %}{% lang products_header = 'Quản lý Sản phẩm' %}{% endblock %}
 {% block body %}
 <div class="col-md-12">
-    <div class="box box-info">
-        <div class="box-header with-border">
-            <form action="{{ MODULE_URL }}search" method="post">
-            <div class="row">
-                <div class="col-md-3"><i class="fa fa-search text-light-blue"></i>
-                <h3 class="box-title">
-                    {% lang noedit products_search_title = 'Tìm kiếm' %}
-                </h3>
-            </div>
-            <div class="col-md-9">
-                <div class="row">
-                    <div class="col-sm-6">
-                    <input id="search_title" name="search_title" type="text" class="form-control" placeholder="{% lang noedit products_search_title_placeholder = 'Nhập vào tiêu đề' %}" />
-                </div>
-                <div class="col-sm-2">
-                    <button type="submit" class="btn btn-primary">
-                    {% lang products_search = 'Tìm' %}
-                    </button>
-                </div>
-            </div>
-            </div>
-            </form>
-
-        </div>
-
-
-    </div>
-
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang products_list = 'Danh sách Sản phẩm' %}</h3>
-            <div class="pull-right">
-                <button data-toggle="modal" data-target="#frm-project" class="btn btn-default" title="{% lang products_add = 'Thêm' %}"><i class="fa fa-plus"></i></button>
-            </div>
-        </div>
-        <!-- /.box-header -->
+            <form action="{{ MODULE_URL }}search" method="post" class="pull-right">
+                <div class="input-group">
+                    <input id="search_title" name="search_title" type="text" class="form-control" placeholder="{% lang noedit products_search_title_placeholder = 'Nhập vào tiêu đề' %}" />
+                    <span class="input-group-btn">
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> {% lang global_search = 'Tìm' %}</button>
+                        <button data-toggle="modal" data-target="#frm-project" class="btn btn-default" title="{% lang products_add = 'Thêm' %}" type="button"><i class="fa fa-plus"></i></button>
+                    </span>
+                </div>
+            </form>
+        </div><!-- .box-header -->
         <form action="{{ MODULE_URL }}MultiUpdate" method="post">
         <div class="box-body table-responsive no-padding">
             <table id="treetable" class="table table-responsive table-hover table-striped">
@@ -53,7 +30,6 @@
                     {% hasperm 'product/edit' %}
                     <th style="width: 100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
                     <th style="width: 80px"><hasperm>{% lang products_status = 'Trạng thái' %}</hasperm></th>
-                    <th style="width: 40px"><hasperm>{% lang global_file = 'File' %}</hasperm></th>
                     <th style="width: 40px"><hasperm>{% lang products_edit = 'Sửa' %}</hasperm></th>
                     {% endperm %}
                     {% hasperm 'product/delete' %}
@@ -87,11 +63,6 @@
                             {% endif %}
                             </hasperm>
                         </td>
-                        <td>
-                            <hasperm>
-                            <a href="{{ REQUEST.r }}file/popup/image/Product/{{ row.getId }}" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}"><i class="fa fa-2x fa-file-photo-o">&nbsp;</i></a>
-                            </hasperm>
-                        </td>
                         <td><hasperm><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></hasperm></td>
                         {% endperm %}
                         {% hasperm 'nolock' 'product/delete' %}
@@ -100,8 +71,8 @@
                     </tr>
                 {% endfor %}
             </table>
-        </div>
-        <!-- /.box-body -->
+        </div><!-- .box-body -->
+        </form>
         <div class="box-footer">
             {% hasperm 'product/edit' %}
             <hasperm>
@@ -113,9 +84,7 @@
             {% endperm %}
             {% include 'partials/paging.tpl' %}
         </div>
-    </div>
-    <!-- /.box -->
-    </form>
+    </div><!-- .box -->
     </div>
 {% endblock %}
 {% block custom_js %}

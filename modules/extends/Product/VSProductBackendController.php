@@ -6,6 +6,7 @@
 class VSProductBackendController extends VSControllerBackend
 {
     private static $__instance = null;
+    private $__labelKey        = 'productproperties';
 
     /**
      * GetInstance
@@ -25,6 +26,7 @@ class VSProductBackendController extends VSControllerBackend
         parent::__construct();
         $this->model         = VSModel::getInstance()->load($this);
         $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        $this->modelLabel    = VSModel::getInstance()->load('Label');
     }
 
     public function index()
@@ -32,11 +34,13 @@ class VSProductBackendController extends VSControllerBackend
         $list       = $this->model->getAll();
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $paging     = $this->model->getPagingElements();
+        $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
 
         $this->view->make(array(
             'list'       => $list,
             'categories' => $categories,
             'paging'     => $paging,
+            'labels'     => $listLabel,
         ));
     }
 
@@ -166,7 +170,7 @@ class VSProductBackendController extends VSControllerBackend
     //         $this->view->render('product/add_edit', array(
     //             'list'       => $list,
     //             'data'       => $data,
-    //             'categories' => $categories,                
+    //             'categories' => $categories,
     //         ));
     //     } catch (VSException $e) {
     //         $this->setErrors($e->message());

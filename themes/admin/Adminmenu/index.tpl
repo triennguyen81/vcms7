@@ -52,13 +52,13 @@
             <div class="form-group">
                 <label>{% lang adminmenu_status = "Trạng thái" %}</label>
                 <div class="radio">
-                    <label>
-                        <input type="radio" name="admin_menus_status" value="1"{{ menudata.admin_menus_status or menudata.admin_menus_status is not defined ? 'checked="checked"' }} /> {% lang global_enable = "Kích hoạt" %}
+                    <label class="no-padding">
+                        <input type="radio" name="admin_menus_status" value="1"{{ menudata.admin_menus_status or menudata.admin_menus_status is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
                     </label>
                 </div>
                 <div class="radio">
-                    <label>
-                        <input type="radio" name="admin_menus_status" value="0"{{ menudata.admin_menus_status is defined and menudata.admin_menus_status == 0 ? 'checked="checked"' }} /> {% lang global_disable = "Vô hiệu hóa" %}
+                    <label class="no-padding">
+                        <input type="radio" name="admin_menus_status" value="0"{{ menudata.admin_menus_status is defined and menudata.admin_menus_status == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
                     </label>
                 </div>
             </div>
