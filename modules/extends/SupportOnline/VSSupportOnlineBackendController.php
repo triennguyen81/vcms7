@@ -76,7 +76,7 @@ class VSSupportonlineBackendController extends VSControllerBackend
 
             $this->view->render('Supportonline/index', array(
                 'items'         => $this->model->getAll(),
-                'labels'        => $this->modelLabel->getModuleLabels($this),
+                'labels'        => $this->modelLabel->getModuleLabels($this->__labelKey),
                 'data' => $this->model->getEntity($this->request->post()),
                 'error'         => true
             ));
@@ -94,7 +94,7 @@ class VSSupportonlineBackendController extends VSControllerBackend
                 $this->setErrors($e->message());
                 $this->view->render('Supportonline/index', array(
                     'items'         => $this->model->getAll(),
-                    'labels'        => $this->modelLabel->getModuleLabels($this),
+                    'labels'        => $this->modelLabel->getModuleLabels($this->__labelKey),
                     'data' => $this->model->getEntity($data),
                     'error'         => true,
                 ));
@@ -111,7 +111,7 @@ class VSSupportonlineBackendController extends VSControllerBackend
                 $this->setErrors($e->message());
                 $this->view->render('Supportonline/add_edit', array(
                     'items'         => $this->model->getAll(),
-                    'labels'        => $this->modelLabel->getModuleLabels($this),
+                    'labels'        => $this->modelLabel->getModuleLabels($this->__labelKey),
                     'data' => $this->model->getEntity($data),
                     'error'         => true,
                 ));
