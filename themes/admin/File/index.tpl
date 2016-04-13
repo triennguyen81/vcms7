@@ -2,6 +2,7 @@
 
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
+	<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.css">
 	{% include 'File/css.tpl' %}
 {% endblock custom_css %}
 {% block body %}
@@ -150,6 +151,7 @@
 
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
+<script src="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.min.js" type="text/javascript"></script>
 <script type="text/javascript">
 initCheckAll('#form_multi_update_file', '#chkAllFile', '.chkFile');
 </script>
