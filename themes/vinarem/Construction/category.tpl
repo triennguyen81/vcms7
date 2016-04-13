@@ -7,7 +7,7 @@
 	<div class="container">
 		<div class="row">
 			<div class="wraper-construc">
-			
+
 				<div class="col-md-3 col-sm-6">
 					<div class="item">
 						<a href="?p=construc-detail"><img class="img-responsive" src="img/construc.jpg"></a>
@@ -22,6 +22,7 @@
 		</div>
 	</div>
 </section>
+
 {% endblock %}
 {% block custom_js %}
 {% endblock custom_js %}
