@@ -50,7 +50,7 @@ define('DEFAULT_ADMIN_ACTION', 'index');
 // Image thumbnails
 define('IMAGE_THUMBS', 'thumbs');
 //Base URL
-define('BASE_URL', 'http://' . $_SERVER['HTTP_HOST'] . '/' . LOCAL_DIR);
+define('BASE_URL', 'http://' . $_SERVER['HTTP_HOST'] . SLASH . LOCAL_URL . SLASH);
 //Base Public
 define('BASE_INDEX', 'vsindex.php');
 //Base Admin
