@@ -39,8 +39,6 @@ class VSArticlePublicController extends VSControllerPublic
             ->getRecent(VSSetting::s('article_recent_limit', 10));
 
         $articleIds=array_keys($recentArticles);
-        // Right sidebar data
-        $this->__getSidebarData($articleIds);
 
         $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
         $this->view->render('article/home', array(
@@ -71,8 +69,6 @@ class VSArticlePublicController extends VSControllerPublic
         $showCategory = VSSetting::s('article_list_show_category',0);
         $articles = $this->model->getByCategory(array($id), $limit, 0, $showCategory);
         $articleIds = array_keys($articles);
-        // Right sidebar data
-        $this->__getSidebarData($articleIds);
 
         $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
         $this->view->make(array(
