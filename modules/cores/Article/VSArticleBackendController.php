@@ -107,9 +107,9 @@ class VSArticleBackendController extends VSControllerBackend
             return;
         }
 
-        $categoryIds = $this->request->post('articles_categories');
+        $categoryIds = $this->request->post('article_categories');
         if (empty($categoryIds)) {
-            $msg = $this->lang->t('articles_add_no_category', "Bạn chưa chọn danh mục nào");
+            $msg = $this->lang->t('article_add_no_category', "Bạn chưa chọn danh mục nào");
             $this->setErrors($msg);
             $this->view->render('Article/form',array(
                 'data'       => $this->model->getEntity($this->request->post()),
@@ -128,7 +128,7 @@ class VSArticleBackendController extends VSControllerBackend
                 VSFile::getInstance()->addData($listFileIds, $this->request->vs(0), $articleId);
             }
 
-            $msg = $this->lang->t('articles_add_success', "Thêm Bài viết mới thành công!");
+            $msg = $this->lang->t('article_add_success', "Thêm Bài viết mới thành công!");
             $this->setMessage($msg);
             VSRedirect::to('article');
         } catch (VSException $e) {
@@ -233,7 +233,7 @@ class VSArticleBackendController extends VSControllerBackend
             return;
         }
 
-        $categoryIds = $this->request->post('articles_categories');
+        $categoryIds = $this->request->post('article_categories');
         if (empty($categoryIds)) {
             $msg = $this->lang->t('article_add_no_category', "Bạn chưa chọn danh mục nào");
             $this->setErrors($msg);
@@ -247,8 +247,8 @@ class VSArticleBackendController extends VSControllerBackend
             return;
         }
 
-        $id    = $this->request->post('articles_id');
-        $title = $this->request->post('articles_title');
+        $id    = $this->request->post('article_id');
+        $title = $this->request->post('article_title');
 
         try {
             $data['articles_categories'] = $categoryIds;
@@ -258,7 +258,7 @@ class VSArticleBackendController extends VSControllerBackend
                 VSFile::getInstance()->addData($listFileIds, $this->request->vs(0), $id);
             }
 
-            $msg = sprintf($this->lang->t('articles_edit_success', "Bài viết %s (#%d) được cập nhật thành công!"), $title, $id);
+            $msg = sprintf($this->lang->t('article_edit_success', "Bài viết %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
             VSRedirect::to('article');
         } catch (VSException $e) {
