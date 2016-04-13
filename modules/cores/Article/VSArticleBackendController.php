@@ -107,7 +107,7 @@ class VSArticleBackendController extends VSControllerBackend
             return;
         }
 
-        $categoryIds = $this->request->post('article_categories');
+        $categoryIds = $this->request->post('articles_categories');
         if (empty($categoryIds)) {
             $msg = $this->lang->t('article_add_no_category', "Bạn chưa chọn danh mục nào");
             $this->setErrors($msg);
@@ -233,7 +233,7 @@ class VSArticleBackendController extends VSControllerBackend
             return;
         }
 
-        $categoryIds = $this->request->post('article_categories');
+        $categoryIds = $this->request->post('articles_categories');
         if (empty($categoryIds)) {
             $msg = $this->lang->t('article_add_no_category', "Bạn chưa chọn danh mục nào");
             $this->setErrors($msg);
@@ -247,8 +247,8 @@ class VSArticleBackendController extends VSControllerBackend
             return;
         }
 
-        $id    = $this->request->post('article_id');
-        $title = $this->request->post('article_title');
+        $id    = $this->request->post('articles_id');
+        $title = $this->request->post('articles_title');
 
         try {
             $data['articles_categories'] = $categoryIds;
