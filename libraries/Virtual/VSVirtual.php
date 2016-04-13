@@ -33,7 +33,17 @@ class VSVirtual extends VSModelBackend
     }
 
     public function revertPath($path = "") {
-        return $path;
+        if(empty($path)) return $path;
+        $parts = explode("/",$path);
+        try {
+            $module = $this->getModuleByClass(current($parts));
+            $parts[0] = $module->getParentClass();
+        }
+        catch(VSException $e) {
+            return $path;
+        }
+
+        return implode("/",$parts);
     }
 
     /**
@@ -136,7 +146,7 @@ class VSVirtual extends VSModelBackend
             throw new VSException("Không tìm thấy đối tượng với class được truyền vào",'virtual_get_class_error');
         }
         $this->_entity = VSEntity::getInstance()->load($this);
-        $item = $this->_entity->init(current($data));
+        $item = $this->getEntity(current($data));
         $this->_items[$item->getId()] = $item;
 
         return $item;

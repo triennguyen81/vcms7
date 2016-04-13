@@ -21,7 +21,8 @@ define('DS', DIRECTORY_SEPARATOR);
 
 //Define root path folder
 define('VS_ROOT_PATH', dirname(__FILE__) . DS);
-
+//Local dir
+define('LOCAL_URL', basename(VS_ROOT_PATH));
 //Define Config path folder
 define('VS_CONFIG_PATH', VS_ROOT_PATH . 'config' . DS);
 

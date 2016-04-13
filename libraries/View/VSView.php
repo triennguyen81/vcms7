@@ -26,6 +26,20 @@ class VSView
         return self::$__path;
     }
 
+    public function getModuleTitle($object) {
+        $moduleName = VSModule::parse(get_class($object));
+        try {
+            $requestModule = VSRequest::vs(0);
+            $module = VSVirtual::getInstance()->getModuleByClass($requestModule);
+            $moduleName = $module->getName();
+        }
+        catch(VSException $e) {
+
+        }
+
+        return VSLanguagePublic::getInstance()->t(VSRequest::vs(0)."_title",$moduleName);
+    }
+
     public function setTitleTag($titleTag = "")
     {
         self::$__titleTag = $titleTag;
@@ -76,6 +90,11 @@ class VSView
      */
     public static function addNav($title, $path = "", $icon = "")
     {
+        if(!defined('VS_ADMIN') && !empty($path)) {
+            $pathObj = VSPath::getInstance()->getByReal($path,VSPath::NON_REDIRECT);
+            if($pathObj !== false) $path = $pathObj->getAlias();
+        }
+
         $nav = array('title' => $title, 'path' => $path);
         if (!empty($icon)) {
             $nav['icon'] = $icon;

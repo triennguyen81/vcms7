@@ -179,9 +179,8 @@ class VSModel
 
         $startRow = ($currentPage - 1) * $pageSize;
 
-        $firstSelect = VSString::removeFirst(VSString::removeLast($sql,"FROM ")," ");
-        $firstSelect = VSString::removeLast($firstSelect,",");
-        $altSql = str_replace($firstSelect,"COUNT(*) as numrows ",$sql);
+        $select = VSString::removeFirst(VSString::removeLast($sql,"FROM ")," ");
+        $altSql = str_replace($select,"COUNT(*) as numrows ",$sql);
 
         $totalRow = current($this->query($altSql))['numrows'];
         if ($startRow > $totalRow) {
