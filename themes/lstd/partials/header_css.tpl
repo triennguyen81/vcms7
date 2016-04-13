@@ -3,3 +3,4 @@
 <link rel="stylesheet" href="{{ PUBLIC_ASSETS_URL }}css/font-awesome.css">
 <link rel="stylesheet" href="{{ PUBLIC_ASSETS_URL }}css/jquery.bxslider.css">
 <link rel="stylesheet" href="{{ PUBLIC_ASSETS_URL }}css/main.css">
+<link rel="stylesheet" href="{{ PUBLIC_ASSETS_URL }}css/font.css">
