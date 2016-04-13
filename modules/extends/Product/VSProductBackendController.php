@@ -36,6 +36,8 @@ class VSProductBackendController extends VSControllerBackend
         $paging     = $this->model->getPagingElements();
         $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
 
+        array_shift($listLabel); // remove root label
+
         $this->view->make(array(
             'list'       => $list,
             'categories' => $categories,
