@@ -68,14 +68,14 @@ class VSModule extends VSModelBackend
      */
     public static function parse($className = '')
     {
-        return str_replace(array(
+        return ucfirst(str_replace(array(
             VS,
             INSTALL,
             BACKEND,
             FRONTEND,
             CONTROLLER,
             MODEL,
-            ENTITY), "", $className);
+            ENTITY), "", $className));
     }
 
     /**
