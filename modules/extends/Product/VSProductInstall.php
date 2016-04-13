@@ -28,18 +28,19 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
-        $this->_setDependencies('Category');
+        $this->_setDependencies('Category', 'Article', 'Label');
         // ->_setParentClass('SampleClass');
-        // ->_setDependencies(array('dep1','dep2'));
+        // ->_setDependencies(array('article'));
         parent::__construct();
     }
 
     public function init()
     {
         // Adding menu
-        $this->addMenu('Sản phẩm', 'product')->setIcon('shopping-cart')
-            ->addMenu('Danh mục', 'category/index/product')->setIcon('folder-o')
-            ->addMenu('Danh sách', 'product/index')->setIcon('list');
+        $this->addMenu('Sản phẩm', 'product')->setIcon('product-hunt')
+            ->addMenu('Danh mục', 'category/index/product')->setIcon('angle-right')
+            ->addMenu('Danh sách', 'product/index')->setIcon('angle-right')
+            ->addMenu('Thuộc tính đơn giản', 'productproperties')->setIcon('angle-right');
         // Adding settings
 
         // Table schema
@@ -47,19 +48,15 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('products')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên Sản phẩm')
             ->addColumn('slug')->setVarchar(128)->notNull()->addComment('Slug Sản phẩm')
-            ->addColumn('promotion')->setTinyInt(1)->notNull()->addComment('Sản phẩm khuyến mãi')
-            ->addColumn('selling')->setTinyInt(1)->notNull()->addComment('Sản phẩm bán chạy')
-            ->addColumn('save')->setTinyInt(1)->notNull()->addComment('Tình trạng hàng')
             ->addColumn('code')->setVarchar(50)->addComment('Mã sản phẩm')
-            ->addColumn('orgin')->setVarchar(100)->addComment('Xuất xứ')
-            ->addColumn('intro')->setVarchar(1024)->addComment('Intro Sản phẩm')
-            ->addColumn('content')->setText()->addComment('Nội dung Sản phẩm')
-            ->addColumn('title_tag')->setVarchar(128)->addComment('Tag tiêu đề Sản phẩm')
+            ->addColumn('origin')->setVarchar(100)->addComment('Xuất xứ')
+            ->addColumn('intro')->setText()->addComment('Giới thiệu sản phẩm')
+            ->addColumn('content')->setText()->addComment('Nội dung sản phẩm')
             ->addColumn('price')->setInt(11)->unsigned()->addComment('Giá bán Sản phẩm')
             ->addColumn('discount_price')->setInt(11)->unsigned()->addComment('Giá giảm Sản phẩm')
-            ->addColumn('stock')->setInt(11)->unsigned()->addComment('Tồn kho Sản phẩm')
-            ->addColumn('keyword')->setVarchar(128)->addComment('Từ khóa Sản phẩm')
-            ->addColumn('description')->setVarchar(128)->addComment('Mô tả Sản phẩm')
+            ->addColumn('title_tag')->setVarchar(150)->addComment('Tag tiêu đề Sản phẩm')
+            ->addColumn('meta_keyword')->setVarchar(150)->addComment('Từ khóa Sản phẩm')
+            ->addColumn('meta_description')->setVarchar(255)->addComment('Mô tả Sản phẩm')
             ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Sản phẩm')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
@@ -69,7 +66,15 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData() {
-
+    public function createData()
+    {
+        $virtualModel = VSModel::getInstance()->load('Virtual');
+        $virtualModel->add(array(
+            'virtuals_name'         => "Thuộc tính đơn giản",
+            'virtuals_into'         => "Chức năng tạo các thuộc tính đơn giản cho sản phẩm",
+            'virtuals_class'        => "productproperties",
+            'virtuals_parent_class' => "Label",
+            'virtuals_status'       => 1,
+        ), false);
     }
 }
