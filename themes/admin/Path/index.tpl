@@ -27,21 +27,21 @@
     <div class="box-body">
         <form action="{{ MODULE_URL }}index" method="post">
         {% if data.getId %}<input type="hidden" name="paths_id" value="{{ data.getId }}" />{% endif %}
-        <div class="col-md-5">
+        <div class="col-md-4">
             <div class="form-group">
                 <label>{% lang path_real = "Đường dẫn nguồn" %}</label>
                 <input type="text" class="form-control" name="paths_real" value="{{ data.getReal }}" />
                 <p class="help-block">{% lang path_real_help = "Đường dẫn theo module hệ thống. Ví dụ: products/detail/123" %}</p>
             </div>
         </div>
-        <div class="col-md-5">
+        <div class="col-md-4">
             <div class="form-group">
                 <label>{% lang path_alias = "Đường dẫn đích" %}</label>
                 <input type="text" class="form-control" name="paths_alias" value="{{ data.getAlias }}" />
                 <p class="help-block">{% lang path_alias_help = "Đường dẫn hiển thị. Lưu ý: Hệ thống sẽ tự động điều chỉnh nếu đường dẫn bị trùng lặp. Ví dụ: san-pham/ten-san-pham" %}</p>
             </div>
         </div>
-        <div class="col-md-2">
+        <div class="col-md-3">
             <div class="btn-padding"></div>
             <button type="submit" name="submit" class="btn btn-primary">
                 {% if not edit %}{% lang path_add_btn = "Thêm mới" %}
