@@ -26,18 +26,18 @@ class VSView
         return self::$__path;
     }
 
-    public function getModuleTitle($object) {
+    public function getModuleTitle($object)
+    {
         $moduleName = VSModule::parse(get_class($object));
         try {
             $requestModule = VSRequest::vs(0);
-            $module = VSVirtual::getInstance()->getModuleByClass($requestModule);
-            $moduleName = $module->getName();
-        }
-        catch(VSException $e) {
+            $module        = VSVirtual::getInstance()->getModuleByClass($requestModule);
+            $moduleName    = $module->getName();
+        } catch (VSException $e) {
 
         }
 
-        return VSLanguagePublic::getInstance()->t(VSRequest::vs(0)."_title",$moduleName);
+        return VSLanguagePublic::getInstance()->t(VSRequest::vs(0) . "_title", $moduleName);
     }
 
     public function setTitleTag($titleTag = "")
@@ -90,9 +90,12 @@ class VSView
      */
     public static function addNav($title, $path = "", $icon = "")
     {
-        if(!defined('VS_ADMIN') && !empty($path)) {
-            $pathObj = VSPath::getInstance()->getByReal($path,VSPath::NON_REDIRECT);
-            if($pathObj !== false) $path = $pathObj->getAlias();
+        if (!defined('VS_ADMIN') && !empty($path)) {
+            $pathObj = VSPath::getInstance()->getByReal($path, VSPath::NON_REDIRECT);
+            if ($pathObj !== false) {
+                $path = $pathObj->getAlias();
+            }
+
         }
 
         $nav = array('title' => $title, 'path' => $path);
@@ -133,7 +136,7 @@ class VSView
         return $template->render($viewData);
     }
 
-    public function make($viewData = array())
+    public function make($viewData = array(), $echo = true)
     {
         $trace     = debug_backtrace();
         $className = $trace[1]['class'];
@@ -153,16 +156,17 @@ class VSView
 
         // self::addGlobal('BASE_ACTION', $functionName);
 
-        $this->__doOutput($moduleName, $functionName, $viewData);
+        $this->__doOutput($moduleName, $functionName, $viewData, $echo);
     }
 
-    public function render($viewFile, $viewData = array())
+    public function render($viewFile, $viewData = array(), $echo = true)
     {
         $views = explode("/", $viewFile);
-        $this->__doOutput($views[0], $views[1], $viewData);
+
+        $this->__doOutput($views[0], $views[1], $viewData, $echo);
     }
 
-    private function __doOutput($moduleName, $functionName, $viewData)
+    private function __doOutput($moduleName, $functionName, $viewData, $echo)
     {
         $baseModule = VSModule::getURI(VSRequest::vs(0));
         if (defined('VS_ADMIN')) {
@@ -199,7 +203,13 @@ class VSView
         // load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . strtolower($functionName) . VIEW_EXT);
         // render template
-        echo $template->render($viewData);
+        $result = $template->render($viewData);
+
+        if ($echo) {
+            echo $result;
+        } else {
+            return $result;
+        }
     }
     /**
      * Similar to render, but accepts an array of separate views to render between the header and footer. Use like

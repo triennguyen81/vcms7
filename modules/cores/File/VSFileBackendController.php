@@ -499,6 +499,11 @@ class VSFileBackendController extends VSControllerBackend
         $itemId       = $this->request->get('itemId');
         $settingGroup = $this->request->get('settingGroup');
         $listFids     = $this->model->getFileIdByData($objectType, $itemId);
+        $result       = array(
+            'error_msg'   => '',
+            'success_msg' => '',
+            'data_return' => '',
+        );
 
         if (empty($objectType)) {
             echo $this->lang->t('file_data_get_list_error', 'Đối tượng cần thêm file không tồn tại');
@@ -518,26 +523,41 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         if (VSSetting::s("{$objectType}_image_limit", 1) > count($listDataFile)) {
-            $listFileGet = $this->model->getByListIds($listFileIds);
+            $listFileGetNew = $this->model->getByListIds($listFileIds);
 
-            if (VSSetting::s("{$objectType}_image_limit", 1) < (count($listDataFile)) + count($listFileGet)) {
-                echo $this->lang->t('file_data_over_limit', 'Số file chọn đã vượt quá giới hạn cho phép');
+            if (VSSetting::s("{$objectType}_image_limit", 1) < (count($listDataFile)) + count($listFileGetNew)) {
+                $result['error_msg'] = $this->lang->t('file_data_over_limit', 'Số file chọn đã vượt quá giới hạn cho phép');
+                echo json_encode($result);
                 return;
             }
 
-            foreach ($listFileGet as $k => $v) {
+            $virtualLib = VSVirtual::getInstance()->revertPath;
+
+            try {
+                $this->model->addData($listFileIds, $objectType, $itemId);
+            } catch (VSException $e) {
+                $result['error_msg'] = sprintf($this->lang->t('file_data_add_new', 'Tự động thêm file vào đối tượng "%s#%d" không thành công"'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
+            }
+
+            if (empty($result['error_msg'])) {
+                $result['success_msg'] = sprintf($this->lang->t('file_data_add_new_sucess', 'Tự động thêm file vào đối tượng "%s#%d" thành công"'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
+            }
+
+            foreach ($listFileGetNew as $k => $v) {
                 $listDataFile[$k] = $v;
             }
         }
 
-        $this->view->render('File/list',
+        $result['data_return'] = $this->view->render('File/list',
             array(
                 'listFiles'      => $listDataFile,
                 'fileObjectType' => $objectType,
                 'fileItemId'     => $itemId,
                 'settingGroup'   => $settingGroup,
-            )
+            ), false
         );
+
+        echo json_encode($result);
     }
 
     /*public function info()
