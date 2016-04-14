@@ -41,7 +41,7 @@ class VSTagPublicController extends VSControllerPublic
     }
 
     private function __loadContent() {
-        $moduleName = $this->request->vs(1);
+        $moduleName = ucfirst($this->request->vs(1));
         $tagSlug = $this->request->vs(2);
 
         try {
