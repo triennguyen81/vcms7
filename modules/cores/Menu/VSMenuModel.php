@@ -48,7 +48,13 @@ class VSMenuModel extends VSMenu
             );
         }
 
-        $articleModel = VSModel::getInstance()->load("VSArticleModel");
+        if(empty($articleIds)) {
+            throw new VSException(
+                "Không có bài viết nào được chọn để thêm vào menu",
+                'menu_no_article'
+            );
+        }
+        $articleModel = VSModel::getInstance()->load("Article");
         foreach($articleIds as $id) {
             $article = $articleModel->getItem($id);
             $data = array(

@@ -1,44 +1,50 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 {% include 'Menu/menuitem_css.tpl' %}
+<style type="text/css">
+#article-result, #categories {
+    padding: 5px 0;
+}
+</style>
 {% endblock %}
-{% block header %}{{ LANG.t('menu_header',"Quản lý Menu") }}{% endblock %}
+{% block header %}{% lang menu_header = "Quản lý Menu" %}{% endblock %}
 {% block body %}
 {% hasperm 'menu/add' 'menu/edit' %}
 <div class="col-md-5">
     <div class="nav-tabs-custom">
         <ul class="nav nav-tabs">
-            <li class="active"><a href="#tab_1" data-toggle="tab">{{ LANG.t('menu_choose_menu',"Chọn menu để chỉnh sửa") }}</a></li>
-            <li><a href="#tab_2" data-toggle="tab">{{ LANG.t('menu_or_create_new',"Hoặc tạo menu mới") }}</a></li>
+            <li class="active"><a href="#tab_1" data-toggle="tab">{% lang menu_choose_menu = "Chọn menu để chỉnh sửa" %}</a></li>
+            <li><a href="#tab_2" data-toggle="tab">{% lang menu_or_create_new = "Hoặc tạo menu mới" %}</a></li>
         </ul>
         <div class="tab-content">
             <div class="tab-pane active" id="tab_1">
                 <div class="row">
+                    <div class="col-md-12">
                     <form id="frmch" name="frmch" role="form" action="{{ MODULE_URL }}choose" method="post">
-                    <div class="col-sm-9">
-                        <select class="form-control" name="menus_id">
-                        {% for menu in menus %}
-                            <option value="{{ menu.getId }}"{% if menu.getId == chosenid %} selected{% endif %}>{{ menu.getTitle }} ({{ menu.getKey }})</option>
-                        {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-sm-2">
-                        <button type="submit" class="btn btn-primary">{{ LANG.t('menu_btn_choose','Chọn') }}</button>
-                    </div>
+                        <div class="input-group">
+                            <select class="form-control" name="menus_id">
+                            {% for menu in menus %}
+                                <option value="{{ menu.getId }}"{% if menu.getId == chosenid %} selected{% endif %}>{{ menu.getTitle }} ({{ menu.getKey }})</option>
+                            {% endfor %}
+                            </select>
+                            <span class="input-group-btn">
+                                <button type="submit" class="btn btn-primary">{% lang menu_btn_choose = "Chọn" %}</button>
+                            </span>
+                        </div>
                     </form>
+                    </div>
                 </div>
             </div>
             <div class="tab-pane" id="tab_2">
                 <div class="row">
-                    <div class="form-group">
+                    <div class="col-md-12">
                         <form id="frmam" name="frmam" role="form" class="form-horizontal" action="{{ MODULE_URL }}add" method="post">
-                        <label class="col-sm-2 control-label" for="c_menus_title">{{ LANG.t('menu_title',"Tiêu đề") }}</label>
-                        <div class="col-sm-7">
-                            <input class="form-control" type="text" id="c_menus_title" name="menus_title" />
-                        </div>
-                        <div class="col-sm-2">
-                            <button type="submit" class="btn btn-primary">{{ LANG.t('menu_btn_add','Thêm') }}</button>
-                        </div>
+                            <div class="input-group">
+                                <input placeholder="{% lang menu_new_placeholder = "Nhập vào tên menu" %}" class="form-control" type="text" id="c_menus_title" name="menus_title" />
+                                <span class="input-group-btn">
+                                    <button type="submit" class="btn btn-primary">{% lang menu_btn_add = "Thêm" %}</button>
+                                </span>
+                            </div>
                         </form>
                     </div>
                 </div>
@@ -50,7 +56,7 @@
         <div class="box-header with-border">
             <i class="fa fa-plus-circle text-light-blue"></i>
             <h3 class="box-title">
-                {{ LANG.t('menu_create_title',"Thêm Vào Menu") }}
+                {% lang menu_create_title = "Thêm Vào Menu" %}
             </h3>
         </div>
         <div class="box-body">
@@ -69,7 +75,7 @@
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{{ LANG.t('menu_structure',"Điều Chỉnh Cấu Trúc") }}</h3>
+            <h3 class="box-title">{% lang menu_structure = "Điều Chỉnh Cấu Trúc" %}</h3>
             {% if chosenid %}
             <div class="row">
                 <div class="form-group menu-edit">
@@ -80,14 +86,14 @@
                     <div class="col-sm-3"><label class="control-label">({{ menus[chosenid].getKey }})</label></div>
                     <div class="col-sm-3">
                         <div class="btn-group pull-right">
-                            <button class="btn btn-success btn-save" type="button" title="{{ LANG.t('menu_btn_save', "Lưu chỉnh sửa cho menu này") }}"><i class="fa fa-save"></i></button>
-                            <button class="btn btn-danger btn-delete" data-objact="delete" data-objname="{{ menus[chosenid].getTitle }}" data-objid="{{ menus[chosenid].getId }}" data-toggle="modal" data-target="#modal-confirm" type="button" value="" title="{{ LANG.t('menu_btn_delete', "Xoá menu này") }}"><i class="fa fa-remove"></i></button>
+                            <button class="btn btn-success btn-save" type="button" title="{% lang noedit menu_btn_save = "Lưu chỉnh sửa cho menu này" %}"><i class="fa fa-save"></i></button>
+                            <button class="btn btn-danger btn-delete" data-objact="delete" data-objname="{{ menus[chosenid].getTitle }}" data-objid="{{ menus[chosenid].getId }}" data-toggle="modal" data-target="#modal-confirm" type="button" value="" title="{% lang noedit menu_btn_delete = "Xoá menu này" %}"><i class="fa fa-remove"></i></button>
                         </div>
                     </div>
                     </form>
                 </div>
             </div>
-            {% else %}<p>{{ LANG.t('menu_no_chosen',"Chưa có menu nào được chọn hay được tạo, Vui lòng chọn menu kế bên để điều chỉnh cấu trúc") }}</p>
+            {% else %}<p>{% lang menu_no_chosen = "Chưa có menu nào được chọn hay được tạo, Vui lòng chọn menu kế bên để điều chỉnh cấu trúc" %}</p>
             {% endif %}
         </div>
         <!-- /.box-header -->
@@ -166,6 +172,7 @@ checkAll('chkAllArt','chkIdArt');
 
 jQuery(function ($) {
     $(document).ready(function() {
+        // Custom link validate
         $("#frm-customlink").validate({
             rules: {
                 menus_title: {
@@ -176,6 +183,7 @@ jQuery(function ($) {
                 }
             }
         });
+        // Get module categories
         $("#module-category").change(function() {
             blockPage();
 
@@ -185,6 +193,23 @@ jQuery(function ($) {
             $.get(url,{ key: key })
             .done(function(data) {
                 $("#categories").html(data);
+            })
+            .fail(function( jqXHR, textStatus ) {
+                notie.alert(3, "Request failed: " + textStatus,3 );
+            });
+
+            unBlockPage();
+        });
+        // Search article
+        $('#article-search').click(function() {
+            blockPage();
+
+            var keywords = $('#article-keywords').val();
+            var url = '{{ MODULE_URL }}searcharticle';
+
+            $.post(url,{ keywords: keywords })
+            .done(function(data) {
+                $("#article-result").html(data);
             })
             .fail(function( jqXHR, textStatus ) {
                 notie.alert(3, "Request failed: " + textStatus,3 );
