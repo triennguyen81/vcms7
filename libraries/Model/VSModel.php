@@ -526,7 +526,7 @@ class VSModel
 
         return $data;
     }
-    
+
     /**
      * Query method
      * @param  string $sql

@@ -134,12 +134,26 @@ class VSMenuBackendController extends VSControllerBackend
         VSRedirect::to('menu');
     }
 
+    public function postSearchArticle() {
+        $title = $this->request->post('keywords');
+        try {
+            $articleModel = VSModel::getInstance()->load('Article');
+            $list   = $articleModel->search($title);
+            $this->view->render("Menu/searchArticle",array(
+                'articleSearchResults' => $list
+            ));
+        }
+        catch(VSException $e) {
+            $this->view->render("Menu/responseFail",array('errormsg' => $e->message()));
+        }
+    }
     /**
      * Add article to menu. This function is private to trigger recaching.
      */
     private function postArticle() {
         $articleIds = $this->request->post('chkIdArt');
-
+        $articleIds = empty($articleIds)?$this->request->post('chksIdArt'):$articleIds;
+        
         try {
             $menuId = $this->__getChosenMenuId();
             $this->model->addArticles($menuId,$articleIds);
@@ -183,7 +197,7 @@ class VSMenuBackendController extends VSControllerBackend
             ));
         }
         catch(VSException $e) {
-            echo $e->message();
+            $this->view->render("Menu/responseFail",array("errormsg" => $e->message()));
         }
     }
 

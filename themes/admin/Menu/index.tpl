@@ -1,6 +1,11 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 {% include 'Menu/menuitem_css.tpl' %}
+<style type="text/css">
+#article-result, #categories {
+    padding: 5px 0;
+}
+</style>
 {% endblock %}
 {% block header %}{% lang menu_header = "Quản lý Menu" %}{% endblock %}
 {% block body %}
@@ -204,7 +209,7 @@ jQuery(function ($) {
 
             $.post(url,{ keywords: keywords })
             .done(function(data) {
-                //$("#categories").html(data);
+                $("#article-result").html(data);
             })
             .fail(function( jqXHR, textStatus ) {
                 notie.alert(3, "Request failed: " + textStatus,3 );

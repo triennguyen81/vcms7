@@ -29,18 +29,26 @@
                     </form>
                 </div>
                 <div class="tab-pane" id="art_2">
+                    <form action="{{ MODULE_URL }}article" method="post">
                     <div class="box-body">
                         <div class="col-md-12">
-                            <div class="input-group">
-                                <input type="text" class="form-control" id="article-keywords" placeholder="{% lang noedit menus_search_article_title = "Nhập vào tiêu đề tìm kiếm" %}">
-                                <span class="input-group-btn">
-                                    <button id="article-search" class="btn btn-primary">{% lang menu_article_search_btn = "Tìm" %}</button>
-                                </span>
+                            <div class="row">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="article-keywords" placeholder="{% lang noedit menus_search_article_title = "Nhập vào tiêu đề tìm kiếm" %}">
+                                    <span class="input-group-btn">
+                                        <button type="button" id="article-search" class="btn btn-default"><i class="fa fa-search"></i></button>
+                                    </span>
+                                </div>
+                                <div id="article-result">
+                                </div>
                             </div>
                         </div>
-                        <div id="article-search-result">
-                        </div>
                     </div>
+                    <div class="box-footer">
+                        <input type="checkbox" name="chksAllArt" class="minimal" /> {% lang menu_check_all = "Chọn tất cả" %}
+                        <button type="submit" class="btn btn-primary pull-right">{% lang menu_btn_add = "Thêm" %}</button>
+                    </div>
+                    </form>
                 </div>
             </div>
         </div>
