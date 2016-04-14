@@ -161,24 +161,23 @@ class VSProductBackendController extends VSControllerBackend
             VSRedirect::to('product');
         }
     }
-    // public function create()
-    // {
-    //     $id = $this->request->vs(2);
 
-    //     try {
-    //         // $data       = $this->model->getItem($id);
-    //         // $list       = $this->model->getAll();
-    //         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-    //         $this->view->render('product/add_edit', array(
-    //             'list'       => $list,
-    //             'data'       => $data,
-    //             'categories' => $categories,
-    //         ));
-    //     } catch (VSException $e) {
-    //         $this->setErrors($e->message());
-    //         VSRedirect::to('product');
-    //     }
-    // }
+    public function add()
+    {
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $list       = $this->model->getAll();
+        $paging     = $this->model->getPagingElements();
+        $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
+
+        array_shift($listLabel); // remove root label
+
+        $this->view->render('Product/form', array(
+            'list'       => $list,
+            'categories' => $categories,
+            'paging'     => $paging,
+            'labels'     => $listLabel,
+        ));
+    }
 
     public function postEdit()
     {

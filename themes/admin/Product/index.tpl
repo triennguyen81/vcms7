@@ -1,19 +1,21 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 {% endblock custom_css %}
-{% block header %}{% lang products_header = 'Quản lý Sản phẩm' %}{% endblock %}
+{% block header %}{% lang product_header = 'Quản lý Sản phẩm' %}{% endblock %}
 {% block body %}
 <div class="col-md-12">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang products_list = 'Danh sách Sản phẩm' %}</h3>
+            <h3 class="box-title">{% lang product_list = 'Danh sách Sản phẩm' %}</h3>
             <form action="{{ MODULE_URL }}search" method="post" class="pull-right">
                 <div class="input-group">
                     <input id="search_title" name="search_title" type="text" class="form-control" placeholder="{% lang noedit products_search_title_placeholder = 'Nhập vào tiêu đề' %}" />
                     <span class="input-group-btn">
                         <button type="submit" class="btn btn-default"><i class="fa fa-search"></i> {% lang global_search = 'Tìm' %}</button>
-                        <button data-toggle="modal" data-target="#frm-project" class="btn btn-primary" title="{% lang products_add = 'Thêm' %}" type="button"><i class="fa fa-plus"></i></button>
+                        <a href="{{ MODULE_URL }}add" class="btn btn-primary" title="{% lang product_add = 'Thêm sản phẩm' %}">
+                            <i class="fa fa-plus"></i> {% lang product_add = 'Thêm sản phẩm' %}
+                        </a>
                     </span>
                 </div>
             </form>
@@ -26,14 +28,14 @@
                     <th style="width: 20px"><hasperm><input name="chkAll" class="minimal" type="checkbox"></hasperm></th>
                     {% endperm %}
                     <th>ID</th>
-                    <th>{% lang products_title = 'Tiêu đề' %}</th>
+                    <th>{% lang product_title = 'Tiêu đề' %}</th>
                     {% hasperm 'product/edit' %}
                     <th style="width: 100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
-                    <th style="width: 80px"><hasperm>{% lang products_status = 'Trạng thái' %}</hasperm></th>
-                    <th style="width: 40px"><hasperm>{% lang products_edit = 'Sửa' %}</hasperm></th>
+                    <th style="width: 80px"><hasperm>{% lang product_status = 'Trạng thái' %}</hasperm></th>
+                    <th style="width: 40px"><hasperm>{% lang product_edit = 'Sửa' %}</hasperm></th>
                     {% endperm %}
                     {% hasperm 'product/delete' %}
-                    <th style="width: 40px"><hasperm>{% lang products_delete = 'Xoá' %}</hasperm></th>
+                    <th style="width: 40px"><hasperm>{% lang product_delete = 'Xoá' %}</hasperm></th>
                     {% endperm %}
                 </tr>
                 {% for key, row in list %}
@@ -87,41 +89,9 @@
     </div><!-- .box -->
     </div>
 {% endblock %}
+
 {% block custom_js %}
-{% include 'partials/rte.tpl' %}
-{% include 'partials/filer.tpl' %}
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
-{% include 'Product/form.tpl' %}
-{% if not edit %}
-{% include 'partials/slug.tpl' %}
-{% endif %}
-<script type="text/javascript">
-jQuery(function ($) {
-    $(document).ready(function() {
-        checkAll();
-        $("#products_price").inputmask({ alias: "numeric"});
-        $("#products_discount_price").inputmask({ alias: "numeric"});
-        $("#frm").validate({
-            rules: {
-                products_title: {
-                    required: true
-                },
-                products_slug: {
-                    required: true
-                },
-                products_categories_id: {
-                    required: true
-                }
-            }
-        });
-    });
-});
-</script>
-{% if edit or error %}
-<script type="text/javascript">
-$('#frm-project').modal('show');
-</script>
-{% endif %}
 {% endblock custom_js %}
