@@ -44,7 +44,10 @@ class VSLanguageModel extends VSLanguage
     }
 
     public function searchValue($keyword,$langType) {
-        return $this->_langItemModel->searchValue($keyword,$langType);
+        $result = $this->_langItemModel->searchValue($keyword,$langType);
+        $this->_pagingElements = $this->_langItemModel->getPagingElements();
+
+        return $result;
     }
 
     public function deleteItem($langItemKey,$langType, $languageId) {
