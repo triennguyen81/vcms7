@@ -162,8 +162,8 @@ function editItem(obj) {
 }
 </script>
 <script type="text/javascript">
-checkAll('chkAllCat = "chkIdCat');
-checkAll('chkAllArt = "chkIdArt');
+checkAll('chkAllCat','chkIdCat');
+checkAll('chkAllArt','chkIdArt');
 
 jQuery(function ($) {
     $(document).ready(function() {
