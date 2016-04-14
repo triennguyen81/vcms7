@@ -1,96 +1,125 @@
-<div id="frm-project" class="modal fade" role="dialog">
-    <div class="modal-dialog">
-        <div class="modal-content">
-          	<div class="modal-header">
-            	<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-	            <h4 class="modal-title">
-	                {% if not edit %}<b>{% lang products_create_title = 'Tạo Sản phẩm mới' %}</b>
-	                {% else %}{% lang products_edit_title = 'Chỉnh sửa Sản phẩm: ' %} <b>{{ data.getTitle }}</b>{% endif %}
-	            </h4>
+{% extends 'layout.tpl' %}
+{% block header %}{% lang product_header = 'Quản lý Sản phẩm' %}{% endblock %}
+{% block body %}
+<div class="col-md-12">
+    <div class="box box-info">
+        <div class="box-header with-border">
+        	{% if not product.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
+            {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
+            <h3 class="box-title">
+                {% if not product.getId %}<b>{% lang products_create_title = 'Tạo Sản phẩm mới' %}</b>
+                {% else %}{% lang products_edit_title = 'Chỉnh sửa Sản phẩm: ' %} <b>{{ data.getTitle }}</b>{% endif %}
+            </h3>
+        </div>
+    	<form id="frm" name="frm" role="form" action="{{ MODULE_URL }}/{{ data.getId }}" method="post" enctype="multipart/form-data">
+        <div class="box-body">
+            <div class="form-group">
+                <label for="products_title">{% lang products_title = 'Tiêu đề' %} <small class="label bg-red">{% lang products_required = 'Bắt buộc' %}</small></label>
+                <input type="text" class="form-control inputSlug" id="products_title" name="products_title" placeholder="" value="{{ data.getTitle }}">
             </div>
+            <div class="form-group">
+                <label for="products_slug">{% lang products_slug = 'SEO link' %} <small class="label bg-red">{% lang products_required = 'Bắt buộc' %}</small></label>
+                {{ data.getParentSlug }}<input type="text" class="form-control returnSlug inputSlug" id="products_slug" name="products_slug" placeholder="" value="{{ data.getSlug }}"/>
+            </div>
+            <div class="form-group">
+                <label>{% lang products_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang products_required = 'Bắt buộc' %}</small></label>
+                {% set catprefix = 'products_' %}
+                {% include 'Product/checklist.tpl' %}
+            </div>
+            <div class="form-group">
+                <label for="product_labels">{% lang product_simple_properties = "Các thuộc tính đơn giản" %}</label>
+                {% set fieldName = 'product_labels' %}
+                {% include 'Label/checklist.tpl' %}
+            </div>
+            <div class="form-group">
+                <label for="products_intro">{% lang products_intro = 'Intro' %}</label>
+                <textarea rows="3" class="form-control" id="products_intro" name="products_intro" placeholder="">{{ data.getIntro }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="products_content">{% lang products_content = 'Nội dung' %}</label>
+                <textarea rows="3" class="form-control vcms-rte" id="products_content" name="products_content" placeholder="">{{ data.getContent }}</textarea>
+            </div>
+            <div class="row">
+            {% if SETTING.s(REQUEST.vs(0) ~ '_price', '1') %}
+                <div class="col-xs-4">
+                    <div class="form-group" title="{{SETTING.s(REQUEST.vs(0) ~ '_price', '1')}}">
+                        <label for="products_price">{% lang products_price = 'Giá bán' %}</label>
+                        <input type="text" class="form-control" id="products_price" name="products_price" placeholder="" value="{{ data.getPrice }}" data-inputmask="'alias': 'numeric'"/>
+                    </div>
+                </div>
+            {% endif %}
+            {% if SETTING.s(REQUEST.vs(0) ~ 'discount_price', '1') %}
+                <div class="col-xs-4">
+                    <div class="form-group">
+                        <label for="products_discount_price">{% lang products_discount_price = 'Giá giảm' %}</label>
+                        <input type="text" class="form-control" id="products_discount_price" name="products_discount_price" placeholder="" value="{{ data.getDiscountPrice }}" data-inputmask="'alias': 'numeric'"/>
+                    </div>
+                </div>
+            {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="products_title_tag">{% lang products_title_tag = 'Tag tiêu đề' %}</label>
+                <input type="text" class="form-control" id="products_title_tag" name="products_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
+            </div>
+            <div class="form-group">
+                <label for="products_keyword">{% lang products_meta_keyword = 'Từ khóa' %}</label>
+                <input type="text" class="form-control" id="products_meta_keyword" name="products_meta_keyword" placeholder="" value="{{ data.getMetaKeyword }}"/>
+            </div>
+            <div class="form-group">
+                <label for="products_description">{% lang products_meta_description = 'Mô tả' %}</label>
+                <textarea rows="3" class="form-control" id="products_meta_description" name="products_meta_description" placeholder="">{{ data.getMetaDescription }}</textarea>
+            </div>
+            <div class="form-group">
+                <label>{% lang adminmenu_status = "Trạng thái" %}</label>
+                <div class="radio">
+                    <label class="no-padding">
+                        <input type="radio" name="products_status" value="1"{{ data.getStatus or data.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                    </label>
+                </div>
+                <div class="radio">
+                    <label class="no-padding">
+                        <input type="radio" name="products_status" value="0"{{ data.getStatus is defined and data.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                    </label>
+                </div>
+            </div>
+        </div><!-- .box-body -->
+        {% if data.getId %}<input type="hidden" id="products_id" name="products_id" value="{{ data.getId }}" />{% endif %}
+        {% if categoryData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryData.getId }}" />{% endif %}
 
-        	<form id="frm" name="frm" role="form" action="{{ MODULE_URL }}/{{ data.getId }}" method="post" enctype="multipart/form-data">
-		            <div class="box-body">
-		                <div class="form-group">
-		                    <label for="products_title">{% lang products_title = 'Tiêu đề' %} <small class="label bg-red">{% lang products_required = 'Bắt buộc' %}</small></label>
-		                    <input type="text" class="form-control inputSlug" id="products_title" name="products_title" placeholder="" value="{{ data.getTitle }}">
-		                </div>
-		                <div class="form-group">
-		                    <label for="products_slug">{% lang products_slug = 'SEO link' %} <small class="label bg-red">{% lang products_required = 'Bắt buộc' %}</small></label>
-		                    {{ data.getParentSlug }}<input type="text" class="form-control returnSlug inputSlug" id="products_slug" name="products_slug" placeholder="" value="{{ data.getSlug }}"/>
-		                </div>
-		                <div class="form-group">
-		                    <label>{% lang products_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang products_required = 'Bắt buộc' %}</small></label>
-		                    {% set catprefix = 'products_' %}
-		                    {% include 'Product/checklist.tpl' %}
-		                </div>
-		                <div class="form-group">
-                            <label for="product_labels">{% lang product_simple_properties = "Các thuộc tính đơn giản" %}</label>
-                            {% set fieldName = 'product_labels' %}
-                            {% include 'Label/checklist.tpl' %}
-                        </div>
-		                <div class="form-group">
-		                    <label for="products_intro">{% lang products_intro = 'Intro' %}</label>
-		                    <textarea rows="3" class="form-control" id="products_intro" name="products_intro" placeholder="">{{ data.getIntro }}</textarea>
-		                </div>
-		                <div class="form-group">
-		                    <label for="products_content">{% lang products_content = 'Nội dung' %}</label>
-		                    <textarea rows="3" class="form-control vcms-rte" id="products_content" name="products_content" placeholder="">{{ data.getContent }}</textarea>
-		                </div>
-		                <div class="row">
-		                {% if SETTING.s(REQUEST.vs(0) ~ '_price', '1') %}
-		                    <div class="col-xs-4">
-		                        <div class="form-group" title="{{SETTING.s(REQUEST.vs(0) ~ '_price', '1')}}">
-		                            <label for="products_price">{% lang products_price = 'Giá bán' %}</label>
-		                            <input type="text" class="form-control" id="products_price" name="products_price" placeholder="" value="{{ data.getPrice }}" data-inputmask="'alias': 'numeric'"/>
-		                        </div>
-		                    </div>
-		                {% endif %}
-		                {% if SETTING.s(REQUEST.vs(0) ~ 'discount_price', '1') %}
-		                    <div class="col-xs-4">
-		                        <div class="form-group">
-		                            <label for="products_discount_price">{% lang products_discount_price = 'Giá giảm' %}</label>
-		                            <input type="text" class="form-control" id="products_discount_price" name="products_discount_price" placeholder="" value="{{ data.getDiscountPrice }}" data-inputmask="'alias': 'numeric'"/>
-		                        </div>
-		                    </div>
-		                {% endif %}
-		                </div>
-		                <div class="form-group">
-		                    <label for="products_title_tag">{% lang products_title_tag = 'Tag tiêu đề' %}</label>
-		                    <input type="text" class="form-control" id="products_title_tag" name="products_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
-		                </div>
-		                <div class="form-group">
-		                    <label for="products_keyword">{% lang products_meta_keyword = 'Từ khóa' %}</label>
-		                    <input type="text" class="form-control" id="products_meta_keyword" name="products_meta_keyword" placeholder="" value="{{ data.getMetaKeyword }}"/>
-		                </div>
-		                <div class="form-group">
-		                    <label for="products_description">{% lang products_meta_description = 'Mô tả' %}</label>
-		                    <textarea rows="3" class="form-control" id="products_meta_description" name="products_meta_description" placeholder="">{{ data.getMetaDescription }}</textarea>
-		                </div>
-		                <div class="form-group">
-		                    <label>{% lang adminmenu_status = "Trạng thái" %}</label>
-			                <div class="radio">
-			                    <label class="no-padding">
-			                        <input type="radio" name="products_status" value="1"{{ data.getStatus or data.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
-			                    </label>
-			                </div>
-			                <div class="radio">
-			                    <label class="no-padding">
-			                        <input type="radio" name="products_status" value="0"{{ data.getStatus is defined and data.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
-			                    </label>
-			                </div>
-		                </div>
-		            </div>
-		            <!-- /.box-body -->
-		            {% if data.getId %}<input type="hidden" id="products_id" name="products_id" value="{{ data.getId }}" />{% endif %}
-		            {% if categoryData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryData.getId }}" />{% endif %}
-		            <div class="box-footer">
-		                <button type="submit" class="btn btn-primary">{% lang products_save = 'Lưu' %}</button>
-		                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang products_cancel = 'Bỏ qua' %}</button>
-		            </div>
-		            <!-- /.box-footer-->
-		        </form>
-         	</div>
-     	</div>
-    </div>
-</div>
+    	</form>
+	 	<div class="box-footer">
+	        <button type="submit" class="btn btn-primary">{% lang products_save = 'Lưu' %}</button>
+	        <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang products_cancel = 'Bỏ qua' %}</button>
+	    </div><!-- .box-footer-->
+	</div><!-- .box-info -->
+</div><!-- .col-md-12 -->
+{% endblock body %}
+{% block custom_js %}
+{% include 'partials/rte.tpl' %}
+{% include 'partials/filer.tpl' %}
+<script type="text/javascript">
+jQuery(function ($) {
+    $(document).ready(function() {
+        checkAll();
+        $("#products_price").inputmask({ alias: "numeric"});
+        $("#products_discount_price").inputmask({ alias: "numeric"});
+        $("#frm").validate({
+            rules: {
+                products_title: {
+                    required: true
+                },
+                products_slug: {
+                    required: true
+                },
+                products_categories_id: {
+                    required: true
+                }
+            }
+        });
+    });
+});
+</script>
+{% if not product.getId %}
+	{% include 'partials/slug.tpl' %}
+{% endif %}
+{% endblock custom_js %}
