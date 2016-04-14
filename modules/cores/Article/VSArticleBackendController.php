@@ -126,7 +126,7 @@ class VSArticleBackendController extends VSControllerBackend
 
             if ($articleId) {
                 $listFileIds = $this->request->post('hd_file_ids');
-                VSFile::getInstance()->addData($listFileIds, $this->request->vs(0), $articleId);
+                VSFile::getInstance()->addData($listFileIds, VSVirtual::getInstance()->revertPath(VSRequest::vs(0)), $articleId);
             }
 
             $msg = $this->lang->t('article_add_success', "Thêm Bài viết mới thành công!");
@@ -257,7 +257,7 @@ class VSArticleBackendController extends VSControllerBackend
             $this->model->edit($id, $data);
 
             if ($id) {
-                VSFile::getInstance()->addData($listFileIds, $this->request->vs(0), $id);
+                VSFile::getInstance()->addData($listFileIds, VSVirtual::getInstance()->revertPath(VSRequest::vs(0)), $id);
             }
 
             $msg = sprintf($this->lang->t('article_edit_success', "Bài viết %s (#%d) được cập nhật thành công!"), $title, $id);
