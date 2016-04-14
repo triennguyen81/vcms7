@@ -48,7 +48,7 @@ class VSMenuModel extends VSMenu
             );
         }
 
-        $articleModel = VSModel::getInstance()->load("VSArticleModel");
+        $articleModel = VSModel::getInstance()->load("Article");
         foreach($articleIds as $id) {
             $article = $articleModel->getItem($id);
             $data = array(

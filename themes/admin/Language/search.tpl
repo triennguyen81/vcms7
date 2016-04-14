@@ -7,6 +7,7 @@
         <div class="box-header width-border">
             <i class="fa fa-book text-light-blue"></i>
             <h3 class="box-title">{% lang language_search_result = "Kết quả tìm kiếm cho cụm từ" %}: <b>{{ keyword }}</b></h3>
+            {% include 'partials/paging.tpl' %}
         </div>
         <div class="box-body" id="group-items">
             {% for key,langitem in langitems %}
@@ -28,7 +29,9 @@
                 </div>
             {% endfor %}
         </div>
-        <div class="box-footer"></div>
+        <div class="box-footer">
+            {% include 'partials/paging.tpl' %}
+        </div>
     </div>
 </div>
 {% endblock %}

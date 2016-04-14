@@ -56,20 +56,17 @@ class VSLanguageBackendController extends VSControllerBackend
         VSRedirect::to($url);
     }
 
-    public function postSearch() {
-        $this->view->addNav($this->lang->t('language_nav_search',"Tìm kiếm"));
-
-        $keyword = $this->request->post('lang_search_value');
-        $langType = $this->request->post('lang_search_type');
+    private function __doSearching($keyword,$langType) {
         $langItems = array();
 
         try {
             $langItems = $this->model->searchValue($keyword,$langType);
-            $getActive = $langType=='admin'?false:true;
-
-            $languages = $this->model->getAll($getActive);
+            $paging = $this->model->getPagingElements();
+            $languages = $this->model->getAll(true);
 
             $this->view->render('language/search',array(
+                'paging' => $paging,
+                'getParams' => array('keyword='.$keyword,'type='.$langType),
                 'langtype'  => $langType,
                 'languages' => $languages,
                 'langitems' => $langItems,
@@ -80,6 +77,22 @@ class VSLanguageBackendController extends VSControllerBackend
             $this->setErrors($e->message());
             VSRedirect::to('language');
         }
+    }
+
+    public function search() {
+        $this->view->addNav($this->lang->t('language_nav_search',"Tìm kiếm"));
+
+        $keyword = $this->request->get('keyword');
+        $langType = $this->request->get('type');
+        $this->__doSearching($keyword,$langType);
+    }
+
+    public function postSearch() {
+        $this->view->addNav($this->lang->t('language_nav_search',"Tìm kiếm"));
+
+        $keyword = $this->request->post('lang_search_value');
+        $langType = $this->request->post('lang_search_type');
+        $this->__doSearching($keyword,$langType);
     }
 
     public function postDeleteItem() {

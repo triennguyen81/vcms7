@@ -344,7 +344,7 @@ class VSPathModel extends VSPath
             throw $e;
         }
 
-        if($this->_notCommit === false) {
+        if($this->_noCommit === false) {
             $this->end();
         }
     }

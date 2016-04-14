@@ -131,6 +131,8 @@ class VSVirtual extends VSModelBackend
      * @return boolean
      */
     public function isInVirtualApp() {
+        if(defined('VS_INSTALL')) return false;
+
         $moduleName = VSRequest::vs(0);
         if($this->hasModule($moduleName)) {
             $this->__moduleName = ucfirst($moduleName);

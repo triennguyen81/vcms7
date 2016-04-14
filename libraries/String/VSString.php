@@ -157,9 +157,23 @@ class VSString implements VSInterfaceLibrary
     }
 
     /**
+     * Convert string to alpha numeric and unicode characters.
+     * @param $string - String to convert.
+     * @return string - Clean string with only alpha numeric and unicode characters.
+     * @author Tony Nguyen (BabyWolf)
+     */
+    public static function unicodeAlphaNumeric($string) {
+        $clean = preg_replace( "/[^\p{L}|\p{N}]+/u", " ", $string );
+        $clean = preg_replace( "/[\p{Z}]{2,}/u", " ", $clean );
+
+        return $clean;
+    }
+
+    /**
      * Filter a string and only allow alphanumeric characters.
      * @param  string $string - String to filter.
      * @return string - String after filtered.
+     * @author Tony Nguyen (BabyWolf)
      */
     public static function alphaNumeric($string)
     {
