@@ -136,7 +136,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
 
         if ($menuData === false) {
             $this->setErrors($this->validate->getErrors($this));
-			$this->view->make(array(
+			$this->view->render('Adminmenu/index',array(
                 'menudata'  => $this->request->post(),
                 'items'     => $menus
             ));
@@ -151,7 +151,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
         }
         catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->make(array(
+            $this->view->render('Adminmenu/index',array(
                 'menudata'  => $menuData,
                 'items'     => $menus
             ));

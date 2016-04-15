@@ -212,7 +212,7 @@ class VSPermissionBackendController extends VSControllerBackend
 
         if ($permissionData === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('permission/assigngroup',array(
+            $this->view->render('permission/assignGroup',array(
                 'permissiondata' => $this->model->getEntity($this->request->post()),
             ));
             return;

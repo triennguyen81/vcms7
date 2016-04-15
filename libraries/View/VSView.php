@@ -126,7 +126,7 @@ class VSView
         $views = explode("/", $viewFile);
 
         // load template
-        $template = self::$__templateEngine->loadTemplate(ucfirst($views[0]) . DS . strtolower($views[1]) . VIEW_EXT);
+        $template = self::$__templateEngine->loadTemplate(ucfirst($views[0]) . DS . $views[1] . VIEW_EXT);
         // render template
         if ($output) {
             echo $template->render($viewData);
@@ -201,7 +201,7 @@ class VSView
         // Translate module name if this request is in virutal app
         $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
         // load template
-        $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . strtolower($functionName) . VIEW_EXT);
+        $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . $functionName . VIEW_EXT);
         // render template
         $result = $template->render($viewData);
 
