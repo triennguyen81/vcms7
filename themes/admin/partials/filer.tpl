@@ -162,7 +162,17 @@ function showListFiles(listFileIds)
         );
 
         request.done(function(data) {
-            $('#list_files').html(data);
+            data = JSON.parse(data);
+
+            if (data['error_msg'] == '') {
+                if (data['success_msg'] != '') {
+                    notie.alert(1, data['success_msg'], 3);
+                }
+
+                $('#list_files').html(data['data_return']);
+            } else {
+                notie.alert(3, data['error_msg'], 3);
+            }
             //iCheck for checkbox and radio inputs
             $('#list_files .rdo_representative').iCheck({
                 checkboxClass: 'icheckbox_square-blue',

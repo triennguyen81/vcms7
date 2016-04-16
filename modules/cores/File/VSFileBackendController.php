@@ -506,7 +506,7 @@ class VSFileBackendController extends VSControllerBackend
         );
 
         if (empty($objectType)) {
-            echo $this->lang->t('file_data_get_list_error', 'Đối tượng cần thêm file không tồn tại');
+            echo $this->lang->t('file_data_object_type_empty', 'Loại đối tượng cần thêm file không được rỗng');
             return;
         }
 
@@ -531,16 +531,16 @@ class VSFileBackendController extends VSControllerBackend
                 return;
             }
 
-            $virtualLib = VSVirtual::getInstance()->revertPath;
+            if (!empty($itemId)) {
+                try {
+                    $this->model->addData($listFileIds, $objectType, $itemId);
+                } catch (VSException $e) {
+                    $result['error_msg'] = sprintf($this->lang->t('file_data_add_new', 'Tự động thêm file vào đối tượng "%s#%d" không thành công"'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
+                }
 
-            try {
-                $this->model->addData($listFileIds, $objectType, $itemId);
-            } catch (VSException $e) {
-                $result['error_msg'] = sprintf($this->lang->t('file_data_add_new', 'Tự động thêm file vào đối tượng "%s#%d" không thành công"'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
-            }
-
-            if (empty($result['error_msg'])) {
-                $result['success_msg'] = sprintf($this->lang->t('file_data_add_new_sucess', 'Tự động thêm file vào đối tượng "%s#%d" thành công"'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
+                if (empty($result['error_msg'])) {
+                    $result['success_msg'] = sprintf($this->lang->t('file_data_add_new_sucess', 'Tự động thêm file vào đối tượng "%s#%d" thành công"'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
+                }
             }
 
             foreach ($listFileGetNew as $k => $v) {
