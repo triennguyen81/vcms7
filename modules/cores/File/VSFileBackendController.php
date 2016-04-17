@@ -41,7 +41,7 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         if (VSRequest::get('limit')) {
-            $this->__paramUrl .= '&limit=' . VSRequest::get('limit');
+            $this->__paramUrl .= '&limit=' . intval(VSRequest::get('limit'));
         }
 
         $this->view->addGlobal('CALL_FROM', VSRequest::get('call-from'));
@@ -198,7 +198,7 @@ class VSFileBackendController extends VSControllerBackend
             'listFolder'  => $listFolder,
             'indexFolder' => $indexFolder,
             'isRoot'      => $isRoot,
-            'limit'       => intval(VSRequest::get('limit')),
+            'limit'       => VSRequest::get('limit') ? intval(VSRequest::get('limit')) : 2,
         ));
     }
 
@@ -535,11 +535,11 @@ class VSFileBackendController extends VSControllerBackend
                 try {
                     $this->model->addData($listFileIds, $objectType, $itemId);
                 } catch (VSException $e) {
-                    $result['error_msg'] = sprintf($this->lang->t('file_data_add_new', 'Tự động thêm file vào đối tượng "%s#%d" không thành công"'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
+                    $result['error_msg'] = sprintf($this->lang->t('file_data_add_new', 'Tự động thêm file vào đối tượng "%s#%d" không thành công'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
                 }
 
                 if (empty($result['error_msg'])) {
-                    $result['success_msg'] = sprintf($this->lang->t('file_data_add_new_sucess', 'Tự động thêm file vào đối tượng "%s#%d" thành công"'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
+                    $result['success_msg'] = sprintf($this->lang->t('file_data_add_new_sucess', 'Tự động thêm file vào đối tượng "%s#%d" thành công'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
                 }
             }
 
@@ -558,6 +558,20 @@ class VSFileBackendController extends VSControllerBackend
         );
 
         echo json_encode($result);
+    }
+
+    public function postChangeRepresentative()
+    {
+        $dataId     = $this->request->post('dataId');
+        $objectType = $this->request->post('objectType');
+        $itemId     = $this->request->post('itemId');
+
+        try {
+            $this->model->setRepresentative($dataId, $objectType, $itemId);
+            echo 'true';
+        } catch (VSException $e) {
+            echo $e->message();
+        }
     }
 
     /*public function info()
@@ -742,17 +756,5 @@ $this->setMessage(sprintf($this->lang->t(VSRequest::vs(0) . '_data_delete_sucess
 VSRedirect::to(VSRequest::vs(0) . "/popup/$type/$model/$itemId/folder/$folderId");
 }
 
-public function postChangeRepresentative()
-{
-$dataId     = $this->request->post('dataId');
-$objectType = $this->request->post('objectType');
-$itemId     = $this->request->post('itemId');
-
-try {
-$this->model->setRepresentative($dataId, $objectType, $itemId);
-echo 'true';
-} catch (VSException $e) {
-echo $e->message();
-}
-}*/
+ */
 }
