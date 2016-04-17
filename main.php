@@ -10,9 +10,6 @@ if (version_compare(PHP_VERSION, '5.5.0', '<')) {
     exit;
 }
 
-//Load vendor composer
-//$loader = require 'vendor/autoload.php';
-
 //Set default timezone
 date_default_timezone_set('Asia/Ho_Chi_Minh');
 
@@ -25,7 +22,7 @@ define('VS_ROOT_PATH', dirname(__FILE__) . DS);
 define('VS_CONFIG_PATH', VS_ROOT_PATH . 'config' . DS);
 
 //Load constants, config file
-require VS_CONFIG_PATH . 'constants.php';
+require_once VS_CONFIG_PATH . 'constants.php';
 
 //Prevent access direct to this file
 if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
@@ -34,7 +31,7 @@ if (!defined('VS_VCMS') and !defined('VS_ADMIN')) {
 }
 
 //Load library var dump
-include VARDUMP_LIBS_PATH;
+require_once VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT;
 
 //Autoload files class
 spl_autoload_register(function ($className) {
