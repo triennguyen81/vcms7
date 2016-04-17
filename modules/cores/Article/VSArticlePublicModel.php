@@ -39,6 +39,19 @@ class VSArticlePublicModel extends VSModelPublic
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    private function __addCategories($item) {
+        $categoryModel = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel,"Object");
+
+
+        $moduleName = 'Article';
+        if($this->_entity->hasField('virtual')) {
+            $moduleName = $item->getVirtual();
+        }
+        $categories = $categoryModel->getModuleCategories($moduleName);
+
+        $categoryObjectModel->addCategoriesToItems(array($item->getId() => $item),$categories);
+    }
     /**
      * Overwrite method of parent.
      * @param  integer $id - Id of article want to get.
@@ -46,7 +59,14 @@ class VSArticlePublicModel extends VSModelPublic
      * @return VSArticleEntity - Article entity object.
      */
     public function getItem($id = 0,$reload=false) {
-        if(isset($this->_items[$id])) return $this->_items[$id];
+        if(isset($this->_items[$id])) {
+            $item = $this->_items[$id];
+            if(empty($item->getCategories())) {
+                $this->__addCategories($item);
+            }
+
+            return $this->_items[$id];
+        }
 
         try {
             $item = parent::getItem($id,$reload);
@@ -55,17 +75,7 @@ class VSArticlePublicModel extends VSModelPublic
                 throw new VSException(__METHOD__." - Article not found");
             }
 
-            $categoryModel = VSModel::getInstance()->load('Category');
-            $categoryObjectModel = VSModel::getInstance()->load($categoryModel,"Object");
-
-            $categories = array();
-            $requestModule = VSRequest::vs(0);
-            if($this->_entity->hasField('virtual') && !empty($requestModule)) {
-                $where[$this->_fieldPrefix.'virtual'] = $requestModule;
-                $categories = $categoryModel->getModuleCategories($requestModule);
-            }
-
-            $categoryObjectModel->addCategoriesToItems(array($item->getId() => $item),$categories);
+            $this->__addCategories($item);
         }
         catch(VSExeption $e) {
             throw new VSException("Nội dung này không tồn tại",'article_not_found');
@@ -124,6 +134,10 @@ class VSArticlePublicModel extends VSModelPublic
 
     public function getByCategory($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
     {
+        if(empty($ids)) {
+            throw new VSException(__METHOD__." - No specified categories to get articles");
+        }
+        
         $sql = "SELECT a.* FROM ".$this->_tableName." a ".
             "LEFT JOIN ".$this->_coTable." co ".
             "ON co.".$this->_coPrefix."item_id = a.".$this->_primaryKey." ".
