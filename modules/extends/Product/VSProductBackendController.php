@@ -27,6 +27,12 @@ class VSProductBackendController extends VSControllerBackend
         $this->model         = VSModel::getInstance()->load($this);
         $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
         $this->modelLabel    = VSModel::getInstance()->load('Label');
+
+        $link = VSRequest::vs(0);
+        if (VSRequest::vs(1) && VSRequest::vs(1) != 'index') {
+            $link = '';
+        }
+        $this->view->addNav($this->lang->t('product_header', 'Quản lý Sản phẩm'), $link);
     }
 
     public function index()
@@ -171,7 +177,8 @@ class VSProductBackendController extends VSControllerBackend
 
         array_shift($listLabel); // remove root label
 
-        $this->view->render('Product/form', array(
+        $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
+        $this->view->renderWithFile('Product/form', array(
             'list'       => $list,
             'categories' => $categories,
             'paging'     => $paging,

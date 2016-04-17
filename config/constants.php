@@ -49,6 +49,7 @@ define('POST', 'POST');
 define('DEFAULT_ADMIN_ACTION', 'index');
 // Image thumbnails
 define('IMAGE_THUMBS', 'thumbs');
+define('LOCAL_URL', 'vcms');
 //Base URL
 define('BASE_URL', 'http://' . $_SERVER['HTTP_HOST'] . SLASH . 'dm' . SLASH);
 //Base Public

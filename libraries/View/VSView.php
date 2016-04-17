@@ -156,14 +156,57 @@ class VSView
 
         // self::addGlobal('BASE_ACTION', $functionName);
 
-        $this->__doOutput($moduleName, $functionName, $viewData, $echo);
+        $result = $this->__doOutput($moduleName, $functionName, $viewData, $echo);
+
+        if ($echo) {
+            echo $result;
+        } else {
+            return $result;
+        }
     }
 
     public function render($viewFile, $viewData = array(), $echo = true)
     {
         $views = explode("/", $viewFile);
 
-        $this->__doOutput($views[0], $views[1], $viewData, $echo);
+        $result = $this->__doOutput($views[0], $views[1], $viewData, $echo);
+
+        if ($echo) {
+            echo $result;
+        } else {
+            return $result;
+        }
+    }
+
+    /**
+     * Add data into view template with file setting
+     * @param  string  $viewFile     relative path to file template
+     * @param  array   $viewData     add data into view template
+     * @param  string  $objectItemId object item id file data
+     * @param  string  $objectType   objec type file data
+     * @param  string  $fileType     file type
+     * @param  boolean $echo         mode return of view render function
+     * @return string|void           return string(echo = false) or void (echo = true)
+     * @author asmking <nguyen.nd@vietsol.net>
+     */
+    public function renderWithFile($viewFile, $viewData = array(), $objectItemId = '', $objectType = '', $fileType = 'image', $echo = true)
+    {
+        if (empty($objectType)) {
+            $objectType = VSVirtual::getInstance()->revertPath(VSRequest::vs(0));
+        }
+
+        $viewData['fileObjectType'] = $objectType;
+        $viewData['fileItemId']     = $objectItemId;
+        $viewData['fileType']       = $fileType;
+        $viewData['settingGroup']   = VSRequest::vs(0);
+
+        $result = $this->render($viewFile, $viewData, $echo);
+
+        if ($echo) {
+            echo $result;
+        } else {
+            return $result;
+        }
     }
 
     private function __doOutput($moduleName, $functionName, $viewData, $echo)
@@ -203,13 +246,7 @@ class VSView
         // load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . $functionName . VIEW_EXT);
         // render template
-        $result = $template->render($viewData);
-
-        if ($echo) {
-            echo $result;
-        } else {
-            return $result;
-        }
+        return $template->render($viewData);
     }
     /**
      * Similar to render, but accepts an array of separate views to render between the header and footer. Use like
