@@ -58,13 +58,13 @@ class VSArticlePublicModel extends VSModelPublic
             $categoryModel = VSModel::getInstance()->load('Category');
             $categoryObjectModel = VSModel::getInstance()->load($categoryModel,"Object");
 
-            $categories = array();
-            $requestModule = VSRequest::vs(0);
-            if($this->_entity->hasField('virtual') && !empty($requestModule)) {
-                $where[$this->_fieldPrefix.'virtual'] = $requestModule;
-                $categories = $categoryModel->getModuleCategories($requestModule);
-            }
 
+            $moduleName = 'Article';
+            if($this->_entity->hasField('virtual')) {
+                $moduleName = $item->getVirtual();
+            }
+            $categories = $categoryModel->getModuleCategories($requestModule);
+            ddd($categories);
             $categoryObjectModel->addCategoriesToItems(array($item->getId() => $item),$categories);
         }
         catch(VSExeption $e) {
