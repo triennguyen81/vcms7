@@ -57,7 +57,6 @@ define('BASE_ADMIN', 'vsadmin.php');
 define('LOCAL_URL', (defined('VS_ADMIN') ? str_replace(BASE_ADMIN, '', $_SERVER['SCRIPT_NAME']) : str_replace(BASE_INDEX, '', $_SERVER['SCRIPT_NAME'])));
 //Base URL
 define('BASE_URL', 'http://' . $_SERVER['HTTP_HOST'] . LOCAL_URL);
-
 //VS URI
 define('VS_URI', '?vs=');
 //Base Admin Url
