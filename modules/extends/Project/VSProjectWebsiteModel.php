@@ -1,9 +1,12 @@
 <?php
 /**
- * Class VSWebsiteModel
- * @author BabyWolf (Tony Nguyen)
+ * Class VSProjectWebsiteModel
+ * @category Module
+ * @package Project
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSProjectWebsiteModel extends VSModelBackend
 {
     /**
@@ -17,7 +20,6 @@ class VSProjectWebsiteModel extends VSModelBackend
     protected $_pwPrefix = "projects_websites_";
     protected $_pwTable = TABLE_PREFIX."projects_websites";
 
-    protected $_multipleCategory = true;
     // Extend model
     private $__keywordModel = null;
 
@@ -60,6 +62,18 @@ class VSProjectWebsiteModel extends VSModelBackend
         return false;
     }
 
+    private function __addLabels($itemId, $labelIds) {
+        try {
+            $this->__labelModel = VSModel::getInstance()->load('Label');
+            $this->__labelModel->setNoCommit();
+            $this->__labelModel->addLabels($this, $itemId, $labelIds);
+        }
+        catch(VSException $e) {
+            $this->back();
+            throw $e;
+        }
+    }
+
     /**
      * Overwrite add method of VSModelBackend.
      * @param $data (array) - data to add.
@@ -74,7 +88,9 @@ class VSProjectWebsiteModel extends VSModelBackend
         if(strpos($homepage,"/")!==false) $homepage = strstr($homepage,"/",true);
         // Check if homepage exists
         if($this->__has($homepage)) {
-            throw new VSException("Website này đã tồn tại",'project_website_duplicate');
+            throw new VSException("Website với địa chỉ %s đã tồn tại",
+                'project_website_duplicate', $homepage
+            );
         }
 
         $data[$this->_fieldPrefix.'homepage'] = $homepage;
@@ -82,7 +98,9 @@ class VSProjectWebsiteModel extends VSModelBackend
         // Starting transaction
         $this->start();
         // Adding data for website first
+        parent::setNoCommit();
         $itemId = parent::add($data);
+        $this->__addLabels($itemId,$data['websites_fields']);
         try {
             $this->__addProjects($itemId, $data[$this->_fieldPrefix.'projects']);
             $this->__keywordModel->addKeywords($itemId, $data[$this->_fieldPrefix.'keywords']);
@@ -141,12 +159,9 @@ class VSProjectWebsiteModel extends VSModelBackend
 
     }
 
-    public function getAll($getActive = false)
+    public function getAll()
     {
         $elms = array();
-        if ($getActive) {
-            $elms['where'] = array($this->_fieldPrefix.'status' => 1);
-        }
         $elms['order'] = $this->_fieldPrefix.'name';
 
         $data = $this->getPaging($elms);

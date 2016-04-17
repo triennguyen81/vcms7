@@ -68,6 +68,8 @@ class VSProjectInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('name')->setVarchar(128)->notNull()->addComment('Tên website')
                 ->addColumn('homepage')->setVarchar(1024)->addComment('URL Trang chủ')
                 ->addColumn('description')->setVarchar(255)->addComment('Mô tả website')
+                ->addColumn('launched_date')->setDate()->addComment('Ngày bắt đầu hoạt động')
+                ->addColumn('domain_age')->setDate()->addComment('Tuổi đời tên miền')
                 ->addCreatedAt()->addUpdatedAt()
                 ->addIndex(array('name','homepage','description'))->fullText()
         /**

@@ -25,8 +25,10 @@ class VSCategoryObjectModel extends VSModelBackend
         foreach($data as $coData) {
             if(isset($categories[$coData[$this->_fieldPrefix.'categories_id']]))
                 $category = $categories[$coData[$this->_fieldPrefix.'categories_id']];
+
             if(empty($category)) continue;
-            $items[$coData[$this->_fieldPrefix.'item_id']]->addCategory($categories[$coData[$this->_fieldPrefix.'categories_id']]);
+
+            $items[$coData[$this->_fieldPrefix.'item_id']]->addCategory($category);
         }
     }
 
