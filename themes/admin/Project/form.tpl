@@ -1,4 +1,5 @@
 <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post">
+    {% if data.getId %}<input type="hidden" name="projects_id" value="{{ data.getId }}" />{% endif %}
     <div id="frm-project" class="modal fade" role="dialog">
       <div class="modal-dialog">
         <div class="modal-content">
@@ -7,16 +8,17 @@
             <h4 class="modal-title"><i class="fa fa-plus-circle text-light-blue"></i> {% lang project_create_title = "Tạo Dự Án Mới" %}</h4>
           </div>
           <div class="modal-body">
+              {% include 'partials/messages.tpl' %}
               <!-- Default box -->
               <div class="box">
                   <div class="box-body">
                       <div class="form-group">
                           <label for="projects_name">{% lang project_name = "Tên dự án" %} <small class="label bg-red">{% lang project_required = "Bắt buộc" %}</small></label>
-                          <input type="text" class="form-control" id="projects_name" name="projects_name" placeholder="{% lang noedit project_name_placeholder = "Nhập vào tên dự án" %}" value="{{ data.getName }}">
+                          <input value="{{ data.getName }}" type="text" class="form-control" id="projects_name" name="projects_name" placeholder="{% lang noedit project_name_placeholder = "Nhập vào tên dự án" %}" />
                       </div>
                       <div class="form-group">
                           <label for="projects_code">{% lang project_code = "Mã dự án" %} <small class="label bg-red">{% lang project_required = "Bắt buộc" %}</small></label>
-                          <input value="{{ data.getCode }}" type="text" class="form-control" id="projects_code" name="projects_code" placeholder="{% lang noedit project_code_placeholder = "Nhập vào mã dự án" %}">
+                          <input value="{{ data.getCode }}" type="text" class="form-control" id="projects_code" name="projects_code" placeholder="{% lang noedit project_code_placeholder = "Nhập vào mã dự án" %}" />
                       </div>
                       <div class="form-group">
                           <div class="row" id="datepicker">
