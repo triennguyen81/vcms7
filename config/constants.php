@@ -51,7 +51,7 @@ define('DEFAULT_ADMIN_ACTION', 'index');
 define('IMAGE_THUMBS', 'thumbs');
 define('LOCAL_URL', 'vcms');
 //Base URL
-define('BASE_URL', 'http://' . $_SERVER['HTTP_HOST'] . SLASH . 'dm' . SLASH);
+define('BASE_URL', 'http://' . $_SERVER['HTTP_HOST'] . SLASH . 'lstd' . SLASH);
 //Base Public
 define('BASE_INDEX', 'vsindex.php');
 //Base Admin
