@@ -7,6 +7,7 @@
 class VSProjectBackendController extends VSControllerBackend
 {
     private static $__instance = null;
+
     /**
      * getInstance
      * @return $instance
@@ -24,7 +25,7 @@ class VSProjectBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        $this->modelWebsite = VSModel::getInstance()->load($this,'VSWebsiteModel');
+        $this->modelWebsite = VSModel::getInstance()->load($this->model,'Website');
         $this->modelLabel = VSModel::getInstance()->load('Label');
 
         $this->view->addNav($this->lang->t('project_nav',"Dự án"),'project');
@@ -210,43 +211,28 @@ class VSProjectBackendController extends VSControllerBackend
         }
     }
 
-    private function __getCircumstance() {
-        return $status = array(
-            'good' => $this->lang->t('project_circumstance_good',"Tốt"),
-            'waccount' => $this->lang->t('project_circumstance_waccount',"Chờ Account"),
-            'wrenew' => $this->lang->t('project_circumstance_wrenew',"Chờ yêu cầu duy trì"),
-            'wmarketing' => $this->lang->t('project_circumstance_wmarketing',"Chờ Digital"),
-            'deadline' => $this->lang->t('project_circumstance_deadline',"Cảnh báo deadline"),
-            'late' => $this->lang->t('project_circumstance_late',"Trễ deadline"),
-            'cancel' => $this->lang->t('project_circumstance_cancel',"Báo động rớt")
-        );
-    }
+    private function __getData() {
+        $list = $this->model->getAll();
+        $this->view->addGlobal('list',$list);
 
-    private function __getStatus() {
-        return $status = array(
-            'plan' => $this->lang->t('project_status_plan',"Lên kế hoạch/Đề xuất"),
-            'active' => $this->lang->t('project_status_active',"Đang triển khai"),
-            'complete' => $this->lang->t('project_status_complete',"Đã hoàn thành"),
-            'onhold' => $this->lang->t('project_status_onhold',"Đang tạm ngưng"),
-            'cancel' => $this->lang->t('project_status_cancel',"Huỷ hợp đồng")
-        );
+        $paging  = $this->model->getPagingElements();
+        $this->view->addGlobal('paging',$paging);
+
+        $fields = $this->modelLabel->getModuleLabels('pfields');
+        $this->view->addGlobal('fields',$fields);
+
+        $status = $this->modelLabel->getModuleLabels('pstatus');
+        $this->view->addGlobal('status',$status);
+
+        $circumstance = $this->modelLabel->getModuleLabels('pcircumstance');
+        $this->view->addGlobal('circumstance',$circumstance);
     }
 
     public function index()
     {
         $this->view->addNav($this->lang->t('project_nav_index',"Danh sách dự án"));
-
-        $list = $this->model->getAll();
-        $paging  = $this->model->getPagingElements();
-        $labels = $this->modelLabel->getModuleLabels('fields');
-
-        $this->view->make(array(
-            'list' => $list,
-            'paging' => $paging,
-            'status' => $this->__getStatus(),
-            'circumstance' => $this->__getCircumstance(),
-            'labels' => $labels
-        ));
+        $this->__getData();
+        $this->view->make();
     }
 
     public function postIndex()
@@ -256,19 +242,12 @@ class VSProjectBackendController extends VSControllerBackend
             'projects_code' => 'required',
         ));
 
-        $list = $this->model->getAll();
-        $paging  = $this->model->getPagingElements();
-        $labels = $this->modelLabel->getModuleLabels('fields');
+        $this->__getData();
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
                 'data' => $this->model->getEntity($this->request->post()),
-                'list'    => $list,
-                'paging'     => $paging,
-                'status' => $this->__getStatus(),
-                'circumstance' => $this->__getCircumstance(),
-                'labels' => $labels,
                 'error' => true
             ));
             return;
@@ -280,7 +259,7 @@ class VSProjectBackendController extends VSControllerBackend
             $data['projects_end_date'] = VSDatetime::getDateString(
                 VSSetting::s('datetime_date_format','d/m/Y'),$data['projects_end_date']);
             $data['projects_fields'] = $this->request->post('projects_labels');
-            
+
             $this->model->add($data);
             $msg = $this->lang->t('project_add_success', "Thêm dự án mới thành công");
             $this->setMessage($msg);

@@ -52,35 +52,26 @@
                       </div>
                       <div class="form-group">
                           <label for="projects_categories">{% lang project_categories = "Lĩnh vực" %} <small class="label bg-red"></small></label>
-                          {% set fieldName = 'projects_labels' %}
+                          {% set fieldName = 'projects_fields' %}
+                          {% set labels = fields %}
                           {% include 'Label/checklist.tpl' %}
                       </div>
                       <div class="form-group">
                           <label>{% lang project_status = "Trạng thái" %}</label>
                           <div class="row">
-                              {% for key, label in status %}
-                              <div class="col-md-4">
-                                  <div class="radio">
-                                      <label>
-                                          <input type="radio" name="projects_status" value="{{ key }}"{{ data.getStatus == key ? 'checked="checked"' }} /> {{ label }}
-                                      </label>
-                                  </div>
-                              </div>
-                              {% endfor %}
+                              {% set fieldName = 'projects_status' %}
+                              {% set labels = status %}
+                              {% set numCols = 4 %}
+                              {% include 'Label/radiolist.tpl' %}
                           </div>
                       </div>
                       <div class="form-group">
                           <label>{% lang project_circumstance = "Tình trạng" %}</label>
                           <div class="row">
-                              {% for key, label in circumstance %}
-                              <div class="col-md-4">
-                                  <div class="radio">
-                                      <label>
-                                          <input type="radio" name="projects_circumstance" value="{{ key }}"{{ data.getCircumstance == key ? 'checked="checked"' }} /> {{ label }}
-                                      </label>
-                                  </div>
-                              </div>
-                              {% endfor %}
+                              {% set fieldName = 'projects_circumstance' %}
+                              {% set labels = circumstance %}
+                              {% set numCols = 3 %}
+                              {% include 'Label/radiolist.tpl' %}
                           </div>
                       </div>
                   </div>

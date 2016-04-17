@@ -29,7 +29,7 @@ class VSProjectInstall extends VSInstaller implements VSInstallerInterface
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
-        $this->_setDependencies('Label','Virtual');
+        $this->_setDependencies('Virtual','Label');
         parent::__construct();
     }
 
@@ -37,7 +37,9 @@ class VSProjectInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Dự án','project')->setIcon('th-list')
-            ->addMenu('Lĩnh vực','category/index/project')->setIcon('flag')
+            ->addMenu('Lĩnh vực','pfields')->setIcon('flag')
+            ->addMenu('Trạng thái','pstatus')->setIcon('flag')
+            ->addMenu('Tình trạng','pcircumstance')->setIcon('flag')
             ->addMenu('Danh sách dự án','project/index')->setIcon('th-list')
             ->addMenu('Danh sách website','project/website')->setIcon('globe');
         // Adding settings
@@ -54,10 +56,8 @@ class VSProjectInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('start_date')->setDate()->addComment('Ngày bắt đầu')
                 ->addColumn('end_date')->setDate()->addComment('Ngày kết thúc')
                 ->addColumn('parent_id')->setMediumInt(8)->notNull()->defaultValue(0)->addComment('Id dự án cha')
-                ->addColumn('status')->setVarchar(20)->addComment('Tình trạng')
-                ->addColumn('circumstance')->setVarchar(20)->addComment('Trạng thái')
                 ->addCreatedAt()->addUpdatedAt()
-                ->addIndex(array('name','status','circumstance'))->fullText()
+                ->addIndex(array('name','code'))->fullText()
                 ->addIndex('code')->unique()
                 ->addIndex(array('parent_id','start_date','end_date'))
         /**
@@ -104,6 +104,27 @@ class VSProjectInstall extends VSInstaller implements VSInstallerInterface
     }
 
     public function createData() {
-
+        $virtualModel = VSModel::getInstance()->load('Virtual');
+        $virtualModel->add(array(
+            'virtuals_name' => "Lĩnh vực",
+            'virtuals_into' => "Lĩnh vục dự án thực hiện",
+            'virtuals_class' => "pfields",
+            'virtuals_parent_class' => "Label",
+            'virtuals_status' => 1
+        ),false);
+        $virtualModel->add(array(
+            'virtuals_name' => "Trạng thái",
+            'virtuals_into' => "Trạng thái dự án",
+            'virtuals_class' => "pstatus",
+            'virtuals_parent_class' => "Label",
+            'virtuals_status' => 1
+        ),false);
+        $virtualModel->add(array(
+            'virtuals_name' => "Tình trạng",
+            'virtuals_into' => "Tình trạng dự án",
+            'virtuals_class' => "pcircumstance",
+            'virtuals_parent_class' => "Label",
+            'virtuals_status' => 1
+        ),false);
     }
 }

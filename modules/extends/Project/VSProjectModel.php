@@ -51,7 +51,36 @@ class VSProjectModel extends VSModelBackend
             throw new VSException("Mã dự án bị trùng lặp với mã của dự án khác",'project_add_duplicate_code');
         }
 
-        parent::edit($data);
+        try {
+            parent::setNoCommit();
+            parent::edit($data);
+
+            $labelIds = $data[$this->_fieldPrefix.'fields'];
+            $labelIds[] = $data[$this->_fieldPrefix.'status'];
+            $labelIds[] = $data[$this->_fieldPrefix.'circumstance'];
+
+            if(!empty($labelIds)) {
+                $this->__addLabels($itemId, $labelIds);
+            }
+
+            $this->end();
+        }
+        catch(VSException $e) {
+            $this->back();
+            throw $e;
+        }
+    }
+
+    private function __addLabels($itemId, $labelIds) {
+        try {
+            $this->__labelModel = VSModel::getInstance()->load('Label');
+            $this->__labelModel->setNoCommit();
+            $this->__labelModel->addLabels($this, $itemId, $labelIds);
+        }
+        catch(VSException $e) {
+            $this->back();
+            throw $e;
+        }
     }
 
     /**
@@ -63,16 +92,25 @@ class VSProjectModel extends VSModelBackend
             throw new VSException("Mã dự án bị trùng lặp với mã của dự án khác",'project_add_duplicate_code');
         }
         // Begin transaction
-        $this->_noCommit = true;
         $this->start();
+
         try {
+            parent::setNoCommit();
             parent::add($data);
-            $labelIds = $data[$this->_fieldPrefix.'labels'];
-            $this->_entity->addCategoryIds($categoryIds);
-            $categoryModel->addCategories($this,$itemId,$categoryIds);
+
+            $labelIds = $data[$this->_fieldPrefix.'fields'];
+            $labelIds[] = $data[$this->_fieldPrefix.'status'];
+            $labelIds[] = $data[$this->_fieldPrefix.'circumstance'];
+
+            if(!empty($labelIds)) {
+                $this->__addLabels($itemId, $labelIds);
+            }
+
+            $this->end();
         }
         catch(VSException $e) {
-
+            $this->back();
+            throw $e;
         }
     }
 

@@ -119,6 +119,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/filer.tpl' %}
+{% include 'partials/rte.tpl' %}
 <script type="text/javascript">
 $('#date_choose').change(function() {
     if($(this).is(':checked')) {

@@ -4,7 +4,7 @@
  * @author BabyWolf (Tony Nguyen)
  */
 
-class VSWebsiteModel extends VSModelBackend
+class VSProjectWebsiteModel extends VSModelBackend
 {
     /**
      * Schema configuration

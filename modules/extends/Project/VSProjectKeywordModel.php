@@ -4,7 +4,7 @@
  * @author BabyWolf (Tony Nguyen)
  */
 
-class VSKeywordModel extends VSModelBackend
+class VSProjectKeywordModel extends VSModelBackend
 {
     /**
      * Schema configuration
