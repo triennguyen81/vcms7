@@ -53,14 +53,14 @@ class VSProjectModel extends VSModelBackend
 
         try {
             parent::setNoCommit();
-            parent::edit($data);
+            parent::edit($id, $data);
 
             $labelIds = $data[$this->_fieldPrefix.'fields'];
             $labelIds[] = $data[$this->_fieldPrefix.'status'];
             $labelIds[] = $data[$this->_fieldPrefix.'circumstance'];
 
             if(!empty($labelIds)) {
-                $this->__addLabels($itemId, $labelIds);
+                $this->__addLabels($id, $labelIds);
             }
 
             $this->end();
@@ -96,7 +96,7 @@ class VSProjectModel extends VSModelBackend
 
         try {
             parent::setNoCommit();
-            parent::add($data);
+            $itemId = parent::add($data);
 
             $labelIds = $data[$this->_fieldPrefix.'fields'];
             $labelIds[] = $data[$this->_fieldPrefix.'status'];
@@ -114,12 +114,9 @@ class VSProjectModel extends VSModelBackend
         }
     }
 
-    public function getAll($getActive = false)
+    public function getAll($status = array(), $circumstance = array())
     {
         $elms = array();
-        if ($getActive) {
-            $elms['where'] = array($this->_fieldPrefix.'status' => 1);
-        }
         $elms['order'] = $this->_fieldPrefix.'code';
 
         $data = $this->getPaging($elms);
@@ -127,9 +124,20 @@ class VSProjectModel extends VSModelBackend
         foreach ($data as $k => $v) {
             $project = clone $this->_entity->init($v);
             $projects[$project->getId()] = $project;
+            $this->_items[$project->getId()] = $project;
         }
 
-        $this->_items = array_merge($projects,$this->_items);
+        if(!empty($status) || !empty($circumstance)) {
+            $labelModel = VSModel::getInstance()->load("Label");
+            $labelObjectModel = VSModel::getInstance()->load($labelModel,"Object");
+        }
+
+        if(!empty($status)) {
+            $labelObjectModel->addLabelsToItems($projects,$status,'setStatus');
+        }
+        if(!empty($circumstance)) {
+            $labelObjectModel->addLabelsToItems($projects,$circumstance,'setCircumstance');
+        }
 
         return $projects;
     }

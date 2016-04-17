@@ -47,6 +47,7 @@
             </section>
             <!-- Main content -->
             <section class="content">
+                {% if not hideGlobalMessage %}{% include 'partials/messages.tpl' %}{% endif %}
                 <div class="row">
                 {% block body %}{% endblock %}
                 </div>
@@ -57,7 +58,6 @@
     </div>
     <!-- ./wrapper -->
     {% include 'partials/footer.tpl' %}
-    {% include 'partials/notification.tpl' %}
     {% include 'Helper/helperview.tpl' %}
     {% block custom_js %}{% endblock %}
 </body>

@@ -1,12 +1,35 @@
 <?php
 /**
  * Class VSProjectEntity
- * @author BabyWolf (Tony Nguyen)
+ * @category Module
+ * @package Project
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
+require_once VS_EXTEND_PATH."Label/VSLabelUsageEntity.php";
 
-class VSProjectEntity extends VSEntity {
+class VSProjectEntity extends VSLabelUsageEntity {
     protected $_startDate = "";
     protected $_endDate = "";
+    private $__status;
+    private $__circumstance;
+
+    public function getCircumstance() {
+        return $this->__circumstance;
+    }
+
+    public function getStatus() {
+        return $this->__status;
+    }
+
+    public function setStatus(VSLabelEntity $status) {
+        $this->__status = $status;
+    }
+
+    public function setCircumstance(VSLabelEntity $circumstance) {
+        $this->__circumstance = $circumstance;
+    }
 
     public function getEndDate($format="") {
         if(empty($format)) $format = VSSetting::s('datetime_date_format','d/m/Y');

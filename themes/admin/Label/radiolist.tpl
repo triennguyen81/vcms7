@@ -5,7 +5,7 @@
 <div class="col-md-{{ cssWidth }}">
     <div class="radio">
         <label>
-            <input type="radio" name="{{ fieldName }}" value="{{ row.getId }}" /> {{ row.getTitle }}
+            <input{% if data.isInLabel(row.getId) %} checked{% endif %} type="radio" name="{{ fieldName }}" value="{{ row.getId }}" /> {{ row.getTitle }}
         </label>
     </div>
 </div>

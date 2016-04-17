@@ -136,7 +136,7 @@ class VSView
         return $template->render($viewData);
     }
 
-    public function make($viewData = array(), $echo = true)
+    public function make($viewData = array(), $output = true)
     {
         $trace     = debug_backtrace();
         $className = $trace[1]['class'];
@@ -156,26 +156,28 @@ class VSView
 
         // self::addGlobal('BASE_ACTION', $functionName);
 
-        $result = $this->__doOutput($moduleName, $functionName, $viewData, $echo);
+        $result = $this->__doOutput($moduleName, $functionName, $viewData, $output);
 
-        if ($echo) {
+        if ($output) {
             echo $result;
-        } else {
-            return $result;
+            return;
         }
+
+        return $result;
     }
 
-    public function render($viewFile, $viewData = array(), $echo = true)
+    public function render($viewFile, $viewData = array(), $output = true)
     {
         $views = explode("/", $viewFile);
 
-        $result = $this->__doOutput($views[0], $views[1], $viewData, $echo);
+        $result = $this->__doOutput($views[0], $views[1], $viewData, $output);
 
-        if ($echo) {
+        if ($output) {
             echo $result;
-        } else {
-            return $result;
+            return;
         }
+
+        return $result;
     }
 
     /**
@@ -209,7 +211,7 @@ class VSView
         }
     }
 
-    private function __doOutput($moduleName, $functionName, $viewData, $echo)
+    private function __doOutput($moduleName, $functionName, $viewData)
     {
         $baseModule = VSModule::getURI(VSRequest::vs(0));
         if (defined('VS_ADMIN')) {

@@ -49,13 +49,15 @@ define('POST', 'POST');
 define('DEFAULT_ADMIN_ACTION', 'index');
 // Image thumbnails
 define('IMAGE_THUMBS', 'thumbs');
-define('LOCAL_URL', 'vcms');
-//Base URL
-define('BASE_URL', 'http://' . $_SERVER['HTTP_HOST'] . SLASH . 'lstd' . SLASH);
 //Base Public
 define('BASE_INDEX', 'vsindex.php');
 //Base Admin
 define('BASE_ADMIN', 'vsadmin.php');
+//Localhost url
+define('LOCAL_URL', (defined('VS_ADMIN') ? str_replace(BASE_ADMIN, '', $_SERVER['SCRIPT_NAME']) : str_replace(BASE_INDEX, '', $_SERVER['SCRIPT_NAME'])));
+//Base URL
+define('BASE_URL', 'http://' . $_SERVER['HTTP_HOST'] . LOCAL_URL);
+
 //VS URI
 define('VS_URI', '?vs=');
 //Base Admin Url
@@ -96,8 +98,6 @@ define('VS_UPLOAD_FILES_PATH', VS_UPLOAD_PATH . 'files' . DS);
 define('VS_UPLOAD_FILES_URL', VS_UPLOAD_URL . 'files/');
 //Please do not change this value
 define('VS_REST_URL', 'http://rest.vietsol.net/');
-//Vardump library file
-define('VARDUMP_LIBS_PATH', VS_VENDOR_PATH . 'kint' . DS . 'Kint.class' . PHP_EXT);
 //Error log
 /*
  * E_ALL - All errors and warnings (doesn't include E_STRICT) E_ERROR - fatal run-time errors E_WARNING - run-time warnings (non-fatal errors) E_PARSE - compile-time parse errors E_NOTICE - run-time notices (these are warnings which often result from a bug in your code, but it's possible that it was intentional (e.g., using an uninitialized variable and relying on the fact it's automatically initialized to an empty string) E_STRICT            - run-time notices, enable to have PHP suggest changes to your code which will ensure the best interoperability and forward compatibility of your code E_CORE_ERROR - fatal errors that occur during PHP's initial startup E_CORE_WARNING - warnings (non-fatal errors) that occur during PHP's initial startup E_COMPILE_ERROR - fatal compile-time errors E_COMPILE_WARNING - compile-time warnings (non-fatal errors) E_USER_ERROR - user-generated error message E_USER_WARNING - user-generated warning message E_USER_NOTICE - user-generated notice message Examples: -

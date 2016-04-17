@@ -36,8 +36,8 @@
                     <td>{{ row.getCode }}</td>
                     <td>{{ row.getStartDate }}</td>
                     <td>{{ row.getEndDate }}</td>
-                    <td>{{ status[row.getStatus] }}</td>
-                    <td>{{ circumstance[row.getCircumstance] }}</td>
+                    <td>{{ row.getStatus.getTitle }}</td>
+                    <td>{{ row.getCircumstance.getTitle }}</td>
                     <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     <td><a data-objact="delete" data-objname="{{ row.getName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></td>
                 </tr>
