@@ -134,6 +134,10 @@ class VSArticlePublicModel extends VSModelPublic
 
     public function getByCategory($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
     {
+        if(empty($ids)) {
+            throw new VSException(__METHOD__." - No specified categories to get articles");
+        }
+        
         $sql = "SELECT a.* FROM ".$this->_tableName." a ".
             "LEFT JOIN ".$this->_coTable." co ".
             "ON co.".$this->_coPrefix."item_id = a.".$this->_primaryKey." ".
