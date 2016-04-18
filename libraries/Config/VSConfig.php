@@ -45,8 +45,8 @@ class VSConfig {
 			} catch (VSException $e) {
 				throw $e;
 			}
-			catch(Exception $e) {
-				throw new VSException(__METHOD__.$e->getMessage());
+			catch(VSException $e) {
+				throw new VSException(__METHOD__.$e->message());
 			}
 		}
 		if (substr($method, 0, 3) == 'set') {
