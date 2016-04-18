@@ -94,8 +94,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $product = $this->__checkEditId();
-
+        $product    = $this->__checkEditId();
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
 
@@ -170,6 +169,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $data['products_categories'] = $categoryIds;
+            $data['products_labels']     = $this->request->post('products_labels');
 
             if ($product) {
                 $this->model->edit($product->getId(), $data);
