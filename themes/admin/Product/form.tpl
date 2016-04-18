@@ -2,7 +2,7 @@
 {% block header %}{% lang product_header = 'Quản lý Sản phẩm' %}{% endblock %}
 {% block body %}
 <div class="col-md-12">
-    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}/{{ data.getId }}" method="post" enctype="multipart/form-data">
+    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save/{{ data.getId }}" method="post" enctype="multipart/form-data">
     <div class="box box-info">
         <div class="box-header with-border">
         	{% if not product.getId %}<i class="fa fa-plus-circle text-light-blue"></i>

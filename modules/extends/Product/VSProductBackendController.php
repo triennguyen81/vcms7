@@ -27,12 +27,38 @@ class VSProductBackendController extends VSControllerBackend
         $this->model         = VSModel::getInstance()->load($this);
         $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
         $this->modelLabel    = VSModel::getInstance()->load('Label');
+        $this->modelFile     = VSFile::getInstance();
 
         $link = VSRequest::vs(0);
         if (VSRequest::vs(1) && VSRequest::vs(1) != 'index') {
             $link = '';
         }
         $this->view->addNav($this->lang->t('product_header', 'Quản lý Sản phẩm'), $link);
+    }
+
+    /**
+     * Check edit id
+     * @return VSProductEntity product entity of edit id
+     */
+    private function __checkEditId()
+    {
+        $id = intval($this->request->vs(2));
+
+        if (empty($id)) {
+            return false;
+        }
+
+        try {
+            $product = $this->model->getItem($id);
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+
+            $this->setErrors(sprintf($this->lang->t('products_edit_view_error', 'Không thể vào chế độ chỉnh sửa sản phẩm #%d'), $id));
+
+            VSRedirect::to('product');
+        }
+
+        return $product;
     }
 
     public function index()
@@ -43,53 +69,13 @@ class VSProductBackendController extends VSControllerBackend
 
         array_shift($listLabel); // remove root label
 
-        $this->view->make(array(
+        $this->view->renderWithFile('Product/index', array(
             'list'       => $list,
             'categories' => $this->categoryModel->getModuleCategories($this->request->vs(0)),
             'paging'     => $paging,
             'labels'     => $listLabel,
+            'listFiles'  => $this->modelFile->getRepresentative('product', array_keys($list)),
         ));
-    }
-
-    public function postSearch()
-    {
-        $this->validate->filterRules(array(
-            'search_title' => 'sanitize_string',
-        ));
-        $data = $this->validate->run($this->request->post(), array(
-            'search_title' => 'required',
-        ), false);
-
-        $list       = $this->model->getAll();
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-        $paging     = $this->model->getPagingElements();
-
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->make(array(
-                'data'       => $this->model->getEntity($this->request->post()),
-                'list'       => $list,
-                'categories' => $categories,
-                'paging'     => $paging,
-            ));
-            return;
-        }
-
-        $title = $this->request->post('search_title');
-
-        try {
-            $list   = $this->model->search($title);
-            $paging = $this->model->getPagingElements();
-
-            $this->view->render('product/index', array(
-                'list'       => $list,
-                'categories' => $categories,
-                'paging'     => $paging,
-            ));
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            VSRedirect::to('product');
-        }
     }
 
     public function add()
@@ -106,9 +92,29 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
-    public function postAdd()
+    public function edit()
     {
+        $product = $this->__checkEditId();
+
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
+
+        array_shift($listLabel); // remove root label
+
+        $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
+        $this->view->renderWithFile('Product/form', array(
+            'categories' => $categories,
+            'labels'     => $listLabel,
+            'product'    => $product,
+            'listFiles'  => $this->modelFile->getDataByListIds('product', $product->getId()),
+        ), $product->getId());
+    }
+
+    public function postSave()
+    {
+        $product     = $this->__checkEditId();
         $listFileIds = $this->request->post('hd_file_ids');
+        $listFiles   = $this->modelFile->getByListIds($listFileIds);
         $listLabel   = $this->modelLabel->getModuleLabels($this->__labelKey);
         $categories  = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
@@ -132,7 +138,11 @@ class VSProductBackendController extends VSControllerBackend
             'products_slug'  => 'required',
         ), false);
 
-        $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
+        if ($product) {
+            $this->view->addNav($this->lang->t('products_create_title', $product->getTitle()));
+        } else {
+            $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
+        }
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -140,6 +150,7 @@ class VSProductBackendController extends VSControllerBackend
                 'product'    => $this->model->getEntity($this->request->post()),
                 'categories' => $categories,
                 'labels'     => $listLabel,
+                'listFiles'  => $listFiles,
             ));
             return;
         }
@@ -152,137 +163,44 @@ class VSProductBackendController extends VSControllerBackend
                 'product'    => $this->model->getEntity($this->request->post()),
                 'categories' => $categories,
                 'labels'     => $listLabel,
+                'listFiles'  => $listFiles,
             ));
             return;
         }
 
         try {
             $data['products_categories'] = $categoryIds;
-            $productId                   = $this->model->add($data);
 
-            $this->setMessage($this->lang->t('products_add_success', "Thêm Sản phẩm mới thành công!"));
+            if ($product) {
+                $this->model->edit($product->getId(), $data);
+            } else {
+                $productId = $this->model->add($data);
+            }
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
                 'product'    => $this->model->getEntity($this->request->post()),
                 'categories' => $categories,
                 'labels'     => $listLabel,
+                'listFiles'  => $listFiles,
             ));
             return;
         }
 
-        try {
-            if ($productId) {
-                VSFile::getInstance()->addData($listFileIds, 'product', $productId);
-            }
-        } catch (VSException $e) {
-            VSDebug::logError($e->message());
-
-            $this->setErrors(sprintf($this->lang->t('products_add_file_image_error', 'Thêm file hình vào sản phẩm #%d không thành công'), $productId));
-        }
-
-        VSRedirect::to('product');
-    }
-
-    public function edit()
-    {
-        $id = intval($this->request->vs(2));
-
-        try {
-            $product = $this->model->getItem($id);
-        } catch (VSException $e) {
-            VSDebug::logError($e->message());
-
-            $this->setErrors(sprintf($this->lang->t('products_edit_view_error', 'Không thể vào chế độ chỉnh sửa sản phẩm #%d'), $id));
-
-            VSRedirect::to('product');
-        }
-
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-        $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
-
-        array_shift($listLabel); // remove root label
-
-        $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
-        $this->view->renderWithFile('Product/form', array(
-            'categories' => $categories,
-            'labels'     => $listLabel,
-            'product'    => $product,
-        ));
-    }
-
-    public function postEdit()
-    {
-        $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-
-        array_shift($listLabel); // remove root label
-
-        $this->validate->filterRules(array(
-            'products_title'            => 'sanitize_string',
-            'products_code'             => 'sanitize_string',
-            'products_intro'            => 'sanitize_string',
-            'products_slug'             => 'sanitize_string',
-            'products_title_tag'        => 'sanitize_string',
-            'products_meta_keyword'     => 'sanitize_string',
-            'products_meta_description' => 'sanitize_string',
-            'products_price'            => 'sanitize_numbers',
-            'products_discount_price'   => 'sanitize_numbers',
-            'products_status'           => 'sanitize_numbers',
-        ));
-
-        $data = $this->validate->run($this->request->post(), array(
-            'products_title' => 'required',
-            'products_slug'  => 'required',
-        ), false);
-
-        $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
-
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('Product/form', array(
-                'product'    => $this->model->getEntity($this->request->post()),
-                'categories' => $categories,
-                'labels'     => $listLabel,
-            ));
-            return;
-        }
-
-        $categoryIds = $this->request->post('products_categories');
-        if (empty($categoryIds)) {
-            $msg = $this->lang->t('products_add_no_category', "Bạn chưa chọn danh mục nào");
-            $this->setErrors($msg);
-            $this->view->render('Product/form', array(
-                'product'    => $this->model->getEntity($this->request->post()),
-                'categories' => $categories,
-                'labels'     => $listLabel,
-            ));
-            return;
-        }
-
-        try {
-            $data['products_categories'] = $categoryIds;
-            $productId                   = $this->model->add($data);
-
+        if ($product) {
+            $this->setMessage($this->lang->t('products_edit_success', "Sửa sản phẩm thành công!"));
+        } else {
             $this->setMessage($this->lang->t('products_add_success', "Thêm Sản phẩm mới thành công!"));
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->make(array(
-                'product'    => $this->model->getEntity($this->request->post()),
-                'categories' => $categories,
-                'labels'     => $listLabel,
-            ));
-            return;
         }
 
-        try {
-            if ($productId) {
-                VSFile::getInstance()->addData($listFileIds, 'product', $productId);
-            }
-        } catch (VSException $e) {
-            VSDebug::logError($e->message());
+        if (!$product && $productId) {
+            try {
+                $this->modelFile->addData($listFileIds, 'product', $productId);
+            } catch (VSException $e) {
+                VSDebug::logError($e->message());
 
-            $this->setErrors(sprintf($this->lang->t('products_add_file_image_error', 'Thêm file hình vào sản phẩm #%d không thành công'), $productId));
+                $this->setErrors(sprintf($this->lang->t('products_add_file_image_error', 'Thêm file hình vào sản phẩm #%d không thành công'), $productId));
+            }
         }
 
         VSRedirect::to('product');

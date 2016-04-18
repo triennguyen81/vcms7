@@ -91,7 +91,7 @@ class VSArticleBackendController extends VSControllerBackend
         $list       = $this->model->getAll();
         $paging     = $this->model->getPagingElements();
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-
+        ddd($data);
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('Article/form', array(

@@ -541,6 +541,7 @@ class VSFileBackendController extends VSControllerBackend
 
                 if (empty($result['error_msg'])) {
                     $result['success_msg'] = sprintf($this->lang->t('file_data_add_new_sucess', 'Tự động thêm file vào đối tượng "%s#%d" thành công'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
+                    $listFileGetNew        = $this->model->getDataByListIds($objectType, $itemId, $listFileIds);
                 }
             }
 
