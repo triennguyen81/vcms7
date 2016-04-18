@@ -7,17 +7,8 @@
 		<div class="row">
 			<div style="margin-bottom: 30px; " class="col-md-5"><!--col-5-->
 				<h3 class="title-contact">Liên hệ</h3>
-			  	<table style="table-layout: fixed; border-color: #ff9900;" border="3" cellpadding="5px">
-				<tbody>
-				<tr>
-				<td style="padding: 5px;" width="width: auto;">
-				<p><span style="font-size: 12pt; color: #000000;"><strong>Địa chỉ: <span style="color: #ff0000;">313</span></strong> Cộng Hòa, P.13, Q.Tân Bình, Tp.HCM</span><br><span style="font-size: 12pt; color: #000000;"><strong>Điện thoại</strong>: (08) 39 485 821</span><br><span style="font-size: 12pt; color: #000000;"><em> - Hotline</em>: 0915 892 895</span><br><span style="font-size: 12pt; color: #000000;"><em> - Tư vấn</em>: 0916 35 35 22</span><br><span style="font-size: 12pt; color: #000000;"><em> - Kinh doanh</em>: 0982 743&nbsp;888</span><br><span style="font-size: 12pt; color: #000000;"><strong>Xưởng sản xuất:<br></strong></span><span style="font-size: 12pt;">&nbsp; &nbsp; -1362 Huỳnh Tấn Phát, P. Phú Mỹ, Q.7, Tp.HCM</span><br><span style="font-size: 12pt;">&nbsp; &nbsp; - Số 4 KCN Tân Bình, Tây Thạnh, Tân Phú, HCM</span><br><span style="font-size: 12pt; color: #000000;"><strong>Tài khoản ngân hàng công ty</strong>: Ngân hàng Vietcombank</span><br><span style="font-size: 12pt; color: #000000;"><em> - Số tài khoản</em>: 0071 000 916 073</span></p>
-				<p><span style="font-size: 12pt; color: #000000;"><strong>Trang chủ</strong>: <span style="color: #0000ff;"><em><strong><a style="color: #0000ff;" title="Rèm cửa - Màn cửa" href="http://www.vinarem.com/" target="_blank">www.vinarem.com</a></strong></em></span></span><br><span style="font-size: 12pt; color: #000000;"><strong>Email</strong>: </span><br><span style="font-size: 12pt; color: #000000;"><em>- Công ty:</em> <span style="color: #0000ff;"><em>vinaremlove@gmail.com</em></span></span><br><span style="font-size: 12pt; color: #000000;"><em>- Đặt hàng:</em> <span style="color: #0000ff;"><em>dathangvinarem@gmail.com</em></span></span></p>
-				<p><span style="color: #000000;"><strong><span style="font-size: 12pt;"> Cảm ơn quý khách đã ghé thăm website VINAREM !</span></strong></span></p>
-				</td>
-				</tr>
-				</tbody>
-				</table>
+        
+			  	<div class="contact_info"></div>
 		  	</div><!--end col-5-->
 			<div class="col-md-7">
 				<h3 class="title-contact">Gửi liên hệ</h3>

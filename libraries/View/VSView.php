@@ -243,8 +243,10 @@ class VSView
             self::$__titleTag = self::$__title;
         }
         self::addGlobal('TITLETAG', self::$__titleTag);
-        // Translate module name if this request is in virutal app
-        $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
+        if (!defined('VS_INSTALL')) {
+            // Translate module name if this request is in virutal app
+            $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
+        }
         // load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . $functionName . VIEW_EXT);
         // render template
