@@ -29,10 +29,7 @@ class VSProductBackendController extends VSControllerBackend
         $this->modelLabel    = VSModel::getInstance()->load('Label');
         $this->modelFile     = VSFile::getInstance();
 
-        $link = VSRequest::vs(0);
-        if (VSRequest::vs(1) && VSRequest::vs(1) != 'index') {
-            $link = '';
-        }
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t('product_header', 'Quản lý Sản phẩm'), $link);
     }
 
