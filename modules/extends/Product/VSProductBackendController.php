@@ -63,15 +63,17 @@ class VSProductBackendController extends VSControllerBackend
 
     public function index()
     {
-        $list      = $this->model->getAll();
-        $paging    = $this->model->getPagingElements();
-        $listLabel = $this->modelLabel->getModuleLabels($this->__labelKey);
+        $list       = $this->model->getAll();
+        $paging     = $this->model->getPagingElements();
+        $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         array_shift($listLabel); // remove root label
+        // array_shift($categories); // remove root category
 
         $this->view->renderWithFile('Product/index', array(
             'list'       => $list,
-            'categories' => $this->categoryModel->getModuleCategories($this->request->vs(0)),
+            'categories' => $categories,
             'paging'     => $paging,
             'labels'     => $listLabel,
             'listFiles'  => $this->modelFile->getRepresentative('product', array_keys($list)),
