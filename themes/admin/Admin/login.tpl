@@ -6,6 +6,7 @@
     <div class="login-logo">
         {{ LANG.t('admin_panel','Trang Quản Trị') }}
     </div>
+    {% include 'partials/messages.tpl' %}
     <!-- /.login-logo -->
     <div class="login-box-body">
         <form id="frm" name="frm" action="{{ MODULE_URL }}login" method="post">
