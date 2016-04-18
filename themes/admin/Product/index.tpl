@@ -4,14 +4,6 @@
 {% block header %}{% lang product_header = 'Quản lý Sản phẩm' %}{% endblock %}
 {% block body %}
 <div class="col-md-12">
-    <div class="box">
-        <div class="box-header">
-
-
-
-        </div><!-- .box-header -->
-    </div><!-- .box -->
-
     <div class="box box-info">
         <div class="box-header">
             <form action="{{ MODULE_URL }}search" class="pull-left form-inline">
