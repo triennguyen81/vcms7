@@ -141,6 +141,10 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
     public function getFileIdByData($objectType, $itemId)
     {
+        if (empty($objectType) || empty($itemId)) {
+            return array();
+        }
+
         $selectQuery = 'SELECT ' . $this->_dataFieldPrefix . $this->_primaryKey . ' FROM ' . $this->_dataTableName
         . ' WHERE ' . $this->_dataFieldPrefix . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
         . ' AND ' . $this->_dataFieldPrefix . 'item_id=' . intval($itemId);

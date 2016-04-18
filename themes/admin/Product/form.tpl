@@ -35,17 +35,17 @@
                     <div id="product_info" class="tab-pane active">
                         <div class="row">
                             <div class="form-group col-md-6">
-                                <label for="products_title">{% lang products_title = 'Tiêu đề' %} <small class="label bg-red">{% lang products_required = 'Bắt buộc' %}</small></label>
+                                <label for="products_title">{% lang products_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                                 <input type="text" class="form-control inputSlug" id="products_title" name="products_title" placeholder="" value="{{ data.getTitle }}">
                             </div>
                             <div class="form-group col-md-6">
-                                <label for="products_slug">{% lang products_slug = 'SEO link' %} <small class="label bg-red">{% lang products_required = 'Bắt buộc' %}</small></label>
-                                {{ data.getParentSlug }}<input type="text" class="form-control returnSlug inputSlug" id="products_slug" name="products_slug" placeholder="" value="{{ data.getSlug }}"/>
+                                <label for="products_title">{% lang products_code = 'Mã sản phẩm' %}</label>
+                                <input type="text" class="form-control" id="products_code" name="products_code" placeholder="" value="{{ data.getCode }}">
                             </div>
                         </div><!-- .row -->
                         <div class="row">
                         {% if SETTING.s(REQUEST.vs(0) ~ '_price', '1') %}
-                            <div class="form-group col-md-6" title="{{SETTING.s(REQUEST.vs(0) ~ '_price', '1')}}">
+                            <div class="form-group col-md-6">
                                 <label for="products_price">{% lang products_price = 'Giá bán' %}</label>
                                 <input type="text" class="form-control" id="products_price" name="products_price" placeholder="" value="{{ data.getPrice }}" data-inputmask="'alias': 'numeric'"/>
                             </div>
@@ -59,7 +59,7 @@
                         </div><!-- .row -->
                         <div class="row">
                             <div class="form-group col-md-6">
-                                <label>{% lang products_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang products_required = 'Bắt buộc' %}</small></label>
+                                <label>{% lang products_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                                 {% set catprefix = 'products_' %}
                                 {% include 'Product/checklist.tpl' %}
                             </div>
@@ -98,6 +98,10 @@
                     </div>
                     <div id="product_seo" class="tab-pane">
                         <div class="form-group">
+                            <label for="products_slug">{% lang products_slug = 'SEO link' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                            {{ data.getParentSlug }}<input type="text" class="form-control returnSlug inputSlug" id="products_slug" name="products_slug" placeholder="" value="{{ data.getSlug }}"/>
+                        </div>
+                        <div class="form-group">
                             <label for="products_title_tag">{% lang products_title_tag = 'Tag tiêu đề' %}</label>
                             <input type="text" class="form-control" id="products_title_tag" name="products_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
                         </div>
@@ -127,7 +131,6 @@
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
-        checkAll();
         $("#products_price").inputmask({ alias: "numeric"});
         $("#products_discount_price").inputmask({ alias: "numeric"});
         $("#frm").validate({

@@ -498,6 +498,7 @@ class VSFileBackendController extends VSControllerBackend
         $objectType   = $this->request->get('objectType');
         $itemId       = $this->request->get('itemId');
         $settingGroup = $this->request->get('settingGroup');
+        $fileType     = $this->request->get('fileType');
         $listFids     = $this->model->getFileIdByData($objectType, $itemId);
         $result       = array(
             'error_msg'   => '',
@@ -522,10 +523,10 @@ class VSFileBackendController extends VSControllerBackend
             }
         }
 
-        if (VSSetting::s("{$objectType}_image_limit", 1) > count($listDataFile)) {
+        if (VSSetting::s("{$objectType}_{$fileType}_limit", 1) > count($listDataFile)) {
             $listFileGetNew = $this->model->getByListIds($listFileIds);
 
-            if (VSSetting::s("{$objectType}_image_limit", 1) < (count($listDataFile)) + count($listFileGetNew)) {
+            if (VSSetting::s("{$objectType}_{$fileType}_limit", 1) < (count($listDataFile)) + count($listFileGetNew)) {
                 $result['error_msg'] = $this->lang->t('file_data_over_limit', 'Số file chọn đã vượt quá giới hạn cho phép');
                 echo json_encode($result);
                 return;
