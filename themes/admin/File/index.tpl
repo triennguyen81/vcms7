@@ -7,8 +7,8 @@
 {% endblock custom_css %}
 {% block body %}
 <div class="col-md-12">
-	<div class="box box-info">
-        <div class="box-header with-border">
+	<div class="box">
+		<div class="box-header with-border">
 			<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}/{{ PARAM_URL }}" enctype="multipart/form-data" class="pull-left">
 				{% include 'File/form_upload.tpl' %}
 			</form>
@@ -19,6 +19,27 @@
 
 			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
 			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t(REQUEST.vs(0) ~ '_start_upload',"Start upload") }}</button>
+		</div><!-- .box-header -->
+	</div><!-- .box -->
+
+	<div class="box box-info">
+        <div class="box-header with-border">
+			<div id="sticker" class="btn-group">
+				{% if CALL_FROM == 'form' %}
+					<button id="btn_select_file" type="button" class="btn btn-warning" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}" data-img-url="{{ file.getImageUrl }}">
+						<i class="fa fa-check"></i>
+					</button>
+				{% endif %}
+                {#<button name="action_multi_copy" class="btn btn-info" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_copy_title', "Sao chép file") }}">
+                	<i class="fa fa-copy"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_copy', "Sao chép") }}
+                </button>
+                <button name="action_multi_move" class="btn btn-primary" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_move_title', "Di chuyển file") }}">
+                	<i class="fa fa-cut"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_move', "Di chuyển") }}
+                </button>#}
+                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_button_delete_title', "Xóa hết các mục đã chọn") }}">
+                	<i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}
+                </button>
+            </div>
 		</div><!-- .box-header -->
 		<form id="form_multi_update_file" method="post" action="{{ MODULE_URL }}MultiUpdate/folder/{{ indexFolder.getId }}/{{ PARAM_URL }}">
 		<div class="box-body table-responsive no-padding">
@@ -72,9 +93,6 @@
 						</td>
 						<td>
 							<div class="btn-group pull-right">
-								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFolder/{{ folder.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_folder', 'Đổi tên thư mục') }}">
-									<i class="fa fa-edit"></i>
-								</a>
 								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objname="{{ folder.getTitle }}" data-objurl="{{ MODULE_URL }}deleteFolder/{{ folder.getId }}/{{ PARAM_URL }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_folder', 'Xóa thư mục') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
@@ -114,9 +132,6 @@
 										<i class="fa fa-eye"></i>
 									</a>
 								{% endif %}
-								<a href="#" class="btn btn-info" data-toggle="lightbox" data-remote="{{ MODULE_URL }}editFile/{{ file.getId }}" data-title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_rename_file', 'Đổi tên file') }}">
-									<i class="fa fa-edit"></i>
-								</a>
 								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}delete/{{ file.getId }}/folder/{{ file.getCategoriesId }}/{{ PARAM_URL }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
@@ -126,24 +141,7 @@
 				{% endfor %}
 			</table>
 		</div><!-- .box-body -->
-		<div class="box-footer">
-			<div class="btn-group">
-				{% if CALL_FROM == 'form' %}
-					<button id="btn_select_file" type="button" class="btn btn-warning" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}" data-img-url="{{ file.getImageUrl }}">
-						<i class="fa fa-check"></i>
-					</button>
-				{% endif %}
-                <button name="action_multi_copy" class="btn btn-info" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_copy_title', "Sao chép file") }}">
-                	<i class="fa fa-copy"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_copy', "Sao chép") }}
-                </button>
-                <button name="action_multi_move" class="btn btn-primary" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_move_title', "Di chuyển file") }}">
-                	<i class="fa fa-cut"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_move', "Di chuyển") }}
-                </button>
-                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_button_delete_title', "Xóa hết các mục đã chọn") }}">
-                	<i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}
-                </button>
-            </div>
-		</div><!-- .box-footer -->
+		<div class="box-footer"></div><!-- .box-footer -->
 		</form>
 	</div><!-- .box-info -->
 </div>
@@ -152,8 +150,16 @@
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.min.js" type="text/javascript"></script>
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 initCheckAll('#form_multi_update_file', '#chkAllFile', '.chkFile');
+
+jQuery(function ($) {
+    $(document).ready(function() {
+    	{% set topSpacing = CALL_FROM in ['rte', 'form'] ? 10 : 60 %}
+        $("#sticker").sticky({topSpacing: {{ topSpacing }}, zIndex: 999});
+    });
+});
 </script>
 {% include 'File/js.tpl' %}
 {% endblock custom_js %}
