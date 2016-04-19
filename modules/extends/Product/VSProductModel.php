@@ -11,7 +11,7 @@ class VSProductModel extends VSModelBackend
     protected $_fieldPrefix      = 'products_';
     protected $_multipleCategory = true;
     private $__data              = array();
-    private $__lang;
+    private $__labelModel;
 
     /**
      * GetInstance
@@ -29,14 +29,68 @@ class VSProductModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this);
-        $this->__lang  = VSLanguageBackend::getInstance();
+        $this->_entity      = VSEntity::getInstance()->load($this);
+        $this->__labelModel = VSModel::getInstance()->load('Label');
+    }
+
+    private function __addLabels($itemId, $labelIds)
+    {
+        try {
+            $this->__labelModel->setNoCommit();
+            $this->__labelModel->addLabels($this, $itemId, $labelIds);
+        } catch (VSException $e) {
+            $this->back();
+            throw $e;
+        }
+    }
+
+    public function add($data = array())
+    {
+        // Beginning transaction
+        $this->start();
+        parent::setNoCommit();
+
+        $itemId = parent::add($data);
+
+        $labelIds = $data[$this->_fieldPrefix . 'labels'];
+        if (!empty($labelIds)) {
+            $this->__addLabels($itemId, $labelIds);
+        }
+        $this->end();
+
+        return $itemId;
+    }
+
+    public function edit($id = 0, $data = array())
+    {
+        // Beginning transaction
+        $this->start();
+        parent::setNoCommit();
+
+        parent::edit($id, $data);
+
+        $labelIds = $data[$this->_fieldPrefix . 'labels'];
+        $this->__addLabels($id, $labelIds);
+
+        $this->end();
+
+        return true;
+    }
+
+    public function getItem($id = 0, $reload = false)
+    {
+        $item   = parent::getItem($id, $reload);
+        $labels = $this->__labelModel->getItemLabels($this, $item->getId());
+
+        $item->addLabels($labels);
+
+        return $item;
     }
 
     public function getAll($active = false)
     {
         $elements = array();
-        $where    = array($this->_fieldPrefix . 'lang' => $this->__lang->getContentLanguage()->getCode());
+        $where    = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
         if ($active) {
             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
         }
@@ -73,7 +127,7 @@ class VSProductModel extends VSModelBackend
         $limit = intval($limit);
 
         $where = array(
-            $this->_fieldPrefix . 'lang'   => $this->__lang->getLanguage()->getCode(),
+            $this->_fieldPrefix . 'lang'   => VSLanguageBackend::getInstance()->getLanguage()->getCode(),
             $this->_fieldPrefix . 'status' => 1,
         );
 
@@ -93,4 +147,5 @@ class VSProductModel extends VSModelBackend
 
         return $products;
     }
+
 }

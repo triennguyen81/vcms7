@@ -29,7 +29,6 @@
 <body class="hold-transition login-page">
     {% block body %}{% endblock %}
     {% include 'partials/footer.tpl' %}
-    {% include 'partials/notification.tpl' %}
     {% block custom_js %}{% endblock %}
 </body>
 </html>

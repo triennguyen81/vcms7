@@ -785,6 +785,10 @@ button {
   background-color: #d9a451
 
 }
+.contact_info{
+  border:3px solid #ff9900;
+  padding: 10px;
+}
 /*--------------------Cate home----------------*/ 
  #cate{
     margin-bottom: 30px

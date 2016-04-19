@@ -49,9 +49,9 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên Sản phẩm')
             ->addColumn('slug')->setVarchar(128)->notNull()->addComment('Slug Sản phẩm')
             ->addColumn('code')->setVarchar(50)->addComment('Mã sản phẩm')
-            ->addColumn('origin')->setVarchar(100)->addComment('Xuất xứ')
             ->addColumn('intro')->setText()->addComment('Giới thiệu sản phẩm')
             ->addColumn('content')->setText()->addComment('Nội dung sản phẩm')
+            ->addColumn('in_stock')->setInt(11)->addComment('Số sản phẩm tồn kho')
             ->addColumn('price')->setInt(11)->unsigned()->addComment('Giá bán Sản phẩm')
             ->addColumn('discount_price')->setInt(11)->unsigned()->addComment('Giá giảm Sản phẩm')
             ->addColumn('title_tag')->setVarchar(150)->addComment('Tag tiêu đề Sản phẩm')
@@ -61,8 +61,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Sản phẩm')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText()
-            ->addIndex('slug')->unique()
-        ;
+            ->addIndex('slug')->unique();
         parent::_init();
     }
 

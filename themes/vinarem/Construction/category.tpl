@@ -7,17 +7,17 @@
 	<div class="container">
 		<div class="row">
 			<div class="wraper-construc">
-
+			{% for article in articles%}
 				<div class="col-md-3 col-sm-6">
 					<div class="item">
-						<a href="?p=construc-detail"><img class="img-responsive" src="img/construc.jpg"></a>
+						<a href="{{ article.getItemSlug }}"><img class="img-responsive" src="{{ listFiles[article.getId].getImageThumbUrl(600, 400) }}"></a>
 						<div class="intro">
-							<a href="?p=construc-detail"><h3> Diamond lotus Phúc Khang <i class="fa fa-angle-double-right"></i></h3></a>
-							<p>Diamond lotus Phúc Khang </p>
+							<a href="{{ article.getItemSlug }}"><h3> {{ article.getTitle }} <i class="fa fa-angle-double-right"></i></h3></a>
+							<p>{{ article.getIntro }} </p>
 						</div>
 					</div>
 				</div>
-				
+			{% endfor %}	
 			</div>
 		</div>
 	</div>

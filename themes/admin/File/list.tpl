@@ -1,6 +1,6 @@
-<div class="row">
+{#<div class="row">#}
 {% for fid,file in listFiles %}
-	<div class="col-lg-2 col-md-3 col-sm-4">
+	{#<div class="col-lg-2 col-md-3 col-sm-4">#}
 		<div class="thumbnail{{ file.getData('representative') == 2 ? ' file_representative' }}">
 	        <div class="file_image">
 				{% if file.getImageUrl %}
@@ -53,9 +53,9 @@
 			</div>
 			{% endif %}
 		</div>
-	</div><!-- .col-lg-2 -->
-	{{ loop.index % 6 ? '' : '<div class="clearfix visible-lg-block"></div>' }}
-	{{ loop.index % 4 ? '' : '<div class="clearfix visible-md-block"></div>' }}
-	{{ loop.index % 3 ? '' : '<div class="clearfix visible-sm-block"></div>' }}
+	{#</div><!-- .col-lg-2 -->#}
+	{# loop.index % 6 ? '' : '<div class="clearfix visible-lg-block"></div>' #}
+	{# loop.index % 4 ? '' : '<div class="clearfix visible-md-block"></div>' #}
+	{# loop.index % 3 ? '' : '<div class="clearfix visible-sm-block"></div>' #}
 {% endfor %}
-</div><!-- .row -->
+{#</div><!-- .row -->#}
