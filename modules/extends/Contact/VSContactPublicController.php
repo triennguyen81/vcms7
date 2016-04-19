@@ -13,7 +13,9 @@ class VSContactPublicController extends VSControllerPublic
 
     public function index()
     {
-        $this->view->make();
+        $this->view->make(array(
+                'contact_content'=>VSLanguagePublic::getInstance()->t('contact_content'),
+            ));
     }
 
     public function postIndex()
@@ -27,11 +29,28 @@ class VSContactPublicController extends VSControllerPublic
         ));
 
         if ($postData === false) {
-            // $this->setErrors($this->validate->getErrors($this));
+
+            $error=$this->validate->getErrors($this);
             $this->view->render('Contact/index', array(
                 'contact' => $this->model->getEntity($this->request->post()),
+                'error'   => $error,
             ));
             return;
         }
+
+        try {
+            $this->model->add($postData);
+            $this->view->render('Contact/index', array(
+                'success' => true
+            ));
+        } catch (VSException $e) {
+            $error=$e->message();
+             $this->view->render('Contact/index', array(
+                'contact' => $this->model->getEntity($this->request->post()),
+                'error'   => $error,
+            ));
+            return;
+        }
+
     }
 }

@@ -13,8 +13,35 @@
              	<p> {% lang fcontact_view_address = 'Địa chỉ: ' %}{{ data.getAddress}} </p>
              	<p> {% lang fcontact_view_Email = 'Email: ' %}{{ data.getEmail}} </p>
              	<p> {% lang fcontact_view_tit = 'Tiêu đề: ' %}{{ data.getTitle}} </p>
-             	<p> {% lang fcontact_view_content = 'Nội dung: ' %}{{ data.getContent}} </p>
+                <p> {% lang fcontact_view_content = 'Nội dung: ' %}{{ data.getContent}} </p>
+             	
+                <div class="col-md-12">
+                    
+                    {% if data.getReply %}
+                        <h3>{% lang contact_reply_content_title = 'Nội dung trả lời' %}</h3>
+                        <div class="editor">
+                            {{ data.getReply | raw }}
+                        </div>
+                    {% else %}
+                    <h3>{% lang contact_reply_title = 'Trả lời mail' %}</h3>
+                    <form method="post" name="view" action="{{ MODULE_URL }}view/">
+                        <input type="hidden" name="id" value="{{ data.getId }}"></input>
+                        <input type="hidden" name="name" value="{{ data.getName }}"></input>
+                        <input type="hidden" name="contact-email" value="{{data.getEmail}}"></input>
+                        <textarea rows="3" class="form-control vcms-rte" id="reply_content" name="contact_reply" placeholder=""></textarea>
+                        <div class="box-footer">
+                            <button type="submit" class="btn btn-primary">{% lang contact_send = 'Gửi' %}</button>
+                            <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}'">{% lang contact_cancel = 'Bỏ qua' %}</button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
              </div>
         </div>
     </div>
 </div>
+<style type="text/css">
+    #reply_content_ifr{
+        height: 185px !important;
+    }
+</style>

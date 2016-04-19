@@ -39,7 +39,7 @@ class VSArticlePublicController extends VSControllerPublic
             ->getRecent(VSSetting::s('article_recent_limit', 10));
 
         $articleIds=array_keys($recentArticles);
-
+       
         $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
         $this->view->render('article/home', array(
                 "articles" => $recentArticles,
@@ -105,7 +105,6 @@ class VSArticlePublicController extends VSControllerPublic
             }
 
             $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
-
             $this->view->make(array(
                 'data'      => $data,
                 'relatedArticles' => $relatedArticles,
