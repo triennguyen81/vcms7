@@ -29,7 +29,7 @@
                     </button>
                     <ul class="dropdown-menu">
                         <li>
-                            <a href="#">10 sản phẩm / trang</a>
+                            <a href="{{ REQUEST.r }}">10 sản phẩm / trang</a>
                         </li>
                         <li>
                             <a href="#">20 sản phẩm / trang</a>

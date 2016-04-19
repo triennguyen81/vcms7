@@ -79,17 +79,18 @@ class VSRequest implements VSInterfaceLibrary
         $this->autoLoader();
     }
 
-    public function autoLoader() {
+    public function autoLoader()
+    {
         $vendors = array(
-            'Requests' => VS_VENDOR_PATH . 'Requests' . DS . 'library' . DS . 'Requests' . PHP_EXT
+            'Requests' => VS_VENDOR_PATH . 'Requests' . DS . 'library' . DS . 'Requests' . PHP_EXT,
         );
 
-        spl_autoload_register(function($name) use ($vendors) {
-            if(isset($vendors[$name])) {
+        spl_autoload_register(function ($name) use ($vendors) {
+            if (isset($vendors[$name])) {
                 require_once $vendors[$name];
             }
 
-            switch($name) {
+            switch ($name) {
                 case 'Requests':
                     Requests::register_autoloader();
                     break;
@@ -143,6 +144,32 @@ class VSRequest implements VSInterfaceLibrary
     public static function getVSBack()
     {
         return VSSession::get('vs_back');
+    }
+
+    /**
+     * set query string URI (ex: ?sort=title)
+     * @param string $key   $key = sort
+     * @param string $value set new value for key
+     * @return string full path URI
+     * @author asmking <nguyen.nd@vietsol.net>
+     */
+    public static function setQueryUri($key = null, $value = null)
+    {
+        $fullUri = self::server('REQUEST_SCHEME') . '://' . self::server('HTTP_HOST') . '/'
+        . (defined('VS_ADMIN') ? BASE_ADMIN : BASE_INDEX) . '?' . self::server('QUERY_STRING');
+
+        if (empty($key)) {
+            return $fullUri;
+        }
+
+        $queryString = self::server('QUERY_STRING');
+        $arrTmp      = explode('&', $queryString);
+
+        foreach ($arrTmp as $v) {
+            $tmp               = explode('=', $v);
+            $arrQuery[$tmp[0]] = isset($tmp[1]) ? $tmp[1] : '';
+        }
+        ddd($arrQuery);
     }
 
     /**
