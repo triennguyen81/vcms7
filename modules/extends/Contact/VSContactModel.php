@@ -14,22 +14,16 @@ class VSContactModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
     }
-
-    public function getAll()
-    {
-        $list = $this->getPaging(
-            array(
-                'columns' => '',
-                'where'   => '',
-                'order'   => $this->_primaryKey . ' DESC',
-            )
-        );
-
-        $data = array();
-        foreach ($data as $k => $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
+    public function getAll() {
+        $contactsData = $this->get(array(),array(),"LIMIT 0,10");
+        foreach($contactsData as $k => $v) {
+            $contactItem = clone $this->_entity->init($v);
+            $this->_contacts[$contactItem->getId()] = $contactItem;
         }
 
-        return $data;
+        return $this->_contacts;
+    } 
+    public function setStatus($id, $value) {
+        
     }
 }

@@ -27,22 +27,61 @@ class VSContactBackendController extends VSControllerBackend
         $moduleUrl = VSRequest::vs(1) ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý thông tin liên hệ"), $moduleUrl);
     }
+    public function index() {
+        $outputData = array(
+             'items'        => $this->model->getAll(),
+             'content'=>VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')), 
+        );
 
+        $this->view->make($outputData);
+    }
     public function view()
     {
         $id = $this->request->vs(2);
 
         try {
             $data = $this->model->getItem($id);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('contact');
+        }
 
-            $this->view->render('fcontact/index', array(
+        $this->view->render('Contact/index', array(
                 'data'  => $data,
                 'items' => $this->model->getAll(),
                 'view'  => true,
+                'content'=>VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
             ));
-        } catch (VSException $e) {
+        $this->model->updateField($id, 'contacts_view' , 2);
+    }
+    public function postSave()
+    {
+        $info=VSRequest::post();
+        $this->validate->filterRules(array(
+            'contact_info' => 'htmlencode',
+        ));        
+
+        $data = $this->validate->run($this->request->post(), array(), false);
+
+        VSLanguagePublic::getInstance()->set('contact_content', VSString::htmlEncode($info['contact_info'])); 
+        VSRedirect::to('contact');      
+    }
+    public function postView()
+    {
+        $info=VSRequest::post(); 
+
+        $this->mail=VSMail::getInstance();
+        $this->mail->setTo($info['contact-email'],$info['name']);
+        $this->mail->setSubject(BASE_URL.": Trả lời liên hệ");
+        $this->mail->setMessage($info['contact_reply']);
+        try{
+            $this->mail->send();
+        }catch(VSException $e){
             $this->setErrors($e->message());
-            VSRedirect::to('fcontact');
+            VSRedirect::to('contact');
         }
+        $this->model->updateField($info['id'], 'contacts_reply' , $info['contact_reply']);
+
+        VSRedirect::to('contact');    
     }
 }

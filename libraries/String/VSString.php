@@ -194,6 +194,14 @@ class VSString implements VSInterfaceLibrary
         return S::create($s)->humanize()->__toString();
     }
 
+    public static function htmlEncode($string, $flag = ENT_QUOTES){
+        return S::create($string)->htmlEncode($flag)->__toString();
+    }
+    
+    public static function htmlDecode($string, $flag = ENT_QUOTES){
+        return S::create($string)->htmlDecode($flag)->__toString();
+    }
+
     /**
      * [convertStr2ListOption convert data string to array list option, use for setting]
      * @param  string $s [string need convert, ex:
