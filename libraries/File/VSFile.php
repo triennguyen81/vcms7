@@ -422,7 +422,13 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
     public function deleteMultiData($objectType, $itemId)
     {
-
+        $this->massDelete(
+            array(
+                $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
+                $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
+            ),
+            $this->_dataTableName
+        );
     }
 
     /**
