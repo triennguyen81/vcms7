@@ -56,7 +56,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $filesId    = intval($filesId);
         $objectType = $this->__filterObjectType($objectType);
         $itemId     = intval($itemId);
-        $file       = $this->getItem(intval($filesId));
+        $file       = $this->getItem($filesId);
 
         if (!$file) {
             throw new VSException(sprintf('File #%d không tồn tại', $filesId), 'file_not_exist');
@@ -346,7 +346,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
                 $data[$this->_dataFieldPrefix . 'alt'] = VSRequest::post("file_alt_$fid");
             }
             if (VSRequest::post("file_url_$fid")) {
-                $data[$this->_dataFieldPrefix . 'url'] = $this->request->post("file_url_$fid");
+                $data[$this->_dataFieldPrefix . 'url'] = VSRequest::post("file_url_$fid");
             }
 
             try {
@@ -418,6 +418,11 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             ),
             $this->_dataTableName
         );
+    }
+
+    public function deleteMultiData($objectType, $itemId)
+    {
+
     }
 
     /**

@@ -113,7 +113,7 @@ class VSArticlePublicModel extends VSModelPublic
             $this->__virtualFilters = array();
         }
 
-        $sql .= " ORDER BY ".$this->_fieldPrefix."created_at DESC";
+        $sql .= " ORDER BY ".$this->_fieldPrefix."created_at DESC LIMIT 0,".$limit;
 
         $data     = $this->query($sql);
         $articles = array();
@@ -137,7 +137,7 @@ class VSArticlePublicModel extends VSModelPublic
         if(empty($ids)) {
             throw new VSException(__METHOD__." - No specified categories to get articles");
         }
-        
+
         $sql = "SELECT a.* FROM ".$this->_tableName." a ".
             "LEFT JOIN ".$this->_coTable." co ".
             "ON co.".$this->_coPrefix."item_id = a.".$this->_primaryKey." ".

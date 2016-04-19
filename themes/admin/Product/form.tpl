@@ -1,5 +1,15 @@
 {% extends 'layout.tpl' %}
 {% block header %}{% lang product_header = 'Quản lý Sản phẩm' %}{% endblock %}
+{% block custom_css %}
+<style type="text/css">
+    #sticker{
+        right: 21px;
+    }
+    .sticky-wrapper{
+        width: 120px
+    }
+</style>
+{% endblock custom_css %}
 {% block body %}
 <div class="col-md-12">
     <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save/{{ product.getId }}" method="post" enctype="multipart/form-data">
@@ -11,9 +21,11 @@
                 {% if not product.getId %}<b>{% lang products_create_title = 'Tạo Sản phẩm mới' %}</b>
                 {% else %}{% lang products_edit_title = 'Chỉnh sửa Sản phẩm: ' %} <b>{{ product.getTitle }}</b>{% endif %}
             </h3>
-            <div class="pull-right">
+            <div id="sticker" class="pull-right">
                 <button type="submit" class="btn btn-primary">{% lang products_save = 'Lưu' %}</button>
+                <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}'">{% lang products_cancel = 'Bỏ qua' %}</button>
             </div>
+            <div class="clearfix"></div>
         </div>
         <div class="box-body">
             <div class="nav-tabs-custom">
@@ -118,10 +130,7 @@
                 </div><!-- .tab-content -->
             </div><!-- .nav-tabs-custom -->
         </div><!-- .box-body -->
-	 	<div class="box-footer">
-	        <button type="submit" class="btn btn-primary">{% lang products_save = 'Lưu' %}</button>
-	        <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}'">{% lang products_cancel = 'Bỏ qua' %}</button>
-	    </div><!-- .box-footer-->
+	 	<div class="box-footer"></div><!-- .box-footer-->
 	</div><!-- .box-info -->
     </form>
 </div><!-- .col-md-12 -->
@@ -129,6 +138,7 @@
 {% block custom_js %}
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
@@ -147,6 +157,7 @@ jQuery(function ($) {
                 }
             }
         });
+        $("#sticker").sticky({topSpacing: 60, zIndex: 999});
     });
 });
 </script>

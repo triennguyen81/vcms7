@@ -346,11 +346,11 @@ a:hover,a:active,a:focus{
 }
 #main-home h2 { padding-bottom: 15px; }
 #main-home .first-post img {
-    max-width: 100%;
     height: auto;
 }
 #main-home h3 { font-size: 22px; }
-#main-home figure { padding: 0 0 15px; }
+#main-home figure { padding: 0 10px 15px; float: left; }
+#main-home article { clear: both; }
 .content-wrap { padding: 15px; }
 /* ---- Article Category ----*/
 #article-category,

@@ -263,9 +263,12 @@ class VSFileBackendController extends VSControllerBackend
         }
     }
 
-    private function __searchFile()
+    public function postSearch()
     {
-        $kw = VSRequest::post('kw');
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', 'Thư mục gốc'), VSRequest::vs(0) . $this->__paramUrl);
+
+        $kw        = VSRequest::post('kw');
+        $listFiles = array();
 
         if (empty($kw)) {
             $this->setErrors($this->lang->t(VSRequest::vs(0) . '_search_keyword_required', 'Từ khóa tìm kiếm không được rỗng'));
@@ -274,7 +277,7 @@ class VSFileBackendController extends VSControllerBackend
             $this->view->addNav($kw);
 
             try {
-                if (VSRequest::get('rte')) {
+                if (VSRequest::get('call-from') == 'rte') {
                     $listFiles = $this->model->searchByExt($kw, explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png')));
                 } else {
                     $listFiles = $this->model->searchByAll($kw);
@@ -285,12 +288,7 @@ class VSFileBackendController extends VSControllerBackend
                 $this->setErrors($e);
             }
         }
-    }
 
-    public function postSearch()
-    {
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', 'Thư mục gốc'), VSRequest::vs(0) . $this->__paramUrl);
-        $this->__searchFile();
         $this->view->render('File/index', array(
             'items' => $listFiles,
         ));

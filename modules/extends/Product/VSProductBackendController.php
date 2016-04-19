@@ -29,10 +29,7 @@ class VSProductBackendController extends VSControllerBackend
         $this->modelLabel    = VSModel::getInstance()->load('Label');
         $this->modelFile     = VSFile::getInstance();
 
-        $link = VSRequest::vs(0);
-        if (VSRequest::vs(1) && VSRequest::vs(1) != 'index') {
-            $link = '';
-        }
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t('product_header', 'Quản lý Sản phẩm'), $link);
     }
 
@@ -63,15 +60,17 @@ class VSProductBackendController extends VSControllerBackend
 
     public function index()
     {
-        $list      = $this->model->getAll();
-        $paging    = $this->model->getPagingElements();
-        $listLabel = $this->modelLabel->getModuleLabels($this->__labelKey);
+        $list       = $this->model->getAll();
+        $paging     = $this->model->getPagingElements();
+        $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         array_shift($listLabel); // remove root label
+        // array_shift($categories); // remove root category
 
         $this->view->renderWithFile('Product/index', array(
             'list'       => $list,
-            'categories' => $this->categoryModel->getModuleCategories($this->request->vs(0)),
+            'categories' => $categories,
             'paging'     => $paging,
             'labels'     => $listLabel,
             'listFiles'  => $this->modelFile->getRepresentative('product', array_keys($list)),
