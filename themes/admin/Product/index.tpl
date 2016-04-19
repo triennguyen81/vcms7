@@ -57,9 +57,17 @@
             <table id="treetable" class="table table-hover">
                 <tr>
                     {% hasperm 'product/edit' %}
-                    <th style="width: 20px">
+                    <th style="width: 120px">
                         <hasperm>
-                            <input id="chkAllProducts" name="chkAll" class="minimal" type="checkbox">
+                            <div id="sticker" class="input-group">
+                                <span class="input-group-addon">
+                                    <input id="chkAllProducts" name="chkAll" class="minimal" type="checkbox">
+                                </span>
+                                <span class="input-group-btn">
+                                    <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
+                                    <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                                </span>
+                            </div>
                         </hasperm>
                     </th>
                     {% endperm %}
@@ -122,10 +130,10 @@
         <div class="box-footer">
             {% hasperm 'product/edit' %}
             <hasperm>
-            <div class="btn-group">
-                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-asc"></i> {% lang global_button_order = 'Sắp xếp' %}</button>
+            {#<div class="btn-group">
+                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i> {% lang global_button_order = 'Sắp xếp' %}</button>
                 <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_button_delete = 'Xóa' %}</button>
-            </div>
+            </div>#}
             </hasperm>
             {% endperm %}
             {% include 'partials/paging.tpl' %}
@@ -138,7 +146,14 @@
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 initCheckAll('#form_multi_update_products', '#chkAllProducts', '.chkProduct');
+
+jQuery(function ($) {
+    $(document).ready(function() {
+        $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+    });
+});
 </script>
 {% endblock custom_js %}
