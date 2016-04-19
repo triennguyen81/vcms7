@@ -42,6 +42,9 @@
             <div class="first-post col-md-6">
                 <div class="row">
             {% endif %}
+            {% if loop.index == (SETTING.s('frontpage_main_post',2)+1) %}
+            <div class="list-post col-md-6">
+            {% endif %}
             {% if loop.index <= SETTING.s('frontpage_main_post',2) %}
             <article class="main-article">
                 <figure>
@@ -70,6 +73,9 @@
             {% endif %}
             {% if loop.index == SETTING.s('frontpage_main_post',2) %}
                 </div>
+            </div>
+            {% endif %}
+            {% if loop.last %}
             </div>
             {% endif %}
         {% endfor %}
