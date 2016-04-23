@@ -194,11 +194,12 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         $this->view->make(array(
-            'items'       => $listFiles,
-            'listFolder'  => $listFolder,
-            'indexFolder' => $indexFolder,
-            'isRoot'      => $isRoot,
-            'limit'       => VSRequest::get('limit') ? intval(VSRequest::get('limit')) : 2,
+            'items'         => $listFiles,
+            'listFolder'    => $listFolder,
+            'indexFolder'   => $indexFolder,
+            'isRoot'        => $isRoot,
+            'limit'         => VSRequest::get('limit') ? intval(VSRequest::get('limit')) : 2,
+            'listFileTypes' => VSFileType::getInstance()->getAllIcon(),
         ));
     }
 
@@ -554,6 +555,7 @@ class VSFileBackendController extends VSControllerBackend
                 'fileObjectType' => $objectType,
                 'fileItemId'     => $itemId,
                 'settingGroup'   => $settingGroup,
+                'listFileTypes'  => VSFileType::getInstance()->getAllIcon(),
             ), false
         );
 

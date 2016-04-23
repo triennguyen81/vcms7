@@ -1,12 +1,14 @@
-{#<div class="row">#}
+<div class="row">
 {% for fid,file in listFiles %}
-	{#<div class="col-lg-2 col-md-3 col-sm-4">#}
+	<div class="col-lg-4 col-md-6 col-sm-6">
 		<div class="thumbnail{{ file.getData('representative') == 2 ? ' file_representative' }}">
 	        <div class="file_image">
 				{% if file.getImageUrl %}
 					<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
 						<img src="{{ file.getImageUrl }}" class="img-responsive" alt="{{ file.getName }}" />
 					</a>
+				{% else %}
+					<i class="fa fa-5x {{ listFileTypes[file.getExtension].getIcon }}"></i>
 				{% endif %}
 				<div class="representative">
 					<input name="file_representative" class="rdo_representative" type="radio" class="form-control" value="{{ file.getId }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 ? ' checked="checked"' }} data-ajax="{{ file.getData('item_id') }}"/>
@@ -53,9 +55,9 @@
 			</div>
 			{% endif %}
 		</div>
-	{#</div><!-- .col-lg-2 -->#}
-	{# loop.index % 6 ? '' : '<div class="clearfix visible-lg-block"></div>' #}
-	{# loop.index % 4 ? '' : '<div class="clearfix visible-md-block"></div>' #}
-	{# loop.index % 3 ? '' : '<div class="clearfix visible-sm-block"></div>' #}
+	</div><!-- .col-lg-2 -->
+	{{ loop.index % 3 ? '' : '<div class="clearfix visible-lg-block"></div>' }}
+	{{ loop.index % 2 ? '' : '<div class="clearfix visible-md-block"></div>' }}
+	{{ loop.index % 2 ? '' : '<div class="clearfix visible-sm-block"></div>' }}
 {% endfor %}
-{#</div><!-- .row -->#}
+</div><!-- .row -->

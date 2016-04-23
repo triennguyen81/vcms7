@@ -48,7 +48,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('name')->setVarchar(50)->addComment('Tên loại file')
             ->addColumn('icon')->setVarchar(100)->addComment('Icon loại file')
             ->addColumn('extension')->setVarchar(20)->addComment('Phần đuôi mở rộng của file')
-            ->addColumn('mime_type')->setVarchar(100)->addComment('Loại nội dung của file')
+            ->addColumn('mime_type')->setVarchar(255)->addComment('Loại nội dung của file')
             ->addColumn('order')->setInt(10)->defaultValue(1)->addComment('Thứ tự loại file')
             ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng loại file (Bật | Tắt)')
             ->addCreatedAt()->addUpdatedAt()
@@ -100,7 +100,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         $fileModel->add(
             array(
                 'file_types_name'      => 'Image jpg',
-                'file_types_icon'      => 'fa fa-file-image-o',
+                'file_types_icon'      => 'fa-file-image-o',
                 'file_types_extension' => 'jpg',
                 'file_types_mime_type' => 'image/jpeg',
                 'file_types_order'     => 1,
@@ -109,7 +109,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         $fileModel->add(
             array(
                 'file_types_name'      => 'Image png',
-                'file_types_icon'      => 'fa fa-file-image-o',
+                'file_types_icon'      => 'fa-file-image-o',
                 'file_types_extension' => 'png',
                 'file_types_mime_type' => 'image/png',
                 'file_types_order'     => 2,
@@ -118,7 +118,7 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
         $fileModel->add(
             array(
                 'file_types_name'      => 'Image gif',
-                'file_types_icon'      => 'fa fa-file-image-o',
+                'file_types_icon'      => 'fa-file-image-o',
                 'file_types_extension' => 'gif',
                 'file_types_mime_type' => 'image/gif',
                 'file_types_order'     => 3,

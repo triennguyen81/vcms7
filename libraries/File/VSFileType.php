@@ -41,6 +41,24 @@ class VSFileType extends VSModelBackend
         return $data;
     }
 
+    public function getAllIcon()
+    {
+        $list = $this->get(
+            array(
+                $this->_primaryKey,
+                $this->_fieldPrefix . 'extension',
+                $this->_fieldPrefix . 'icon',
+            ), array(), 'ORDER BY file_types_order'
+        );
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $data[$v[$this->_fieldPrefix . 'extension']] = clone $this->_entity->init($v);
+        }
+
+        return $data;
+    }
+
     public function getIdByExt($ext)
     {
         if (empty($ext)) {

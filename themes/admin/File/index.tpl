@@ -114,6 +114,8 @@
 								<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
 									<img src="{{ file.getImageThumbUrl(100, 90) }}" alt="{{ file.getName }}" />
 								</a>
+							{% else %}
+								<i class="fa fa-5x {{ listFileTypes[file.getExtension].getIcon }}"></i>
 							{% endif %}
 						</td>
 						<td>{{ file.getName }}</td>
