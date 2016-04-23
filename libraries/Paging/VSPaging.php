@@ -41,11 +41,12 @@ class VSPaging extends VSModelBackend {
         $pageAfter = $totalPage - $currentPage;
         $pageBefore = 0;
         if($pageAfter < $halfDisplayPage)
-            $pageBefore = self::$__maxDisplayPage - $pageAfter;
+            $pageBefore = self::$__maxDisplayPage - $pageAfter - 1;
         else $pageBefore = $halfDisplayPage;
 
         for($i=$pageBefore;$i>=0;$i--) {
 			$page = $currentPage - $i;
+			if($page==0) echo $currentPage." - ".$i;
             self::$__pagingElements[$page] = $page;
         }
 
