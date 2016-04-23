@@ -4,5 +4,6 @@
     "setting": "Setting",
     "img": "Image",
     "taginput": "Taginput",
-    "tag": "Tag"
+    "tag": "Tag",
+    "comment":"Comment"
 }

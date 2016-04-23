@@ -88,15 +88,20 @@
                     {% include 'Label/checklist.tpl' %}
                     <p class="help-block">{% lang project_website_category_help = "Lĩnh vực mà website đang có." %}</p>
                 </div>
+                <div class="col-md-12">
+                    <div class="row">
+                        <button type="submit" name="submit" class="btn btn-primary">
+                            {% if not edit %}{% lang project_add_btn = "Thêm" %}
+                            {% else %}{% lang project_edit_btn = "Sửa" %}{% endif %}
+                        </button>
+                        <div class="pull-right">
+                            <a onclick="location.href='{{ MODULE_URL }}website'" class="btn btn-default">{% lang global_cancel_button = "Bỏ qua" %}</a>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div><!-- .box-body -->
         <div class="box-footer">
-            <button type="submit" name="submit" class="btn btn-primary">
-                {% if not edit %}{% lang project_add_btn = "Thêm" %}
-                {% else %}{% lang project_edit_btn = "Sửa" %}{% endif %}
-            </button>
-            {% if not edit %}<button type="reset" class="btn btn-default pull-right">{% lang global_cancel_btn = "Bỏ qua" %}</button>
-            {% else %}<button onclick="location.href='{{ MODULE_URL }}'" class="btn btn-default pull-right">{% lang global_cancel_button = "Bỏ qua" %}</a>{% endif %}
         </div><!-- .box-footer -->
     </div>
     </form>

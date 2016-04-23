@@ -17,6 +17,11 @@ class VSProjectKeywordModel extends VSModelBackend
      */
     protected $_wkPrefix = "websites_keywords_";
     protected $_wkTable = TABLE_PREFIX."websites_keywords";
+    /**
+     * Project - websites schema
+     */
+    protected $_pwPrefix = "projects_websites_";
+    protected $_pwTable = TABLE_PREFIX."projects_websites";
 
     /**
      * GetInstance
@@ -124,13 +129,29 @@ class VSProjectKeywordModel extends VSModelBackend
         return true;
     }
 
-    public function getAll($getActive = false)
+    public function getByProject($projectId = 0) {
+        if(empty($projectId)) return array();
+
+        $sql = "SELECT k.* FROM ".$this->_tableName." k ".
+            "LEFT JOIN ".$this->_wkTable." wk ON wk.".$this->_wkPrefix."keywords_id=k.".$this->_primaryKey." ".
+            "LEFT JOIN ".$this->_pwTable." pw ON wk.".$this->_wkPrefix."websites_id = pw.".$this->_pwPrefix."websites_id ".
+            "WHERE pw.".$this->_pwPrefix."projects_id=".intval($projectId);
+
+        $data = $this->query($sql);
+        $keywords = array();
+        foreach($data as $v) {
+            $item = $this->getEntity($v);
+            $keywords[$item->getId()] = $item;
+            $this->_items[$item->getId()] = $item;
+        }
+
+        return $keywords;
+    }
+
+    public function getAll()
     {
         $elms = array();
-        if ($getActive) {
-            $elms['where'] = array($this->_fieldPrefix.'status' => 1);
-        }
-        $elms['order'] = $this->_fieldPrefix.'name';
+        $elms['order'] = $this->_fieldPrefix.'keyword';
 
         $data = $this->getPaging($elms);
         $projects = array();

@@ -282,10 +282,6 @@ class VSEntity
                 continue;
             }
 
-            if ($v == "Lang") {
-                $mappingData[$k] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-            }
-
             if (!isset($this->__vars[$v])) {
                 continue;
             }

@@ -76,6 +76,23 @@ class VSModel
         $this->__db = $db;
     }
 
+    public function getByIds($ids = array()) {
+        if(empty($ids)) return array();
+
+        $sql = "SELECT * FROM ".$this->_tableName.
+        " WHERE ".$this->_primaryKey." IN (".implode(",",$ids).")";
+
+        $data = $this->query($sql);
+        $items = array();
+        foreach($data as $row) {
+            $item = $this->getEntity($row);
+            $items[$item->getId()] = $item;
+            $this->_items[$item->getId()] = $item;
+        }
+
+        return $items;
+    }
+
     /**
      * GetItem
      * @param  integer $itemId

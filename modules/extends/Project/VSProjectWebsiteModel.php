@@ -23,6 +23,20 @@ class VSProjectWebsiteModel extends VSModelBackend
     // Extend model
     private $__keywordModel = null;
 
+    public function getItem($itemId = 0, $reload = false) {
+        $item = parent::getItem($itemId,$reload);
+        $sql = "SELECT ".$this->_pwPrefix."projects_id FROM ".$this->_pwTable.
+            " WHERE ".$this->_pwPrefix."websites_id=".$itemId;
+        $data = $this->query($sql);
+        $ids = array();
+        foreach($data as $v) {
+            $ids[] = $v[$this->_pwPrefix.'projects_id'];
+        }
+        $item->addProjectIds($ids);
+
+        return $item;
+    }
+
     /**
      * GetInstance
      * @return $__instance
@@ -165,14 +179,13 @@ class VSProjectWebsiteModel extends VSModelBackend
         $elms['order'] = $this->_fieldPrefix.'name';
 
         $data = $this->getPaging($elms);
-        $projects = array();
+        $websites = array();
         foreach ($data as $k => $v) {
-            $project = clone $this->_entity->init($v);
-            $projects[$project->getId()] = $project;
+            $website = $this->getEntity($v);
+            $websites[$website->getId()] = $website;
+            $this->_items[$website->getId()] = $website;
         }
 
-        $this->_items = array_merge($projects,$this->_items);
-
-        return $projects;
+        return $websites;
     }
 }

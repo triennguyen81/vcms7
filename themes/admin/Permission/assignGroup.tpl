@@ -45,14 +45,14 @@
                 <tr>
                 <th style="width: 40px">{% lang permission_id = "ID" %}</th>
                 <th style="width: 240px">{% lang permission_title %}</th>
-                <th>{% lang permission_desc %}</th>
+                <th>{% lang permission_path %}</th>
                 <th style="width: 40px">{% lang permission_edit_action = "Sửa" %}</th>
             </tr>
             {% for permission in permissions %}<tr>
                 <td>{{ permission.getId }}</td>
                 <td>{% if permission.isRoot %}<b>{{ permission.getTitle }}</b>
                     {% else %}<i class="fa fa-angle-double-right">&nbsp;</i>{{ permission.getTitle }}{% endif %}</td>
-                <td>{{ permission.getDescription }}</td>
+                <td>{{ permission.getPath }}</td>
                 <td>
                     <div class="checkbox">
                       <input value="{{ permission.getId }}" class="minimal" type="checkbox"{% if group.hasPermissionId(permission.getId) %}checked{% endif %} />

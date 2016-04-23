@@ -229,6 +229,10 @@ class VSView
         if ($msg = VSSessionFlash::get('message')) {
             self::addGlobal('MESSAGE', $msg);
         }
+        if ($msgTitle = VSSessionFlash::get('messageTitle')) {
+            self::addGlobal('MESSAGETITLE', $msgTitle);
+        }
+
         // Adding breadcrumb
         self::addGlobal('BREADCRUMB', self::$__breadcrumb);
 

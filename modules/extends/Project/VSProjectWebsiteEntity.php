@@ -10,7 +10,27 @@
 require_once VS_EXTEND_PATH."Label/VSLabelUsageEntity.php";
 
 class VSProjectWebsiteEntity extends VSLabelUsageEntity {
+    protected $_launchedDate = "";
+    protected $_domainAge = "";
+
     private $__projectIds = array();
+    private $__dateFormat = "";
+
+    public function getDomainAge() {
+        return date($this->__dateFormat,strtotime($this->_domainAge));
+    }
+
+    public function getLaunchedDate() {
+        return date($this->__dateFormat,strtotime($this->_launchedDate));
+    }
+
+    public function setDomainAge($domainAge = "") {
+        $this->_domainAge = $domainAge;
+    }
+
+    public function setLaunchedDate($launchedDate = "") {
+        $this->_launchedDate = $launchedDate;
+    }
 
     public function hasProject($id) {
         if(in_array($id, $this->__projectIds)) return true;
@@ -35,5 +55,6 @@ class VSProjectWebsiteEntity extends VSLabelUsageEntity {
 
     public function __construct()  {
         parent::__construct();
+        $this->__dateFormat = VSSetting::s('datetime_date_format','d/m/Y');
     }
 }
