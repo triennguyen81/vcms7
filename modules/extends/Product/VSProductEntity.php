@@ -6,7 +6,8 @@
 class VSProductEntity extends VSEntity
 {
     private static $__instance = null;
-    private $__lang;
+    private $__labelIds        = array();
+    private $__labels          = array();
 
     /**
      * GetInstance
@@ -23,7 +24,35 @@ class VSProductEntity extends VSEntity
 
     public function __construct()
     {
-        $this->__lang = VSLanguageBackend::getInstance();
+
+    }
+
+    public function isInLabel($id)
+    {
+        if (in_array($id, $this->__labelIds)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public function addLabels($labels = array())
+    {
+        if (!is_array($labels)) {
+            return;
+        }
+
+        $this->__labels   = array_merge($labels, $this->__labels);
+        $this->__labelIds = array_merge(array_keys($labels), $this->__labelIds);
+    }
+
+    public function addLabelIds($ids = array())
+    {
+        if (!is_array($ids)) {
+            return;
+        }
+
+        $this->__labelIds = array_merge($ids, $this->__labelIds);
     }
 
     public function getLink()

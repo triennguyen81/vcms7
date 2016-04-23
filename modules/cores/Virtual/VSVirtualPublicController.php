@@ -26,6 +26,7 @@ class VSVirtualPublicController extends VSControllerPublic
 
     public function __construct()
     {
+        
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
         // $this->view->addNav($this->lang->t('virtual_nav',"Module ảo"),'virtual');

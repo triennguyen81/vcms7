@@ -5,7 +5,7 @@ ul.check-list {
 }
 .label-container {
     overflow: scroll;
-    height: 100px;
+    /*height: 100px;*/
     border: 1px solid #ccc;
     padding: 5px 0px 0px 10px;
 }

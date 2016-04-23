@@ -13,7 +13,7 @@ class VSMail
      * @var int $_wrap
      */
     protected $_wrap = 78;
-
+    private static $__instance  = null;
     /**
      * @var array $_to
      */
@@ -56,6 +56,14 @@ class VSMail
      *
      * Resets the class properties.
      */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
     public function __construct()
     {
         $this->reset();

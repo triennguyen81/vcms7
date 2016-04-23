@@ -56,9 +56,9 @@ define('BASE_ADMIN', 'vsadmin.php');
 
 //Localhost url
 if (defined('VS_INSTALL')) {
-	define('LOCAL_URL', str_replace('install/'.BASE_INDEX, '', $_SERVER['SCRIPT_NAME']));
+    define('LOCAL_URL', str_replace('install/' . BASE_INDEX, '', $_SERVER['SCRIPT_NAME']));
 } else {
-	define('LOCAL_URL', (defined('VS_ADMIN') ? str_replace(BASE_ADMIN, '', $_SERVER['SCRIPT_NAME']) : str_replace(BASE_INDEX, '', $_SERVER['SCRIPT_NAME'])));
+    define('LOCAL_URL', (defined('VS_ADMIN') ? str_replace(BASE_ADMIN, '', $_SERVER['SCRIPT_NAME']) : str_replace(BASE_INDEX, '', $_SERVER['SCRIPT_NAME'])));
 }
 
 //Base URL

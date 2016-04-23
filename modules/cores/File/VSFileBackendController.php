@@ -263,9 +263,12 @@ class VSFileBackendController extends VSControllerBackend
         }
     }
 
-    private function __searchFile()
+    public function postSearch()
     {
-        $kw = VSRequest::post('kw');
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', 'Thư mục gốc'), VSRequest::vs(0) . $this->__paramUrl);
+
+        $kw        = VSRequest::post('kw');
+        $listFiles = array();
 
         if (empty($kw)) {
             $this->setErrors($this->lang->t(VSRequest::vs(0) . '_search_keyword_required', 'Từ khóa tìm kiếm không được rỗng'));
@@ -274,7 +277,7 @@ class VSFileBackendController extends VSControllerBackend
             $this->view->addNav($kw);
 
             try {
-                if (VSRequest::get('rte')) {
+                if (VSRequest::get('call-from') == 'rte') {
                     $listFiles = $this->model->searchByExt($kw, explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png')));
                 } else {
                     $listFiles = $this->model->searchByAll($kw);
@@ -285,12 +288,7 @@ class VSFileBackendController extends VSControllerBackend
                 $this->setErrors($e);
             }
         }
-    }
 
-    public function postSearch()
-    {
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_index', 'Thư mục gốc'), VSRequest::vs(0) . $this->__paramUrl);
-        $this->__searchFile();
         $this->view->render('File/index', array(
             'items' => $listFiles,
         ));
@@ -498,6 +496,7 @@ class VSFileBackendController extends VSControllerBackend
         $objectType   = $this->request->get('objectType');
         $itemId       = $this->request->get('itemId');
         $settingGroup = $this->request->get('settingGroup');
+        $fileType     = $this->request->get('fileType');
         $listFids     = $this->model->getFileIdByData($objectType, $itemId);
         $result       = array(
             'error_msg'   => '',
@@ -522,10 +521,10 @@ class VSFileBackendController extends VSControllerBackend
             }
         }
 
-        if (VSSetting::s("{$objectType}_image_limit", 1) > count($listDataFile)) {
+        if (VSSetting::s("{$settingGroup}_{$fileType}_limit", 1) > count($listDataFile)) {
             $listFileGetNew = $this->model->getByListIds($listFileIds);
 
-            if (VSSetting::s("{$objectType}_image_limit", 1) < (count($listDataFile)) + count($listFileGetNew)) {
+            if (VSSetting::s("{$settingGroup}_{$fileType}_limit", 1) < (count($listDataFile)) + count($listFileGetNew)) {
                 $result['error_msg'] = $this->lang->t('file_data_over_limit', 'Số file chọn đã vượt quá giới hạn cho phép');
                 echo json_encode($result);
                 return;
@@ -540,6 +539,7 @@ class VSFileBackendController extends VSControllerBackend
 
                 if (empty($result['error_msg'])) {
                     $result['success_msg'] = sprintf($this->lang->t('file_data_add_new_sucess', 'Tự động thêm file vào đối tượng "%s#%d" thành công'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
+                    $listFileGetNew        = $this->model->getDataByListIds($objectType, $itemId, $listFileIds);
                 }
             }
 

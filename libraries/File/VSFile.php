@@ -56,7 +56,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $filesId    = intval($filesId);
         $objectType = $this->__filterObjectType($objectType);
         $itemId     = intval($itemId);
-        $file       = $this->getItem(intval($filesId));
+        $file       = $this->getItem($filesId);
 
         if (!$file) {
             throw new VSException(sprintf('File #%d không tồn tại', $filesId), 'file_not_exist');
@@ -141,6 +141,10 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
     public function getFileIdByData($objectType, $itemId)
     {
+        if (empty($objectType) || empty($itemId)) {
+            return array();
+        }
+
         $selectQuery = 'SELECT ' . $this->_dataFieldPrefix . $this->_primaryKey . ' FROM ' . $this->_dataTableName
         . ' WHERE ' . $this->_dataFieldPrefix . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
         . ' AND ' . $this->_dataFieldPrefix . 'item_id=' . intval($itemId);
@@ -342,7 +346,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
                 $data[$this->_dataFieldPrefix . 'alt'] = VSRequest::post("file_alt_$fid");
             }
             if (VSRequest::post("file_url_$fid")) {
-                $data[$this->_dataFieldPrefix . 'url'] = $this->request->post("file_url_$fid");
+                $data[$this->_dataFieldPrefix . 'url'] = VSRequest::post("file_url_$fid");
             }
 
             try {
@@ -411,6 +415,17 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
                 $this->_dataFieldPrefix . $this->_primaryKey => $filesId,
                 $this->_dataFieldPrefix . 'object_type'      => $objectType,
                 $this->_dataFieldPrefix . 'item_id'          => $itemId,
+            ),
+            $this->_dataTableName
+        );
+    }
+
+    public function deleteMultiData($objectType, $itemId)
+    {
+        $this->massDelete(
+            array(
+                $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
+                $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
             ),
             $this->_dataTableName
         );

@@ -91,7 +91,7 @@ class VSArticleBackendController extends VSControllerBackend
         $list       = $this->model->getAll();
         $paging     = $this->model->getPagingElements();
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-
+        ddd($data);
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('Article/form', array(
@@ -187,16 +187,12 @@ class VSArticleBackendController extends VSControllerBackend
             $data       = $this->model->getItem($id);
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
-            $this->view->render('Article/form', array(
-                'categories'     => $categories,
-                'data'           => $data,
-                'edit'           => true,
-                'listFiles'      => VSFile::getInstance()->getDataByListIds('article', $id),
-                'fileObjectType' => VSVirtual::getInstance()->revertPath(VSRequest::vs(0)),
-                'fileItemId'     => $id,
-                'fileType'       => 'image',
-                'settingGroup'   => $this->request->vs(0),
-            ));
+            $this->view->renderWithFile('Article/form', array(
+                'categories' => $categories,
+                'data'       => $data,
+                'edit'       => true,
+                'listFiles'  => VSFile::getInstance()->getDataByListIds('article', $id),
+            ), $id);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to('article');
