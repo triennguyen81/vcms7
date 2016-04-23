@@ -15,6 +15,8 @@
                 <tr>
                     <th>{% lang project_website_name %}</th>
                     <th>{% lang project_website_home %}</th>
+                    <th>{% lang project_website_launch %}</th>
+                    <th>{% lang project_website_domainage %}</th>
                     <th style="width: 40px">{% lang project_edit_action = "Sửa" %}</th>
                     <th style="width: 40px">{% lang project_delete_action = "Xoá" %}</th>
                 </tr>
@@ -22,6 +24,8 @@
                 <tr>
                     <td>{{ row.getName }}</td>
                     <td><a target="_blank" title="{% lang noedit project_website_view = "Xem website" %}: {{ row.getName }}" href="http://{{ row.getHomepage }}"><i class="fa fa-external-link"></i></a> {{ row.getHomepage }}</td>
+                    <td>{{ row.getLaunchedDate }}</td>
+                    <td>{{ row.getDomainAge }}</td>
                     <td><a href="{{ MODULE_URL }}editwebsite/{{ row.getId() }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                     <td><a data-objact="deletewebsite" data-objname="{{ row.getName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                 </tr>

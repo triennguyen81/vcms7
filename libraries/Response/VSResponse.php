@@ -149,11 +149,7 @@ class VSResponse
 
     public static function json($jsonData = '')
     {
-        if (is_array($jsonData)) {
-            return json_encode($jsonData);
-        }
-
-        return json_decode($jsonData, true);
+        VSJason::response($jsonData);
     }
 
     public static function download($filePath = '', $fileName = null)

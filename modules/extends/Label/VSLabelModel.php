@@ -133,7 +133,6 @@ class VSLabelModel extends VSBinaryTree
         $sqlString .= " VALUES " . implode(",", $vlString);
 
         $result = $this->query($sqlString, $values);
-        $this->showQuery();
         if ($result === false) {
             $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'label_add_object_error');

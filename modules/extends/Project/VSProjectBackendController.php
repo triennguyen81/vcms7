@@ -1,9 +1,12 @@
 <?php
 /**
- * Class VSProjectBackendControler
- * @author BabyWolf (Tony Nguyen)
+ * Class VSProjectBackendController
+ * @category Module
+ * @package Project
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSProjectBackendController extends VSControllerBackend
 {
     private static $__instance = null;
@@ -36,7 +39,7 @@ class VSProjectBackendController extends VSControllerBackend
             'websites_name' => 'required',
             'websites_homepage' => 'required',
         ));
-
+        $id = $this->request->post('websites_id');
         $this->__getWebsiteData();
 
         if ($data === false) {
@@ -44,7 +47,7 @@ class VSProjectBackendController extends VSControllerBackend
             $item = $this->websiteModel->getEntity($this->request->post());
             $item->addLabelIds($this->request->post('websites_fields'));
             $item->addProjectIds($this->request->post('websites_projects'));
-            $this->view->render('project/website', array(
+            $this->view->render('project/websiteForm', array(
                 'data' => $item,
                 'error' => true
             ));
@@ -52,10 +55,12 @@ class VSProjectBackendController extends VSControllerBackend
         }
 
         try {
+            VSDatetime::parseInputDate($data['websites_launched_date']);
+            VSDatetime::parseInputDate($data['websites_domain_age']);
             // Fix the posts because data after validate didn't return multiple select
             $data['websites_projects'] = $this->request->post('websites_projects');
             $data['websites_fields'] = $this->request->post('websites_fields');
-            $this->websiteModel->add($data);
+            $this->websiteModel->edit($id, $data);
             $msg = sprintf($this->lang->t('project_add_website_success', "Thêm website %s thành công"),
             $data['websites_name']);
             $this->setMessage($msg);
@@ -65,7 +70,7 @@ class VSProjectBackendController extends VSControllerBackend
             $item = $this->websiteModel->getEntity($data);
             $item->addLabelIds($data['websites_fields']);
             $item->addProjectIds($data['websites_projects']);
-            $this->view->make(array(
+            $this->view->render('Project/websiteForm', array(
                 'data' => $item,
                 'error' => true,
             ));
@@ -78,7 +83,7 @@ class VSProjectBackendController extends VSControllerBackend
         try {
             $this->__getWebsiteData($itemId);
 
-            $this->view->render('Project/website', array('edit' => true));
+            $this->view->render('Project/websiteForm', array('edit' => true));
         }
         catch(VSException $e) {
             $this->setErrors($e->message());
@@ -124,6 +129,8 @@ class VSProjectBackendController extends VSControllerBackend
         }
 
         try {
+            VSDatetime::parseInputDate($data['websites_launched_date']);
+            VSDatetime::parseInputDate($data['websites_domain_age']);
             // Fix the posts because data after validate didn't return multiple select
             $data['websites_projects'] = $this->request->post('websites_projects');
             $data['websites_fields'] = $this->request->post('websites_fields');
@@ -196,10 +203,8 @@ class VSProjectBackendController extends VSControllerBackend
         }
 
         try {
-            $data['projects_start_date'] = VSDatetime::getDateString(
-                VSSetting::s('datetime_date_format','d/m/Y'),$data['projects_start_date']);
-            $data['projects_end_date'] = VSDatetime::getDateString(
-                VSSetting::s('datetime_date_format','d/m/Y'),$data['projects_end_date']);
+            VSDatetime::parseInputDate($data['projects_start_date']);
+            VSDatetime::parseInputDate($data['projects_end_date']);
 
             $data['projects_fields'] = $this->request->post('projects_fields');
 
@@ -291,10 +296,9 @@ class VSProjectBackendController extends VSControllerBackend
         }
 
         try {
-            $data['projects_start_date'] = VSDatetime::getDateString(
-                VSSetting::s('datetime_date_format','d/m/Y'),$data['projects_start_date']);
-            $data['projects_end_date'] = VSDatetime::getDateString(
-                VSSetting::s('datetime_date_format','d/m/Y'),$data['projects_end_date']);
+            VSDatetime::parseInputDate($data['projects_start_date']);
+            VSDatetime::parseInputDate($data['projects_end_date']);
+
             $data['projects_fields'] = $this->request->post('projects_fields');
 
             $this->model->add($data);

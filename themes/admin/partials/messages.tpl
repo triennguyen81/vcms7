@@ -10,6 +10,7 @@
 {% if MESSAGE %}
 <div class="alert alert-success alert-dismissible">
 	<button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
-	<p>{{ MESSAGE }}</p>
+	{% if MESSAGETITLE %}<h4><i class="icon fa fa-check"></i> {{ MESSAGETITLE }}!</h4>{% endif %}
+	<p>{{ MESSAGE | raw }}</p>
 </div>
 {% endif %}

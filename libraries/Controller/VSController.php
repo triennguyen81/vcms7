@@ -40,9 +40,10 @@ class VSController
         $this->setting = VSSetting::getInstance();
     }
 
-    public function setMessage($msg = "")
+    public function setMessage($msg = "", $title = "")
     {
         VSSessionFlash::set('message', $msg);
+        VSSessionFlash::set('messageTitle', $title);
     }
 
     public function setErrors($errorMsgs = null)

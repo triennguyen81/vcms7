@@ -33,6 +33,11 @@ class VSDatetime
         return self::getYearNow() . DS . self::getMonthNow() . DS . self::getDayNow();
     }
 
+    public static function parseInputDate(&$inputDate) {
+        $inputDate = VSDatetime::getDateString(VSSetting::s('datetime_date_format','d/m/Y'),$inputDate);
+        return $inputDate;
+    }
+
     /**
      * Get date time string with format yyyy-mm-dd H:i:s (standard date format of database)
      * @param $format (string) - a format to create from format of DateTime

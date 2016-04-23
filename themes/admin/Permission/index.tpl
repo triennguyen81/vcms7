@@ -55,8 +55,8 @@
             <table class="table table-responsive table-hover table-striped">
                 <tr>
                 <th style="width: 40px">{% lang permission_id = "ID" %}</th>
-                <th style="width: 240px">{% lang permission_title %}</th>
-                <th>{% lang permission_desc %}</th>
+                <th>{% lang permission_title %}</th>
+                <th>{% lang permission_path %}</th>
                 <th style="width: 80px">{% lang permission_status = "Trạng thái" %}</th>
                 <th style="width: 40px">{% lang permission_edit_action = "Sửa" %}</th>
                 <th style="width: 40px">{% lang permission_delete_action = "Xoá" %}</th>
@@ -65,7 +65,7 @@
                 <td>{{ permission.getId }}</td>
                 <td>{% if permission.isRoot %}<b>{{ permission.getTitle }}</b>
                     {% else %}<i class="fa fa-angle-double-right">&nbsp;</i>{{ permission.getTitle }}{% endif %}</td>
-                <td>{{ permission.getDescription }}</td>
+                <td>{{ permission.getPath }}</td>
                 <td id="td-{{ permission.getId }}">{% if permission.getStatus %}<a href="javascript:setStatus({{ permission.getId }},'disable')" title="{% lang noedit global_btn_active = "Trạng thái đang bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
                     {% else %}<a href="javascript:setStatus({{ permission.getId }},'enable')" title="{% lang noedit global_btn_disable = "Trạng thái đang tắt, bấm vào đây để BẬT" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                 <td><a href="{{ MODULE_URL }}edit/{{ permission.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
