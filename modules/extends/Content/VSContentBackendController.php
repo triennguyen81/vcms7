@@ -41,22 +41,88 @@ class VSContentBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('project_nav',"Content"),'content');
     }
 
+    public function download() {
+        $contentId = $this->request->get('contentId');
+
+        try {
+            $files = VSFile::getInstance()->getDataByListIds('Content',$contentId);
+
+            $filePaths = array();
+            foreach($files as $file) {
+                $filePaths[] = $file->getPath();
+            }
+
+            $zipFileName = "content.".$contentId.".zip";
+            $zipPath = VSZip::compress($zipFileName, $filePaths,true);
+            $zipUrl = BASE_URL.'cache/zips/'.$zipFileName;
+            VSRedirect::to($zipUrl);
+        }
+        catch(VSException $e) {
+            $this->view->render("Content/error",array('errormsg' => $e->message()));
+        }
+    }
+
     public function postSubmit() {
-        $contentTitles = $this->request->post('content_requests_title');
-        $content = $this->request->post('content_requests_content');
-        ddd('go here');
+        $contentTitles = array();
+        foreach($this->request->post('content_requests_title') as $k => $v) {
+            if(!empty($v)) $contentTitles[] = $v;
+        }
+
+        try {
+            if(count($contentTitles) < 1) {
+                throw new VSException(
+                    "Bạn phải nhập ít nhất một tiêu đề bài viết",
+                    'content_request_title_empty'
+                );
+            }
+            // Check file submit
+            $fileIds = $this->request->post('hd_file_ids');
+            $content = $this->request->post('contents_content');
+            if(count($fileIds) < 1) {
+                if(empty($content)) {
+                    throw new VSException(
+                        "Không có file đính kèm, bạn phải nhập nội dung",
+                        'content_no_file_content_empty'
+                    );
+                }
+            }
+            $data = $this->request->post();
+            $data['contents_title'] = current($contentTitles);
+
+            // Add content data
+            $contentId = $this->model->add($data);
+            $listFileIds = $this->request->post('hd_file_ids');
+            VSFile::getInstance()->addData($listFileIds, 'content', $contentId);
+
+            $msg = $this->lang->t('content_request_submit_success',"Bài viết đã được đăng thành công");
+            $this->setMessage($msg);
+            VSRedirect::to('content');
+        }
+        catch(VSException $e) {
+            $request = $this->contentRequestModel->getItem($this->request->post('content_requests_id'));
+            $content = $this->model->getEntity($this->request->post());
+            $this->setErrors($e->message());
+            $this->view->render('Content/submitRequest',array(
+                'request' => $request,
+                'content' => $content
+            ));
+        }
     }
 
     public function submit() {
         $requestId = $this->request->get('requestId');
 
         try {
-            $request = $this->contentRequestModel->getItem($requestId);
-            if(!$request->isWriting()) {
-                throw new VSException(
-                    "Chỉ bài viết ở trang thái đang viết mới được submit",
-                    'content_request_submit_not_writing'
-                );
+            $request = null;
+            if(!empty($requestId))
+            {
+                $request = $this->contentRequestModel->getItem($requestId);
+                if(!$request->isWriting()) {
+                    throw new VSException(
+                        "Chỉ bài viết ở trang thái đang viết mới được submit",
+                        'content_request_submit_not_writing'
+                    );
+                }
             }
             $this->view->renderWithFile('Content/submitRequest', array('request' => $request), '', '','all');
         }
@@ -147,7 +213,7 @@ class VSContentBackendController extends VSControllerBackend
     }
 
     public function requestDetail() {
-        $id = $this->request->vs(2);
+        $id = $this->request->get('requestId');
         $item = $this->contentRequestModel->getItem($id);
         $this->view->make(array('data' => $item));
     }
@@ -311,8 +377,7 @@ class VSContentBackendController extends VSControllerBackend
         if(is_object($firstProject)) $projectId = $firstProject->getId();
         $keywords = $this->keywordModel->getByProject($projectId);
         // Get content type
-        $labelModel = VSModel::getInstance()->load("Label");
-        $contentTypes = $labelModel->getModuleLabels('ctype');
+        $contentTypes = $this->labelModel->getModuleLabels('ctype');
         array_shift($contentTypes);
 
         $this->view->make(array(
@@ -322,54 +387,74 @@ class VSContentBackendController extends VSControllerBackend
         ));
     }
 
+    public function detail() {
+        $contentId = $this->request->get('contentId');
+
+        try {
+            $content = $this->model->getItem($contentId);
+            $this->view->render('Content/detail',array(
+                'content' => $content
+            ));
+        }
+        catch(VSException $e) {
+            $this->view->render('Content/error',array('errormsg' => $e->message()));
+        }
+    }
+
+    public function postChooseDate() {
+        $startDate = $this->request->post('view_start');
+        $endDate = $this->request->post('view_end');
+
+        if(!empty($startDate)) {
+            $startDateString = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_date_format','d/m/Y'),$startDate);
+            VSSession::set('content_view_start',$startDateString);
+        }
+        if(!empty($endDate)) {
+            $endDateString = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_date_format','d/m/Y'),$endDate);
+            VSSession::set('content_view_end',$endDateString);
+        }
+
+        VSRedirect::to('content');
+    }
+
     public function index()
     {
         $this->view->addNav($this->lang->t('content_nav_index',"Danh sách bài viết"));
-        // $this->__getData();
-        $this->view->make();
-    }
 
-    public function postIndex()
-    {
-        $data = $this->validate->run($this->request->post(), array(
-            'projects_name' => 'required',
-            'projects_code' => 'required',
-        ));
+        $startDate = VSSession::get('content_view_start');
+        $endDate = VSSession::get('content_view_end');
 
-        $this->__getData();
-
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $item = $this->model->getEntity($this->request->post());
-            $item->addLabelIds($this->request->post('projects_fields'));
-            $item->addLabelIds(array($this->request->post('projects_status'),$this->request->post('projects_circumstance')));
-            $this->view->make(array(
-                'data' => $item,
-                'hideGlobalMessage' => true,
-                'error' => true
-            ));
-            return;
+        $filters = array();
+        if(!empty($startDate)) {
+            $filters['start'] = $startDate;
+        }
+        if(!empty($endDate)) {
+            $filters['end'] = $endDate;
         }
 
-        try {
-            VSDatetime::parseInputDate($data['projects_start_date']);
-            VSDatetime::parseInputDate($data['projects_end_date']);
+        $dataFilter = VSDataFilter::getInstance();
+        // Get content type
+        $contentTypes = $this->labelModel->getModuleLabels('ctype');
+        array_shift($contentTypes);
+        $dataFilter->addData('content_type',"Title",$contentTypes);
 
-            $data['projects_fields'] = $this->request->post('projects_fields');
+        // Get projects
+        $projects = $this->projectModel->getAll();
+        $dataFilter->addData('project',"Name",$projects);
 
-            $this->model->add($data);
-            $msg = $this->lang->t('project_add_success', "Thêm dự án mới thành công");
-            $this->setMessage($msg);
-            VSRedirect::to('project');
-        } catch (VSException $e) {
-            $item = $this->model->getEntity($data);
-            $item->addLabelIds($data['projects_fields']);
-            $item->addLabelIds(array($this->request->post('projects_status'),$this->request->post('projects_circumstance')));
-            $this->setErrors($e->message());
-            $this->view->make(array(
-                'data' => $item,
-                'error' => true
-            ));
+        // Get content writers
+        $adminModel = VSModel::getInstance()->load('Admin');
+        $writers = $adminModel->getSamePermission('group/content');
+        foreach($writers as $writer) {
+            $item = new VSDataFilterEntity();
+            $item->setId($writer->getId());
+            $item->setTitle($writer->getFirstName()." ".$writer->getLastName());
+            $dataFilter->addItem('writer', $item);
         }
+
+        $contents = $this->model->getAll($filters);
+        $this->view->make(array('contents' => $contents,'dataFilter' => $dataFilter));
     }
 }
