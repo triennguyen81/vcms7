@@ -142,6 +142,19 @@ class VSFileEntity extends VSEntity
         return '';
     }
 
+    public function getPath()
+    {
+        $fileName   = $this->getFileName();
+        $folderPath = str_replace('-', DS, $this->getRealFolder());
+        $filePath   = VS_UPLOAD_FILES_PATH . $folderPath . DS . $fileName;
+
+        if (is_file($filePath) && file_exists($filePath)) {
+            return $filePath;
+        }
+
+        return '';
+    }
+
     public function getFileName($suffix = '', $prefix = '')
     {
         return $prefix . $this->getName() . $suffix . '.' . $this->getExtension();
