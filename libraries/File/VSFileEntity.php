@@ -123,6 +123,25 @@ class VSFileEntity extends VSEntity
         return '';
     }
 
+    public function getUrl($absolute = 0)
+    {
+        $fileName   = $this->getFileName();
+        $folderPath = str_replace('-', DS, $this->getRealFolder());
+        $folderUrl  = str_replace('-', SLASH, $this->getRealFolder());
+        $filePath   = VS_UPLOAD_FILES_PATH . $folderPath . DS . $fileName;
+        $fileUrl    = VS_UPLOAD_FILES_URL . $folderUrl . SLASH . $fileName;
+
+        if (is_file($filePath) && file_exists($filePath)) {
+            if ($absolute) {
+                return $fileUrl;
+            }
+
+            return str_replace(BASE_URL, './', $fileUrl);
+        }
+
+        return '';
+    }
+
     public function getFileName($suffix = '', $prefix = '')
     {
         return $prefix . $this->getName() . $suffix . '.' . $this->getExtension();
