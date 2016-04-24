@@ -52,8 +52,8 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('intro')->setText()->addComment('Giới thiệu sản phẩm')
             ->addColumn('content')->setText()->addComment('Nội dung sản phẩm')
             ->addColumn('in_stock')->setInt(11)->addComment('Số sản phẩm tồn kho')
-            ->addColumn('price')->setInt(11)->unsigned()->addComment('Giá bán Sản phẩm')
-            ->addColumn('discount_price')->setInt(11)->unsigned()->addComment('Giá giảm Sản phẩm')
+            ->addColumn('price')->setInt(11)->unsigned()->addComment('Giá bán')
+            ->addColumn('discount_price')->setInt(11)->unsigned()->addComment('Giá khuyến mãi')
             ->addColumn('title_tag')->setVarchar(150)->addComment('Tag tiêu đề Sản phẩm')
             ->addColumn('meta_keyword')->setVarchar(150)->addComment('Từ khóa Sản phẩm')
             ->addColumn('meta_description')->setVarchar(255)->addComment('Mô tả Sản phẩm')
@@ -61,7 +61,13 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Sản phẩm')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText()
-            ->addIndex('slug')->unique();
+            ->addIndex('slug')->unique()
+            ->addTable('products_objects')
+            ->addColumn('products_id')->setInt(11)->unsigned()
+            ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến sản phẩm')
+            ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến sản phẩm')
+            ->addIndex(array('products_id', 'object_type', 'item_id'))->unique()
+            ->addForeignKey('products_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE');
         parent::_init();
     }
 

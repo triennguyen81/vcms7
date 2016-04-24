@@ -77,6 +77,23 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
+    public function convert()
+    {
+        $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $listOld    = $this->model->getAllOld();
+
+        array_shift($listLabel); // remove root label
+        array_shift($categories); // remove root category
+
+        // special:
+        // 4: san pham noi bat
+        // 1: san pham khuyen mai
+        // 2: san pham moi nhat
+        // 3: san pham ban chay
+        ddd($listOld);
+    }
+
     public function add()
     {
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));

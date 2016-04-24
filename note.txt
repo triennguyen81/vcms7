@@ -240,6 +240,10 @@ languages
         - Không sử dụng trực tiếp hàm vendor mà phải viết vào libraries
 - Tham khảo thêm PSR
 - Biến global bắt đầu chữ 'vs' (vd: $vsDebug)
+- Cách đặt tên bảng
+    - Bảng của đối tượng nào thì đặt tên theo đối tượng đó và có s phía sau, vd: products, labels, categories, ...
+    - Nếu bảng dùng để lưu kết nối của hai đối tượng thì tên của 2 đối tượng trong tên bảng đều có s phía sau, vd: cagetories_objects, products_objects, labels_objects
+    - Nếu là bảng chứa dữ liệu phụ của một đối tượng thì tên của đối tượng trong tên bảng không có s phía sau, vd: admin_langs, admin_roles, admin_menus, ...
 /////////////////////////////////////////////////////////////////////////////
 tui nghĩ như vầy, nếu chúng ta đã xây dung theo mô hình MVC thì có thể nào ngăn chặn việc các coder sau này viết code không đúng theo mô hình quy định
 ví dụ như họ sử dung View bên ngoài Controller chẳng hạn

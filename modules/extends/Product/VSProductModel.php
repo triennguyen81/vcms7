@@ -77,6 +77,14 @@ class VSProductModel extends VSModelBackend
         return true;
     }
 
+    public function getAllOld()
+    {
+        $selectQuery = 'SELECT * FROM `vnr_products`'
+            . ' LEFT JOIN `vnr_product_langs` ON `vnr_products`.id = `vnr_product_langs`.product_id';
+
+        return $this->query($selectQuery);
+    }
+
     public function getItem($id = 0, $reload = false)
     {
         $item   = parent::getItem($id, $reload);
