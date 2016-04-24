@@ -66,7 +66,7 @@
                 <tr>
                     <td>{{ row.getId }}</td>
                     <td><span title="{{ row.getGrade.getIntro }}">
-                        <a data-toggle="modal" data-target="#modal-ajax" href="#" data-url="{{ MODULE_URL }}requestdetail/{{ row.getId }}">{{ row.getGrade.getTitle }}</a>
+                        <a data-toggle="modal" data-target="#modal-ajax" href="#" data-url="{{ MODULE_URL }}requestdetail&requestId={{ row.getId }}">{{ row.getGrade.getTitle }}</a>
                     </span></td>
                     <td>{% if row.getTitle %}{{ row.getTitle }}
                         {% else %}{% lang content_request_no_title = "Không yêu cầu" %}{% endif %}</td>
@@ -99,7 +99,7 @@
                         {% endif %}
                     </td>
                     <td>{{ row.getTime }}</td>
-                    <td id="status-td-{{ row.getId }}">{% if row.isWritten %}<a title="{% lang noedit content_written = "Đã viết" %}" href="javascript:void(0);"><i class="text-red frown fa-2x fa fa-frown-o"></i></a>
+                    <td id="status-td-{{ row.getId }}">{% if row.isWritten %}<a title="{% lang noedit content_written = "Đã viết" %}" href="javascript:void(0);"><i class="text-green smile fa-2x fa fa-smile-o"></i></a>
                         {% elseif row.isWriting %}<a class="writing" title="{% lang noedit content_request_writing = "Đang viết" %}" {% if row.isWriter %}href="{{ MODULE_URL }}submit&requestId={{ row.getId }}"{% else %}href="javascript:void(0);"{% endif %}><i class="text-light-blue fa-2x fa fa-pencil"></i></a>
                         {% else %}<a{% if row.getAssignId == ADMIN.getId %} class="dowriting"{% endif %} data-assignid="{{ row.getAssignId }}" data-id="{{ row.getId }}" title="{% lang noedit content_not_write = "Chưa viết" %}" href="javascript:void(0);"><i class="text-red fa-2x fa frown fa-frown-o"></i></a>{% endif %}</td>
                     <td>{% if row.cancelable %}<a title="{% lang noedit content_requests_cancel_title = "Huỷ yêu cầu này" %}" data-objact="cancelrequest" data-objname="{{ row.getName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-cancel" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a>

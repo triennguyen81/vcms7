@@ -41,8 +41,7 @@ class VSRedirect
     {
         // Checking for virtual module
         $path = VSVirtual::getInstance()->translatePath($path);
-
-        if (strpos($path, VSRequest::scheme(), 0)) {
+        if (strpos($path, VSRequest::scheme(), 0) !== false) {
             header("location: " . $path);
             exit();
         }
