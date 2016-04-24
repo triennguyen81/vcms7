@@ -17,6 +17,10 @@ class VSZip {
     }
 
     public static function compress($zipFile = "",$files = array(),$flat=false) {
+        if(!file_exists(self::$__cachePath)) {
+            VSDir::create(self::$__cachePath);
+        }
+        
         $zipPath = self::$__cachePath.$zipFile;
         $zip = new ZipArchive();
         if ($zip->open($zipPath, ZipArchive::CREATE)!==TRUE) {
