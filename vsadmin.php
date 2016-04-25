@@ -13,7 +13,7 @@ require 'main.php';
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
 // If null, set them to default controller & action
-$controllerName = $controllerName ? $controllerName : 'VSAdminBackendController';
+$controllerName = $controllerName ? $controllerName : 'VSFrontpageBackendController';
 $actionName     = $actionName ? $actionName : 'index';
 
 // Check admin login
@@ -47,7 +47,7 @@ if ($adminLoginStatus === true) {
     // Check if module is installed
     $moduleName  = VSRequest::vs(0);
     if (!VSModule::getInstance()->checkInstall($moduleName)
-        && $controllerName != 'VSAdminBackendController'
+        && $controllerName != 'VSFrontpageBackendController'
         && $controllerName != 'VSModuleBackendController') {
         // If requested module is not installed
         // Check if module is virtual

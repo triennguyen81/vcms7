@@ -90,7 +90,7 @@ class VSContentInstall extends VSInstaller implements VSInstallerInterface
                     ->defaultValue(0)->addComment('Id người viết')
                 ->addColumn('projects_id')->setSmallInt(6)->unsigned()
                     ->defaultValue(0)->addComment('Id dự án')
-                ->addColumn('grade_id')->setInt(11)->addComment('Loại bài A, B, C')
+                ->addColumn('grade_id')->setInt(11)->unsigned()->addComment('Loại bài A, B, C')
                 ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tiêu đề bài viết')
                 ->addColumn('intro')->setVarchar(512)->notNull()->addComment('Mô tả bài viết')
                 ->addColumn('content')->setText()->addComment('Nội dung bài viết')

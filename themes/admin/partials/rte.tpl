@@ -17,7 +17,7 @@ tinymce.init({
     convert_urls : false,
     image_dimensions: true,
     content_css: [
-        '{{ PUBLIC_THEME_URL|replace({'http:':''}) }}assets/css/font.css'
+        '{% setting rte_content_css = ADMIN_THEME_URL~"assets/css/font.css" %}'
     ],
     file_browser_callback: function(field_name, url, type, win) {
         tinyMCE.activeEditor.windowManager.open({

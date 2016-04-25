@@ -56,7 +56,7 @@
                           <label for="projects_categories">{% lang project_categories = "Lĩnh vực" %} <small class="label bg-red"></small></label>
                           {% set fieldName = 'projects_fields' %}
                           {% set labels = fields %}
-                          {% include 'Label/checklist.tpl' %}
+                          {% include 'Label/select2.multiple.tpl' %}
                       </div>
                       <div class="form-group">
                           <label>{% lang project_status = "Trạng thái" %}</label>

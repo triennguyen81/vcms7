@@ -13,10 +13,10 @@
         <div class="box-body table-responsive no-padding">
             <table class="table table-responsive table-hover table-striped">
                 <tr>
-                    <th>{% lang project_website_name %}</th>
-                    <th>{% lang project_website_home %}</th>
-                    <th>{% lang project_website_launch %}</th>
-                    <th>{% lang project_website_domainage %}</th>
+                    <th>{% lang project_website_name = "Tên website" %}</th>
+                    <th>{% lang project_website_home = "Homepage" %}</th>
+                    <th>{% lang project_website_launch = "Ngày hoạt động" %}</th>
+                    <th>{% lang project_website_domainage = "Tuổi đời domain" %}</th>
                     <th style="width: 40px">{% lang project_edit_action = "Sửa" %}</th>
                     <th style="width: 40px">{% lang project_delete_action = "Xoá" %}</th>
                 </tr>
