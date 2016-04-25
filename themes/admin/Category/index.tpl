@@ -39,10 +39,14 @@
                     <label for="categories_intro">{% lang categories_intro = 'Intro' %}</label>
                     <textarea rows="3" class="form-control" id="categories_intro" name="categories_intro" placeholder="">{{ data.getIntro }}</textarea>
                 </div>
-                {% include "File/data.tpl" %}
-                {% set fileObjectType = 'category_icon' %}
-                {% set fileSettingGroup = 'category_icon' %}
-                {% include "File/data.tpl" %}
+                {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_image' , '1') %}
+                    {% include "File/data.tpl" %}
+                {% endif %}
+                {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_icon' , '1') %}
+                    {% set fileObjectType = 'category_icon' %}
+                    {% set fileSettingGroup = 'category_icon' %}
+                    {% include "File/data.tpl" %}
+                {% endif %}
                 <div class="form-group">
                     <label for="categories_title_tag">{% lang categories_title_tag = 'Tag tiêu đề' %}</label>
                     <input type="text" class="form-control" id="categories_title_tag" name="categories_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
