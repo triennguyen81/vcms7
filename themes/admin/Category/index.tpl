@@ -1,12 +1,19 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 {% include 'Category/menuitem_css.tpl' %}
+<style type="text/css">
+    .sticky-wrapper{
+        width: 113px
+    }
+</style>
 {% endblock custom_css %}
 {% block header %}{% lang categories_header = 'Quản lý Danh mục' %}{% endblock %}
 {% block body %}
 <div class="col-md-6">
     {% hasperm 'category/edit' 'category/add' %}
     <!-- Default box -->
+    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}/{{ module }}" method="post" enctype="multipart/form-data">
+    {% if data.getId %}<input type="hidden" id="categories_id" name="categories_id" value="{{ data.getId }}" />{% endif %}
     <div class="box">
         <div class="box-header with-border">
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
@@ -15,69 +22,72 @@
                 {% if not edit %}{% lang categories_create_title = 'Tạo Danh mục mới' %}
                 {% else %}{% lang categories_edit_title = 'Chỉnh sửa Danh mục: ' %} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
-        </div>
-        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}/{{ module }}" method="post" enctype="multipart/form-data">
-            {% if data.getId %}<input type="hidden" id="categories_id" name="categories_id" value="{{ data.getId }}" />{% endif %}
-            <div class="box-body">
-                <div class="form-group">
-                    <label for="categories_title">{% lang categories_title = 'Tiêu đề' %} <small class="label bg-red">{% lang categories_required = 'Bắt buộc' %}</small></label>
-                    <input type="text" class="form-control inputSlug" id="categories_title" name="categories_title" placeholder="" value="{{ data.getTitle }}">
-                </div>
-                <div class="form-group">
-                    <label for="categories_slug">{% lang categories_slug = 'SEO link' %} <small class="label bg-red">{% lang categories_required = 'Bắt buộc' %}</small></label>
-                    <input type="text" class="form-control returnSlug" id="categories_slug" name="categories_slug" placeholder="" value="{{ data.getSlug }}"/>
-                </div>
-                <div class="form-group">
-                    <label>{% lang categories_parent_id = 'Danh mục cha' %} <small class="label bg-red">{% lang categories_required = 'Bắt buộc' %}</small></label>
-                    <select class="form-control select2" id="categories_parent_id" name="categories_parent_id">
-                        {% for key, row in list %}
-                        <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getCategoryTitle() }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="categories_intro">{% lang categories_intro = 'Intro' %}</label>
-                    <textarea rows="3" class="form-control" id="categories_intro" name="categories_intro" placeholder="">{{ data.getIntro }}</textarea>
-                </div>
-                {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_image' , '1') %}
-                    {% include "File/data.tpl" %}
-                {% endif %}
-                {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_icon' , '1') %}
-                    {% set fileObjectType = 'category_icon' %}
-                    {% set fileSettingGroup = 'category_icon' %}
-                    {% include "File/data.tpl" %}
-                {% endif %}
-                <div class="form-group">
-                    <label for="categories_title_tag">{% lang categories_title_tag = 'Tag tiêu đề' %}</label>
-                    <input type="text" class="form-control" id="categories_title_tag" name="categories_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
-                </div>
-                <div class="form-group">
-                    <label for="categories_keyword">{% lang categories_keyword = 'Từ khóa' %}</label>
-                    <input type="text" class="form-control" id="categories_keyword" name="categories_keyword" placeholder="" value="{{ data.getKeyword }}"/>
-                </div>
-                <div class="form-group">
-                    <label for="categories_description">{% lang categories_description = 'Mô tả' %}</label>
-                    <input type="text" class="form-control" id="categories_description" name="categories_description" placeholder="" value="{{ data.getDescription }}"/>
-                </div>
-                <div class="row">
-                    <div class="col-xs-4"><label>{% lang categories_status = 'Trạng thái' %}</label>
-                        <div class="checkbox">
-                            <input type="hidden" name="categories_status" value="0">
-                            <input type="checkbox" id="categories_status" name="categories_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang categories_active = 'Kích hoạt' %}
-                        </div>
-                    </div>
-                </div>
-                {% if datasetting %}
-                {% include 'Category/categorydata.tpl' %}
-                {% endif %}
-                </div>
-            <div class="box-footer">
+
+            <div id="sticker" class="btn-group pull-right">
                 <button type="submit" class="btn btn-primary">{% lang categories_save = 'Lưu' %}</button>
                 <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang categories_cancel = 'Bỏ qua' %}</button>
             </div>
-            <!-- /.box-footer-->
-        </form>
+        </div>
+        <div class="box-body">
+            <div class="form-group">
+                <label for="categories_title">{% lang categories_title = 'Tiêu đề' %} <small class="label bg-red">{% lang categories_required = 'Bắt buộc' %}</small></label>
+                <input type="text" class="form-control inputSlug" id="categories_title" name="categories_title" placeholder="" value="{{ data.getTitle }}">
+            </div>
+            <div class="form-group">
+                <label for="categories_slug">{% lang categories_slug = 'SEO link' %} <small class="label bg-red">{% lang categories_required = 'Bắt buộc' %}</small></label>
+                <input type="text" class="form-control returnSlug" id="categories_slug" name="categories_slug" placeholder="" value="{{ data.getSlug }}"/>
+            </div>
+            <div class="form-group">
+                <label>{% lang categories_parent_id = 'Danh mục cha' %} <small class="label bg-red">{% lang categories_required = 'Bắt buộc' %}</small></label>
+                <select class="form-control select2" id="categories_parent_id" name="categories_parent_id">
+                    {% for key, row in list %}
+                    <option value="{{ row.getId }}"{% if row.getId == data.getParentId %} selected{% endif %}>{{ row.getCategoryTitle() }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="categories_intro">{% lang categories_intro = 'Intro' %}</label>
+                <textarea rows="3" class="form-control" id="categories_intro" name="categories_intro" placeholder="">{{ data.getIntro }}</textarea>
+            </div>
+            {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_image' , '1') %}
+                {% include "File/data.tpl" %}
+            {% endif %}
+            {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_icon' , '1') %}
+                {% set fileObjectType = 'category_icon' %}
+                {% set fileSettingGroup = 'category_icon' %}
+                {% include "File/data.tpl" %}
+            {% endif %}
+            <div class="form-group">
+                <label for="categories_title_tag">{% lang categories_title_tag = 'Tag tiêu đề' %}</label>
+                <input type="text" class="form-control" id="categories_title_tag" name="categories_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
+            </div>
+            <div class="form-group">
+                <label for="categories_keyword">{% lang categories_keyword = 'Từ khóa' %}</label>
+                <input type="text" class="form-control" id="categories_keyword" name="categories_keyword" placeholder="" value="{{ data.getKeyword }}"/>
+            </div>
+            <div class="form-group">
+                <label for="categories_description">{% lang categories_description = 'Mô tả' %}</label>
+                <input type="text" class="form-control" id="categories_description" name="categories_description" placeholder="" value="{{ data.getDescription }}"/>
+            </div>
+            <div class="row">
+                <div class="col-xs-4"><label>{% lang categories_status = 'Trạng thái' %}</label>
+                    <div class="checkbox">
+                        <input type="hidden" name="categories_status" value="0">
+                        <input type="checkbox" id="categories_status" name="categories_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang categories_active = 'Kích hoạt' %}
+                    </div>
+                </div>
+            </div>
+            {% if datasetting %}
+            {% include 'Category/categorydata.tpl' %}
+            {% endif %}
+            </div><!-- .box-body -->
+            {#<div class="box-footer">
+                <button type="submit" class="btn btn-primary">{% lang categories_save = 'Lưu' %}</button>
+                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang categories_cancel = 'Bỏ qua' %}</button>
+            </div>
+            <!-- /.box-footer-->#}
     </div>
+    </form>
     <!-- /.box -->
     {% endperm %}
 </div>
@@ -107,6 +117,7 @@
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
 {% include 'Category/itemhtml_js.tpl' %}
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
@@ -126,6 +137,8 @@ jQuery(function ($) {
                 }
             }
         });
+
+        $("#sticker").sticky({topSpacing: 60, zIndex: 999});
     });
 });
 // Drag & drop
