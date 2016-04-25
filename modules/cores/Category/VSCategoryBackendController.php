@@ -48,7 +48,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $moduleName = $this->request->vs(2);
         $this->__validateModule($moduleName);
         $list = $this->model->getModuleCategories($moduleName);
-        $this->view->render('Category/index', array(
+        $this->view->renderWithFile('Category/index', array(
             'list'        => $list,
             'module'      => $moduleName,
             'datasetting' => $this->__dataSetting,

@@ -287,7 +287,7 @@ class VSSettingBackendController extends VSControllerBackend
             $this->setMessage($successMsg);
         }
 
-        if (VSRequest::vs(2) == 'group' && VSRequest::vs(3) > 0) {
+        if (VSRequest::vs(2) == 'group' && !empty(VSRequest::vs(3))) {
             VSRedirect::to(VSRequest::vs(0) . '/' . VSRequest::vs(2) . '/' . VSRequest::vs(3));
         }
 

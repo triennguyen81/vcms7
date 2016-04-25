@@ -320,11 +320,8 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
                 continue;
             }
 
-            $order = $representative = 1;
-            if (VSRequest::post("file_title_$fid")) {
-                $order = VSRequest::post("file_title_$fid");
-            }
-            if (VSRequest::post("file_representative") == $fid) {
+            $representative = 1;
+            if (VSRequest::post("file_{$objectType}_representative") == $fid) {
                 $representative = 2;
             }
 
@@ -332,21 +329,23 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
                 $this->_dataFieldPrefix . $this->_primaryKey => intval($fid),
                 $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
                 $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
-                $this->_dataFieldPrefix . 'order'            => $order,
                 $this->_dataFieldPrefix . 'representative'   => $representative,
             );
 
-            if (VSRequest::post("file_title_$fid")) {
-                $data[$this->_dataFieldPrefix . 'title'] = VSRequest::post("file_title_$fid");
+            if (VSRequest::post("file_{$objectType}_title_$fid")) {
+                $data[$this->_dataFieldPrefix . 'title'] = VSRequest::post("file_{$objectType}_title_$fid");
             }
-            if (VSRequest::post("file_desc_$fid")) {
-                $data[$this->_dataFieldPrefix . 'description'] = VSRequest::post("file_desc_$fid");
+            if (VSRequest::post("file_{$objectType}_desc_$fid")) {
+                $data[$this->_dataFieldPrefix . 'description'] = VSRequest::post("file_{$objectType}_desc_$fid");
             }
-            if (VSRequest::post("file_alt_$fid")) {
-                $data[$this->_dataFieldPrefix . 'alt'] = VSRequest::post("file_alt_$fid");
+            if (VSRequest::post("file_{$objectType}_alt_$fid")) {
+                $data[$this->_dataFieldPrefix . 'alt'] = VSRequest::post("file_{$objectType}_alt_$fid");
             }
-            if (VSRequest::post("file_url_$fid")) {
-                $data[$this->_dataFieldPrefix . 'url'] = VSRequest::post("file_url_$fid");
+            if (VSRequest::post("file_{$objectType}_url_$fid")) {
+                $data[$this->_dataFieldPrefix . 'url'] = VSRequest::post("file_{$objectType}_url_$fid");
+            }
+            if (VSRequest::post("file_{$objectType}_order_$fid")) {
+                $data[$this->_dataFieldPrefix . 'order'] = intval(VSRequest::post("file_{$objectType}_order_$fid"));
             }
 
             try {
@@ -424,8 +423,8 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     {
         $this->massDelete(
             array(
-                $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
-                $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
+                $this->_dataFieldPrefix . 'object_type' => $this->__filterObjectType($objectType),
+                $this->_dataFieldPrefix . 'item_id'     => intval($itemId),
             ),
             $this->_dataTableName
         );

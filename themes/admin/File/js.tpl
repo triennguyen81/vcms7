@@ -42,7 +42,11 @@ $(document).ready(function(){
 
 	{% if CALL_FROM == 'form' %}
 	    $('#btn_select_file').click(function(){
-	    	var limit = {{ limit > 1 ? limit : 1 }};
+	    	var limit = {{ FILE_DATA_LIMIT > 1 ? FILE_DATA_LIMIT : 1 }};
+	    	var object = '{{ FILE_DATA_OBJECT }}';
+	    	var item = '{{ FILE_DATA_ITEM }}';
+	    	var setting = '{{ FILE_DATA_SETTING }}';
+	    	var type = '{{ FILE_TYPE }}';
 	    	var listFileIds = document.getElementsByName('chkId[]');
 	    	var listFileChecked = [];
 
@@ -62,7 +66,7 @@ $(document).ready(function(){
         		return false;
 			}
 
-	        parent.showListFiles(listFileChecked);
+	        parent.showListFiles(listFileChecked, object, item, setting, type);
 	    });
 	{% endif %}
 });

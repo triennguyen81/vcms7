@@ -191,16 +191,20 @@ class VSView
      * @return string|void           return string(echo = false) or void (echo = true)
      * @author asmking <nguyen.nd@vietsol.net>
      */
-    public function renderWithFile($viewFile, $viewData = array(), $objectItemId = '', $objectType = '', $fileType = 'image', $echo = true)
+    public function renderWithFile($viewFile, $viewData = array(), $objectItemId = '', $objectType = '', $fileType = 'image', $settingGroup = '', $echo = true)
     {
         if (empty($objectType)) {
             $objectType = VSVirtual::getInstance()->revertPath(VSRequest::vs(0));
         }
 
-        $viewData['fileObjectType'] = $objectType;
-        $viewData['fileItemId']     = $objectItemId;
-        $viewData['fileType']       = $fileType;
-        $viewData['settingGroup']   = VSRequest::vs(0);
+        if (empty($settingGroup)) {
+            $settingGroup = VSRequest::vs(0);
+        }
+
+        $viewData['fileObjectType']   = $objectType;
+        $viewData['fileItemId']       = $objectItemId;
+        $viewData['fileType']         = $fileType;
+        $viewData['fileSettingGroup'] = $settingGroup;
 
         $result = $this->render($viewFile, $viewData, $echo);
 

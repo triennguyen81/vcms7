@@ -1,8 +1,8 @@
 <script type="text/javascript">
-var objType = $('#file_data_object_type').val();
+/*var objType = $('#file_data_object_type').val();
 var itemId = $('#file_data_item_id').val();
 var settingGroup = $('#file_data_setting_group').val();
-var fileType = $('#file_type').val();
+var fileType = $('#file_type').val();*/
 
 $('body').on('blur', '.file_title', function() {
     updateFileInfo($(this), 'title');
@@ -25,6 +25,8 @@ $('body').on('blur', '.file_order', function() {
 });
 
 function updateFileInfo(obj, key) {
+    var itemId = obj.attr('data-item');
+
     if (itemId == '') {
         return;
     }
@@ -39,8 +41,8 @@ function updateFileInfo(obj, key) {
         data: {
             key : key,
             value : obj.val(),
-            id : obj.attr('idata'),
-            objectType : objType,
+            id : obj.attr('data-file'),
+            objectType : obj.attr('data-object'),
             itemId : itemId
         }
     });
@@ -62,6 +64,8 @@ function updateRepresentative(obj)
 
     var dataId = obj.val();
     var isAjax = obj.attr('data-ajax');
+    var itemId = obj.attr('data-item');
+    var object = obj.attr('data-object');
 
     if (itemId != '' && isAjax != '') {
         var request = $.ajax({
@@ -69,7 +73,7 @@ function updateRepresentative(obj)
             method: "POST",
             data: {
                 dataId : dataId,
-                objectType : objType,
+                objectType : object,
                 itemId : itemId
             }
         });
@@ -92,7 +96,7 @@ function updateRepresentative(obj)
 
     unBlockPage();
 
-    $('.file_representative').removeClass('file_representative');
+    $('#list_files_' + object + ' .file_representative').removeClass('file_representative');
     obj.parents('.thumbnail').addClass('file_representative');
 }
 
@@ -100,8 +104,10 @@ $('body').on('click', '.delete_file_data', function() {
     blockPage();
 
     var obj = $(this);
-    var id = obj.attr('idata');
+    var id = obj.attr('data-file');
     var isAjax = obj.attr('data-ajax');
+    var itemId = obj.attr('data-item');
+    var object = obj.attr('data-object');
 
     if (itemId == '' || isAjax == '') {
         obj.parents('.thumbnail').remove();
@@ -114,7 +120,7 @@ $('body').on('click', '.delete_file_data', function() {
         method: "POST",
         data: {
             id : id,
-            objectType : objType,
+            objectType : object,
             itemId : itemId
         }
     });
@@ -126,7 +132,7 @@ $('body').on('click', '.delete_file_data', function() {
             notie.alert(1, msg, 3);
 
             // Reload page when delete all file
-            if (!$('#list_files .thumbnail').length) {
+            if (!$('#list_files_' + object + ' .thumbnail').length) {
                 location.reload();
             }
         } else {
@@ -141,7 +147,7 @@ $('body').on('click', '.delete_file_data', function() {
     unBlockPage();
 });
 
-function showListFiles(listFileIds)
+function showListFiles(listFileIds, object, item, setting, type)
 {
     var arrTmp = [];
 
@@ -156,10 +162,10 @@ function showListFiles(listFileIds)
             "{{ REQUEST.r }}file/getList",
             {
                 listFileIds : arrTmp,
-                objectType : objType,
-                itemId : itemId,
-                settingGroup: settingGroup,
-                fileType: fileType
+                objectType : object,
+                itemId : item,
+                settingGroup: setting,
+                fileType: type
             }
         );
 
@@ -171,12 +177,13 @@ function showListFiles(listFileIds)
                     notie.alert(1, data['success_msg'], 3);
                 }
 
-                $('#list_files').html(data['data_return']);
+                $('#list_files_' + object).html(data['data_return']);
             } else {
                 notie.alert(3, data['error_msg'], 3);
             }
+
             //iCheck for checkbox and radio inputs
-            $('#list_files .rdo_representative').iCheck({
+            $('#list_files_' + object + ' .rdo_representative').iCheck({
                 checkboxClass: 'icheckbox_square-blue',
                 radioClass: 'iradio_square-blue'
             }).on('ifChecked', function(event){
@@ -197,7 +204,7 @@ function showListFiles(listFileIds)
 
 $(document).ready(function(){
     //iCheck for checkbox and radio inputs
-    $('#list_files .rdo_representative').iCheck({
+    $('.list_files .rdo_representative').iCheck({
         checkboxClass: 'icheckbox_square-blue',
         radioClass: 'iradio_square-blue'
     }).on('ifChecked', function(event) {

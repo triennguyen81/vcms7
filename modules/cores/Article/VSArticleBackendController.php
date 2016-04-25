@@ -91,7 +91,7 @@ class VSArticleBackendController extends VSControllerBackend
         $list       = $this->model->getAll();
         $paging     = $this->model->getPagingElements();
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-        ddd($data);
+
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('Article/form', array(
@@ -121,7 +121,7 @@ class VSArticleBackendController extends VSControllerBackend
             $articleId                   = $this->model->add($data);
 
             if ($articleId) {
-                $listFileIds = $this->request->post('hd_file_ids');
+                $listFileIds = $this->request->post('hd_file_article_ids');
                 VSFile::getInstance()->addData($listFileIds, 'article', $articleId);
             }
 
@@ -201,10 +201,9 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function postEdit()
     {
-        $list        = $this->model->getAll();
-        $categories  = $this->categoryModel->getModuleCategories($this->request->vs(0));
-        $paging      = $this->model->getPagingElements();
-        $listFileIds = $this->request->post('hd_file_ids');
+        $list       = $this->model->getAll();
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $paging     = $this->model->getPagingElements();
 
         $this->validate->filterRules(array(
             'articles_content' => 'basic_tags',
@@ -249,6 +248,7 @@ class VSArticleBackendController extends VSControllerBackend
             $this->model->edit($id, $data);
 
             if ($id) {
+                $listFileIds = $this->request->post('hd_file_article_ids');
                 VSFile::getInstance()->addData($listFileIds, 'article', $id);
             }
 

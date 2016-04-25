@@ -37,11 +37,33 @@ class VSFileBackendController extends VSControllerBackend
         }
 
         if (VSRequest::get('type')) {
-            $this->__paramUrl .= '&type=' . VSRequest::get('type');
+            $type = VSRequest::get('type');
+            $this->__paramUrl .= '&type=' . $type;
+            $this->view->addGlobal('FILE_TYPE', $type);
         }
 
         if (VSRequest::get('limit')) {
-            $this->__paramUrl .= '&limit=' . intval(VSRequest::get('limit'));
+            $limit = intval(VSRequest::get('limit'));
+            $this->__paramUrl .= '&limit=' . $limit;
+            $this->view->addGlobal('FILE_DATA_LIMIT', $limit);
+        }
+
+        if (VSRequest::get('object')) {
+            $object = VSRequest::get('object');
+            $this->__paramUrl .= '&object=' . $object;
+            $this->view->addGlobal('FILE_DATA_OBJECT', $object);
+        }
+
+        if (VSRequest::get('item')) {
+            $item = intval(VSRequest::get('item'));
+            $this->__paramUrl .= '&item=' . $item;
+            $this->view->addGlobal('FILE_DATA_ITEM', $item);
+        }
+
+        if (VSRequest::get('setting')) {
+            $setting = VSRequest::get('setting');
+            $this->__paramUrl .= '&setting=' . $setting;
+            $this->view->addGlobal('FILE_DATA_SETTING', $setting);
         }
 
         $this->view->addGlobal('CALL_FROM', VSRequest::get('call-from'));
@@ -198,7 +220,6 @@ class VSFileBackendController extends VSControllerBackend
             'listFolder'    => $listFolder,
             'indexFolder'   => $indexFolder,
             'isRoot'        => $isRoot,
-            'limit'         => VSRequest::get('limit') ? intval(VSRequest::get('limit')) : 2,
             'listFileTypes' => VSFileType::getInstance()->getAllIcon(),
         ));
     }
@@ -522,10 +543,10 @@ class VSFileBackendController extends VSControllerBackend
             }
         }
 
-        if (VSSetting::s("{$settingGroup}_{$fileType}_limit", 1) > count($listDataFile)) {
+        if (VSSetting::s("{$objectType}_file_{$fileType}_limit", 1) > count($listDataFile)) {
             $listFileGetNew = $this->model->getByListIds($listFileIds);
 
-            if (VSSetting::s("{$settingGroup}_{$fileType}_limit", 1) < (count($listDataFile)) + count($listFileGetNew)) {
+            if (VSSetting::s("{$objectType}_file_{$fileType}_limit", 1) < (count($listDataFile)) + count($listFileGetNew)) {
                 $result['error_msg'] = $this->lang->t('file_data_over_limit', 'Số file chọn đã vượt quá giới hạn cho phép');
                 echo json_encode($result);
                 return;
@@ -551,11 +572,12 @@ class VSFileBackendController extends VSControllerBackend
 
         $result['data_return'] = $this->view->render('File/list',
             array(
-                'listFiles'      => $listDataFile,
-                'fileObjectType' => $objectType,
-                'fileItemId'     => $itemId,
-                'settingGroup'   => $settingGroup,
-                'listFileTypes'  => VSFileType::getInstance()->getAllIcon(),
+                'listFiles'        => $listDataFile,
+                'fileObjectType'   => $objectType,
+                'fileItemId'       => $itemId,
+                'fileSettingGroup' => $settingGroup,
+                'fileType'         => $fileType,
+                'listFileTypes'    => VSFileType::getInstance()->getAllIcon(),
             ), false
         );
 
