@@ -14,6 +14,12 @@ class VSAdminEntity extends VSEntity
         'admin/logout'
     );
 
+    public function getLastLogin() {
+        $lastLogin = parent::getLastLogin();
+        $lastLogin = VSDatetime::getHumanDiff($lastLogin);
+        return $lastLogin;
+    }
+
     /**
      * GetInstance
      * @return $__instance

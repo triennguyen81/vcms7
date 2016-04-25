@@ -9,6 +9,53 @@ use Carbon\Carbon;
 
 class VSDatetime
 {
+    private static $__lang = null;
+
+    public static function lang() {
+        if(self::$__lang !== null) return self::$__lang;
+
+        if(defined('VS_ADMIN'))
+            self::$__lang = VSLanguageBackend::getInstance();
+        else {
+            self::$__lang = VSLanguageBackend::getInstance();
+        }
+
+        return self::$__lang;
+    }
+
+    public static function getHumanDiff($strTime = "") {
+        $dt1 = new DateTime();
+        $dt2 = new DateTime($strTime);
+        $interval = $dt1->diff($dt2);
+
+        if($interval->y > 1) {
+            return $interval->format(
+                "%Y ".self::lang()->t('datetime_year',"năm")." ".
+                self::lang()->t('datetime_ago',"trước")
+            );
+        }
+
+        if($interval->y > 0) {
+            $months = 12+$interval->format('%M');
+
+            return $months." ".self::lang()->t('datetime_month',"tháng")." ".self::lang()->t('datetime_ago',"trước");
+        }
+
+        if($interval->d > 0) {
+            return $interval->format('%a')." ".self::lang()->t('datetime_day',"ngày")." ".self::lang()->t('datetime_ago',"trước");
+        }
+
+        if($interval->h > 0) {
+            return $interval->format('%H')." ".self::lang()->t('datetime_hour',"giờ")." ".self::lang()->t('datetime_ago',"trước");
+        }
+
+        if($interval->m > 0) {
+            return $interval->format('%I')." ".self::lang()->t('datetime_minute',"phút")." ".self::lang()->t('datetime_ago',"trước");
+        }
+
+        return $interval->format('%S')." ".self::lang()->t('datetime_second',"giây")." ".self::lang()->t('datetime_ago',"trước");
+    }
+
     public function __construct()
     {
     }
