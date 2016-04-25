@@ -1,0 +1,74 @@
+<header class="main-header">
+    <!-- Logo -->
+    <a href="{{ BASE_URL }}" class="logo">
+        <!-- mini logo for sidebar mini 50x50 pixels -->
+        <span class="logo-mini">VCMS</span>
+        <!-- logo for regular state and mobile devices -->
+        <span class="logo-lg"><b>{{ SETTING.s('global_cms_title', 'VCMS 6.0') }}</b></span>
+    </a>
+    <!-- Header Navbar: style can be found in header.less -->
+    <nav class="navbar navbar-static-top" role="navigation">
+        <!-- Sidebar toggle button-->
+        <a href="#" class="sidebar-toggle" data-toggle="offcanvas" role="button">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+        </a>
+        <div class="navbar-custom-menu">
+            <ul class="nav navbar-nav">
+                <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('global_content_language',"Bạn đang quản trị nội dung với ngôn ngữ") }} {{ LANG.getContentLanguage.getNative }}" class="dropdown-toggle">{{ LANG.getContentLanguage.getNative }}</a>
+                    <ul class="dropdown-menu">
+                    <li class="header">{{ LANG.t('global_choose_content_language',"Chuyển ngôn ngữ quản trị") }}:</li>
+                    {% for language in LANG.getAll(true) %}
+                    <li><a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=language/change/{{ language.getId }}&url={{ REQUEST.vs() }}">{{ language.getName }} - {{ language.getNative }}</a></li>
+                    {% endfor %}
+                    </ul>
+                </li>
+                {% if ADMIN.isRoot %}
+                <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('admin_mode_swicth',"Chọn chế độ quản trị") }}" class="dropdown-toggle">{{ LANG.t('admin_mode',"Mode") }}</a>
+                    <ul class="dropdown-menu">
+                    <li class="header">{{ LANG.t('admin_mode_choose',"Chọn chế độ quản trị") }}:</li>
+                    <li><a title="{{ LANG.t('admin_mode_normal_title',"Chế độ quản lý bình thường") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/switchmode&mode=normal&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_normal',"Bình thường") }}</a></li>
+                    <li><a title="{{ LANG.t('admin_mode_menu_title',"Chế độ quản menu admin") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/switchmode&mode=adminmenu&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_menu',"Menu admin") }}</a></li>
+                    <li><a title="{{ LANG.t('admin_mode_language_title',"Chế độ quản lý ngôn ngữ") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/switchmode&mode=language&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_language',"Ngôn ngữ") }}</a></li>
+                    <li><a title="{{ LANG.t('admin_mode_permission_title',"Chế độ quản lý phân quyền hệ thống") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/switchmode&mode=permission&url={{ REQUEST.vs }}">{{ LANG.t('admin_mode_permission',"Phân quyền") }}</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+                <!-- Quick permission setup -->
+                {% if ADMIN.hasPermission('permission/add') %}
+                <li class="dropdown">
+                    {% if ADMIN.isPermissionSetup(REQUEST.vs) %}
+                    <a title="{{ LANG.t('global_remove_permission',"Gỡ bỏ đường dẫn này khỏi phân quyền") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=permission/remove&url={{ REQUEST.vs }}"><i class="fa fa-unlock-alt"></i></a>
+                    {% else %}
+                    <a title="{{ LANG.t('global_add_permission',"Thiết lập đường dẫn này vào phân quyền") }}" href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=permission/add&url={{ REQUEST.vs }}"><i class="fa fa-lock"></i></a>
+                    {% endif %}
+                </li>
+                {% endif %}
+                <!-- Helper function -->
+                {% if HELPER.hasContent %}<li class="dropdown"><a title="{{ LANG.t('global_helper_view',"Xem hướng dẫn sử dụng") }}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa fa-question-circle"></i></a></li>
+                {% elseif ADMIN.hasPermission('helper/add') %}<li class="dropdown"><a title="{{ LANG.t('global_no_helper',"Trang này chưa có hướng dẫn sử dụng, bạn muốn tạo nội dung hướng dẫn?") }}" data-toggle="modal" data-target="#modal-helper" href="#"><i class="fa text-red fa-question-circle"></i></a></li>{% endif %}
+                <!-- User Account: style can be found in dropdown.less -->
+                <li class="dropdown user user-menu">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                        <span class="hidden-xs">{{ ADMIN.getFirstName }}</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <!-- Menu Footer-->
+                        <li class="user-footer">
+                            {% if not ADMIN.isRoot %}
+                            <div class="pull-left">
+                                <a href="{{ MODULE_URL }}edit/{{ ADMIN.getId }}" class="btn btn-default btn-flat">{{ LANG.t('admin_myaccount','Tài khoản') }}</a>
+                            </div>
+                            {% endif %}
+                            <div class="pull-right">
+                                <a href="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=admin/logout" class="btn btn-info btn-flat">{{ LANG.t('admin_logout','Thoát') }}</a>
+                            </div>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+</header>
