@@ -1,8 +1,12 @@
 <?php
 /**
  * Class VSFrontpagePublicController
+ * @category Module
+ * @package Frontpage
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSFrontpagePublicController extends VSControllerPublic
 {
     private static $__instance = null;

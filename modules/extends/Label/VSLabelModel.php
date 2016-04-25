@@ -38,7 +38,37 @@ class VSLabelModel extends VSBinaryTree
     {
         parent::__construct();
 
-        $this->_entity    = VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    public function getObjectIds($object, $listLabelIds = array())
+    {
+        if (empty($listLabelIds)) {
+            return array();
+        }
+
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName     = VSModule::parse($className);
+        $this->_loTable = TABLE_PREFIX . 'labels_objects';
+
+        $sqlString = 'SELECT ' . $this->_loTable . '.' . $this->_loPrefix . 'item_id' .
+        ' FROM ' . $this->_loTable .
+        ' WHERE ' . $this->_loPrefix . "object_type='$moduleName'" .
+        ' AND ' . $this->_loPrefix . 'labels_id IN (' . implode(',', $listLabelIds) . ')';
+
+        $results = $this->query($sqlString);
+        $data    = array();
+
+        foreach ($results as $v) {
+            $data[] = $v[$this->_loPrefix . 'item_id'];
+        }
+
+        return $data;
     }
 
     public function getItemLabels($object, $itemId = 0)
@@ -66,7 +96,7 @@ class VSLabelModel extends VSBinaryTree
 
         $labels = array();
         foreach ($results as $data) {
-            $label                       = $this->_entity->init($data);
+            $label                   = $this->_entity->init($data);
             $labels[$label->getId()] = $label;
         }
 
@@ -126,8 +156,8 @@ class VSLabelModel extends VSBinaryTree
         $values   = array();
         foreach ($labelIds as $id) {
             $data[$this->_loPrefix . 'labels_id'] = intval($id);
-            $values                                   = array_merge(array_values($data), $values);
-            $vlString[]                               = "(?,?,?)";
+            $values                               = array_merge(array_values($data), $values);
+            $vlString[]                           = "(?,?,?)";
         }
         $sqlString = "INSERT INTO " . $this->_loTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
         $sqlString .= " VALUES " . implode(",", $vlString);
