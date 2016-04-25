@@ -27,7 +27,7 @@
                 <button type="submit" class="btn btn-primary">{% lang categories_save = 'Lưu' %}</button>
                 <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang categories_cancel = 'Bỏ qua' %}</button>
             </div>
-        </div>
+        </div><!-- .box-header -->
         <div class="box-body">
             <div class="form-group">
                 <label for="categories_title">{% lang categories_title = 'Tiêu đề' %} <small class="label bg-red">{% lang categories_required = 'Bắt buộc' %}</small></label>
