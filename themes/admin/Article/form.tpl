@@ -11,6 +11,7 @@
 {% block body %}
 <div class="col-md-12">
     <!-- Default box -->
+    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}new{%else%}edit{% endif %}" method="post" enctype="multipart/form-data">
     <div class="box">
         <div class="box-header with-border">
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
@@ -24,114 +25,111 @@
                 <button type="submit" class="btn btn-primary">{% lang article_save = 'Lưu' %}</button>
                     <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang article_cancel = 'Bỏ qua' %}</button>
             </div>
-        </div>
-        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}new{%else%}edit{% endif %}" method="post" enctype="multipart/form-data">
-            <div class="box-body">
-                <div class="col-md-9">
-                    <div class="row">
-                        <div class="form-group col-md-6">
-                            <label for="articles_title">{% lang article_title = 'Tiêu đề' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
-                            <input type="text" class="form-control inputSlug" id="articles_title" name="articles_title" placeholder="{% lang noedit article_title_placeholder = "Nhập vào tên bài viết" %}" value="{{ data.getTitle }}">
-                            <p class="help-block">{% lang article_title_help = "Tên bài viết hiển thị trên trang nội dung" %}.</p>
-                        </div>
-                        <div class="form-group col-md-6">
-                            <label for="articles_title_tag">{% lang article_title_tag = 'Thẻ tiêu đề' %}</label>
-                            <input type="text" class="form-control" id="articles_title_tag" name="articles_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
-                            <p class="help-block">{% lang article_titletag_help = "Thẻ tiêu đề &lt;title&gt; hiển thị trên trình duyệt"%}.</p>
-                        </div>
+        </div><!-- .box-header -->
+        <div class="box-body">
+            <div class="col-md-9">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        <label for="articles_title">{% lang article_title = 'Tiêu đề' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
+                        <input type="text" class="form-control inputSlug" id="articles_title" name="articles_title" placeholder="{% lang noedit article_title_placeholder = "Nhập vào tên bài viết" %}" value="{{ data.getTitle }}">
+                        <p class="help-block">{% lang article_title_help = "Tên bài viết hiển thị trên trang nội dung" %}.</p>
                     </div>
-                    <div class="row">
-                        <div class="form-group col-md-6">
-                            <label for="articles_slug">{% lang article_slug = 'SEO link' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
-                            <input type="text" class="form-control returnSlug" id="articles_slug" name="articles_slug" placeholder="{% lang noedit article_seolink_placeholder = "ten-bai-viet" %}" value="{{ data.getSlug }}"/>
-                            <p class="help-block">{% lang article_slug_help = "SEO link tự động thêm hậu tố nếu bị trùng lặp"%}.</p>
-                        </div>
-                        <div class="form-group col-md-6">
-                            <label for="articles_keyword">{% lang article_keyword = 'Từ khóa' %}</label>
-                            <input type="text" class="form-control" id="articles_keyword" name="articles_keyword" placeholder="" value="{{ data.getKeyword }}"/>
-                            <p class="help-block">{% lang article_keyword_help = "Từ khoá cho thẻ meta keywords, thường không được ứng dụng" %}.</p>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="form-group col-md-6">
-                            <label for="articles_intro">{% lang article_intro = 'Giới thiệu ngắn' %}</label>
-                            <textarea rows="3" class="form-control" id="articles_intro" name="articles_intro" placeholder="">{{ data.getIntro }}</textarea>
-                            <p class="help-block">{% lang article_intro_help = "Xuất hiện ở các trang danh sách bài viết" %}.</p>
-                        </div>
-                        <div class="form-group col-md-6">
-                            <label for="articles_description">{% lang article_description = 'Mô tả' %}</label>
-                            <textarea rows="3" class="form-control" id="articles_description" name="articles_description" placeholder="">{{ data.getDescription }}</textarea>
-                            <p class="help-block">{% lang article_description_help = "Mô tả cho meta description, xuất hiện trên Search Engine" %}.</p>
-                        </div>
-                    </div>
-                    {% if hasProduct %}
-                    <div class="form-group">
-                        <label for="list_products">{% lang article_select_product = 'Chọn sản phẩm' %}</label>
-                        <select id="list_products" name="list_products[]" class="form-control" multiple="multiple">
-                        </select>
-                    </div>
-                    {% endif %}
-                    <div class="col-md-12">
-                        <div class="form-group">
-                            <label for="articles_content">{% lang article_content = 'Nội dung' %}</label>
-                            <textarea rows="3" class="form-control vcms-rte" id="articles_content" name="articles_content" placeholder="">{{ data.getContent }}</textarea>
-                        </div>
+                    <div class="form-group col-md-6">
+                        <label for="articles_title_tag">{% lang article_title_tag = 'Thẻ tiêu đề' %}</label>
+                        <input type="text" class="form-control" id="articles_title_tag" name="articles_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
+                        <p class="help-block">{% lang article_titletag_help = "Thẻ tiêu đề &lt;title&gt; hiển thị trên trình duyệt"%}.</p>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <label>{% lang article_publish_time = "Thời gian đăng bài" %}</label>
-                        <div class="radio">
-                            <label>
-                                <input checked type="radio" name="articles_publish" value="0" />
-                                {% if not edit %}{% lang article_publish_immediately = "Ngay lập tức" %}
-                                {% else %}
-                                {{ data.publishedTime }}
-                                {% endif %}
-                            </label>
-                        </div>
-                        <div class="radio">
-                            <label>
-                                <input id="date_choose" type="radio" name="articles_publish" value="1" /> {% lang article_publish_date = "Chọn ngày" %}:
-                            </label>
-                        </div>
-                        <div class="input-group">
-                            <div class="input-group-addon">
-                                <i class="fa fa-calendar"></i>
-                            </div>
-                            <input id="datepicker" value="" type="text" name="articles_start_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
-                        </div>
-                        <div class="input-group bootstrap-timepicker timepicker">
-                            <div class="input-group-addon">
-                                <i class="fa fa-clock-o"></i>
-                            </div>
-                            <input id="timepicker" value="" type="text" name="articles_start_time" class="form-control" />
-                        </div>
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        <label for="articles_slug">{% lang article_slug = 'SEO link' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
+                        <input type="text" class="form-control returnSlug" id="articles_slug" name="articles_slug" placeholder="{% lang noedit article_seolink_placeholder = "ten-bai-viet" %}" value="{{ data.getSlug }}"/>
+                        <p class="help-block">{% lang article_slug_help = "SEO link tự động thêm hậu tố nếu bị trùng lặp"%}.</p>
                     </div>
-                    <div class="form-group">
-                        <label>{% lang article_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
-                        {% set catprefix = 'articles_' %}
-                        {% include 'Category/checklist.tpl' %}
+                    <div class="form-group col-md-6">
+                        <label for="articles_keyword">{% lang article_keyword = 'Từ khóa' %}</label>
+                        <input type="text" class="form-control" id="articles_keyword" name="articles_keyword" placeholder="" value="{{ data.getKeyword }}"/>
+                        <p class="help-block">{% lang article_keyword_help = "Từ khoá cho thẻ meta keywords, thường không được ứng dụng" %}.</p>
                     </div>
-                    {% taginput articles_tags = data.getId %}
-                    <div class="form-group">
-                        <label>{% lang article_status = 'Trạng thái' %}</label>
-                        <div class="checkbox">
-                            <input type="hidden" name="articles_status" value="0">
-                            <input type="checkbox" id="articles_status" name="articles_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
-                        </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        <label for="articles_intro">{% lang article_intro = 'Giới thiệu ngắn' %}</label>
+                        <textarea rows="3" class="form-control" id="articles_intro" name="articles_intro" placeholder="">{{ data.getIntro }}</textarea>
+                        <p class="help-block">{% lang article_intro_help = "Xuất hiện ở các trang danh sách bài viết" %}.</p>
                     </div>
-                    {% include 'File/data.tpl' %}
-                    {#<button type="submit" class="btn btn-primary">{% lang article_save = 'Lưu' %}</button>
-                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang article_cancel = 'Bỏ qua' %}</button>#}
+                    <div class="form-group col-md-6">
+                        <label for="articles_description">{% lang article_description = 'Mô tả' %}</label>
+                        <textarea rows="3" class="form-control" id="articles_description" name="articles_description" placeholder="">{{ data.getDescription }}</textarea>
+                        <p class="help-block">{% lang article_description_help = "Mô tả cho meta description, xuất hiện trên Search Engine" %}.</p>
+                    </div>
+                </div>
+                {% if hasProduct %}
+                <div class="form-group">
+                    <label for="list_products">{% lang article_select_product = 'Chọn sản phẩm' %}</label>
+                    <select id="list_products" name="list_products[]" class="form-control" multiple="multiple">
+                    </select>
+                </div>
+                {% endif %}
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="articles_content">{% lang article_content = 'Nội dung' %}</label>
+                        <textarea rows="3" class="form-control vcms-rte" id="articles_content" name="articles_content" placeholder="">{{ data.getContent }}</textarea>
+                    </div>
                 </div>
             </div>
-            <!-- /.box-body -->
-            {% if data.getId %}<input type="hidden" id="articles_id" name="articles_id" value="{{ data.getId }}" />{% endif %}
-            {% if categoryData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryData.getId }}" />{% endif %}
-        </form>
-    </div>
-    <!-- /.box -->
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>{% lang article_publish_time = "Thời gian đăng bài" %}</label>
+                    <div class="radio">
+                        <label>
+                            <input checked type="radio" name="articles_publish" value="0" />
+                            {% if not edit %}{% lang article_publish_immediately = "Ngay lập tức" %}
+                            {% else %}
+                            {{ data.publishedTime }}
+                            {% endif %}
+                        </label>
+                    </div>
+                    <div class="radio">
+                        <label>
+                            <input id="date_choose" type="radio" name="articles_publish" value="1" /> {% lang article_publish_date = "Chọn ngày" %}:
+                        </label>
+                    </div>
+                    <div class="input-group">
+                        <div class="input-group-addon">
+                            <i class="fa fa-calendar"></i>
+                        </div>
+                        <input id="datepicker" value="" type="text" name="articles_start_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
+                    </div>
+                    <div class="input-group bootstrap-timepicker timepicker">
+                        <div class="input-group-addon">
+                            <i class="fa fa-clock-o"></i>
+                        </div>
+                        <input id="timepicker" value="" type="text" name="articles_start_time" class="form-control" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>{% lang article_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
+                    {% set catprefix = 'articles_' %}
+                    {% include 'Category/checklist.tpl' %}
+                </div>
+                {% taginput articles_tags = data.getId %}
+                <div class="form-group">
+                    <label>{% lang article_status = 'Trạng thái' %}</label>
+                    <div class="checkbox">
+                        <input type="hidden" name="articles_status" value="0">
+                        <input type="checkbox" id="articles_status" name="articles_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
+                    </div>
+                </div>
+                {% include 'File/data.tpl' %}
+                {#<button type="submit" class="btn btn-primary">{% lang article_save = 'Lưu' %}</button>
+                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang article_cancel = 'Bỏ qua' %}</button>#}
+            </div>
+        </div><!-- /.box-body -->
+        {% if data.getId %}<input type="hidden" id="articles_id" name="articles_id" value="{{ data.getId }}" />{% endif %}
+        {% if categoryData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryData.getId }}" />{% endif %}
+    </div><!-- /.box -->
+    </form>
 </div>
 {% endblock %}
 {% block custom_js %}
@@ -168,7 +166,7 @@ $(document).ready(function(){
                     params.page = params.page || 1;
 
                     return {
-                        results: data.items,
+                        results: data,
                         pagination: {
                             more: (params.page * 30) < data.total_count
                         }
@@ -185,29 +183,17 @@ $(document).ready(function(){
 });
 
 function formatProduct (product) {
-    if (product.loading) return product.text;
 
     var markup = "<div class='select2-result-product clearfix'>" +
-    "<div class='select2-result-product__avatar'><img src='" + product.owner.avatar_url + "' /></div>" +
+    "<div class='select2-result-product__avatar'><img src='" + product['image'] + "' /></div>" +
     "<div class='select2-result-product__meta'>" +
-    "<div class='select2-result-product__title'>" + product.full_name + "</div>";
-
-    if (product.description) {
-        markup += "<div class='select2-result-product__description'>" + product.description + "</div>";
-    }
-
-    markup += "<div class='select2-result-product__statistics'>" +
-    "<div class='select2-result-product__forks'><i class='fa fa-flash'></i> " + product.forks_count + " Forks</div>" +
-    "<div class='select2-result-product__stargazers'><i class='fa fa-star'></i> " + product.stargazers_count + " Stars</div>" +
-    "<div class='select2-result-product__watchers'><i class='fa fa-eye'></i> " + product.watchers_count + " Watchers</div>" +
-    "</div>" +
-    "</div></div>";
+    "<div class='select2-result-product__title'>" + product['title'] + "</div>";
 
     return markup;
 }
 
 function formatProductSelection (product) {
-    return product.full_name || product.text;
+    return product['title'];
 }
 </script>
 {% include 'partials/date.picker.tpl' %}

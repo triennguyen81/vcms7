@@ -50,6 +50,8 @@ class VSProductModel extends VSModelBackend
         $this->start();
         parent::setNoCommit();
 
+        $data[$this->_fieldPrefix . 'lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+
         $itemId = parent::add($data);
 
         $labelIds = $data[$this->_fieldPrefix . 'labels'];

@@ -67,7 +67,7 @@ class VSProductBackendController extends VSControllerBackend
 
         array_shift($listLabel); // remove root label
         // array_shift($categories); // remove root category
-
+        $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/index', array(
             'list'       => $list,
             'categories' => $categories,
@@ -128,7 +128,7 @@ class VSProductBackendController extends VSControllerBackend
     public function postSave()
     {
         $product     = $this->__checkEditId();
-        $listFileIds = $this->request->post('hd_file_ids');
+        $listFileIds = $this->request->post('hd_product_file_ids');
         $listFiles   = $this->modelFile->getByListIds($listFileIds);
         $listLabel   = $this->modelLabel->getModuleLabels($this->__labelKey);
         $categories  = $this->categoryModel->getModuleCategories($this->request->vs(0));
@@ -250,8 +250,10 @@ class VSProductBackendController extends VSControllerBackend
                 'title' => $v->getTitle(),
             );
 
-            if (isset($listFiles[$k]) && $listFiles[$k] . getImageUrl()) {
-                $tmp['image'] = $listFiles[$k] . getImageThumbUrl(60, 60);
+            if (isset($listFiles[$k])) {
+                if ($listFiles[$k]->getImageUrl()) {
+                    $tmp['image'] = $listFiles[$k]->getImageThumbUrl(60, 60);
+                }
             }
 
             $data[] = $tmp;

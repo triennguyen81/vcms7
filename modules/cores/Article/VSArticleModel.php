@@ -10,8 +10,8 @@ class VSArticleModel extends VSModelBackend
     protected $_primaryKey     = 'articles_id';
     protected $_fieldPrefix    = 'articles_';
 
-    protected $_coTable     = TABLE_PREFIX . 'categories_objects';
-    protected $_coPrefix    = "categories_objects_";
+    protected $_coTable  = TABLE_PREFIX . 'categories_objects';
+    protected $_coPrefix = "categories_objects_";
 
     private $__lang;
     protected $_multipleCategory = true;
@@ -23,27 +23,28 @@ class VSArticleModel extends VSModelBackend
      * @return boolean
      * @author BabyWolf (Tony Nguyen)
      */
-    public function edit($itemId = 0, $data = array()) {
+    public function edit($itemId = 0, $data = array())
+    {
         $this->_noCommit = true;
-        $itemId = intval($itemId);
+        $itemId          = intval($itemId);
 
         $this->start();
         // Check if modified slug duplicated with others
-        $slug = $data[$this->_fieldPrefix.'slug'];
-        if($this->__hasSlug($slug,$itemId)) {
-            $data[$this->_fieldPrefix.'slug'] = VSPath::getInstance()->doSlug($slug);
+        $slug = $data[$this->_fieldPrefix . 'slug'];
+        if ($this->__hasSlug($slug, $itemId)) {
+            $data[$this->_fieldPrefix . 'slug'] = VSPath::getInstance()->doSlug($slug);
         }
 
-        if(!empty($data[$this->_fieldPrefix.'publish'])) {
-            $inputDatetime = $data[$this->_fieldPrefix.'start_date']." ".$data['hour'].":".$data['minute'].":00";
-            $datetime = VSDatetime::getDateTimeString(
-                VSSetting::s('datetime_datetime_format','d/m/Y H:i:s'),$inputDatetime);
-            $data[$this->_fieldPrefix.'published_at'] = $datetime;
+        if (!empty($data[$this->_fieldPrefix . 'publish'])) {
+            $inputDatetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data['hour'] . ":" . $data['minute'] . ":00";
+            $datetime      = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
+            $data[$this->_fieldPrefix . 'published_at'] = $datetime;
         }
 
         parent::edit($itemId, $data);
 
-        $this->__addTags($itemId, $data[$this->_fieldPrefix.'tags']);
+        $this->__addTags($itemId, $data[$this->_fieldPrefix . 'tags']);
 
         $this->end();
 
@@ -56,8 +57,11 @@ class VSArticleModel extends VSModelBackend
      * @param  string  $tags   - Tag string separated by comma.
      * @author BabyWolf (Tony Nguyen)
      */
-    private function __addTags($itemId=0,$tags="") {
-        if(empty($tags)) return;
+    private function __addTags($itemId = 0, $tags = "")
+    {
+        if (empty($tags)) {
+            return;
+        }
 
         // Adding tags
         $tagModel = VSModel::getInstance()->load('Tag');
@@ -65,17 +69,20 @@ class VSArticleModel extends VSModelBackend
         $tagModel->addTags($this, $itemId, $tags);
     }
 
-    private function __hasSlug($slug = "", $ignoreId=0) {
-        if(empty($slug)) {
-            throw new VSException(__METHOD__." - Slug cannot be empty to check.");
+    private function __hasSlug($slug = "", $ignoreId = 0)
+    {
+        if (empty($slug)) {
+            throw new VSException(__METHOD__ . " - Slug cannot be empty to check.");
         }
 
         $result = $this->count(
-            $this->_fieldPrefix.'slug='.$this->doQuote($slug).
-            (empty($ignoreId)?"":" AND ".$this->_primaryKey."<>".intval($ignoreId))
+            $this->_fieldPrefix . 'slug=' . $this->doQuote($slug) .
+            (empty($ignoreId) ? "" : " AND " . $this->_primaryKey . "<>" . intval($ignoreId))
         );
 
-        if($result > 0) return true;
+        if ($result > 0) {
+            return true;
+        }
 
         return false;
     }
@@ -85,30 +92,32 @@ class VSArticleModel extends VSModelBackend
      * @param  array $data - Data to add.
      * @author BabyWolf (Tony Nguyen)
      */
-    public function add($data = array()) {
+    public function add($data = array())
+    {
         $this->_noCommit = true;
         parent::setNoCommit();
 
         $this->start();
         // Make sure slug won't be duplicated when user input manually
-        $data[$this->_fieldPrefix.'slug'] = VSPath::getInstance()->doSlug($data[$this->_fieldPrefix.'slug']);
+        $data[$this->_fieldPrefix . 'slug'] = VSPath::getInstance()->doSlug($data[$this->_fieldPrefix . 'slug']);
         // Determine author
-        $posterId = VSAdmin::getInstance()->getAuthenticatedAdmin()->getId();
-        $data[$this->_fieldPrefix.'author_id'] = intval($posterId);
+        $posterId                                = VSAdmin::getInstance()->getAuthenticatedAdmin()->getId();
+        $data[$this->_fieldPrefix . 'author_id'] = intval($posterId);
         // Proccess publishing time
-        if(empty($data[$this->_fieldPrefix.'publish'])) {
-            $datetime = date("Y-m-d H:i:s",time());
+        if (empty($data[$this->_fieldPrefix . 'publish'])) {
+            $datetime = date("Y-m-d H:i:s", time());
+        } else {
+            $inputDatetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data['hour'] . ":" . $data['minute'] . ":00";
+            $datetime      = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
         }
-        else {
-            $inputDatetime = $data[$this->_fieldPrefix.'start_date']." ".$data['hour'].":".$data['minute'].":00";
-            $datetime = VSDatetime::getDateTimeString(
-                VSSetting::s('datetime_datetime_format','d/m/Y H:i:s'),$inputDatetime);
-        }
-        $data[$this->_fieldPrefix.'published_at'] = $datetime;
+
+        $data[$this->_fieldPrefix . 'published_at'] = $datetime;
+        $data[$this->_fieldPrefix . 'lang']         = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
         $itemId = parent::add($data);
 
-        $this->__addTags($itemId, $data[$this->_fieldPrefix.'tags']);
+        $this->__addTags($itemId, $data[$this->_fieldPrefix . 'tags']);
 
         $this->end();
 
@@ -155,32 +164,32 @@ class VSArticleModel extends VSModelBackend
 
     public function getAll($dataFilter = array())
     {
-        if(isset($dataFilter['category'])) {
-            if(is_numeric($dataFilter['category'])) {
+        if (isset($dataFilter['category'])) {
+            if (is_numeric($dataFilter['category'])) {
                 return $this->getByCategory($dataFilter['category']);
             }
         }
 
         $elements = array();
         // Get categories
-        $categoryModel = VSModel::getInstance()->load('Category');
-        $categoryObjectModel = VSModel::getInstance()->load($categoryModel,"Object");
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
 
         /**
          * Determine condition
          */
-        $where    = array($this->_fieldPrefix . 'lang' => $this->__lang->getContentLanguage()->getCode());
+        $where = array($this->_fieldPrefix . 'lang' => $this->__lang->getContentLanguage()->getCode());
 
         $requestModule = VSRequest::vs(0);
-        $categories = array();
-        if($this->_entity->hasField('virtual') && !empty($requestModule)) {
-            $where[$this->_fieldPrefix.'virtual'] = $requestModule;
-            $categories = $categoryModel->getModuleCategories($requestModule);
+        $categories    = array();
+        if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
+            $where[$this->_fieldPrefix . 'virtual'] = $requestModule;
+            $categories                             = $categoryModel->getModuleCategories($requestModule);
         }
 
-        if(isset($dataFilter['author'])) {
-            if(is_numeric($dataFilter['author'])) {
-                $where[$this->_fieldPrefix.'author_id'] = intval($dataFilter['author']);
+        if (isset($dataFilter['author'])) {
+            if (is_numeric($dataFilter['author'])) {
+                $where[$this->_fieldPrefix . 'author_id'] = intval($dataFilter['author']);
             }
         }
 
@@ -190,30 +199,32 @@ class VSArticleModel extends VSModelBackend
          * For sorting
          */
         $orderBy = "";
-        $sc = "";
-        if(!empty($dataFilter['sort'])) {
-            if($this->_entity->hasField($dataFilter['sort'])) {
-                $orderBy = $this->_fieldPrefix.$dataFilter['sort'];
+        $sc      = "";
+        if (!empty($dataFilter['sort'])) {
+            if ($this->_entity->hasField($dataFilter['sort'])) {
+                $orderBy = $this->_fieldPrefix . $dataFilter['sort'];
+            } else {
+                $orderBy = $this->_fieldPrefix . 'published_at';
             }
-            else $orderBy = $this->_fieldPrefix.'published_at';
 
-            $order = strtoupper(empty($dataFilter['order'])?" DESC":$dataFilter['order']);
-            if($order == "DESC") $sc = " DESC";
-            else {
+            $order = strtoupper(empty($dataFilter['order']) ? " DESC" : $dataFilter['order']);
+            if ($order == "DESC") {
+                $sc = " DESC";
+            } else {
                 $sc = " ASC";
             }
         }
 
-        $elements['order'] = $orderBy.$sc;
+        $elements['order'] = $orderBy . $sc;
 
         $data     = $this->getPaging($elements);
         $articles = array();
         foreach ($data as $k => $v) {
-            $item                     = clone $this->_entity->init($v);
+            $item                        = clone $this->_entity->init($v);
             $this->items[$item->getId()] = $articles[$item->getId()] = $item;
         }
 
-        $categoryObjectModel->addCategoriesToItems($articles,$categories);
+        $categoryObjectModel->addCategoriesToItems($articles, $categories);
 
         // $this->_items = array_merge($articles, $this->_items);
 
@@ -222,30 +233,30 @@ class VSArticleModel extends VSModelBackend
 
     public function getByCategory($id = 0)
     {
-        $categoryModel = VSModel::getInstance()->load('Category');
-        $categoryObjectModel = VSModel::getInstance()->load($categoryModel,"Object");
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
 
         $requestModule = VSRequest::vs(0);
-        $categories = array();
-        if($this->_entity->hasField('virtual') && !empty($requestModule)) {
+        $categories    = array();
+        if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
             $categories = $categoryModel->getModuleCategories($requestModule);
         }
 
-        $sql = "SELECT a.* FROM ".$this->_tableName." a ".
-            "LEFT JOIN ".$this->_coTable." co ".
-            "ON co.".$this->_coPrefix."item_id = a.".$this->_primaryKey." ".
-            "AND co.".$this->_coPrefix."object_type=".$this->doQuote('Article')." ".
-            "WHERE co.".$this->_coPrefix."categories_id=".intval($id);
+        $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
+        "LEFT JOIN " . $this->_coTable . " co " .
+        "ON co." . $this->_coPrefix . "item_id = a." . $this->_primaryKey . " " .
+        "AND co." . $this->_coPrefix . "object_type=" . $this->doQuote('Article') . " " .
+        "WHERE co." . $this->_coPrefix . "categories_id=" . intval($id);
 
-        $data         = $this->getPagingByCustomSQL($sql);
+        $data = $this->getPagingByCustomSQL($sql);
 
         $articles = array();
         foreach ($data as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
+            $item                     = clone $this->_entity->init($v);
             $articles[$item->getId()] = $item;
         }
 
-        $categoryObjectModel->addCategoriesToItems($articles,$categories);
+        $categoryObjectModel->addCategoriesToItems($articles, $categories);
 
         return $articles;
     }
