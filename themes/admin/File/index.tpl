@@ -4,6 +4,11 @@
 {% block custom_css %}
 	<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.css">
 	{% include 'File/css.tpl' %}
+	<style type="text/css">
+		.sticky-wrapper{
+			float: left
+		}
+	</style>
 {% endblock custom_css %}
 {% block body %}
 <div class="col-md-12">
@@ -24,38 +29,41 @@
 
 	<div class="box box-info">
         <div class="box-header with-border">
-			<div id="sticker" class="btn-group">
-				{% if CALL_FROM == 'form' %}
-					<button id="btn_select_file" type="button" class="btn btn-warning" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}" data-img-url="{{ file.getImageUrl }}">
-						<i class="fa fa-check"></i>
-					</button>
+			<div id="sticker" class="input-group">
+				{% if FILE_DATA_LIMIT > 1 %}
+					<span class="input-group-addon">
+						<input id="chkAllFile" name="chkAll" class="chkAllFile" type="checkbox">
+					</span>
 				{% endif %}
-                {#<button name="action_multi_copy" class="btn btn-info" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_copy_title', "Sao chép file") }}">
-                	<i class="fa fa-copy"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_copy', "Sao chép") }}
-                </button>
-                <button name="action_multi_move" class="btn btn-primary" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_move_title', "Di chuyển file") }}">
-                	<i class="fa fa-cut"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_move', "Di chuyển") }}
-                </button>#}
-                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_button_delete_title', "Xóa hết các mục đã chọn") }}">
-                	<i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}
-                </button>
+				<span class="input-group-btn">
+					{% if CALL_FROM == 'form' %}
+						<button id="btn_select_file" type="button" class="btn btn-warning" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}" data-img-url="{{ file.getImageUrl }}">
+							<i class="fa fa-check"></i>
+						</button>
+					{% endif %}
+	                {#<button name="action_multi_copy" class="btn btn-info" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_copy_title', "Sao chép file") }}">
+	                	<i class="fa fa-copy"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_copy', "Sao chép") }}
+	                </button>
+	                <button name="action_multi_move" class="btn btn-primary" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_move_title', "Di chuyển file") }}">
+	                	<i class="fa fa-cut"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_move', "Di chuyển") }}
+	                </button>#}
+	                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{{ LANG.t('global_button_delete_title', "Xóa hết các mục đã chọn") }}">
+	                	<i class="fa fa-remove"></i> {{ LANG.t('global_button_delete', "Xóa") }}
+	                </button>
+	            </span>
             </div>
 		</div><!-- .box-header -->
 		<form id="form_multi_update_file" method="post" action="{{ MODULE_URL }}MultiUpdate/folder/{{ indexFolder.getId }}/{{ PARAM_URL }}">
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
-					<th>
-						{% if limit > 1 %}
-							<input id="chkAllFile" name="chkAll" class="chkAllFile" type="checkbox">
-						{% endif %}
-					</th>
+					<th></th>
 					<th></th>
 					<th>{{ LANG.t(REQUEST.vs(0) ~ '_name', 'File name') }}</th>
 					<th>{{ LANG.t('global_type', 'Type') }}</th>
 					<th>{{ LANG.t('global_size', 'Size') }}</th>
 					<th>{{ LANG.t('global_date', 'Date') }}</th>
-					<th>{{ LANG.t('global_action', 'Action') }}</th>
+					<th style="width: 200px">{{ LANG.t('global_action', 'Action') }}</th>
 				</tr>
 				{% if not isRoot %}
 					<tr>
@@ -103,7 +111,7 @@
 				{% for file in items %}
 					<tr>
 						<td>
-							{% if limit > 1 %}
+							{% if FILE_DATA_LIMIT > 1 %}
 								<input name="chkId[]" class="chkFile" type="checkbox" value="{{ file.getId }}">
 							{% else %}
 								<input name="chkId" class="chkFile" type="radio" value="{{ file.getId }}">
@@ -127,11 +135,6 @@
 								{% if CALL_FROM == 'rte' %}
 									<a href="#" class="btn btn-warning apply_img" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}" data-img-url="{{ file.getImageUrl }}">
 										<i class="fa fa-check"></i>
-									</a>
-								{% endif %}
-								{% if file.getImageUrl %}
-									<a href="{{ file.getImageUrl }}" class="btn btn-success" data-toggle="lightbox" data-gallery="file_images_btns" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
-										<i class="fa fa-eye"></i>
 									</a>
 								{% endif %}
 								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}delete/{{ file.getId }}/folder/{{ file.getCategoriesId }}/{{ PARAM_URL }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">

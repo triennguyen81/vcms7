@@ -109,7 +109,10 @@ function unBlockPage()
 }
 
 $(document).ready(function() {
-	var vsbox = $('[data-popup="vsbox"]').venobox();
+    var windowHeight = $(window).height();
+	var vsbox = $('[data-popup="vsbox"]').venobox({
+        frameheight: (windowHeight - 80) + 'px'
+    });
 
 	//iCheck for checkbox and radio inputs
     $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({

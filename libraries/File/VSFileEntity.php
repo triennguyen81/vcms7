@@ -72,7 +72,7 @@ class VSFileEntity extends VSEntity
     {
         $ext = $this->getExtension();
 
-        if (in_array($ext, $this->__imageExts)) {
+        if (in_array(strtolower($ext), $this->__imageExts)) {
             $fileName   = $this->getFileName();
             $thumbName  = $this->getFileName("-{$width}x{$height}");
             $folderPath = str_replace('-', DS, $this->getRealFolder());
@@ -104,7 +104,7 @@ class VSFileEntity extends VSEntity
     {
         $ext = $this->getExtension();
 
-        if (in_array($ext, $this->__imageExts)) {
+        if (in_array(strtolower($ext), $this->__imageExts)) {
             $fileName   = $this->getFileName();
             $folderPath = str_replace('-', DS, $this->getRealFolder());
             $folderUrl  = str_replace('-', SLASH, $this->getRealFolder());

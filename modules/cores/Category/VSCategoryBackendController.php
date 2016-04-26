@@ -104,13 +104,13 @@ class VSCategoryBackendController extends VSControllerBackend
         try {
             $data = $this->model->getItem($id);
             $list = $this->model->getModuleCategories($moduleName);
-            $this->view->render('Category/index', array(
+            $this->view->renderWithFile('Category/index', array(
                 'list'        => $list,
                 'data'        => $data,
                 'module'      => $moduleName,
                 'datasetting' => $this->__dataSetting,
                 'edit'        => true,
-            ));
+            ), $id);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to('category/index/' . $moduleName);
