@@ -4,7 +4,7 @@
 	{% if (dataLimit > 1) and showFileResponsive %}
 	<div class="col-lg-4 col-md-6 col-sm-6">
 	{% endif %}
-		<div class="thumbnail{{ file.getData('representative') == 2 ? ' file_representative' }}">
+		<div class="thumbnail{{ file.getData('representative') == 2 or loop.length == 1 ? ' file_representative' }}">
 	        <div class="file_image">
 				{% if file.getImageUrl %}
 					<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
@@ -14,7 +14,7 @@
 					<i class="fa fa-5x {{ listFileTypes[file.getExtension].getIcon }}"></i>
 				{% endif %}
 				<div class="representative">
-					<input name="file_{{ fileObjectType }}_representative" class="rdo_representative" type="radio" class="form-control" value="{{ file.getId }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 ? ' checked="checked"' }} data-object="{{ fileObjectType }}" data-item="{{ fileItemId }}" data-ajax="{{ file.getData('item_id') }}"/>
+					<input name="file_{{ fileObjectType }}_representative" class="rdo_representative" type="radio" class="form-control" value="{{ file.getId }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 or loop.length == 1 ? ' checked="checked"' }} data-object="{{ fileObjectType }}" data-item="{{ fileItemId }}" data-ajax="{{ file.getData('item_id') }}"/>
 					<input name="hd_file_{{ fileObjectType }}_ids[]" type="hidden" value="{{ fid }}" />
 				</div>
 				<div class="remove_data">
