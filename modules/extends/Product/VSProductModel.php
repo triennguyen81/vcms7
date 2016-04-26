@@ -156,4 +156,22 @@ class VSProductModel extends VSModelBackend
         return $products;
     }
 
+    public function searchByTitle($title)
+    {
+        $cleanKeyword = VSString::unicodeAlphaNumeric($title);
+
+        // Prepare query for search
+        $searchSql = 'SELECT ' . $this->_primaryKey . ',' . $this->_fieldPrefix . 'title FROM `' . $this->_tableName . '` WHERE ' .
+        'MATCH(' . $this->_fieldPrefix . 'title) AGAINST("' . $cleanKeyword . '" IN NATURAL LANGUAGE MODE) ' .
+        'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
+
+        $results = $this->query($searchSql);
+        $data    = array();
+
+        foreach ($results as $k => $v) {
+            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
+        }
+
+        return $data;
+    }
 }

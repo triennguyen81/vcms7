@@ -1,6 +1,11 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
+<style type="text/css">
+    .sticky-wrapper{
+        width: 113px
+    }
+</style>
 {% endblock %}
 {% block header %}{% lang article_header = 'Quản lý Bài viết' %}{% endblock %}
 {% block body %}
@@ -14,6 +19,11 @@
                 {% if not edit %}{% lang article_create_title = 'Tạo Bài viết mới' %}
                 {% else %}{% lang article_edit_title = 'Chỉnh sửa Bài viết: ' %} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
+
+            <div id="sticker" class="btn-group pull-right">
+                <button type="submit" class="btn btn-primary">{% lang article_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang article_cancel = 'Bỏ qua' %}</button>
+            </div>
         </div>
         <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}new{%else%}edit{% endif %}" method="post" enctype="multipart/form-data">
             <div class="box-body">
@@ -54,6 +64,13 @@
                             <p class="help-block">{% lang article_description_help = "Mô tả cho meta description, xuất hiện trên Search Engine" %}.</p>
                         </div>
                     </div>
+                    {% if hasProduct %}
+                    <div class="form-group">
+                        <label for="list_products">{% lang article_select_product = 'Chọn sản phẩm' %}</label>
+                        <select id="list_products" name="list_products[]" class="form-control" multiple="multiple">
+                        </select>
+                    </div>
+                    {% endif %}
                     <div class="col-md-12">
                         <div class="form-group">
                             <label for="articles_content">{% lang article_content = 'Nội dung' %}</label>
@@ -105,8 +122,8 @@
                         </div>
                     </div>
                     {% include 'File/data.tpl' %}
-                    <button type="submit" class="btn btn-primary">{% lang article_save = 'Lưu' %}</button>
-                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang article_cancel = 'Bỏ qua' %}</button>
+                    {#<button type="submit" class="btn btn-primary">{% lang article_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang article_cancel = 'Bỏ qua' %}</button>#}
                 </div>
             </div>
             <!-- /.box-body -->
@@ -120,12 +137,78 @@
 {% block custom_js %}
 {% include 'partials/filer.tpl' %}
 {% include 'partials/rte.tpl' %}
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
-$('#date_choose').change(function() {
-    if($(this).is(':checked')) {
-        $('#datepicker').focus();
-    }
+$(document).ready(function(){
+    $('#date_choose').change(function() {
+        if($(this).is(':checked')) {
+            $('#datepicker').focus();
+        }
+    });
+
+    $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+
+    {% if hasProduct %}
+        $('#list_products').select2({
+            ajax: {
+                url: "{{ REQUEST.r }}product/searchByTitle",
+                dataType: 'json',
+                // delay: 250,
+                data: function (params) {
+                    return {
+                        kw: params.term, // search term
+                        page: params.page
+                    };
+                },
+                processResults: function (data, params) {
+                    // parse the results into the format expected by Select2
+                    // since we are using custom formatting functions we do not need to
+                    // alter the remote JSON data, except to indicate that infinite
+                    // scrolling can be used
+                    params.page = params.page || 1;
+
+                    return {
+                        results: data.items,
+                        pagination: {
+                            more: (params.page * 30) < data.total_count
+                        }
+                    };
+                },
+                cache: true
+            },
+            escapeMarkup: function (markup) { return markup; }, // let our custom formatter work
+            minimumInputLength: 1,
+            templateResult: formatProduct, // omitted for brevity, see the source of this page
+            templateSelection: formatProductSelection // omitted for brevity, see the source of this page
+        });
+    {% endif %}
 });
+
+function formatProduct (product) {
+    if (product.loading) return product.text;
+
+    var markup = "<div class='select2-result-product clearfix'>" +
+    "<div class='select2-result-product__avatar'><img src='" + product.owner.avatar_url + "' /></div>" +
+    "<div class='select2-result-product__meta'>" +
+    "<div class='select2-result-product__title'>" + product.full_name + "</div>";
+
+    if (product.description) {
+        markup += "<div class='select2-result-product__description'>" + product.description + "</div>";
+    }
+
+    markup += "<div class='select2-result-product__statistics'>" +
+    "<div class='select2-result-product__forks'><i class='fa fa-flash'></i> " + product.forks_count + " Forks</div>" +
+    "<div class='select2-result-product__stargazers'><i class='fa fa-star'></i> " + product.stargazers_count + " Stars</div>" +
+    "<div class='select2-result-product__watchers'><i class='fa fa-eye'></i> " + product.watchers_count + " Watchers</div>" +
+    "</div>" +
+    "</div></div>";
+
+    return markup;
+}
+
+function formatProductSelection (product) {
+    return product.full_name || product.text;
+}
 </script>
 {% include 'partials/date.picker.tpl' %}
 {% include 'partials/time.picker.tpl' %}

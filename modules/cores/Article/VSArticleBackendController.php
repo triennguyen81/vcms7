@@ -45,8 +45,10 @@ class VSArticleBackendController extends VSControllerBackend
     public function create()
     {
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+
         $this->view->renderWithFile('Article/form', array(
             'categories' => $categories,
+            'hasProduct' => VSModule::checkInstall('product'),
         ));
     }
 

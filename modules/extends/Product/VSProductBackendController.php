@@ -236,4 +236,27 @@ class VSProductBackendController extends VSControllerBackend
         }
         VSRedirect::to('product');
     }
+
+    public function searchByTitle()
+    {
+        $kw           = $this->request->get('kw');
+        $listProducts = $this->model->searchByTitle($kw);
+        $listFiles    = VSFile::getInstance()->getRepresentative('product', array_keys($listProducts));
+        $data         = array();
+
+        foreach ($listProducts as $k => $v) {
+            $tmp = array(
+                'id'    => $v->getId(),
+                'title' => $v->getTitle(),
+            );
+
+            if (isset($listFiles[$k]) && $listFiles[$k] . getImageUrl()) {
+                $tmp['image'] = $listFiles[$k] . getImageThumbUrl(60, 60);
+            }
+
+            $data[] = $tmp;
+        }
+
+        echo json_encode($data);
+    }
 }
