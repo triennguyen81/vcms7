@@ -80,7 +80,17 @@ class VSCategoryBackendController extends VSControllerBackend
         }
 
         try {
-            $id  = $this->model->add($data);
+            $id = $this->model->add($data);
+
+            if ($id) {
+                $listFileIds = $this->request->post('hd_file_category_ids');
+                $listIconIds = $this->request->post('hd_file_category_icon_ids');
+                $fileModel   = VSFile::getInstance();
+
+                $fileModel->addData($listFileIds, 'category', $id);
+                $fileModel->addData($listIconIds, 'category_icon', $id);
+            }
+
             $msg = $this->lang->t('categories_add_success', "Thêm Danh mục mới thành công!");
             $this->setMessage($msg);
             VSRedirect::to('category/index/' . $moduleName);
@@ -105,11 +115,13 @@ class VSCategoryBackendController extends VSControllerBackend
             $data = $this->model->getItem($id);
             $list = $this->model->getModuleCategories($moduleName);
             $this->view->renderWithFile('Category/index', array(
-                'list'        => $list,
-                'data'        => $data,
-                'module'      => $moduleName,
-                'datasetting' => $this->__dataSetting,
-                'edit'        => true,
+                'list'          => $list,
+                'data'          => $data,
+                'module'        => $moduleName,
+                'datasetting'   => $this->__dataSetting,
+                'edit'          => true,
+                'listFiles'     => VSFile::getInstance()->getDataByListIds('category', $id),
+                'listFilesIcon' => VSFile::getInstance()->getDataByListIds('category_icon', $id),
             ), $id);
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -146,6 +158,16 @@ class VSCategoryBackendController extends VSControllerBackend
 
         try {
             $this->model->edit($id, $data);
+
+            if ($id) {
+                $listFileIds = $this->request->post('hd_file_category_ids');
+                $listIconIds = $this->request->post('hd_file_category_icon_ids');
+                $fileModel   = VSFile::getInstance();
+
+                $fileModel->addData($listFileIds, 'category', $id);
+                $fileModel->addData($listIconIds, 'category_icon', $id);
+            }
+
             $msg = sprintf($this->lang->t('categories_edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
             VSRedirect::to('category/index/' . $moduleName);

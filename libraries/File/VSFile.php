@@ -100,7 +100,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
     private function __filterObjectType($objectType)
     {
-        return preg_replace("/[^a-zA-Z0-9]+/", '', $objectType);
+        return preg_replace("/[^a-zA-Z0-9-_]+/", '', $objectType);
     }
 
     public function getAll($cateId)

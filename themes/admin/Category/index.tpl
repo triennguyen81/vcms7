@@ -55,6 +55,7 @@
             {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_icon' , '1') %}
                 {% set fileObjectType = 'category_icon' %}
                 {% set fileSettingGroup = 'category_icon' %}
+                {% set listFiles = listFilesIcon %}
                 {% include "File/data.tpl" %}
             {% endif %}
             <div class="form-group">

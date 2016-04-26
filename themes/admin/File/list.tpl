@@ -1,5 +1,5 @@
 {% set dataLimit = SETTING.s(fileSettingGroup ~ '_file_' ~ fileType ~ '_limit', 1) %}
-<div class="row">
+{{ (dataLimit > 1) and showFileResponsive ? '<div class="row">' }}
 {% for fid,file in listFiles %}
 	{% if (dataLimit > 1) and showFileResponsive %}
 	<div class="col-lg-4 col-md-6 col-sm-6">
@@ -65,4 +65,4 @@
 	{{ loop.index % 2 ? '' : '<div class="clearfix visible-sm-block"></div>' }}
 	{% endif %}
 {% endfor %}
-</div><!-- .row -->
+{{ (dataLimit > 1) and showFileResponsive ? '</div><!-- .row -->' }}
