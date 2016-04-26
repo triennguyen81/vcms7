@@ -164,13 +164,13 @@ class VSImage
         }
     }
 
-    public function makeThumb($imagePath, $width = 0, $height = 0, $savePath = '')
+    public function makeThumb($imagePath, $savePath = '', $width = 0, $height = 0, $method = 0, $bgColor = '#fff')
     {
         if (is_file($imagePath) && file_exists($imagePath)) {
             $this->__objImg->source_path = $imagePath;
             $this->__objImg->target_path = $savePath;
 
-            if ($this->__objImg->resize($width, $height, ZEBRA_IMAGE_BOXED, -1)) {
+            if ($this->__objImg->resize($width, $height, $method, $bgColor)) {
                 return true;
             }
 

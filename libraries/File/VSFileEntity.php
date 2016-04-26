@@ -92,7 +92,7 @@ class VSFileEntity extends VSEntity
                 return $imgThumbUrl;
             }
 
-            if (VSImage::getInstance()->makeThumb($imgPath, $width, $height, $imgThumbPath)) {
+            if (VSImage::getInstance()->makeThumb($imgPath, $imgThumbPath, $width, $height)) {
                 return $imgThumbUrl;
             }
         }
