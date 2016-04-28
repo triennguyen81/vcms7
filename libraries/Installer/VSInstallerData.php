@@ -1221,15 +1221,15 @@ class VSInstallerData
         return $this;
     }
 
-    public function setDouble()
+    public function setDouble($limit="9,6")
     {
-        $this->setType(null, 'DOUBLE');
+        $this->setType($limit, 'DOUBLE');
         return $this;
     }
 
-    public function setFloat()
+    public function setFloat($limit="9,6")
     {
-        $this->setType(null, 'FLOAT');
+        $this->setType($limit, 'FLOAT');
         return $this;
     }
 
