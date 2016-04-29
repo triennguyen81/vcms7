@@ -6,8 +6,8 @@
 <div class="col-md-12">
     <div class="box box-info">
         <div class="box-header">
-            <form action="{{ MODULE_URL }}search" class="pull-left form-inline">
-                <input id="search_title" name="title" type="text" class="form-control" placeholder="{% lang noedit products_search_title_placeholder = 'Nhập vào tiêu đề' %}" />
+            <form action="{{ MODULE_URL }}search" method="post" class="pull-left form-inline">
+                <input id="search_title" name="kw" type="text" class="form-control" placeholder="{% lang noedit products_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ searchKeyword }}" />
                 <select name="cate" class="form-control">
                 {% for row in categories %}
                     {% set listyle = row.getLevel > 0 ? ' style="padding-left: ' ~ (row.getLevel*19) ~ 'px;"' %}

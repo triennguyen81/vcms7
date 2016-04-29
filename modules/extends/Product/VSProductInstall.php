@@ -63,7 +63,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex('title')->fullText()
             ->addIndex('slug')->unique()
             ->addTable('products_objects')
-            ->addColumn('products_id')->setInt(11)->unsigned()
+            ->addColumn('products_id')->setInt(11)->notNull()->unsigned()
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến sản phẩm')
             ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến sản phẩm')
             ->addIndex(array('products_id', 'object_type', 'item_id'))->unique()

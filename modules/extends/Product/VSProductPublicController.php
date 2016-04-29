@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Class VSProductPublicController
  * @author Nam Nguyen (nam.nv@vietsol.net)
@@ -6,101 +7,174 @@
 
 class VSProductPublicController extends VSControllerPublic
 {
+
     private static $__instance = null;
+
     public $model;
+
+    private $__labelKey = 'productproperties';
 
     /**
      * GetInstance
      * @return $__instance
      */
+
     public static function getInstance()
     {
+
         if (null === self::$__instance) {
+
             self::$__instance = new self();
+
         }
 
         return self::$__instance;
+
     }
 
     public function __construct()
     {
+
         parent::__construct();
+
         $this->model         = VSModel::getInstance()->load("Product");
-        $this->modelCategory = VSModel::getInstance()->load("Category");
+        $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        $this->modelLabel    = VSModel::getInstance()->load('Label');
+        $this->modelFile     = VSFile::getInstance();
+
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
+
     }
+
     public function index()
     {
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
+        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_nav"));
+        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_nav"));
 
-        $products = $this->model->getAll();      
+        $newests    = $this->model->getProductByLabel('Product', 6);
+        $promotions = $this->model->getProductByLabel('Product', 5);
+        $sales      = $this->model->getProductByLabel('Product', 7);
+        $keys       = array_merge(array_keys($newests), array_keys($promotions), array_keys($sales));
+        $listFiles  = $this->modelFile->getRepresentative('product', $keys);
+
         $this->view->make(array(
-            'list' => $products,
+            'newests'    => $newests,
+            'promotions' => $promotions,
+            'sales'      => $sales,
+            'listFiles'  => $listFiles,
         ));
-
     }
+
     public function category()
     {
-        $slug = $this->request->vs(2);
+        $id = $this->request->vs(2);
 
-        $products = $this->modelCategory->getItemsBySlug("Product", $slug);
-        $items    = array();
+        $category = $this->categoryModel->getItem($id);
 
-        foreach ($products as $key => $row) {
-            $items[] = $row['categories_objects_item_id'];
+        $products = $this->model->getByCategory(array($id), 10);
+
+        if (VSSetting::s('global_show_breadcrumb', 1)) {
+
+            $this->view->setTitle($category->getTitle());
+
+            $this->view->setTitleTag($category->getTitleTag());
+
+            $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
+
         }
-
-        $products = array();
-        foreach ($items as $key => $row) {
-            $products[] = $this->model->getItem($row);
-        }
+        $productIds = array_keys($products);
+        $listFiles  = VSFile::getInstance()->getRepresentative('Product', $productIds);
 
         $this->view->make(array(
-            'list' => $products,
+
+            'list'      => $products,
+            'cate'      => $category,
+            'listFiles' => $listFiles,
+
         ));
+
     }
 
     public function detail()
     {
+
         $id = $this->request->vs(2);
 
         try {
+
             $data = $this->model->getItem($id);
-            //s($data);exit;
+
+            $cate = $data->getCategories();
+            $keys = array();
+            foreach ($cate as $ct) {
+                $keys[] = $ct->getId();
+            }
+
+            $relatedProducts = $this->model->getByCategory($keys, 10);
+
+            $ids       = array_keys($relatedProducts);
+            $listFiles = VSFile::getInstance()->getRepresentative('Product', $ids);
 
             $this->view->make(array(
-                'data' => $data,
+                'data'            => $data,
+                'listFiles'       => $listFiles,
+                'relatedProducts' => $relatedProducts,
             ));
+
         } catch (VSException $e) {
+
             $this->setErrors($e->message());
+
             VSRedirect::to('/');
+
         }
+
     }
+
     public function getRecent($categoryId = 0, $limit = 15)
     {
+
         if (empty($limit)) {
+
             $limit = VSSetting::s('product_recent_limit', 15);
+
         }
 
         $limit = intval($limit);
 
         $where = array(
+
             $this->_fieldPrefix . 'lang'   => $this->__lang->getLanguage()->getCode(),
+
             $this->_fieldPrefix . 'status' => 1,
+
         );
 
         // $categoryId = intval($categoryId);
+
         // if(!empty($categoryId)) {
+
         //     $where[$this->_fieldPrefix.'categories_id'] = $categoryId;
+
         // }
 
-        $data     = $this->get(array(), $where, "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,' . $limit);
+        $data = $this->get(array(), $where, "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,' . $limit);
+
         $products = array();
+
         foreach ($data as $k => $v) {
-            $item                     = clone $this->_entity->init($v);
+
+            $item = clone $this->_entity->init($v);
+
             $products[$item->getId()] = $item;
+
         }
 
         $this->_items = array_merge($products, $this->_items);
 
         return $products;
+
     }
+
 }
