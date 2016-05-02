@@ -71,14 +71,17 @@ class VSLoad
         return self::$__instance;
     }
 
-    public function load($className = null, $classPath = null) {
-        if (empty($className) && empty($classPath))
-            throw new Exception(__CLASS__."::".__FUNCTION__." - Class name or path not found: ".__LINE__);
+    public function load($className = null, $classPath = null)
+    {
+        if (empty($className) && empty($classPath)) {
+            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Class name or path not found: " . __LINE__);
+        }
 
         $this->setClassName($className);
         $this->setClassPath($classPath);
-        if(!isset($this->__loadedClasses[$className]))
+        if (!isset($this->__loadedClasses[$className])) {
             $this->__loadedClasses[$className] = $this->__initInstance();
+        }
 
         return $this->__loadedClasses[$className];
     }

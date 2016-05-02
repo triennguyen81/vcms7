@@ -10,13 +10,14 @@ class VSLanguageItemModel extends VSLanguageItem
         parent::__construct();
     }
 
-    public function deleteLanguage($language) {
+    public function deleteLanguage($language)
+    {
         // Starting transaction
         $this->start();
         // First deleting all items matched with specified language id in database
-        $result = $this->massDelete(array($this->_fieldPrefix.'languages_id' => $language->getId()));
+        $result = $this->massDelete(array($this->_fieldPrefix . 'languages_id' => $language->getId()));
 
-        if($result === false) {
+        if ($result === false) {
             $this->back();
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình xoá tất cả items của ngôn ngữ",
@@ -25,12 +26,11 @@ class VSLanguageItemModel extends VSLanguageItem
         }
 
         // Now deleting language folder
-        $adminLangPath = VS_LANG_PATH.'admin'.DS.$language->getCode();
-        $publicLangPath = VS_LANG_PATH.'public'.DS.$language->getCode();
+        $adminLangPath  = VS_LANG_PATH . 'admin' . DS . $language->getCode();
+        $publicLangPath = VS_LANG_PATH . 'public' . DS . $language->getCode();
 
-
-        if(file_exists($adminLangPath)) {
-            if(!VSDir::remove($adminLangPath)) {
+        if (file_exists($adminLangPath)) {
+            if (!VSDir::remove($adminLangPath)) {
                 $this->back();
                 throw new VSException(
                     "Có lỗi xảy ra trong quá trình xoá thư mục ngôn ngữ admin",
@@ -39,8 +39,8 @@ class VSLanguageItemModel extends VSLanguageItem
             }
         }
 
-        if(file_exists($publicLangPath)) {
-            if(!VSDir::remove($publicLangPath)) {
+        if (file_exists($publicLangPath)) {
+            if (!VSDir::remove($publicLangPath)) {
                 $this->back();
                 throw new VSException(
                     "Có lỗi xảy ra trong quá trình xoá thư mục ngôn ngữ public",
@@ -52,51 +52,55 @@ class VSLanguageItemModel extends VSLanguageItem
         $this->end();
     }
 
-    public function searchValue($keyword,$langType) {
-        $langType = $langType=='admin'?0:1;
+    public function searchValue($keyword, $langType)
+    {
+        $langType = $langType == 'admin' ? 0 : 1;
 
-        $items = $this->search($keyword,array('value'),array('type' => $langType));
+        $items = $this->search($keyword, array('value'), array('type' => $langType));
 
         $langItems = array();
-        foreach($items as $item) {
+        foreach ($items as $item) {
             $langItems[$item->getKey()][$item->getLanguagesId()] = $item->getValue();
         }
 
         return $langItems;
     }
 
-    public function deleteItem($key, $langType, $language) {
-        $this->_langPath = VS_LANG_PATH . $langType . DS . strtolower($language->getCode()) . DS;
-        $this->_langType = $langType;
+    public function deleteItem($key, $langType, $language)
+    {
+        $this->_langPath   = VS_LANG_PATH . $langType . DS . strtolower($language->getCode()) . DS;
+        $this->_langType   = $langType;
         $this->_languageId = $language->getId();
 
         return $this->removeKey($key);
     }
 
-    public function getItemById($langItemId=0) {
-        if(empty($langItemId)) {
-            throw new VSException(__CLASS__."::".__FUNCTION__." - Language item id must be specified to get it");
+    public function getItemById($langItemId = 0)
+    {
+        if (empty($langItemId)) {
+            throw new VSException(__CLASS__ . "::" . __FUNCTION__ . " - Language item id must be specified to get it");
         }
 
-        $langItemData = $this->get(array(),array(
-            $this->_primaryKey => $langItemId
+        $langItemData = $this->get(array(), array(
+            $this->_primaryKey => $langItemId,
         ));
 
-        if(empty($langItemData)) {
-            VSDebug::log(__CLASS__."::".__FUNCTION__." - There is no item with specified id");
+        if (empty($langItemData)) {
+            VSDebug::logError(__CLASS__ . "::" . __FUNCTION__ . " - There is no item with specified id");
             return;
         }
 
-        $langItem = $this->_entity->init(current($langItemData));
+        $langItem                          = $this->_entity->init(current($langItemData));
         $this->_items[$langItem->getKey()] = $langItem;
 
         return $langItem;
     }
 
-    public function saveItem($langItemKey, $langItemValue, $langType, $language) {
+    public function saveItem($langItemKey, $langItemValue, $langType, $language)
+    {
         $this->_langPath = VS_LANG_PATH . $langType . DS . strtolower($language->getCode()) . DS;
 
-        return $this->set($langItemKey,$langItemValue,$language->getId(),$langType);
+        return $this->set($langItemKey, $langItemValue, $language->getId(), $langType);
     }
 
     /**
@@ -105,17 +109,18 @@ class VSLanguageItemModel extends VSLanguageItem
      * @param $langType - Admin or public type.
      * @return array - group of lang items.
      */
-    public function getGroups($languageId,$langType) {
-        if(empty($languageId) || is_null($langType)) {
-            throw new VSException(__METHOD__." - Language id and language type must be specified to get language group");
+    public function getGroups($languageId, $langType)
+    {
+        if (empty($languageId) || is_null($langType)) {
+            throw new VSException(__METHOD__ . " - Language id and language type must be specified to get language group");
         }
 
-        $groupData = $this->get(array('DISTINCT('.$this->_fieldPrefix."group) as groupName"),array(
-            $this->_fieldPrefix."languages_id"  => $languageId,
-            $this->_fieldPrefix."type"          => $langType
-        ), "ORDER BY ".$this->_fieldPrefix."group");
+        $groupData = $this->get(array('DISTINCT(' . $this->_fieldPrefix . "group) as groupName"), array(
+            $this->_fieldPrefix . "languages_id" => $languageId,
+            $this->_fieldPrefix . "type"         => $langType,
+        ), "ORDER BY " . $this->_fieldPrefix . "group");
 
-        if(empty($groupData)) {
+        if (empty($groupData)) {
             throw new VSException(
                 "Chưa có group nào được khởi tạo cho ngôn ngữ",
                 'language_no_group'
@@ -123,7 +128,7 @@ class VSLanguageItemModel extends VSLanguageItem
         }
 
         $groups = array();
-        foreach($groupData as $group) {
+        foreach ($groupData as $group) {
             $groups[] = $group['groupName'];
         }
 

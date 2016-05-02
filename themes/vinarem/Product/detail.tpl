@@ -1,7 +1,11 @@
 {% extends 'layout.tpl' %}
 
 {% block custom_css %}
-
+<style type="text/css">
+#html5-watermark {
+   display: none !important
+}
+</style>
 {% endblock custom_css %}
 
 {% block body %}
@@ -128,23 +132,19 @@
 </section>
 
 
-{% endblock %}
+{% endblock body %}
 
 {% block custom_js %}
-<style type="text/css">
-#html5-watermark {
-   display: none !important
-}
-</style>
-
 <script type="text/javascript">
-
+$(document).ready(function(){
     $('#content-product >h3').click(function(){
         $(this).parent().find('.editor').slideToggle(300);
     });
+
     $('#policy >h3').click(function(){
         $(this).parent().find('.editor').slideToggle(300);
     });
+});
 </script>
 {% endblock custom_js %}
 

@@ -43,7 +43,7 @@ class VSModuleEntity extends VSEntity
 
     public function isCore()
     {
-        $coreModules    = VSModule::getCores();
+        $coreModules = VSModule::getCores();
 
         if (in_array($this->getClass(), $coreModules)) {
             return true;
@@ -151,7 +151,7 @@ class VSModuleEntity extends VSEntity
     public function setDescription($description = "")
     {
         if (!$this->getClass()) {
-            VSDebug::log(__CLASS__ . "::" . __FUNCTION__ . " - Class must be set before setting description: " . __LINE__);
+            VSDebug::logError(__CLASS__ . "::" . __FUNCTION__ . " - Class must be set before setting description: " . __LINE__);
             return;
         }
 
