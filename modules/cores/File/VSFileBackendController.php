@@ -257,7 +257,7 @@ class VSFileBackendController extends VSControllerBackend
                         mkdir($filesDir, 0777, true); // create files folders
                     }
 
-                    $filesPath = $filesDir . $fileNameSafe;
+                    $filesPath = $filesDir . $dataFiles['files_name'] . '.' . $dataFiles['files_extension'];
 
                     // if file name has exists then rename file name with timestamp suffix
                     if (is_file($filesPath) && file_exists($filesPath)) {

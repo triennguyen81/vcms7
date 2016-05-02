@@ -163,8 +163,8 @@ class VSProductModel extends VSModelBackend
         $cleanKeyword = VSString::unicodeAlphaNumeric($title);
 
         // Prepare query for search
-        $searchSql = 'SELECT ' . $this->_primaryKey . ',' . $this->_fieldPrefix . 'title FROM `' . $this->_tableName . '` WHERE ' .
-        'MATCH(' . $this->_fieldPrefix . 'title) AGAINST("' . $cleanKeyword . '" IN NATURAL LANGUAGE MODE) ' .
+        $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ' .
+        $this->_fieldPrefix . 'title LIKE "%' . $cleanKeyword . '%" ' .
         'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
 
         $results = $this->query($searchSql);

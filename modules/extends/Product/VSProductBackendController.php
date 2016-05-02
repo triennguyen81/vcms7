@@ -67,7 +67,7 @@ class VSProductBackendController extends VSControllerBackend
         array_shift($listLabel); // remove root label
 
         if ($searchKw) {
-            $list = $this->model->search($searchKw);
+            $list = $this->model->searchByTitle($searchKw);
         } else {
             $list = $this->model->getAll();
         }
