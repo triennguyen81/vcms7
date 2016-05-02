@@ -7,11 +7,8 @@
 
 class VSProductPublicController extends VSControllerPublic
 {
-
     private static $__instance = null;
-
     public $model;
-
     private $__labelKey = 'productproperties';
 
     /**
@@ -21,20 +18,15 @@ class VSProductPublicController extends VSControllerPublic
 
     public static function getInstance()
     {
-
         if (null === self::$__instance) {
-
             self::$__instance = new self();
-
         }
 
         return self::$__instance;
-
     }
 
     public function __construct()
     {
-
         parent::__construct();
 
         $this->model         = VSModel::getInstance()->load("Product");
@@ -43,7 +35,6 @@ class VSProductPublicController extends VSControllerPublic
         $this->modelFile     = VSFile::getInstance();
 
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
-
     }
 
     public function index()
@@ -98,11 +89,9 @@ class VSProductPublicController extends VSControllerPublic
 
     public function detail()
     {
-
         $id = $this->request->vs(2);
 
         try {
-
             $data = $this->model->getItem($id);
 
             $cate = $data->getCategories();
@@ -114,11 +103,13 @@ class VSProductPublicController extends VSControllerPublic
             $relatedProducts = $this->model->getByCategory($keys, 10, $id);
             $ids             = array_merge(array_keys($relatedProducts), array($id));
             $listFiles       = VSFile::getInstance()->getRepresentative('product', $ids);
-            // ddd($listFiles);
+            $listMadeIn      = $this->modelLabel->getLabelChildren(10); // Label xuat xu
+
             $this->view->make(array(
                 'data'            => $data,
                 'listFiles'       => $listFiles,
                 'relatedProducts' => $relatedProducts,
+                'listMadeIn'      => $listMadeIn,
             ));
 
         } catch (VSException $e) {

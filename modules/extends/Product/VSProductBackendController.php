@@ -170,7 +170,7 @@ class VSProductBackendController extends VSControllerBackend
                 $productLabels[] = $productSpecial[$v['special']];
             }
             if ($productManufacture[$v['special']]) {
-                $productManufacture[] = $productManufacture[$v['special']];
+                $productLabels[] = $productManufacture[$v['special']];
             }
             if ($v['stock_status'] == 'Còn hàng') {
                 $productLabels[] = 9;
@@ -221,7 +221,7 @@ class VSProductBackendController extends VSControllerBackend
         $product    = $this->__checkEditId();
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
-
+        ddd($product);
         array_shift($listLabel); // remove root label
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));

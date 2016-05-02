@@ -1,84 +1,56 @@
 <?php
-
 /**
  * Class VSProductModel
  */
 
 class VSProductPublicModel extends VSModelBackend
 {
-
-    private static $__instance = null;
-
-    protected $_tableName = TABLE_PREFIX . 'products';
-
-    protected $_primaryKey = 'products_id';
-
-    protected $_fieldPrefix = 'products_';
-
+    private static $__instance   = null;
+    protected $_tableName        = TABLE_PREFIX . 'products';
+    protected $_primaryKey       = 'products_id';
+    protected $_fieldPrefix      = 'products_';
     protected $_multipleCategory = true;
-
-    private $__data = array();
-
+    private $__data              = array();
     private $__labelModel;
-
-    protected $_coTable = TABLE_PREFIX . 'categories_objects';
-
+    protected $_coTable  = TABLE_PREFIX . 'categories_objects';
     protected $_coPrefix = "categories_objects_";
 
     /**
-
      * GetInstance
-
      * @return $__instance
-
      */
 
     public static function getInstance()
     {
-
         if (null === self::$__instance) {
-
             self::$__instance = new self();
-
         }
 
         return self::$__instance;
-
     }
 
     public function __construct()
     {
-
         parent::__construct();
 
-        $this->_entity = VSEntity::getInstance()->load($this);
-
+        $this->_entity      = VSEntity::getInstance()->load($this);
         $this->__labelModel = VSModel::getInstance()->load('Label');
-
     }
 
     private function __addLabels($itemId, $labelIds)
     {
-
         try {
-
             $this->__labelModel->setNoCommit();
-
             $this->__labelModel->addLabels($this, $itemId, $labelIds);
-
         } catch (VSException $e) {
-
             $this->back();
-
             throw $e;
-
         }
-
     }
 
     public function getProductByLabel($object, $key, $limit = 8)
     {
-        $listLabel = $this->__labelModel->getItemLabels($object, $key);
+        $listLabel = $this->__labelModel->getObjectIds($object, array($key));
 
         if (empty($listLabel)) {
             return array();
@@ -99,87 +71,31 @@ class VSProductPublicModel extends VSModelBackend
         return $products;
     }
 
-    public function add($data = array())
+    /*public function getAllOld()
     {
+    $selectQuery = 'SELECT * FROM `vnr_products`'
+    . ' LEFT JOIN `vnr_product_langs` ON `vnr_products`.id = `vnr_product_langs`.product_id';
 
-        // Beginning transaction
-
-        $this->start();
-
-        parent::setNoCommit();
-
-        $itemId = parent::add($data);
-
-        $labelIds = $data[$this->_fieldPrefix . 'labels'];
-
-        if (!empty($labelIds)) {
-
-            $this->__addLabels($itemId, $labelIds);
-
-        }
-
-        $this->end();
-
-        return $itemId;
-
-    }
-
-    public function edit($id = 0, $data = array())
-    {
-
-        // Beginning transaction
-
-        $this->start();
-
-        parent::setNoCommit();
-
-        parent::edit($id, $data);
-
-        $labelIds = $data[$this->_fieldPrefix . 'labels'];
-
-        $this->__addLabels($id, $labelIds);
-
-        $this->end();
-
-        return true;
-
-    }
-
-    public function getAllOld()
-    {
-
-        $selectQuery = 'SELECT * FROM `vnr_products`'
-
-            . ' LEFT JOIN `vnr_product_langs` ON `vnr_products`.id = `vnr_product_langs`.product_id';
-
-        return $this->query($selectQuery);
-
-    }
+    return $this->query($selectQuery);
+    }*/
 
     public function getItem($id = 0, $reload = false)
     {
-
-        $item = parent::getItem($id, $reload);
-
+        $item   = parent::getItem($id, $reload);
         $labels = $this->__labelModel->getItemLabels($this, $item->getId());
 
         $item->addLabels($labels);
 
         return $item;
-
     }
 
     public function getAll($active = false)
     {
-
         $elements = array();
-
-        $where = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $where    = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
         if ($active) {
-
             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-
         }
 
         $elements['where'] = $where;
@@ -187,15 +103,11 @@ class VSProductPublicModel extends VSModelBackend
         $data = $this->getPaging($elements);
 
         foreach ($data as $k => $v) {
-
-            $item = clone $this->_entity->init($v);
-
+            $item                         = clone $this->_entity->init($v);
             $this->__data[$item->getId()] = $item;
-
         }
 
         return $this->__data;
-
     }
 
     public function getIdProduct($categoryId = '', $limit = '')

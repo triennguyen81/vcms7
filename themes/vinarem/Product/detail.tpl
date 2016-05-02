@@ -33,16 +33,28 @@
                                     <td><span>{{data.getTitle}}</span></td>
                                 </tr>
                                 <tr>
-                                    <td>{{ LANG.t('product_orgin','Xuất xứ') }}</td>
-                                    <td>Nhật bản</td>
-                                </tr>
-                                <tr>
                                     <td>{{ LANG.t('product_code','Mã sản phẩm') }}</td>
                                     <td>{{data.getCode}}</td>
                                 </tr>
                                 <tr>
+                                    <td>{{ LANG.t('product_orgin','Xuất xứ') }}</td>
+                                    <td>
+                                        {% for lb,mi in listMadeIn %}
+                                            {% if data.isInLabel(lb) %}
+                                                {{ mi.getTitle }}<br/>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+                                <tr>
                                     <td>{{ LANG.t('product_status','Tình trạng') }}</td>
-                                    <td>Còn hàng</td>
+                                    <td>
+                                        {% if data.isInLabel(9) %}
+                                            {% lang product_in_stock = 'Còn hàng' %}
+                                        {% else %}
+                                            {% lang product_out_stock = 'Hết hàng' %}
+                                        {% endif %}
+                                    </td>
                                 </tr>
                             </table>
                             <h4 id="h4info">Thông tin liên hệ</h4>
