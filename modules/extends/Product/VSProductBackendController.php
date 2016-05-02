@@ -67,7 +67,12 @@ class VSProductBackendController extends VSControllerBackend
         array_shift($listLabel); // remove root label
 
         if ($searchKw) {
-            $list = $this->model->searchByTitle($searchKw);
+            try {
+                $list = $this->model->searchByTitle($searchKw);
+            } catch (VSException $e) {
+                $this->setErrors($e->message());
+                $list = array();
+            }
         } else {
             $list = $this->model->getAll();
         }
@@ -221,10 +226,11 @@ class VSProductBackendController extends VSControllerBackend
         $product    = $this->__checkEditId();
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
-        ddd($product);
+
         array_shift($listLabel); // remove root label
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
+        $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
             'categories' => $categories,
             'labels'     => $listLabel,
@@ -375,8 +381,40 @@ class VSProductBackendController extends VSControllerBackend
     {
         $kw = $this->request->post('kw');
 
-        VSSessionFlash::set('product_search_keyword', $kw);
+        VSSession::set('product_search_keyword', $kw);
 
-        VSRedirect::to('product');
+        VSRedirect::to(VSRequest::vs(0) . '/searching');
+    }
+
+    public function searching()
+    {
+        $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $searchKw   = VSSession::get('product_search_keyword');
+
+        array_shift($listLabel); // remove root label
+
+        try {
+            $data = $this->model->searchByTitle($searchKw);
+
+            if ($data['total']) {
+                $this->setMessage(sprintf($this->lang->t('product_search_success', 'Tìm được %d sản phẩm.'), $data['total']));
+            } else {
+                $this->setMessage($this->lang->t('product_find_not_found', 'Không có sản phẩm nào phù hợp với yêu cầu tìm kiếm.'));
+            }
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $paging = $this->model->getPagingElements();
+
+        $this->view->renderWithFile('Product/index', array(
+            'list'          => $data['list'],
+            'categories'    => $categories,
+            'paging'        => $paging,
+            'labels'        => $listLabel,
+            'searchKeyword' => $searchKw,
+            'listFiles'     => $this->modelFile->getRepresentative('product', array_keys($data['list'])),
+        ));
     }
 }

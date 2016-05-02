@@ -160,18 +160,55 @@ class VSProductModel extends VSModelBackend
 
     public function searchByTitle($title)
     {
-        $cleanKeyword = VSString::unicodeAlphaNumeric($title);
+        if (strlen($title) < 3) {
+            throw new VSException(
+                'Từ khoá tìm kiếm phải có ít nhất 3 ký tự',
+                'product_search_keyword_length_error'
+            );
+        }
 
-        // Prepare query for search
-        $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ' .
-        $this->_fieldPrefix . 'title LIKE "%' . $cleanKeyword . '%" ' .
+        $totalRow  = 0;
+        $arrayBind = array("%{$title}%");
+        $selectSql = 'SELECT * FROM ';
+        $countSql  = 'SELECT COUNT(' . $this->_primaryKey . ') as total FROM ';
+        $searchSql = '`' . $this->_tableName . '` WHERE ' .
+        $this->_fieldPrefix . 'title LIKE ? ' .
         'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
 
-        $results = $this->query($searchSql);
-        $data    = array();
+        // Identify start row
+        if ($pageSize = VSSetting::s(VSRequest::vs(0) . '_default_pagesize', 15)) {
+            $currentPage = intval(VSRequest::get('page'));
+            if ($currentPage < 1) {
+                $currentPage = 1;
+            }
+
+            $startRow = ($currentPage - 1) * $pageSize;
+            // Counting results
+            $countResult = $this->query($countSql . $searchSql, $arrayBind);
+            $totalRow    = $countResult[0]['total'];
+            // Reset naughty start row
+            if ($startRow > $totalRow) {
+                $startRow = $totalRow - $pageSize;
+            }
+
+            if ($startRow < 0) {
+                $startRow = 0;
+            }
+            // Setting start row and limit record set
+            $searchSql .= " LIMIT {$startRow},{$pageSize}";
+            // Build paging
+            $paging                = VSPaging::getInstance();
+            $this->_pagingElements = $paging->build($totalRow, $pageSize);
+        }
+
+        $results = $this->query($selectSql . $searchSql, $arrayBind);
+        $data    = array(
+            'list'  => array(),
+            'total' => $totalRow,
+        );
 
         foreach ($results as $k => $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
+            $data['list'][$v[$this->_primaryKey]] = clone $this->_entity->init($v);
         }
 
         return $data;
