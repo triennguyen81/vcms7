@@ -29,7 +29,7 @@
 								<div class="col-md-3 col-sm-4">
 									<div class="item">
 										<a href="{{promotion.getItemSlug}}">
-											<img class="img-responsive" src="{{ listFiles[promotion.getId].getImageUrl }}">
+											<img class="img-responsive" src="{{ listFiles[promotion.getId].getImageThumbUrl(600, 400) }}">
 											<h3>{{ promotion.getTitle }}{{promotion.getLabels}}</h3>
 										</a>
 									</div>

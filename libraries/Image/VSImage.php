@@ -185,10 +185,10 @@ class VSImage
                     VSDebug::logError('Could not write target file "' . $savePath . '"!');
                     break;
                 case 4:
-                    VSDebug::logError($imagePath . '" is an unsupported source file format!');
+                    VSDebug::logError("\"$imagePath\" is an unsupported source file format!");
                     break;
                 case 5:
-                    VSDebug::logError($savePath . '" is an unsupported target file format!');
+                    VSDebug::logError("\"$savePath\" is an unsupported target file format!");
                     break;
                 case 6:
                     VSDebug::logError('GD library version does not support target file format!');

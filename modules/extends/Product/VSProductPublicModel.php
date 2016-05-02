@@ -272,54 +272,37 @@ class VSProductPublicModel extends VSModelBackend
 
     public function getByCategory($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
     {
-
         if (empty($ids)) {
-
             throw new VSException(__METHOD__ . " - No specified categories to get Product");
-
         }
 
         $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
-
         "LEFT JOIN " . $this->_coTable . " co " .
-
         "ON co." . $this->_coPrefix . "item_id = a." . $this->_primaryKey . " " .
-
         "AND co." . $this->_coPrefix . "object_type = " . $this->doQuote('Product') . " " .
-
         "WHERE co." . $this->_coPrefix . "categories_id IN (" . implode(",", $ids) . ")";
 
         if (!empty($ignoreId)) {
             $sql .= " AND a." . $this->_primaryKey . " <> " . intval($ignoreId);
         }
 
-        $data = $this->getPagingByCustomSQL($sql, $limit);
-
+        $data    = $this->getPagingByCustomSQL($sql, $limit);
         $product = array();
 
         foreach ($data as $k => $v) {
-
-            $item = clone $this->_entity->init($v);
-
-            $product[$item->getId()] = $item;
-
+            $item                         = clone $this->_entity->init($v);
+            $product[$item->getId()]      = $item;
             $this->_items[$item->getId()] = $item;
-
         }
 
         if (!empty($loadCategory)) {
-
-            $categoryModel = VSModel::getInstance()->load('Category');
-
-            $rootCategory = current($categoryModel->getPath(array_shift($ids)));
-
-            $categories = $categoryModel->getModuleCategories($rootCategory->getKey());
-
+            $categoryModel       = VSModel::getInstance()->load('Category');
+            $rootCategory        = current($categoryModel->getPath(array_shift($ids)));
+            $categories          = $categoryModel->getModuleCategories($rootCategory->getKey());
             $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
-
             $categoryObjectModel->addCategoriesToItems($product, $categories);
-
         }
+
         return $product;
     }
 

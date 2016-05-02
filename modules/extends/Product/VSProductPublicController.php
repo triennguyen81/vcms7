@@ -111,11 +111,10 @@ class VSProductPublicController extends VSControllerPublic
                 $keys[] = $ct->getId();
             }
 
-            $relatedProducts = $this->model->getByCategory($keys, 10);
-
-            $ids       = array_keys($relatedProducts);
-            $listFiles = VSFile::getInstance()->getRepresentative('Product', $ids);
-
+            $relatedProducts = $this->model->getByCategory($keys, 10, $id);
+            $ids             = array_merge(array_keys($relatedProducts), array($id));
+            $listFiles       = VSFile::getInstance()->getRepresentative('product', $ids);
+            // ddd($listFiles);
             $this->view->make(array(
                 'data'            => $data,
                 'listFiles'       => $listFiles,
@@ -123,13 +122,9 @@ class VSProductPublicController extends VSControllerPublic
             ));
 
         } catch (VSException $e) {
-
             $this->setErrors($e->message());
-
             VSRedirect::to('/');
-
         }
-
     }
 
     public function getRecent($categoryId = 0, $limit = 15)

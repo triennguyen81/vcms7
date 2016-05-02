@@ -12,12 +12,14 @@
             <div class="col-md-3"><!--col-3-->
                 {% include 'partials/sidebar.tpl' %}
             </div><!--end col -3-->
-            <div class="col-md-9">              
+            <div class="col-md-9">
                 <section id="intro-product"><!--Intro-->
                     <div class="row">
                         <div class="col-md-6">
                             <div class="wrapper-img">
-                                <a class="html5lightbox" href="img/product/detail.jpg"><img class="img-responsive" src="{{ listFiles[data.getId].getImageThumbUrl(400, 440) }}"></a>
+                                <a class="html5lightbox" href="{{ listFiles[data.getId].getImageUrl }}">
+                                    <img class="img-responsive" src="{{ listFiles[data.getId].getImageThumbUrl(600, 400) }}">
+                                </a>
                             </div>
                         </div>
                         <div class="col-md-6"><!--col-md-6-->
@@ -66,12 +68,12 @@
                             <table class="thank">
                                 <tr>
                                     <td>
-                                        {{ LANG.t('product_thanhyou','cảm ơn quý khách đã xem sản phẩm ') }}                                       
+                                        {{ LANG.t('product_thanhyou','cảm ơn quý khách đã xem sản phẩm ') }}
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td>                                              
-                                        {{ LANG.t('product_sale','GIẢM 1% ĐẾN 10% KHI ĐẶT TRƯỚC 20  NGÀY') }}                    
+                                    <td>
+                                        {{ LANG.t('product_sale','GIẢM 1% ĐẾN 10% KHI ĐẶT TRƯỚC 20  NGÀY') }}
                                     </td>
                                 </tr>
                             </table>
@@ -105,7 +107,7 @@
                         <hr/>
                     </div>
                     <div class="clearfix"></div>
-                    <section class="block"><!--block-->                     
+                    <section class="block"><!--block-->
                         <div class="row">
                         {% for product in relatedProducts %}
                             <div class="col-md-3 col-sm-4">
@@ -116,7 +118,7 @@
                                     </a>
                                 </div>
                             </div>
-                        {% endfor %}    
+                        {% endfor %}
                         </div><!--row-->
                     </section><!--end bloock-->
                 </section>
@@ -136,7 +138,7 @@
 </style>
 
 <script type="text/javascript">
-    
+
     $('#content-product >h3').click(function(){
         $(this).parent().find('.editor').slideToggle(300);
     });
