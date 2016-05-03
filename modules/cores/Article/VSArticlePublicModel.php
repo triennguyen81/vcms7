@@ -173,8 +173,30 @@ class VSArticlePublicModel extends VSModelPublic
         return $articles;
     }
 
-    public function getFirst()
+    public function getFirst($module)
     {
+        $module   = VSString::alphaNumeric($module);
+        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        $arrWhere = array(
+            $this->_fieldPrefix . 'status' => 1,
+            $this->_fieldPrefix . 'lang'   => $langCode,
+        );
 
+        if ($this->_entity->hasField('virtual')) {
+            $arrWhere[$this->_fieldPrefix . 'virtual'] = $module;
+        }
+
+        $result = $this->get(
+            array($this->_primaryKey),
+            $arrWhere,
+            'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
+            $this->_primaryKey . ' LIMIT 0,1'
+        );
+        // ddd($arrWhere, $result);
+        if (isset($result[0][$this->_primaryKey]) && !empty($result[0][$this->_primaryKey])) {
+            return $this->getItem($result[0][$this->_primaryKey]);
+        }
+
+        return false;
     }
 }

@@ -32,20 +32,13 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function index()
     {
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
+        $item = $this->model->getFirst(VSRequest::vs(0));
 
-        $recentArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))
-            ->getRecent(VSSetting::s('article_recent_limit', 10));
+        if ($item !== false) {
+            VSRedirect::r301(VSRequest::vs(0) . '/detail/' . $item->getId());
+        }
 
-        $articleIds = array_keys($recentArticles);
-
-        $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
-        $this->view->render('article/home', array(
-            "articles"    => $recentArticles,
-            "listFiles"   => $listFiles,
-            "moduleTitle" => $this->view->getModuleTitle($this),
-        ));
-
+        $this->view->make();
     }
 
     public function category()
@@ -111,7 +104,8 @@ class VSArticlePublicController extends VSControllerPublic
                 $arrData['listFilesProducts'] = $this->modelFile->getRepresentative('product', array_keys($arrData['listProducts']));
             }
 
-            $arrData['listFiles'] = $this->modelFile->getRepresentative('article', $articleIds);
+            $arrData['listFiles']        = $this->modelFile->getRepresentative('article', $articleIds);
+            $arrData['listArticleFiles'] = $this->modelFile->getDataByListIds('article', $data->getId());
 
             $this->view->make($arrData);
         } catch (VSException $e) {

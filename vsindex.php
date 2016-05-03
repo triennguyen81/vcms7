@@ -7,9 +7,10 @@
 //Define CMS
 define('VS_VCMS', true);
 $startTime = microtime();
-function td() {
+function td()
+{
     global $startTime;
-    echo ((microtime() - $startTime)*1000);exit();
+    echo ((microtime() - $startTime) * 1000);exit();
 }
 //Load main file
 require 'main.php';
@@ -26,7 +27,7 @@ $admin            = VSAdmin::getInstance();
 $adminLoginStatus = $admin->authenticate();
 
 // Check if module is installed
-$moduleName  = VSRequest::vs(0);
+$moduleName = VSRequest::vs(0);
 if (!VSModule::publicCheck($moduleName) && !empty($moduleName)) {
     // If requested module is not valid for public
     // Check if module is virtual

@@ -26,12 +26,14 @@ class VSPathBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('path_nav', "Đường dẫn hệ thống"), 'path');
     }
 
-    public function switchView() {
+    public function switchView()
+    {
         $view = VSSession::get('path_view_type');
-        if($view != 'content') {
-            VSSession::set('path_view_type','content');
+        if ($view != 'content') {
+            VSSession::set('path_view_type', 'content');
+        } else {
+            VSSession::set('path_view_type', 'redirect');
         }
-        else VSSession::set('path_view_type','redirect');
 
         VSRedirect::to('path');
     }
@@ -211,7 +213,11 @@ class VSPathBackendController extends VSControllerBackend
         $list    = $this->model->search($keyword, array('real', 'alias', 'item_slug'));
         $paging  = $this->model->getPagingElements();
 
-        $this->view->render("Path/index", array('list' => $list, 'paging' => $paging));
+        $this->view->render("Path/index", array(
+            'list'        => $list,
+            'paging'      => $paging,
+            'nonredirect' => VSPath::NON_REDIRECT,
+        ));
     }
 
     public function index()
@@ -221,9 +227,9 @@ class VSPathBackendController extends VSControllerBackend
         $paging = $this->model->getPagingElements();
 
         $this->view->make(array(
-            'list' => $list,
-            'paging' => $paging,
-            'nonredirect' => VSPath::NON_REDIRECT
+            'list'        => $list,
+            'paging'      => $paging,
+            'nonredirect' => VSPath::NON_REDIRECT,
         ));
     }
 
@@ -240,18 +246,18 @@ class VSPathBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'data'   => $this->model->getEntity($this->request->post()),
-                'list'   => $list,
-                'paging' => $paging,
-                'edit'   => true,
-                'nonredirect' => VSPath::NON_REDIRECT
+                'data'        => $this->model->getEntity($this->request->post()),
+                'list'        => $list,
+                'paging'      => $paging,
+                'edit'        => true,
+                'nonredirect' => VSPath::NON_REDIRECT,
             ));
             return;
         }
 
         try {
             $data = $this->model->validate($data['paths_real'], $data['paths_alias']);
-            if($data !== true) {
+            if ($data !== true) {
                 $this->model->add($data);
             }
             $msg = $this->lang->t('path_add_success', "Thêm đường dẫn mới thành công");
@@ -260,11 +266,11 @@ class VSPathBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
-                'data'   => $this->model->getEntity($data),
-                'list'   => $list,
-                'paging' => $paging,
-                'edit'   => true,
-                'nonredirect' => VSPath::NON_REDIRECT
+                'data'        => $this->model->getEntity($data),
+                'list'        => $list,
+                'paging'      => $paging,
+                'edit'        => true,
+                'nonredirect' => VSPath::NON_REDIRECT,
             ));
         }
     }

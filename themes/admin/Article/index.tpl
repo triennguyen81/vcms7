@@ -29,7 +29,7 @@
             </form>
         </div>
     </div>
-    <form action="{{ MODULE_URL }}MultiUpdate" method="post">
+    <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
@@ -45,13 +45,24 @@
             <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
                 <thead>
                     <tr>
-                        <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
+                        <th style="width: 120px">
+                            <div id="sticker" class="input-group">
+                                <span class="input-group-addon">
+                                    <input name="chkAll" id="chkAllArticles" class="minimal" type="checkbox">
+                                </span>
+                                <span class="input-group-btn">
+                                    <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
+                                    <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                                </span>
+                            </div>
+                        </th>
                         <th>ID</th>
                         <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
                         <th class="sorting"><a href="{{ MODULE_URL }}index&sort=title{% if REQUEST.get('order') == '' %}&order=desc{% endif %}">{% lang article_title = 'Tiêu đề' %}</a></th>
                         <th><a href="{{ MODULE_URL }}index&sort=author_id{% if REQUEST.get('order') == '' %}&order=desc{% endif %}">{% lang article_author = 'Người gửi' %}</a></th>
                         <th>{% lang article_category = "Danh mục " %}</th>
                         <th><a href="{{ MODULE_URL }}index&sort=published_at{% if REQUEST.get('order') == '' %}&order=desc{% endif %}">{% lang article_published = 'Thời gian đăng' %}</a></th>
+                        <th style="width: 100px">{% lang global_order = 'Thứ tự' %}</th>
                         <th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>
                         <th style="width: 40px">{% lang article_edit = 'Sửa' %}</th>
                         <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>
@@ -60,7 +71,7 @@
                 {% for key, row in list %}
                     <tr>
                         <td>
-                            <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ row.getId }}">
+                            <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
                         </td>
                         <td>{{ row.getId }}</td>
                         <td>
@@ -78,6 +89,10 @@
                             {% endfor %}
                         </td>
                         <td>{{ row.publishedTime }}</td>
+                        <td>
+                            <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
+                            <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
+                        </td>
                         <td id="td-{{ row.getId }}">
                             {% if row.getStatus %}
                             <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_active = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
@@ -93,9 +108,9 @@
         </div>
         <!-- /.box-body -->
         <div class="box-footer">
-            <div class="btn-group">
+            {#<div class="btn-group">
                 <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_button_delete = 'Xóa' %}</button>
-            </div>
+            </div>#}
             {% include 'partials/paging.tpl' %}
         </div>
     </div>
@@ -109,10 +124,12 @@
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
-        checkAll();
+        initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
+
         $("#frm").validate({
             rules: {
                 articles_title: {
@@ -126,6 +143,8 @@ jQuery(function ($) {
                 }
             }
         });
+
+        $("#sticker").sticky({topSpacing: 60, zIndex: 999});
     });
 });
 
