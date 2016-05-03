@@ -16,23 +16,26 @@
         <meta name="SKYPE_TOOLBAR" content="SKYPE_TOOLBAR_PARSER_COMPATIBLE" />
         <meta http-equiv="Content-Language" content="vi" />
         <base href="{{ BASE_URL }}" >
-        <link rel="alternate" href="http://{{ SERVER['SERVER_NAME'] }}/" hreflang="vn-vi" />
+        <link rel="alternate" href="{{ BASE_URL }}" hreflang="vn-vi" />
         <!-- Place favicon.ico and apple-touch-icon.png in the root directory -->
         {% block custom_css %}{% endblock %}
         {% include 'partials/header_css.tpl' %}
         {% include 'partials/header_js.tpl' %}
         {% include 'partials/js.tpl' %}
     </head>
-    <body dir='{{ LocalizationgetCurrentLocaleDirection }}'>
+    <body dir='{{ LocalizationgetCurrentLocaleDirection }}' onload="initialize()">
         {% include 'partials/header.tpl' %}
-        {% block breadcrumb %}        
+        {% block breadcrumb %}
         {% include 'partials/breadcrumb.tpl' %}
         {% endblock %}
-        {% block body %}{% endblock %}
-        {% include 'partials/footer.tpl' %}
 
+        {% block body %}{% endblock %}
+
+        {% include 'partials/footer.tpl' %}
         {% include 'partials/footer_js.tpl' %}
+
         {% block custom_js %}{% endblock %}
+
         {% include 'partials/notification.tpl' %}
         {% include 'partials/ga.tpl' %}
     </body>

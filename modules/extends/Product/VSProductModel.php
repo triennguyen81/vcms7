@@ -117,28 +117,30 @@ class VSProductModel extends VSModelBackend
             return;
         }
 
-        // Start building mass insert query
-        $data = array(
-            $this->__objectsFieldPrefix . 'object_type' => $moduleName,
-            $this->__objectsFieldPrefix . 'item_id'     => $itemId,
-        );
-        $arrValues = $arrBind = array();
-        foreach ($listProductIds as $productId) {
-            $data[$this->__objectsFieldPrefix . 'products_id'] = intval($productId);
+        if (!empty($listProductIds)) {
+            // Start building mass insert query
+            $data = array(
+                $this->__objectsFieldPrefix . 'object_type' => $moduleName,
+                $this->__objectsFieldPrefix . 'item_id'     => $itemId,
+            );
+            $arrValues = $arrBind = array();
+            foreach ($listProductIds as $productId) {
+                $data[$this->__objectsFieldPrefix . 'products_id'] = intval($productId);
 
-            $arrValues = array_merge(array_values($data), $arrValues);
-            $arrBind[] = '(?,?,?)';
-        }
+                $arrValues = array_merge(array_values($data), $arrValues);
+                $arrBind[] = '(?,?,?)';
+            }
 
-        $insertSql = 'INSERT INTO `' . $this->__objectsTableName . '` ' .
-        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
-        ' VALUES ' . implode(',', $arrBind);
-        // ddd($listProductIds, $data, $arrValues, $arrBind, $insertSql);
-        $result = $this->query($insertSql, $arrValues);
-        if ($result === false) {
-            $this->back();
-            VSDebug::logError('Add product object: insert into sql error. SQL: ' . $insertSql);
-            return;
+            $insertSql = 'INSERT INTO `' . $this->__objectsTableName . '` ' .
+            '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+            ' VALUES ' . implode(',', $arrBind);
+            // ddd($listProductIds, $data, $arrValues, $arrBind, $insertSql);
+            $result = $this->query($insertSql, $arrValues);
+            if ($result === false) {
+                $this->back();
+                VSDebug::logError('Add product object: insert into sql error. SQL: ' . $insertSql);
+                return;
+            }
         }
 
         $this->end();

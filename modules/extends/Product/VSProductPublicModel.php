@@ -5,12 +5,14 @@
 
 class VSProductPublicModel extends VSModelBackend
 {
-    private static $__instance   = null;
-    protected $_tableName        = TABLE_PREFIX . 'products';
-    protected $_primaryKey       = 'products_id';
-    protected $_fieldPrefix      = 'products_';
-    protected $_multipleCategory = true;
-    private $__data              = array();
+    private static $__instance    = null;
+    protected $_tableName         = TABLE_PREFIX . 'products';
+    protected $_primaryKey        = 'products_id';
+    protected $_fieldPrefix       = 'products_';
+    protected $_multipleCategory  = true;
+    private $__objectsTableName   = TABLE_PREFIX . 'products_objects';
+    private $__objectsFieldPrefix = 'products_objects_';
+    private $__data               = array();
     private $__labelModel;
     protected $_coTable  = TABLE_PREFIX . 'categories_objects';
     protected $_coPrefix = "categories_objects_";
@@ -48,6 +50,11 @@ class VSProductPublicModel extends VSModelBackend
         }
     }
 
+    private function __getJoinOnObjects()
+    {
+        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . $this->_primaryKey;
+    }
+
     public function getProductByLabel($object, $key, $limit = 8)
     {
         $listLabel = $this->__labelModel->getObjectIds($object, array($key));
@@ -71,13 +78,39 @@ class VSProductPublicModel extends VSModelBackend
         return $products;
     }
 
-    /*public function getAllOld()
+    public function getByObject($object, $itemId)
     {
-    $selectQuery = 'SELECT * FROM `vnr_products`'
-    . ' LEFT JOIN `vnr_product_langs` ON `vnr_products`.id = `vnr_product_langs`.product_id';
+        if (empty($object) || empty($itemId)) {
+            VSDebug::logError('Get product by object error: object or itemId is empty.');
+            return array();
+        }
 
-    return $this->query($selectQuery);
-    }*/
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $itemId     = intval($itemId);
+
+        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
+        'LEFT JOIN ' . $this->__objectsTableName . ' ON ' . $this->__getJoinOnObjects() . ' ' .
+        'WHERE ' . $this->__objectsFieldPrefix . 'object_type = ? ' .
+        'AND ' . $this->__objectsFieldPrefix . 'item_id = ? ' .
+        'AND ' . $this->_fieldPrefix . 'status = 1 ' .
+        'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
+
+        $list = $this->query($joinSql, array($moduleName, $itemId));
+        $data = array();
+
+        foreach ($list as $v) {
+            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
+        }
+
+        return $data;
+    }
 
     public function getItem($id = 0, $reload = false)
     {
