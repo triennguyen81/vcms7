@@ -82,25 +82,25 @@ class VSAdminEntity extends VSEntity
         }
 
         $pathParts = explode("/", trim($path, "/"));
-        // ddd($this->__permissions);
-        // Not set permission case
-        if (!isset($this->__permissions[$path])) {
-            return $notDefine;
-        }
 
         // Checking first level (permission for controller)
-        if ($this->__permissions[$pathParts[0]] === false) {
+        if (isset($this->__permissions[$pathParts[0]]) && $this->__permissions[$pathParts[0]] === false) {
             return false;
-        }
-
-        if (isset($this->__permissions[$pathParts[0] . DS . "all"])) {
-            return $this->__permissions[$pathParts[0]] . DS . "all";
         }
 
         // Checking detail permission
         if (!isset($this->__permissions[$path])) {
             return $notDefine;
         }
+
+        // Not set permission case
+        if (!isset($this->__permissions[$path]) && !isset($this->__permissions[$pathParts[0]])) {
+            return $notDefine;
+        }
+
+        /*if (isset($this->__permissions[$pathParts[0] . DS . "all"])) {
+        return $this->__permissions[$pathParts[0]] . DS . "all";
+        }*/
 
         return $this->__permissions[$path];
     }

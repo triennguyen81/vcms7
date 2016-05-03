@@ -4,7 +4,7 @@
 <div class="col-md-12">
     <div class="callout callout-danger">
         <h4>{% lang permission_denied = "Bạn không có quyền truy cập!" %}</h4>
-        <p>{% lang permission_denied_message = "Vui lòng liện hệ với người quản trị hệ thống được có thể truy cập vào chức năng này." %}
+        <p>{% lang permission_denied_message = "Vui lòng liên hệ với người quản trị hệ thống để có thể truy cập vào chức năng này." %}
     </div>
 </div>
 {% endblock %}
