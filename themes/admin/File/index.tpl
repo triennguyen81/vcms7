@@ -37,7 +37,7 @@
 	<div class="box box-info">
         <div class="box-header with-border">
 			<div id="sticker" class="input-group">
-				{% if FILE_DATA_LIMIT > 1 %}
+				{% if FILE_DATA_LIMIT > 1 or CALL_FROM != 'form' %}
 					<span class="input-group-addon">
 						<input id="chkAllFile" name="chkAll" class="chkAllFile" type="checkbox">
 					</span>
@@ -118,7 +118,7 @@
 				{% for file in items %}
 					<tr>
 						<td>
-							{% if FILE_DATA_LIMIT > 1 %}
+							{% if FILE_DATA_LIMIT > 1 or CALL_FROM != 'form' %}
 								<input name="chkId[]" class="chkFile" type="checkbox" value="{{ file.getId }}">
 							{% else %}
 								<input name="chkId" class="chkFile" type="radio" value="{{ file.getId }}">
