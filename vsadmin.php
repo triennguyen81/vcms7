@@ -17,10 +17,10 @@ $controllerName = $controllerName ? $controllerName : 'VSFrontpageBackendControl
 $actionName     = $actionName ? $actionName : 'index';
 
 // Check admin login
-$admin       = VSAdmin::getInstance();
+$admin            = VSAdmin::getInstance();
 $adminLoginStatus = $admin->authenticate();
 // If admin does not logged in or session is invalid, redirect to the login page
-$noLoginRequired  = array('login', 'postLogin', 'forgotpass', 'postExisted', 'postForgotpass', 'resetpass', 'postResetpass');
+$noLoginRequired = array('login', 'postLogin', 'forgotpass', 'postExisted', 'postForgotpass', 'resetpass', 'postResetpass');
 if ($adminLoginStatus === false && (!in_array($actionName, $noLoginRequired))) {
     VSSession::set('current_url', VSRequest::vs());
     VSRedirect::to('admin/login');
@@ -45,17 +45,16 @@ if ($adminLoginStatus === true) {
     }
 
     // Check if module is installed
-    $moduleName  = VSRequest::vs(0);
+    $moduleName = VSRequest::vs(0);
     if (!VSModule::getInstance()->checkInstall($moduleName)
         && $controllerName != 'VSFrontpageBackendController'
         && $controllerName != 'VSModuleBackendController') {
         // If requested module is not installed
         // Check if module is virtual
-        if(VSVirtual::getInstance()->hasModule($moduleName)) {
+        if (VSVirtual::getInstance()->hasModule($moduleName)) {
             $controllerName = "VSVirtualBackendController";
-            $actionName = $moduleName;
-        }
-        else {
+            $actionName     = $moduleName;
+        } else {
             VSController::getInstance()->setErrors(sprintf(VSLanguageBackend::getInstance()->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
             if ($loggedAdmin->hasPermission('module/install')) {
                 VSRedirect::to('module/install');
