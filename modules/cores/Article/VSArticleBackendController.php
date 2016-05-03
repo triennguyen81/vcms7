@@ -27,6 +27,8 @@ class VSArticleBackendController extends VSControllerBackend
         $this->categoryModel              = VSModel::getInstance()->load("VSCategoryModel");
         $this->categoryModel->dataSetting = VSSetting::s('article_category_data', 0);
 
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý bài viết'), $link);
         $this->view->addGlobal('hasProduct', VSModule::checkInstall('product'));
     }
 

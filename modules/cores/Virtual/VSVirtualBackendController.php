@@ -22,13 +22,14 @@ class VSVirtualBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
-        $this->view->addNav($this->lang->t('virtual_nav',"Module ảo"),'virtual');
 
+        $this->model   = VSModel::getInstance()->load($this);
         $requestModule = $this->request->vs(0);
 
-        if($requestModule != 'virtual') {
+        if ($requestModule != 'virtual') {
             $this->__loadModule();
+        } else {
+            $this->view->addNav($this->lang->t('virtual_nav', "Module ảo"), 'virtual');
         }
     }
 
@@ -39,24 +40,24 @@ class VSVirtualBackendController extends VSControllerBackend
             return;
         }
 
-        $list = $this->model->getAll();
-        $paging = $this->model->getPagingElements();
+        $list         = $this->model->getAll();
+        $paging       = $this->model->getPagingElements();
         $aliasModules = VSModule::getAlias();
 
         $data = $this->validate->run($this->request->post(), array(
-            'virtuals_name'             => 'required',
-            'virtuals_class'             => 'required',
-            'virtuals_parent_class'     => 'required',
+            'virtuals_name'         => 'required',
+            'virtuals_class'        => 'required',
+            'virtuals_parent_class' => 'required',
         ));
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('virtual/index', array(
-                'data' => $this->model->getEntity($this->request->post()),
+                'data'    => $this->model->getEntity($this->request->post()),
                 'list'    => $list,
-                'edit'       => true,
-                'paging'     => $paging,
-                'modules' => $aliasModules
+                'edit'    => true,
+                'paging'  => $paging,
+                'modules' => $aliasModules,
             ));
             return;
         }
@@ -73,31 +74,31 @@ class VSVirtualBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('virtual/index', array(
-                'data' => $this->model->getEntity($data),
+                'data'    => $this->model->getEntity($data),
                 'list'    => $list,
-                'edit'       => true,
-                'paging'     => $paging,
-                'modules' => $aliasModules
+                'edit'    => true,
+                'paging'  => $paging,
+                'modules' => $aliasModules,
             ));
         }
     }
 
     public function edit()
     {
-        $this->view->addNav($this->lang->t('virtual_nav_edit',"Chỉnh sửa"));
+        $this->view->addNav($this->lang->t('virtual_nav_edit', "Chỉnh sửa"));
         $id = $this->request->vs(2);
 
         try {
-            $item  = $this->model->getItem($id);
-            $list = $this->model->getAll();
-            $paging  = $this->model->getPagingElements();
+            $item         = $this->model->getItem($id);
+            $list         = $this->model->getAll();
+            $paging       = $this->model->getPagingElements();
             $aliasModules = VSModule::getAlias();
             $this->view->render('virtual/index', array(
                 'list'    => $list,
-                'data' => $item,
-                'edit'       => true,
-                'paging'     => $paging,
-                'modules'   => $aliasModules
+                'data'    => $item,
+                'edit'    => true,
+                'paging'  => $paging,
+                'modules' => $aliasModules,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -105,24 +106,25 @@ class VSVirtualBackendController extends VSControllerBackend
         }
     }
 
-    public function postIndex() {
+    public function postIndex()
+    {
         $data = $this->validate->run($this->request->post(), array(
-            'virtuals_name'             => 'required',
-            'virtuals_class'             => 'required',
-            'virtuals_parent_class'     => 'required',
+            'virtuals_name'         => 'required',
+            'virtuals_class'        => 'required',
+            'virtuals_parent_class' => 'required',
         ));
 
         $aliasModules = VSModule::getAlias();
-        $list = $this->model->getAll();
-        $paging = $this->model->getPagingElements();
+        $list         = $this->model->getAll();
+        $paging       = $this->model->getPagingElements();
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'data'       => $this->model->getEntity($this->request->post()),
+                'data'    => $this->model->getEntity($this->request->post()),
                 'modules' => $aliasModules,
-                'list' => $list,
-                'paging' => $paging
+                'list'    => $list,
+                'paging'  => $paging,
             ));
             return;
         }
@@ -135,44 +137,47 @@ class VSVirtualBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
-                'data'  => $this->model->getEntity($data),
+                'data'    => $this->model->getEntity($data),
                 'modules' => $aliasModules,
-                'list' => $list,
-                'paging' => $paging
+                'list'    => $list,
+                'paging'  => $paging,
             ));
         }
     }
 
-    public function index() {
-        $this->view->addNav($this->lang->t('virtual_nav_index',"Danh sách"),'virtual/index');
+    public function index()
+    {
+        $this->view->addNav($this->lang->t('virtual_nav_index', "Danh sách"), 'virtual/index');
 
         $aliasModules = VSModule::getAlias();
-        $list = $this->model->getAll();
-        $paging = $this->model->getPagingElements();
+        $list         = $this->model->getAll();
+        $paging       = $this->model->getPagingElements();
         $this->view->make(array(
             'modules' => $aliasModules,
-            'list' => $list,
-            'paging' => $paging
+            'list'    => $list,
+            'paging'  => $paging,
         ));
     }
 
-    private function __getVirtualClass($moduleName="") {
-        return VS.ucfirst($moduleName)."BackendController";
+    private function __getVirtualClass($moduleName = "")
+    {
+        return VS . ucfirst($moduleName) . "BackendController";
     }
 
-    private function __loadModule() {
+    private function __loadModule()
+    {
         // Getting real module
         $requestModule = $this->request->vs(0);
-        $realModule = $this->model->getModule($requestModule);
+        $realModule    = $this->model->getModule($requestModule);
 
         // Including it
-        $modulePath = VSModule::getPath($realModule->getClass());
+        $modulePath   = VSModule::getPath($realModule->getClass());
         $virtualClass = $this->__getVirtualClass($realModule->getClass());
-        require_once $modulePath.$virtualClass.PHP_EXT;
+        require_once $modulePath . $virtualClass . PHP_EXT;
 
-        $virtual = new $virtualClass;
-        $actionName     = VSRequest::getInstance()->getActionName();
-        $actionName     = $actionName ? $actionName : 'index';
+        $virtual    = new $virtualClass;
+        $actionName = VSRequest::getInstance()->getActionName();
+        $actionName = $actionName ? $actionName : 'index';
         $virtual->$actionName();
     }
 }

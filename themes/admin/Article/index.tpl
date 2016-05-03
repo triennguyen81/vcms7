@@ -1,7 +1,9 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
 {% endblock custom_css %}
-{% block header %}{% lang article_header = 'Quản lý Bài viết' %}{% endblock %}
+{% block header %}
+    {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Bài viết') }}
+{% endblock header %}
 {% block body %}
 <div class="col-md-12">
     <div class="box box-info">
