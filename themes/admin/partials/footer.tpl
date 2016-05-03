@@ -4,6 +4,7 @@
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/bootstrap/js/bootstrap.min.js"></script>
 <!-- Select2 -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/select2/select2.full.min.js"></script>
+<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/select2/i18n/vi.js"></script>
 <!-- SlimScroll -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/slimScroll/jquery.slimscroll.min.js"></script>
 <!-- iCheck 1.0.1 -->
@@ -120,7 +121,9 @@ $(document).ready(function() {
         radioClass: 'iradio_minimal-blue'
     });
 
-    $(".select2").select2();
+    $(".select2").select2({
+        language: 'vi'
+    });
 });
 
 $(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {

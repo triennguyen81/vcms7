@@ -68,6 +68,9 @@
                 <div class="form-group">
                     <label for="list_products">{% lang article_select_product = 'Chọn sản phẩm' %}</label>
                     <select id="list_products" name="list_products[]" class="form-control" multiple="multiple">
+                    {% for key, product in listProducts %}
+                        <option value="{{ product.getId }}" selected="selected" title="{{ product.getTitle }}">{{ product.getTitle }}</option>
+                    {% endfor %}
                     </select>
                 </div>
                 {% endif %}
@@ -148,10 +151,12 @@ $(document).ready(function(){
 
     {% if hasProduct %}
         $('#list_products').select2({
+            language: 'vi',
             ajax: {
                 url: "{{ REQUEST.r }}product/searchByTitle",
                 dataType: 'json',
-                // delay: 250,
+                delay: 500,
+                tags: true,
                 data: function (params) {
                     return {
                         kw: params.term, // search term
@@ -183,11 +188,20 @@ $(document).ready(function(){
 });
 
 function formatProduct (product) {
+    var markup = '';
 
-    var markup = "<div class='select2-result-product clearfix'>" +
-    "<div class='select2-result-product__avatar'><img src='" + product['image'] + "' /></div>" +
-    "<div class='select2-result-product__meta'>" +
-    "<div class='select2-result-product__title'>" + product['title'] + "</div>";
+    if (product['image'] != undefined && product['title'] != undefined) {
+        markup = "<div class='select2-result-product clearfix'>" +
+        "<div class='select2-result-product__avatar'><img src='" + product['image'] + "' /></div>" +
+        "<div class='select2-result-product__meta'>" +
+        "<div class='select2-result-product__title'>" + product['title'] + "</div>";
+    } else {
+        if (product['error'] != undefined) {
+            markup = "<div class='select2-result-product clearfix'>" + product['error'] + "</div>";
+        } else {
+            markup = '{% lang global_find_not_found = "Không tìm thấy kết quả nào phù hợp." %}';
+        }
+    }
 
     return markup;
 }

@@ -354,24 +354,32 @@ class VSProductBackendController extends VSControllerBackend
 
     public function searchByTitle()
     {
-        $kw           = $this->request->get('kw');
-        $listProducts = $this->model->searchByTitle($kw);
-        $listFiles    = VSFile::getInstance()->getRepresentative('product', array_keys($listProducts));
-        $data         = array();
+        $kw   = $this->request->get('kw');
+        $data = array();
 
-        foreach ($listProducts as $k => $v) {
-            $tmp = array(
-                'id'    => $v->getId(),
-                'title' => $v->getTitle(),
-            );
+        try {
+            $listProducts = $this->model->searchByTitle($kw, true);
+        } catch (VSException $e) {
+            $data['error'] = $e->message();
+        }
 
-            if (isset($listFiles[$k])) {
-                if ($listFiles[$k]->getImageUrl()) {
-                    $tmp['image'] = $listFiles[$k]->getImageThumbUrl(60, 60);
+        if (isset($listProducts['list']) && !empty($listProducts['list'])) {
+            $listFiles = VSFile::getInstance()->getRepresentative('product', array_keys($listProducts['list']));
+
+            foreach ($listProducts['list'] as $k => $v) {
+                $tmp = array(
+                    'id'    => $v->getId(),
+                    'title' => $v->getTitle(),
+                );
+
+                if (isset($listFiles[$k])) {
+                    if ($listFiles[$k]->getImageUrl()) {
+                        $tmp['image'] = $listFiles[$k]->getImageThumbUrl(60, 60);
+                    }
                 }
-            }
 
-            $data[] = $tmp;
+                $data[] = $tmp;
+            }
         }
 
         echo json_encode($data);

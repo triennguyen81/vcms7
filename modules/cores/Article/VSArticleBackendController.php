@@ -26,6 +26,8 @@ class VSArticleBackendController extends VSControllerBackend
         $this->model                      = VSModel::getInstance()->load($this);
         $this->categoryModel              = VSModel::getInstance()->load("VSCategoryModel");
         $this->categoryModel->dataSetting = VSSetting::s('article_category_data', 0);
+
+        $this->view->addGlobal('hasProduct', VSModule::checkInstall('product'));
     }
 
     public function postUpdateFieldCategory()
@@ -48,7 +50,6 @@ class VSArticleBackendController extends VSControllerBackend
 
         $this->view->renderWithFile('Article/form', array(
             'categories' => $categories,
-            'hasProduct' => VSModule::checkInstall('product'),
         ));
     }
 
@@ -90,16 +91,12 @@ class VSArticleBackendController extends VSControllerBackend
             'articles_slug'  => 'required',
         ), false);
 
-        $list       = $this->model->getAll();
-        $paging     = $this->model->getPagingElements();
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('Article/form', array(
+            $this->view->renderWithFile('Article/form', array(
                 'data'       => $this->model->getEntity($this->request->post()),
-                'list'       => $list,
-                'paging'     => $paging,
                 'categories' => $categories,
             ));
             return;
@@ -109,10 +106,8 @@ class VSArticleBackendController extends VSControllerBackend
         if (empty($categoryIds)) {
             $msg = $this->lang->t('article_add_no_category', "Bạn chưa chọn danh mục nào");
             $this->setErrors($msg);
-            $this->view->render('Article/form', array(
+            $this->view->renderWithFile('Article/form', array(
                 'data'       => $this->model->getEntity($this->request->post()),
-                'list'       => $list,
-                'paging'     => $paging,
                 'categories' => $categories,
             ));
             return;
@@ -125,6 +120,13 @@ class VSArticleBackendController extends VSControllerBackend
             if ($articleId) {
                 $listFileIds = $this->request->post('hd_file_article_ids');
                 VSFile::getInstance()->addData($listFileIds, 'article', $articleId);
+
+                if (VSModule::checkInstall('product')) {
+                    $listProductIds = $this->request->post('list_products');
+                    $productModel   = VSModel::getInstance()->load('Product');
+
+                    $productModel->addObjects($this, $articleId, $listProductIds);
+                }
             }
 
             $msg = $this->lang->t('article_add_success', "Thêm Bài viết mới thành công!");
@@ -171,10 +173,11 @@ class VSArticleBackendController extends VSControllerBackend
             $list   = $this->model->search($title);
             $paging = $this->model->getPagingElements();
 
-            $this->view->render('article/index', array(
+            $this->view->renderWithFile('article/index', array(
                 'list'       => $list,
                 'paging'     => $paging,
                 'categories' => $categories,
+                'listFiles'  => VSFile::getInstance()->getRepresentative('article', array_keys($list)),
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -188,16 +191,22 @@ class VSArticleBackendController extends VSControllerBackend
         try {
             $data       = $this->model->getItem($id);
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-
-            $this->view->renderWithFile('Article/form', array(
+            $arrData    = array(
                 'categories' => $categories,
                 'data'       => $data,
                 'edit'       => true,
                 'listFiles'  => VSFile::getInstance()->getDataByListIds('article', $id),
-            ), $id);
+            );
+
+            if (VSModule::checkInstall('product')) {
+                $productModel            = VSModel::getInstance()->load('Product');
+                $arrData['listProducts'] = $productModel->getByObject($this, $data->getId());
+            }
+
+            $this->view->renderWithFile('Article/form', $arrData, $id);
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            VSRedirect::to('article');
+            VSRedirect::to(VSRequest::vs(0));
         }
     }
 
@@ -252,6 +261,13 @@ class VSArticleBackendController extends VSControllerBackend
             if ($id) {
                 $listFileIds = $this->request->post('hd_file_article_ids');
                 VSFile::getInstance()->addData($listFileIds, 'article', $id);
+
+                if (VSModule::checkInstall('product')) {
+                    $listProductIds = $this->request->post('list_products');
+                    $productModel   = VSModel::getInstance()->load('Product');
+
+                    $productModel->addObjects($this, $id, $listProductIds);
+                }
             }
 
             $msg = sprintf($this->lang->t('article_edit_success', "Bài viết %s (#%d) được cập nhật thành công!"), $title, $id);

@@ -5,12 +5,14 @@
 
 class VSProductModel extends VSModelBackend
 {
-    private static $__instance   = null;
-    protected $_tableName        = TABLE_PREFIX . 'products';
-    protected $_primaryKey       = 'products_id';
-    protected $_fieldPrefix      = 'products_';
-    protected $_multipleCategory = true;
-    private $__data              = array();
+    private static $__instance    = null;
+    protected $_tableName         = TABLE_PREFIX . 'products';
+    protected $_primaryKey        = 'products_id';
+    protected $_fieldPrefix       = 'products_';
+    protected $_multipleCategory  = true;
+    private $__objectsTableName   = TABLE_PREFIX . 'products_objects';
+    private $__objectsFieldPrefix = 'products_objects_';
+    private $__data               = array();
     private $__labelModel;
 
     /**
@@ -42,6 +44,11 @@ class VSProductModel extends VSModelBackend
             $this->back();
             throw $e;
         }
+    }
+
+    private function __getJoinOnObjects()
+    {
+        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . $this->_primaryKey;
     }
 
     public function add($data = array())
@@ -79,12 +86,105 @@ class VSProductModel extends VSModelBackend
         return true;
     }
 
+    public function addObjects($object, $itemId, $listProductIds = array())
+    {
+        if (empty($object) || empty($itemId)) {
+            VSDebug::logError('Add product object error: object or itemId is empty.');
+            return;
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $itemId     = intval($itemId);
+
+        // Beginning transaction
+        $this->start();
+
+        // First deleting current relationship
+        $deleteSql = 'DELETE FROM `' . $this->__objectsTableName . '` WHERE ' .
+        $this->__objectsFieldPrefix . 'object_type = ? AND ' . $this->__objectsFieldPrefix . 'item_id= ?';
+
+        $result = $this->query($deleteSql, array($moduleName, $itemId));
+        if ($result === false) {
+            $this->back();
+            VSDebug::logError('Add product object: delete current relationship error. SQL: ' . $deleteSql);
+            return;
+        }
+
+        // Start building mass insert query
+        $data = array(
+            $this->__objectsFieldPrefix . 'object_type' => $moduleName,
+            $this->__objectsFieldPrefix . 'item_id'     => $itemId,
+        );
+        $arrValues = $arrBind = array();
+        foreach ($listProductIds as $productId) {
+            $data[$this->__objectsFieldPrefix . 'products_id'] = intval($productId);
+
+            $arrValues = array_merge(array_values($data), $arrValues);
+            $arrBind[] = '(?,?,?)';
+        }
+
+        $insertSql = 'INSERT INTO `' . $this->__objectsTableName . '` ' .
+        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+        ' VALUES ' . implode(',', $arrBind);
+        // ddd($listProductIds, $data, $arrValues, $arrBind, $insertSql);
+        $result = $this->query($insertSql, $arrValues);
+        if ($result === false) {
+            $this->back();
+            VSDebug::logError('Add product object: insert into sql error. SQL: ' . $insertSql);
+            return;
+        }
+
+        $this->end();
+
+        return true;
+    }
+
     public function getAllOld()
     {
         $selectQuery = 'SELECT * FROM `vnr_products`'
             . ' LEFT JOIN `vnr_product_langs` ON `vnr_products`.id = `vnr_product_langs`.product_id';
 
         return $this->query($selectQuery);
+    }
+
+    public function getByObject($object, $itemId)
+    {
+        if (empty($object) || empty($itemId)) {
+            VSDebug::logError('Get product by object error: object or itemId is empty.');
+            return array();
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $itemId     = intval($itemId);
+
+        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
+        'LEFT JOIN ' . $this->__objectsTableName . ' ON ' . $this->__getJoinOnObjects() . ' ' .
+        'WHERE ' . $this->__objectsFieldPrefix . 'object_type = ? ' .
+        'AND ' . $this->__objectsFieldPrefix . 'item_id = ? ' .
+        'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
+
+        $list = $this->query($joinSql, array($moduleName, $itemId));
+        $data = array();
+
+        foreach ($list as $v) {
+            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
+        }
+
+        return $data;
     }
 
     public function getItem($id = 0, $reload = false)
@@ -158,7 +258,7 @@ class VSProductModel extends VSModelBackend
         return $products;
     }
 
-    public function searchByTitle($title)
+    public function searchByTitle($title, $noLimit = false)
     {
         if (strlen($title) < 3) {
             throw new VSException(
@@ -175,30 +275,32 @@ class VSProductModel extends VSModelBackend
         $this->_fieldPrefix . 'title LIKE ? ' .
         'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
 
-        // Identify start row
-        if ($pageSize = VSSetting::s(VSRequest::vs(0) . '_default_pagesize', 15)) {
-            $currentPage = intval(VSRequest::get('page'));
-            if ($currentPage < 1) {
-                $currentPage = 1;
-            }
+        if (!$noLimit) {
+            // Identify start row
+            if ($pageSize = VSSetting::s(VSRequest::vs(0) . '_default_pagesize', 15)) {
+                $currentPage = intval(VSRequest::get('page'));
+                if ($currentPage < 1) {
+                    $currentPage = 1;
+                }
 
-            $startRow = ($currentPage - 1) * $pageSize;
-            // Counting results
-            $countResult = $this->query($countSql . $searchSql, $arrayBind);
-            $totalRow    = $countResult[0]['total'];
-            // Reset naughty start row
-            if ($startRow > $totalRow) {
-                $startRow = $totalRow - $pageSize;
-            }
+                $startRow = ($currentPage - 1) * $pageSize;
+                // Counting results
+                $countResult = $this->query($countSql . $searchSql, $arrayBind);
+                $totalRow    = $countResult[0]['total'];
+                // Reset naughty start row
+                if ($startRow > $totalRow) {
+                    $startRow = $totalRow - $pageSize;
+                }
 
-            if ($startRow < 0) {
-                $startRow = 0;
+                if ($startRow < 0) {
+                    $startRow = 0;
+                }
+                // Setting start row and limit record set
+                $searchSql .= " LIMIT {$startRow},{$pageSize}";
+                // Build paging
+                $paging                = VSPaging::getInstance();
+                $this->_pagingElements = $paging->build($totalRow, $pageSize);
             }
-            // Setting start row and limit record set
-            $searchSql .= " LIMIT {$startRow},{$pageSize}";
-            // Build paging
-            $paging                = VSPaging::getInstance();
-            $this->_pagingElements = $paging->build($totalRow, $pageSize);
         }
 
         $results = $this->query($selectSql . $searchSql, $arrayBind);
