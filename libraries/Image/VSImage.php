@@ -13,6 +13,18 @@ class VSImage
     private $__objCache;
     private static $__instance = null;
 
+    const THUMB_BOXED             = 0;
+    const THUMB_NOT_BOXED         = 1;
+    const THUMB_CROP_TOPLEFT      = 2;
+    const THUMB_CROP_TOPCENTER    = 3;
+    const THUMB_CROP_TOPRIGHT     = 4;
+    const THUMB_CROP_MIDDLELEFT   = 5;
+    const THUMB_CROP_CENTER       = 6;
+    const THUMB_CROP_MIDDLERIGHT  = 7;
+    const THUMB_CROP_BOTTOMLEFT   = 8;
+    const THUMB_CROP_BOTTOMCENTER = 9;
+    const THUMB_CROP_BOTTOMRIGHT  = 10;
+
     /**
      * GetInstance
      * @return $__instance

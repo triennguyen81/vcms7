@@ -330,28 +330,25 @@ class VSFileBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0) . '/index/folder/' . $indexFolder->getId() . $this->__paramUrl);
     }
 
-    private function __deleteFile($fileId, $folderId, $callFromAjax = false)
+    private function __deleteFile($fileId, $folderId, $callFromMultiDelete = false)
     {
         $folder = $this->modelCategory->getItem($folderId);
 
         if (!$folder->getId()) {
-            if ($callFromAjax) {
-                VSDebug::logError('Không tìm thấy thư mục chứa file tải lên');
-            } else {
-                $this->setErrors($this->lang->t(VSRequest::vs(0) . '_folder_upload_not_found', 'Không tìm thấy thư mục chứa file tải lên.'));
-                VSRedirect::to(VSRequest::vs(0) . $this->__paramUrl);
-            }
+            $this->setErrors($this->lang->t(VSRequest::vs(0) . '_folder_upload_not_found', 'Không tìm thấy thư mục chứa file tải lên.'));
+            VSRedirect::to(VSRequest::vs(0) . $this->__paramUrl);
         }
 
         $file = $this->model->getItem($fileId);
 
         if (!$file->getId()) {
-            if ($callFromAjax) {
+            if ($callFromMultiDelete) {
                 VSDebug::logError(sprintf('File cần xóa "%s" không tồn tại', $file->getFileName()));
             } else {
                 $this->setErrors($this->lang->t(VSRequest::vs(0) . '_delete_file_not_exists', 'File cần xóa không tồn tại'));
-                VSRedirect::to(VSRequest::vs(0) . '/index/folder/' . $folder->getId() . $this->__paramUrl);
             }
+
+            return;
         }
 
         if ($this->model->remove($file->getId())) {
@@ -368,7 +365,11 @@ class VSFileBackendController extends VSControllerBackend
                 $listThumbFiles = array_slice(scandir($thumbPath), 2);
 
                 foreach ($listThumbFiles as $v) {
-                    $pattern = '/^' . $file->getName() . '-[0-9]+x[0-9]+\.' . $file->getExtension() . '$/';
+                    // [0-9]+ : width (required)
+                    // [0-9]+ : height (required)
+                    // [-0-9]* : mode (optional)
+                    // [-a-zA-Z0-9]* : background color -fff (optional, - replaced for # because test link image with # not active)
+                    $pattern = '/^' . $file->getName() . '-[0-9]+x[0-9]+[-0-9]*[-a-zA-Z0-9]*\.' . $file->getExtension() . '$/';
                     if (preg_match($pattern, $v)) {
                         if (!unlink($thumbPath . $v)) {
                             VSDebug::logError(sprintf('Xóa file image thumb "%s" không thành công', $v));
@@ -378,6 +379,14 @@ class VSFileBackendController extends VSControllerBackend
             }
 
             $this->setMessage(sprintf($this->lang->t(VSRequest::vs(0) . '_delete_file_success', 'Xóa file "%s" thành công'), $fileName));
+        } else {
+            $msgDeleteFail = sprintf($this->lang->t(VSRequest::vs(0) . '_delete_file_fail', 'Xóa file "%s" không thành công.'), $file->getFileName());
+
+            if ($callFromMultiDelete) {
+                VSDebug::logError($msgDeleteFail);
+            } else {
+                $this->setErrors($msgDeleteFail);
+            }
         }
     }
 
@@ -387,6 +396,39 @@ class VSFileBackendController extends VSControllerBackend
         $folderId = intval(VSRequest::vs(4));
 
         $this->__deleteFile($id, $folderId);
+
+        VSRedirect::to(VSRequest::vs(0) . '/index/folder/' . $folderId . $this->__paramUrl);
+    }
+
+    public function postMultiUpdateFile()
+    {
+        $folderId = intval(VSRequest::vs(3));
+        $postData = $this->request->post();
+
+        if (isset($postData['action_multi_change_order'])) {
+            if (isset($postData['hdId']) && !empty($postData['hdId'])) {
+                foreach ($postData['hdId'] as $k => $v) {
+                    $model->updateOrder(intval($v), intval($postData['chkOrder'][$k]));
+                }
+
+                $this->setMessage($this->lang->t('global_multi_change_order_success', "Cập nhập thứ tự thành công."));
+            } else {
+                $this->setErrors($this->lang->t('global_multi_change_order_empty', "Không có đối tượng nào được chọn để cập nhật thứ tự."));
+            }
+        }
+
+        if (isset($postData['action_multi_delete'])) {
+            if (isset($postData['chkId']) && !empty($postData['chkId'])) {
+
+                foreach ($postData['chkId'] as $k => $v) {
+                    $this->__deleteFile($v, $folderId);
+                }
+
+                $this->setMessage($this->lang->t('global_multi_delete_success', "Xóa các đối tượng đã chọn thành công."));
+            } else {
+                $this->setErrors($this->lang->t('global_multi_delete_empty', "Không có đối tượng nào được chọn để xóa."));
+            }
+        }
 
         VSRedirect::to(VSRequest::vs(0) . '/index/folder/' . $folderId . $this->__paramUrl);
     }

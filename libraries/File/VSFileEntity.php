@@ -68,13 +68,18 @@ class VSFileEntity extends VSEntity
         return VSFile::formatSize($this->getSize(), $precision);
     }
 
-    public function getImageThumbUrl($width = 0, $height = 0)
+    public function getImageThumbUrl($width = 0, $height = 0, $mode = 0, $bgColor = '')
     {
         $ext = $this->getExtension();
 
         if (in_array(strtolower($ext), $this->__imageExts)) {
+            $width      = intval($width);
+            $height     = intval($height);
+            $strMode    = empty($mode) ? '' : "-$mode";
+            $strBgColor = empty($bgColor) ? '' : str_replace('#', '-', $bgColor);
+            $bgColor    = empty($bgColor) ? '#fff' : $bgColor;
             $fileName   = $this->getFileName();
-            $thumbName  = $this->getFileName("-{$width}x{$height}");
+            $thumbName  = $this->getFileName("-{$width}x{$height}{$strMode}$strBgColor");
             $folderPath = str_replace('-', DS, $this->getRealFolder());
             $folderUrl  = str_replace('-', SLASH, $this->getRealFolder());
             $thumbPath  = VS_UPLOAD_FILES_PATH . $folderPath . DS . IMAGE_THUMBS;
@@ -92,7 +97,7 @@ class VSFileEntity extends VSEntity
                 return $imgThumbUrl;
             }
 
-            if (VSImage::getInstance()->makeThumb($imgPath, $imgThumbPath, $width, $height)) {
+            if (VSImage::getInstance()->makeThumb($imgPath, $imgThumbPath, $width, $height, $mode, $bgColor)) {
                 return $imgThumbUrl;
             }
         }

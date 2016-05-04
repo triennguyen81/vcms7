@@ -34,6 +34,7 @@
 		</div><!-- .box-header -->
 	</div><!-- .box -->
 
+	<form id="form_multi_update_file" method="post" action="{{ MODULE_URL }}MultiUpdateFile/folder/{{ indexFolder.getId }}/{{ PARAM_URL }}">
 	<div class="box box-info">
         <div class="box-header with-border">
 			<div id="sticker" class="input-group">
@@ -60,7 +61,7 @@
 	            </span>
             </div>
 		</div><!-- .box-header -->
-		<form id="form_multi_update_file" method="post" action="{{ MODULE_URL }}MultiUpdate/folder/{{ indexFolder.getId }}/{{ PARAM_URL }}">
+
 		<div class="box-body table-responsive no-padding">
 			<table class="table table-hover">
 				<tr>
@@ -127,7 +128,7 @@
 						<td class="file_image">
 							{% if file.getImageUrl %}
 								<a href="{{ file.getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_view_image', 'Xem hình đầy đủ') }}">
-									<img src="{{ file.getImageUrl }}" alt="{{ file.getName }}" class="thumbnail" />
+									<img src="{{ file.getImageThumbUrl(100, 90) }}" alt="{{ file.getName }}" class="thumbnail" />
 								</a>
 							{% else %}
 								<i class="fa fa-5x {{ listFileTypes[file.getExtension].getIcon }}"></i>
@@ -154,8 +155,8 @@
 			</table>
 		</div><!-- .box-body -->
 		<div class="box-footer"></div><!-- .box-footer -->
-		</form>
 	</div><!-- .box-info -->
+	</form>
 </div>
 {% endblock body %}
 
