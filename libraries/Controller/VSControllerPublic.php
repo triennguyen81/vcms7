@@ -35,6 +35,7 @@ class VSControllerPublic extends VSController
         $this->view->addGlobal('PUBLIC_THEME_URL', $publicThemeUrl);
         $this->view->addGlobal('PUBLIC_ASSETS_URL', $publicThemeUrl . 'assets/');
         $this->view->addGlobal('LANG', $this->lang);
+        $this->view->addGlobal('PATH', VSPath::getInstance());
         $this->view->addGlobal('SETTING', $this->setting);
         $this->view->addGlobal('REQUEST', $this->request);
         $this->view->addGlobal('SESSION', VSSession::getInstance());

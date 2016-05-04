@@ -19,15 +19,11 @@ class VSThemeLoader
      */
     public static function getInstance()
     {
-
         if (null === self::$__instance) {
-
             self::$__instance = new self();
-
         }
 
         return self::$__instance;
-
     }
 
     private function __construct()
@@ -44,10 +40,12 @@ class VSThemeLoader
         }
 
         $supportOnlineModel = VSModel::getInstance()->load('Supportonline');
-
         $controller->view->addGlobal('listSupportonline', $supportOnlineModel->getAll());
 
-        if (VSModule::parse(get_class($controller)) == 'Product') {
+        $moduleClass = get_class($controller);
+        $moduleName  = VSModule::parse($moduleClass);
+        // ddd($moduleName);
+        if ($moduleName == 'Product') {
             $categoryIds = array();
             $cateProduct = $this->modelCategory->getModuleCategories('Product');
             array_shift($cateProduct);
@@ -65,6 +63,8 @@ class VSThemeLoader
             $controller->view->addGlobal('listFilesSpecials', $listFiles);
             $controller->view->addGlobal('listIconsCategories', $listIcons);
         }
+
+        $controller->view->addGlobal('moduleName', $moduleName);
     }
 
     public function home($controller)

@@ -1,7 +1,7 @@
-// ---------------- Check size web ---------------- 
+// ---------------- Check size web ----------------
 (function($, viewport){
     $(document).ready(function(){
-    	// ---------------- Reload page change tablet,mobile size ---------------- 
+    	// ---------------- Reload page change tablet,mobile size ----------------
     	// Init var
     	var oldWidthWindow = $(window).width();
     	var changeWindowWidth = false;
@@ -15,21 +15,21 @@
     	});
 
     	// Run reload
-        $(window).resize(        	
-	        viewport.changed(function(){	
+        $(window).resize(
+	        viewport.changed(function(){
 	        	if(changeWindowWidth == true){
 	        		// Reload page with tablet,mobile change vertical or horizontal
 		            if( viewport.is('<=md') ) {
-		                location.reload(); 
+		                location.reload();
 		            }
 		        }
 	        })
 	    );
-	    // ---------------- /END Reload page change tablet,mobile size ---------------- 
+	    // ---------------- /END Reload page change tablet,mobile size ----------------
     });
 })(jQuery, ResponsiveBootstrapToolkit);
 
-// ---------------- Balance Height ---------------- 
+// ---------------- Balance Height ----------------
 function balanceHeight(domElement){
     var maxHeight = 0;
     // Reset height
@@ -45,9 +45,9 @@ function balanceHeight(domElement){
 }
 
 $(document).ready(function(){
-	//$('#md-register').modal(); 
+	//$('#md-register').modal();
 
-	// ---------------- Min menu page ---------------- 
+	// ---------------- Min menu page ----------------
 	$('#min-menu-page li.have-child > a').click(function(){
 		$(this).parent().find('ul:first').slideToggle(function(){
             if(!$(this).is(":hidden")){ // Open
@@ -59,31 +59,31 @@ $(document).ready(function(){
 		return false;
 	});
 
-	// ---------------- Filter ---------------- 
+	// ---------------- Filter ----------------
 	$('#filter header .expand').click(function(){
 		$('#filter main').slideToggle(300);
 	});
 
-	// ---------------- Footer link ---------------- 
+	// ---------------- Footer link ----------------
 	$('#ft-link').change(function(){
 		var url = $(this).val();
 		window.open(url, '_blank');
 	});
 
-	
 
- 	// ---------------- Editor ---------------- 
+
+ 	// ---------------- Editor ----------------
     // -------- Table --------
     // add responsive table
     $(".editor table").addClass('table');
-    $(".editor table").wrap('<div class="table-responsive"></div>'); 
+    $(".editor table").wrap('<div class="table-responsive"></div>');
 });
 
 $(window).load(function(){
-	
+
 });
 
-// ---------------- Check size web ---------------- 
+// ---------------- Check size web ----------------
 (function($, viewport){
     $(document).ready(function(){
         if( viewport.is('sm') ) {
@@ -137,7 +137,7 @@ $(window).load(function(){
 	});
 })(jQuery, ResponsiveBootstrapToolkit);
 
-// ---------------- Check size web ---------------- 
+// ---------------- Check size web ----------------
 	(function($, viewport){
 	    $(document).ready(function(){
             if( viewport.is('<=md') ) {
@@ -147,3 +147,26 @@ $(window).load(function(){
 	})(jQuery, ResponsiveBootstrapToolkit);
 
 //Hover menu
+
+
+$(document).ready(function(){
+  $('.special-slick').slick({
+    vertical: true,
+    slidesToShow: 5,
+    slidesToScroll: 1,
+    autoplay: true,
+    autoplaySpeed: 2500,
+  });
+});
+
+// var url=window.location
+
+$(document).ready(function(){
+    var url = window.location;
+
+    $('ul.lv1 li').each(function(index){
+        if ($(this).find('a[href="' + url + '"]').length) {
+            $(this).addClass('activemenu');
+        }
+    });
+});
