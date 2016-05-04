@@ -31,6 +31,7 @@ class VSThemeLoader
         $this->modelCategory = VSModel::getInstance()->load("Category");
         $this->modelProduct  = VSModel::getInstance()->load("Product");
         $this->modelLabel    = VSModel::getInstance()->load('Label');
+        $this->modelFile     = VSFile::getInstance();
     }
 
     public function globalLoad($controller)
@@ -55,8 +56,8 @@ class VSThemeLoader
             }
 
             $special   = $this->modelProduct->getProductByLabel('Product', 8);
-            $listFiles = VSFile::getInstance()->getRepresentative('Product', array_keys($special));
-            $listIcons = VSFile::getInstance()->getRepresentative('category_icon', $categoryIds);
+            $listFiles = $this->modelFile->getRepresentative('Product', array_keys($special));
+            $listIcons = $this->modelFile->getRepresentative('category_icon', $categoryIds);
 
             $controller->view->addGlobal('cateProducts', $cateProduct);
             $controller->view->addGlobal('specials', $special);
@@ -69,53 +70,26 @@ class VSThemeLoader
 
     public function home($controller)
     {
-
         if (!$controller instanceof VSFrontpagePublicController) {
-
             throw new VSException(__METHOD__ . " - This function can be only called from VSFrontpagePublicController");
-
         }
 
-        // Loading article model
-        $productModel = VSModel::getInstance()->load("Product");
+        $cateProducts      = $this->modelCategory->getModuleCategories('Product');
+        $special           = $this->modelProduct->getProductByLabel('Product', 8, VSSetting::s('home_product_limit', 10));
+        $listFiles         = $this->modelFile->getRepresentative('Category', array_keys($cateProducts));
+        $listFilesSpecials = $this->modelFile->getRepresentative('Product', array_keys($special));
+        $banners           = $this->modelFile->getDataByListIds('Banner', 1);
+        $partners          = $this->modelFile->getDataByListIds('Banner', 2);
 
-        $cateProducts = $this->modelCategory->getModuleCategories('Product');
-        $cateIds      = array_keys($cateProducts);
-        $listFiles    = VSFile::getInstance()->getRepresentative('Category', $cateIds);
         array_shift($cateProducts); // remove root cate
 
-        $banners  = VSFile::getInstance()->getDataByListIds('Banner', 1);
-        $partners = VSFile::getInstance()->getDataByListIds('Banner', 2);
-
-        // Getting setting
-
-        /* $limit          = VSSetting::s('frontpage_recent_limit', 10);
-
-        $categoryId     = VSSetting::s('frontpage_article_category', 3);
-
-        $recentArticles = $articleModel->getRecent($categoryId, $limit);
-
-        $recentProducts = $productModel->getRecent($categoryId, $limit);
-
-        $listid         = $productModel->getIdProduct($categoryId, $limit);
-
-        $imageUrl       = array();
-
-        $img            = VSFile::getInstance()->getRepresentative('Product', $listid);
-
-        foreach ($img as $k => $item) {
-
-        $imageUrl[$k] = $item->getImageUrl();
-
-        }
-         */
         $controller->view->render('Frontpage/home', array(
-            'banners'      => $banners,
-            'partners'     => $partners,
-            'cateProducts' => $cateProducts,
-            'listFiles'    => $listFiles,
+            'banners'           => $banners,
+            'partners'          => $partners,
+            'cateProducts'      => $cateProducts,
+            'specials'          => $special,
+            'listFiles'         => $listFiles,
+            'listFilesSpecials' => $listFilesSpecials,
         ));
-
     }
-
 }

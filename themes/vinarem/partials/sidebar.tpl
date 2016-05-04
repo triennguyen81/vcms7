@@ -45,7 +45,7 @@
 	 	{% for item in specials %}
 			<div>
 				<a href="{{ item.getItemSlug }}" title="{{ item.getTitle }}">
-					<img class="img-responsive" src="{{ listFilesSpecials[item.getId].getImageThumbUrl(600, 400) }}" alt="{{ item.getTitle }}">
+					<img class="img-responsive" src="{{ listFilesSpecials[item.getId].getImageThumbUrl(600, 400, 2) }}" alt="{{ item.getTitle }}">
 				</a>
 			</div>
 		{% endfor %}

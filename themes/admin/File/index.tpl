@@ -17,17 +17,18 @@
 <div class="col-md-12">
 	<div class="box">
 		<div class="box-header with-border">
-			<div class="col-md-7">
-				<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}/{{ PARAM_URL }}" enctype="multipart/form-data">
-					{% include 'File/form_upload.tpl' %}
-				</form>
-			</div>
-			<div class="col-md-5">
-				<form id="form_popup_search_file" method="post" action="{{ MODULE_URL }}search/{{ PARAM_URL }}">
-					{% include 'File/form_search.tpl' %}
-				</form>
-			</div>
-			<div class="clearfix"></div>
+			<div class="row">
+				<div class="col-md-7 col-sm-7">
+					<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}/{{ PARAM_URL }}" enctype="multipart/form-data">
+						{% include 'File/form_upload.tpl' %}
+					</form>
+				</div>
+				<div class="col-md-5 col-sm-5">
+					<form id="form_popup_search_file" method="post" action="{{ MODULE_URL }}search/{{ PARAM_URL }}">
+						{% include 'File/form_search.tpl' %}
+					</form>
+				</div>
+			</div><!-- .row -->
 
 			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
 			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t(REQUEST.vs(0) ~ '_start_upload',"Start upload") }}</button>

@@ -18,7 +18,7 @@
 								<div class="col-md-3 col-sm-4">
 									<div class="item">
 										<a href="{{promotion.getItemSlug}}">
-											<img class="img-responsive" src="{{ listFiles[promotion.getId].getImageThumbUrl(600, 400) }}">
+											<img class="img-responsive" src="{{ listFiles[promotion.getId].getImageThumbUrl(600, 400, 2) }}">
 											<h3>{{ promotion.getTitle }}{{promotion.getLabels}}</h3>
 										</a>
 									</div>
@@ -33,7 +33,7 @@
 							<div class="col-md-3 col-sm-4">
 								<div class="item">
 									<a href="{{newest.getItemSlug}}">
-										<img class="img-responsive" src="{{ listFiles[newest.getId].getImageThumbUrl(600, 400) }}">
+										<img class="img-responsive" src="{{ listFiles[newest.getId].getImageThumbUrl(600, 400, 2) }}">
 										<h3>{{ newest.getTitle }}{{newest.getLabels}}</h3>
 									</a>
 								</div>
@@ -48,7 +48,7 @@
 							<div class="col-md-3 col-sm-4">
 								<div class="item">
 									<a href="{{sale.getItemSlug}}">
-										<img class="img-responsive" src="{{ listFiles[sale.getId].getImageThumbUrl(600, 400) }}">
+										<img class="img-responsive" src="{{ listFiles[sale.getId].getImageThumbUrl(600, 400, 2) }}">
 										<h3>{{ sale.getTitle }}{{sale.getLabels}}</h3>
 									</a>
 								</div>
