@@ -1,11 +1,16 @@
 <script type="text/javascript">
 $(document).ready(function(){
-	$('#cate-left > ul.lv1 >li > a').click(function(){
-	    if(!$(this).hasClass('active')){
-	        $(this).parent().parent().find('ul.lv2').slideUp('slow');
-	        $(this).next().slideDown('slow');
-	        $(this).parent().parent().find('a').removeClass('active');
-	        $(this).addClass('active');
+	$('#cate-left > ul.lv1 > li.active > ul').show();
+	$('#cate-left > ul.lv1 > li').each(function(index){
+        if ($(this).find('.active').length) {
+            $(this).find('ul').show();
+        }
+    });
+
+	$('#cate-left > ul.lv1 > li > a').click(function(){
+	    if($(this).parent().find('ul').is(':hidden')){
+	    	$('#cate-left .lv2').slideUp('slow');
+	        $(this).parent().find('ul').slideDown('slow');
 	        return false;
 	    }
 	});

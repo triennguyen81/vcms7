@@ -39,20 +39,6 @@
     <section id="bottom-footer">
         <p style="color:#d9a451;font-size: 16px">{{ LANG.t('home_companyname','Công ty cổ phần sản xuất nội thất - rèm cửa Vina') }}</p>
         <a id="scrolltop"><img src="{{ PUBLIC_ASSETS_URL }}img/backtotop.png"></a>
-        <script>
-            $('#scrolltop').click(function() {
-                $('html,body').animate({
-                    scrollTop: $('#test').css('top')
-                }, 800, function() {
-
-                    $('html, body').animate({
-                        scrollTop: 0
-                    }, 800);
-
-                });
-            });
-
-        </script>
 
         <div id="analytic">
             <p> {{ LANG.t('home_online','Đang online') }}: <span>100</span></p>

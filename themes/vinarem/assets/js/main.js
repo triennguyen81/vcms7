@@ -160,9 +160,21 @@ $(document).ready(function(){
 
     var url = window.location;
 
-    $('ul.lv1 li').each(function(index){
+    $('#max-menu-page ul.lv1 > li').each(function(index){
         if ($(this).find('a[href="' + url + '"]').length) {
             $(this).addClass('activemenu');
         }
+    });
+
+    $('#scrolltop').click(function() {
+        $('html,body').animate({
+            scrollTop: $('#test').css('top')
+        }, 800, function() {
+
+            $('html, body').animate({
+                scrollTop: 0
+            }, 800);
+
+        });
     });
 });

@@ -22,7 +22,7 @@
 	        {% set openUl = openUl+1 %}
 	        <ul class="lv{{ openUl+1 }}">
 	        {% endif %}
-	        <li>
+	        <li{{ item.getId == pageCategory.getId ? ' class="active"' }}>
 	        	<a href="{{ BASE_URL }}{{ item.getPath }}" title="{{ item.getTitle }}">
 	        		<img src="{{ item.getLevel > 0 ? PUBLIC_ASSETS_URL ~ 'img/icon6.png' : listIconsCategories[item.getId].getImageUrl }}">{{ item.getTitle }}
 	        	</a>

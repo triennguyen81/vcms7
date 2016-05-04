@@ -113,6 +113,7 @@ class VSProductPublicController extends VSControllerPublic
                 $this->view->addNav($c->getTitle(), $c->getPath());
             }
 
+            $this->view->addGlobal('pageCategory', $cate);
             $this->view->make(array(
                 'data'            => $data,
                 'listFiles'       => $listFiles,
