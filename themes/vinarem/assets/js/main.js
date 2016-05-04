@@ -150,18 +150,14 @@ $(window).load(function(){
 
 
 $(document).ready(function(){
-  $('.special-slick').slick({
-    vertical: true,
-    slidesToShow: 5,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 2500,
-  });
-});
+    $('.special-slick').slick({
+        vertical: true,
+        slidesToShow: 5,
+        slidesToScroll: 1,
+        autoplay: true,
+        autoplaySpeed: 2500,
+    });
 
-// var url=window.location
-
-$(document).ready(function(){
     var url = window.location;
 
     $('ul.lv1 li').each(function(index){
@@ -169,4 +165,10 @@ $(document).ready(function(){
             $(this).addClass('activemenu');
         }
     });
+});
+
+// var url=window.location
+
+$(document).ready(function(){
+
 });

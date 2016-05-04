@@ -8,8 +8,8 @@ class VSHelperModel extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . "helpers";
     protected $_primaryKey  = "helpers_id";
     protected $_fieldPrefix = "helpers_";
-    private $__helperPath = "";
-    private $__helper = null;
+    private $__helperPath   = "";
+    private $__helper       = null;
 
     /**
      * GetInstance
@@ -30,44 +30,56 @@ class VSHelperModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getHelper() {
-        if(!empty($this->__helper)) return $this->__helper;
+    public function getHelper()
+    {
+        if (!empty($this->__helper)) {
+            return $this->__helper;
+        }
 
         $helperPath = $this->__getHelperPath();
-        $helperData = $this->get(array(),array(
-            $this->_fieldPrefix.'path' => $helperPath,
-            $this->_fieldPrefix.'status' => 1
+        $helperData = $this->get(array(), array(
+            $this->_fieldPrefix . 'path'   => $helperPath,
+            $this->_fieldPrefix . 'status' => 1,
         ));
 
-        $helper = $this->_entity->init(current($helperData));
+        $helper         = $this->_entity->init(current($helperData));
         $this->__helper = $helper;
 
         return $helper;
     }
 
-    private function __getHelperPath() {
-        if(!empty($this->__helperPath)) return $this->__helperPath;
+    private function __getHelperPath()
+    {
+        if (!empty($this->__helperPath)) {
+            return $this->__helperPath;
+        }
 
-        $vsPath = trim(VSRequest::vs(),"/");
+        /*$vsPath = trim(VSRequest::vs(),"/");
         $pathParts = array_slice(explode("/",$vsPath),0,2);
         $helperPath = implode("/",$pathParts);
 
         $this->__helperPath = $helperPath;
 
-        return $helperPath;
+        return $helperPath;*/
+        return $this->__helperPath = trim(VSRequest::vs(), "/");
     }
 
-    public function hasContent() {
-        if(!empty($this->__helper)) return true;
+    public function hasContent()
+    {
+        if (!empty($this->__helper)) {
+            return true;
+        }
 
         $helperPath = $this->__getHelperPath();
 
         try {
-            $result = $this->count($this->_fieldPrefix."path='".$helperPath."' AND ".$this->_fieldPrefix.'status=1');
-            if($result > 0) return true;
+            $result = $this->count($this->_fieldPrefix . "path='" . $helperPath . "' AND " . $this->_fieldPrefix . 'status=1');
+            if ($result > 0) {
+                return true;
+            }
+
             return false;
-        }
-        catch(Exception $e) {
+        } catch (Exception $e) {
             return false;
         }
     }
@@ -76,18 +88,18 @@ class VSHelperModel extends VSModelBackend
     {
         $elms = array();
         if ($getActive) {
-            $elms['where'] = array($this->_fieldPrefix.'status' => 1);
+            $elms['where'] = array($this->_fieldPrefix . 'status' => 1);
         }
-        $elms['order'] = $this->_fieldPrefix.'path';
+        $elms['order'] = $this->_fieldPrefix . 'path';
 
         $helperData = $this->getPaging($elms);
-        $helpers = array();
+        $helpers    = array();
         foreach ($helperData as $k => $v) {
-            $helper = clone $this->_entity->init($v);
+            $helper                    = clone $this->_entity->init($v);
             $helpers[$helper->getId()] = $helper;
         }
 
-        $this->_items = array_merge($helpers,$this->_items);
+        $this->_items = array_merge($helpers, $this->_items);
 
         return $helpers;
     }
