@@ -20,8 +20,8 @@
         <!-- Place favicon.ico and apple-touch-icon.png in the root directory -->
         {% block custom_css %}{% endblock %}
         {% include 'partials/header_css.tpl' %}
-        {% include 'partials/header_js.tpl' %}
-        {% include 'partials/js.tpl' %}
+        {# include 'partials/header_js.tpl' #}
+        {# include 'partials/js.tpl' #}
     </head>
     <body dir='{{ LocalizationgetCurrentLocaleDirection }}' onload="initialize()">
         {% include 'partials/header.tpl' %}

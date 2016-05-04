@@ -16,9 +16,9 @@ class VSCategoryModel extends VSCategory
     protected $_coPrefix    = "categories_objects_";
 
     protected $_menuTree;
-    protected $_rootModules = array();
+    protected $_rootModules      = array();
     protected $_moduleCategories = array();
-    protected $_dataModel   = null;
+    protected $_dataModel        = null;
     /**
      * Flag to identify if module use this module want to store category data.
      * @var boolean
@@ -42,8 +42,22 @@ class VSCategoryModel extends VSCategory
     {
         parent::__construct();
 
-        $this->_entity    = VSEntity::getInstance()->load($this);
-        if($this->dataSetting) $this->_dataModel = VSModel::getInstance()->load($this, "Data");
+        $this->_entity = VSEntity::getInstance()->load($this);
+        if ($this->dataSetting) {
+            $this->_dataModel = VSModel::getInstance()->load($this, "Data");
+        }
+
+    }
+
+    public function getPath($id)
+    {
+        try {
+            return $this->_getPath($id);
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+
+            return array();
+        }
     }
 
     public function getItemCategories($object, $itemId = 0)
@@ -60,18 +74,16 @@ class VSCategoryModel extends VSCategory
 
         $moduleName = VSModule::parse($className);
 
-        $this->_coTable = TABLE_PREFIX . 'categories_objects';
-
         $sqlString = "SELECT c.* FROM " . $this->_coTable . " AS co " .
         "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
         "WHERE co." . $this->_coPrefix . "object_type=? AND co." . $this->_coPrefix . "item_id=? " .
-        "ORDER BY co." . $this->_coPrefix . "categories_id";
+        "ORDER BY c." . $this->_fieldPrefix . "left";
 
         $results = $this->query($sqlString, array($moduleName, $itemId));
 
         $categories = array();
         foreach ($results as $data) {
-            $category                       = $this->_entity->init($data);
+            $category                       = clone $this->_entity->init($data);
             $categories[$category->getId()] = $category;
         }
 
@@ -207,16 +219,14 @@ class VSCategoryModel extends VSCategory
         // Root category doesn't existed?
         $moduleModel = VSModel::getInstance()->load('Module');
         $moduleTitle = "Root";
-        if($module = $moduleModel->getModuleByClass($moduleName)) {
+        if ($module = $moduleModel->getModuleByClass($moduleName)) {
             $moduleTitle = $module->getTitle();
-        }
-        else {
+        } else {
             $virtualModel = VSModel::getInstance()->load('Virtual');
             try {
-                $module = $virtualModel->getModuleByClass($moduleName);
+                $module      = $virtualModel->getModuleByClass($moduleName);
                 $moduleTitle = $module->getName();
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 $moduleTitle = $moduleName;
             }
         }
@@ -251,8 +261,9 @@ class VSCategoryModel extends VSCategory
         }
 
         $moduleName = ucfirst(VSModule::parse($className));
-        if(isset($this->_moduleCategories[$moduleName]))
+        if (isset($this->_moduleCategories[$moduleName])) {
             return $this->_moduleCategories[$moduleName];
+        }
 
         // First getting root module category
         $rootCategory = $this->getModuleRootCategory($moduleName);

@@ -31,7 +31,8 @@ class VSModel
      */
     protected $_noCommit = false; // Prevent commit of VSModel & its inheritance in their process
 
-    public function getPrimaryKey() {
+    public function getPrimaryKey()
+    {
         return $this->_primaryKey;
     }
 
@@ -76,17 +77,20 @@ class VSModel
         $this->__db = $db;
     }
 
-    public function getByIds($ids = array()) {
-        if(empty($ids)) return array();
+    public function getByIds($ids = array())
+    {
+        if (empty($ids)) {
+            return array();
+        }
 
-        $sql = "SELECT * FROM ".$this->_tableName.
-        " WHERE ".$this->_primaryKey." IN (".implode(",",$ids).")";
+        $sql = "SELECT * FROM " . $this->_tableName .
+        " WHERE " . $this->_primaryKey . " IN (" . implode(",", $ids) . ")";
 
-        $data = $this->query($sql);
+        $data  = $this->query($sql);
         $items = array();
-        foreach($data as $row) {
-            $item = $this->getEntity($row);
-            $items[$item->getId()] = $item;
+        foreach ($data as $row) {
+            $item                         = $this->getEntity($row);
+            $items[$item->getId()]        = $item;
             $this->_items[$item->getId()] = $item;
         }
 
@@ -188,7 +192,8 @@ class VSModel
         return $this->__db->all($this->_tableName);
     }
 
-    protected function getPagingByCustomSQL($sql = "", $pageSize = null) {
+    protected function getPagingByCustomSQL($sql = "", $pageSize = null)
+    {
         if (empty($pageSize)) {
             $pageSize = VSSetting::s('global_default_pagesize', 15);
         }
@@ -200,8 +205,8 @@ class VSModel
 
         $startRow = ($currentPage - 1) * $pageSize;
 
-        $select = VSString::removeFirst(VSString::removeLast($sql,"FROM ")," ");
-        $altSql = str_replace($select,"COUNT(*) as numrows ",$sql);
+        $select = VSString::removeFirst(VSString::removeLast($sql, "FROM "), " ");
+        $altSql = str_replace($select, "COUNT(*) as numrows ", $sql);
 
         $totalRow = current($this->query($altSql))['numrows'];
         if ($startRow > $totalRow) {
@@ -451,7 +456,7 @@ class VSModel
     {
 
         $cleanKeyword = VSString::unicodeAlphaNumeric($keyword);
-        $noSpace = str_replace(" ", "", $cleanKeyword);
+        $noSpace      = str_replace(" ", "", $cleanKeyword);
         if (strlen($noSpace) < 3) {
             throw new VSException(
                 'Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt',
@@ -495,9 +500,9 @@ class VSModel
 
                 if (strstr(trim($field, " "), " ")) {
                     $f = explode(" ", $field);
-                    $whereSql .= " AND `" . $this->_fieldPrefix.$f[0] . "` " . $f[1] . " " . $value;
+                    $whereSql .= " AND `" . $this->_fieldPrefix . $f[0] . "` " . $f[1] . " " . $value;
                 } else {
-                    $whereSql .= " AND `" . $this->_fieldPrefix.$field . "` = " . $value;
+                    $whereSql .= " AND `" . $this->_fieldPrefix . $field . "` = " . $value;
                 }
 
             }
@@ -536,8 +541,8 @@ class VSModel
         $results = $this->query($searchSql);
         $data    = array();
         foreach ($results as $k => $v) {
-            $item                 = clone $this->_entity->init($v);
-            $data[$item->getId()] = $item;
+            $item                         = clone $this->_entity->init($v);
+            $data[$item->getId()]         = $item;
             $this->_items[$item->getId()] = $item;
         }
 
@@ -596,23 +601,24 @@ class VSModel
         return $modulePath . self::parse($className) . PHP_EXT;
     }
 
-    private static function __parseCustom($className = "", $callerClass = "") {
-        $moduleName = VSModule::parse($callerClass);
+    private static function __parseCustom($className = "", $callerClass = "")
+    {
+        $moduleName      = VSModule::parse($callerClass);
         $parsedClassName = VSModule::parse($className);
-        $customName = str_replace($moduleName,"", $parsedClassName);
+        $customName      = str_replace($moduleName, "", $parsedClassName);
 
-        if(VSModule::getInstance()->checkInstall($parsedClassName)) {
-            $customClass = VS.$customName;
-        }
-        elseif(VSModule::getInstance()->checkInstall($moduleName)) {
-            $customClass = VS.$moduleName.$customName;
-        }
-        else {
+        if (VSModule::getInstance()->checkInstall($parsedClassName)) {
+            $customClass = VS . $customName;
+        } elseif (VSModule::getInstance()->checkInstall($moduleName)) {
+            $customClass = VS . $moduleName . $customName;
+        } else {
             $splitedNames = preg_split('/(?=[A-Z])/', $moduleName);
-            $customClass = VS.$splitedNames[1].$customName;
+            $customClass  = VS . $splitedNames[1] . $customName;
         }
 
-        if(strpos($callerClass,MODEL)) $customClass .= MODEL;
+        if (strpos($callerClass, MODEL)) {
+            $customClass .= MODEL;
+        }
 
         return $customClass;
     }
@@ -641,7 +647,7 @@ class VSModel
         // Loading extend model
         if (!empty($className)) {
             $callerClass = is_object($argument) ? get_class($argument) : $argument;
-            $className = self::__parseCustom($className, $callerClass);
+            $className   = self::__parseCustom($className, $callerClass);
             $path        = VSDir::getClassPath($callerClass);
             $modelPath   = $path . DS . $className . PHP_EXT;
             $loadClass   = $className;

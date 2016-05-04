@@ -70,7 +70,7 @@ class VSEntity
             return;
         }
 
-        $this->_categories  = array_merge($categories, $this->_categories);
+        $this->_categories  = $categories + $this->_categories;
         $this->_categoryIds = array_merge(array_keys($categories), $this->_categoryIds);
     }
 
@@ -130,7 +130,7 @@ class VSEntity
      */
     public function getRealPath()
     {
-        $path = VSPath::getInstance();
+        $path       = VSPath::getInstance();
         $actionName = $path->getActionName();
         // Identify module name
         $moduleName = "";

@@ -34,7 +34,8 @@ class VSProductPublicController extends VSControllerPublic
         $this->modelLabel    = VSModel::getInstance()->load('Label');
         $this->modelFile     = VSFile::getInstance();
 
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), $link);
     }
 
     public function index()
@@ -59,32 +60,35 @@ class VSProductPublicController extends VSControllerPublic
 
     public function category()
     {
-        $id = $this->request->vs(2);
-
+        $id       = intval($this->request->vs(2));
         $category = $this->categoryModel->getItem($id);
 
-        $products = $this->model->getByCategory(array($id), 10);
-
-        if (VSSetting::s('global_show_breadcrumb', 1)) {
-
-            $this->view->setTitle($category->getTitle());
-
-            $this->view->setTitleTag($category->getTitleTag());
-
-            $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
-
+        if (!$category->getId()) {
+            VSRedirect::to(VSRequest::vs(0));
         }
-        $productIds = array_keys($products);
-        $listFiles  = VSFile::getInstance()->getRepresentative('Product', $productIds);
+
+        $catePath  = $this->categoryModel->getPath($id);
+        $products  = $this->model->getByCategory(array($id), 10);
+        $listFiles = VSFile::getInstance()->getRepresentative('Product', array_keys($products));
+
+        $this->view->setTitle($category->getTitle());
+        $this->view->setTitleTag($category->getTitleTag());
+        $this->view->addGlobal('pageCategory', $category);
+
+        if (count($catePath) > 1) {
+            array_shift($catePath);
+            array_pop($catePath);
+        }
+
+        foreach ($catePath as $c) {
+            $this->view->addNav($c->getTitle(), $c->getPath());
+        }
 
         $this->view->make(array(
-
             'list'      => $products,
             'cate'      => $category,
             'listFiles' => $listFiles,
-
         ));
-
     }
 
     public function detail()
@@ -92,18 +96,22 @@ class VSProductPublicController extends VSControllerPublic
         $id = $this->request->vs(2);
 
         try {
-            $data = $this->model->getItem($id);
-
-            $cate = $data->getCategories();
-            $keys = array();
-            foreach ($cate as $ct) {
-                $keys[] = $ct->getId();
-            }
-
-            $relatedProducts = $this->model->getByCategory($keys, 10, $id);
+            $data            = $this->model->getItem($id);
+            $listCate        = $data->getCategories();
+            $cate            = end($listCate);
+            $catePath        = $this->categoryModel->getPath($cate->getId());
+            $relatedProducts = $this->model->getByCategory(array($cate->getId()), 10, $id);
             $ids             = array_merge(array_keys($relatedProducts), array($id));
             $listFiles       = VSFile::getInstance()->getRepresentative('product', $ids);
             $listMadeIn      = $this->modelLabel->getLabelChildren(10); // Label xuat xu
+
+            if (count($catePath) > 1) {
+                array_shift($catePath);
+            }
+
+            foreach ($catePath as $c) {
+                $this->view->addNav($c->getTitle(), $c->getPath());
+            }
 
             $this->view->make(array(
                 'data'            => $data,
