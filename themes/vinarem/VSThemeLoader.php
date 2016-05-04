@@ -17,7 +17,6 @@ class VSThemeLoader
      * GetInstance
      * @return $__instance
      */
-
     public static function getInstance()
     {
 
@@ -48,15 +47,24 @@ class VSThemeLoader
 
         $controller->view->addGlobal('listSupportonline', $supportOnlineModel->getAll());
 
-        $cateProduct = $this->modelCategory->getModuleCategories('Product');
-        array_shift($cateProduct);
+        if (VSModule::parse(get_class($controller)) == 'Product') {
+            $categoryIds = array();
+            $cateProduct = $this->modelCategory->getModuleCategories('Product');
+            array_shift($cateProduct);
 
-        $special   = $this->modelProduct->getProductByLabel('Product', 8);
-        $listFiles = VSFile::getInstance()->getRepresentative('Product', array_keys($special));
+            foreach ($cateProduct as $cate) {
+                $categoryIds[] = $cate->getId();
+            }
 
-        $controller->view->addGlobal('cateProducts', $cateProduct);
-        $controller->view->addGlobal('specials', $special);
-        $controller->view->addGlobal('listFilesSpecials', $listFiles);
+            $special   = $this->modelProduct->getProductByLabel('Product', 8);
+            $listFiles = VSFile::getInstance()->getRepresentative('Product', array_keys($special));
+            $listIcons = VSFile::getInstance()->getRepresentative('category_icon', $categoryIds);
+
+            $controller->view->addGlobal('cateProducts', $cateProduct);
+            $controller->view->addGlobal('specials', $special);
+            $controller->view->addGlobal('listFilesSpecials', $listFiles);
+            $controller->view->addGlobal('listIconsCategories', $listIcons);
+        }
     }
 
     public function home($controller)
@@ -107,5 +115,7 @@ class VSThemeLoader
             'cateProducts' => $cateProducts,
             'listFiles'    => $listFiles,
         ));
+
     }
+
 }

@@ -11,7 +11,7 @@
 			<div class="col-md-3"><!--col-3-->
 			  	 {% include 'partials/sidebar.tpl' %}
 		  	</div><!--end col -3-->
-			<div class="col-md-9">				
+			<div class="col-md-9">
 				<section class="block"><!--block-->
 					<h2>{{ cate.getTitle }}</h2>
 					<div class="editor">
@@ -31,7 +31,7 @@
 								</a>
 							</div>
 						</div>
-					{% endfor %}	
+					{% endfor %}
 					</div><!--row-->
 				</section><!--end bloock-->
 			</div>
@@ -49,12 +49,12 @@
 			$(this).html("Xem tất cả nội dung <i class='fa fa-plus-square'></i>");
 			$(".block > .editor").css("height", "100px");
 		}
-	});	
-	
+	});
+
 </script>
 
-{% endblock %}
+{% endblock body %}
 
 {% block custom_js %}
-
+{% include 'partials/sidebar_js.tpl' %}
 {% endblock custom_js %}
