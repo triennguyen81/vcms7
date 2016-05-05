@@ -11,16 +11,18 @@
 class VSPathModel extends VSPath
 {
     private $__lang;
-    private $__langId = 0;
+    private $__langId   = 0;
     private $__validate = false;
     private $__jsonName = 'path';
 
-    public function setValidate() {
+    public function setValidate()
+    {
         $this->__validate = true;
     }
 
-    public function removeByReal($real = "") {
-        return $this->massDelete(array($this->_fieldPrefix.'real' => $real));
+    public function removeByReal($real = "")
+    {
+        return $this->massDelete(array($this->_fieldPrefix . 'real' => $real));
     }
 
     /**
@@ -29,9 +31,9 @@ class VSPathModel extends VSPath
      * @param  boolean  $reload - Reload item from database.
      * @return VSPathEntity
      */
-    public function getItem($itemId = 0,$reload=false)
+    public function getItem($itemId = 0, $reload = false)
     {
-        $item = parent::getItem($itemId,$reload);
+        $item = parent::getItem($itemId, $reload);
         $this->_savePath($item);
         return $item;
     }
@@ -51,19 +53,19 @@ class VSPathModel extends VSPath
         // Begin transaction
         $this->start();
 
-        if((!$oldItem instanceof VSEntity)
-        || (!$newItem instanceof VSEntity)) {
+        if ((!$oldItem instanceof VSEntity)
+            || (!$newItem instanceof VSEntity)) {
             $this->back();
             throw new VSException("Old & new item must be instance of VSEntity");
         }
 
         // Get old slug, old item slug to compare and update later
-        $oldSlug     = $oldItem->getSlug();
+        $oldSlug = $oldItem->getSlug();
         // Get path object with old item slug
         $oldItemSlug = $oldItem->getItemSlug(false);
 
         // If old item slug does not exist in path, just add it
-        if($oldItemSlug === false) {
+        if ($oldItemSlug === false) {
             $this->addPath($newItem);
             return;
         }
@@ -71,18 +73,20 @@ class VSPathModel extends VSPath
         // Start editing slug
         $currentSlug = $newItem->getSlug();
         // Just update when new input slug is different from old one
-        if($oldSlug == $currentSlug)  return;
+        if ($oldSlug == $currentSlug) {
+            return;
+        }
 
         try {
             // Get real path of item
             $itemRealPath = $newItem->getRealPath();
             // Update all the same real to old redirect
             $result = $this->update(
-                array($this->_fieldPrefix.'redirect' => self::REDIRECT),
-                array($this->_fieldPrefix.'real' => $itemRealPath)
+                array($this->_fieldPrefix . 'redirect' => self::REDIRECT),
+                array($this->_fieldPrefix . 'real' => $itemRealPath)
             );
 
-            if($result === false) {
+            if ($result === false) {
                 throw new VSException(
                     "Có lỗi xảy ra trong quá trình cập nhật đường dẫn cho đối tượng",
                     'path_edit_error'
@@ -93,16 +97,16 @@ class VSPathModel extends VSPath
             // Get if there is a real path of this alias
             $real = $this->getReal($alias);
             // If the real is same as item real path
-            if($real == $itemRealPath) {
+            if ($real == $itemRealPath) {
                 // Just switch its redirection type
                 $result = $this->update(
-                    array($this->_fieldPrefix.'redirect' => self::NON_REDIRECT),
+                    array($this->_fieldPrefix . 'redirect' => self::NON_REDIRECT),
                     array(
-                        $this->_fieldPrefix.'real' => $real,
-                        $this->_fieldPrefix.'alias'=> $alias
+                        $this->_fieldPrefix . 'real'  => $real,
+                        $this->_fieldPrefix . 'alias' => $alias,
                     )
                 );
-                if($result == false) {
+                if ($result == false) {
                     throw new VSException(
                         "Có lỗi xảy ra trong quá trình cập nhật đường dẫn cho đối tượng",
                         'path edit_error'
@@ -114,8 +118,7 @@ class VSPathModel extends VSPath
 
             // Check if alias is already exists
             $this->addPath($newItem);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->back();
             throw $e;
         }
@@ -133,10 +136,9 @@ class VSPathModel extends VSPath
      */
     private function __getCategorySlug($entity)
     {
-        if($entity->hasMultipleCategories()) {
+        if ($entity->hasMultipleCategories()) {
             $categoryId = $entity->getFirstCategoryId();
-        }
-        else {
+        } else {
             if (!$entity->hasField('categories_id')) {
                 return;
             }
@@ -148,15 +150,17 @@ class VSPathModel extends VSPath
         }
 
         $categoryModel = VSModel::getInstance()->load("Category");
-        $path = $categoryModel->getPath($categoryId);
-        if(empty($path)) return '';
-
-        $slug = "";
-        foreach($path as $category) {
-            $slug .= $category->getSlug()."/";
+        $path          = $categoryModel->getPath($categoryId);
+        if (empty($path)) {
+            return '';
         }
 
-        return trim($slug,"/");
+        $slug = "";
+        foreach ($path as $category) {
+            $slug .= $category->getSlug() . "/";
+        }
+
+        return trim($slug, "/");
     }
 
     /**
@@ -183,13 +187,14 @@ class VSPathModel extends VSPath
      * @param  VSEntity $entity - Entity to build its slug.
      * @return string         - The built slug.
      */
-    private function __buildItemSlug($entity) {
-        $slugFormat  = VSSetting::s('seo_slug_format', "%detail%/%itemname%");
+    private function __buildItemSlug($entity)
+    {
+        $slugFormat  = VSSetting::s(VSRequest::vs(0) . '_slug_format', "%detail%/%itemname%");
         $categoryVar = "%category%";
-        $dateVar = "%date%";
-        $detailVar = "%detail%";
-        $itemVar = "%itemname%";
-        $moduleVar = "%modulename%";
+        $dateVar     = "%date%";
+        $detailVar   = "%detail%";
+        $itemVar     = "%itemname%";
+        $moduleVar   = "%modulename%";
 
         // Checking this to save category query
         $replaceFormat = array();
@@ -198,46 +203,51 @@ class VSPathModel extends VSPath
             $categorySlug                = $this->__getCategorySlug($entity);
             $replaceFormat[$categoryVar] = $categorySlug;
         }
-        if($this->__hasVar($slugFormat,$dateVar)) {
+        if ($this->__hasVar($slugFormat, $dateVar)) {
             // Setting date, month, day, year
-            $currentTime = strtotime($entity->getCreatedAt());
+            $currentTime             = strtotime($entity->getCreatedAt());
             $replaceFormat[$dateVar] = date("Y/m/d", $currentTime);
         }
 
         $moduleName = "";
-        if($this->__hasVar($slugFormat,$moduleVar)) {
+        if ($this->__hasVar($slugFormat, $moduleVar)) {
             // Module name
-            if(VSVirtual::getInstance()->isInVirtualApp()) {
+            if (VSVirtual::getInstance()->isInVirtualApp()) {
                 $moduleName = VSVirtual::getInstance()->getModuleName();
+            } else {
+                $moduleName = $entity->getModuleName();
             }
-            else $moduleName = $entity->getModuleName();
 
-            $path = $this->getByReal($moduleName,self::NON_REDIRECT);
-            if($path !== false) $moduleName = $path->getAlias();
+            $path = $this->getByReal($moduleName, self::NON_REDIRECT);
+            if ($path !== false) {
+                $moduleName = $path->getAlias();
+            }
 
             $replaceFormat[$moduleVar] = $moduleName;
         }
 
-        if($this->__hasVar($slugFormat,$detailVar)) {
+        if ($this->__hasVar($slugFormat, $detailVar)) {
             // Module name
-            if(empty($moduleName)) {
+            if (empty($moduleName)) {
                 $moduleName = "";
-                if(VSVirtual::getInstance()->isInVirtualApp()) {
+                if (VSVirtual::getInstance()->isInVirtualApp()) {
                     $moduleName = VSVirtual::getInstance()->getModuleName();
+                } else {
+                    $moduleName = $entity->getModuleName();
                 }
-                else $moduleName = $entity->getModuleName();
+
             }
 
-            $detailSlug = strtolower($moduleName) . "/" . $this->_actionName;
+            $detailSlug                = strtolower($moduleName) . "/" . $this->_actionName;
             $replaceFormat[$detailVar] = $detailSlug;
         }
-        if($this->__hasVar($slugFormat,$itemVar)) {
+        if ($this->__hasVar($slugFormat, $itemVar)) {
             // Item name
             $replaceFormat[$itemVar] = $entity->getSlug();
         }
 
         $slug = strtr($slugFormat, $replaceFormat);
-        $slug = str_replace("//","/",$slug);
+        $slug = str_replace("//", "/", $slug);
 
         return $slug;
     }
@@ -247,15 +257,16 @@ class VSPathModel extends VSPath
      * @param  VSCategoryEntity $entity - Category entity to build slug.
      * @return string  - Category slug.
      */
-    private function __buildCategorySlug($entity) {
-        $slugFormat  = VSSetting::s('seo_category_slug_format', "%parent%/%category%");
+    private function __buildCategorySlug($entity)
+    {
+        $slugFormat = VSSetting::s(VSRequest::vs(0) . '_category_slug_format', "%parent%/%category%");
 
         $moduleVar = "%modulename%";
         $parentVar = "%parent%";
 
         $replaceFormat['%category%'] = $entity->getSlug();
 
-        if($this->__hasVar($slugFormat,$moduleVar)) {
+        if ($this->__hasVar($slugFormat, $moduleVar)) {
             // Module name
             // $moduleName = "";
             // if(VSVirtual::getInstance()->isInVirtualApp()) {
@@ -263,28 +274,33 @@ class VSPathModel extends VSPath
             // }
             // else $moduleName = $entity->getModuleName();
             $moduleName = VSRequest::vs(2);
-            $path = $this->getByReal($moduleName,self::NON_REDIRECT);
-            if($path !== false) $moduleName = $path->getAlias();
+            $path       = $this->getByReal($moduleName, self::NON_REDIRECT);
+            if ($path !== false) {
+                $moduleName = $path->getAlias();
+            }
 
             $replaceFormat[$moduleVar] = $moduleName;
         }
 
-        if($this->__hasVar($slugFormat,$parentVar)) {
+        if ($this->__hasVar($slugFormat, $parentVar)) {
             // Getting parent item
             $categoryModel = VSModel::getInstance()->load('Category');
-            $path = $categoryModel->getPath($entity->getParentId());
+            $path          = $categoryModel->getPath($entity->getParentId());
 
             $parentSlug = "";
-            foreach($path as $category) {
-                if($category->getId() == $entity->getId()) continue;
-                $parentSlug .= $category->getSlug()."/";
+            foreach ($path as $category) {
+                if ($category->getId() == $entity->getId()) {
+                    continue;
+                }
+
+                $parentSlug .= $category->getSlug() . "/";
             }
 
-            $replaceFormat[$parentVar] = trim($parentSlug,"/");
+            $replaceFormat[$parentVar] = trim($parentSlug, "/");
         }
 
         $slug = strtr($slugFormat, $replaceFormat);
-        $slug = str_replace("//","/",$slug);
+        $slug = str_replace("//", "/", $slug);
 
         return $slug;
     }
@@ -295,7 +311,7 @@ class VSPathModel extends VSPath
             throw new VSException(__METHOD__ . " - Argument must be an instance of VSEntity to build slug");
         }
 
-        if($entity instanceof VSCategoryEntity) {
+        if ($entity instanceof VSCategoryEntity) {
             return $this->__buildCategorySlug($entity);
         }
 
@@ -306,7 +322,8 @@ class VSPathModel extends VSPath
      * Add path for an public entity.
      * @param  VSEntity $entity - Entity to add path, entity must be instance of VSEntity.
      */
-    public function addPath($entity) {
+    public function addPath($entity)
+    {
         if (!$entity->hasField('slug') || !$entity instanceof VSEntity) {
             return;
         }
@@ -315,13 +332,15 @@ class VSPathModel extends VSPath
 
         $ignorePath = VSJson::decodeFile($this->__jsonName);
         $moduleName = $entity->getModuleName();
-        if(in_array($moduleName,$ignorePath)) return;
+        if (in_array($moduleName, $ignorePath)) {
+            return;
+        }
 
         try {
             // Make sure slug won't be duplicate even when user type it on slug field
-            $languageId      = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
-            $realPath        = $entity->getRealPath();
-            $aliasPath       = $this->__buildSlug($entity);
+            $languageId = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
+            $realPath   = $entity->getRealPath();
+            $aliasPath  = $this->__buildSlug($entity);
 
             $this->validate($realPath, $aliasPath);
 
@@ -329,12 +348,12 @@ class VSPathModel extends VSPath
             $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
 
             $pathData = array(
-                $this->_fieldPrefix.'languages_id'     => $languageId,
-                $this->_fieldPrefix.'real'             => $realPath,
-                $this->_fieldPrefix.'alias'            => $aliasPath,
-                $this->_fieldPrefix.'item_slug'        => $itemSlug,
-                $this->_fieldPrefix.'duplicated_count' => ($duplicatedCount + 1),
-                $this->_fieldPrefix.'redirect'         => self::NON_REDIRECT
+                $this->_fieldPrefix . 'languages_id'     => $languageId,
+                $this->_fieldPrefix . 'real'             => $realPath,
+                $this->_fieldPrefix . 'alias'            => $aliasPath,
+                $this->_fieldPrefix . 'item_slug'        => $itemSlug,
+                $this->_fieldPrefix . 'duplicated_count' => ($duplicatedCount + 1),
+                $this->_fieldPrefix . 'redirect'         => self::NON_REDIRECT,
             );
 
             parent::setNoCommit();
@@ -344,7 +363,7 @@ class VSPathModel extends VSPath
             throw $e;
         }
 
-        if($this->_noCommit === false) {
+        if ($this->_noCommit === false) {
             $this->end();
         }
     }
@@ -357,7 +376,7 @@ class VSPathModel extends VSPath
      */
     public function editField($itemId = 0, $field = '', $value = '')
     {
-        if(empty($itemId) || empty($field) || empty($value)) {
+        if (empty($itemId) || empty($field) || empty($value)) {
             throw new VSException(
                 "Không xác địnhd được giá trị update",
                 'path_edit_error'
@@ -365,7 +384,7 @@ class VSPathModel extends VSPath
         }
         $itemId = intval($itemId);
         $this->__doInputSlug($value);
-        if($this->__realExist($value,$itemId) || $this->__aliasExist($value,$itemId)) {
+        if ($this->__realExist($value, $itemId) || $this->__aliasExist($value, $itemId)) {
             throw new VSException(
                 "Đường dẫn bạn nhập vào trùng lặp với đường dẫn khác. Vui lòng tìm kiếm và chỉnh sửa!",
                 'path_edit_exist'
@@ -373,10 +392,11 @@ class VSPathModel extends VSPath
         }
 
         $data = array($field => $value);
-        $this->update($data,array($this->_primaryKey => intval($itemId)));
-        $item = $this->getItem($itemId,true);
-        if($field == $this->_fieldPrefix.'alias')
+        $this->update($data, array($this->_primaryKey => intval($itemId)));
+        $item = $this->getItem($itemId, true);
+        if ($field == $this->_fieldPrefix . 'alias') {
             return $item->getAlias();
+        }
 
         return $item->getReal();
     }
@@ -386,14 +406,15 @@ class VSPathModel extends VSPath
      * @param  string $slug - Path to slugify.
      * @return string       - Slugified path.
      */
-    private function __doInputSlug(&$slug = "") {
-        $slug = trim($slug,"/");
-        $parts = explode("/",$slug);
-        foreach($parts as $k => $v) {
+    private function __doInputSlug(&$slug = "")
+    {
+        $slug  = trim($slug, "/");
+        $parts = explode("/", $slug);
+        foreach ($parts as $k => $v) {
             $parts[$k] = VSString::slugify($v);
         }
 
-        $slug = implode("/",$parts);
+        $slug = implode("/", $parts);
 
         return $slug;
     }
@@ -403,7 +424,8 @@ class VSPathModel extends VSPath
      * @param  integer $itemId - Id to edit.
      * @param  array   $data   - Data to update.
      */
-    public function edit($itemId = 0, $data= array()) {
+    public function edit($itemId = 0, $data = array())
+    {
         // Just prevent calling parent edit method.
         // So this function doing nothing.
     }
@@ -414,12 +436,17 @@ class VSPathModel extends VSPath
      * @param  integer $ignoreId - Id to ignore checking.
      * @return boolean
      */
-    private function __realExist($path="",$ignoreId=0) {
+    private function __realExist($path = "", $ignoreId = 0)
+    {
         $extraSql = "";
-        if(!empty($ignoreId)) $extraSql = " AND ".$this->_primaryKey." <> ".intval($ignoreId);
+        if (!empty($ignoreId)) {
+            $extraSql = " AND " . $this->_primaryKey . " <> " . intval($ignoreId);
+        }
 
-        $result = $this->count($this->_fieldPrefix."real=".$this->doQuote($path).$extraSql);
-        if($result > 0) return true;
+        $result = $this->count($this->_fieldPrefix . "real=" . $this->doQuote($path) . $extraSql);
+        if ($result > 0) {
+            return true;
+        }
 
         return false;
     }
@@ -430,11 +457,17 @@ class VSPathModel extends VSPath
      * @param  integer $ignoreId - Id to ignore checking.
      * @return boolean
      */
-    private function __aliasExist($path="",$ignoreId=0) {
+    private function __aliasExist($path = "", $ignoreId = 0)
+    {
         $extraSql = "";
-        if(!empty($ignoreId)) $extraSql = " AND ".$this->_primaryKey." <> ".intval($ignoreId);
-        $result = $this->count($this->_fieldPrefix."alias=".$this->doQuote($path).$extraSql);
-        if($result > 0) return true;
+        if (!empty($ignoreId)) {
+            $extraSql = " AND " . $this->_primaryKey . " <> " . intval($ignoreId);
+        }
+
+        $result = $this->count($this->_fieldPrefix . "alias=" . $this->doQuote($path) . $extraSql);
+        if ($result > 0) {
+            return true;
+        }
 
         return false;
     }
@@ -444,25 +477,27 @@ class VSPathModel extends VSPath
      * @param  string $real - Specified real path to get.
      * @return array       - Array of VSPathEntity.
      */
-    public function getAllByReal($real="") {
-        $result = $this->get(array(),array(
-            $this->_fieldPrefix.'real' => $real,
-            $this->_fieldPrefix.'languages_id' => $this->__langId
+    public function getAllByReal($real = "")
+    {
+        $result = $this->get(array(), array(
+            $this->_fieldPrefix . 'real'         => $real,
+            $this->_fieldPrefix . 'languages_id' => $this->__langId,
         ));
 
         $paths = array();
-        foreach($result as $data) {
-            $item = $this->getEntity($data);
+        foreach ($result as $data) {
+            $item                  = $this->getEntity($data);
             $paths[$item->getId()] = $item;
         }
 
-        $this->_items = array_merge($paths,$this->_items);
+        $this->_items = array_merge($paths, $this->_items);
 
         return $paths;
     }
 
-    public function validate($real="",$alias="") {
-        if(empty($real) || empty($alias)) {
+    public function validate($real = "", $alias = "")
+    {
+        if (empty($real) || empty($alias)) {
             throw new VSException(
                 "Đường dẫn nguồn và đích không được để trống",
                 'path_real_alias_empty'
@@ -471,130 +506,136 @@ class VSPathModel extends VSPath
 
         // Slugify real & alias
         $alias = $this->__doInputSlug($alias);
-        $real = $this->__doInputSlug($real);
+        $real  = $this->__doInputSlug($real);
 
-        if($real == $alias) {
+        if ($real == $alias) {
             throw new VSException(
                 "Đường dẫn nguồn và đích trùng nhau",
                 'path_add_real_alias_equal'
             );
         }
 
-        VSSession::set('path_input_real',$real);
-        VSSession::set('path_input_alias',$alias);
+        VSSession::set('path_input_real', $real);
+        VSSession::set('path_input_alias', $alias);
 
         // Check if row and alias duplicated together with others
-        $result = $this->first(array(),array(
-            $this->_fieldPrefix.'real' => $real,
-            $this->_fieldPrefix.'redirect' => self::NON_REDIRECT,
-            $this->_fieldPrefix.'languages_id' => $this->__langId
+        $result = $this->first(array(), array(
+            $this->_fieldPrefix . 'real'         => $real,
+            $this->_fieldPrefix . 'redirect'     => self::NON_REDIRECT,
+            $this->_fieldPrefix . 'languages_id' => $this->__langId,
             // $this->_fieldPrefix.'alias' => $alias
         ));
 
-        if(!empty($result)) {
+        if (!empty($result)) {
             $path = $this->getEntity($result);
             // No need to do anything if duplicated path is non redirect type
             // if($path->getRedirect() == self::NON_REDIRECT) return;
-            if($path->getAlias() == $alias) return true;
+            if ($path->getAlias() == $alias) {
+                return true;
+            }
 
-            VSSession::set('path_real',$real);
-            VSSession::set('path_alias',$alias);
+            VSSession::set('path_real', $real);
+            VSSession::set('path_alias', $alias);
             VSRedirect::to('path/confirm/real');
         }
 
         // Checking real in alias column
         $result = $this->first(array(), array(
-            $this->_fieldPrefix.'alias' => $real,
+            $this->_fieldPrefix . 'alias'        => $real,
             // $this->_fieldPrefix.'redirect' => self::NON_REDIRECT,
-            $this->_fieldPrefix.'languages_id' => $this->__langId
+            $this->_fieldPrefix . 'languages_id' => $this->__langId,
         ));
-        if(!empty($result)) {
+        if (!empty($result)) {
             $path = $this->getEntity($result);
             // Check if alias also in alias column and in different row.
-            $result = $this->first(array(),array(
-                $this->_fieldPrefix.'alias =' => $alias,
-                'AND '.$this->_fieldPrefix.'languages_id =' => $this->__langId,
-                'AND '.$this->_primaryKey.' <>' => $path->getId()
+            $result = $this->first(array(), array(
+                $this->_fieldPrefix . 'alias ='                 => $alias,
+                'AND ' . $this->_fieldPrefix . 'languages_id =' => $this->__langId,
+                'AND ' . $this->_primaryKey . ' <>'             => $path->getId(),
             ));
-            if(!empty($result)) {
+            if (!empty($result)) {
                 $path2 = $this->getEntity($result);
-                VSSession::set('path_real',$real);
-                VSSession::set('path_alias',$path2->getReal());
+                VSSession::set('path_real', $real);
+                VSSession::set('path_alias', $path2->getReal());
                 VSRedirect::to('path/confirm/alias');
                 return;
             }
 
-            VSSession::set('path_real',$path->getReal());
-            VSSession::set('path_alias',$alias);
+            VSSession::set('path_real', $path->getReal());
+            VSSession::set('path_alias', $alias);
             VSRedirect::to('path/confirm/real');
         }
 
         // Checking alias in real column
         $result = $this->first(array(), array(
-            $this->_fieldPrefix.'real' => $alias,
-            $this->_fieldPrefix.'redirect' => self::NON_REDIRECT,
-            $this->_fieldPrefix.'languages_id' => $this->__langId
+            $this->_fieldPrefix . 'real'         => $alias,
+            $this->_fieldPrefix . 'redirect'     => self::NON_REDIRECT,
+            $this->_fieldPrefix . 'languages_id' => $this->__langId,
         ));
-        if(!empty($result)) {
+        if (!empty($result)) {
             $path = $this->getEntity($result);
-            VSSession::set('path_real',$real);
-            VSSession::set('path_alias',$alias);
+            VSSession::set('path_real', $real);
+            VSSession::set('path_alias', $alias);
             VSRedirect::to('path/confirm/alias');
         }
         // Checking alias in alias column
         $result = $this->first(array(), array(
-            $this->_fieldPrefix.'alias' => $alias,
+            $this->_fieldPrefix . 'alias'        => $alias,
             // $this->_fieldPrefix.'redirect' => self::NON_REDIRECT,
-            $this->_fieldPrefix.'languages_id' => $this->__langId
+            $this->_fieldPrefix . 'languages_id' => $this->__langId,
         ));
 
-        if(!empty($result)) {
+        if (!empty($result)) {
             $path = $this->getEntity($result);
-            VSSession::set('path_real',$real);
-            VSSession::set('path_alias',$path->getReal());
+            VSSession::set('path_real', $real);
+            VSSession::set('path_alias', $path->getReal());
             VSRedirect::to('path/confirm/alias');
         }
 
         $this->__validate = true;
 
         $data = array(
-            $this->_fieldPrefix.'real' => $real,
-            $this->_fieldPrefix.'alias' => $alias
+            $this->_fieldPrefix . 'real'  => $real,
+            $this->_fieldPrefix . 'alias' => $alias,
         );
         return $data;
     }
 
-    private function __disableObject($realPath = "") {
-        if(empty($realPath)) {
+    private function __disableObject($realPath = "")
+    {
+        if (empty($realPath)) {
             return;
         }
 
         $modulePath = VSString::getFirst($realPath);
-        $id = VSString::getLast($realPath);
+        $id         = VSString::getLast($realPath);
 
-        if($modulePath == $id || !is_numeric($id)) {
+        if ($modulePath == $id || !is_numeric($id)) {
             return;
         }
 
         try {
             $moduleName = ucfirst($modulePath);
-            if(!VSModule::checkInstall($modulePath)) {
-                if(!VSVirtual::getInstance()->hasModule($modulePath)) return;
+            if (!VSModule::checkInstall($modulePath)) {
+                if (!VSVirtual::getInstance()->hasModule($modulePath)) {
+                    return;
+                }
 
                 $virtualModel = VSModel::getInstance()->load('Virtual');
-                $module = $virtualModel->getModule($modulePath);
-                $moduleName = $module->getClass();
+                $module       = $virtualModel->getModule($modulePath);
+                $moduleName   = $module->getClass();
             }
 
             $objModel = VSModel::getInstance()->load($moduleName);
-            $item = $objModel->getItem($id);
+            $item     = $objModel->getItem($id);
 
-            if(!$item->hasField('status')) return;
+            if (!$item->hasField('status')) {
+                return;
+            }
 
             $item->setStatus(false);
-            $objModel->edit($item->getId(),$item->getMappingData());
-        }
-        catch(VSException $e) {
+            $objModel->edit($item->getId(), $item->getMappingData());
+        } catch (VSException $e) {
             return;
         }
     }
@@ -603,12 +644,13 @@ class VSPathModel extends VSPath
      * @param  string $real  - Real path to add.
      * @param  string $alias - Alias path to add.
      */
-    public function addByAlias($real = "", $alias = "") {
-        if($this->__validate === false) {
-            throw new VSException(__METHOD__." - Cannot call this function validate process didn't go through");
+    public function addByAlias($real = "", $alias = "")
+    {
+        if ($this->__validate === false) {
+            throw new VSException(__METHOD__ . " - Cannot call this function validate process didn't go through");
         }
 
-        if(empty($real) || empty($alias)) {
+        if (empty($real) || empty($alias)) {
             throw new VSException(
                 "Đường dẫn nguồn và đích không được để trống",
                 'path_real_alias_empty'
@@ -620,35 +662,34 @@ class VSPathModel extends VSPath
         $path = false;
         // Variable for determine type of redirect for later insert.
         $redirectType = self::NON_REDIRECT;
-        $inputReal = VSSession::get('path_input_real');
-        $inputAlias = VSSession::get('path_input_alias');
+        $inputReal    = VSSession::get('path_input_real');
+        $inputAlias   = VSSession::get('path_input_alias');
 
-        $updateTo = $real;
+        $updateTo   = $real;
         $updateReal = $alias;
-        if($this->__aliasExist($alias)) {
+        if ($this->__aliasExist($alias)) {
             $path = $this->getByAlias($alias);
 
             // If chosen real is equal to first input
-            if($real == $inputReal) {
-                $updateTo = $inputReal;
+            if ($real == $inputReal) {
+                $updateTo   = $inputReal;
                 $updateReal = $path->getReal();
                 // Later insert should be redirect in this case
                 $redirectType = self::REDIRECT;
                 // Should set object related to old real to be inactive here
                 $this->__disableObject($path->getReal());
             }
-        }
-        else {
-            if($alias != $inputAlias) {
+        } else {
+            if ($alias != $inputAlias) {
                 $updateReal = $inputAlias;
             }
         }
 
-        $sql = "UPDATE ".$this->_tableName." SET".
-            " `".$this->_fieldPrefix."real`=?".
-            ", `".$this->_fieldPrefix."redirect`=?".
-            " WHERE `".$this->_fieldPrefix."real`=?";
-        $result = $this->query($sql,array($updateTo,self::REDIRECT,$updateReal));
+        $sql = "UPDATE " . $this->_tableName . " SET" .
+        " `" . $this->_fieldPrefix . "real`=?" .
+        ", `" . $this->_fieldPrefix . "redirect`=?" .
+        " WHERE `" . $this->_fieldPrefix . "real`=?";
+        $result = $this->query($sql, array($updateTo, self::REDIRECT, $updateReal));
         // This fucking code doesn't work
         // $result = $this->update(
         //     array(
@@ -658,7 +699,7 @@ class VSPathModel extends VSPath
         //     array($this->_fieldPrefix.'real' => $alias)
         // );
 
-        if($result === false) {
+        if ($result === false) {
             $this->back();
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình cập nhật đường dẫn chuyển hướng",
@@ -666,18 +707,16 @@ class VSPathModel extends VSPath
             );
         }
 
-
-        if($path !== false) {
+        if ($path !== false) {
             $result = $this->update(
-                array($this->_fieldPrefix.'redirect' => self::NON_REDIRECT),
+                array($this->_fieldPrefix . 'redirect' => self::NON_REDIRECT),
                 array($this->_primaryKey => $path->getId())
             );
             // Swith real & alias if input real is same as real of destination
-            if($path->getReal() == $real) {
-                $alias = VSSession::get("path_input_real");
+            if ($path->getReal() == $real) {
+                $alias        = VSSession::get("path_input_real");
                 $redirectType = self::REDIRECT;
-            }
-            else {
+            } else {
                 $alias = $path->getReal();
             }
         }
@@ -687,11 +726,11 @@ class VSPathModel extends VSPath
         $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
 
         $data = array(
-            $this->_fieldPrefix.'languages_id' => $this->__langId,
-            $this->_fieldPrefix.'real' => $real,
-            $this->_fieldPrefix.'alias' => $alias,
-            $this->_fieldPrefix.'duplicated_count' => ($duplicatedCount+1),
-            $this->_fieldPrefix.'redirect' => $redirectType
+            $this->_fieldPrefix . 'languages_id'     => $this->__langId,
+            $this->_fieldPrefix . 'real'             => $real,
+            $this->_fieldPrefix . 'alias'            => $alias,
+            $this->_fieldPrefix . 'duplicated_count' => ($duplicatedCount + 1),
+            $this->_fieldPrefix . 'redirect'         => $redirectType,
         );
 
         parent::setNoCommit();
@@ -705,12 +744,13 @@ class VSPathModel extends VSPath
      * @param  string $real  - Real path to add.
      * @param  string $alias - Alias path to add.
      */
-    public function addByReal($real="",$alias="") {
-        if($this->__validate === false) {
-            throw new VSException(__METHOD__." - Cannot call this function validate process didn't go through");
+    public function addByReal($real = "", $alias = "")
+    {
+        if ($this->__validate === false) {
+            throw new VSException(__METHOD__ . " - Cannot call this function validate process didn't go through");
         }
 
-        if(empty($real) || empty($alias)) {
+        if (empty($real) || empty($alias)) {
             throw new VSException(
                 "Đường dẫn nguồn và đích không được để trống",
                 'path_real_alias_empty'
@@ -720,10 +760,10 @@ class VSPathModel extends VSPath
         // Begining transaction
         $this->start();
         $result = $this->update(
-            array($this->_fieldPrefix.'redirect' => self::REDIRECT),
-            array($this->_fieldPrefix.'real' => $real)
+            array($this->_fieldPrefix . 'redirect' => self::REDIRECT),
+            array($this->_fieldPrefix . 'real' => $real)
         );
-        if($result === false) {
+        if ($result === false) {
             $this->back();
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình cập nhật đường dẫn chuyển hướng",
@@ -731,12 +771,12 @@ class VSPathModel extends VSPath
             );
         }
 
-        if($this->__aliasExist($alias)) {
+        if ($this->__aliasExist($alias)) {
             $result = $this->update(
-                array($this->_fieldPrefix.'redirect' => self::NON_REDIRECT),
-                array($this->_fieldPrefix.'alias' => $alias)
+                array($this->_fieldPrefix . 'redirect' => self::NON_REDIRECT),
+                array($this->_fieldPrefix . 'alias' => $alias)
             );
-            if($result === false) {
+            if ($result === false) {
                 $this->back();
                 throw new VSException(
                     "Có lỗi xảy ra trong quá trình cập nhật đường dẫn đích",
@@ -753,11 +793,11 @@ class VSPathModel extends VSPath
         $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
 
         $data = array(
-            $this->_fieldPrefix.'languages_id' => $this->__langId,
-            $this->_fieldPrefix.'real' => $real,
-            $this->_fieldPrefix.'alias' => $alias,
-            $this->_fieldPrefix.'duplicated_count' => ($duplicatedCount+1),
-            $this->_fieldPrefix.'redirect' => self::NON_REDIRECT
+            $this->_fieldPrefix . 'languages_id'     => $this->__langId,
+            $this->_fieldPrefix . 'real'             => $real,
+            $this->_fieldPrefix . 'alias'            => $alias,
+            $this->_fieldPrefix . 'duplicated_count' => ($duplicatedCount + 1),
+            $this->_fieldPrefix . 'redirect'         => self::NON_REDIRECT,
         );
 
         parent::setNoCommit();
@@ -770,27 +810,28 @@ class VSPathModel extends VSPath
      * Overite add method of parent.
      * @param  array $data - Data to add path.
      */
-    public function add($data = array()) {
-        if($this->__validate === false) {
-            throw new VSException(__METHOD__." - Cannot call this function validate process didn't go through");
+    public function add($data = array())
+    {
+        if ($this->__validate === false) {
+            throw new VSException(__METHOD__ . " - Cannot call this function validate process didn't go through");
         }
 
-        if(empty($data)) {
+        if (empty($data)) {
             throw new VSException(
                 "Dữ liệu đường dẫn bị trống",
                 'path_add_data_empty'
             );
         }
 
-        $data[$this->_fieldPrefix.'languages_id'] = $this->__langId;
+        $data[$this->_fieldPrefix . 'languages_id'] = $this->__langId;
 
         // Identify item slug field if this field value not passed
-        $itemSlug = VSString::getLast($data[$this->_fieldPrefix.'alias']);
-        $data[$this->_fieldPrefix.'item_slug'] = $itemSlug;
+        $itemSlug                                = VSString::getLast($data[$this->_fieldPrefix . 'alias']);
+        $data[$this->_fieldPrefix . 'item_slug'] = $itemSlug;
         // Get duplicated count for item slug
-        $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
-        $data[$this->_fieldPrefix.'duplicated_count'] = $duplicatedCount+1;
-        $data[$this->_fieldPrefix.'redirect'] = self::NON_REDIRECT;
+        $duplicatedCount                                = $this->_getDuplicatedCount($itemSlug);
+        $data[$this->_fieldPrefix . 'duplicated_count'] = $duplicatedCount + 1;
+        $data[$this->_fieldPrefix . 'redirect']         = self::NON_REDIRECT;
 
         parent::add($data);
     }
@@ -802,21 +843,22 @@ class VSPathModel extends VSPath
      */
     public function getAll()
     {
-        $elms = array();
-        $elms['where'][$this->_fieldPrefix.'languages_id'] = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
-        $elms['order'] = $this->_fieldPrefix.'alias';
+        $elms                                                = array();
+        $elms['where'][$this->_fieldPrefix . 'languages_id'] = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
+        $elms['order']                                       = $this->_fieldPrefix . 'alias';
 
-        $data = $this->getPaging($elms);
+        $data  = $this->getPaging($elms);
         $items = array();
         $reals = array();
         foreach ($data as $k => $v) {
             $item = clone $this->_entity->init($v);
-            if($item->getRedirect() == self::REDIRECT) {
-                if(!isset($reals[$item->getReal()])) {
-                    $path = $this->getByReal($item->getReal(),self::NON_REDIRECT);
+            if ($item->getRedirect() == self::REDIRECT) {
+                if (!isset($reals[$item->getReal()])) {
+                    $path                    = $this->getByReal($item->getReal(), self::NON_REDIRECT);
                     $reals[$item->getReal()] = clone $path;
+                } else {
+                    $path = $reals[$item->getReal()];
                 }
-                else $path = $reals[$item->getReal()];
 
                 $item->setAltReal($item->getAlias());
                 $item->setAltAlias($path->getAlias());
@@ -824,7 +866,7 @@ class VSPathModel extends VSPath
             $items[$item->getId()] = $item;
         }
 
-        $this->_items = array_merge($items,$this->_items);
+        $this->_items = array_merge($items, $this->_items);
 
         return $items;
     }
@@ -845,7 +887,7 @@ class VSPathModel extends VSPath
     public function __construct()
     {
         parent::__construct();
-        $this->__lang = VSLanguageBackend::getInstance();
+        $this->__lang   = VSLanguageBackend::getInstance();
         $this->__langId = $this->__lang->getContentLanguage()->getId();
     }
 }
