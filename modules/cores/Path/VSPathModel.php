@@ -259,7 +259,7 @@ class VSPathModel extends VSPath
      */
     private function __buildCategorySlug($entity)
     {
-        $slugFormat = VSSetting::s('seo_category_slug_format', "%parent%/%category%");
+        $slugFormat = VSSetting::s(VSRequest::vs(0) . '_category_slug_format', "%parent%/%category%");
 
         $moduleVar = "%modulename%";
         $parentVar = "%parent%";
