@@ -60,12 +60,13 @@ class VSCategoryDataModel extends VSModelBackend
 
     public function add($categoryId = 0, $data = array())
     {
+        ddd($categoryId, $data);
         $arr = array(
-            'category_data_categories_id'     => $categoryId,
-            'category_data_content'           => $data['category_data_content'],
-            'category_data_image'             => $data['category_data_image'],
-            'category_data_image_title'       => $data['category_data_image_title'],
-            'category_data_image_description' => $data['category_data_image_description'],
+            'category_data_categories_id' => $categoryId,
+            'category_data_content'       => $data['category_data_content'],
+            /*'category_data_image'             => $data['category_data_image'],
+        'category_data_image_title'       => $data['category_data_image_title'],
+        'category_data_image_description' => $data['category_data_image_description'],*/
         );
 
         $id = parent::add($arr);

@@ -400,8 +400,8 @@ class VSCategoryModel extends VSCategory
         // Updating category data
         if ($this->dataSetting) {
             try {
-                $dataId                      = $data['category_data_id'];
-                $data['category_data_image'] = $this->__uploadImage();
+                $dataId = $data['category_data_id'];
+                // $data['category_data_image'] = $this->__uploadImage();
                 if (empty($dataId)) {
                     $this->_dataModel->add($id, $data);
                 } else {

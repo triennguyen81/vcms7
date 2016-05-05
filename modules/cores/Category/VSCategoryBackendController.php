@@ -60,11 +60,20 @@ class VSCategoryBackendController extends VSControllerBackend
         $moduleName = $this->request->vs(2);
         $this->__validateModule($moduleName);
 
+        $san = true;
+
+        if ($this->__dataSetting) {
+            $this->validate->filterRules(array(
+                'category_data_content' => 'basic_tags',
+            ));
+            $san = false;
+        }
+
         $data = $this->validate->run($this->request->post(), array(
             'categories_title'     => 'required',
             'categories_slug'      => 'required',
             'categories_parent_id' => 'required',
-        ));
+        ), $san);
 
         $list = $this->model->getModuleCategories($moduleName);
 
@@ -135,12 +144,20 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->__validateModule($moduleName);
 
         $list = $this->model->getModuleCategories($moduleName);
+        $san  = true;
+
+        if ($this->__dataSetting) {
+            $this->validate->filterRules(array(
+                'category_data_content' => 'basic_tags',
+            ));
+            $san = false;
+        }
 
         $data = $this->validate->run($this->request->post(), array(
             'categories_title'     => 'required',
             'categories_slug'      => 'required',
             'categories_parent_id' => 'required',
-        ));
+        ), $san);
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -162,7 +179,8 @@ class VSCategoryBackendController extends VSControllerBackend
             if ($id) {
                 $listFileIds = $this->request->post('hd_file_category_ids');
                 $listIconIds = $this->request->post('hd_file_category_icon_ids');
-                $fileModel   = VSFile::getInstance();
+                // ddd($listFileIds, $listIconIds);
+                $fileModel = VSFile::getInstance();
 
                 $fileModel->addData($listFileIds, 'category', $id);
                 $fileModel->addData($listIconIds, 'category_icon', $id);

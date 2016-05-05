@@ -9,6 +9,7 @@ class VSCategoryEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
     protected $_object         = null;
+    private $__data            = '';
 
     /**
      * GetInstance
@@ -38,9 +39,9 @@ class VSCategoryEntity extends VSBinaryTreeEntity
     public function getRealPath()
     {
         // Identify module name
-        $path = VSCategory::getInstance()->getPath($this->getId());
+        $path         = VSCategory::getInstance()->getPath($this->getId());
         $rootCategory = current($path);
-        $realPath = $rootCategory->getKey().'/category/' . $this->getId();
+        $realPath     = $rootCategory->getKey() . '/category/' . $this->getId();
 
         return $realPath;
     }
@@ -98,10 +99,11 @@ class VSCategoryEntity extends VSBinaryTreeEntity
     public function getDateTimeCreated()
     {
         $langCode = '';
-        if(defined('VS_ADMIN')) {
+        if (defined('VS_ADMIN')) {
             $langCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        } else {
+            $langCode = VSLanguageBackend::getInstance()->getLanguage()->getCode();
         }
-        else $langCode = VSLanguageBackend::getInstance()->getLanguage()->getCode();
 
         return date(VSSetting::s('global_date_time_format_' . $langCode, 'd/m/Y H:i:s'), strtotime($this->getCreatedAt()));
     }
