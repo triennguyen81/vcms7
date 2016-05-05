@@ -55,10 +55,8 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function category()
     {
-        $id = $this->request->vs(2);
-        // Get category
-        $categoryModel = VSModel::getInstance()->load("Category");
-        $category      = $categoryModel->getItem($id);
+        $id       = intval($this->request->vs(2));
+        $category = $this->categoryModel->getItem($id);
 
         // Get articles
         $articleIds   = array();
@@ -84,12 +82,8 @@ class VSArticlePublicController extends VSControllerPublic
         try {
             // Getting item to view detail
             $data       = $this->model->getItem($id);
+            $category   = current($data->getCategories());
             $articleIds = array($data->getId());
-
-            // Setting title & title tag
-            $this->view->setTitle($data->getTitle());
-            $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
-            // $this->view->addNav($data->getTitle());
 
             // Getting related article
             if (VSSetting::s('article_show_related', 1)) {
@@ -114,11 +108,16 @@ class VSArticlePublicController extends VSControllerPublic
             $arrData['listFiles']        = $this->modelFile->getRepresentative('article', $articleIds);
             $arrData['listArticleFiles'] = $this->modelFile->getDataByListIds('article', $data->getId());
 
+            // Setting title & title tag
+            $this->view->setTitle($data->getTitle());
+            $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
+            if (!$category->isRoot()) {
+                $this->view->addNav($category->getTitle(), $category->getItemSlug());
+            }
             $this->view->make($arrData);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to('/');
         }
-
     }
 }
