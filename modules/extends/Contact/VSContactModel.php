@@ -8,6 +8,10 @@ class VSContactModel extends VSModelBackend
     protected $_tableName   = TABLE_PREFIX . 'contacts';
     protected $_primaryKey  = 'contacts_id';
     protected $_fieldPrefix = 'contacts_';
+    const NOT_VIEW = 1;
+    const VIEWED = 2;
+    const REPLIED = 3;
+
 
     public function __construct()
     {
@@ -23,7 +27,4 @@ class VSContactModel extends VSModelBackend
 
         return $this->_contacts;
     } 
-    public function setStatus($id, $value) {
-        
-    }
 }

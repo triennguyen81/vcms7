@@ -37,10 +37,10 @@
                            {% if item.getView == 1 %}
                                 <span style="color: red">{% lang contact_receive_status = "Mới nhận" %}</span>
                            {% endif %}
-                           {% if item.getView == 2 and item.getReply==false %}
+                           {% if item.getView == 2 %}
                                 <span style="color: blue">{% lang contact_viewed = "Đã xem" %}</span>
                            {% endif %}
-                           {% if item.getReply %}
+                           {% if item.getView == 3 %}
                                 <span style="color: green">{% lang contact_replyed = "Đã trả lời" %}</span>
                            {% endif %}
                         </td>

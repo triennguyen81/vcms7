@@ -1,13 +1,16 @@
 {% extends 'layout.tpl' %}
+
 {% block custom_css %}
 {% endblock custom_css %}
+
 {% block body %}
+
 <section id="main-page">
 	<div class="container">
 		<div class="row">
 			<div style="margin-bottom: 30px; " class="col-md-5"><!--col-5-->
 				<h3 class="title-contact">Liên hệ</h3>
-        
+
 			  	<div class="contact_info1">
 			  		{% set content = LANG.t('contact_content', STRING.htmlEncode('<table style="table-layout: fixed; border-color: #ff9900;" border="3" cellpadding="5px">
 						<tbody>
@@ -51,13 +54,17 @@
 									<label>Nội dung *</label>
 									<textarea required name="contacts_content" class="form-control">{{ contact.getContent }}</textarea>
 								</div>
-								<div class="form-group">
-									<img src="img/captcha.jpg">
-									<a href="#">Tạo mới</a>
-								</div>
-								<div class="form-group">
-									<label>Mã bảo mật *</label>
-									<input class="form-control" type="text" />
+								<div class="row">
+									<div class="form-group col-md-6 col-sm-6">
+										<div id="img_cap">
+											<img src="{{captcha}}">
+										</div>
+										<a id="reload">Tạo mới</a>
+									</div>
+									<div class="form-group col-md-6 col-sm-6">
+										<label>Mã bảo mật *</label>
+										<input required class="form-control" name="contacts_code" type="text" />
+									</div>
 								</div>
 								<div class="form-group">
 									<button type="submit">Gửi đi</button>
@@ -70,20 +77,22 @@
 			</div><!--end col 7-->
 			<div class='col-md-12'>
 				<div id="gmap">
-					<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3106.3084434838506!2d-77.05723249786116!3d38.87118436380632!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89b7b6df29ed2c27%3A0xaf83d0f8c013532f!2zTOG6p3UgTsSDbSBHw7Nj!5e0!3m2!1svi!2s!4v1459787144859" width="100%" height="450" frameborder="0" style="border:0" allowfullscreen></iframe>
+					<div id="map_canvas"></div>
 				</div>
 			</div>
 		</div><!--end row-->
 	</div>
 </section>
+
+{% if error %}
 <div class="modal fade" id="myModal" role="dialog">
     <div class="modal-dialog">
       <!-- Modal content-->
       <div class="modal-content">
-        <div class="modal-header">         
-          <h4>{{ LANG.t('contact_err_title','Thông báo lỗi') }}</h4>
+        <div class="modal-header">
+			<h4>{{ LANG.t('contact_err_title','Thông báo lỗi') }}</h4>
         </div>
-        <div class="modal-body" style="padding:40px 50px;">
+        <div class="modal-body" style="padding: 20px;">
         	{% for er in error %}
         		<p>{{ er }}</p>
         	{% endfor %}
@@ -91,11 +100,85 @@
       </div>
     </div>
 </div>
-{% if error %}
-	<script>
-	$(document).ready(function(){
-	    $("#myModal").modal();  
-	});
-	</script>
 {% endif %}
+
+{% if success %}
+<div class="modal fade" id="myModal" role="dialog">
+    <div class="modal-dialog">
+		<!-- Modal content-->
+		<div class="modal-content">
+	        <div class="modal-header">
+				<h4>{{ LANG.t('contact_success_title','Gửi thông tin thành công') }}</h4>
+	        </div>
+        	<div class="modal-body" style="padding:20px;">
+        		<p>{{ LANG.t('contact_success_content','Chúc mừng bạn đã gửi thông tin đến Vinarem thành công!<p> Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất</p><h3>Xin cảm ơn bạn đã gửi liên hệ!</h3>') | raw}}</p>
+        	</div>
+      	</div>
+    </div>
+</div>
+{% endif %}
+
 {% endblock body %}
+
+{% block custom_js %}
+<script type="text/javascript">
+$(document).ready(function(){
+	{% if success or error %}
+    	$("#myModal").modal();
+    {% endif %}
+
+    $("#reload").click(function(){
+	    $.get("{{BASE_URL}}contact/captcha", function(data, status){
+			$('#img_cap').html(data);
+	        // alert("Data: " + data + "\nStatus: " + status);
+	    });
+	});
+});
+
+// Script map
+var geocoder;
+var map;
+var address ="{{ LANG.t('contact_address','313 Cộng Hòa, phường 13, quận Tân Bình, thành phố Hồ Chí Minh') }}";
+
+function initialize() {
+    geocoder = new google.maps.Geocoder();
+    var latlng = new google.maps.LatLng(-34.397, 150.644);
+    var myOptions = {
+		zoom: 16,
+		center: latlng,
+		mapTypeControl: true,
+		mapTypeControlOptions: {style: google.maps.MapTypeControlStyle.DROPDOWN_MENU},
+		navigationControl: true,
+		mapTypeId: google.maps.MapTypeId.ROADMAP
+    };
+    map = new google.maps.Map(document.getElementById("map_canvas"), myOptions);
+    if (geocoder) {
+		geocoder.geocode( { 'address': address}, function(results, status) {
+        if (status == google.maps.GeocoderStatus.OK) {
+		if (status != google.maps.GeocoderStatus.ZERO_RESULTS) {
+			map.setCenter(results[0].geometry.location);
+
+            var infowindow = new google.maps.InfoWindow(
+                { content: "<p id='map_cp_name'>{% lang contact_company_name = 'Công ty cổ phần Vinarem' %}</p>"+'<b>'+address+'</b>',
+                  size: new google.maps.Size(150,50)
+                });
+
+            var marker = new google.maps.Marker({
+                position: results[0].geometry.location,
+                map: map,
+                title:address
+            });
+
+            infowindow.open(map,marker);
+
+          } else {
+            alert("No results found");
+          }
+        } else {
+          alert("Geocode was not successful for the following reason: " + status);
+        }
+      });
+    }
+  }
+</script>
+{% endblock custom_js %}
