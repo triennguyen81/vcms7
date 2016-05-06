@@ -34,6 +34,8 @@ class VSProductPublicController extends VSControllerPublic
         $this->modelLabel    = VSModel::getInstance()->load('Label');
         $this->modelFile     = VSFile::getInstance();
 
+        $this->categoryModel->setDataSetting(VSSetting::s('product_category_data', 1));
+
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), $link);
     }
@@ -68,7 +70,7 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         $catePath  = $this->categoryModel->getPath($id);
-        $products  = $this->model->getByCategory(array($id), 10);
+        $products  = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_category_limit', 24));
         $listFiles = VSFile::getInstance()->getRepresentative('Product', array_keys($products));
 
         $this->view->setTitle($category->getTitle());
@@ -88,6 +90,7 @@ class VSProductPublicController extends VSControllerPublic
             'list'      => $products,
             'cate'      => $category,
             'listFiles' => $listFiles,
+            'paging'    => $this->model->getPagingElements(),
         ));
     }
 

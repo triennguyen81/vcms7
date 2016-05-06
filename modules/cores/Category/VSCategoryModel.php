@@ -173,10 +173,10 @@ class VSCategoryModel extends VSCategory
         $item = parent::getItem($id, $reload);
         if ($this->dataSetting) {
             $dataItem = $this->_dataModel->getCategoryData($item->getId());
+
             if ($dataItem !== false) {
                 $item->addData($dataItem);
             }
-
         }
 
         return $item;
@@ -361,7 +361,6 @@ class VSCategoryModel extends VSCategory
 
         // Add category data
         if ($this->dataSetting) {
-            $data['category_data_image'] = $this->__uploadImage();
             try {
                 $this->_dataModel->add($id, $data);
             } catch (VSException $e) {
@@ -408,12 +407,11 @@ class VSCategoryModel extends VSCategory
         // Updating category data
         if ($this->dataSetting) {
             try {
-                $dataId = isset($data['category_data_id']) ? $data['category_data_id'] : '';
-                // $data['category_data_image'] = $this->__uploadImage();
-                if (empty($dataId)) {
-                    $this->_dataModel->add($id, $data);
+                $dataItem = $this->_dataModel->getCategoryData($id);
+                if ($dataItem) {
+                    $this->_dataModel->edit($id, $data);
                 } else {
-                    $this->_dataModel->edit($dataId, $data);
+                    $this->_dataModel->add($id, $data);
                 }
             } catch (VSException $e) {
                 $this->back();

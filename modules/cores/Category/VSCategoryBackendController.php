@@ -119,7 +119,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $moduleName = $this->request->vs(2);
         $this->__validateModule($moduleName);
 
-        $id = $this->request->vs(3);
+        $id = intval($this->request->vs(3));
 
         try {
             $data = $this->model->getItem($id);

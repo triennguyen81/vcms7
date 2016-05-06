@@ -15,7 +15,7 @@
 				<section class="block"><!--block-->
 					<h2>{{ cate.getTitle }}</h2>
 					<div class="editor">
-						{{cate.getIntro }}
+						{{ cate.getData.getContent | raw }}
 					</div>
 					<div class="morebt">
 						<span id="viewmore">{{ LANG.t('product_view_all_conttent_cate','Xem tất cả nội dung') }}<i class="fa fa-plus-square"></i></span>
@@ -33,6 +33,10 @@
 						</div>
 					{% endfor %}
 					</div><!--row-->
+
+					<div class="row">
+						{% include "partials/paging.tpl" %}
+					</div>
 				</section><!--end bloock-->
 			</div>
 		</div>
