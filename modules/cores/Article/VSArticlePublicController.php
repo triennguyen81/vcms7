@@ -59,12 +59,12 @@ class VSArticlePublicController extends VSControllerPublic
         $category = $this->categoryModel->getItem($id);
 
         // Get articles
-        $articleIds   = array();
-        $limit        = VSSetting::s('article_category_limit', 10);
-        $showCategory = VSSetting::s('article_list_show_category', 0);
-        $articles     = $this->model->getByCategory(array($id), $limit, 0, $showCategory);
-        $articleIds   = array_keys($articles);
-        $listFiles    = VSFile::getInstance()->getRepresentative('Article', $articleIds);
+        $articleIds = array();
+        $limit      = VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 8);
+        // $showCategory = VSSetting::s(VSRequest::vs(0) . '_list_show_category', 0);
+        $articles   = $this->model->getByCategory(array($id), $limit);
+        $articleIds = array_keys($articles);
+        $listFiles  = VSFile::getInstance()->getRepresentative('Article', $articleIds);
 
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
@@ -72,6 +72,7 @@ class VSArticlePublicController extends VSControllerPublic
             'category'  => $category,
             'articles'  => $articles,
             'listFiles' => $listFiles,
+            'paging'    => $this->model->getPagingElements(),
         ));
     }
 

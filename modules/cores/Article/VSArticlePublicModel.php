@@ -147,7 +147,8 @@ class VSArticlePublicModel extends VSModelPublic
         "LEFT JOIN " . $this->_coTable . " co " .
         "ON co." . $this->_coPrefix . "item_id = a." . $this->_primaryKey . " " .
         "AND co." . $this->_coPrefix . "object_type = " . $this->doQuote('Article') . " " .
-        "WHERE co." . $this->_coPrefix . "categories_id IN (" . implode(",", $ids) . ")";
+        "WHERE co." . $this->_coPrefix . "categories_id IN (" . implode(",", $ids) . ") " .
+        'AND ' . $this->_fieldPrefix . 'status = 1';
 
         if (!empty($ignoreId)) {
             $sql .= " AND a." . $this->_primaryKey . " < " . intval($ignoreId);

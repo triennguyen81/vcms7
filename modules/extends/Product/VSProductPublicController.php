@@ -42,16 +42,14 @@ class VSProductPublicController extends VSControllerPublic
 
     public function index()
     {
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
-        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_nav"));
-        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_nav"));
-
         $newests    = $this->model->getProductByLabel('Product', 6);
         $promotions = $this->model->getProductByLabel('Product', 5);
         $sales      = $this->model->getProductByLabel('Product', 7);
         $keys       = array_merge(array_keys($newests), array_keys($promotions), array_keys($sales));
         $listFiles  = $this->modelFile->getRepresentative('product', $keys);
 
+        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_nav"));
+        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_nav"));
         $this->view->make(array(
             'newests'    => $newests,
             'promotions' => $promotions,
@@ -125,8 +123,8 @@ class VSProductPublicController extends VSControllerPublic
             ));
 
         } catch (VSException $e) {
-            $this->setErrors($e->message());
-            VSRedirect::to('/');
+            VSDebug::logError($e->message());
+            VSRedirect::to(VSRequest::vs(0));
         }
     }
 

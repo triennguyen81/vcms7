@@ -156,8 +156,13 @@ class VSPathModel extends VSPath
         }
 
         $slug = "";
-        foreach ($path as $category) {
-            $slug .= $category->getSlug() . "/";
+        if (VSSetting::s(VSRequest::vs(0) . '_seo_slug_has_multi_category', 0)) {
+            foreach ($path as $category) {
+                $slug .= $category->getSlug() . "/";
+            }
+        } else {
+            $lastCate = end($path);
+            $slug     = $lastCate->getSlug();
         }
 
         return trim($slug, "/");

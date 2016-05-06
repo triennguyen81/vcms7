@@ -136,8 +136,18 @@ class VSModel
      */
     public function getEntity($data = array())
     {
-        $this->_entity->init($data);
-        return clone $this->_entity;
+        // $this->_entity->init($data);
+        // return clone $this->_entity;
+        $item = clone $this->_entity->init($data);
+
+        if ($this->_multipleCategory) {
+            $categoryModel = VSModel::getInstance()->load('Category');
+            $categories    = $categoryModel->getItemCategories($this, $item->getId());
+
+            $item->addCategories($categories);
+        }
+
+        return $this->_items[$item->getId()] = $item;
     }
 
     /**
