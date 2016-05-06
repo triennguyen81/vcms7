@@ -7,7 +7,6 @@ class VSCategoryDataModel extends VSModelBackend
 {
     private static $__instance = null;
     protected $_tableName      = TABLE_PREFIX . 'category_data';
-    protected $_primaryKey     = 'category_data_id';
     protected $_fieldPrefix    = 'category_data_';
     private $__data            = array();
 
@@ -60,30 +59,34 @@ class VSCategoryDataModel extends VSModelBackend
 
     public function add($categoryId = 0, $data = array())
     {
-        ddd($categoryId, $data);
         $arr = array(
             'category_data_categories_id' => $categoryId,
             'category_data_content'       => $data['category_data_content'],
-            /*'category_data_image'             => $data['category_data_image'],
-        'category_data_image_title'       => $data['category_data_image_title'],
-        'category_data_image_description' => $data['category_data_image_description'],*/
         );
+        // ddd($arr);
+        $insertSql = 'INSERT INTO `' . $this->_tableName . '` (' .
+        implode(',', array_keys($arr)) . ') VALUES (?,?);';
 
-        $id = parent::add($arr);
-
-        return $id;
+        try {
+            $this->query($insertSql, array_values($arr));
+        } catch (VSException $e) {
+            VSDebug::logError("Add category data error: $e");
+        }
     }
 
     public function edit($id = 0, $data = array())
     {
-        $arr = array(
-            'category_data_content'           => $data['category_data_content'],
-            'category_data_image'             => $data['category_data_image'],
-            'category_data_image_title'       => $data['category_data_image_title'],
-            'category_data_image_description' => $data['category_data_image_description'],
-        );
+        $arr = array($data['category_data_content'], $id);
 
-        return parent::edit($id, $arr);
+        $updateSql = 'UPDATE `' . $this->_tableName . '` ' .
+            'SET `category_data_content`=? ' .
+            'WHERE `category_data_categories_id`=?';
+
+        try {
+            $this->query($updateSql, $arr);
+        } catch (VSException $e) {
+            VSDebug::logError("Add category data error: $e");
+        }
     }
 
     public function removeCategoryData($categoryId = 0)

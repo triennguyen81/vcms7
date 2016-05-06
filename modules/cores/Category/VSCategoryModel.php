@@ -46,7 +46,15 @@ class VSCategoryModel extends VSCategory
         if ($this->dataSetting) {
             $this->_dataModel = VSModel::getInstance()->load($this, "Data");
         }
+    }
 
+    public function setDataSetting($setting)
+    {
+        $this->dataSetting = $setting;
+
+        if ($setting) {
+            $this->_dataModel = VSModel::getInstance()->load($this, "Data");
+        }
     }
 
     public function getPath($id)
@@ -400,7 +408,7 @@ class VSCategoryModel extends VSCategory
         // Updating category data
         if ($this->dataSetting) {
             try {
-                $dataId = $data['category_data_id'];
+                $dataId = isset($data['category_data_id']) ? $data['category_data_id'] : '';
                 // $data['category_data_image'] = $this->__uploadImage();
                 if (empty($dataId)) {
                     $this->_dataModel->add($id, $data);

@@ -55,10 +55,11 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex(array('parent_id', 'left', 'right', 'slug'))
             ->addIndex('title')->fullText()
         //Data
-            ->addTable('category_data')//No need primary key for relation ship ->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('category_data') //No need primary key for relation ship ->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('categories_id')->setInt(11)->unsigned()->notNull()->addComment('Id của Danh mục')
             ->addColumn('content')->setText()->addComment('Nội dung Danh mục')
             ->addCreatedAt()->addUpdatedAt()
+            ->addIndex('content')->unique()
             ->addForeignKey('categories_id', 'id', 'categories')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addTable('categories_objects')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
@@ -69,7 +70,8 @@ class VSCategoryInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData() {
+    public function createData()
+    {
 
     }
 }

@@ -34,7 +34,7 @@ class VSModelBackend extends VSModel
     public function __construct()
     {
         if (!$this->__db) {
-            $config = VSConfig::getInstance();
+            $config     = VSConfig::getInstance();
             $host       = $config->getDatabase('host', 'backend');
             $database   = $config->getDatabase('database', 'backend');
             $username   = $config->getDatabase('username', 'backend');
@@ -108,7 +108,7 @@ class VSModelBackend extends VSModel
         // Getting item with old data
         $oldItem = $this->getItem($itemId);
         $item    = $this->getEntity($data);
-// $this->back();ddd($item->getMappingData());
+
         $this->start();
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
         if ($result === false) {

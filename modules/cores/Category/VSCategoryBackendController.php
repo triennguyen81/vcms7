@@ -41,6 +41,7 @@ class VSCategoryBackendController extends VSControllerBackend
         }
 
         $this->__dataSetting = VSSetting::s($moduleName . '_category_data');
+        $this->model->setDataSetting($this->__dataSetting);
     }
 
     public function index()
@@ -127,8 +128,8 @@ class VSCategoryBackendController extends VSControllerBackend
                 'list'          => $list,
                 'data'          => $data,
                 'module'        => $moduleName,
-                'datasetting'   => $this->__dataSetting,
                 'edit'          => true,
+                'datasetting'   => $this->__dataSetting,
                 'listFiles'     => VSFile::getInstance()->getDataByListIds('category', $id),
                 'listFilesIcon' => VSFile::getInstance()->getDataByListIds('category_icon', $id),
             ), $id);
@@ -161,11 +162,14 @@ class VSCategoryBackendController extends VSControllerBackend
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('category/index', array(
-                'data'   => $this->model->getEntity($this->request->post()),
-                'list'   => $list,
-                'edit'   => true,
-                'module' => $moduleName,
+            $this->view->renderWithFile('category/index', array(
+                'data'          => $this->model->getEntity($this->request->post()),
+                'list'          => $list,
+                'edit'          => true,
+                'module'        => $moduleName,
+                'datasetting'   => $this->__dataSetting,
+                'listFiles'     => VSFile::getInstance()->getDataByListIds('category', intval(VSRequest::post('categories_id'))),
+                'listFilesIcon' => VSFile::getInstance()->getDataByListIds('category_icon', intval(VSRequest::post('categories_id'))),
             ));
             return;
         }
@@ -191,11 +195,14 @@ class VSCategoryBackendController extends VSControllerBackend
             VSRedirect::to('category/index/' . $moduleName);
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->render('category/index', array(
-                'data'   => $data,
-                'list'   => $list,
-                'edit'   => true,
-                'module' => $moduleName,
+            $this->view->renderWithFile('category/index', array(
+                'data'          => $this->model->getEntity($this->request->post()),
+                'list'          => $list,
+                'edit'          => true,
+                'module'        => $moduleName,
+                'datasetting'   => $this->__dataSetting,
+                'listFiles'     => VSFile::getInstance()->getDataByListIds('category', $id),
+                'listFilesIcon' => VSFile::getInstance()->getDataByListIds('category_icon', $id),
             ));
         }
     }
