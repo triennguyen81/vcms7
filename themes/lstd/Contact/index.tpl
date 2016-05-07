@@ -1,11 +1,18 @@
 {% extends 'layout.tpl' %}
 
 {% block custom_css %}
+<style type="text/css">
+#reload{
+	cursor: pointer
+}
+</style>
 {% endblock custom_css %}
 
 {% block body %}
-<div class="col-md-5" style="margin-bottom: 30px; ">
-	<h3 class="title-contact">Liên hệ</h3>
+<div id="page-detail" class="col-md-6">
+	<header>
+		<h1><span>Liên hệ</span></h1>
+	</header>
 
   	<div class="contact_info1">
   		<form action="{{ BASE_URL }}contact"  method="post">
@@ -29,12 +36,12 @@
 			</div>
 			<div class="form-group">
 				<label>Nội dung *</label>
-				<textarea required name="contacts_content" class="form-control">{{ contact.getContent }}</textarea>
+				<textarea required name="contacts_content" class="form-control" rows="10">{{ contact.getContent }}</textarea>
 			</div>
 			<div class="row">
 				<div class="form-group col-md-6 col-sm-6">
 					<div id="img_cap">
-						<img src="{{captcha}}">
+						<img src="{{ captcha }}" alt="Mã chống spam">
 					</div>
 					<a id="reload">Tạo mới</a>
 				</div>
@@ -44,15 +51,17 @@
 				</div>
 			</div>
 			<div class="form-group">
-				<button type="submit">Gửi đi</button>
-				<button type="reset">Nhập lại</button>
+				<button type="submit" class="btn-lg btn-info">{% lang contact_send_button = 'Gửi liên hệ' %}</button>
+				<button type="reset" class="btn-lg btn-default">{% lang global_reset_button = 'Nhập lại' %}</button>
 			</div>
 		</form>
   	</div>
 </div><!-- col-md-6 -->
 
-<div class="col-md-6">
-	{{ STRING.htmlDecode(content) | raw }}
+<div id="right-sidebar" class="col-md-6" style="padding-top: 15px; padding-bottom: 15px">
+	<div id="contact_info">
+		<div class="company_name">{% lang global_company_name = "CÔNG TY LUẬT THE LIGHT" %}</div>
+	</div>
 	<div id="gmap">
 		<div id="map_canvas"></div>
 	</div>

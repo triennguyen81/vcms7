@@ -1,4 +1,3 @@
-
 <footer id="footer">
     <section id="ft-content">
         <div class="container">
