@@ -13,7 +13,7 @@
 			{% for gl in listArticleFiles %}
 			  <img src="{{ gl.getImageUrl }}">
 			{% endfor %}
-			
+
 			</div>
 			<div class="editor">{{ data.getContent | raw}}</div>
 		</div>
@@ -30,7 +30,7 @@
                     <div class="col-md-3 col-sm-4">
                         <div class="item">
                             <a href="{{product.getItemSlug}}">
-                                <img class="img-responsive" src="{{ listFilesProducts[product.getId].getImageThumbUrl(600, 400) }}">
+                                <img class="img-responsive" src="{{ listFilesProducts[product.getId].getImageThumbUrl(600, 400, 2) }}">
                                 <h3>{{ product.getTitle }}</h3>
                             </a>
                         </div>

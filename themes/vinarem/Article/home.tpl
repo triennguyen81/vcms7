@@ -10,9 +10,7 @@
 				<div class="col-md-3 col-sm-6">
 					<div class="item">
 						<div class="img-news">
-							<a href="{{ BASE_URL }}{{ item.getItemSlug }}" title="">
-								<img class="img-responsive" src="{{ listFiles[item.getId].getImageURL }}">
-							</a>
+							<a href="{{ BASE_URL }}{{ item.getItemSlug }}"><img class="img-responsive" src="{{file[item.getId].getImageURL}}"></a>
 							<div class="date">
 								<p>Tháng {{item.getDate[5:2]}}</p>
 								<span>{{item.getDate[8:2]}}</span>
