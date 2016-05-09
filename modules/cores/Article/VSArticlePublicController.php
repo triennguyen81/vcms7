@@ -45,6 +45,10 @@ class VSArticlePublicController extends VSControllerPublic
         $recentArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))->getRecent(VSSetting::s('article_recent_limit', 10));
         $listFiles      = VSFile::getInstance()->getRepresentative('article', array_keys($recentArticles));
 
+        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Bài viết'));
+        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Bài viết'));
+        $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Bài viết'));
+        $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
         $this->view->render('Article/home', array(
             "articles"    => $recentArticles,
             "listFiles"   => $listFiles,
@@ -112,6 +116,8 @@ class VSArticlePublicController extends VSControllerPublic
             // Setting title & title tag
             $this->view->setTitle($data->getTitle());
             $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
+            $this->view->setMetaDescription($data->getMetaDescription());
+            $this->view->setMetaKeyword($data->getMetaKeyword());
             if (!$category->isRoot()) {
                 $this->view->addNav($category->getTitle(), $category->getItemSlug());
             }

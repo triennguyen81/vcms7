@@ -48,8 +48,10 @@ class VSProductPublicController extends VSControllerPublic
         $keys       = array_merge(array_keys($newests), array_keys($promotions), array_keys($sales));
         $listFiles  = $this->modelFile->getRepresentative('product', $keys);
 
-        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_nav"));
-        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_nav"));
+        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_public_nav"));
+        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_public_nav"));
+        $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Sản phẩm'));
+        $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'sản phẩm, san pham, shop online'));
         $this->view->make(array(
             'newests'    => $newests,
             'promotions' => $promotions,
@@ -71,6 +73,8 @@ class VSProductPublicController extends VSControllerPublic
 
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
+        $this->view->setMetaDescription($category->getDescription());
+        $this->view->setMetaKeyword($category->getKeyword());
         $this->view->addGlobal('pageCategory', $category);
 
         if (count($catePath) > 1) {
@@ -121,6 +125,8 @@ class VSProductPublicController extends VSControllerPublic
                 $this->view->addNav($c->getTitle(), $c->getPath());
             }
 
+            $this->view->setMetaDescription($data->getMetaDescription());
+            $this->view->setMetaKeyword($data->getMetaKeyword());
             $this->view->addGlobal('pageCategory', $cate);
             $this->view->make(array(
                 'data'            => $data,

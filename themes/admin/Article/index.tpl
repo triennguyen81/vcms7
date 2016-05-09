@@ -6,6 +6,7 @@
 {% endblock header %}
 {% block body %}
 <div class="col-md-12">
+    {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
     <div class="box box-info">
         <div class="box-header with-border">
             <form action="{{ MODULE_URL }}search" method="post">
@@ -30,7 +31,9 @@
         </div>
             </form>
         </div>
-    </div>
+    </div><!-- .box -->
+    {% endif %}
+
     <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box">
         <div class="box-header">

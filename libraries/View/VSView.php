@@ -14,12 +14,14 @@ class VSView
 
     private static $__loader;
     private static $__templateEngine;
-    public static $loadPath      = '';
-    public static $hasCache      = 'no';
-    private static $__breadcrumb = array();
-    private static $__titleTag   = "";
-    private static $__title      = "";
-    public static $output        = "";
+    public static $loadPath           = '';
+    public static $hasCache           = 'no';
+    private static $__breadcrumb      = array();
+    private static $__titleTag        = "";
+    private static $__title           = "";
+    private static $__metaDescription = '';
+    private static $__metaKeyword     = '';
+    public static $output             = "";
 
     public function getPath()
     {
@@ -48,6 +50,16 @@ class VSView
     public function setTitle($title = "")
     {
         self::$__title = $title;
+    }
+
+    public function setMetaDescription($desc = '')
+    {
+        self::$__metaDescription = $desc;
+    }
+
+    public function setMetaKeyword($kw = '')
+    {
+        self::$__metaKeyword = $kw;
     }
 
     /**
@@ -251,6 +263,12 @@ class VSView
             self::$__titleTag = self::$__title;
         }
         self::addGlobal('TITLETAG', self::$__titleTag);
+
+        if (defined('VS_VCMS')) {
+            self::addGlobal('META_DESCRIPTION', self::$__metaDescription);
+            self::addGlobal('META_KEYWORD', self::$__metaKeyword);
+        }
+
         if (!defined('VS_INSTALL')) {
             // Translate module name if this request is in virutal app
             $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);

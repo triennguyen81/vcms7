@@ -17,8 +17,10 @@ class VSContactPublicController extends VSControllerPublic
     public function index()
     {
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
-        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_nav"));
-        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_nav"));
+        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_public_title"));
+        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_public_title_tag"));
+        $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Liên hệ'));
+        $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'liên hệ, lien he'));
 
         $_SESSION['captcha'] = $this->captcha->createCaptcha();
 
