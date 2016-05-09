@@ -5,6 +5,30 @@
 #reload{
 	cursor: pointer
 }
+
+#contact_info div{
+	margin: 1em 0;
+	font-size: 14px;
+}
+
+#contact_info .company_name{
+	font-weight: bold;
+}
+
+#contact_info .company_directions:before, #contact_info .company_phone:before{
+	font-family: 'FontAwesome';
+	font-size: 1.5em;
+	width: 1.5em;
+	height: 1em;
+	text-align: center;
+	display: inline-block;
+}
+#contact_info .company_directions:before{
+	content: "\f041";
+}
+#contact_info .company_phone:before{
+	content: "\f10b";
+}
 </style>
 {% endblock custom_css %}
 
@@ -14,7 +38,7 @@
 		<h1><span>Liên hệ</span></h1>
 	</header>
 
-  	<div class="contact_info1">
+  	<div id="contact_form">
   		<form action="{{ BASE_URL }}contact"  method="post">
 			<div class="form-group">
 				<label>Họ tên *</label>
@@ -61,6 +85,17 @@
 <div id="right-sidebar" class="col-md-6" style="padding-top: 15px; padding-bottom: 15px">
 	<div id="contact_info">
 		<div class="company_name">{% lang global_company_name = "CÔNG TY LUẬT THE LIGHT" %}</div>
+		<div class="company_address">
+			{% lang global_company_address = "Trụ sở tầng 8 Tòa nhà CTM &nbsp;số 299 Đường Cầu Giấy, Phường Dịch Vọng, Quận Cầu Giấy, Hà Nội" %}
+		</div>
+		<div class="company_directions">
+			<a target="_blank" href="{% lang contact_company_map_url = '//maps.google.com/maps?saddr=current+location&amp;daddr=Tr%E1%BB%A5+s%E1%BB%9F+t%E1%BA%A7ng+8+T%C3%B2a+nh%C3%A0+CTM++s%E1%BB%91+299+%C4%90%C6%B0%E1%BB%9Dng+C%E1%BA%A7u+Gi%E1%BA%A5y%2C+Ph%C6%B0%E1%BB%9Dng+D%E1%BB%8Bch+V%E1%BB%8Dng%2C+Qu%E1%BA%ADn+C%E1%BA%A7u+Gi%E1%BA%A5y%2C+H%C3%A0+N%E1%BB%99i' %}">
+				{% lang contact_company_map_label = 'Get directions' %}
+			</a>
+		</div>
+		<div class="company_phone">
+			{% lang global_company_phone = "Điện thoại: (+84-4) 6328 6666; (+84-4) 6682 6868" %}
+		</div>
 	</div>
 	<div id="gmap">
 		<div id="map_canvas"></div>
@@ -118,12 +153,14 @@ $(document).ready(function(){
 	        // alert("Data: " + data + "\nStatus: " + status);
 	    });
 	});
+
+	initialize();
 });
 
 // Script map
 var geocoder;
 var map;
-var address ="{{ LANG.t('contact_address','313 Cộng Hòa, phường 13, quận Tân Bình, thành phố Hồ Chí Minh') }}";
+var address ="{{ LANG.t('contact_address','299 Đường Cầu Giấy, Phường Dịch Vọng, Quận Cầu Giấy, Hà Nội, Việt Nam') }}";
 
 function initialize() {
     geocoder = new google.maps.Geocoder();
@@ -144,7 +181,7 @@ function initialize() {
 			map.setCenter(results[0].geometry.location);
 
             var infowindow = new google.maps.InfoWindow(
-                { content: "<p id='map_cp_name'>{% lang contact_company_name = 'Công ty cổ phần Vinarem' %}</p>"+'<b>'+address+'</b>',
+                { content: "<p id='map_cp_name'>{% lang global_company_name %}</p>"+'<b>'+address+'</b>',
                   size: new google.maps.Size(150,50)
                 });
 
