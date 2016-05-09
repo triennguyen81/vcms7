@@ -3,13 +3,13 @@
  * Class VSProductModel
  */
 
-class VSProductPublicModel extends VSModelBackend
+class VSProductPublicModel extends VSModelPublic
 {
     private static $__instance    = null;
     protected $_tableName         = TABLE_PREFIX . 'products';
     protected $_primaryKey        = 'products_id';
     protected $_fieldPrefix       = 'products_';
-    protected $_multipleCategory  = true;
+    protected $_multipleCategory  = false;
     private $__objectsTableName   = TABLE_PREFIX . 'products_objects';
     private $__objectsFieldPrefix = 'products_objects_';
     private $__data               = array();

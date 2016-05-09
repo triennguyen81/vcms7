@@ -67,9 +67,7 @@ class VSProductPublicController extends VSControllerPublic
             VSRedirect::to(VSRequest::vs(0));
         }
 
-        $catePath  = $this->categoryModel->getPath($id);
-        $products  = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_category_limit', 24));
-        $listFiles = VSFile::getInstance()->getRepresentative('Product', array_keys($products));
+        $catePath = $this->categoryModel->getPath($id);
 
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
@@ -82,6 +80,15 @@ class VSProductPublicController extends VSControllerPublic
 
         foreach ($catePath as $c) {
             $this->view->addNav($c->getTitle(), $c->getPath());
+        }
+
+        if ($this->model->hasMultipleCategories() || $category->isLeaf()) {
+            $products  = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_category_limit', 24));
+            $listFiles = VSFile::getInstance()->getRepresentative('Product', array_keys($products));
+        } else {
+            $listCateDescendantIds = $this->categoryModel->getDescendantIds($id);
+            $products              = $this->model->getByCategory($listCateDescendantIds, VSSetting::s(VSRequest::vs(0) . '_category_limit', 24));
+            $listFiles             = VSFile::getInstance()->getRepresentative('Product', array_keys($products));
         }
 
         $this->view->make(array(

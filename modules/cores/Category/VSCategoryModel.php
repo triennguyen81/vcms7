@@ -57,6 +57,33 @@ class VSCategoryModel extends VSCategory
         }
     }
 
+    /**
+     * Retrieve all the descendants of a category
+     * @param $id (int or NULL) - id of the category whose descendants we’re searching for, or NULL to start from the category root.
+     * @return array -  list items of descendants
+     */
+    public function getDescendants($id)
+    {
+        $listIds = $this->_getDescendants($id);
+        $data    = array();
+
+        foreach ($listIds as $v) {
+            $data[$v] = $this->_items[$v];
+        }
+
+        return $data;
+    }
+
+    /**
+     * Retrieve all the descendants of a category
+     * @param $id (int or NULL) - id of the category whose descendants we’re searching for, or NULL to start from the category root.
+     * @return array -  ids of category descendants
+     */
+    public function getDescendantIds($id)
+    {
+        return $this->_getDescendants($id);
+    }
+
     public function getPath($id)
     {
         try {
