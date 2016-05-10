@@ -9,7 +9,7 @@ $(document).ready(function(){
 	swal('{% lang global_error = "Lỗi!" %}', ErrorMsg, 'error');
 {% endif %}
 {% if MESSAGE %}
-	swal('{{ MESSAGETITLE }}', {{ MESSAGE | raw }}, 'success');
+	swal('{{ MESSAGETITLE }}', '{{ MESSAGE | raw }}', 'success');
 {% endif %}
 });
 </script>
