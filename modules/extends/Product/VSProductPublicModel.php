@@ -9,7 +9,7 @@ class VSProductPublicModel extends VSModelPublic
     protected $_tableName         = TABLE_PREFIX . 'products';
     protected $_primaryKey        = 'products_id';
     protected $_fieldPrefix       = 'products_';
-    protected $_multipleCategory  = false;
+    protected $_multipleCategory  = true;
     private $__objectsTableName   = TABLE_PREFIX . 'products_objects';
     private $__objectsFieldPrefix = 'products_objects_';
     private $__data               = array();
