@@ -555,13 +555,14 @@ class VSFileBackendController extends VSControllerBackend
 
     public function getList()
     {
-        $listFileIds  = $this->request->get('listFileIds');
-        $objectType   = $this->request->get('objectType');
-        $itemId       = $this->request->get('itemId');
-        $settingGroup = $this->request->get('settingGroup');
-        $fileType     = $this->request->get('fileType');
-        $listFids     = $this->model->getFileIdByData($objectType, $itemId);
-        $result       = array(
+        $listFileIds      = $this->request->get('listFileIds');
+        $objectType       = $this->request->get('objectType');
+        $itemId           = $this->request->get('itemId');
+        $settingGroup     = $this->request->get('settingGroup');
+        $fileType         = $this->request->get('fileType');
+        $listFids         = $this->model->getFileIdByData($objectType, $itemId);
+        $settingFileLimit = VSSetting::s("{$settingGroup}_file_{$fileType}_limit", 1);
+        $result           = array(
             'error_msg'   => '',
             'success_msg' => '',
             'data_return' => '',
@@ -584,10 +585,10 @@ class VSFileBackendController extends VSControllerBackend
             }
         }
 
-        if (VSSetting::s("{$settingGroup}_file_{$fileType}_limit", 1) > count($listDataFile)) {
+        if ($settingFileLimit > count($listDataFile)) {
             $listFileGetNew = $this->model->getByListIds($listFileIds);
 
-            if (VSSetting::s("{$settingGroup}_file_{$fileType}_limit", 1) < (count($listDataFile)) + count($listFileGetNew)) {
+            if ($settingFileLimit < (count($listDataFile)) + count($listFileGetNew)) {
                 $result['error_msg'] = $this->lang->t('file_data_over_limit', 'Số file chọn đã vượt quá giới hạn cho phép');
                 echo json_encode($result);
                 return;
@@ -595,7 +596,7 @@ class VSFileBackendController extends VSControllerBackend
 
             if (!empty($itemId)) {
                 try {
-                    if (VSSetting::s("{$settingGroup}_file_{$fileType}_limit", 1) == 1 && count($listFileIds) == 1) {
+                    if ($settingFileLimit == 1 && count($listFileIds) == 1) {
                         $this->model->insertOneDataInfo($listFileIds[0], $objectType, $itemId);
                     } else {
                         $this->model->addData($listFileIds, $objectType, $itemId);
