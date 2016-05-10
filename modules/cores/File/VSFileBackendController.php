@@ -596,7 +596,7 @@ class VSFileBackendController extends VSControllerBackend
             if (!empty($itemId)) {
                 try {
                     if (VSSetting::s("{$settingGroup}_file_{$fileType}_limit", 1) == 1 && count($listFileIds) == 1) {
-                        $this->model->insertDataInfo($listFileIds[0], $objectType, $itemId);
+                        $this->model->insertOneDataInfo($listFileIds[0], $objectType, $itemId);
                     } else {
                         $this->model->addData($listFileIds, $objectType, $itemId);
                     }
