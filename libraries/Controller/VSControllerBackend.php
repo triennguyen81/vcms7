@@ -32,8 +32,8 @@ class VSControllerBackend extends VSController
         $this->view->addGlobal('BASE_ADMIN', BASE_ADMIN);
         $this->view->addGlobal('ADMIN_THEME_URL', BASE_URL . 'themes/admin/');
         // Public theme url
-        $publicTheme     = $this->setting->s('global_public_theme', 'public');
-        $publicThemeUrl  = BASE_URL . 'themes/' . $publicTheme . '/';
+        $publicTheme    = $this->setting->s('global_public_theme', 'public');
+        $publicThemeUrl = BASE_URL . 'themes/' . $publicTheme . '/';
         $this->view->addGlobal('PUBLIC_THEME_URL', $publicThemeUrl);
 
         $this->view->addGlobal('LANG', $this->lang);

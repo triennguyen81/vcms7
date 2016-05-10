@@ -29,6 +29,20 @@
 #contact_info .company_phone:before{
 	content: "\f10b";
 }
+
+#map_canvas{
+	width: 100%;
+	height: 520px;
+}
+#map_canvas a{
+	color: #3a84df;
+}
+#map_canvas p{
+	font-size: 14px;
+	font-weight: 400;
+	margin: 4px;
+	line-height: 16px;
+}
 </style>
 {% endblock custom_css %}
 
@@ -129,7 +143,7 @@
 				<h4>{{ LANG.t('contact_success_title','Gửi thông tin thành công') }}</h4>
 	        </div>
         	<div class="modal-body" style="padding:20px;">
-        		<p>{{ LANG.t('contact_success_content','Chúc mừng bạn đã gửi thông tin đến Vinarem thành công!<p> Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất</p><h3>Xin cảm ơn bạn đã gửi liên hệ!</h3>') | raw}}</p>
+        		<p>{{ LANG.t('contact_success_content','Chúc mừng bạn đã gửi thông tin liên hệ thành công!<p> Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất</p><h3>Xin cảm ơn bạn đã gửi liên hệ!</h3>') | raw}}</p>
         	</div>
       	</div>
     </div>
@@ -153,14 +167,16 @@ $(document).ready(function(){
 	        // alert("Data: " + data + "\nStatus: " + status);
 	    });
 	});
+});
 
+$('body').ready(function(){
 	initialize();
 });
 
 // Script map
 var geocoder;
 var map;
-var address ="{{ LANG.t('contact_address','299 Đường Cầu Giấy, Phường Dịch Vọng, Quận Cầu Giấy, Hà Nội, Việt Nam') }}";
+var address ="{{ LANG.t('contact_gmap_address','299 Đường Cầu Giấy, Phường Dịch Vọng, Quận Cầu Giấy, Hà Nội, Việt Nam') }}";
 
 function initialize() {
     geocoder = new google.maps.Geocoder();
@@ -176,31 +192,32 @@ function initialize() {
     map = new google.maps.Map(document.getElementById("map_canvas"), myOptions);
     if (geocoder) {
 		geocoder.geocode( { 'address': address}, function(results, status) {
-        if (status == google.maps.GeocoderStatus.OK) {
-		if (status != google.maps.GeocoderStatus.ZERO_RESULTS) {
-			map.setCenter(results[0].geometry.location);
+	        if (status == google.maps.GeocoderStatus.OK) {
+				if (status != google.maps.GeocoderStatus.ZERO_RESULTS) {
+					map.setCenter(results[0].geometry.location);
 
-            var infowindow = new google.maps.InfoWindow(
-                { content: "<p id='map_cp_name'>{% lang global_company_name %}</p>"+'<b>'+address+'</b>',
-                  size: new google.maps.Size(150,50)
-                });
+		            var infowindow = new google.maps.InfoWindow(
+		                {
+		                	content: "<p>{% lang global_company_address %}</p>" + '<p>{% lang global_company_phone %}</p>' + '<p><a target="_blank" href="{% lang contact_company_map_url = '//maps.google.com/maps?saddr=current+location&amp;daddr=Tr%E1%BB%A5+s%E1%BB%9F+t%E1%BA%A7ng+8+T%C3%B2a+nh%C3%A0+CTM++s%E1%BB%91+299+%C4%90%C6%B0%E1%BB%9Dng+C%E1%BA%A7u+Gi%E1%BA%A5y%2C+Ph%C6%B0%E1%BB%9Dng+D%E1%BB%8Bch+V%E1%BB%8Dng%2C+Qu%E1%BA%ADn+C%E1%BA%A7u+Gi%E1%BA%A5y%2C+H%C3%A0+N%E1%BB%99i' %}">{% lang contact_company_map_label = 'Get directions' %}</p>',
+		                	size: new google.maps.Size(150,50)
+		                });
 
-            var marker = new google.maps.Marker({
-                position: results[0].geometry.location,
-                map: map,
-                title:address
-            });
+		            var marker = new google.maps.Marker({
+		                position: results[0].geometry.location,
+		                map: map,
+		                title:address
+		            });
 
-            infowindow.open(map,marker);
+		            infowindow.open(map,marker);
 
-          } else {
-            alert("No results found");
-          }
-        } else {
-          alert("Geocode was not successful for the following reason: " + status);
-        }
-      });
+		        } else {
+		            alert("No results found");
+		        }
+	        } else {
+	        	alert("Geocode was not successful for the following reason: " + status);
+	        }
+      	});
     }
-  }
+}
 </script>
 {% endblock custom_js %}

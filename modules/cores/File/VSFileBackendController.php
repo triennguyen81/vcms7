@@ -595,7 +595,11 @@ class VSFileBackendController extends VSControllerBackend
 
             if (!empty($itemId)) {
                 try {
-                    $this->model->addData($listFileIds, $objectType, $itemId);
+                    if (VSSetting::s("{$settingGroup}_file_{$fileType}_limit", 1) == 1 && count($listFileIds) == 1) {
+                        $this->model->insertOneDataInfo($listFileIds[0], $objectType, $itemId);
+                    } else {
+                        $this->model->addData($listFileIds, $objectType, $itemId);
+                    }
                 } catch (VSException $e) {
                     $result['error_msg'] = sprintf($this->lang->t('file_data_add_new', 'Tự động thêm file vào đối tượng "%s#%d" không thành công'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
                 }
