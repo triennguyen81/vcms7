@@ -86,7 +86,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->addNav($c->getTitle(), $c->getPath());
         }
 
-        if ($this->model->hasMultipleCategories() || $category->isLeaf()) {
+        if ($category->isLeaf()) {
             $products  = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_category_limit', 24));
             $listFiles = VSFile::getInstance()->getRepresentative('Product', array_keys($products));
         } else {

@@ -21,8 +21,8 @@ $(document).ready(function() {
 		}
 
         var request = $.ajax({
-            url: "{{ MODULE_URL }}folder",
-            method: "POST",
+            url: "{{ MODULE_URL }}saveFolder",
+            // method: "POST",
             data: {
             	name : name,
             	id : {{ cateParentId }}

@@ -84,17 +84,6 @@ class VSCategoryModel extends VSCategory
         return $this->_getDescendants($id);
     }
 
-    public function getPath($id)
-    {
-        try {
-            return $this->_getPath($id);
-        } catch (VSException $e) {
-            VSDebug::logError($e->message());
-
-            return array();
-        }
-    }
-
     public function getItemCategories($object, $itemId = 0)
     {
         if (empty($itemId)) {

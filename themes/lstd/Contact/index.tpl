@@ -1,6 +1,7 @@
 {% extends 'layout.tpl' %}
 
 {% block custom_css %}
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.css">
 <style type="text/css">
 #reload{
 	cursor: pointer
@@ -155,6 +156,7 @@
 {% endblock rightsidebar %}
 
 {% block custom_js %}
+<script src="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	{% if success or error %}
