@@ -362,7 +362,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             $fileExist = $this->getItem($fileId);
         } catch (VSException $e) {
             VSDebug::logError(sprintf('File có "#%d" không tồn tại.', $fileId));
-            continue;
+            return;
         }
 
         $data = array(
