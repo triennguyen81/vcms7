@@ -6,7 +6,7 @@
 class VSPath extends VSModelBackend
 {
     const NON_REDIRECT = 1;
-    const REDIRECT = 2;
+    const REDIRECT     = 2;
 
     private static $__instance = null;
 
@@ -15,9 +15,10 @@ class VSPath extends VSModelBackend
     protected $_fieldPrefix = "paths_";
     private $__aliasPaths   = array();
 
-    protected $_actionName   = "detail";
+    protected $_actionName = "detail";
 
-    public function getActionName() {
+    public function getActionName()
+    {
         return $this->_actionName;
     }
 
@@ -45,22 +46,30 @@ class VSPath extends VSModelBackend
         // Check if this request path has alias
         if ($this->__hasAlias($vs) === true) {
             // Get path that redirection type in non redirect
-            $requestPath = $this->getByReal($vs,self::NON_REDIRECT);
+            $requestPath = $this->getByReal($vs, self::NON_REDIRECT);
             // Redirect to alias
-            if($requestPath !== false) {
+            if ($requestPath !== false) {
                 VSRedirect::r301($requestPath->getAlias());
                 return;
             }
         }
 
-        if($this->__has($vs) === true) {
+        if ($this->__has($vs) === true) {
             $requestPath = $this->getByAlias($vs);
-            if($requestPath === false) return;
+            if ($requestPath === false) {
+                return;
+            }
 
-            if($requestPath->getRedirect() == self::NON_REDIRECT) return;
+            if ($requestPath->getRedirect() == self::NON_REDIRECT) {
+                return;
+            }
+
             // Get non redirect path that have same real of this
-            $path = $this->getByReal($requestPath->getReal(),self::NON_REDIRECT);
-            if($path === false) return;
+            $path = $this->getByReal($requestPath->getReal(), self::NON_REDIRECT);
+            if ($path === false) {
+                return;
+            }
+
             // Redirect to non redirect destination
             VSRedirect::r301($path->getAlias());
         }
@@ -85,10 +94,13 @@ class VSPath extends VSModelBackend
      * @param  string  $real - Real path to check.
      * @return boolean
      */
-    private function __has($alias="") {
-        $result = $this->count($this->_fieldPrefix."alias=".$this->doQuote($alias));
+    private function __has($alias = "")
+    {
+        $result = $this->count($this->_fieldPrefix . "alias=" . $this->doQuote($alias));
 
-        if($result > 0) return false;
+        if ($result > 0) {
+            return false;
+        }
 
         return true;
     }
@@ -100,22 +112,30 @@ class VSPath extends VSModelBackend
      */
     private function __hasAlias($real = "")
     {
-        $result = $this->count($this->_fieldPrefix . "real=" .$this->doQuote($real));
+        $result = $this->count($this->_fieldPrefix . "real=" . $this->doQuote($real));
 
-        if ($result > 0) return true;
+        if ($result > 0) {
+            return true;
+        }
 
         return false;
     }
 
     public function getByAlias($alias = "")
     {
-        if(empty($alias)) return false;
+        if (empty($alias)) {
+            return false;
+        }
 
-        if(isset($this->__aliasPaths[$alias])) return $this->__aliasPaths[$alias];
+        if (isset($this->__aliasPaths[$alias])) {
+            return $this->__aliasPaths[$alias];
+        }
 
         $data = $this->first(array(), array($this->_fieldPrefix . "alias" => $alias));
 
-        if (empty($data)) return false;
+        if (empty($data)) {
+            return false;
+        }
 
         $path = clone $this->_entity->init($data);
         $this->_savePath($path);
@@ -123,26 +143,30 @@ class VSPath extends VSModelBackend
         return $path;
     }
 
-
     /**
      * Get path object by real path.
      * @param  string $realPath - Real path to get object.
      * @param  integer $type     - Type of path want to get: 1 => non-redirect, 2 => redirect. Class constant should be used for this.
      * @return VSPathEntity or boolean false.
      */
-    public function getByReal($realPath = "", $type = null) {
-        if(empty($realPath)) {
+    public function getByReal($realPath = "", $type = null)
+    {
+        if (empty($realPath)) {
             return false;
         }
 
         $where = array(
-            $this->_fieldPrefix.'real' => $realPath
+            $this->_fieldPrefix . 'real' => $realPath,
         );
-        if(!empty($type)) $where[$this->_fieldPrefix.'redirect'] = $type;
+        if (!empty($type)) {
+            $where[$this->_fieldPrefix . 'redirect'] = $type;
+        }
 
-        $data = $this->first(array(),$where);
+        $data = $this->first(array(), $where);
 
-        if(empty($data)) return false;
+        if (empty($data)) {
+            return false;
+        }
 
         $this->_entity->init($data);
 
@@ -155,44 +179,57 @@ class VSPath extends VSModelBackend
      * @param $returmModuleSlug (boolean) - If false, return false if path of item does not exist
      * @return string or false
      */
-    public function getItemSlug($entity,$returnModuleSlug) {
-        $uniqueIndex = $entity->getModuleName().$entity->getId();
-        if(isset($this->__itemSlugs[$uniqueIndex])) return $this->__itemSlugs[$uniqueIndex];
+    public function getItemSlug($entity, $returnModuleSlug)
+    {
+        $uniqueIndex = $entity->getModuleName() . $entity->getId();
+        if (isset($this->__itemSlugs[$uniqueIndex])) {
+            return $this->__itemSlugs[$uniqueIndex];
+        }
 
         // Custom link special case
-        if($entity instanceof VSMenuCustomLinkEntity) {
+        if ($entity instanceof VSMenuCustomLinkEntity) {
             $path = $this->getByReal($entity->getUrl());
-            if($path !== false)
+            if ($path !== false) {
                 $itemSlug = $path->getAlias();
-            else
+            } else {
                 $itemSlug = $entity->getUrl();
+            }
 
             $this->__itemSlugs[$uniqueIndex] = $itemSlug;
             return $itemSlug;
         }
 
         // If this item have no slug, return detail slug
-        if($entity instanceof VSCategoryEntity) {
-            if($entity->isRoot()) {
-                $realPath = strtolower(trim($entity->getKey(),"@"));
-            } else $realPath = $entity->getRealPath();
+        if ($entity instanceof VSCategoryEntity) {
+            if ($entity->isRoot()) {
+                $realPath = strtolower(trim($entity->getKey(), "@"));
+            } else {
+                $realPath = $entity->getRealPath();
+            }
+
+        } else {
+            $realPath = $entity->getRealPath();
         }
-        else $realPath = $entity->getRealPath();
 
         try {
             $path = $this->getByReal($realPath);
 
-            if($path === false) {
-                if($returnModuleSlug) return $realPath;
+            if ($path === false) {
+                if ($returnModuleSlug) {
+                    return $realPath;
+                }
+
                 return false;
             }
-        }
-        catch(VSException $e) {
-            if($returnModuleSlug) return $realPath;
+        } catch (VSException $e) {
+            if ($returnModuleSlug) {
+                return $realPath;
+            }
+
             return false;
         }
 
-        $itemSlug = $path->getAlias();
+        $itemSlug                        = $path->getAlias();
         $this->__itemSlugs[$uniqueIndex] = $itemSlug;
         return $itemSlug;
     }
@@ -220,8 +257,10 @@ class VSPath extends VSModelBackend
         if (empty($slug)) {
             return;
         }
-        $lastValue = VSString::getLast($slug,"-");
-        if($lastValue == $slug) return $slug;
+        $lastValue = VSString::getLast($slug, "-");
+        if ($lastValue == $slug) {
+            return $slug;
+        }
 
         if (is_numeric($lastValue)) {
             $slug = substr($slug, 0, strrpos($slug, "-"));
@@ -237,7 +276,9 @@ class VSPath extends VSModelBackend
      */
     public function doSlug($text = "")
     {
-        if(empty($text)) return '';
+        if (empty($text)) {
+            return '';
+        }
 
         $itemSlug         = VSString::slugify($text)->__toString();
         $itemSlug         = $this->_getOriginalSlug($itemSlug);
@@ -249,16 +290,19 @@ class VSPath extends VSModelBackend
         return $itemSlug;
     }
 
-    public function getAlias($real = "") {
+    public function getAlias($real = "")
+    {
         if (empty($real)) {
             return;
         }
 
         try {
             $path = $this->getByReal($real);
-            if($path === false) return $real;
-        }
-        catch(VSException $e) {
+            if ($path === false) {
+                return $real;
+            }
+
+        } catch (VSException $e) {
             return $real;
         }
 
@@ -278,15 +322,18 @@ class VSPath extends VSModelBackend
 
         try {
             $path = $this->getByAlias($alias);
-            if($path === false) {
-                if(substr_count(trim($alias,"/"),"/") < 1) {
+            if ($path === false) {
+                if (substr_count(trim($alias, "/"), "/") < 1) {
                     return $alias;
                 }
 
-                $noLast = VSString::removeLast($alias,"/");
-                $path = $this->getByAlias($noLast);
-                if($path === false) return $alias;
-                return str_replace($noLast,$path->getReal(), $alias);
+                $noLast = VSString::removeLast($alias, "/");
+                $path   = $this->getByAlias($noLast);
+                if ($path === false) {
+                    return $alias;
+                }
+
+                return str_replace($noLast, $path->getReal(), $alias);
             }
         } catch (VSException $e) {
             return $alias;
@@ -311,7 +358,7 @@ class VSPath extends VSModelBackend
     {
         parent::__construct();
 
-        $this->_entity = VSEntity::getInstance()->load($this);
-        $this->_actionName = VSSetting::s('path_detail_action','detail');
+        $this->_entity     = VSEntity::getInstance()->load($this);
+        $this->_actionName = VSSetting::s('path_detail_action', 'detail');
     }
 }

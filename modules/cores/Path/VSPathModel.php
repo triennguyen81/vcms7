@@ -290,7 +290,9 @@ class VSPathModel extends VSPath
         if ($this->__hasVar($slugFormat, $parentVar)) {
             // Getting parent item
             $categoryModel = VSModel::getInstance()->load('Category');
-            $path          = $categoryModel->getPath($entity->getParentId());
+            $idParent      = $entity->getParentId();
+
+            $path = $categoryModel->getPath($idParent);
 
             $parentSlug = "";
             foreach ($path as $category) {
@@ -346,7 +348,7 @@ class VSPathModel extends VSPath
             $languageId = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
             $realPath   = $entity->getRealPath();
             $aliasPath  = $this->__buildSlug($entity);
-
+            print_r('Qua build slug-' . $entity->getSlug());
             $this->validate($realPath, $aliasPath);
 
             $itemSlug        = $this->_getOriginalSlug($entity->getSlug());

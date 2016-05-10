@@ -383,7 +383,6 @@ class VSCategoryModel extends VSCategory
         }
 
         $this->_entity->setId($id);
-
         VSModel::getInstance()->load('Path')->addPath($this->_entity);
 
         // Add category data

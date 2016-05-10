@@ -268,7 +268,6 @@ class VSEntity
     {
         $mappingData      = array();
         $ignoreProperties = array('Id', 'CreatedAt', 'UpdatedAt');
-
         foreach ($this->__columns as $k => $v) {
             if (in_array($v, $ignoreProperties)) {
                 continue;
@@ -285,7 +284,6 @@ class VSEntity
             if (!isset($this->__vars[$v])) {
                 continue;
             }
-
             if (!is_null($this->__vars[$v])) {
                 $mappingData[$k] = $this->__vars[$v];
             }

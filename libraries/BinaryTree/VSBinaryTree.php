@@ -27,23 +27,30 @@ class VSBinaryTree extends VSModelBackend
             throw new VSException("Key field must be specified to use " . __CLASS__);
         }
 
-        if(defined('VS_ADMIN'))
+        if (defined('VS_ADMIN')) {
             $this->_currentLang = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-        else
+        } else {
             $this->_currentLang = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        }
+
     }
 
-    protected function _getByKey($key = "", $autoCreate=false) {
-        if(empty($key)) throw new VSException(__METHOD__." - No key specified to get menu");
+    protected function _getByKey($key = "", $autoCreate = false)
+    {
+        if (empty($key)) {
+            throw new VSException(__METHOD__ . " - No key specified to get menu");
+        }
 
-		$rootId = $this->_getRoot();
-        $data = $this->get(array(), array(
-						$this->_fieldPrefix.'key' => $key,
-						$this->_fieldPrefix.'parent_id' => $rootId
-					));
-        if(empty($data)) throw new VSException(__METHOD__." - Menu does not exist with specified key");
+        $rootId = $this->_getRoot();
+        $data   = $this->get(array(), array(
+            $this->_fieldPrefix . 'key'       => $key,
+            $this->_fieldPrefix . 'parent_id' => $rootId,
+        ));
+        if (empty($data)) {
+            throw new VSException(__METHOD__ . " - Menu does not exist with specified key");
+        }
 
-        $item = clone $this->_entity->init(current($data));
+        $item                         = clone $this->_entity->init(current($data));
         $this->_items[$item->getId()] = $item;
 
         return $item;
@@ -71,7 +78,7 @@ class VSBinaryTree extends VSModelBackend
         // There is no root? Auto creating it
         if (empty($rootData)) {
             // Get super root
-            $rootId    = $this->_appendChild();
+            $rootId = $this->_appendChild();
             return $rootId;
         }
 
@@ -284,12 +291,14 @@ class VSBinaryTree extends VSModelBackend
         ),
             "ORDER BY " . $this->_fieldPrefix . "left"
         );
-
         $itemsInPath = array();
         foreach ($data as $k => $v) {
             $item = clone $this->_entity->init($v);
-            if($item->isRoot()) continue;
-            $itemsInPath[$item->getId()] = $item;
+            if ($item->isRoot()) {
+                continue;
+            }
+
+            $itemsInPath[$item->getId()]  = $item;
             $this->_items[$item->getId()] = $item;
         }
 
@@ -554,8 +563,7 @@ class VSBinaryTree extends VSModelBackend
             try {
                 $parentNode = $this->_getNode($parentId);
                 $parentNode->setRight($parentRight + 2);
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 // Nothing to do, just in case parent id is super root.
                 // $this->__getSuperRoot();
             }
@@ -805,10 +813,10 @@ class VSBinaryTree extends VSModelBackend
         $lesser       = $node->getRight();
         // Moving to right/down
         if ($node->getLeft() < $referNode->getLeft()) {
-            $newLeft = $referNode->getLeft();
+            $newLeft  = $referNode->getLeft();
             $operator = "-";
             $greater  = $node->getLeft();
-            $lesser   = $referNode->getRight()+1;
+            $lesser   = $referNode->getRight() + 1;
         }
         // Start updating all neccessary left & right
         // Update left & right of neccessary nodes
@@ -866,7 +874,7 @@ class VSBinaryTree extends VSModelBackend
         $lesser       = $node->getRight();
         // Moving to right/down
         if ($node->getLeft() < $referNode->getLeft()) {
-            $newLeft  = $referNode->getLeft()-2;
+            $newLeft  = $referNode->getLeft() - 2;
             $operator = "-";
             $greater  = $node->getLeft();
             $lesser   = $referNode->getLeft();
@@ -973,11 +981,10 @@ class VSBinaryTree extends VSModelBackend
         } else {
             $childAtIndexId = $this->_getChildAtIndex($parentId, $index);
             // Getting number of children
-            $numberOfChildren = $this->_getSize($parentId)-1;
-            if($index >= ($numberOfChildren-1)) {
-                $this->_moveAfter($nodeId,$childAtIndexId);
-            }
-            else {
+            $numberOfChildren = $this->_getSize($parentId) - 1;
+            if ($index >= ($numberOfChildren - 1)) {
+                $this->_moveAfter($nodeId, $childAtIndexId);
+            } else {
                 $this->_moveBefore($nodeId, $childAtIndexId);
             }
         }

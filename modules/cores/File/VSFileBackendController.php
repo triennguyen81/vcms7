@@ -495,7 +495,6 @@ class VSFileBackendController extends VSControllerBackend
     {
         $id         = intval($this->request->post('id'));
         $cateParent = $this->modelCategory->getItem($id);
-
         if ($cateParent->getId()) {
             $folderName = $this->request->post('name');
 
@@ -507,7 +506,6 @@ class VSFileBackendController extends VSControllerBackend
                     'categories_slug'      => VSPath::getInstance()->doSlug($folderName),
                     'categories_parent_id' => $cateParent->getId(),
                 );
-
                 if ($this->modelCategory->add($data)) {
                     echo $this->lang->t(VSRequest::vs(0) . '_add_folder_success', 'Thêm thư mục thành công');
                 }
