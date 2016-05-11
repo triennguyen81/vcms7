@@ -148,14 +148,15 @@ class VSArticlePublicModel extends VSModelPublic
         "ON co." . $this->_coPrefix . "item_id = a." . $this->_primaryKey . " " .
         "AND co." . $this->_coPrefix . "object_type = " . $this->doQuote('Article') . " " .
         "WHERE co." . $this->_coPrefix . "categories_id IN (" . implode(",", $ids) . ") " .
-        'AND ' . $this->_fieldPrefix . 'status = 1 ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
-        $this->_fieldPrefix . 'published_at DESC,a.' .
-        $this->_primaryKey . ' DESC';
+        'AND ' . $this->_fieldPrefix . 'status = 1';
 
         if (!empty($ignoreId)) {
             $sql .= " AND a." . $this->_primaryKey . " < " . intval($ignoreId);
         }
+
+        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
+        $this->_fieldPrefix . 'published_at DESC,a.' .
+        $this->_primaryKey . ' DESC';
 
         $data     = $this->getPagingByCustomSQL($sql, $limit);
         $articles = array();
