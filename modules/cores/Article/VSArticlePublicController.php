@@ -72,7 +72,6 @@ class VSArticlePublicController extends VSControllerPublic
         $articles   = $this->model->getByCategory(array($id), $limit);
         $articleIds = array_keys($articles);
         $listFiles  = VSFile::getInstance()->getRepresentative('Article', $articleIds);
-        $listCate   = $this->categoryModel->getCategoryChildren(174);
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
         $this->view->make(array(
@@ -80,7 +79,6 @@ class VSArticlePublicController extends VSControllerPublic
             'articles'  => $articles,
             'listFiles' => $listFiles,
             'paging'    => $this->model->getPagingElements(),
-            'listCate'  => $listCate,
         ));
     }
 
