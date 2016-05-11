@@ -15,6 +15,7 @@
         <meta name="SKYPE_TOOLBAR" content="SKYPE_TOOLBAR_PARSER_COMPATIBLE" />
         <meta http-equiv="Content-Language" content="vi" />
         <link rel="alternate" href="http://{{ SERVER['SERVER_NAME'] }}/" hreflang="vn-vi" />
+        <base href="{{ BASE_URL }}" >
         <!-- Place favicon.ico and apple-touch-icon.png in the root directory -->
         {% block custom_css %}{% endblock %}
         {% include 'partials/header_css.tpl' %}

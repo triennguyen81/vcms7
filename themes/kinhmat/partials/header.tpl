@@ -4,15 +4,16 @@
         <section class="container">
             <ul class="lv1 menu-top">
                 <li><a href="{{ BASE_URL }}gioi-thieu">Giới thiệu</a></li>
-                <li><a href="{{ BASE_URL }}news">Tin tức</a>
+                <li><a href="{{ BASE_URL }}tin-tuc">Tin tức</a>
                     <ul class="lv2"> 
-                        <li><a href="?p=news">Tin công ty</a></li>
-                        <li><a href="?p=news">Tin thị trường</a></li>
-                        <li><a href="?p=news">Ton doanh nghiệp</a></li>
+                        {% for cateNews in listCateNews %}
+                        <li><a href="{{ cateNews.getItemSlug }}">{{ cateNews.getTitle }}</a></li>
+                        {% endfor %}
+
                     </ul> <!-- .lv2 -->
                 </li>
-                <li><a href="?p=recruitment">Tuyển dụng</a></li>
-                <li><a href="?p=contact">Liên hệ</a></li>
+                <li><a href="{{ BASE_URL }}tuyen-dung">Tuyển dụng</a></li>
+                <li><a href="{{ BASE_URL }}contact">Liên hệ</a></li>
                 <li id="button-show">Đăng ký<p>Tài khoản và đơn hàng</p>
                     <div class="main-popup">
                         <div class="main-top">
@@ -170,14 +171,14 @@
 
                 <div class="col-md-7 wrap-balance wrap-menu-page">
                     <div class="form-search">
-                        <input type="text" placeholder="Tìm kiếm sản phẩm..." class="form-control-search">
+                        <input type="text" placeholder="{% lang global_placeholder='Tìm kiếm sản phẩm' %}..." class="form-control-search">
                         <button type="submit" name="submit"><i class="fa fa-search"></i></button>
                     </div>
                     <div class="contact-header">
                         <img src="{{ PUBLIC_ASSETS_URL }}img/icon-phone-home.png" alt="">
                         <div class="phone-contact-top">
-                            <h4>Liên hệ</h4>
-                            <h4>0838 098 812</h4>
+                            <h4>{% lang global_contact='Liên hệ' %}</h4>
+                            <h4>{% lang global_phone='0838 098 812' %}</h4>
                         </div>
                     </div>
                     <div class="icon-cart">

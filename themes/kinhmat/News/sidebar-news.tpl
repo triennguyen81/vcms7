@@ -4,7 +4,7 @@
 	         <h4><i class="fa fa-bars"></i> {% lang sidebar_title_news ='Tin tức' %}</h4>
 	    </div>
 	    <ul class="list-sidebar-news">
-	    	{% for cate in listCate %}
+	    	{% for cate in listCateNews %}
 	        <li><a href="{{ cate.getItemSlug }}">{{ cate.getTitle }}</a></li>
 	    	{% endfor %}
 	    </ul>

@@ -18,7 +18,6 @@
                             <div class="img-news-detai">
                                 <img src="{{ listFiles[data.getId].getImageUrl }}" alt="">
                             </div>
-                            
                             <h5><img src="{{ PUBLIC_ASSETS_URL }}img/lock-news-detail.png" alt="">{{ data.getDate|date("d/m/Y") }}</h5>  
                             {{ data.getContent | raw }}
                         </div>

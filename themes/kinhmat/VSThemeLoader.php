@@ -33,9 +33,10 @@ class VSThemeLoader
         $articleIds = array();
         // Getting recent by specific categories
         if (VSSetting::s('article_show_recent_by_category')) {
-            $categoryIds    = VSSetting::s("article_category_recent", "0");
-            $limit          = VSSetting::s("article_category_recent_limit", 10);
-            $articleModel   = VSModel::getInstance()->load("Article");
+            $categoryIds  = VSSetting::s("article_category_recent", "0");
+            $limit        = VSSetting::s("article_category_recent_limit", 10);
+            $articleModel = VSModel::getInstance()->load("Article");
+
             $recentArticles = $articleModel->getByCategory(explode(",", $categoryIds), $limit);
             $controller->view->addGlobal('recentByCategories', $recentArticles);
             $articleIds = array_merge(array_keys($recentArticles), $articleIds);
@@ -48,6 +49,10 @@ class VSThemeLoader
         //Get partner img
         $partnerImg = VSFile::getInstance()->getDataByListIds('Banner', 1);
         $controller->view->addGlobal('partnerImg', $partnerImg);
+        //Get Cate News
+        $categoryModel = VSModel::getInstance()->load("Category");
+        $listCateNews  = $categoryModel->getCategoryChildren(174);
+        $controller->view->addGlobal('listCateNews', $listCateNews);
 
         $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
         $controller->view->addGlobal('rightFiles', $listFiles);
@@ -68,12 +73,12 @@ class VSThemeLoader
         // $rightArticles = $articleModel->virtualFilters(array('article'))
         //     ->getRecent(VSSetting::s('frontpage_right_recent_limit', 3));
 
-        $articleIds = array_merge(array_keys($recentArticles), array_keys($rightArticles));
-        $listFiles  = VSFile::getInstance()->getRepresentative('Article', $articleIds);
+        // $articleIds = array_merge(array_keys($recentArticles), array_keys($rightArticles));
+        //$listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
         $controller->view->render('Frontpage/home', array(
             // 'recentarticles' => $recentArticles,
             // 'rightrecent'    => $rightArticles,
-            'listFiles' => $listFiles,
+            //'listFiles' => $listFiles,
         ));
     }
 }
