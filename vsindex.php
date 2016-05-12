@@ -15,6 +15,7 @@ function td()
 //Load main file
 require 'main.php';
 VSPath::getInstance()->check();
+
 // Get controller & action
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
