@@ -2,15 +2,7 @@
 {% block body %}
 <section id="detail-page page-contact">
     <section class="container">
-        <div class="menu-breadcrumb">
-            <ul class="list breadcrumb">
-                <div class="back">
-                    <a href=""><i class="fa fa-angle-double-left"></i> Quay lại</a>
-                </div>
-                <li><a href=""><i class="fa fa-home"></i></a></li>
-                <li>Liên hệ</li>
-            </ul>
-        </div>
+        {% include 'partials/breadcrumb.tpl' %}
         <div class="detail-contact">
             <h2>{% lang contact_title='Liên hệ' %}</h2>
 

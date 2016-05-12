@@ -170,19 +170,19 @@
         <li class="have-child"><a href="?p=sungglasses">Kính mát</a>
             <!-- .wrap-lv2 -->
         </li>
+        <li class="have-child"><a href="?p=sungglassesman">Kính mát cận</a>
+            <!-- .wrap-lv2 -->
+        </li>
         <li class="have-child"><a href="?p=glasses">Kính gọng</a>
             <!-- .wrap-lv2 -->
         </li>
-        <li class="have-child"><a href="?p=sungglassesman">Kính mát cận</a>
+        <li class="have-child"><a href="?p=sungglassesman">Kính viễn</a>
             <!-- .wrap-lv2 -->
         </li>
         <li class="have-child"><a href="?p=lens">Kính áp tròng</a>
             <!-- .wrap-lv2 -->
         </li>
 
-        <li class="have-child"><a href="?p=sungglassesman">Kính viễn</a>
-            <!-- .wrap-lv2 -->
-        </li>
         <li class="have-child"><a href="?p=lenses">Tròng kính</a>
             <!-- .wrap-lv2 -->
         </li>
@@ -206,30 +206,29 @@
 
     <ul class="lv1">
         <li class="active"><a href="?p=home">Trang Chủ</a></li>
-        <li><a href="?p=about">Giới thiệu</a></li>
+        <li><a href="{{ BASE_URL }}gioi-thieu">Giới thiệu</a></li>
         <li class="have-child"><a href="?p=">Sản phẩm</a>
             <ul class="lv2"> 
                 <li><a href="?p=sunglassman">Kính mát</a></li>
+                <li><a href="?p=">Kính mát cận</a></li>
                 <li><a href="?p=">Kính gọng</a></li>
-                <li><a href="?p=">Kính cận</a></li>
-                <li><a href="?p=lens">Kính áp tròng</a></li>
                 <li><a href="?p=">Kính viễn</a></li>
+                <li><a href="?p=lens">Kính áp tròng</a></li>
                 <li><a href="?p=lenses">Tròng kính</a></li>
                 <li><a href="?p=glasses-sport">Kính thể thao</a></li>
             </ul><!-- .lv2 -->
         </li>
-        <li class="have-child"><a href="?p=news">Tin tức</a>
+        <li class="have-child"><a href="{{ BASE_URL }}tin-tuc">Tin tức</a>
             <ul class="lv2"> 
-                <li><a href="?p=news">Tin công ty</a></li>
-                <li><a href="?p=news">Tin thị trường</a></li>
-                <li><a href="?p=news">Ton doanh nghiệp</a></li>
-
+                {% for cateNews in listCateNews %}
+                <li><a href="{{ cateNews.getItemSlug }}">{{ cateNews.getTitle }}</a></li>
+                {% endfor %}
             </ul><!-- .lv2 -->
         </li>
 
-        <li><a href="?p=service">Tuyển dụng</a></li>
+        <li><a href="{{ BASE_URL }}tuyen-dung">Tuyển dụng</a></li>
         
-        <li><a href="?p=contact">Liên Hệ</a></li>
+        <li><a href="{{ BASE_URL }}contact">Liên Hệ</a></li>
     </ul><!-- .lv1 -->
 
     <div class="exit close-m-extend" data-fix-extend="#min-menu-page">

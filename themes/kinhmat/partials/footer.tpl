@@ -5,10 +5,13 @@
                     <div class="col-md-8">
                         <div class="send-mail">
                             <h5>{% lang registeremail_title='Đăng ký nhận bản tin của chúng tôi' %}</h5>
-                            <div class="form-send-mail">
-                                <input type="text" placeholder="{% lang registeremail_placeholder='Nhập email' %}" class="form-control-search">
-                                <button type="submit" name="submit">{% lang global_sendtitle='Gửi' %} <i class="fa fa-angle-right"></i></button>
-                            </div>
+                            <form action="{{ BASE_URL }}email" method="post">
+                                <div class="form-send-mail">
+                                    <input style="outline: none;" name='emails_email' type="email" placeholder="{% lang registeremail_placeholder='Nhập email' %}" class="form-control-search">
+                                    <button type="submit">{% lang global_sendtitle='Gửi' %} <i class="fa fa-angle-right"></i></button>
+                                </div>
+                            </form>
+                            
                         </div>
                     </div>
 
@@ -64,11 +67,11 @@
                                     <div class="main-detail">
                                         <h4>{% lang global_supportcustomer='Hỗ Trợ Khách Hàng' %}</h4>
                                         <ul>
-                                            <li><a href="">Liên hệ và góp ý</a></li>
-                                            <li><a href="">Hướng dẫn mua hàng online</a></li>
-                                            <li><a href="">Bảo mật thông tin</a></li>
-                                            <li><a href="">Hướng dẫn thanh toán</a></li>
-                                            <li><a href="">Chất lượng phục vụ</a></li>
+                                            {% for itemAr in listItemArticle %}
+                                            {% if itemAr.getVirtual =='supportcustomer' %}
+                                            <li><a href="{{ itemAr.getItemSlug }}">{{ itemAr.getTitle }}</a></li>
+                                            {% endif %}
+                                            {% endfor %}
                                         </ul>
                                     </div>
                                 </div>
@@ -77,12 +80,13 @@
                                     <div class="main-detail">
                                         <h4>{% lang global_payment='CÁCH THỨC THANH TOÁN' %}</h4>
                                         <ul>
-                                            <li><a href="">Hướng dẫn thanh toán</a></li>
-                                            <li><a href="">Quy định đổi trả - hoàn tiền</a></li>
-                                            <li><a href="">Tài khoản giao dịch</a></li>
-                                            <li><a href="">Quy định thảo luận</a></li>
-                                            <li><a href="">Hướng dẫn mua hàng</a></li>
+                                            {% for itemAr in listItemArticle %}
+                                            {% if itemAr.getVirtual =='payment' %}
+                                            <li><a href="{{ itemAr.getItemSlug }}">{{ itemAr.getTitle }}</a></li>
+                                            {% endif %}
+                                            {% endfor %}
                                         </ul>
+                                        
                                     </div>
                                 </div>
 
@@ -90,8 +94,11 @@
                                     <div class="main-detail">
                                         <h4>{% lang global_delivery='Đổi trả hàng' %}</h4>
                                         <ul>
-                                            <li><a href="">Hướng dẫn đổi trả hàng</a></li>
-                                            <li><a href="">Quy trình đổi hàng</a></li>
+                                            {% for itemAr in listItemArticle %}
+                                            {% if itemAr.getVirtual =='delivery' %}
+                                            <li><a href="{{ itemAr.getItemSlug }}">{{ itemAr.getTitle }}</a></li>
+                                            {% endif %}
+                                            {% endfor %}
                                         </ul>
                                         <h4>{% lang global_paypal='THANH TOÁN BẰNG THẺ VISA' %}</h4>
                                         <ul class="list-pay">
@@ -111,7 +118,7 @@
                     </div>
                 </div>
                 <div class="copyright">
-                    <p>Copyright © 2015 Kinhmat. All rights reserved.</p>
+                    <p>{% lang global_copyright='Copyright © 2015 Kinhmat. All rights reserved.' %}</p>
                 </div>
             </section>
         </div>

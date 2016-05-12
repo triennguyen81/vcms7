@@ -37,8 +37,8 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Email thông báo', 'email')->setIcon('envelope-o')
-            // ->addMenu('Danh sách', 'email/index')->setIcon('envelope-o')
-            // ->addMenu('Danh mục', 'category/module/supportonline')->setIcon('list')
+        // ->addMenu('Danh sách', 'email/index')->setIcon('envelope-o')
+        // ->addMenu('Danh mục', 'category/module/supportonline')->setIcon('list')
         ;
 
         // Table schema
@@ -46,13 +46,12 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('emails')
             ->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(100)->notNull()->addComment('Tên khách hàng')
-            ->addColumn('email')->setVarchar(300)->addComment('Email khách hàng')
+            ->addColumn('email')->setVarchar(100)->addComment('Email khách hàng')
 
             ->addColumn('order')->setInt(10)->defaultValue(1)->addComment('Thứ tự hiển thị')
             ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng (Kích hoạt = 1 | Vô hiệu hóa = 0)')
 
         ;
-
         parent::_init();
         // Just sample functions
         // ->setVersion("1.1")
@@ -68,7 +67,8 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
     }
 
-    public function createData() {
+    public function createData()
+    {
 
     }
 }

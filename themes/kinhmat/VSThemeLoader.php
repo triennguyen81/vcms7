@@ -40,6 +40,10 @@ class VSThemeLoader
             $recentArticles = $articleModel->getByCategory(explode(",", $categoryIds), $limit);
             $controller->view->addGlobal('recentByCategories', $recentArticles);
             $articleIds = array_merge(array_keys($recentArticles), $articleIds);
+            //Get article footer
+            $listItemArticle = $articleModel->getItemByObject(array('supportcustomer', 'payment', 'delivery'), VSSetting::s('article_show_item_in_footer', 10));
+            $controller->view->addGlobal('listItemArticle', $listItemArticle);
+
         }
 
         if (VSSetting::s('article_show_category_in_detail', 1)) {
@@ -53,7 +57,6 @@ class VSThemeLoader
         $categoryModel = VSModel::getInstance()->load("Category");
         $listCateNews  = $categoryModel->getCategoryChildren(174);
         $controller->view->addGlobal('listCateNews', $listCateNews);
-
         $listFiles = VSFile::getInstance()->getRepresentative('Article', $articleIds);
         $controller->view->addGlobal('rightFiles', $listFiles);
     }
