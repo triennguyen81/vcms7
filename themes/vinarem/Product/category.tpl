@@ -21,12 +21,12 @@
 						<span id="viewmore">{{ LANG.t('product_view_all_conttent_cate','Xem tất cả nội dung') }}<i class="fa fa-plus-square"></i></span>
 					</div>
 
-					<div class="row">
+					<div class="row row-product">
 					{% for product in list %}
-						<div class="col-md-3 col-sm-4">
+						<div class="col-md-3 col-sm-4 col-product">
 							<div class="item">
 								<a href="{{product.getItemSlug}}">
-									<img class="img-responsive" src="{{ listFiles[product.getId].getImageThumbUrl(600, 400, 2) }}">
+									<img class="img-responsive" src="{{ listFiles[product.getId].getImageThumbUrl(600, 535, 2) }}">
 									<h3>{{ product.getTitle }}</h3>
 								</a>
 							</div>

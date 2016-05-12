@@ -70,7 +70,7 @@
 			{% for special in specials %}
 			<div class="col-md5">
 				<a href="{{ BASE_URL }}{{ special.getItemSlug }}">
-					<img class="img-responsive" src="{{ listFilesSpecials[special.getId].getImageThumbUrl(600, 400, 2) }}">
+					<img class="img-responsive" src="{{ listFilesSpecials[special.getId].getImageThumbUrl(600, 465, 2) }}">
 					<h3>{{ special.getTitle }}</h3>
 				</a>
 				<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg_bottompro.png">

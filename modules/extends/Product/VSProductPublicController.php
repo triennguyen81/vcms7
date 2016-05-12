@@ -112,7 +112,7 @@ class VSProductPublicController extends VSControllerPublic
             $listCate        = $data->getCategories();
             $cate            = end($listCate);
             $catePath        = $this->categoryModel->getPath($cate->getId());
-            $relatedProducts = $this->model->getByCategory(array($cate->getId()), 10, $id);
+            $relatedProducts = $this->model->getByCategory(array($cate->getId()), VSSetting::s('product_related_limit', 24), $id);
             $ids             = array_merge(array_keys($relatedProducts), array($id));
             $listFiles       = VSFile::getInstance()->getRepresentative('product', $ids);
             $listMadeIn      = $this->modelLabel->getLabelChildren(10); // Label xuat xu

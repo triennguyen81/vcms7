@@ -22,7 +22,7 @@
                         <div class="col-md-6">
                             <div class="wrapper-img">
                                 <a class="html5lightbox" href="{{ listFiles[data.getId].getImageUrl }}">
-                                    <img class="img-responsive" src="{{ listFiles[data.getId].getImageThumbUrl(600, 400) }}">
+                                    <img class="img-responsive" src="{{ listFiles[data.getId].getImageThumbUrl(600, 660, 2) }}">
                                 </a>
                             </div>
                         </div>
@@ -124,12 +124,12 @@
                     </div>
                     <div class="clearfix"></div>
                     <section class="block"><!--block-->
-                        <div class="row">
+                        <div class="row row-product">
                         {% for product in relatedProducts %}
-                            <div class="col-md-3 col-sm-4">
+                            <div class="col-md-3 col-sm-4 col-product">
                                 <div class="item">
                                     <a href="{{product.getItemSlug}}">
-                                        <img class="img-responsive" src="{{ listFiles[product.getId].getImageThumbUrl(600, 400, 2) }}">
+                                        <img class="img-responsive" src="{{ listFiles[product.getId].getImageThumbUrl(600, 535, 2) }}">
                                         <h3>{{ product.getTitle }}</h3>
                                     </a>
                                 </div>

@@ -42,33 +42,30 @@ class VSArticlePublicController extends VSControllerPublic
             VSRedirect::r301(VSRequest::vs(0) . '/detail/' . $item->getId());
         }
 
-        $recentArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))->getRecent(VSSetting::s('article_recent_limit', 10));
-        $listFiles      = VSFile::getInstance()->getRepresentative('article', array_keys($recentArticles));
+        $rootCate     = reset($categories);
+        $listArticles = $this->model->getByCategory(array($rootCate->getId()), VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 8));
+        $listFiles    = VSFile::getInstance()->getRepresentative('article', array_keys($listArticles));
 
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Bài viết'));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Bài viết'));
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Bài viết'));
         $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
         $this->view->render('Article/home', array(
-            "articles"    => $recentArticles,
+            "articles"    => $listArticles,
             "listFiles"   => $listFiles,
             "moduleTitle" => $this->view->getModuleTitle($this),
+            'paging'      => $this->model->getPagingElements(),
         ));
 
     }
 
     public function category()
     {
-        $id       = intval($this->request->vs(2));
-        $category = $this->categoryModel->getItem($id);
+        $id        = intval($this->request->vs(2));
+        $category  = $this->categoryModel->getItem($id);
+        $articles  = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 8));
+        $listFiles = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
 
-        // Get articles
-        $articleIds = array();
-        $limit      = VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 8);
-        // $showCategory = VSSetting::s(VSRequest::vs(0) . '_list_show_category', 0);
-        $articles   = $this->model->getByCategory(array($id), $limit);
-        $articleIds = array_keys($articles);
-        $listFiles  = VSFile::getInstance()->getRepresentative('Article', $articleIds);
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
         $this->view->make(array(
