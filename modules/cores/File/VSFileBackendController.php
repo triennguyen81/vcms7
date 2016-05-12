@@ -29,11 +29,14 @@ class VSFileBackendController extends VSControllerBackend
         $this->modelTypes    = VSFileType::getInstance();
         $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
 
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý file"), 'file');
-
-        if (VSRequest::get('call-from')) {
-            $this->__paramUrl .= '&call-from=' . VSRequest::get('call-from');
+        $link     = '';
+        $callFrom = VSRequest::get('call-from');
+        if (!empty($callFrom)) {
+            $this->__paramUrl .= '&call-from=' . $callFrom;
+            $link = VSRequest::vs(0);
         }
+
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý file"), $link);
 
         if (VSRequest::get('type')) {
             $type = VSRequest::get('type');
