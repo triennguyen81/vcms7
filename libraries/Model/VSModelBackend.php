@@ -56,7 +56,9 @@ class VSModelBackend extends VSModel
         }
 
         $this->_entity->init($data);
+
         $this->start();
+
         $itemId = $this->insert($this->_entity->getMappingData());
 
         if (!$itemId) {

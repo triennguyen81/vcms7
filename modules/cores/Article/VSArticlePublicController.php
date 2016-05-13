@@ -90,15 +90,14 @@ class VSArticlePublicController extends VSControllerPublic
             if (VSSetting::s('article_show_related', 1)) {
                 $limit           = VSSetting::s('article_related_limit', 6);
                 $relatedArticles = $this->model->getSameCategory($data->getId(), false, $limit);
+                $articleIds      = array_merge(array_keys($relatedArticles), $articleIds);
+
                 $this->view->addGlobal('relatedArticles', $relatedArticles);
-                $articleIds = array_merge(array_keys($relatedArticles), $articleIds);
-                $listCate   = $this->categoryModel->getCategoryChildren(174);
             }
 
             $arrData = array(
                 'data'            => $data,
                 'relatedArticles' => $relatedArticles,
-                'listCate'        => $listCate,
             );
 
             // If product module installed then get products link to article id
@@ -121,7 +120,7 @@ class VSArticlePublicController extends VSControllerPublic
             }
             $this->view->make($arrData);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSDebug::logError($e->message());
             VSRedirect::to('/');
         }
     }
