@@ -43,8 +43,9 @@ class VSPath extends VSModelBackend
         }
 
         $vs = trim(VSRequest::get('vs'), "/");
-        // Check if this request path has alias
-        if ($this->__hasAlias($vs) === true) {
+
+        // Check if this request path has real
+        if ($this->__hasReal($vs) === true) {
             // Get path that redirection type in non redirect
             $requestPath = $this->getByReal($vs, self::NON_REDIRECT);
             // Redirect to alias
@@ -54,8 +55,10 @@ class VSPath extends VSModelBackend
             }
         }
 
-        if ($this->__has($vs) === true) {
+        // Check if this request path has alias
+        if ($this->__hasAlias($vs) === true) {
             $requestPath = $this->getByAlias($vs);
+
             if ($requestPath === false) {
                 return;
             }
@@ -63,7 +66,7 @@ class VSPath extends VSModelBackend
             if ($requestPath->getRedirect() == self::NON_REDIRECT) {
                 return;
             }
-
+            // ddd($requestPath);
             // Get non redirect path that have same real of this
             $path = $this->getByReal($requestPath->getReal(), self::NON_REDIRECT);
             if ($path === false) {
@@ -91,26 +94,26 @@ class VSPath extends VSModelBackend
 
     /**
      * Check if there is path with alias path.
-     * @param  string  $real - Real path to check.
+     * @param  string  $alias - Alias path to check.
      * @return boolean
      */
-    private function __has($alias = "")
+    private function __hasAlias($alias = "")
     {
         $result = $this->count($this->_fieldPrefix . "alias=" . $this->doQuote($alias));
 
         if ($result > 0) {
-            return false;
+            return true;
         }
 
-        return true;
+        return false;
     }
 
     /**
-     * Check if a real path has alias
+     * Check if a request path has alias
      * @param  string  $real - Real path to check.
      * @return boolean
      */
-    private function __hasAlias($real = "")
+    private function __hasReal($real = "")
     {
         $result = $this->count($this->_fieldPrefix . "real=" . $this->doQuote($real));
 
