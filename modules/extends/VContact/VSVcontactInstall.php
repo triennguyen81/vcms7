@@ -41,7 +41,7 @@ class VSVContactInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData->setVersion("1.0")
-            ->addTable('vcontacts')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addTable('vcontacts')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('firstname')->setVarchar(32)->addComment('Tên')
                 ->addColumn('lastname')->setVarchar(32)->addComment('Họ')
                 ->addColumn('gender')->setTinyInt(1)->addComment('Giới tính')
@@ -53,7 +53,7 @@ class VSVContactInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('birthday')
                 ->addIndex('personal_id')->unique()
                 ->addIndex('admin_id')->unique()
-            ->addTable('vcontacts_fields')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addTable('vcontacts_fields')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('vcontacts_id')->setInt(11)->unsigned()
                 ->addColumn('title')->setVarchar(32)->addComment('Tên field')
                 ->addColumn('value')->setVarchar(128)->addComment('Dữ liệu field')
