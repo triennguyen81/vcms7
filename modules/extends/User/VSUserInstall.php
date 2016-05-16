@@ -47,7 +47,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('gender')->setInt(1)->notNull()->addComment('Giới tính')
             ->addColumn('email')->setVarchar(128)->notNull()->addComment('Email')
             ->addColumn('password')->setVarchar(255)->notNull()->addComment('Mật khẩu')
-            ->addColumn('birdth')->setInt(11)->addComment('Số sản phẩm tồn kho')
+            ->addColumn('birdth')->setDateTime()->addComment('Ngày sinh')
             ->addColumn('address')->setVarchar(128)->addComment('Địa chỉ')
             ->addColumn('phone')->setVarchar(30)->addComment('Số điện thoại')            
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự user')

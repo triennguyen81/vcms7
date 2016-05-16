@@ -27,9 +27,16 @@ class VSUserBackendController extends VSControllerBackend
 
     public function index() {
         $outputData = array(
-            'firstname' => 'Foo',
-            'lastname'  => 'Bar'
+            'items'  => $this->model->getAll(),
         );
         $this->view->make($outputData);
     }
+    public function add()
+    {
+     
+        $this->view->renderWithFile('User/form', array(
+            
+        ));
+    }
+
 }
