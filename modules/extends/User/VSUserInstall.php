@@ -34,7 +34,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Thành viên', 'product')->setIcon('user')            
+        $this->addMenu('Thành viên', 'product')->setIcon('user')
             ->addMenu('Danh sách', 'user/index')->setIcon('list')
             ->addMenu('Nhóm thành viên', 'user/group')->setIcon('users');
         // Adding settings
@@ -47,23 +47,24 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('gender')->setInt(1)->notNull()->addComment('Giới tính')
             ->addColumn('email')->setVarchar(128)->notNull()->addComment('Email')
             ->addColumn('password')->setVarchar(255)->notNull()->addComment('Mật khẩu')
-            ->addColumn('birdth')->setDateTime()->addComment('Ngày sinh')
+            ->addColumn('birthday')->setDateTime()->addComment('Ngày sinh')
             ->addColumn('address')->setVarchar(128)->addComment('Địa chỉ')
-            ->addColumn('phone')->setVarchar(30)->addComment('Số điện thoại')            
-            ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự user')
+            ->addColumn('phone')->setVarchar(30)->addComment('Số điện thoại')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('name')->fullText()
-        //group user 
+        //group user
             ->addTable('usergroups')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(32)->notNull()->addComment('Tên nhóm')
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự nhóm')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText()
         //link user to group
-           ->addTable('user_link_usergroups')
-            ->addColumn('id_user')->setInt(10)->notNull()->addComment('id user')
-            ->addColumn('id_group')->setInt(10)->defaultValue(0)->addComment('id nhóm')
-            ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ->addTable('users_usergroups')
+            ->addColumn('users_id')->setInt(11)->notNull()->addComment('id bảng users')
+            ->addColumn('usergroups_id')->setInt(11)->notNull()->addComment('id bảng usergroups')
+            ->addIndex(array('users_id', 'usergroups_id')->unique()
+            ->addForeignKey('users_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addForeignKey('usergroups_id', 'id', 'usergroups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
 
         parent::_init();
