@@ -387,9 +387,11 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $kw = $this->request->post('kw');
+        $kw   = $this->request->post('kw');
+        $cate = $this->request->post('cate');
 
         VSSession::set('product_search_keyword', $kw);
+        VSSession::set('product_search_cate', $cate);
 
         VSRedirect::to(VSRequest::vs(0) . '/searching');
     }
@@ -399,6 +401,7 @@ class VSProductBackendController extends VSControllerBackend
         $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $searchKw   = VSSession::get('product_search_keyword');
+        $searchCate = VSSession::get('product_search_cate');
 
         array_shift($listLabel); // remove root label
 
