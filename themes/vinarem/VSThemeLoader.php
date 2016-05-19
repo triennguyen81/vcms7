@@ -92,4 +92,31 @@ class VSThemeLoader
             'listFilesSpecials' => $listFilesSpecials,
         ));
     }
+
+    public function category($controller)
+    {
+        if (!$controller instanceof VSProductPublicController) {
+            return;
+        }
+
+        $id            = intval(VSRequest::vs(2));
+        $categoryModel = VSModel::getInstance()->load('Category');
+
+        $categoryModel->setDataSetting(VSSetting::s('product_category_data', 1));
+
+        try {
+            $category = $categoryModel->getItem($id);
+        } catch (VSException $e) {
+            $controller->error404();
+        }
+        // ddd($category);
+        $titleTagSuffix = $controller->lang->t('global_title_tag_suffix', ' | Vina Rèm');
+        $categoryDesc   = VSString::limitWords(strip_tags($category->getData()->getContent()), 30);
+        $categoryTitle  = $category->getTitleTag() ? $category->getTitleTag() : $category->getTitle();
+
+        $controller->view->setTitle($category->getTitle());
+        $controller->view->setTitleTag($categoryTitle . $titleTagSuffix);
+        $controller->view->setMetaDescription($categoryDesc);
+        $controller->view->setMetaKeyword($category->getKeyword() ? $category->getKeyword() : $category->getTitle());
+    }
 }

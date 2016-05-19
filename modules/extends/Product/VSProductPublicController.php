@@ -62,19 +62,19 @@ class VSProductPublicController extends VSControllerPublic
 
     public function category()
     {
-        $id       = intval($this->request->vs(2));
-        $category = $this->categoryModel->getItem($id);
+        $id = intval($this->request->vs(2));
 
-        if (!$category->getId()) {
-            VSRedirect::to(VSRequest::vs(0));
+        try {
+            $category = $this->categoryModel->getItem($id);
+        } catch (VSException $e) {
+            $controller->error404();
         }
 
         $catePath = $this->categoryModel->getPath($id);
 
-        $this->view->setTitle($category->getTitle());
-        $this->view->setTitleTag($category->getTitleTag());
-        $this->view->setMetaDescription($category->getDescription());
-        $this->view->setMetaKeyword($category->getKeyword());
+        // $this->view->setTitleTag($category->getTitleTag() . $this->lang->t('global_title_tag_suffix', ' | Vina Rèm'));
+        // $this->view->setMetaDescription($category->getDescription());
+        // $this->view->setMetaKeyword($category->getKeyword());
         $this->view->addGlobal('pageCategory', $category);
 
         if (count($catePath) > 1) {
@@ -108,7 +108,13 @@ class VSProductPublicController extends VSControllerPublic
         $id = $this->request->vs(2);
 
         try {
-            $data            = $this->model->getItem($id);
+            $data = $this->model->getItem($id);
+        } catch (VSException $e) {
+            $this->error404();
+        }
+
+        try {
+
             $listCate        = $data->getCategories();
             $cate            = end($listCate);
             $catePath        = $this->categoryModel->getPath($cate->getId());
@@ -125,8 +131,9 @@ class VSProductPublicController extends VSControllerPublic
                 $this->view->addNav($c->getTitle(), $c->getPath());
             }
 
+            $this->view->setTitleTag($data->getTitleTag() . $this->lang->t('global_title_tag_suffix', ' | Vina Rèm'));
             $this->view->setMetaDescription($data->getMetaDescription());
-            $this->view->setMetaKeyword($data->getMetaKeyword());
+            $this->view->setMetaKeyword($data->getMetaKeyword() ? $data->getMetaKeyword() : $data->getTitle());
             $this->view->addGlobal('pageCategory', $cate);
             $this->view->make(array(
                 'data'            => $data,

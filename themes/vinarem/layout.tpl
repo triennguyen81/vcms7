@@ -7,7 +7,7 @@
 <!--<![endif]-->
     <head>
         <title>{{ TITLETAG }}</title>
-        <link href="{{ RequestgetUri }}" rel="canonical">
+        <link href="{{ CANONICAL }}" rel="canonical">
         <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <meta name="author" content="Viet Solution">
@@ -15,7 +15,7 @@
         <meta name="SKYPE_TOOLBAR" content="SKYPE_TOOLBAR_PARSER_COMPATIBLE" />
         <meta http-equiv="Content-Language" content="vi" />
         <meta name="title" content="{{ TITLE }}">
-        <meta name="description" content="{{ META_DESCRIPTION }}">
+        <meta name="description" content="{{ META_DESCRIPTION | raw }}">
         <meta name="keyword" content="{{ META_KEYWORD }}">
         <base href="{{ BASE_URL }}" >
         <link rel="alternate" href="{{ BASE_URL }}" hreflang="vn-vi" />

@@ -49,13 +49,28 @@ class VSString implements VSInterfaceLibrary
         $this->autoLoader();
     }
 
+    public static function LimitWords($string, $limit = '')
+    {
+        if (empty($limit)) {
+            return $string;
+        }
+
+        $words = explode(' ', strip_tags($string), ($limit + 1));
+        if (count($words) > $limit) {
+            array_pop($words);
+        }
+
+        return implode(' ', $words);
+    }
+
     /**
      * Removing last element of a string separated by a character.
      * @param  string $string - String to remove.
      * @param  string $sep    - Separated character.
      * @return string         - String after removed.
      */
-    public static function removeLast($string = "", $sep = ".") {
+    public static function removeLast($string = "", $sep = ".")
+    {
         $lpos = strrpos($string, $sep);
         if ($lpos === false) {
             return $string;
@@ -70,8 +85,9 @@ class VSString implements VSInterfaceLibrary
      * @param  string $sep    - Separated character.
      * @return string         - String after removed.
      */
-    public static function removeFirst($string = "", $sep = ".") {
-        return trim(strstr($string,$sep),$sep);
+    public static function removeFirst($string = "", $sep = ".")
+    {
+        return trim(strstr($string, $sep), $sep);
     }
 
     /**
@@ -82,8 +98,11 @@ class VSString implements VSInterfaceLibrary
      */
     public static function getFirst($string = "", $sep = "/")
     {
-        $str = strstr($string,$sep,true);
-        if($str === false) $str = $string;
+        $str = strstr($string, $sep, true);
+        if ($str === false) {
+            $str = $string;
+        }
+
         return $str;
     }
 
@@ -162,9 +181,10 @@ class VSString implements VSInterfaceLibrary
      * @return string - Clean string with only alpha numeric and unicode characters.
      * @author Tony Nguyen (BabyWolf)
      */
-    public static function unicodeAlphaNumeric($string) {
-        $clean = preg_replace( "/[^\p{L}|\p{N}]+/u", " ", $string );
-        $clean = preg_replace( "/[\p{Z}]{2,}/u", " ", $clean );
+    public static function unicodeAlphaNumeric($string)
+    {
+        $clean = preg_replace("/[^\p{L}|\p{N}]+/u", " ", $string);
+        $clean = preg_replace("/[\p{Z}]{2,}/u", " ", $clean);
 
         return $clean;
     }
@@ -194,11 +214,13 @@ class VSString implements VSInterfaceLibrary
         return S::create($s)->humanize()->__toString();
     }
 
-    public static function htmlEncode($string, $flag = ENT_QUOTES){
+    public static function htmlEncode($string, $flag = ENT_QUOTES)
+    {
         return S::create($string)->htmlEncode($flag)->__toString();
     }
-    
-    public static function htmlDecode($string, $flag = ENT_QUOTES){
+
+    public static function htmlDecode($string, $flag = ENT_QUOTES)
+    {
         return S::create($string)->htmlDecode($flag)->__toString();
     }
 
@@ -749,8 +771,9 @@ class VSString implements VSInterfaceLibrary
         return mb_decode_numericentity($str, $convmap, "UTF-8");
     }
 
-    public static function safeTruncate($string, $length, $substr = "") {
-        return S::create($string)->safeTruncate($length,$substr)->__toString();
+    public static function safeTruncate($string, $length, $substr = "")
+    {
+        return S::create($string)->safeTruncate($length, $substr)->__toString();
     }
 
     public static function truncate($string, $length, $substr = "")

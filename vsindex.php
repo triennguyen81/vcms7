@@ -37,8 +37,8 @@ if (!VSModule::publicCheck($moduleName) && !empty($moduleName)) {
         $actionName     = $moduleName;
     } else {
         // Should be page not found
-        echo "Page not found!";
-        exit();
+        VSController::getInstance()->error404();
+        exit;
     }
 }
 VSController::getInstance()->load($controllerName, $actionName);
