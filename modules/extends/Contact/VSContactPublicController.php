@@ -43,56 +43,55 @@ class VSContactPublicController extends VSControllerPublic
     {
         $code = $this->request->post();
 
-        if ($_SESSION['captcha']['code'] == $code['contacts_code']) {
-            $postData = $this->validate->run($this->request->post(), array(
-                'contacts_name'    => 'required',
-                'contacts_phone'   => 'required',
-                'contacts_email'   => 'required|valid_email',
-                'contacts_title'   => 'required',
-                'contacts_content' => 'required',
+        // if ($_SESSION['captcha']['code'] == $code['contacts_code']) {
+        $postData = $this->validate->run($this->request->post(), array(
+            'contacts_name'    => 'required',
+            'contacts_phone'   => 'required',
+            'contacts_email'   => 'required|valid_email',
+            //'contacts_title'   => 'required',
+            'contacts_content' => 'required',
+        ));
+
+        // $_SESSION['captcha'] = $this->captcha->createCaptcha();
+
+        if ($postData === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->render('Contact/index', array(
+                'contact' => $this->model->getEntity($this->request->post()),
+                //'captcha' => $_SESSION['captcha']['image_src'],
             ));
 
-            $_SESSION['captcha'] = $this->captcha->createCaptcha();
+            return;
+        }
 
-            if ($postData === false) {
-                $this->setErrors($this->validate->getErrors($this));
-                $this->view->render('Contact/index', array(
-                    'contact' => $this->model->getEntity($this->request->post()),
-                    'captcha' => $_SESSION['captcha']['image_src'],
-                ));
+        try {
+            $this->model->add($postData);
+            $mail = VSMail::getInstance();
+            $mail->setTo($postData['contacts_email'], $postData['contacts_name']);
+            // $mail->setSubject($postData['contacts_title']);
+            $mail->setMessage($this->view->render('Contact/email', $postData, false));
+            $mail->send();
 
-                return;
-            }
-
-            try {
-                $this->model->add($postData);
-
-                $mail = VSMail::getInstance();
-                $mail->setTo($postData['contacts_email'], $postData['contacts_name']);
-                $mail->setSubject($postData['contacts_title']);
-                $mail->setMessage($this->view->render('Contact/email', $postData, false));
-                $mail->send();
-
-                $this->setMessage($this->lang->t('contact_success_content', 'Chúc mừng bạn đã gửi thông tin liên hệ thành công!<p> Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất</p><h3>Xin cảm ơn bạn đã gửi liên hệ!</h3>'), $this->lang->t('contact_success_title', 'Gửi thông tin thành công'));
-            } catch (VSException $e) {
-                $this->setErrors($e->message());
-
-                $this->view->render('Contact/index', array(
-                    'contact' => $this->model->getEntity($this->request->post()),
-                    'captcha' => $_SESSION['captcha']['image_src'],
-                ));
-
-                return;
-            }
-
-        } else {
-            $this->setErrors($this->lang->t('error_cap', 'Captcha không đúng!'));
+            $this->setMessage($this->lang->t('contact_success_content', 'Chúc mừng bạn đã gửi thông tin liên hệ thành công!<p> Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất</p><h3>Xin cảm ơn bạn đã gửi liên hệ!</h3>'), $this->lang->t('contact_success_title', 'Gửi thông tin thành công'));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
 
             $this->view->render('Contact/index', array(
                 'contact' => $this->model->getEntity($this->request->post()),
-                'captcha' => $_SESSION['captcha']['image_src'],
+                // 'captcha' => $_SESSION['captcha']['image_src'],
             ));
+
+            return;
         }
+
+        // } else {
+        //     $this->setErrors($this->lang->t('error_cap', 'Captcha không đúng!'));
+
+        //     $this->view->render('Contact/index', array(
+        //         'contact' => $this->model->getEntity($this->request->post()),
+        //         'captcha' => $_SESSION['captcha']['image_src'],
+        //     ));
+        // }
 
         VSRedirect::to(VSRequest::vs(0));
     }

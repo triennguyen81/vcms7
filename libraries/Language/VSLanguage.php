@@ -110,7 +110,6 @@ class VSLanguage extends VSModelBackend
         if (empty($key)) {
             throw new VSException(__METHOD__ . " - Key must be specified to set language item");
         }
-
         return $this->_langItemModel->set($key, $value);
     }
 

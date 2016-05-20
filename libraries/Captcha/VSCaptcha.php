@@ -2,16 +2,11 @@
 /**
  * Class VSCaptcha
  */
-require_once VS_VENDOR_PATH . 'simple-php-captcha' . DS . 'simple-php-captcha' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'captcha' . DS . 'captcha' . PHP_EXT;
 
-class VSCaptcha implements VSInterfaceLibrary
+class VSCaptcha
 {
-    private static $__instance = null;
-
-    public function __construct()
-    {
-        $this->autoLoader();
-    }
+     private static $__instance  = null;
 
     public static function getInstance()
     {
@@ -22,26 +17,8 @@ class VSCaptcha implements VSInterfaceLibrary
         return self::$__instance;
     }
 
-    public function autoLoader()
-    {
-        $vendors = array(
-            'simple_php_captcha' => VS_VENDOR_PATH . 'simple-php-captcha' . DS . 'simple-php-captcha' . PHP_EXT,
-        );
-
-        spl_autoload_register(function ($name) use ($vendors) {
-            if (isset($vendors[$name])) {
-                require_once $vendors[$name];
-            }
-
-            /*switch ($name) {
-        case 'Captcha':
-        break;
-        }*/
-        });
-    }
-
-    public static function createCaptcha()
-    {
-        return simple_php_captcha();
+    public static function createCaptcha(){
+       return simple_php_captcha();
+       
     }
 }

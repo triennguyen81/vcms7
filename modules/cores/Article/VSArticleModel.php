@@ -260,4 +260,26 @@ class VSArticleModel extends VSModelBackend
 
         return $articles;
     }
+    public function getItemByObject($requestModule = array(), $limit = 1)
+    {
+        $virtual = array();
+        if (empty($requestModule)) {
+            return;
+        }
+        foreach ($requestModule as $request) {
+            $virtual[] = "'" . $request . "'";
+        }
+        $sql = "SELECT * FROM " . $this->_tableName .
+        " WHERE " . $this->_fieldPrefix . "status='1'" .
+        " AND " . $this->_fieldPrefix . "virtual in (" . implode(',', $virtual) . ")" .
+            " LIMIT 0," . $limit;
+        $data     = $this->query($sql);
+        $articles = array();
+        foreach ($data as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $articles[$item->getId()]     = $item;
+            $this->_items[$item->getId()] = $item;
+        }
+        return $articles;
+    }
 }

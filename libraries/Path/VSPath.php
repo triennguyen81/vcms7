@@ -99,10 +99,10 @@ class VSPath extends VSModelBackend
         $result = $this->count($this->_fieldPrefix . "alias=" . $this->doQuote($alias));
 
         if ($result > 0) {
-            return false;
+            return true;
         }
 
-        return true;
+        return false;
     }
 
     /**

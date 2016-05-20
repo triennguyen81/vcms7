@@ -159,6 +159,7 @@ class VSLanguageItem extends VSModelBackend
 
     public function set($key, $value = "", $languageId = 0, $langType = '')
     {
+
         if (empty($key)) {
             throw new VSException(__METHOD__ . " - Key must be specified to set language item");
         }
@@ -202,7 +203,6 @@ class VSLanguageItem extends VSModelBackend
                 );
             }
         }
-
         if (!$this->_writeFile($key, $value)) {
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình ghi dữ liệu cho language item vào file",
@@ -222,7 +222,6 @@ class VSLanguageItem extends VSModelBackend
     protected function _writeFile($key, $value)
     {
         $langGroup = strstr($key, "_", true);
-
         try {
             $this->__loadFile($langGroup)->setString(null, $key, $value);
             $this->__loadFile($langGroup)->save();

@@ -64,7 +64,7 @@
                         <p class="help-block">{% lang article_description_help = "Mô tả cho meta description, xuất hiện trên Search Engine" %}.</p>
                     </div>
                 </div>
-                {% if hasProduct %}
+                <!--{% if hasProduct %}
                 <div class="form-group">
                     <label for="list_products">{% lang article_select_product = 'Chọn sản phẩm' %}</label>
                     <select id="list_products" name="list_products[]" class="form-control" multiple="multiple">
@@ -73,7 +73,7 @@
                     {% endfor %}
                     </select>
                 </div>
-                {% endif %}
+                {% endif %}-->
                 <div class="col-md-12">
                     <div class="form-group">
                         <label for="articles_content">{% lang article_content = 'Nội dung' %}</label>

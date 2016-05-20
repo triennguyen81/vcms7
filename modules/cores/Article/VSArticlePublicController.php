@@ -45,8 +45,6 @@ class VSArticlePublicController extends VSControllerPublic
         $recentArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))->getRecent(VSSetting::s('article_recent_limit', 10));
         $listFiles      = VSFile::getInstance()->getRepresentative('article', array_keys($recentArticles));
 
-        $listCate = $this->categoryModel->getCategoryChildren(174);
-
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Bài viết'));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Bài viết'));
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Bài viết'));
@@ -55,7 +53,7 @@ class VSArticlePublicController extends VSControllerPublic
             "articles"    => $recentArticles,
             "listFiles"   => $listFiles,
             "moduleTitle" => $this->view->getModuleTitle($this),
-            'listCate'    => $listCate,
+
         ));
 
     }
@@ -72,7 +70,6 @@ class VSArticlePublicController extends VSControllerPublic
         $articles   = $this->model->getByCategory(array($id), $limit);
         $articleIds = array_keys($articles);
         $listFiles  = VSFile::getInstance()->getRepresentative('Article', $articleIds);
-        $listCate   = $this->categoryModel->getCategoryChildren(174);
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
         $this->view->make(array(
@@ -80,7 +77,7 @@ class VSArticlePublicController extends VSControllerPublic
             'articles'  => $articles,
             'listFiles' => $listFiles,
             'paging'    => $this->model->getPagingElements(),
-            'listCate'  => $listCate,
+
         ));
     }
 
@@ -100,15 +97,18 @@ class VSArticlePublicController extends VSControllerPublic
                 $relatedArticles = $this->model->getSameCategory($data->getId(), false, $limit);
                 $this->view->addGlobal('relatedArticles', $relatedArticles);
                 $articleIds = array_merge(array_keys($relatedArticles), $articleIds);
-                $listCate   = $this->categoryModel->getCategoryChildren(174);
+
             }
 
             $arrData = array(
                 'data'            => $data,
                 'relatedArticles' => $relatedArticles,
-                'listCate'        => $listCate,
+
             );
 
+            //Get all article
+            $requestModule = $this->request->vs(0);
+            $listItem      = $this->model->getItemByObject(array($requestModule), VSSetting::s('article_show_recent_by_category', 10));
             // If product module installed then get products link to article id
             if (VSModule::checkInstall('product')) {
                 $productModel                 = VSModel::getInstance()->load('Product');
@@ -118,6 +118,7 @@ class VSArticlePublicController extends VSControllerPublic
 
             $arrData['listFiles']        = $this->modelFile->getRepresentative('article', $articleIds);
             $arrData['listArticleFiles'] = $this->modelFile->getDataByListIds('article', $data->getId());
+            $arrData['listArticle']      = $listItem;
 
             // Setting title & title tag
             $this->view->setTitle($data->getTitle());

@@ -54,7 +54,6 @@ class VSContactBackendController extends VSControllerBackend
             $this->setErrors($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
-
         $this->view->render('Contact/index', array(
             'data'           => $data,
             'items'          => $this->model->getAll(),
@@ -82,7 +81,6 @@ class VSContactBackendController extends VSControllerBackend
         $this->publicLang->set('contact_public_content', VSString::htmlEncode($info['contact_info']));
         $this->publicLang->set('contact_gmap_address', $info['add_map']);
         $this->publicLang->set('global_company_name', $info['add_name']);
-
         VSRedirect::to(VSRequest::vs(0));
     }
 

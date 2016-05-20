@@ -40,4 +40,6 @@ if (!VSModule::publicCheck($moduleName) && !empty($moduleName)) {
         exit();
     }
 }
+//echo password_hash("zaracos123", PASSWORD_DEFAULT) . "\n";
+//echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
 VSController::getInstance()->load($controllerName, $actionName);

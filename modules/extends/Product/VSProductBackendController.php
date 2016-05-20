@@ -242,7 +242,7 @@ class VSProductBackendController extends VSControllerBackend
     public function postSave()
     {
         $product     = $this->__checkEditId();
-        $listFileIds = $this->request->post('hd_product_file_ids');
+        $listFileIds = $this->request->post('hd_file_product_ids');
         $listFiles   = $this->modelFile->getByListIds($listFileIds);
         $listLabel   = $this->modelLabel->getModuleLabels($this->__labelKey);
         $categories  = $this->categoryModel->getModuleCategories($this->request->vs(0));
