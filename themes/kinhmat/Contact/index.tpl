@@ -78,7 +78,7 @@
                 </div>
 
             <div class="maps">
-                <iframe src="{{ BASE_URL }}maps.php?address={% lang contact_address = '40/36 Lữ Gia, Phường 15, Quận 11, thành phố hồ chí minh' %}" width="600" height="450" frameborder="0" style="border:0" allowfullscreen></iframe>
+                <iframe src="{{ BASE_URL }}maps.php?address={% lang contact_gmap_address = '40/36 Lữ Gia, Phường 15, Quận 11, thành phố hồ chí minh' %}" width="600" height="450" frameborder="0" style="border:0" allowfullscreen></iframe>
             </div>
         </div>
             </form>

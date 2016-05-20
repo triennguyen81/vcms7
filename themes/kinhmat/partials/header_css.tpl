@@ -31,4 +31,7 @@
     <link href="{{ PUBLIC_ASSETS_URL }}css/main.css" rel="stylesheet"/>
     <!-- main -->
     <link href="{{ PUBLIC_ASSETS_URL }}css/reponsive.css" rel="stylesheet"/>
+    <!-- bootstrap swith -->
+    <link href="{{ PUBLIC_ASSETS_URL }}css/highlight.css" rel="stylesheet"/>
+    <link href="{{ PUBLIC_ASSETS_URL }}css/bootstrap-switch.css" rel="stylesheet"/>
 

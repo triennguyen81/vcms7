@@ -75,24 +75,23 @@
                                     <div class="row">
                                         <div class="col-md-8">
                                             <div class="form-group">
-                                                <label class="col-sm-4 control-label">Email</label>
+                                                <label class="col-sm-4 control-label">{% lang register_titleemail='Email' %}:</label>
                                                 <div class="col-sm-8">
-                                                  <input type="text" class="form-control" placeholder="Nhập Email">
+                                                  <input type="text" class="form-control" placeholder="{% lang register_placeholderemail='Nhập Email' %}">
                                                 </div>
                                             </div>
                                             <div class="form-group">
-                                                <label class="col-sm-4 control-label">Mật khẩu:</label>
+                                                <label class="col-sm-4 control-label">{% lang register_titlepass='Mật khẩu' %}:</label>
                                                 <div class="col-sm-8">
-                                                  <input type="text" class="form-control" placeholder="Nhập mật khẩu">
+                                                  <input type="text" class="form-control" placeholder="{% lang register_placeholderpass='Nhập mật khẩu' %}">
                                                 </div>
                                             </div>
                                             <div class="form-group">
-                                                <label class="col-sm-4 control-label"><div class="slidegender">  
-                                                  <input type="checkbox" value="None" id="slidegender" name="check" checked />
-                                                  <label for="slidegender"></label>
-                                                </div></label>
+                                                <label class="col-sm-4 control-label">
+                                                    <input type="checkbox" name="my-checkbox" checked class="option-sex">
+                                                </label>
                                                 <div class="col-sm-8">
-                                                  <input type="text" class="form-control" placeholder="Nhập họ tên">
+                                                  <input type="text" class="form-control" placeholder="{% lang register_placeholderfullname='Nhập họ tên' %}">
                                                 </div>
                                             </div>
                                             <div class="form-group">
@@ -100,30 +99,27 @@
                                                 <div class="col-sm-8">
                                                     <div class="row">
                                                         <div class="col-md-4">
-                                                            <select class="form-control">
-                                                                <option>Ngày</option>
-                                                                <option>2</option>
-                                                                <option>3</option>
-                                                                <option>4</option>
-                                                                <option>5</option>
+                                                            <select class="form-control" name="year" id="year">
+                                                            {% set fromYear= SETTING.s('register_from_year','1920') %}
+                                                            {% set toYear= SETTING.s('register_to_year','2012') %}
+                                                                <option>{% lang register_titleyear='Năm' %}</option>
+                                                                {% for i in fromYear..toYear %}
+                                                                    <option value="{{ i }}">{{ i }}</option>
+                                                                {% endfor %}
+                                                                
                                                             </select>
                                                         </div>
-                                                        <div class="col-md-4">
-                                                            <select class="form-control">
-                                                                <option>Tháng</option>
-                                                                <option>2</option>
-                                                                <option>3</option>
-                                                                <option>4</option>
-                                                                <option>5</option>
+                                                        <div class="col-md-4" id="div-month">
+                                                            <select class="form-control" name="month" id="month" disabled="disabled">
+                                                                <option>{% lang register_titlemonth='Tháng' %}</option>
+                                                                {% for i in 1..12 %}
+                                                                    <option value="{{ i }}">{{ i }}</option>
+                                                                {% endfor %}
                                                             </select>
                                                         </div>
-                                                        <div class="col-md-4">
-                                                            <select class="form-control">
-                                                                <option>Năm</option>
-                                                                <option>2</option>
-                                                                <option>3</option>
-                                                                <option>4</option>
-                                                                <option>5</option>
+                                                        <div class="col-md-4" id="div-day">
+                                                            <select class="form-control" name="day" id="day" disabled="disabled">
+                                                                <option>{% lang register_titleday='Ngày' %}</option>
                                                             </select>
                                                         </div>
                                                     </div>
@@ -133,23 +129,22 @@
                                                 <label class="col-sm-4 control-label"></label>
                                                 <div class="col-sm-8">
                                                     <input class="checkbox-change-pass" type="checkbox" id="checkboxSuccess" value="option1">
-                                                    <p>Nhập các thông tin và chương trình khuyến mãi</p>
+                                                    <p>{% lang register_event='Nhập các thông tin và chương trình khuyến mãi' %}</p>
                                                 </div>
                                             </div>
 
                                             <div class="form-group">
                                                 <label class="col-sm-4 control-label"></label>
                                                 <div class="col-sm-8">
-                                                    <button type="submit" class="btn btn-default">Đăng ký</button>
+                                                    <button type="submit" class="btn btn-default">{% lang register_registerbt='Đăng ký' %}</button>
                                                     <p>Tôi đồng ý với các <a href="">điều khoản sử dụng của Kinhmat.</a></p>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-md-4 login-social">
-                                            <p>Đăng nhập vào Tiki bằng tài khoản mạng
-                                            xã hội</p>
-                                            <a href=""><i class="fa fa-facebook" aria-hidden="true"></i> <p>Đăng nhập bằng Facebook</p></a>
-                                            <a href=""><i class="fa fa-google-plus"></i> <p>Đăng nhập bằng Google</p></a>
+                                            <p>{% lang register_logintitle='Đăng nhập vào Kinhmat bằng tài khoản mạng xã hội' %}</p>
+                                            <a href=""><i class="fa fa-facebook" aria-hidden="true"></i> <p>{% lang register_loginfacebook='Đăng nhập bằng Facebook' %}</p></a>
+                                            <a href=""><i class="fa fa-google-plus"></i> <p>{% lang register_logingoogle='Đăng nhập bằng Google' %}</p></a>
                                         </div>
                                     </div>
                                 </div>

@@ -21,4 +21,8 @@
 
 <!-- main -->
 <script src="{{ PUBLIC_ASSETS_URL }}js/main.js"></script>
+<!-- bootstrap switch -->
+<script src="{{ PUBLIC_ASSETS_URL }}js/highlight.js"></script>
+<script src="{{ PUBLIC_ASSETS_URL }}js/bootstrap-switch.js"></script>
+<script src="{{ PUBLIC_ASSETS_URL }}js/main-switch.js"></script>
 <!-- Require js php file ( No delete ) -->

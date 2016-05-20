@@ -282,3 +282,57 @@ $('#select-color').on('change', function() {
     
 })
 
+
+//Change birthday Resgister
+$( "#year" ).change(function(){
+    var kq='';
+     kq +="<select class='form-control' name='month' id='month' >";
+          for (i = 1; i <= 12; i++) { 
+              kq += "<option>"+ i +"</option>" ;
+          }
+      kq +="</select>";
+     document.getElementById("div-month").innerHTML = kq;
+     changeMonth();
+});
+
+function changeMonth(){
+  $( "#month" ).change(function() {
+    var month=Number($(this).val());
+    var year=Number($("#year").val());
+    var day;
+    var kq='';
+    if (!isNaN(year) && !isNaN(month))
+    {
+        switch(month)
+        {
+          case 1: case 3: case 5: case 7: case 8: case 10: case 12:
+          day=31;
+          break;
+          case 4: case 6: case 9: case 11:
+          day=30
+          break;
+          case 2:
+            if(year%400==0 || (year%4==0 && year%100!=0))
+            day=29;
+            else
+            day=28;
+          break;
+        }
+        if(day)
+        {
+          kq +="<select class='form-control' name='day' id='day' >";
+          for (i = 1; i <= day; i++) { 
+              kq += "<option>"+ i +"</option>" ;
+          }
+          kq +="</select>";
+        }
+        document.getElementById("div-day").innerHTML = kq;
+    }
+    else{
+      alert('Lỗi banh chành');
+    }
+});
+}
+//Button register
+
+$("[name='my-checkbox']").bootstrapSwitch();

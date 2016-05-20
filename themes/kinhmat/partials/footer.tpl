@@ -69,7 +69,7 @@
                                         <ul>
                                             {% for itemAr in listItemArticle %}
                                             {% if itemAr.getVirtual =='supportcustomer' %}
-                                            <li><a href="{{ itemAr.getItemSlug }}">{{ itemAr.getTitle }}</a></li>
+                                            <li><a href="{{ itemAr.getItemSlug }}" target="_bank">{{ itemAr.getTitle }}</a></li>
                                             {% endif %}
                                             {% endfor %}
                                         </ul>
@@ -82,7 +82,7 @@
                                         <ul>
                                             {% for itemAr in listItemArticle %}
                                             {% if itemAr.getVirtual =='payment' %}
-                                            <li><a href="{{ itemAr.getItemSlug }}">{{ itemAr.getTitle }}</a></li>
+                                            <li><a href="{{ itemAr.getItemSlug }}" target="_bank">{{ itemAr.getTitle }}</a></li>
                                             {% endif %}
                                             {% endfor %}
                                         </ul>
@@ -96,20 +96,20 @@
                                         <ul>
                                             {% for itemAr in listItemArticle %}
                                             {% if itemAr.getVirtual =='delivery' %}
-                                            <li><a href="{{ itemAr.getItemSlug }}">{{ itemAr.getTitle }}</a></li>
+                                            <li><a href="{{ itemAr.getItemSlug }}" target="_bank">{{ itemAr.getTitle }}</a></li>
                                             {% endif %}
                                             {% endfor %}
                                         </ul>
                                         <h4>{% lang global_paypal='THANH TOÁN BẰNG THẺ VISA' %}</h4>
                                         <ul class="list-pay">
-                                            <li><a href=""><img src="{{ PUBLIC_ASSETS_URL }}img/paycard1.png" alt=""></a></li>
-                                            <li><a href=""><img src="{{ PUBLIC_ASSETS_URL }}img/paycard2.png" alt=""></a></li>
-                                            <li><a href=""><img src="{{ PUBLIC_ASSETS_URL }}img/paycard3.png" alt=""></a></li>
-                                            <li><a href=""><img src="{{ PUBLIC_ASSETS_URL }}img/paycard4.png" alt=""></a></li>
-                                            <li><a href=""><img src="{{ PUBLIC_ASSETS_URL }}img/paycard5.png" alt=""></a></li>
-                                            <li><a href=""><img src="{{ PUBLIC_ASSETS_URL }}img/paycard6.png" alt=""></a></li>
-                                            <li><a href=""><img src="{{ PUBLIC_ASSETS_URL }}img/paycard7.png" alt=""></a></li>
-                                            <li><a href=""><img src="{{ PUBLIC_ASSETS_URL }}img/paycard8.png" alt=""></a></li>
+                                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/paycard1.png" alt=""></li>
+                                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/paycard2.png" alt=""></li>
+                                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/paycard3.png" alt=""></li>
+                                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/paycard4.png" alt=""></li>
+                                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/paycard5.png" alt=""></li>
+                                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/paycard6.png" alt=""></li>
+                                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/paycard7.png" alt=""></li>
+                                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/paycard8.png" alt=""></li>
                                         </ul>
                                     </div>
                                 </div>
