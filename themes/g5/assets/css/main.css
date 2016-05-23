@@ -213,7 +213,7 @@ button {
 }
 
 /**************************** header ***************************/
-  
+
 #header{
   background: #ff0000;
   border-top: 17px solid #c80000;
@@ -302,7 +302,7 @@ button {
 }
 #max-menu-page > ul.lv1 > li:last-child{
   padding-right: 0px;
-  
+
 }
 #max-menu-page > ul.lv1 > li > a > i{
   font-size: 20px;
@@ -339,7 +339,7 @@ button {
 #max-menu-page .lv1 > li:hover .lv2 {
   opacity: 1;
   visibility: visible;
-  
+
 }
 #max-menu-page .lv1 > li .lv2 > li{
   /*border-bottom: 1px solid #d5d5d5;*/
@@ -610,9 +610,9 @@ button {
   background: #595959;
   padding: 10px 0px 10px 50px;
 }
-.sidebar-top .title h4::before{
+.sidebar-top .title h4::after{
   content: "\f0c9";
-  font-family: FontAwesome;
+  font-family: 'FontAwesome';
   position: absolute;
   left: 0px;
   top: 0px;
@@ -924,7 +924,7 @@ button {
 }
 .list-item-news .item-news:hover h5{
   color: #ff0000;
-} 
+}
 .list-item-news .item-news img{
   float: left;
   margin-right: 10px;
@@ -1175,7 +1175,7 @@ button {
 .title-sidebar-product li label{
   font-size: 11px;
   color: #000;
-  
+
   display: block;
 }
 .title-sidebar-product li a:hover{
@@ -1298,7 +1298,7 @@ button {
 }
 .social-detail p{
   margin-bottom: 0px;
-  font-size: 14px; 
+  font-size: 14px;
   color: #000;
   float: left;
   margin-right: 15px;

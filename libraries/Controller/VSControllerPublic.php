@@ -60,7 +60,9 @@ class VSControllerPublic extends VSController
 
     public function error404()
     {
-        parent::error404();
-        exit;
+        if (!$this instanceof VSVirtualPublicController) {
+            parent::error404();
+            exit;
+        }
     }
 }

@@ -1,49 +1,80 @@
 <footer id="footer">
-	<section id="ft-main"><!--ft-main-->
-		<div class="container">
+    <div class="footer-top">
+        <section class="container">
             <div class="row">
-                <div class="col-md-3 col-sm-6">
-                    <h3> {{ LANG.t('home_title_showroom','Showroom Hồ Chí Minh') }}</h3>
-                    <p>
-                        {{ LANG.t('home_addshowroom','313 Cộng Hòa, P.13, Q.Tân Bình, Tp.HCM') }}<br/>
-                        {{ LANG.t('home_email','Email') }}: {% setting global_email = "ngocanh.vinarem@gmail.com" %}<br/>
-                        {{ LANG.t('home_phone','Điện thoại') }}: {% setting global_phone = "0915 892 895 - 0916 35 3522" %}<br/>
-                        {{ LANG.t('home_fax','Fax') }}: {% setting global_fax = "(08) 39 485 821" %}: <br/>
-                        {{ LANG.t('home_accountbank','TK công ty') }}: {% setting global_accountbank = "0071 000 916 073" %}: <br/>
-                    </p>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                     <h3>{{ LANG.t('home_title_agency','Xưởng sản xuất') }}</h3>
-                     <p>
-                        {{ LANG.t('home_agencyno1','1362 Huỳnh Tấn Phát, P. Phú Mỹ, Q.7, Tp.HCM') }}<br/>
-                        {{ LANG.t('home_agencyno2','Số 4 KCN Tân Bình, Tây Thạnh, Tân Phú, HCM') }}<br/>
-                    </p>
-                     <h3>{{ LANG.t('home_title_roomdemo','Phòng May Mẫu') }}</h3>
-                     <p>
-                       {{ LANG.t('home_roomdemo','313 Cộng Hòa, P.13, Q.Tân Bình, Tp.HCM') }}
-                    </p>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <h3>{{ LANG.t('home_title_showroom_hn','Showroom Hà Nội') }}</h3>
-                    <p>
-                       {{ LANG.t('home_title_showroom_add_hn','Số 3 - Phố Yên Lãng- Đống Đa - Hà Nội') }}<br/>
-                       {{ LANG.t('home_title_showroom_phone_hn','ĐT: 0917 575 669') }}<br/>
-                    </p>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    facebook
+                <div class="col-md-8 col-md-offset-2">
+                    <div class="form-mail">
+                        <h4>Đăng ký nhận tin khuyến mãi hàng tuần từ G5 Company</h4>
+                        <div class="form-send-mail">
+                            <input type="text" placeholder="Địa chỉ email..." class="form-control-search">
+                            <button type="submit" name="submit"><i class="fa fa-paper-plane" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
                 </div>
             </div>
-		</div><!-- .container-fluid -->
-	</section><!-- #ft-main -->
-    <section id="bottom-footer">
-        <p style="color:#d9a451;font-size: 16px">{{ LANG.t('home_companyname','Công ty cổ phần sản xuất nội thất - rèm cửa Vina') }}</p>
-        <a id="scrolltop"><img src="{{ PUBLIC_ASSETS_URL }}img/backtotop.png"></a>
-
-        <div id="analytic">
-            <p> {{ LANG.t('home_online','Đang online') }}: <span>100</span></p>
-            <p>{{ LANG.t('home_sumvisit','Tổng truy cập') }}: <span>9999</span></p>
-        </div>
-        <p><a href="http://vietsol.net/">Thiết kế web</a> bởi <a href="http://www.vietsol.net/gioi-thieu-cong-ty/">Viet Solution</a></p>
-    </section>
+        </section>
+    </div>
+    <div class="footer-bot">
+        <section class="container">
+            <div class="content-top">
+                <div class="row">
+                    <div class="col-md-3">
+                        <h4>VỀ G5 COMPANY</h4>
+                        <ul>
+                            <li><a href="">Tổng quan</a></li>
+                            <li><a href="">Thẻ thành viên</a></li>
+                            <li><a href="">Trung tâm bảo hành</a></li>
+                            <li><a href="">Khách hàng doanh nghiệp</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-2">
+                        <h4>SẢN PHẨM</h4>
+                        <ul>
+                            <li><a href="">Thiết bị tin học</a></li>
+                            <li><a href="">Thiết bị kỹ thuật số</a></li>
+                            <li><a href="">Phụ kiện</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-3">
+                        <h4>CHÍNH SÁCH & HỖ TRỢ</h4>
+                        <ul>
+                            <li><a href="">Hướng dẫn mua hàng</a></li>
+                            <li><a href="">Hướng dẫn mua trả góp</a></li>
+                            <li><a href="">Chính sách giao hàng</a></li>
+                            <li><a href="">Chính sách đổi trả</a></li>
+                            <li><a href="">Chính sách bảo hành</a></li>
+                            <li><a href="">Quy chế hoạt động</a></li>
+                            <li><a href="">Chín sách bảo mật thông tin</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h4>LIÊN HỆ</h4>
+                        <ul>
+                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/check.png" alt="">47 Đường Tam Bình, Hiệp Bình Chánh, Thủ Đức, TP.HCM</li>
+                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/phone.png" alt="">0909 263 633</li>
+                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/mail.png" alt="">lienhe.g5company@gmail.com</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <img src="{{ PUBLIC_ASSETS_URL }}img/border-footer.png" alt="">
+            <div class="content-footer">
+                <div class="row">
+                    <div class="col-md-10">
+                        <div class="info-left">
+                            <p>CÔNG TY TNHH THƯƠNG MẠI G.5</p>
+                            <p>Số ĐKKD: 0313733397 - Ngày cấp lần đầu 04/04/2016</p>
+                            <p>Nơi cấp: Phòng đăng ký kinh doanh - Sở kế hoạch và đầu tư TP. Hồ Chí Minh</p>
+                            <p>Địa chỉ trụ sở: Số 47 Đường Tam Bình, P. Hiệp Bình Chánh, Q. Thủ Đức, TP. Hồ Chí Minh</p>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="image-right">
+                            <img src="{{ PUBLIC_ASSETS_URL }}img/dk.png" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
 </footer><!-- #footer -->
