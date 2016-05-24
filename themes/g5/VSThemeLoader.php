@@ -40,7 +40,7 @@ class VSThemeLoader
             throw new VSException(__METHOD__ . " - This function can be only called from class inherit VSControllerPublic");
         }
 
-        $supportOnlineModel = VSModel::getInstance()->load('Supportonline');
+        $supportOnlineModel = VSModel::getInstance()->load('SupportOnline');
         $controller->view->addGlobal('listSupportonline', $supportOnlineModel->getAll());
 
         $moduleClass = get_class($controller);

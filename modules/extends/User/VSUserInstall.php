@@ -62,7 +62,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('users_usergroups')
             ->addColumn('users_id')->setInt(11)->notNull()->addComment('id bảng users')
             ->addColumn('usergroups_id')->setInt(11)->notNull()->addComment('id bảng usergroups')
-            ->addIndex(array('users_id', 'usergroups_id')->unique()
+            ->addIndex(array('users_id', 'usergroups_id'))->unique()
             ->addForeignKey('users_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addForeignKey('usergroups_id', 'id', 'usergroups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;

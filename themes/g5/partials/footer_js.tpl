@@ -11,7 +11,6 @@ var lang 			= "{{ BASE_LANG }}";
 <script src="{{ PUBLIC_ASSETS_URL }}js/m-extend/m-extend.js"></script>
 <script src="{{ PUBLIC_ASSETS_URL }}js/owl.carousel.min.js"></script>
 <script src="{{ PUBLIC_ASSETS_URL }}js/slick/slick.min.js"></script>
-<script src="{{ PUBLIC_ASSETS_URL }}js/html5lightbox.js"></script>
 <script src="{{ PUBLIC_ASSETS_URL }}js/slippry.js"></script>
 <script src="{{ PUBLIC_ASSETS_URL }}js/jquery.mCustomScrollbar.concat.min.js"></script>
 <script src="{{ PUBLIC_ASSETS_URL }}js/main.js"></script>

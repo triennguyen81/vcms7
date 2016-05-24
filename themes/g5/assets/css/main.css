@@ -735,7 +735,7 @@ button {
 }
 .thumb-box li .content{
   border: 1px solid #c7c7c7;
-  margin: 0px 5px;
+  /*margin: 0px 5px;*/
   padding: 10px;
   position: relative;
 }
@@ -989,7 +989,7 @@ button {
   text-transform: uppercase;
   font-weight: 700;
   background: #ff0000;
-  padding: 10px 20px;
+  padding: 9px 20px;
   position: relative;
 }
 .list-detail-product .title h4::before{

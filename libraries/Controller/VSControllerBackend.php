@@ -174,4 +174,17 @@ class VSControllerBackend extends VSController
         echo $newSlug;
         exit;
     }
+
+    public function __call($method, $args)
+    {
+        return $this->processCall($method, $args);
+    }
+
+    public function processCall($method, $args)
+    {
+        if (!method_exists($this, $method)) {
+            echo $this->lang->t('admin_page_not_found', 'Không tìm thấy trang yêu cầu.');
+            exit;
+        }
+    }
 }

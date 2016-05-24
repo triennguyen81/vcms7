@@ -58,11 +58,29 @@ class VSControllerPublic extends VSController
         }
     }
 
-    public function error404()
+    /**
+     * Use this when something is not found. Gives back a proper 404 header response plus a normal page (where you could
+     * show a well-designed error message or something more useful for your users).
+     * You can see this in action in action in /core/Application.php -> __construct
+     */
+    protected function error404()
     {
         if (!$this instanceof VSVirtualPublicController) {
-            parent::error404();
+            header('HTTP/1.0 404 Not Found', true, 404);
+            $this->view->render('Error/404');
             exit;
+        }
+    }
+
+    public function __call($method, $args)
+    {
+        return $this->processCall($method, $args);
+    }
+
+    public function processCall($method, $args)
+    {
+        if (!method_exists($this, $method)) {
+            $this->error404();
         }
     }
 }
