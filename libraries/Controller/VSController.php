@@ -114,10 +114,10 @@ class VSController
 
         $controllerName = self::parse($className);
         $controller     = VSLoad::getInstance()->load($controllerName, $path);
-        if (method_exists($controller, $functionName)) {
-            $controller->$functionName();
-        }
+
+        $controller->$functionName();
 
         return $controller;
     }
+
 }

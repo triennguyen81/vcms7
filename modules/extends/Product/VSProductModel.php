@@ -201,8 +201,12 @@ class VSProductModel extends VSModelBackend
 
     public function getAll($active = false)
     {
-        $elements = array();
-        $where    = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $elements = array(
+            'pagesize' => VSSetting::s(VSRequest::vs(0) . '_default_pagesize', 15),
+            'order'    => $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC',
+        );
+
+        $where = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
         if ($active) {
             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
         }

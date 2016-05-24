@@ -231,6 +231,8 @@ class VSProductPublicModel extends VSModelPublic
             $sql .= " AND a." . $this->_primaryKey . " <> " . intval($ignoreId);
         }
 
+        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+
         $data    = $this->getPagingByCustomSQL($sql, $limit);
         $product = array();
 

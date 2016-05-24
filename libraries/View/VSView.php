@@ -21,6 +21,7 @@ class VSView
     private static $__title           = "";
     private static $__metaDescription = '';
     private static $__metaKeyword     = '';
+    private static $__canonical       = '';
     public static $output             = "";
 
     public function getPath()
@@ -60,6 +61,11 @@ class VSView
     public function setMetaKeyword($kw = '')
     {
         self::$__metaKeyword = $kw;
+    }
+
+    public function setCanonical($url = "")
+    {
+        self::$__canonical = $url;
     }
 
     /**
@@ -267,6 +273,7 @@ class VSView
         if (defined('VS_VCMS')) {
             self::addGlobal('META_DESCRIPTION', self::$__metaDescription);
             self::addGlobal('META_KEYWORD', self::$__metaKeyword);
+            self::addGlobal('CANONICAL', self::$__canonical);
         }
 
         if (!defined('VS_INSTALL')) {

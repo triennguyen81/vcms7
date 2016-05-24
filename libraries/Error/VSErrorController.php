@@ -5,8 +5,23 @@
  * This controller simply contains some methods that can be used to give proper feedback in certain error scenarios,
  * like a proper 404 response with an additional HTML page behind when something does not exist.
  */
-class VSErrorController extends VSController
+class VSErrorController extends VSControllerPublic
 {
+    private static $__instance = null;
+
+    /**
+     * GetInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
     /**
      * Construct this object by extending the basic Controller class
      */
@@ -23,6 +38,6 @@ class VSErrorController extends VSController
     public function error404()
     {
         header('HTTP/1.0 404 Not Found', true, 404);
-        $this->View->render('error/404');
+        $this->view->render('Error/404');
     }
 }
