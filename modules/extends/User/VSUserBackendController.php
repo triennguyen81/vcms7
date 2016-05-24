@@ -33,7 +33,7 @@ class VSUserBackendController extends VSControllerBackend
     }
     public function add()
     {
-     
+        
         $this->view->renderWithFile('User/form', array(
             
         ));
