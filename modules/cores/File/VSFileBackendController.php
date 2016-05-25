@@ -271,7 +271,7 @@ class VSFileBackendController extends VSControllerBackend
                     if (move_uploaded_file($inputFiles['tmp_name'][$k], $filesPath)) {
                         if (!$this->model->add($dataFiles)) {
                             @unlink($filesPath);
-                            $this->setErrors(sprintf($this->lang->t(VSRequest::vs(0) . '_move_uploaded_file', 'Lỗi thêm dữ liệu file %s'), $inputFiles['name'][$k]));
+                            $this->setErrors(sprintf($this->lang->t(VSRequest::vs(0) . '_add_file', 'Lỗi thêm dữ liệu file %s'), $inputFiles['name'][$k]));
                         }
                     } else {
                         $this->setErrors(sprintf($this->lang->t(VSRequest::vs(0) . '_move_uploaded_file', 'Lỗi di chuyển file %s'), $inputFiles['name'][$k]));
