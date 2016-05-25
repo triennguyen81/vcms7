@@ -36,6 +36,27 @@ class VSValidate
 
     }
 
+    public function filterHTML($html)
+    {
+        require_once VS_VENDOR_PATH .'htmlpurifier' . DS . 'library' . DS . 'HTMLPurifier.auto.php';
+
+        $config = HTMLPurifier_Config::createDefault();
+
+        $config->set('Core.Encoding', 'utf-8');
+        $config->set('Attr.AllowedFrameTargets', array('_blank'));
+        //$config->set('HTML.ForbiddenElements', array('div'));
+        $config->set('HTML.SafeObject', 1);
+        $config->set('HTML.SafeIframe', true);
+        // Allow CSS in style properties of HTML code, example style="display:block"
+        $config->set('CSS.AllowTricky', true);
+        // Allow YouTube, Vimeo, Google maps, Google Forms
+        $config->set('URI.SafeIframeRegexp', '%^(http:|https:|)//(www.|)(youtube(-nocookie|).com/embed/|player.vimeo.com/video/|google.com/maps/embed|maps.google.com/maps|docs.google.com/)%');
+
+        $purifier = new HTMLPurifier($config);
+
+        return $purifier->purify($html);
+    }
+
     public static function filterRules($rules = array())
     {
         self::$__validator->filter_rules($rules);
