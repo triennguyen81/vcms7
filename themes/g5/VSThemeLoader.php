@@ -70,35 +70,36 @@ class VSThemeLoader
 
     public function home($controller)
     {
-        if (!$controller instanceof VSFrontpagePublicController) {
-            throw new VSException(__METHOD__ . " - This function can be only called from VSFrontpagePublicController");
+        if ($controller instanceof VSFrontpagePublicController) {
+            $cateProducts      = $this->modelCategory->getModuleCategories('Product');
+            $special           = $this->modelProduct->getProductByLabel('Product', 8, VSSetting::s('home_product_limit', 10));
+            $listFiles         = $this->modelFile->getRepresentative('Category', array_keys($cateProducts));
+            $listFilesSpecials = $this->modelFile->getRepresentative('Product', array_keys($special));
+            $banners           = $this->modelFile->getDataByListIds('Banner', 1);
+            $partners          = $this->modelFile->getDataByListIds('Banner', 2);
+
+            array_shift($cateProducts); // remove root cate
+
+            $controller->view->render('Frontpage/home', array(
+                'banners'           => $banners,
+                'partners'          => $partners,
+                'cateProducts'      => $cateProducts,
+                'specials'          => $special,
+                'listFiles'         => $listFiles,
+                'listFilesSpecials' => $listFilesSpecials,
+            ));
         }
-
-        $cateProducts      = $this->modelCategory->getModuleCategories('Product');
-        $special           = $this->modelProduct->getProductByLabel('Product', 8, VSSetting::s('home_product_limit', 10));
-        $listFiles         = $this->modelFile->getRepresentative('Category', array_keys($cateProducts));
-        $listFilesSpecials = $this->modelFile->getRepresentative('Product', array_keys($special));
-        $banners           = $this->modelFile->getDataByListIds('Banner', 1);
-        $partners          = $this->modelFile->getDataByListIds('Banner', 2);
-
-        array_shift($cateProducts); // remove root cate
-
-        $controller->view->render('Frontpage/home', array(
-            'banners'           => $banners,
-            'partners'          => $partners,
-            'cateProducts'      => $cateProducts,
-            'specials'          => $special,
-            'listFiles'         => $listFiles,
-            'listFilesSpecials' => $listFilesSpecials,
-        ));
     }
 
     public function category($controller)
     {
-        if (!$controller instanceof VSProductPublicController) {
-            return;
+        if ($controller instanceof VSProductPublicController) {
+            $this->__initProductCategory();
         }
+    }
 
+    private function __initProductCategory()
+    {
         $id            = intval(VSRequest::vs(2));
         $categoryModel = VSModel::getInstance()->load('Category');
 
@@ -118,5 +119,7 @@ class VSThemeLoader
         $controller->view->setTitleTag($categoryTitle . $titleTagSuffix);
         $controller->view->setMetaDescription($categoryDesc);
         $controller->view->setMetaKeyword($category->getKeyword() ? $category->getKeyword() : $category->getTitle());
+
+        return;
     }
 }

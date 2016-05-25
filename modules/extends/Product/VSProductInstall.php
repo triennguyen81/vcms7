@@ -28,7 +28,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
-        $this->_setDependencies('Category', 'Article', 'Label');
+        $this->_setDependencies('Category', 'Article', 'Label', 'Currency');
         // ->_setParentClass('SampleClass');
         // ->_setDependencies(array('article'));
         parent::__construct();
@@ -67,7 +67,8 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến sản phẩm')
             ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến sản phẩm')
             ->addIndex(array('products_id', 'object_type', 'item_id'))->unique()
-            ->addForeignKey('products_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE');
+            ->addForeignKey('products_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ;
         parent::_init();
     }
 
