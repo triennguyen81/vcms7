@@ -15,6 +15,7 @@ function td()
 //Load main file
 require 'main.php';
 VSPath::getInstance()->check();
+
 // Get controller & action
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
@@ -36,8 +37,8 @@ if (!VSModule::publicCheck($moduleName) && !empty($moduleName)) {
         $actionName     = $moduleName;
     } else {
         // Should be page not found
-        echo "Page not found!";
-        exit();
+        VSController::getInstance()->error404();
+        exit;
     }
 }
 //echo password_hash("zaracos123", PASSWORD_DEFAULT) . "\n";
