@@ -54,7 +54,11 @@ class VSValidate
 
         $purifier = new HTMLPurifier($config);
 
-        return $purifier->purify($html);
+        $cleanHTML = $purifier->purify($html);
+
+        unset($config, $purifier);
+
+        return $cleanHTML;
     }
 
     public static function filterRules($rules = array())
