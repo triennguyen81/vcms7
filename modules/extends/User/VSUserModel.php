@@ -24,4 +24,16 @@ class VSUserModel extends VSModelBackend
 
         return $this->_users;
     }
+    public function add($data = array()) {
+        // Beginning transaction
+        $this->start();
+        parent::setNoCommit();
+
+        $itemId = parent::add($data);
+
+        $this->end();
+
+        return $itemId;
+    }
 }
+
