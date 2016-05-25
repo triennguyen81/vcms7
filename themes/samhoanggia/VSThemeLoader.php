@@ -30,6 +30,7 @@ class VSThemeLoader
     {
         $this->modelCategory = VSModel::getInstance()->load("Category");
         $this->modelProduct  = VSModel::getInstance()->load("Product");
+        $this->modelArticle  = VSModel::getInstance()->load("Article");
         $this->modelLabel    = VSModel::getInstance()->load('Label');
         $this->modelFile     = VSFile::getInstance();
     }
@@ -56,6 +57,8 @@ class VSThemeLoader
             $listFiles = $this->modelFile->getRepresentative('Product', array_keys($special));
             $listIcons = $this->modelFile->getRepresentative('category_icon', $categoryIds);
 
+
+
             $controller->view->addGlobal('cateProducts', $cateProduct);
             $controller->view->addGlobal('specials', $special);
             $controller->view->addGlobal('listFilesSpecials', $listFiles);
@@ -71,18 +74,29 @@ class VSThemeLoader
             throw new VSException(__METHOD__ . " - This function can be only called from VSFrontpagePublicController");
         }
 
-        $cateProducts      = $this->modelCategory->getModuleCategories('Product');
+        $cateFactory       = $this->modelCategory->getModuleCategories('Factory');
+        array_shift($cateFactory);
+        $keys=array();
+        foreach ($cateFactory as $key => $value) {
+            $keys[]=$value->getId();
+        }
+        // array_shift($keys); // remove root cate
+        $listFilesFactory  = $this->modelFile->getRepresentative('Category', $keys);    
+
         $special           = $this->modelProduct->getProductByLabel('Product', 6, VSSetting::s('home_product_limit', 4));
         $listFiles         = $this->modelFile->getRepresentative('Category', array_keys($cateProducts));
         $listFilesSpecials = $this->modelFile->getRepresentative('Product', array_keys($special));
-        ddd($listFilesSpecials);
-        $banners           = $this->modelFile->getDataByListIds('Banner', 2);
-        $avatarAbout       = reset($this->modelFile->getDataByListIds('Banner', 3));
+
+        $banners           = $this->modelFile->getDataByListIds('Banner', 1);
+        $avatarAbout       = reset($this->modelFile->getDataByListIds('Banner', 2));
         $avatarOutlets     = reset($this->modelFile->getDataByListIds('Banner', 4));
         $avatarOutletsCheck= reset($this->modelFile->getDataByListIds('Banner', 5));
-        $partners          = $this->modelFile->getDataByListIds('Banner', 2);
+        $recentArticles    = $this->modelArticle->virtualFilters(array('news'))
+                             ->getRecent(VSSetting::s('news_home_limit', 3));
 
-        array_shift($cateProducts); // remove root cate
+        $newsCate          = $this->modelArticle->getByCategory(array(19),3);
+        $listFilesArticlenews  = $this->modelFile->getRepresentative('Article', array_keys($recentArticles));
+        $listFilesArticle  = $this->modelFile->getRepresentative('Article', array_keys($newsCate));
 
         $controller->view->render('Frontpage/home', array(
             'banners'           => $banners,
@@ -90,10 +104,15 @@ class VSThemeLoader
             'avatarOutlets'     => $avatarOutlets,
             'avatarOutletsCheck'=> $avatarOutletsCheck,
             'partners'          => $partners,
-            'cateProducts'      => $cateProducts,
+            'cateFactory'       => $cateFactory,
             'specials'          => $special,
             'listFiles'         => $listFiles,
             'listFilesSpecials' => $listFilesSpecials,
+            'listFilesFactory'  => $listFilesFactory,
+            'newsCate'          => $newsCate,
+            'listFilesArticle'  => $listFilesArticle,
+            'recentArticles'    => $recentArticles,
+            'listFilesArticlenews'    => $listFilesArticlenews,
         ));
     }
 }

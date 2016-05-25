@@ -3,17 +3,16 @@
 {% endblock custom_css %}
 {% block body %}
 <section id="main-page">
+    <div class="banner-page">
+        <img src="{{ PUBLIC_ASSETS_URL }}img/banner-page.png" alt="">
+        <div class="title-banner-page">
+            <h3>{{ data.getTitle }}</h3>
+        </div>
+    </div>
+    {% include 'partials/breadcrumb.tpl' %}
     <div class="container">
-        <div class="row">
-            <div class="col-md-4">      
-                <img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/about.jpg">
-                <p>{{ data.getIntro }}</p>
-            </div>
-            <div class="col-md-8">              
-                <div class="editor">
-                     {{ data.getContent | raw }}
-                </div>
-            </div>
+        <div class="content-about content-page-about-us">
+            {{ data.getContent | raw }}
         </div>
     </div>
 </section>

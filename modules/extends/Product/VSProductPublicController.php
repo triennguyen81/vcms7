@@ -42,21 +42,16 @@ class VSProductPublicController extends VSControllerPublic
 
     public function index()
     {
-        $newests    = $this->model->getProductByLabel('Product', 6);
-        $promotions = $this->model->getProductByLabel('Product', 5);
-        $sales      = $this->model->getProductByLabel('Product', 7);
-        $keys       = array_merge(array_keys($newests), array_keys($promotions), array_keys($sales));
-        $listFiles  = $this->modelFile->getRepresentative('product', $keys);
-
+        $listProduct =  $this->model->getAll();
+        $listFiles = $this->modelFile->getRepresentative('Product',array_keys($listProduct));
+        // ddd($listFiles);
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_public_nav"));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_public_nav"));
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Sản phẩm'));
         $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'sản phẩm, san pham, shop online'));
         $this->view->make(array(
-            'newests'    => $newests,
-            'promotions' => $promotions,
-            'sales'      => $sales,
             'listFiles'  => $listFiles,
+            'listProduct' => $listProduct,
         ));
     }
 
@@ -100,6 +95,7 @@ class VSProductPublicController extends VSControllerPublic
             'cate'      => $category,
             'listFiles' => $listFiles,
             'paging'    => $this->model->getPagingElements(),
+            
         ));
     }
 
@@ -115,8 +111,6 @@ class VSProductPublicController extends VSControllerPublic
             $relatedProducts = $this->model->getByCategory(array($cate->getId()), 10, $id);
             $ids             = array_merge(array_keys($relatedProducts), array($id));
             $listFiles       = VSFile::getInstance()->getRepresentative('product', $ids);
-            $listMadeIn      = $this->modelLabel->getLabelChildren(10); // Label xuat xu
-
             if (count($catePath) > 1) {
                 array_shift($catePath);
             }

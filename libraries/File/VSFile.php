@@ -622,4 +622,26 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         exit;
 
     }
+    public function insertOneDataInfo($fileId, $objectType, $itemId)
+    {
+        try {
+            $fileExist = $this->getItem($fileId);
+        } catch (VSException $e) {
+            VSDebug::logError(sprintf('File có "#%d" không tồn tại.', $fileId));
+            return;
+        }
+
+        $data = array(
+            $this->_dataFieldPrefix . $this->_primaryKey => intval($fileId),
+            $this->_dataFieldPrefix . 'object_type'      => $this->__filterObjectType($objectType),
+            $this->_dataFieldPrefix . 'item_id'          => intval($itemId),
+            $this->_dataFieldPrefix . 'representative'   => 2,
+        );
+
+        try {
+            $this->insert($data, $this->_dataTableName);
+        } catch (VSException $e) {
+            VSDebug::logError(sprintf('Thêm file "%s" vào đối tượng "%s#%d" thất bại', $fileExist->getFileName(), $objectType, $itemId));
+        }
+    }
 }

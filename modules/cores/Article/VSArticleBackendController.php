@@ -84,9 +84,9 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function postNew()
     {
-        $this->validate->filterRules(array(
-            'articles_content' => 'basic_tags',
-        ));
+        // $this->validate->filterRules(array(
+        //     'articles_content' => 'basic_tags',
+        // ));
 
         $data = $this->validate->run($this->request->post(), array(
             'articles_title' => 'required',
@@ -120,15 +120,10 @@ class VSArticleBackendController extends VSControllerBackend
             $articleId                   = $this->model->add($data);
 
             if ($articleId) {
-                $listFileIds = $this->request->post('hd_file_article_ids');
+                $listFileIds = $this->request->post('hd_file_' . $this->request->vs(0) . '_ids');
+   
                 VSFile::getInstance()->addData($listFileIds, 'article', $articleId);
 
-                if (VSModule::checkInstall('product')) {
-                    $listProductIds = $this->request->post('list_products');
-                    $productModel   = VSModel::getInstance()->load('Product');
-
-                    $productModel->addObjects($this, $articleId, $listProductIds);
-                }
             }
 
             $msg = $this->lang->t('article_add_success', "Thêm Bài viết mới thành công!");
@@ -190,6 +185,7 @@ class VSArticleBackendController extends VSControllerBackend
     public function edit()
     {
         $id = intval($this->request->vs(2));
+
         try {
             $data       = $this->model->getItem($id);
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
@@ -199,12 +195,6 @@ class VSArticleBackendController extends VSControllerBackend
                 'edit'       => true,
                 'listFiles'  => VSFile::getInstance()->getDataByListIds('article', $id),
             );
-
-            if (VSModule::checkInstall('product')) {
-                $productModel            = VSModel::getInstance()->load('Product');
-                $arrData['listProducts'] = $productModel->getByObject($this, $data->getId());
-            }
-
             $this->view->renderWithFile('Article/form', $arrData, $id);
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -218,9 +208,9 @@ class VSArticleBackendController extends VSControllerBackend
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $paging     = $this->model->getPagingElements();
 
-        $this->validate->filterRules(array(
-            'articles_content' => 'basic_tags',
-        ));
+        // $this->validate->filterRules(array(
+        //     'articles_content' => 'basic_tags',
+        // ));
 
         $data = $this->validate->run($this->request->post(), array(
             'articles_title' => 'required',

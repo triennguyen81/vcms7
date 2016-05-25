@@ -76,7 +76,7 @@ class VSProductBackendController extends VSControllerBackend
         } else {
             $list = $this->model->getAll();
         }
-
+        //ddd($list);
         $paging = $this->model->getPagingElements();
 
         $this->view->addGlobal('showFileResponsive', 1);

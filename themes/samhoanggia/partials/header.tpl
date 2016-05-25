@@ -385,7 +385,7 @@
             <div class="row row-0">
                 <div class="col-md-11">
                     <section id="menu-page">
-                        <?php require_once('menu-page.php');?>
+                        {{ MENU.render('main') }}
                     </section><!-- #menu-page -->
                 </div>
                 <div class="col-md-1">

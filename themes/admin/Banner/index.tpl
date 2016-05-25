@@ -83,7 +83,13 @@
                         </td>
                         {% endperm %}
                         <td>{{ row.getId }}</td>
-                        <td></td>
+                        <td>
+                        {% if listFileRepresensative[key].getImageUrl %}
+                                <a href="{{ listFileRepresensative[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFileRepresensative[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                    <img src="{{ listFileRepresensative[key].getImageThumbUrl(100, 90) }}" alt="{{ listFileRepresensative[key].getName }}" />
+                                </a>
+                            {% endif %}
+                        </td>
                         <td><a href="#" id="products_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                         {% hasperm 'nolock' 'banner/edit' %}
                         <td>

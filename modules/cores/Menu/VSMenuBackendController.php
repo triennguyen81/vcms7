@@ -296,6 +296,7 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function index()
     {
+        // ddd($_COOKIE, $_SERVER);
         $this->__getData();
         $this->view->make();
     }

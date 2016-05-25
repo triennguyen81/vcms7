@@ -199,10 +199,34 @@ class VSProductModel extends VSModelBackend
         return $item;
     }
 
+    // public function getAll()
+    // {
+    //     $elements = array();
+    //     $where    = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+    //     //if ($active) {
+    //         $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+    //     //}
+    //     $elements['where'] = $where;
+
+    //     $limit = VSSetting::s('product_item_limit', 3);
+    //     $data = $this->getPagingByCustomSQL($elements,$limit);
+        
+    //     foreach ($data as $k => $v) {
+    //         $item                         = clone $this->_entity->init($v);
+    //         $this->__data[$item->getId()] = $item;
+    //     }
+
+    //     return $this->__data;
+    // }
+
     public function getAll($active = false)
     {
-        $elements = array();
-        $where    = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $elements = array(
+            'pagesize' => VSSetting::s(VSRequest::vs(0) . '_default_pagesize', 15),
+            'order'    => $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC',
+        );
+
+        $where = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
         if ($active) {
             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
         }

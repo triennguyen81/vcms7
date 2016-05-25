@@ -146,6 +146,9 @@ button {
     margin-bottom: 0px;
     text-shadow: 1px 1px 4px rgba(59,59,59,0.64);
   }
+  .content-footer-right li a:hover{
+    color: #ffe001;
+  }
   .content-footer-left p span{
     font-weight: 700;
   }
@@ -180,7 +183,8 @@ button {
 /**************************** header ***************************/
 #header{
   background: url('../img/bk-header-top.png') no-repeat center;
-  background-size: 1920px 143px;
+  background-size: cover;
+
 }
 #logo{
   padding-bottom: 30px;
@@ -599,7 +603,7 @@ border-radius: 0px 0px 8px 8px;
   font-size: 12px;
 }
 
-.list.breadcrumb>li+li:before{
+.breadcrumb>li+li:before{
   content: "\f105";
   font-family: FontAwesome;
   color: #1b1e1c;
@@ -617,6 +621,7 @@ border-radius: 0px 0px 8px 8px;
   z-index: 9;
   width: 100%;
   height: 312px;
+  background-size: cover;
 }
 .content-banner{
   position: absolute;
@@ -648,12 +653,14 @@ border-radius: 0px 0px 8px 8px;
 }
 .banner-slider img {
     max-width: 100%;
+    width: 100%;
 }
 /*********************** slider**********************/
 .about-us{
   background: url('../img/bk-banner.png') no-repeat center;
   height: 400px;
   text-align: center;
+  background-size: cover;
 }
 .main-about-home{
   background: url('../img/bk-about-home.png') no-repeat;
@@ -788,7 +795,8 @@ border-radius: 0px 0px 8px 8px;
   color: #fff;
   font-weight: 400;
   border-right: 1px solid #fff;
-  padding: 0px 14px;
+  text-align: center;
+  /*padding: 0px 14px;*/
 }
 .price-product li:last-child{
   border-right: none;
@@ -974,27 +982,39 @@ border-radius: 0px 0px 8px 8px;
   font-weight: 400;
   color: #424242;
   font-size: 13px;
+  min-height: 65px;
 }
 
 /**************************** about **********************/
-.breadcrumb{
+#breadcrumb ul{
   background-color: #fff !important;
   border-bottom: 1px dashed #c6c6c6;
   padding-left: 0px;
   padding-bottom: 0px;
   margin-bottom: 30px;
 }
-.breadcrumb li a{
+#breadcrumb ul{
+  list-style: none;
+  padding-left: 0px;
+  display: inline-block;
+  width: 100%;
+}
+#breadcrumb li a{
   font-size: 13px;
   font-weight: 500;
   color: #525252;
 }
-.breadcrumb li a i{
+#breadcrumb li:hover a{
+  color: #066e39;
+}
+#breadcrumb li a i{
   font-size: 20px;
 }
-.breadcrumb li{
+#breadcrumb li{
   color: #066e39;
   font-weight: 700;
+  float: left;
+  margin: 0px 4px;
 }
 
 .banner-page img{
@@ -1079,7 +1099,7 @@ border-radius: 0px 0px 8px 8px;
 /******************* main product ********************/
 .main-content-product,
 .main-content-product .col-md-3{
-  margin-top: 30px;
+  margin-top: 10px;
   margin-bottom: 30px;
 }
 
@@ -1136,25 +1156,29 @@ border-radius: 0px 0px 8px 8px;
   color: #4a4a4a;
   font-weight: 500;
   border-right: 1px solid #fff;
-  padding: 0px 14px;
+  /*padding: 0px 14px;*/
+  width: 50%;
+  text-align: center;
+  display: block;
 }
 .main-content-product .price-product li span{
   font-weight: 700;
 }
 /********************* paging ******************/
-.paging{
+/*.pagination{
   text-align: right;
   display: inline-block;
   width: 100%;
   margin-bottom: 30px;
-}
+}*/
 
-.paging ul{
+.pagination{
   list-style: none;
   padding-left: 0px;
   display: inline-block;
 }
-.paging ul > li{
+.pagination > li > a,
+.pagination > li > a:last-child{
   width: 30px;
   height: 30px;
   background: #f1f1f1;
@@ -1162,12 +1186,14 @@ border-radius: 0px 0px 8px 8px;
   margin-left: 10px;
   text-align: center;
   border-radius: 50%;
-  padding-top: 3px;
+  padding-top: 4px;
   position: relative;
   cursor: pointer;
   border: 1px solid #afafaf;
+  border-top-left-radius: 50% !important;
+  border-bottom-left-radius: 50% !important; 
 }
-.paging ul > li::before{
+.pagination > li > a::before{
   content: "";
   position: absolute;
   border: 1px solid #e4e4e4;
@@ -1177,28 +1203,26 @@ border-radius: 0px 0px 8px 8px;
   width: calc(100% + 6px);
   height: calc(100% + 6px);
 }
-.paging ul > li > a > i{
-  font-size: 13px;
-  color: #8c8c8c;
-  padding-top: 3px;
-}
-.paging ul > li > a > span{
+.pagination > li > a{
   font-size: 13px;
   color: #8c8c8c;
 }
-.paging ul > li:hover::before,
-.paging ul > li.active::before{
+.pagination > li:hover a::before,
+.pagination > li.active a::before{
   border: 1px solid #056e22;
+  color: #fff;
+  color: #fff;  
 }
-.paging ul > li:hover,
-.paging ul > li.active{
+.pagination > li:hover a,
+.pagination > li.active a{
   background: #056e22;
   border: 1px solid #056e22;
+  color: #fff;
 }
-.paging ul > li:hover a span,
-.paging ul > li:hover a i,
-.paging ul > li.active a span,
-.paging ul > li.active a iå{
+.pagination > li:hover a span,
+.pagination > li:hover a i,
+.pagination > li.active a span,
+.pagination > li.active a iå{
   color: #fff;
 }
 
@@ -1206,6 +1230,7 @@ border-radius: 0px 0px 8px 8px;
 
 .img-product-detail img{
   max-width: 100%;
+  width: 100%;
 }
 .img-product-detail{
   position: relative;
@@ -1240,6 +1265,8 @@ border-radius: 0px 0px 8px 8px;
   position: relative;
   padding: 8px;
   padding-left: 0px;
+  display: inline-block;
+  width: 100%;
 }
 .main-product-detail ul > li:nth-child(2){
   color: #1e3994;
@@ -1270,6 +1297,7 @@ border-radius: 0px 0px 8px 8px;
   color: #4a4a4a;
   font-family: 'Roboto', sans-serif;
   font-weight: 500;
+  margin-bottom: 0px;
 }
 .main-product-detail ul > li > i{
   width: initial;
@@ -1363,6 +1391,10 @@ border-radius: 0px 0px 8px 8px;
 }
 .content-detail-product{
   margin-top: 20px;
+}
+.content-detail-product .content img{
+  max-width: 100%;
+  height: auto;
 }
 .content-detail-product ul{
   list-style: none;
@@ -1549,6 +1581,7 @@ border-radius: 0px 0px 8px 8px;
   font-weight: 700;
   text-transform: uppercase;
   margin-bottom: 10px;
+  min-height: 35px;
 }
 .item-content-news:hover h4{
   color: #056e22;
@@ -1778,6 +1811,10 @@ border-radius: 0px 0px 8px 8px;
 #owl-list-sys-concern{
   margin-top: 10px;
 }
+.product-concern .col-md-3{
+  margin-top: 30px;
+  margin-bottom: 30px;
+}
 
 /********************** libary **************/
 
@@ -1884,7 +1921,25 @@ border-radius: 0px 0px 8px 8px;
 /***************** contact ********************/
 
 .maps-contact iframe{
-  width: 100%;
+  widcontactth: 100%;
+}
+#map_canvas {
+    width: 100%;
+    height: 400px;
+}
+#map_cp_name{
+  text-align: center;
+  font-weight: 700;
+  color: #017914;
+  font-size: 20px;
+}
+#reload{
+  cursor: pointer;
+  font-size: 16px;
+}
+#img_cap img{
+  float: left;
+  margin-right: 10px;
 }
 .form .form-group input{
   border: 1px solid #ddd;

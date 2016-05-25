@@ -1,16 +1,8 @@
-<section id="title-bread">
-    <img class="bgban img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg-bottomslide.png"/>
-    <div class="clearfix"></div>
-    <div class="container">
-        <div id="title">
-            <h2>{{ TITLE }}</h2>
-        </div>
-    </div>
-</section>
-<section id="breadcrum">
+
+<section id="breadcrumb">
 	<div class="container">
-		<ul>
-		<li><a href="/"><i style="font-size:18px" class="fa fa-home"></i></a></li><li class="line">|</li>
+		<ul class="breadcrumb">
+			<li><a href="/"><i style="font-size:18px" class="fa fa-home"></i></a></li>
 			{% for nav in BREADCRUMB %}
 			<li{% if loop.last %} class="active"{% endif %}>
 			    {% if nav.path %}
@@ -23,7 +15,6 @@
 			        {{ nav.title }}
 			    {% endif %}
 			</li>
-			<li class="line">|</li>
 			{% endfor %}
 		</ul>
 	</div>

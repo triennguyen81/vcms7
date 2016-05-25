@@ -6,81 +6,65 @@
 {% block body %}
 
 <section id="main-page">
+	<div class="banner-page">
+        <img src="{{ PUBLIC_ASSETS_URL }}img/banner-page.png" alt="">
+        <div class="title-banner-page">
+            <h3>{{ LANG.t('contact-title_name',' liên hệ ') }}</h3>
+        </div>
+    </div>
+{% include 'partials/breadcrumb.tpl' %}
 	<div class="container">
-		<div class="row">
-			<div style="margin-bottom: 30px; " class="col-md-5"><!--col-5-->
-				<h3 class="title-contact">Liên hệ</h3>
 
-			  	<div class="contact_info1">
-			  		{% set content = LANG.t('contact_content', STRING.htmlEncode('<table style="table-layout: fixed; border-color: #ff9900;" border="3" cellpadding="5px">
-						<tbody>
-						<tr>
-						<td style="padding: 5px;" width="width: auto;">
-						<p><span style="font-size: 12pt; color: #000000;"><strong>Địa chỉ: <span style="color: #ff0000;">313</span></strong> Cộng Hòa, P.13, Q.Tân Bình, Tp.HCM</span><br><span style="font-size: 12pt; color: #000000;"><strong>Điện thoại</strong>: (08) 39 485 821</span><br><span style="font-size: 12pt; color: #000000;"><em> - Hotline</em>: 0915 892 895</span><br><span style="font-size: 12pt; color: #000000;"><em> - Tư vấn</em>: 0916 35 35 22</span><br><span style="font-size: 12pt; color: #000000;"><em> - Kinh doanh</em>: 0982 743&nbsp;888</span><br><span style="font-size: 12pt; color: #000000;"><strong>Xưởng sản xuất:<br></strong></span><span style="font-size: 12pt;">&nbsp; &nbsp; -1362 Huỳnh Tấn Phát, P. Phú Mỹ, Q.7, Tp.HCM</span><br><span style="font-size: 12pt;">&nbsp; &nbsp; - Số 4 KCN Tân Bình, Tây Thạnh, Tân Phú, HCM</span><br><span style="font-size: 12pt; color: #000000;"><strong>Tài khoản ngân hàng công ty</strong>: Ngân hàng Vietcombank</span><br><span style="font-size: 12pt; color: #000000;"><em> - Số tài khoản</em>: 0071 000 916 073</span></p>
-						<p><span style="font-size: 12pt; color: #000000;"><strong>Trang chủ</strong>: <span style="color: #0000ff;"><em><strong><a style="color: #0000ff;" title="Rèm cửa - Màn cửa" href="http://www.vinarem.com/" target="_blank">www.vinarem.com</a></strong></em></span></span><br><span style="font-size: 12pt; color: #000000;"><strong>Email</strong>: </span><br><span style="font-size: 12pt; color: #000000;"><em>- Công ty:</em> <span style="color: #0000ff;"><em>vinaremlove@gmail.com</em></span></span><br><span style="font-size: 12pt; color: #000000;"><em>- Đặt hàng:</em> <span style="color: #0000ff;"><em>dathangvinarem@gmail.com</em></span></span></p>
-						<p><span style="color: #000000;"><strong><span style="font-size: 12pt;"> Cảm ơn quý khách đã ghé thăm website VINAREM !</span></strong></span></p>
-						</td>
-						</tr>
-						</tbody>
-						</table>')) %}
-					{{ STRING.htmlDecode(content) | raw }}
-			  	</div>
-		  	</div><!--end col-5-->
-			<div class="col-md-7">
-				<h3 class="title-contact">Gửi liên hệ</h3>
-				<div class="wraper-form"><!--wrapper form-->
-					<div class="row">
-						<div class="col-md-12">
-							<form action="{{ BASE_URL }}contact"  method="post">
-								<div class="form-group">
-									<label>Họ tên *</label>
-									<input required name="contacts_name" class="form-control" type="text" value="{{ contact.getName }}" />
-								</div>
-								<div class="row">
-									<div class="form-group col-md-6 col-sm-6">
-										<label>Số điện thoại *</label>
-										<input required name="contacts_phone" class="form-control" type="text" value="{{ contact.getPhone }}" />
+		<div class="contact">
+			<div class="maps-contact" id="map_canvas">
+				
+			</div>
+			<div class="form-contact">
+				<div class="row">
+					<div class="col-md-6">
+						<h4>{{ LANG.t('contact_title',' thông tin liên hệ ') }}</h4>
+						<p>{{ LANG.t('contact_info',' Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim inventore veritatis ') }}</p>
+						<h5><img src="{{ PUBLIC_ASSETS_URL }}img/img-icon-home.png" alt="">{{ LANG.t('contact_address',' Số Số M09, Tổ 1, Khu dân cư Gia Hòa, Khu phố 6, đường số 9, phường Phước Long B, Quận 9, TP.HCM ') }}</h5>
+						<h5><img src="{{ PUBLIC_ASSETS_URL }}img/img-icon-phone.png" alt="">{{ LANG.t('contact_phone',' (08)35127788 ') }}</h5>
+						<h5><img src="{{ PUBLIC_ASSETS_URL }}img/img-icon-mail.png" alt="">{{ LANG.t('contact_mail',' samhoanggia@gmail.com ') }}</h5>
+					</div>
+					<div class="col-md-6">
+                        <form action="{{ BASE_URL }}contact"  method="post" class="form">
+							<div class="form-group">
+								<input required name="contacts_name" class="form-control" type="text" value="{{ contact.getName }}" placeholder="Tên" />
+								<span><i class="fa fa-user"></i></span>
+							</div>
+							<div class="form-group">
+								<input required name="contacts_email" class="form-control" type="email" value="{{ contact.getEmail }}" placeholder="Email" />
+								<span><i class="fa fa-envelope"></i></span>
+							</div>
+							<div class="form-group">
+								<input required name="contacts_title" class="form-control" type="text" value="{{ contact.getTitle }}" placeholder="Tiêu đề thông điệp" />
+								<span><i class="fa fa-file-o" aria-hidden="true"></i></span>
+							</div>
+							<div class="form-group">
+								<textarea required name="contacts_content" class="form-control" placeholder="Nội dung thông điệp">{{ contact.getContent }}</textarea>
+								<span><i class="fa fa-comments"></i></span>
+							</div>
+							<div class="row">
+								<div class="form-group col-md-6 col-sm-6">
+									<div id="img_cap">
+										<img src="{{captcha}}">
 									</div>
-									<div class="form-group col-md-6 col-sm-6">
-										<label>Email *</label>
-										<input required name="contacts_email" class="form-control" type="email" value="{{ contact.getEmail }}" />
-									</div>
+									<a id="reload">Tạo mới</a>
 								</div>
-								<div class="form-group">
-									<label>Tiêu đề *</label>
-									<input required name="contacts_title" class="form-control" type="text" value="{{ contact.getTitle }}" />
+								<div class="form-group col-md-6 col-sm-6">
+									<input required class="form-control" name="contacts_code" type="text" placeholder="Mã bảo mật"/>
 								</div>
-								<div class="form-group">
-									<label>Nội dung *</label>
-									<textarea required name="contacts_content" class="form-control">{{ contact.getContent }}</textarea>
-								</div>
-								<div class="row">
-									<div class="form-group col-md-6 col-sm-6">
-										<div id="img_cap">
-											<img src="{{captcha}}">
-										</div>
-										<a id="reload">Tạo mới</a>
-									</div>
-									<div class="form-group col-md-6 col-sm-6">
-										<label>Mã bảo mật *</label>
-										<input required class="form-control" name="contacts_code" type="text" />
-									</div>
-								</div>
-								<div class="form-group">
-									<button type="submit">Gửi đi</button>
-									<button type="reset">Nhập lại</button>
-								</div>
-							</form>
-						</div><!--end col 12-->
-					</div><!--end row-->
-				</div><!--end wrap form-->
-			</div><!--end col 7-->
-			<div class='col-md-12'>
-				<div id="gmap">
-					<div id="map_canvas"></div>
+							</div>
+							<div class="form-group">
+								<button type="submit" class="btn btn-default">Gửi</button>
+							</div>
+						</form>
+					</div>
 				</div>
 			</div>
-		</div><!--end row-->
+		</div>
 	</div>
 </section>
 
@@ -121,6 +105,7 @@
 {% endblock body %}
 
 {% block custom_js %}
+<script type="text/javascript" src="http://maps.google.com/maps/api/js?sensor=false"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	{% if success or error %}
@@ -138,7 +123,7 @@ $(document).ready(function(){
 // Script map
 var geocoder;
 var map;
-var address ="{{ LANG.t('contact_address','313 Cộng Hòa, phường 13, quận Tân Bình, thành phố Hồ Chí Minh') }}";
+var address ="{{ LANG.t('contact_gmap_address','sjahdjskl') }}";
 
 function initialize() {
     geocoder = new google.maps.Geocoder();
@@ -159,7 +144,7 @@ function initialize() {
 			map.setCenter(results[0].geometry.location);
 
             var infowindow = new google.maps.InfoWindow(
-                { content: "<p id='map_cp_name'>{% lang contact_company_name = 'Công ty cổ phần Vinarem' %}</p>"+'<b>'+address+'</b>',
+                { content: "<p id='map_cp_name'>{{ LANG.t('global_company_name','Sâm hoàng gia') }}</p>"+'<b>'+address+'</b>',
                   size: new google.maps.Size(150,50)
                 });
 

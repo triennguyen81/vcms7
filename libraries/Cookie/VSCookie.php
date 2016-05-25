@@ -29,13 +29,13 @@ class VSCookie
 
         // $urls=parse_url(ROOT_URL);
 
-        setcookie($cookieName, $cookieValue, $mins, '/', $_SERVER['HTTP_HOST']);
+        setcookie($cookieName, $cookieValue, $mins, '/', $_SERVER['SERVER_NAME']);
     }
 
     public static function destroy($cookieName = '')
     {
         // $urls=parse_url(ROOT_URL);
 
-        setcookie($cookieName, '', 1, '/', $_SERVER['HTTP_HOST']);
+        setcookie($cookieName, '', 1, '/', $_SERVER['SERVER_NAME']);
     }
 }

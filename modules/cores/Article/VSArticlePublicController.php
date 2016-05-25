@@ -35,16 +35,20 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function index()
     {
-        $item       = $this->model->getFirst(VSRequest::vs(0));
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        // ddd('dadsa');
+        // $item       = $this->model->getFirst(VSRequest::vs(0));
+        // $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
-        if ($item !== false && count($categories) == 1) {
-            VSRedirect::r301(VSRequest::vs(0) . '/detail/' . $item->getId());
-        }
+        // if ($item !== false && count($categories) == 1) {
+        //     VSRedirect::r301(VSRequest::vs(0) . '/detail/' . $item->getId());
+        // }
 
-        $recentArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))->getRecent(VSSetting::s('article_recent_limit', 10));
+         // $recentArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))->getRecent(VSSetting::s(VSRequest::vs(0).'_limit', 10));
+        $recentArticles = $this->model->getAll();
+
         $listFiles      = VSFile::getInstance()->getRepresentative('article', array_keys($recentArticles));
-
+        $paging = $this->model->getPagingElements();
+        // ddd($paging);
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Bài viết'));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Bài viết'));
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Bài viết'));
@@ -53,7 +57,7 @@ class VSArticlePublicController extends VSControllerPublic
             "articles"    => $recentArticles,
             "listFiles"   => $listFiles,
             "moduleTitle" => $this->view->getModuleTitle($this),
-
+            'paging'    => $this->model->getPagingElements(),
         ));
 
     }

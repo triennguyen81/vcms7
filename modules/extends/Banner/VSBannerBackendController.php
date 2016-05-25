@@ -92,7 +92,7 @@ class VSBannerBackendController extends VSControllerBackend
 
         ));
 
-        $listFileIds = $this->request->post('hd_file_ids');
+        $listFileIds = $this->request->post('hd_file_banner_ids');
 
         $list        = $this->model->getAll();
 
@@ -238,7 +238,7 @@ class VSBannerBackendController extends VSControllerBackend
 
         try {
 
-            $listFileIds = $this->request->post('hd_file_ids');
+            $listFileIds = $this->request->post('hd_file_banner_ids');
 
             $this->model->edit($id, $data);
 

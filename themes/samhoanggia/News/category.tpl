@@ -1,67 +1,50 @@
 {% extends 'layout.tpl' %}
-
 {% block custom_css %}
-
 {% endblock custom_css %}
-
 {% block body %}
-
-<section id="main-page">
-
-	<div class="container">
-
-		<div class="row">
-
-			<div id="wraper-news">
-
-			{% for article in articles %}
-
-				<div class="col-md-3 col-sm-6">
-
-					<div class="item">
-
-						<div class="img-news">
-
-							<a href="{{ article.getItemSlug }}"><img class="img-responsive" src="{{ listFiles[article.getId].getImageThumbUrl(600, 400) }}"/></a>
-
-							<div class="date">
-
-								<p>Tháng {{ article.getDate [5:2]}}</p>
-
-								<span>{{ article.getDate [8:2]}}</span>
-
-								<p>{{ article.getDate [0:4]}}</p>
-
-							</div>
-
-						</div>
-
-						<a href="{{ article.getItemSlug }}"><h3>{{ article.getTitle }}</h3></a>
-
-						<p>{{ article.getIntro [0:100]}}...</p>
-
-						<a href="{{ article.getItemSlug }}">{% lang news_more = "Chi tiết" %} <i class="fa fa-angle-double-right"></i></a>
-
-					</div>
-
-				</div>
-
-			{% endfor %}
-
+<section id="main-home" class="detail-page">
+	<div class="main-product">
+		<div class="banner-page">
+			<img src="{{ PUBLIC_ASSETS_URL }}img/banner-page.png" alt="">
+			<div class="title-banner-page">
+				<h3>{{ category.getTitle }}</h3>
 			</div>
-			<div class="col-md-12">
-			{% include "partials/paging.tpl" %}
-			</div>
-
 		</div>
-
+		<div class="main-content-product">
+	        {% include 'partials/breadcrumb.tpl' %}
+			<section class="container">
+				<div class="main-news">
+					<div class="row">
+						{% for article in articles %}
+							<div class="col-md-3">
+								<div class="item-news">
+									<a href="{{ article.getItemSlug }}">
+										<div class="image">
+											<img src="{{ listFiles[article.getId].getImageThumbUrl(263, 156) }}" alt="">
+											<div class="date">
+												<p>{{ article.getDate | date("d/m")}}</p>
+												<p>{{ article.getDate [0:4]}}</p>
+											</div>
+										</div>
+										
+									</a>
+									<div class="item-content-news">
+										<a href="{{ article.getItemSlug }}"><h4>{{ article.getTitle }}</h4></a>
+										<p>{{ article.getIntro [0:70]}}...</p>
+									</div>
+								</div>
+							</div>
+						{% endfor %}
+					</div>
+					<div class="paging">
+	                    {% include "partials/paging.tpl" %}
+	                </div>
+	            </div>
+			</section>
+		</div>
 	</div>
-
-</section>
-
+		
+</section><!-- #page-header -->
 {% endblock %}
-
 {% block custom_js %}
-
 {% endblock custom_js %}
-

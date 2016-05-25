@@ -222,4 +222,116 @@ class VSArticlePublicModel extends VSModelPublic
         }
         return $articles;
     }
+    public function getAll($dataFilter = array())
+    {
+        if (isset($dataFilter['category'])) {
+            if (is_numeric($dataFilter['category'])) {
+                return $this->getByCategory($dataFilter['category']);
+            }
+        }
+
+        $elements = array();
+        // Get categories
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+
+        /**
+         * Determine condition
+         */
+
+
+        $requestModule = VSRequest::vs(0);
+        $categories    = array();
+        if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
+            $where[$this->_fieldPrefix . 'virtual'] = $requestModule;
+            $categories                             = $categoryModel->getModuleCategories($requestModule);
+        }
+
+        if (isset($dataFilter['author'])) {
+            if (is_numeric($dataFilter['author'])) {
+                $where[$this->_fieldPrefix . 'author_id'] = intval($dataFilter['author']);
+            }
+        }
+
+        $elements['where'] = $where;
+
+        /**
+         * For sorting
+         */
+        $orderBy = "";
+        $sc      = "";
+        if (!empty($dataFilter['sort'])) {
+            if ($this->_entity->hasField($dataFilter['sort'])) {
+                $orderBy = $this->_fieldPrefix . $dataFilter['sort'];
+            } else {
+                $orderBy = $this->_fieldPrefix . 'published_at';
+            }
+
+            $order = strtoupper(empty($dataFilter['order']) ? " DESC" : $dataFilter['order']);
+            if ($order == "DESC") {
+                $sc = " DESC";
+            } else {
+                $sc = " ASC";
+            }
+        }
+
+        $elements['order'] = $orderBy . $sc;
+
+        $data     = $this->getPaging($elements);
+        $articles = array();
+        foreach ($data as $k => $v) {
+            $item                        = clone $this->_entity->init($v);
+            $this->items[$item->getId()] = $articles[$item->getId()] = $item;
+        }
+
+        $categoryObjectModel->addCategoriesToItems($articles, $categories);
+
+        // $this->_items = array_merge($articles, $this->_items);
+
+        return $articles;
+    }
+    protected function getPaging($elms = array())
+    {
+        $pageSize = empty($elms['pagesize']) ? null : intval($elms['pagesize']);
+        if (empty($pageSize)) {
+            $pageSize = VSSetting::s(VSRequest::vs(0).'_limit', 10);
+        }
+        $currentPage = intval(VSRequest::get('page'));
+        if ($currentPage < 1) {
+            $currentPage = 1;
+        }
+
+        $startRow = ($currentPage - 1) * $pageSize;
+
+        $columns = empty($elms['columns']) ? array() : $elms['columns'];
+        $where   = empty($elms['where']) ? array() : $elms['where'];
+        $order   = empty($elms['order']) ? "" : "ORDER BY " . $elms['order'];
+
+        $whereSQL = "";
+        $count    = 1;
+        foreach ($where as $k => $v) {
+            if ($count > 1) {
+                $whereSQL .= " AND ";
+            }
+            $whereSQL .= "`" . $k . "`=";
+            $whereSQL .= is_int($v) ? $v : $this->doQuote($v);
+            $count++;
+        }
+        $totalRow = $this->count($whereSQL);
+
+        if ($startRow > $totalRow) {
+            $startRow = $totalRow - $pageSize;
+        }
+
+        if ($startRow < 0) {
+            $startRow = 0;
+        }
+
+        $sql = $order . " LIMIT " . $startRow . "," . $pageSize;
+
+        $paging                = VSPaging::getInstance();
+        $this->_pagingElements = $paging->build($totalRow, $pageSize);
+
+        return $this->get($columns, $where, $sql);
+    }
 }

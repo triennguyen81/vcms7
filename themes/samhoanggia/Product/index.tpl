@@ -5,57 +5,38 @@
 
 {% block body %}
 <section id="main-page">
-	<div class="container">
-		<div class="row">
-			<div class="col-md-3"><!--col-3-->
-			{% include 'partials/sidebar.tpl' %}
-		  	</div><!--end col -3-->
-			<div class="col-md-9">
-				<section class="block"><!--block-->
-					<h2>{{LANG.t('product_promotion', 'Sản phẩm khuyến mãi')}}</h2>
-					<div class="row">
-							{% for promotion in promotions %}
-								<div class="col-md-3 col-sm-4">
-									<div class="item">
-										<a href="{{promotion.getItemSlug}}">
-											<img class="img-responsive" src="{{ listFiles[promotion.getId].getImageThumbUrl(600, 400, 2) }}">
-											<h3>{{ promotion.getTitle }}{{promotion.getLabels}}</h3>
-										</a>
-									</div>
-								</div>
-							{% endfor %}
-					</div><!--row-->
-				</section><!--end bloock-->
-				<section class="block"><!--block-->
-					<h2>{{LANG.t('product_newest', 'Sản phẩm mới nhất')}}</h2>
-					<div class="row">
-						{% for newest in newests %}
-							<div class="col-md-3 col-sm-4">
-								<div class="item">
-									<a href="{{newest.getItemSlug}}">
-										<img class="img-responsive" src="{{ listFiles[newest.getId].getImageThumbUrl(600, 400, 2) }}">
-										<h3>{{ newest.getTitle }}{{newest.getLabels}}</h3>
-									</a>
-								</div>
+	<div class="banner-page">
+		<img src="{{ PUBLIC_ASSETS_URL }}img/banner-page.png" alt="">
+		<div class="title-banner-page">
+			<h3>{{ LANG.t('product_title_index',' Sản phẩm') }}</h3>
+		</div>
+	</div>
+	{% include 'partials/breadcrumb.tpl' %}
+	<div class="main-content-product">
+		<div class="container">
+			<div class="row">
+			{% for listProduct in listProduct %}
+				<div class="col-md-3">
+					<div class="item-product">
+						<a href="{{ listProduct.getItemSlug }}">
+							<div class="image">
+								<img src="{{ listFiles[listProduct.getId].getImageThumbUrl(239, 239, 2) }}" alt="">
 							</div>
-						{% endfor %}
-					</div><!--row-->
-				</section><!--end bloock-->
-				<section class="block"><!--block-->
-					<h2>{{LANG.t('product_sales', 'Sản phẩm bán chạy')}}</h2>
-					<div class="row">
-						{% for sale in sales %}
-							<div class="col-md-3 col-sm-4">
-								<div class="item">
-									<a href="{{sale.getItemSlug}}">
-										<img class="img-responsive" src="{{ listFiles[sale.getId].getImageThumbUrl(600, 400, 2) }}">
-										<h3>{{ sale.getTitle }}{{sale.getLabels}}</h3>
-									</a>
-								</div>
+						</a>
+						<div class="content-item-product">
+							<h4>{{ listProduct.getTitle }}</h4>
+							<img src="{{ PUBLIC_ASSETS_URL }}img/border-product-home.png" alt="">
+							<ul class="price-product">
+								<li>{{ LANG.t('home_MSP',' MSP:') }} {{ listProduct.getCode }}</li>
+								<li>{{ LANG.t('home_price',' Giá:') }} <span>{{ listProduct.getPrice | number_format }} {{ LANG.t('home_unit',' VND') }}</span></li>
+							</ul>
+							<div class="buynow">
+								<a href="">{{ LANG.t('product_buynow',' Mua ngay:') }}</a>
 							</div>
-						{% endfor %}
-					</div><!--row-->
-				</section><!--end bloock-->
+						</div>
+					</div>
+				</div>
+			{% endfor %}
 			</div>
 		</div>
 	</div>

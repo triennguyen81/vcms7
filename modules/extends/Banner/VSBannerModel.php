@@ -28,4 +28,14 @@ class VSBannerModel extends VSModelBackend
 
         return $this->_banners;
     }
+    public function add($data = array())
+    {
+        $this->start();
+        if (empty($data)) {
+            return;
+        }
+        $itemId = parent::add($data);
+        $this->end();
+        return $itemId;
+    }
 }

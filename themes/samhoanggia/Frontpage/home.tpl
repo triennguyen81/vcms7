@@ -25,7 +25,6 @@
 			    {% endfor %}     
                 </div>
                 <!-- Add Pagination -->
-                <div class="swiper-pagination swiper-pagination-white"></div>
                 <!-- Add Arrows -->
                 <div class="swiper-button-next swiper-button-white"></div>
                 <div class="swiper-button-prev swiper-button-white"></div>
@@ -71,10 +70,10 @@
 							</a>
 							<div class="content-item-product">
 								<h4>{{ special.getTitle }}</h4>
-								<img src="img/border-product-home.png" alt="">
+								<img src="{{ PUBLIC_ASSETS_URL }}img/border-product-home.png" alt="">
 								<ul class="price-product">
-									<li>MSP: AD980</li>
-									<li>Giá: <span>3 500 000 VND</span></li>
+									<li>{{ LANG.t('home_MSP',' MSP:') }} {{ special.getCode }}</li>
+									<li>{{ LANG.t('home_price',' Giá:') }} <span>{{ special.getPrice | number_format }} {{ LANG.t('home_unit',' VND') }}</span></li>
 								</ul>
 								<div class="buynow">
 									<a href="">Mua ngay</a>
@@ -95,46 +94,29 @@
 	<div class="factory">
 		<section class="container">
 			<div class="title-home">
-				<h2>Vườn ươm - vùng nguyên dược liệu - nhà máy</h2>
-				<img src="img/border-title.png" alt="">
-				<p>Sâm hoàng gia Việt Nam</p>
+				<h2>{{ LANG.t('home_factory',' Vườn ươm - vùng nguyên dược liệu - nhà máy') }}</h2>
+				<img src="{{ PUBLIC_ASSETS_URL }}img/border-title.png" alt="">
+				<p>{{ LANG.t('home_description_title_product_highlight',' Sâm hoàng gia Việt Nam') }}</p>
 			</div>
 			<div class="row">
-				<div class="col-md-3">
-					<div class="item-factory">
-						<div class="image-factory">
-							<a href="?p=system">
-								<img src="img/img-factory.png" alt="">
-							</a>
+				{% for cate in cateFactory %}
+					<div class="col-md-3">
+						<div class="item-factory">
+							<div class="image-factory">
+								<a href="{{ BASE_URL }}{{ cate.getItemSlug }}">
+									<img src="{{ listFilesFactory[cate.getId].getImageThumbUrl(263, 238, 2) }}" alt="">
+								</a>
+							</div>
+							<h4><a href="{{ BASE_URL }}{{ cate.getItemSlug }}">{{ cate.getTitle }}</a></h4>
 						</div>
-						<h4><a href="">Vườn ươm</a></h4>
 					</div>
-				</div>
+				{% endfor %}
+				
 				<div class="col-md-3">
 					<div class="item-factory">
 						<div class="image-factory">
 							<a href="?p=system">
-								<img src="img/img-factory1.png" alt="">
-							</a>
-						</div>
-						<h4><a href="">Vùng nguyên dược liệu</a></h4>
-					</div>
-				</div>
-				<div class="col-md-3">
-					<div class="item-factory">
-						<div class="image-factory">
-							<a href="?p=system">
-								<img src="img/img-factory2.png" alt="">
-							</a>
-						</div>
-						<h4><a href="">NHÀ MÁY</a></h4>
-					</div>
-				</div>
-				<div class="col-md-3">
-					<div class="item-factory">
-						<div class="image-factory">
-							<a href="?p=system">
-								<img src="img/img-factory.png" alt="">
+								<img src="{{ PUBLIC_ASSETS_URL }}img/img-factory.png" alt="">
 							</a>
 						</div>
 						<h4><a href=""> SẢN PHẨM</a></h4>
@@ -149,9 +131,9 @@
 	<div class="outlets">
 		<section class="container">
 			<div class="title-home">
-				<h2>Hệ thống cửa hàng - đại lý</h2>
-				<img src="img/border-title.png" alt="">
-				<p>Trung tâm Sâm Hoàng Gia Việt Nam</p>
+				<h2>{{ LANG.t('home_outlets',' Hệ thống cửa hàng - đại lý') }}</h2>
+				<img src="{{ PUBLIC_ASSETS_URL }}img/border-title.png" alt="">
+				<p>{{ LANG.t('home_description_title_outlets',' Trung tâm Sâm Hoàng Gia Việt Nam') }}</p>
 			</div>
 		</section>
 		<div class="content-outlets">
@@ -174,52 +156,28 @@
 				<div class="col-md-4">
 					<div class="content-left">
 						<div class="title-content-home">
-							<h3>chuyên đề Sâm Việt Nam</h3>
-							<img src="img/border-title.png" alt="">
-							<p>Sâm hoàng gia Việt Nam</p>
+							<h3>{{ LANG.t('home_news-left',' chuyên đề Sâm Việt Nam') }}</h3>
+							<img src="{{ PUBLIC_ASSETS_URL }}img/border-title.png" alt="">
+							<p>{{ LANG.t('home_description_title_product_highlight',' Sâm hoàng gia Việt Nam') }}</p>
 						</div>
 						<div class="list-content-left">
+						{% for childcatnews in newsCate %}
 							<div class="item-content-left">
 								<div class="image">
-									<a href=""><img src="img/news-hom.png" alt=""></a>
+									<a href="{{ BASE_URL }}{{ childcatnews.getItemSlug }}">
+										<img src="{{ listFilesArticle[childcatnews.getId].getImageThumbUrl(108, 98, 2) }}" alt="">
+									</a>
 								</div>
 								<div class="content">
-									<a href="">
-										<h4>Thức ăn kỵ thuốc trong đông y</h4>
-										<img src="img/border-content.png" alt="">
-										<h6>Ngày 25/05/2016</h6>
-										<p>Trong kho tàng kinh nghiệm dùng thuốc của Y học cổ truyền phương Đông, có một mảng tri thức quan...</p>
+									<a href="{{ BASE_URL }}{{ childcatnews.getItemSlug }}">
+										<h4>{{ childcatnews.getTitle }}</h4>
+										<img src="{{ PUBLIC_ASSETS_URL }}img/border-content.png" alt="">
+										<h6>Ngày {{ childcatnews.getDate | date("m/d/Y")}}</h6>
+										<p>{{ childcatnews.getIntro [:98] }}</p>
 									</a>
 								</div>
 							</div>
-
-							<div class="item-content-left">
-								<div class="image">
-									<a href=""><img src="img/news-home1.png" alt=""></a>
-								</div>
-								<div class="content">
-									<a href="">
-										<h4>Dị thảo kỳ quái mọc xuyên đá thải...</h4>
-										<img src="img/border-content.png" alt="">
-										<h6>Ngày 25/05/2016</h6>
-										<p>Ông Trần Ngọc Lâm (Sapa, Lào Cai) vốn bị ung thư phổi, bị Bệnh viện 103 trả về từ 20 năm trước...</p>
-									</a>
-								</div>
-							</div>
-
-							<div class="item-content-left">
-								<div class="image">
-									<a href=""><img src="img/news-hom.png" alt=""></a>
-								</div>
-								<div class="content">
-									<a href="">
-										<h4>Trà thảo mộc tốt cho sức khỏe trong...</h4>
-										<img src="img/border-content.png" alt="">
-										<h6>Ngày 25/05/2016</h6>
-										<p>Ông Trần Ngọc Lâm (Sapa, Lào Cai) vốn bị ung thư phổi, bị Bệnh viện 103 trả về từ 20 năm trước...</p>
-									</a>
-								</div>
-							</div>
+						{% endfor %}
 						</div>
 					</div>
 				</div>
@@ -227,52 +185,28 @@
 				<div class="col-md-4">
 					<div class="content-left">
 						<div class="title-content-home">
-							<h3>tin tức & sự kiện</h3>
-							<img src="img/border-title.png" alt="">
-							<p>Sâm hoàng gia Việt Nam</p>
+							<h3>{{ LANG.t('home_news',' tin tức & sự kiện') }}</h3>
+							<img src="{{ PUBLIC_ASSETS_URL }}img/border-title.png" alt="">
+							<p>{{ LANG.t('home_description_title_product_highlight',' Sâm hoàng gia Việt Nam') }}</p>
 						</div>
 						<div class="list-content-left">
-							<div class="item-content-left">
-								<div class="image">
-									<a href=""><img src="img/news-hom.png" alt=""></a>
+							{% for catnews in recentArticles %}
+								<div class="item-content-left">
+									<div class="image">
+										<a href="{{ BASE_URL }}{{ catnews.getItemSlug }}">
+											<img src="{{ listFilesArticlenews[catnews.getId].getImageThumbUrl(108, 98, 2) }}" alt="">
+										</a>
+									</div>
+									<div class="content">
+										<a href="{{ BASE_URL }}{{ catnews.getItemSlug }}">
+											<h4>{{ catnews.getTitle }}</h4>
+											<img src="{{ PUBLIC_ASSETS_URL }}img/border-content.png" alt="">
+											<h6>Ngày {{ catnews.getDate | date("m/d/Y")}}</h6>
+											<p>{{ catnews.getIntro [:98] }}</p>
+										</a>
+									</div>
 								</div>
-								<div class="content">
-									<a href="">
-										<h4>Nguy cơ Sâm Ngọc Linh Tuyệt chủng</h4>
-										<img src="img/border-content.png" alt="">
-										<h6>Ngày 25/05/2016</h6>
-										<p>Sâm Ngọc Linh giả được bán công khai ở Kon Tum với đủ loại giá, từ vài ba triệu đến vài chục triệu đồng/kg củ tươi.</p>
-									</a>
-								</div>
-							</div>
-
-							<div class="item-content-left">
-								<div class="image">
-									<a href=""><img src="img/news-home1.png" alt=""></a>
-								</div>
-								<div class="content">
-									<a href="">
-										<h4>Thức ăn kị thuốc</h4>
-										<img src="img/border-content.png" alt="">
-										<h6>Ngày 25/05/2016</h6>
-										<p>Ở độ tuổi từ 12 đến 15, cứ 20 gốc sâm cho 1 kg thì cả vườn sâm của ông cho khoảng 6,5 tấn. Với mỗi ....</p>
-									</a>
-								</div>
-							</div>
-
-							<div class="item-content-left">
-								<div class="image">
-									<a href=""><img src="img/news-hom.png" alt=""></a>
-								</div>
-								<div class="content">
-									<a href="">
-										<h4>Loài nấm đát như...</h4>
-										<img src="img/border-content.png" alt="">
-										<h6>Ngày 25/05/2016</h6>
-										<p>Sâm là vị thuốc đứng đầu trong “tứ đại thuốc quý”của Y học cổ truyền là Sâm-Nhung-Quế-Phụ...</p>
-									</a>
-								</div>
-							</div>
+							{% endfor %}
 						</div>
 					</div>
 				</div>
@@ -280,9 +214,9 @@
 				<div class="col-md-4">
 					<div class="content-left">
 						<div class="title-content-home">
-							<h3>Video giới thiệu sản phẩm</h3>
-							<img src="img/border-title.png" alt="">
-							<p>Sâm hoàng gia Việt Nam</p>
+							<h3>{{ LANG.t('home_news-video',' Video giới thiệu sản phẩm') }}</h3>
+							<img src="{{ PUBLIC_ASSETS_URL }}img/border-title.png" alt="">
+							<p>{{ LANG.t('home_description_title_product_highlight',' Sâm hoàng gia Việt Nam') }}</p>
 						</div>
 						<div class="list-content-left">
 							<div class="item-video">

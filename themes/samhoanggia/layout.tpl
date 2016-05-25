@@ -27,9 +27,7 @@
     </head>
     <body dir='{{ LocalizationgetCurrentLocaleDirection }}' onload="initialize()">
         {% include 'partials/header.tpl' %}
-        {% block breadcrumb %}
-        {% include 'partials/breadcrumb.tpl' %}
-        {% endblock %}
+        
 
         {% block body %}{% endblock %}
 

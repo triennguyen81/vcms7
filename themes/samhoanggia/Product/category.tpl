@@ -6,38 +6,38 @@
 
 {% block body %}
 <section id="main-page">
-	<div class="container">
-		<div class="row">
-			<div class="col-md-3"><!--col-3-->
-			  	 {% include 'partials/sidebar.tpl' %}
-		  	</div><!--end col -3-->
-			<div class="col-md-9">
-				<section class="block"><!--block-->
-					<h2>{{ cate.getTitle }}</h2>
-					<div class="editor">
-						{{ cate.getData.getContent | raw }}
-					</div>
-					<div class="morebt">
-						<span id="viewmore">{{ LANG.t('product_view_all_conttent_cate','Xem tất cả nội dung') }}<i class="fa fa-plus-square"></i></span>
-					</div>
-
-					<div class="row">
-					{% for product in list %}
-						<div class="col-md-3 col-sm-4">
-							<div class="item">
-								<a href="{{product.getItemSlug}}">
-									<img class="img-responsive" src="{{ listFiles[product.getId].getImageThumbUrl(600, 400, 2) }}">
-									<h3>{{ product.getTitle }}</h3>
-								</a>
+	<div class="banner-page">
+		<img src="{{ PUBLIC_ASSETS_URL }}img/banner-page.png" alt="">
+		<div class="title-banner-page">
+			<h3>{{ cate.getTitle }}</h3>
+		</div>
+	</div>
+	{% include 'partials/breadcrumb.tpl' %}
+	<div class="main-content-product">
+		<div class="container">
+			<div class="row">
+			{% for list in list %}
+				<div class="col-md-3">
+					<div class="item-product">
+						<a href="{{ BASE_URL }}{{ list.getItemSlug }}">
+							<div class="image">
+								<img src="{{ listFiles[list.getId].getImageThumbUrl(239, 239, 2) }}" alt="">
+							</div>
+						</a>
+						<div class="content-item-product">
+							<h4>{{ list.getTitle }}</h4>
+							<img src="{{ PUBLIC_ASSETS_URL }}img/border-product-home.png" alt="">
+							<ul class="price-product">
+								<li>{{ LANG.t('home_MSP',' MSP:') }} {{ list.getCode }}</li>
+								<li>{{ LANG.t('home_price',' Giá:') }} <span>{{ list.getPrice | number_format }} {{ LANG.t('home_unit',' VND') }}</span></li>
+							</ul>
+							<div class="buynow">
+								<a href="">Mua ngay</a>
 							</div>
 						</div>
-					{% endfor %}
-					</div><!--row-->
-
-					<div class="row">
-						{% include "partials/paging.tpl" %}
 					</div>
-				</section><!--end bloock-->
+				</div>
+			{% endfor %}
 			</div>
 		</div>
 	</div>
