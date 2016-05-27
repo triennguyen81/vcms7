@@ -17,7 +17,7 @@
 
 		<div class="contact">
 			<div class="maps-contact" id="map_canvas">
-				
+
 			</div>
 			<div class="form-contact">
 				<div class="row">
@@ -118,6 +118,10 @@ $(document).ready(function(){
 	        // alert("Data: " + data + "\nStatus: " + status);
 	    });
 	});
+});
+
+$('body').ready(function(){
+	initialize();
 });
 
 // Script map

@@ -13,7 +13,7 @@
             <i class="fa fa-calendar-o"></i> {{ data.publicPublishedTime }}
             &nbsp;{% tag article = data.getId %}
         </header><!-- .page-head -->
-        {{ data.getContent | raw }}
+        <div class="content">{{ data.getContent | raw }}</div>
     </article>
     {% if relatedArticles %}
     <aside id="related-post">

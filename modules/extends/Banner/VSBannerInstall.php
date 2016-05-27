@@ -1,31 +1,17 @@
 <?php
-
 /**
-
  * Class VSProductInstall
-
  */
 
-
-
 class VSBannerInstall extends VSInstaller implements VSInstallerInterface
-
 {
-
     private static $__instance = null;
 
-
-
     /**
-
      * GetInstance
-
      * @return $__instance
-
      */
-
     public static function getInstance()
-
     {
 
         if (null === self::$__instance) {
@@ -34,16 +20,11 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
 
         }
 
-
-
         return self::$__instance;
 
     }
 
-
-
     public function __construct()
-
     {
 
         // These must be declared, the latest info of module
@@ -68,20 +49,15 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
 
     }
 
-
-
     public function init()
-
     {
 
         // Adding menu
 
-        $this->addMenu('Banner', 'banner')->setIcon('shopping-cart')         
+        $this->addMenu('Banner', 'banner')->setIcon('shopping-cart')
             ->addMenu('Danh sách', 'banner/index')->setIcon('list');
 
         // Adding settings
-
-
 
         // Table schema
 
@@ -107,15 +83,9 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
 
     }
 
-
-
     public function createData()
-
     {
-
-
 
     }
 
 }
-
