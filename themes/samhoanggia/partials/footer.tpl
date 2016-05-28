@@ -14,9 +14,9 @@
                                 <div class="col-sm-8">
                                     <div class="select-link-website">
                                         <select class="form-control" id="foot-link">
-                                            <option>-- Liên kết website --</option>     
-                                            <option value="http://facebook.com">facebook.com</option>      
-                                            <option value="http://google.com">google.com</option>     
+                                            <option>-- Liên kết website --</option>
+                                            <option value="http://facebook.com">facebook.com</option>
+                                            <option value="http://google.com">google.com</option>
                                             <option value="http://vnexpress.net">vnexpress.net</option>
                                         </select>
                                     </div>
@@ -28,14 +28,13 @@
                             </div>
                         </div>
                         <ul class="copy-right">
-                            {{ LANG.t('home_copyright',' <li>Copyright 2014 Avada</li>
-                            <li>All Rights Reserved</li>
-                            <li>Design by <a href="http://www.vietsol.net/gioi-thieu-cong-ty/">Viet Solution</a></li>') | raw }}
-                            
+                            <li>{% lang global_copyright = 'Copyright 2016 Sâm hoàng gia' %}</li>
+                            <li>{% lang global_copyright2 = 'All Rights Reserved' %}</li>
+                            <li><a title="Thiet ke web chuyen nghiep" target="_blank" href="http://www.vietsol.net/">Thiết kế web</a> bởi <a title="Công ty thiết kế web" target="_blank" href="http://www.vietsol.net/gioi-thieu-cong-ty-thiet-ke-web/">Viet Solution</a></li>
                         </ul>
                     </div>
                 </div>
             </div>
         </section>
-        
+
     </footer><!-- #footer -->

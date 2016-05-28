@@ -21,8 +21,11 @@
                 {% for banner in banners %}
 					<div class="swiper-slide">
                         <img src="{{ banner.getImageUrl }}">
+                        <div class="content-banner">
+                        	<h2>{{ banner.getData('title') | raw }}</h2>
+                        </div>
                     </div>
-			    {% endfor %}     
+			    {% endfor %}
                 </div>
                 <!-- Add Pagination -->
                 <!-- Add Arrows -->
@@ -40,7 +43,7 @@
 						<li>Cung cấp các loại trà, thảo dược, dược</li>
 						<li>Cung cấp các sản phẩm về cây dược liệu</li>
 						<li>Vườn ươm giống các loại cây thuốc quý.</li>') | raw }}
-						
+
 					</ul>
 					<div class="image-about-home">
 						<img src="{{ avatarAbout.getImageUrl }}" alt="">
@@ -111,7 +114,7 @@
 						</div>
 					</div>
 				{% endfor %}
-				
+
 				<div class="col-md-3">
 					<div class="item-factory">
 						<div class="image-factory">
@@ -144,7 +147,7 @@
 				</div>
 			</section>
 		</div>
-		
+
 	</div>
 	<!-- end -->
 
@@ -228,7 +231,7 @@
 			</div>
 		</section>
 	</div>
-		
+
 
 {% endblock body %}
 
