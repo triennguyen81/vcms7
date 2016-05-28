@@ -57,8 +57,6 @@ class VSThemeLoader
             $listFiles = $this->modelFile->getRepresentative('Product', array_keys($special));
             $listIcons = $this->modelFile->getRepresentative('category_icon', $categoryIds);
 
-
-
             $controller->view->addGlobal('cateProducts', $cateProduct);
             $controller->view->addGlobal('specials', $special);
             $controller->view->addGlobal('listFilesSpecials', $listFiles);
@@ -70,49 +68,34 @@ class VSThemeLoader
 
     public function home($controller)
     {
-        if (!$controller instanceof VSFrontpagePublicController) {
-            throw new VSException(__METHOD__ . " - This function can be only called from VSFrontpagePublicController");
+        if ($controller instanceof VSFrontpagePublicController) {
+            $cateFactory = $this->modelCategory->getModuleCategories('Factory');
+            array_shift($cateFactory); // remove root cate
+
+            $listFilesFactory     = $this->modelFile->getRepresentative('Category', array_keys($cateFactory));
+            $special              = $this->modelProduct->getProductByLabel('Product', 6, VSSetting::s('home_product_limit', 4));
+            $listFilesSpecials    = $this->modelFile->getRepresentative('Product', array_keys($special));
+            $recentArticles       = $this->modelArticle->virtualFilters(array('news'))->getRecent(VSSetting::s('news_home_limit', 3));
+            $newsCate             = $this->modelArticle->getByCategory(array(19), 3);
+            $listFilesArticlenews = $this->modelFile->getRepresentative('Article', array_keys($recentArticles));
+            $listFilesArticle     = $this->modelFile->getRepresentative('Article', array_keys($newsCate));
+
+            $controller->view->render('Frontpage/home', array(
+                'banners'              => $this->modelFile->getDataByListIds('Banner', 1),
+                'avatarAbout'          => $this->modelFile->getRepresentative('Banner', array(2)),
+                'avatarOutlets'        => $this->modelFile->getRepresentative('Banner', array(4)),
+                'avatarOutletsCheck'   => $this->modelFile->getRepresentative('Banner', array(5)),
+                'cateFactory'          => $cateFactory,
+                'specials'             => $special,
+                'listFilesSpecials'    => $listFilesSpecials,
+                'listFilesFactory'     => $listFilesFactory,
+                'newsCate'             => $newsCate,
+                'listFilesArticle'     => $listFilesArticle,
+                'recentArticles'       => $recentArticles,
+                'listFilesArticlenews' => $listFilesArticlenews,
+            ));
+        } else {
+            $controller->error404();
         }
-
-        $cateFactory       = $this->modelCategory->getModuleCategories('Factory');
-        array_shift($cateFactory);
-        $keys=array();
-        foreach ($cateFactory as $key => $value) {
-            $keys[]=$value->getId();
-        }
-        // array_shift($keys); // remove root cate
-        $listFilesFactory  = $this->modelFile->getRepresentative('Category', $keys);    
-
-        $special           = $this->modelProduct->getProductByLabel('Product', 6, VSSetting::s('home_product_limit', 4));
-        $listFiles         = $this->modelFile->getRepresentative('Category', array_keys($cateProducts));
-        $listFilesSpecials = $this->modelFile->getRepresentative('Product', array_keys($special));
-
-        $banners           = $this->modelFile->getDataByListIds('Banner', 1);
-        $avatarAbout       = reset($this->modelFile->getDataByListIds('Banner', 2));
-        $avatarOutlets     = reset($this->modelFile->getDataByListIds('Banner', 4));
-        $avatarOutletsCheck= reset($this->modelFile->getDataByListIds('Banner', 5));
-        $recentArticles    = $this->modelArticle->virtualFilters(array('news'))
-                             ->getRecent(VSSetting::s('news_home_limit', 3));
-
-        $newsCate          = $this->modelArticle->getByCategory(array(19),3);
-        $listFilesArticlenews  = $this->modelFile->getRepresentative('Article', array_keys($recentArticles));
-        $listFilesArticle  = $this->modelFile->getRepresentative('Article', array_keys($newsCate));
-
-        $controller->view->render('Frontpage/home', array(
-            'banners'           => $banners,
-            'avatarAbout'       => $avatarAbout,
-            'avatarOutlets'     => $avatarOutlets,
-            'avatarOutletsCheck'=> $avatarOutletsCheck,
-            'partners'          => $partners,
-            'cateFactory'       => $cateFactory,
-            'specials'          => $special,
-            'listFiles'         => $listFiles,
-            'listFilesSpecials' => $listFilesSpecials,
-            'listFilesFactory'  => $listFilesFactory,
-            'newsCate'          => $newsCate,
-            'listFilesArticle'  => $listFilesArticle,
-            'recentArticles'    => $recentArticles,
-            'listFilesArticlenews'    => $listFilesArticlenews,
-        ));
     }
 }
