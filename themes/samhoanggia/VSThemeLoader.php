@@ -64,6 +64,8 @@ class VSThemeLoader
         }
 
         $controller->view->addGlobal('moduleName', $moduleName);
+        $controller->view->addGlobal('minBirthYear', intval(date('Y')) - 100);
+        $controller->view->addGlobal('maxBirthYear', intval(date('Y')) - 1);
     }
 
     public function home($controller)

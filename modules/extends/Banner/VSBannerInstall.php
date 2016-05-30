@@ -26,61 +26,36 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
 
     public function __construct()
     {
-
         // These must be declared, the latest info of module
-
         $this->_setTitle("Quản trị Banner");
-
         $this->_setDescription("Module quản lý Banner");
-
         $this->_setClass($this);
-
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
-
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
-
         //$this->_setDependencies('Category');
-
         // ->_setParentClass('SampleClass');
-
         // ->_setDependencies(array('dep1','dep2'));
 
         parent::__construct();
-
     }
 
     public function init()
     {
-
         // Adding menu
-
-        $this->addMenu('Banner', 'banner')->setIcon('shopping-cart')
-            ->addMenu('Danh sách', 'banner/index')->setIcon('list');
-
+        $this->addMenu('Banner', 'banner')->setIcon('image');
         // Adding settings
-
         // Table schema
 
         $this->_installerData->setVersion("1.0")
-
             ->addTable('banners')->setPrimaryKey('id')->setInt(11)->unsigned()
-
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên Banner')
-
             ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
-
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Banner')
-
             ->addCreatedAt()->addUpdatedAt()
-
             ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng Banner (Kích hoạt = 1 | Vô hiệu hóa = 0)')
-
-            ->addIndex('title')->fullText()
-
-        ;
+            ->addIndex('title')->fullText();
 
         parent::_init();
-
     }
 
     public function createData()

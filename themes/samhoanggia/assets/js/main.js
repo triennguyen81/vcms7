@@ -1,9 +1,7 @@
-
-
-// ---------------- Check size web ---------------- 
+// ---------------- Check size web ----------------
 (function($, viewport){
     $(document).ready(function(){
-    	// ---------------- Reload page change tablet,mobile size ---------------- 
+    	// ---------------- Reload page change tablet,mobile size ----------------
     	// Init var
     	var oldWidthWindow = $(window).width();
     	var changeWindowWidth = false;
@@ -17,21 +15,21 @@
     	});
 
     	// Run reload
-        $(window).resize(        	
-	        viewport.changed(function(){	
+        $(window).resize(
+	        viewport.changed(function(){
 	        	if(changeWindowWidth == true){
 	        		// Reload page with tablet,mobile change vertical or horizontal
 		            if( viewport.is('<=md') ) {
-		                location.reload(); 
+		                location.reload();
 		            }
 		        }
 	        })
 	    );
-	    // ---------------- /END Reload page change tablet,mobile size ---------------- 
+	    // ---------------- /END Reload page change tablet,mobile size ----------------
     });
 })(jQuery, ResponsiveBootstrapToolkit);
 
-// ---------------- Balance Height ---------------- 
+// ---------------- Balance Height ----------------
 function balanceHeight(domElement){
     var maxHeight = 0;
     // Reset height
@@ -48,7 +46,7 @@ function balanceHeight(domElement){
 
 
 $(document).ready(function(){
-	// ---------------- Min menu page ---------------- 
+	// ---------------- Min menu page ----------------
 	$('#min-menu-page li.have-child > a').click(function(){
 		$(this).parent().find('ul:first').slideToggle(function(){
             if(!$(this).is(":hidden")){ // Open
@@ -60,12 +58,12 @@ $(document).ready(function(){
 		return false;
 	});
 
-	// ---------------- Filter ---------------- 
+	// ---------------- Filter ----------------
 	$('#filter header .expand').click(function(){
 		$('#filter main').slideToggle(300);
 	});
 });
-	// ---------------- Footer link ---------------- 
+	// ---------------- Footer link ----------------
 $("#click-icon-cart").click(function(){
     $(".content-icon-cart").toggle();
 });
@@ -73,8 +71,13 @@ $("#click-icon-cart").click(function(){
 $('#after').bootstrapNumber();
 $('#input-select').bootstrapNumber();
 $('#menu').tabify();
-$('#menu-register').tabify();
-$('#menu-register-id').tabify();
+// $('#menu-register').tabify();
+$('#modal_users').on('show.bs.modal', function (event) {
+    var button = $(event.relatedTarget) // Button that triggered the modal
+    var tab = button.data('tab') // Extract info from data-* attributes
+
+    $('#menu-register a[href="#' + tab + '"]').tab('show');
+})
 
 $("#owl-list-product-concern").owlCarousel({
     items: 4,
@@ -141,9 +144,3 @@ $("#owl-list-library-concern").owlCarousel({
     [1100, 3],
       ],
 });
-
-
-
-
-
-

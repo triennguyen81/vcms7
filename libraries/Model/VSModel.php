@@ -595,6 +595,14 @@ class VSModel
         return VS . $moduleName . MODEL;
     }
 
+    public static function parseBackend($className = "")
+    {
+        $moduleName = VSModule::parse($className);
+        $modulePath = VSModule::getPath($className);
+
+        return VS . $moduleName . MODEL;
+    }
+
     /**
      * Getting path to model by a specified class name.
      * @param $className (string) - class name to identify model path.
@@ -638,7 +646,7 @@ class VSModel
      * @param $extendModel (string) - Extend model want to load.
      * @param $functionName (string) - function want to call after loading Model.
      */
-    public function load($argument, $className = '', $functionName = 'index')
+    public function load($argument, $className = '', $functionName = 'index', $autoPickType = true)
     {
         // Argument must be pass to this method
         if (empty($argument)) {
@@ -664,7 +672,7 @@ class VSModel
             // Load main model
             if (is_string($argument)) {
                 $modelPath = self::getModelPath($argument);
-                $loadClass = self::parse($argument);
+                $loadClass = $autoPickType ? self::parse($argument) : self::parseBackend($argument);
             } else {
                 $callerClass = get_class($argument);
                 // Adding to call real modal
@@ -672,7 +680,7 @@ class VSModel
                     $callerClass = str_replace('Virtual', '', $callerClass);
                 }
 
-                $loadClass = self::parse($callerClass);
+                $loadClass = $autoPickType ? self::parse($callerClass) : self::parseBackend($callerClass);
                 $modelPath = self::getModelPath($loadClass);
             }
         }
@@ -682,11 +690,13 @@ class VSModel
         }
 
         $model = VSLoad::getInstance()->load($loadClass, $modelPath);
+
         if (method_exists($model, $functionName)) {
             //s($functionName);exit;
             $model->$functionName();
             //s($model);exit;
         }
+
         return $model;
     }
 }

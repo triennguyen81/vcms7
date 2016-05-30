@@ -13,8 +13,8 @@
 	                {% else %}{% lang user_edit_title = 'Chỉnh sửa User: ' %} <b>{{ data.getName }}</b>{% endif %}
 	            </h3>
 	            <div class="pull-right">
-	                <button type="submit" class="btn btn-primary">{% lang user_save = 'Lưu' %}</button>
-                    <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang article_cancel = 'Bỏ qua' %}</button>
+	                <button type="submit" class="btn btn-primary">{% lang global_save = 'Lưu' %}</button>
+                    <button type="button" name="cancel" class="btn btn-default" onclick="javascript:location.href='{{ MODULE_URL }}'">{% lang global_cancel = 'Hủy' %}</button>
                 </div>
 	        </div><!-- .box-header -->
 	        <div class="box-body">
@@ -23,17 +23,23 @@
 	                    <label>{% lang global_name = "Tên" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
 	                    <input tabindex=1 class="form-control" type="text" name="users_name" value="{{ data.getName }}" />
 	                </div>
-	                
+
 	                <div class="form-group">
 	                    <label>{% lang users_email = "Email" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
 	                    <input tabindex=2 class="form-control" type="email" name="users_email" value="{{ data.getEmail }}" />
-	                </div> 
+	                </div>
 
 	                <div class="form-group">
-	                    <label>{% lang users_password = "Password" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
+	                    <label>{% lang users_password = "Mật khẩu" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
 	                    <input tabindex=3 class="form-control" type="text" name="users_password" value="" />
 	                </div>
 
+	                <div class="form-group">
+	                    <label>{% lang users_confirm_password = "Nhập lại mật khẩu" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
+	                    <input tabindex=3 class="form-control" type="text" name="users_confirm_password" value="" />
+	                </div>
+
+					{% if SETTING.s('users_group', 0) %}
 	                <div class="form-group">
 	                	<label>{% lang users_group = "Nhóm" %}</label><br/>
 	                	<select tabindex="3" class="form-control" name="users_group">
@@ -43,12 +49,13 @@
 	                		{% endfor %}
 	                	</select>
 	                </div>
+	                {% endif %}
 	            </div>
 
 	            <div class="col-md-6">
 	            	<div class="form-group">
 		                <label>{% lang users_birthday = "Ngày sinh" %}</label>
-		                <div class="input-group">		                	
+		                <div class="input-group">
 	                        <div class="input-group-addon">
 	                            <i class="fa fa-calendar"></i>
 	                        </div>
@@ -60,13 +67,13 @@
 	                    	<label>{% lang users_gender = "Giới tính" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label><br/>
 		                     <div class="btn-group" data-toggle="buttons">
 				                <label class="btn btn-default">
-				                    <input type="radio" name="gender" value="Nam" /> {% lang users_male = "Nam" %}
+				                    <input type="radio" name="users_gender" value="Nam" /> {% lang users_male = "Nam" %}
 				                </label>
 				                <label class="btn btn-default">
-				                    <input type="radio" name="gender" value="Nữ" /> {% lang users_female = "Nữ" %}
+				                    <input type="radio" name="users_gender" value="Nữ" /> {% lang users_female = "Nữ" %}
 				                </label>
 				                <label class="btn btn-default">
-				                    <input type="radio" name="gender" value="Khác" /> {% lang users_other = "Khác" %}
+				                    <input type="radio" name="users_gender" value="Khác" /> {% lang users_other = "Khác" %}
 				                </label>
 				            </div>
 		                </div>
@@ -74,13 +81,13 @@
 		                <div class="form-group">
 		                    <label>{% lang users_phone = "Số điện thoại" %}</label>
 		                    <input tabindex=5 class="form-control" type="text" name="users_phone" value="{{ data.getPhone }}" />
-		                </div> 
+		                </div>
 
 		                <div class="form-group">
 		                    <label>{% lang users_address = "Địa chỉ" %}</label>
 		                    <input tabindex=5 class="form-control" type="text" name="users_address" value="{{ data.getAddress }}" />
-		                </div> 
-	            	</div>	                
+		                </div>
+	            	</div>
 	            </div>
 	        </div><!-- .box-body -->
 	    </div>
@@ -96,8 +103,8 @@
 	        if($(this).is(':checked')) {
 	            $('#datepicker').focus();
 	        }
-	    }); 
-	 })   
+	    });
+	 })
 </script>
 {% include 'partials/date.picker.tpl' %}
 {% endblock %}
