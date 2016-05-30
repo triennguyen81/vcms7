@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Class VSProductBackendController
@@ -430,4 +429,3 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 }
-

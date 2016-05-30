@@ -5,35 +5,33 @@
 
 class VSUserModel extends VSModelBackend
 {
-    protected $_tableName  = TABLE_PREFIX . 'users';
-    protected $_primaryKey = 'users_id';
-    protected $_users = array();
+    protected $_tableName   = TABLE_PREFIX . 'users';
+    protected $_primaryKey  = 'users_id';
+    protected $_fieldPrefix = 'users_';
 
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSUserEntity');
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getAll() {
-        $usersData = $this->get(array(),array(),"LIMIT 0,10");
-        foreach($usersData as $k => $v) {
-            $userItem = clone $this->_entity->init($v);
-            $this->_users[$userItem->getId()] = $userItem;
+    public function getFieldPrefix()
+    {
+        return $this->_fieldPrefix;
+    }
+
+    public function getAll()
+    {
+        $list = $this->get(array(), array(), 'LIMIT 0,10');
+        $data = array();
+        foreach ($list as $k => $v) {
+            $item   = clone $this->_entity->init($v);
+            $data[] = $item;
+
+            $this->_items[$v[$this->_primaryKey]] = $item;
         }
 
-        return $this->_users;
+        return $data;
     }
-    public function add($data = array()) {
-        // Beginning transaction
-        $this->start();
-        parent::setNoCommit();
 
-        $itemId = parent::add($data);
-
-        $this->end();
-
-        return $itemId;
-    }
 }
-

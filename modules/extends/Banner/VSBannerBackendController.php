@@ -1,29 +1,18 @@
 <?php
-
 /**
-
  * Class VSBannerBackendController
-
  */
 
-
-
 class VSBannerBackendController extends VSControllerBackend
-
 {
 
     private static $__instance = null;
 
     /**
-
      * getInstance
-
      * @return $instance
-
      */
-
     public static function getInstance()
-
     {
 
         if (null === self::$__instance) {
@@ -32,33 +21,23 @@ class VSBannerBackendController extends VSControllerBackend
 
         }
 
-
-
         return self::$__instance;
 
     }
 
-
-
     public function __construct()
-
     {
 
         parent::__construct();
 
         $this->model = VSModel::getInstance()->load($this);
 
-
     }
 
-
-
     public function index()
-
     {
 
-        $list       = $this->model->getAll();
-
+        $list = $this->model->getAll();
 
         $outputData = array(
 
@@ -72,7 +51,6 @@ class VSBannerBackendController extends VSControllerBackend
 
             'listFileRepresensative' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
 
-
         );
 
         $this->view->renderWithFile('Banner/index', $outputData);
@@ -80,10 +58,7 @@ class VSBannerBackendController extends VSControllerBackend
 
     }
 
-
-
     public function postIndex()
-
     {
 
         $data = $this->validate->run($this->request->post(), array(
@@ -94,7 +69,7 @@ class VSBannerBackendController extends VSControllerBackend
 
         $listFileIds = $this->request->post('hd_file_banner_ids');
 
-        $list        = $this->model->getAll();
+        $list = $this->model->getAll();
 
         //$listCategory = $this->modelCategory->getModuleCategories($this);
 
@@ -102,7 +77,7 @@ class VSBannerBackendController extends VSControllerBackend
 
             $this->setErrors($this->validate->getErrors($this));
 
-             $this->view->renderWithFile('Banner/index',array(
+            $this->view->renderWithFile('Banner/index', array(
 
                 'data' => $this->model->getEntity($this->request->post()),
 
@@ -115,8 +90,6 @@ class VSBannerBackendController extends VSControllerBackend
             return;
 
         }
-
-
 
         try {
 
@@ -138,7 +111,7 @@ class VSBannerBackendController extends VSControllerBackend
 
             $this->setErrors($e->message());
 
-            $this->view->renderWithFile('Banner/index',array(
+            $this->view->renderWithFile('Banner/index', array(
 
                 'data' => $this->model->getEntity($data),
 
@@ -150,19 +123,12 @@ class VSBannerBackendController extends VSControllerBackend
 
         }
 
-
-
     }
 
-
-
     public function edit()
-
     {
 
         $id = $this->request->vs(2);
-
-
 
         try {
 
@@ -199,7 +165,6 @@ class VSBannerBackendController extends VSControllerBackend
     }
 
     public function postEdit()
-
     {
 
         $list = $this->model->getAll();
@@ -209,8 +174,6 @@ class VSBannerBackendController extends VSControllerBackend
             'banners_title' => 'required',
 
         ));
-
-
 
         if ($data === false) {
 
@@ -230,11 +193,9 @@ class VSBannerBackendController extends VSControllerBackend
 
         }
 
-        $id    = $this->request->post('banners_id');
+        $id = $this->request->post('banners_id');
 
         $title = $this->request->post('banners_title');
-
-
 
         try {
 
@@ -275,12 +236,9 @@ class VSBannerBackendController extends VSControllerBackend
     }
 
     public function delete()
-
     {
 
         $id = $this->request->vs(2);
-
-
 
         try {
 
@@ -303,4 +261,3 @@ class VSBannerBackendController extends VSControllerBackend
     }
 
 }
-

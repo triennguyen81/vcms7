@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Class VSProductModel
@@ -323,4 +322,3 @@ class VSProductModel extends VSModelBackend
         return $data;
     }
 }
-

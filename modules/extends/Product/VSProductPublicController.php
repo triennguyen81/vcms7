@@ -1,4 +1,3 @@
-
 <?php
 
 /**
@@ -193,4 +192,3 @@ class VSProductPublicController extends VSControllerPublic
     }
 
 }
-

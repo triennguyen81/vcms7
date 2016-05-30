@@ -4,7 +4,9 @@
             <div class="row">
                 <div class="col-md-4">
                     <section id="logo">
-                        <a href="?p=home"><img class="img-responsive" src="{{ PUBLIC_ASSETS_URL }}img/logo.png" alt=""/></a>
+                        <a href="{{ BASE_URL }}" title="{% lang global_logo_title = 'Sâm hoàng gia' %}">
+                            <img class="img-responsive" src="{{ PUBLIC_ASSETS_URL }}img/logo.png" alt="{% lang global_logo_alt = 'Logo' %}"/>
+                        </a>
                     </section><!-- #logo -->
                 </div>
 
@@ -15,360 +17,162 @@
                         </div>
                         <div class="register">
                             <ul>
-                                <li><a class="btn" data-toggle="modal" data-target=".bs-example-modal-lg"><i class="fa fa-unlock" aria-hidden="true"></i> Đăng nhập</a></li>
-                                <li><a class="btn" data-toggle="modal" data-target=".bs-example-modal-lg1"><i class="fa fa-lock" aria-hidden="true"></i> Đăng ký</a></li>
+                                <li>
+                                    <a class="btn" data-toggle="modal" data-target=".modal-users" data-tab="dang-ky">
+                                        <i class="fa fa-unlock" aria-hidden="true"></i> {% lang global_label_register = 'Đăng ký' %}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="btn" data-toggle="modal" data-target=".modal-users" data-tab="dang-nhap">
+                                        <i class="fa fa-lock" aria-hidden="true"></i> {% lang global_label_login = 'Đăng nhập' %}
+                                    </a>
+                                </li>
                             </ul>
-                            <div class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel">
+                            <div id="modal_users" class="modal fade modal-users" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel">
                                 <div class="modal-dialog modal-lg">
                                     <div class="modal-content">
-                                    <!-- <div class="modal-header"> -->
                                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span><img src="{{ PUBLIC_ASSETS_URL }}img/btn-close.png" alt=""></span></button>
-                                    <!-- </div> -->
-                                        <div class="row">
-                                            <div class="col-md-8">
-                                                <ul id="menu-register">
-                                                    <li class="active"><a href="#contentHome">Đăng ký</a></li>
-                                                    <li><a href="#contentGuestbook">Đăng nhập</a></li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                        <div class="content" id="contentHome">
-                                            <div class="row">
-                                                <div class="col-md-8">
-                                                    <div class="main-left">
-                                                        <p>*thông tin bắt buộc</p>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Email*</label>
-                                                            <div class="col-sm-8">
-                                                              <input type="text" class="form-control" placeholder="">
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Mật khẩu*</label>
-                                                            <div class="col-sm-8">
-                                                              <input type="text" class="form-control" placeholder="">
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <div class="col-sm-4"></div>
-                                                            <div class="col-sm-8 forgot-pass">
-                                                                <a href="">Quên mật khẩu?</a>
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label"></label>
-                                                            <div class="col-sm-8">
-                                                                <button type="submit" class="btn btn-default">Đăng ký</button>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <div class="login-diff">
-                                                        <div class="title">
-                                                            <h4>Đăng nhập bằng</h4>
-                                                        </div>
-                                                        <ul>
-                                                            <li>
-                                                                <a href=""><i class="fa fa-facebook" aria-hidden="true"></i> <span>Facebook</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href=""><i class="fa fa-facebook" aria-hidden="true"></i> <span>Facebook</span></a>
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="content" id="contentGuestbook">
-                                            <div class="row">
-                                                <div class="col-md-8">
-                                                    <div class="main-left">
-                                                        <p>*thông tin bắt buộc</p>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Tên</label>
-                                                            <div class="col-sm-8">
-                                                              <input type="text" class="form-control" placeholder="">
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Email*</label>
-                                                            <div class="col-sm-8">
-                                                              <input type="text" class="form-control" placeholder="">
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Mật khẩu*</label>
-                                                            <div class="col-sm-8">
-                                                              <input type="text" class="form-control" placeholder="">
-                                                              <p>Ít nhất 6 ký tự gồm  những chữ cái và số</p>
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Nhập lại mật khẩu*</label>
-                                                            <div class="col-sm-8">
-                                                              <input type="text" class="form-control" placeholder="">
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Ngày tháng năm sinh</label>
-                                                            <div class="col-sm-8">
-                                                                <div class="row">
-                                                                    <div class="col-md-4">
-                                                                        <select class="form-control">
-                                                                            <option>Ngày</option>
-                                                                            <option>2</option>
-                                                                            <option>3</option>
-                                                                            <option>4</option>
-                                                                            <option>5</option>
-                                                                        </select>
-                                                                    </div>
-                                                                    <div class="col-md-4">
-                                                                        <select class="form-control">
-                                                                            <option>Tháng</option>
-                                                                            <option>2</option>
-                                                                            <option>3</option>
-                                                                            <option>4</option>
-                                                                            <option>5</option>
-                                                                        </select>
-                                                                    </div>
-                                                                    <div class="col-md-4">
-                                                                        <select class="form-control">
-                                                                            <option>Năm</option>
-                                                                            <option>2</option>
-                                                                            <option>3</option>
-                                                                            <option>4</option>
-                                                                            <option>5</option>
-                                                                        </select>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Giới tính</label>
-                                                            <div class="col-sm-8">
-                                                                <select class="form-control">
-                                                                    <option></option>
-                                                                    <option>Nam</option>
-                                                                    <option>Nữ</option>
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <div class="col-sm-4"></div>
-                                                            <div class="col-sm-8 forgot-pass">
-                                                                <p>Toi đã đọc và đồng ý với điều khoản sử dụng của sâm hoàng gia</p>
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label"></label>
-                                                            <div class="col-sm-8">
-                                                                <button type="submit" class="btn btn-default">Gửi</button>
-                                                                <div class="checkbox">
-                                                                    <label>
-                                                                      <input type="checkbox"> Nhận các  thông tin khuyến mãi qua email*
-                                                                    </label>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <div class="login-diff">
-                                                        <div class="title">
-                                                            <h4>Đăng nhập bằng</h4>
-                                                        </div>
-                                                        <ul>
-                                                            <li>
-                                                                <a href=""><i class="fa fa-facebook" aria-hidden="true"></i> <span>Facebook</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href=""><i class="fa fa-facebook" aria-hidden="true"></i> <span>Facebook</span></a>
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
 
-                            <div class="modal fade bs-example-modal-lg1" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel">
-                                <div class="modal-dialog modal-lg">
-                                
-                                    <div class="modal-content">
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span><img src="{{ PUBLIC_ASSETS_URL }}img/btn-close.png" alt=""></span></button>
                                         <div class="row">
                                             <div class="col-md-8">
-                                                <ul id="menu-register-id">
-                                                    <li class="active"><a href="#contentHome1">Đăng ký</a></li>
-                                                    <li><a href="#contentGuestbook1">Đăng nhập</a></li>
+                                                <ul id="menu-register" role="tablist">
+                                                    <li>
+                                                        <a href="#dang-ky" role="tab" data-toggle="tab">{% lang global_label_register = 'Đăng ký' %}</a>
+                                                    </li>
+                                                    <li class="active">
+                                                        <a href="#dang-nhap" role="tab" data-toggle="tab">{% lang global_label_login = 'Đăng nhập' %}</a>
+                                                    </li>
                                                 </ul>
                                             </div>
                                         </div>
-                                        <div class="content" id="contentHome1">
-                                            <div class="row">
-                                                <div class="col-md-8">
-                                                    <div class="main-left">
-                                                        <p>*thông tin bắt buộc</p>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Email*</label>
-                                                            <div class="col-sm-8">
-                                                              <input type="text" class="form-control" placeholder="">
+                                        <div class="tab-content">
+                                            <div class="tab-pane" id="dang-ky">
+                                                <div class="row">
+                                                    <div class="col-md-8">
+                                                        <div class="main-left">
+                                                        <form method="post" action="{{ BASE_URL }}user/register">
+                                                            <p><strong>*</strong> {% lang global_required = 'Thông tin bắt buộc' %}</p>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-4 control-label">{% lang users_name = 'Họ và tên' %} <strong></strong></label>
+                                                                <div class="col-sm-8">
+                                                                    <input name="name" type="text" class="form-control" placeholder="">
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Mật khẩu*</label>
-                                                            <div class="col-sm-8">
-                                                              <input type="text" class="form-control" placeholder="">
+                                                            <div class="form-group">
+                                                                <label class="col-sm-4 control-label">{% lang global_email = 'Email' %} <strong></strong></label>
+                                                                <div class="col-sm-8">
+                                                                    <input name="email" type="text" class="form-control" placeholder="">
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <div class="col-sm-4"></div>
-                                                            <div class="col-sm-8 forgot-pass">
-                                                                <a href="">Quên mật khẩu?</a>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-4 control-label">{% lang users_password = 'Mật khẩu' %} <strong>*</strong></label>
+                                                                <div class="col-sm-8">
+                                                                    <input name="password" type="text" class="form-control" placeholder="">
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label"></label>
-                                                            <div class="col-sm-8">
-                                                                <button type="submit" class="btn btn-default">Đăng ký</button>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-4 control-label">{% lang users_confirm_password = 'Nhập lại mật khẩu' %} <strong>*</strong></label>
+                                                                <div class="col-sm-8">
+                                                                    <input name="confirm_password" type="text" class="form-control" placeholder="">
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <div class="login-diff">
-                                                        <div class="title">
-                                                            <h4>Đăng nhập bằng</h4>
-                                                        </div>
-                                                        <ul>
-                                                            <li>
-                                                                <a href=""><i class="fa fa-facebook" aria-hidden="true"></i> <span>Facebook</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href=""><i class="fa fa-facebook" aria-hidden="true"></i> <span>Facebook</span></a>
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="content" id="contentGuestbook1">
-                                            <div class="row">
-                                                <div class="col-md-8">
-                                                    <div class="main-left">
-                                                        <p>*thông tin bắt buộc</p>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Tên</label>
-                                                            <div class="col-sm-8">
-                                                              <input type="text" class="form-control" placeholder="">
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Email*</label>
-                                                            <div class="col-sm-8">
-                                                              <input type="text" class="form-control" placeholder="">
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Mật khẩu*</label>
-                                                            <div class="col-sm-8">
-                                                              <input type="text" class="form-control" placeholder="">
-                                                              <p>Ít nhất 6 ký tự gồm  những chữ cái và số</p>
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Nhập lại mật khẩu*</label>
-                                                            <div class="col-sm-8">
-                                                              <input type="text" class="form-control" placeholder="">
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Ngày tháng năm sinh</label>
-                                                            <div class="col-sm-8">
-                                                                <div class="row">
-                                                                    <div class="col-md-4">
-                                                                        <select class="form-control">
-                                                                            <option>Ngày</option>
-                                                                            <option>2</option>
-                                                                            <option>3</option>
-                                                                            <option>4</option>
-                                                                            <option>5</option>
-                                                                        </select>
-                                                                    </div>
-                                                                    <div class="col-md-4">
-                                                                        <select class="form-control">
-                                                                            <option>Tháng</option>
-                                                                            <option>2</option>
-                                                                            <option>3</option>
-                                                                            <option>4</option>
-                                                                            <option>5</option>
-                                                                        </select>
-                                                                    </div>
-                                                                    <div class="col-md-4">
-                                                                        <select class="form-control">
-                                                                            <option>Năm</option>
-                                                                            <option>2</option>
-                                                                            <option>3</option>
-                                                                            <option>4</option>
-                                                                            <option>5</option>
-                                                                        </select>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-4 control-label">{% lang users_birthday = 'Ngày sinh' %}</label>
+                                                                <div class="col-sm-8">
+                                                                    <div class="row">
+                                                                        <div class="col-md-4">
+                                                                            <select name="day" class="form-control">
+                                                                                <option value="">-- {% lang global_day = 'Ngày' %} --</option>
+                                                                                {% for i in 1..31 %}
+                                                                                    <option value="{{ i }}">{{ i }}</option>
+                                                                                {% endfor %}
+                                                                            </select>
+                                                                        </div>
+                                                                        <div class="col-md-4">
+                                                                            <select name="month" class="form-control">
+                                                                                <option value="">-- {% lang global_month = 'Tháng' %} --</option>
+                                                                                {% for i in 1..12 %}
+                                                                                    <option value="{{ i }}">{{ i }}</option>
+                                                                                {% endfor %}
+                                                                            </select>
+                                                                        </div>
+                                                                        <div class="col-md-4">
+                                                                            <select name="year" class="form-control">
+                                                                                <option value="">-- {% lang global_year = 'Năm' %} --</option>
+                                                                                {% for i in minBirthYear..maxBirthYear %}
+                                                                                    <option value="{{ i }}">{{ i }}</option>
+                                                                                {% endfor %}
+                                                                            </select>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label">Giới tính</label>
-                                                            <div class="col-sm-8">
-                                                                <select class="form-control">
-                                                                    <option></option>
-                                                                    <option>Nam</option>
-                                                                    <option>Nữ</option>
-                                                                </select>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-4 control-label">{% lang users_gender = 'Giới tính' %}</label>
+                                                                <div class="col-sm-8">
+                                                                    <select name="gender" class="form-control">
+                                                                        <option value="1">{% lang users_gender_male = 'Nam' %}</option>
+                                                                        <option value="2">{% lang users_gender_female = 'Nữ' %}</option>
+                                                                        <option value="3">{% lang users_gender_others = 'Khác' %}</option>
+                                                                    </select>
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <div class="col-sm-4"></div>
-                                                            <div class="col-sm-8 forgot-pass">
-                                                                <p>Tôi đã đọc và đồng ý với điều khoản sử dụng của sâm hoàng gia</p>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-4 control-label"></label>
+                                                                <div class="col-sm-8">
+                                                                    <button type="submit" class="btn btn-default">{% lang global_button_register = 'Đăng ký' %}</button>
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                        <div class="form-group">
-                                                            <label class="col-sm-4 control-label"></label>
-                                                            <div class="col-sm-8">
-                                                                <button type="submit" class="btn btn-default">Gửi</button>
-                                                                <div class="checkbox">
-                                                                    <label>
-                                                                      <input type="checkbox"> Nhận các  thông tin khuyến mãi qua email*
-                                                                    </label>
+                                                        </form>
+                                                        </div><!-- .main-left -->
+                                                    </div><!-- .col-md-8 -->
+                                                    <div class="col-md-4">
+                                                        {% include 'partials/login_by.tpl' %}
+                                                    </div>
+                                                </div><!-- .row -->
+                                            </div><!-- #dang-ky -->
+
+                                            <div class="tab-pane active" id="dang-nhap">
+                                                <div class="row">
+                                                    <div class="col-md-8">
+                                                        <div class="main-left">
+                                                            <p><strong>*</strong> {% lang global_required = 'Thông tin bắt buộc' %}</p>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-4 control-label">{% lang user_email = 'Email' %}<strong>*</strong></label>
+                                                                <div class="col-sm-8">
+                                                                  <input type="text" class="form-control" placeholder="">
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-4 control-label">{% lang global_password = 'Mật khẩu' %}<strong>*</strong></label>
+                                                                <div class="col-sm-8">
+                                                                  <input type="text" class="form-control" placeholder="">
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <div class="col-sm-4"></div>
+                                                                <div class="col-sm-8 forgot-pass">
+                                                                    <a href="">{% lang user_forgot_password = 'Quên mật khẩu' %}?</a>
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label class="col-sm-4 control-label"></label>
+                                                                <div class="col-sm-8">
+                                                                    <button type="submit" class="btn btn-default">{% lang global_button_login = 'Đăng nhập' %}</button>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <div class="login-diff">
-                                                        <div class="title">
-                                                            <h4>Đăng nhập bằng</h4>
-                                                        </div>
-                                                        <ul>
-                                                            <li>
-                                                                <a href=""><i class="fa fa-facebook" aria-hidden="true"></i> <span>Facebook</span></a>
-                                                            </li>
-                                                            <li>
-                                                                <a href=""><i class="fa fa-facebook" aria-hidden="true"></i> <span>Facebook</span></a>
-                                                            </li>
-                                                        </ul>
+                                                    <div class="col-md-4">
+                                                        {% include 'partials/login_by.tpl' %}
                                                     </div>
                                                 </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                                            </div><!-- #dang-nhap -->
+                                        </div><!-- .tab-content -->
+                                    </div><!-- .modal-content -->
+                                </div><!-- .modal-dialog -->
+                            </div><!-- .modal -->
+                        </div><!-- .register -->
                     </div>
                     <div class="form-search">
                         <input type="text" placeholder="Tìm kiếm sản phẩm..." class="form-control-search">
@@ -376,8 +180,8 @@
                     </div>
                 </div>
             </div><!-- .row-0 -->
-        </div>  
-    </section>  
+        </div>
+    </section>
 </aside><!-- #header -->
 <div class="header-bot">
     <section class="container">

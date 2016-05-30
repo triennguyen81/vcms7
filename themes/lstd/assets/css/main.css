@@ -422,6 +422,9 @@ a:hover,a:active,a:focus{
      color: #888;
  }
 #article-detail h3 { padding: 10px 0 0; }
+#article-detail .content img{
+    max-width: 100%;
+}
 #related-post .fa { color: #289dcc; }
 /* ---- Right ---- */
 #right-sidebar {

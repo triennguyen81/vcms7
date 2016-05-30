@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Class VSPathModel
@@ -903,4 +902,3 @@ class VSPathModel extends VSPath
         $this->__langId = $this->__lang->getContentLanguage()->getId();
     }
 }
-

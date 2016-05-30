@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Class VSArticlePublicController
@@ -132,4 +131,3 @@ class VSArticlePublicController extends VSControllerPublic
         }
     }
 }
-

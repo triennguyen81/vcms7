@@ -75,7 +75,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         );
 
         if (!$fileData) {
-            throw new VSException(sprintf('File "%s" chưa được kết nối với đối tượng "%s#%d"', $file->getFileName(), $objectType, $itemId), 'file_data_representative_not_exist');
+            throw new VSException('File [%s] chưa được kết nối với đối tượng [%s#%d]', 'file_data_representative_not_exist', $file->getFileName(), $objectType, $itemId);
         }
     }
     private function __getStringDataFields()

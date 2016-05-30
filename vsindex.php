@@ -37,8 +37,7 @@ if (!VSModule::publicCheck($moduleName) && !empty($moduleName)) {
         $actionName     = $moduleName;
     } else {
         // Should be page not found
-        VSController::getInstance()->error404();
-        exit;
+        VSControllerPublic::getInstance()->error404();
     }
 }
 //echo password_hash("zaracos123", PASSWORD_DEFAULT) . "\n";

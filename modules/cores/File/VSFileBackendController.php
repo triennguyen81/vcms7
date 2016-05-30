@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Class VSFileController
@@ -230,6 +229,7 @@ class VSFileBackendController extends VSControllerBackend
     private function __processUpload($folderId)
     {
         $inputFiles = $this->request->files('files');
+        $notError   = 0;
         // ddd($inputFiles);
 
         if (is_array($inputFiles) && !empty($inputFiles)) {
@@ -253,8 +253,6 @@ class VSFileBackendController extends VSControllerBackend
                         continue;
                     }
 
-                    $notError = 1;
-
                     // if file folders not exists then create it
                     if (!is_dir($filesDir) || !file_exists($filesDir)) {
                         mkdir($filesDir, 0777, true); // create files folders
@@ -270,16 +268,44 @@ class VSFileBackendController extends VSControllerBackend
                     }
 
                     if (move_uploaded_file($inputFiles['tmp_name'][$k], $filesPath)) {
-                        if (!$this->model->add($dataFiles)) {
+                        if ($this->model->add($dataFiles)) {
+                            $notError = 1;
+                        } else {
                             @unlink($filesPath);
-                            $notError = 0;
-                            $this->setErrors(sprintf($this->lang->t(VSRequest::vs(0) . '_add_file', 'Lỗi thêm dữ liệu file %s'), $inputFiles['name'][$k]));
+                            VSDebug::logError(sprintf('Lỗi thêm dữ liệu file [%s] vào database.'), $inputFiles['name'][$k]);
                         }
                     } else {
-                        $notError = 0;
-                        $this->setErrors(sprintf($this->lang->t(VSRequest::vs(0) . '_move_uploaded_file', 'Lỗi di chuyển file %s'), $inputFiles['name'][$k]));
+                        VSDebug::logError(sprintf('Lỗi di chuyển file [%s] từ thư mục tạm đến thư mục upload.'), $inputFiles['name'][$k]);
                     }
-                } // end if upload file not error
+                } else {
+                    switch ($error) {
+                        case UPLOAD_ERR_INI_SIZE:
+                            VSDebug::logError(sprintf('Upload file [%s] error: The uploaded file exceeds the upload_max_filesize directive in php.ini', $inputFiles['name'][$k]));
+                            break;
+                        case UPLOAD_ERR_FORM_SIZE:
+                            VSDebug::logError(sprintf('Upload file [%s] error: The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form', $inputFiles['name'][$k]));
+                            break;
+                        case UPLOAD_ERR_PARTIAL:
+                            VSDebug::logError(sprintf('Upload file [%s] error: The uploaded file was only partially uploaded', $inputFiles['name'][$k]));
+                            break;
+                        case UPLOAD_ERR_NO_FILE:
+                            VSDebug::logError(sprintf('Upload file [%s] error: No file was uploaded', $inputFiles['name'][$k]));
+                            break;
+                        case UPLOAD_ERR_NO_TMP_DIR:
+                            VSDebug::logError(sprintf('Upload file [%s] error: Missing a temporary folder', $inputFiles['name'][$k]));
+                            break;
+                        case UPLOAD_ERR_CANT_WRITE:
+                            VSDebug::logError(sprintf('Upload file [%s] error: Failed to write file to disk', $inputFiles['name'][$k]));
+                            break;
+                        case UPLOAD_ERR_EXTENSION:
+                            VSDebug::logError(sprintf('Upload file [%s] error: File upload stopped by extension', $inputFiles['name'][$k]));
+                            break;
+
+                        default:
+                            VSDebug::logError(sprintf('Upload file [%s] error: Unknown upload error', $inputFiles['name'][$k]));
+                            break;
+                    }
+                }
             } // end foreach
         } // end if uploaded file
 
@@ -610,7 +636,7 @@ class VSFileBackendController extends VSControllerBackend
                 }
 
                 if (empty($result['error_msg'])) {
-                    $result['success_msg'] = sprintf($this->lang->t('file_data_add_new_sucess', 'Tự động thêm file vào đối tượng "%s#%d" thành công'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
+                    $result['success_msg'] = sprintf($this->lang->t('file_data_add_new_sucess', 'Tự động thêm file vào đối tượng [%s#%d] thành công'), VSVirtual::getInstance()->translatePath($objectType), $itemId);
                     $listFileGetNew        = $this->model->getDataByListIds($objectType, $itemId, $listFileIds);
                 }
             }
@@ -832,4 +858,3 @@ VSRedirect::to(VSRequest::vs(0) . "/popup/$type/$model/$itemId/folder/$folderId"
 
  */
 }
-
