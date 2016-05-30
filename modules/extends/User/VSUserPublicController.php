@@ -41,24 +41,44 @@ class VSUserPublicController extends VSControllerPublic
             $postData['birthday'] = "{$postData['year']}-{$postData['month']}-{$postData['day']}";
         }
 
-        $this->validate->run($postData,
+        $this->validate->filterRules(array(
+            'gender' => 'sanitize_numbers',
+        ));
+
+        $postData = $this->validate->run($postData,
             array(
                 'name'             => 'required',
-                'password'         => 'required',
-                'confirm_password' => 'required',
+                'password'         => 'required|min_len,6',
+                'confirm_password' => 'required|min_len,6',
                 'birthday'         => 'date',
             )
         );
 
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('user/form', array(
-                'data'  => $this->model->getEntity($this->request->post()),
-                'error' => true,
-            ));
-            return;
+        $listErrors = $this->validate->getErrors($this);
+
+        if ($this->request->post('password') != $this->request->post('confirm_password')) {
+            $listErrors[] = $this->lang->t('user_error_confirm_password', 'Mật khẩu nhập lại không khớp.');
         }
 
-        ddd($postData, $this->validate->getErrors($this));
+        if (!empty($listErrors)) {
+            VSSession::set('error_register_messages', $listErrors);
+            VSSession::set('post_data', $this->request->post());
+            VSRedirect::to(VSRequest::referrer());
+        }
+
+        foreach ($postData as $k => $v) {
+            $data[$this->model->getFieldPrefix() . $k] = $v;
+        }
+
+        try {
+            $this->model->add($data);
+        } catch (VSException $e) {
+            VSSession::set('error_register_messages', $e->message());
+            VSSession::set('post_data', $this->request->post());
+            VSRedirect::to(VSRequest::referrer());
+        }
+
+        VSSession::set('register_success_message', $this->lang->t('user_register_success', 'Đăng ký tài khoản thành công.'));
+        VSRedirect::to(VSRequest::referrer());
     }
 }

@@ -28,7 +28,9 @@
                                     </a>
                                 </li>
                             </ul>
-                            <div id="modal_users" class="modal fade modal-users" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel">
+                            {% set errorRegisterMessages = SESSION.get('error_register_messages') %}
+                            {% set postData = SESSION.get('post_data') %}
+                            <div id="modal_users"{{ errorRegisterMessages ? ' data-show="true"' }} class="modal fade modal-users" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel">
                                 <div class="modal-dialog modal-lg">
                                     <div class="modal-content">
                                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span><img src="{{ PUBLIC_ASSETS_URL }}img/btn-close.png" alt=""></span></button>
@@ -51,40 +53,47 @@
                                                     <div class="col-md-8">
                                                         <div class="main-left">
                                                         <form method="post" action="{{ BASE_URL }}user/register">
-                                                            <p><strong>*</strong> {% lang global_required = 'Thông tin bắt buộc' %}</p>
+                                                            {% if errorRegisterMessages %}
+                                                                <div class="alert alert-danger" role="alert">
+                                                                {% for err in errorRegisterMessages %}
+                                                                    <p>{{ err }}</p>
+                                                                {% endfor %}
+                                                                </div>
+                                                            {% endif %}
+                                                            <p><strong class="text-danger">*</strong> {% lang global_required = 'Thông tin bắt buộc' %}</p>
                                                             <div class="form-group">
-                                                                <label class="col-sm-4 control-label">{% lang users_name = 'Họ và tên' %} <strong></strong></label>
+                                                                <label class="col-sm-4 control-label">{% lang user_name = 'Họ và tên' %} <strong class="text-danger">*</strong></label>
                                                                 <div class="col-sm-8">
-                                                                    <input name="name" type="text" class="form-control" placeholder="">
+                                                                    <input name="name" type="text" class="form-control" value="{{ postData.name }}">
                                                                 </div>
                                                             </div>
                                                             <div class="form-group">
-                                                                <label class="col-sm-4 control-label">{% lang global_email = 'Email' %} <strong></strong></label>
+                                                                <label class="col-sm-4 control-label">{% lang global_email = 'Email' %} <strong class="text-danger">*</strong></label>
                                                                 <div class="col-sm-8">
-                                                                    <input name="email" type="text" class="form-control" placeholder="">
+                                                                    <input name="email" type="text" class="form-control" value="{{ postData.email }}">
                                                                 </div>
                                                             </div>
                                                             <div class="form-group">
-                                                                <label class="col-sm-4 control-label">{% lang users_password = 'Mật khẩu' %} <strong>*</strong></label>
+                                                                <label class="col-sm-4 control-label">{% lang user_password = 'Mật khẩu' %} <strong class="text-danger">*</strong></label>
                                                                 <div class="col-sm-8">
-                                                                    <input name="password" type="text" class="form-control" placeholder="">
+                                                                    <input name="password" type="password" class="form-control" value="">
                                                                 </div>
                                                             </div>
                                                             <div class="form-group">
-                                                                <label class="col-sm-4 control-label">{% lang users_confirm_password = 'Nhập lại mật khẩu' %} <strong>*</strong></label>
+                                                                <label class="col-sm-4 control-label">{% lang user_confirm_password = 'Nhập lại mật khẩu' %} <strong class="text-danger">*</strong></label>
                                                                 <div class="col-sm-8">
-                                                                    <input name="confirm_password" type="text" class="form-control" placeholder="">
+                                                                    <input name="confirm_password" type="password" class="form-control" value="">
                                                                 </div>
                                                             </div>
                                                             <div class="form-group">
-                                                                <label class="col-sm-4 control-label">{% lang users_birthday = 'Ngày sinh' %}</label>
+                                                                <label class="col-sm-4 control-label">{% lang user_birthday = 'Ngày sinh' %}</label>
                                                                 <div class="col-sm-8">
                                                                     <div class="row">
                                                                         <div class="col-md-4">
                                                                             <select name="day" class="form-control">
                                                                                 <option value="">-- {% lang global_day = 'Ngày' %} --</option>
                                                                                 {% for i in 1..31 %}
-                                                                                    <option value="{{ i }}">{{ i }}</option>
+                                                                                    <option value="{{ i }}"{{ postData.day == i ? ' selected="selected"' }}>{{ i }}</option>
                                                                                 {% endfor %}
                                                                             </select>
                                                                         </div>
@@ -92,7 +101,7 @@
                                                                             <select name="month" class="form-control">
                                                                                 <option value="">-- {% lang global_month = 'Tháng' %} --</option>
                                                                                 {% for i in 1..12 %}
-                                                                                    <option value="{{ i }}">{{ i }}</option>
+                                                                                    <option value="{{ i }}"{{ postData.month == i ? ' selected="selected"' }}>{{ i }}</option>
                                                                                 {% endfor %}
                                                                             </select>
                                                                         </div>
@@ -100,7 +109,7 @@
                                                                             <select name="year" class="form-control">
                                                                                 <option value="">-- {% lang global_year = 'Năm' %} --</option>
                                                                                 {% for i in minBirthYear..maxBirthYear %}
-                                                                                    <option value="{{ i }}">{{ i }}</option>
+                                                                                    <option value="{{ i }}"{{ postData.year == i ? ' selected="selected"' }}>{{ i }}</option>
                                                                                 {% endfor %}
                                                                             </select>
                                                                         </div>
@@ -108,12 +117,12 @@
                                                                 </div>
                                                             </div>
                                                             <div class="form-group">
-                                                                <label class="col-sm-4 control-label">{% lang users_gender = 'Giới tính' %}</label>
+                                                                <label class="col-sm-4 control-label">{% lang user_gender = 'Giới tính' %}</label>
                                                                 <div class="col-sm-8">
                                                                     <select name="gender" class="form-control">
-                                                                        <option value="1">{% lang users_gender_male = 'Nam' %}</option>
-                                                                        <option value="2">{% lang users_gender_female = 'Nữ' %}</option>
-                                                                        <option value="3">{% lang users_gender_others = 'Khác' %}</option>
+                                                                        <option value="1">{% lang user_gender_male = 'Nam' %}</option>
+                                                                        <option value="2"{{ postData.gender == 2 ? ' selected="selected"' }}>{% lang user_gender_female = 'Nữ' %}</option>
+                                                                        <option value="3"{{ postData.gender == 3 ? ' selected="selected"' }}>{% lang user_gender_others = 'Khác' %}</option>
                                                                     </select>
                                                                 </div>
                                                             </div>
@@ -136,17 +145,17 @@
                                                 <div class="row">
                                                     <div class="col-md-8">
                                                         <div class="main-left">
-                                                            <p><strong>*</strong> {% lang global_required = 'Thông tin bắt buộc' %}</p>
+                                                            <p><strong class="text-danger">*</strong> {% lang global_required = 'Thông tin bắt buộc' %}</p>
                                                             <div class="form-group">
-                                                                <label class="col-sm-4 control-label">{% lang user_email = 'Email' %}<strong>*</strong></label>
+                                                                <label class="col-sm-4 control-label">{% lang user_email = 'Email' %}<strong class="text-danger">*</strong></label>
                                                                 <div class="col-sm-8">
-                                                                  <input type="text" class="form-control" placeholder="">
+                                                                  <input type="text" class="form-control" value="">
                                                                 </div>
                                                             </div>
                                                             <div class="form-group">
-                                                                <label class="col-sm-4 control-label">{% lang global_password = 'Mật khẩu' %}<strong>*</strong></label>
+                                                                <label class="col-sm-4 control-label">{% lang global_password = 'Mật khẩu' %}<strong class="text-danger">*</strong></label>
                                                                 <div class="col-sm-8">
-                                                                  <input type="text" class="form-control" placeholder="">
+                                                                  <input type="text" class="form-control" value="">
                                                                 </div>
                                                             </div>
                                                             <div class="form-group">
