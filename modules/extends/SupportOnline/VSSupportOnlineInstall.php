@@ -3,7 +3,7 @@
  * Class VSSupportonlineInstall
  */
 
-class VSSupportonlineInstall extends VSInstaller implements VSInstallerInterface
+class VSSupportOnlineInstall extends VSInstaller implements VSInstallerInterface
 {
     private static $__instance = null;
 
@@ -69,14 +69,15 @@ class VSSupportonlineInstall extends VSInstaller implements VSInstallerInterface
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
     }
 
-    public function createData() {
+    public function createData()
+    {
         $virtualModel = VSModel::getInstance()->load('Virtual');
         $virtualModel->add(array(
-            'virtuals_name' => "Bộ phận hỗ trợ",
-            'virtuals_into' => "Chức năng phân chia nhóm/bộ phận hỗ trợ trực tuyến",
-            'virtuals_class' => "spdepartment",
+            'virtuals_name'         => "Bộ phận hỗ trợ",
+            'virtuals_into'         => "Chức năng phân chia nhóm/bộ phận hỗ trợ trực tuyến",
+            'virtuals_class'        => "spdepartment",
             'virtuals_parent_class' => "Label",
-            'virtuals_status' => 1
-        ),false);
+            'virtuals_status'       => 1,
+        ), false);
     }
 }
