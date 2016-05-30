@@ -25,6 +25,8 @@
 <!-- Fotorama -->
 <link href="{{ PUBLIC_ASSETS_URL }}css/slippry.css" rel="stylesheet">
 <link href="{{ PUBLIC_ASSETS_URL }}js/fotorama/fotorama.css" rel="stylesheet"/>
+
+<script type="text/javascript" src="//s7.addthis.com/js/300/addthis_widget.js#pubid=ra-56fcd4647fbd1d24"></script>
 <!-- main -->
 <link href="{{ PUBLIC_ASSETS_URL }}css/main.css" rel="stylesheet"/>
 <!-- main -->

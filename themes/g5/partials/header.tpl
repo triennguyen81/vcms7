@@ -15,7 +15,7 @@
                         <div class="col-md-7">
                             <div class="form-search">
                                 <input type="text" placeholder="Tìm kiếm sản phẩm..." class="form-control-search">
-                                <button type="submit" name="submit"><img src="{{ PUBLIC_ASSETS_URL }}img/icon-search.png" alt=""></button>
+                                <button type="submit" name="submit"><!-- <img src="{{ PUBLIC_ASSETS_URL }}img/icon-search.png" alt=""> --></button>
                             </div>
                         </div>
                         <div class="col-md-5">

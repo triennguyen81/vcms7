@@ -66,7 +66,7 @@ $(document).ready(function(){
 	});
 });
 	// ---------------- Footer link ----------------
-$(".sidebar-news .title h4").click(function(){
+$(".sidebar-news .title").click(function(){
     $(".content-sidebar-top").toggle();
 });
 $('#menu-main-product').tabify();

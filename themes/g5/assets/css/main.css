@@ -241,12 +241,16 @@ button {
   position: absolute;
   right: 0px;
   top: 0px;
-  background: #c80000;
+  background: url('../img/icon-search.png') no-repeat center;
   border-radius: 0px 5px 5px 0px;
   border: none;
+  width: 36px;
+  height: 36px;
+  background-color: #c80000;
+
 }
-#header .form-search button img{
-  padding: 6px;
+#header .form-search button:hover{
+  background-color: #940000;
 }
 .list-icon-shop{
   display: inline-block;
@@ -735,7 +739,7 @@ button {
 }
 .thumb-box li .content{
   border: 1px solid #c7c7c7;
-  /*margin: 0px 5px;*/
+  margin: 0px 5px;
   padding: 10px;
   position: relative;
 }
@@ -804,6 +808,7 @@ button {
   line-height: 20px;
   text-align: left;
   margin-bottom: 10px;
+  min-height: 40px;
 }
 .item-product-news:hover h5{
   color: #ff0000;
@@ -1138,6 +1143,10 @@ button {
   padding: 10px;
   background: #ff0000;
   cursor: pointer;
+  font-size: 13px;
+  color: #fff;
+  font-weight: 700;
+  text-transform: uppercase;
 }
 .sidebar-news .content-sidebar-top ul{
   padding-bottom: 10px;
@@ -1589,7 +1598,7 @@ button {
   margin-top: 0px;
 }
 .sidebar-news .title h4::after{
-    border-bottom: 39px solid #ff0000;
+    border-bottom: 34px solid #ff0000;
     border-right: 20px solid transparent;
     content: "";
     position: absolute;

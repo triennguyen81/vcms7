@@ -566,8 +566,10 @@ class VSModel
      */
     protected function query($sql, $arrayBindWhere = array())
     {
+
         // Does not allow to query to get schema info
         $sql = str_replace('information_schema.', '', $sql);
+
         if (!defined('VS_ADMIN')) {
             $select = VSString::getFirst($sql, ' ');
             if ($select !== 'SELECT') {

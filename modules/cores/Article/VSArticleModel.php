@@ -282,4 +282,9 @@ class VSArticleModel extends VSModelBackend
         }
         return $articles;
     }
+    public function insertView($id){
+        
+        $sql = "UPDATE vcms_articles SET `articles_view`=`articles_view` + 1 where `articles_id`=" . $id;
+        $result =$this->query($sql);
+    }
 }
