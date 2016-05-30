@@ -610,14 +610,18 @@ class VSModel
      * @param $className (string) - class name to identify model path.
      * @return string - path to model (include file).
      */
-    public static function getModelPath($className = "")
+    public static function getModelPath($className = "", $autoPickType = true)
     {
         $modulePath = VSModule::getPath($className);
         if ($modulePath === false) {
             return false;
         }
 
-        return $modulePath . self::parse($className) . PHP_EXT;
+        if ($autoPickType) {
+            return $modulePath . self::parse($className) . PHP_EXT;
+        }
+
+        return $modulePath . self::parseBackend($className) . PHP_EXT;
     }
 
     private static function __parseCustom($className = "", $callerClass = "")
@@ -673,7 +677,7 @@ class VSModel
         } else {
             // Load main model
             if (is_string($argument)) {
-                $modelPath = self::getModelPath($argument);
+                $modelPath = self::getModelPath($argument, $autoPickType);
                 $loadClass = $autoPickType ? self::parse($argument) : self::parseBackend($argument);
             } else {
                 $callerClass = get_class($argument);
@@ -683,7 +687,7 @@ class VSModel
                 }
 
                 $loadClass = $autoPickType ? self::parse($callerClass) : self::parseBackend($callerClass);
-                $modelPath = self::getModelPath($loadClass);
+                $modelPath = self::getModelPath($loadClass, $autoPickType);
             }
         }
 
