@@ -32,40 +32,43 @@ class VSThemeLoader
         $this->modelProduct  = VSModel::getInstance()->load("Product");
         $this->modelArticle  = VSModel::getInstance()->load("Article");
         $this->modelLabel    = VSModel::getInstance()->load('Label');
+        $this->modelUser     = VSModel::getInstance()->load('User');
         $this->modelFile     = VSFile::getInstance();
     }
 
     public function globalLoad($controller)
     {
-        if (!$controller instanceof VSControllerPublic) {
-            throw new VSException(__METHOD__ . " - This function can be only called from class inherit VSControllerPublic");
-        }
+        if ($controller instanceof VSControllerPublic) {
+            $moduleClass = get_class($controller);
+            $moduleName  = VSModule::parse($moduleClass);
+            // ddd($moduleName);
+            if ($moduleName == 'Product') {
+                $categoryIds = array();
+                $cateProduct = $this->modelCategory->getModuleCategories('Product');
+                array_shift($cateProduct);
 
-        $moduleClass = get_class($controller);
-        $moduleName  = VSModule::parse($moduleClass);
-        // ddd($moduleName);
-        if ($moduleName == 'Product') {
-            $categoryIds = array();
-            $cateProduct = $this->modelCategory->getModuleCategories('Product');
-            array_shift($cateProduct);
+                foreach ($cateProduct as $cate) {
+                    $categoryIds[] = $cate->getId();
+                }
 
-            foreach ($cateProduct as $cate) {
-                $categoryIds[] = $cate->getId();
+                $special   = $this->modelProduct->getProductByLabel('Product', 8);
+                $listFiles = $this->modelFile->getRepresentative('Product', array_keys($special));
+                $listIcons = $this->modelFile->getRepresentative('category_icon', $categoryIds);
+
+                $controller->view->addGlobal('cateProducts', $cateProduct);
+                $controller->view->addGlobal('specials', $special);
+                $controller->view->addGlobal('listFilesSpecials', $listFiles);
+                $controller->view->addGlobal('listIconsCategories', $listIcons);
             }
 
-            $special   = $this->modelProduct->getProductByLabel('Product', 8);
-            $listFiles = $this->modelFile->getRepresentative('Product', array_keys($special));
-            $listIcons = $this->modelFile->getRepresentative('category_icon', $categoryIds);
+            $controller->view->addGlobal('moduleName', $moduleName);
+            $controller->view->addGlobal('minBirthYear', intval(date('Y')) - 100);
+            $controller->view->addGlobal('maxBirthYear', intval(date('Y')) - 1);
 
-            $controller->view->addGlobal('cateProducts', $cateProduct);
-            $controller->view->addGlobal('specials', $special);
-            $controller->view->addGlobal('listFilesSpecials', $listFiles);
-            $controller->view->addGlobal('listIconsCategories', $listIcons);
+            if ($user = $this->modelUser->getUserLogined()) {
+                $controller->view->addGlobal('userLogined', $user);
+            }
         }
-
-        $controller->view->addGlobal('moduleName', $moduleName);
-        $controller->view->addGlobal('minBirthYear', intval(date('Y')) - 100);
-        $controller->view->addGlobal('maxBirthYear', intval(date('Y')) - 1);
     }
 
     public function home($controller)

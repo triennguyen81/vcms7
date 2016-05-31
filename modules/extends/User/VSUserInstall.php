@@ -44,10 +44,10 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
         //table user
             ->addTable('users')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('name')->setVarchar(100)->notNull()->addComment('Tên thành viên')
-            ->addColumn('gender')->setTinyInt(1)->defaultValue(1)->notNull()->addComment('Giới tính: 1-Nam | 2-Nữ')
+            ->addColumn('gender')->setTinyInt(1)->defaultValue(1)->notNull()->addComment('Giới tính: 1-Nam | 2-Nữ | 3-Khác')
             ->addColumn('email')->setVarchar(100)->notNull()->addComment('Email')
             ->addColumn('password')->setVarchar(255)->notNull()->addComment('Mật khẩu')
-            ->addColumn('birthday')->setDateTime()->addComment('Ngày sinh')
+            ->addColumn('birthday')->setDate()->addComment('Ngày sinh')
             ->addColumn('address')->setVarchar(128)->addComment('Địa chỉ')
             ->addColumn('phone')->setVarchar(30)->addComment('Số điện thoại')
             ->addStatus()->addCreatedAt()->addUpdatedAt()

@@ -43,7 +43,7 @@ class VSContactPublicController extends VSControllerPublic
     public function postIndex()
     {
         $code = $this->request->post();
-        ddd($code);
+
         if ($_SESSION['captcha']['code'] == $code['contacts_code']) {
             $postData = $this->validate->run($this->request->post(), array(
                 'contacts_name'    => 'required',
@@ -99,4 +99,3 @@ class VSContactPublicController extends VSControllerPublic
         VSRedirect::to(VSRequest::vs(0));
     }
 }
-

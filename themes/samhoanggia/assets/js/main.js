@@ -70,7 +70,7 @@ $("#click-icon-cart").click(function(){
 
 $('#after').bootstrapNumber();
 $('#input-select').bootstrapNumber();
-$('#menu').tabify();
+// $('#menu').tabify();
 // $('#menu-register').tabify();
 $('#modal_users').on('show.bs.modal', function (event) {
     var button = $(event.relatedTarget) // Button that triggered the modal

@@ -48,6 +48,7 @@ class VSUserPublicController extends VSControllerPublic
         $postData = $this->validate->run($postData,
             array(
                 'name'             => 'required',
+                'email'            => 'required|valid_email',
                 'password'         => 'required|min_len,6',
                 'confirm_password' => 'required|min_len,6',
                 'birthday'         => 'date',
@@ -57,7 +58,13 @@ class VSUserPublicController extends VSControllerPublic
         $listErrors = $this->validate->getErrors($this);
 
         if ($this->request->post('password') != $this->request->post('confirm_password')) {
-            $listErrors[] = $this->lang->t('user_error_confirm_password', 'Mật khẩu nhập lại không khớp.');
+            $listErrors[] = $this->lang->t('user_register_error_confirm_password', 'Mật khẩu nhập lại không khớp.');
+        } else {
+            $postData['password'] = VSPassword::hash($postData['password']);
+        }
+
+        if ($this->model->checkExistEmail($this->request->post('email'))) {
+            $listErrors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
         }
 
         if (!empty($listErrors)) {
@@ -78,7 +85,47 @@ class VSUserPublicController extends VSControllerPublic
             VSRedirect::to(VSRequest::referrer());
         }
 
-        VSSession::set('register_success_message', $this->lang->t('user_register_success', 'Đăng ký tài khoản thành công.'));
+        $this->setMessage($this->lang->t('user_register_success', 'Đăng ký tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+        VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function postLogin()
+    {
+        $postData = $this->validate->run($this->request->post(),
+            array(
+                'email'    => 'required|valid_email',
+                'password' => 'required|min_len,6',
+            )
+        );
+
+        $listErrors = $this->validate->getErrors($this);
+
+        if ($postData !== false) {
+            $user = $this->model->getByEmail($this->request->post('email'));
+
+            if (empty($user)) {
+                $listErrors[] = $this->lang->t('user_login_error_email_not_exist', 'Chưa có thành viên nào được đăng ký bằng email này.');
+            } elseif (!$user->getStatus()) {
+                $listErrors[] = $this->lang->t('user_login_account_disable', 'Tài khoản của bạn đang bị vô hiệu hóa, vui lòng liên hệ với quản trị website để kích hoạt lại.');
+            } elseif (!VSPassword::verify($postData['password'], $user->getPassword())) {
+                $listErrors[] = $this->lang->t('user_login_wrong_password', 'Mật khẩu không đúng. Vui lòng thử lại!');
+            }
+        }
+
+        if (!empty($listErrors)) {
+            VSSession::set('error_login_messages', $listErrors);
+            VSSession::set('post_data', $this->request->post());
+            VSRedirect::to(VSRequest::referrer());
+        }
+
+        $this->model->createLoginedSession($user->getId());
+        $this->setMessage($this->lang->t('user_login_success', 'Đăng nhập thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+        VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function logout()
+    {
+        $this->model->removeLogined();
         VSRedirect::to(VSRequest::referrer());
     }
 }

@@ -34,4 +34,55 @@ class VSUserModel extends VSModelBackend
         return $data;
     }
 
+    public function checkExistEmail($email)
+    {
+        return $this->count($this->_fieldPrefix . "email='$email'");
+    }
+
+    public function getByEmail($email, $status = '')
+    {
+        $where = array($this->_fieldPrefix . 'email' => $email);
+        if ($status != '') {
+            $where = array_merge($where, array($this->_status => $status));
+        }
+        $data = $this->get(array(), $where);
+
+        if (empty($data)) {
+            return false;
+        }
+
+        $user                         = $this->getEntity(current($data));
+        $this->_items[$user->getId()] = $user;
+
+        return $user;
+    }
+
+    public function createLoginedSession($userId = 0)
+    {
+        if (empty($userId)) {
+            VSDebug::logError('Tạo session cho thành viên đăng nhập thất bại do user id rỗng.');
+            return false;
+        }
+
+        VSSession::set($this->_primaryKey, $userId);
+    }
+
+    public function getUserLogined()
+    {
+        $userId = VSSession::get($this->_primaryKey);
+
+        if (empty($userId)) {
+            return false;
+        }
+
+        return $this->getItem($userId);
+    }
+
+    public function removeLogined()
+    {
+        if (VSSession::get($this->_primaryKey)) {
+            VSSession::forget($this->_primaryKey);
+        }
+    }
+
 }

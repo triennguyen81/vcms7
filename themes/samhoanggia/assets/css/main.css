@@ -199,9 +199,9 @@ button {
   color: #017914;
 }
 .head-top-right{
-  display: inline-block;
-  width: 100%;
-  margin-top: 25px;
+    /*display: inline-block;*/
+    width: 100%;
+    margin-top: 25px;
 }
 .head-top-right .hotline{
   float: left;
@@ -232,9 +232,10 @@ button {
   color: #03733b;
 }
 .form-search{
-  display: inline-block;
-  width: 100%;
-  position: relative;
+    display: inline-block;
+    width: 100%;
+    position: relative;
+    margin-top: 5px;
 }
 .form-search input{
   width: 100%;
@@ -305,7 +306,7 @@ button {
 }
 #max-menu-page > ul.lv1 > li:last-child{
   padding-right: 0px;
-  
+
 }
 #max-menu-page > ul.lv1 > li > a{
   font-size: 20px;
@@ -344,7 +345,7 @@ border-radius: 0px 0px 8px 8px;
 #max-menu-page .lv1 > li:hover .lv2 {
   opacity: 1;
   visibility: visible;
-  
+
 }
 #max-menu-page .lv1 > li .lv2 > li{
   /*border-bottom: 1px solid #d5d5d5;*/
@@ -1191,7 +1192,7 @@ border-radius: 0px 0px 8px 8px;
   cursor: pointer;
   border: 1px solid #afafaf;
   border-top-left-radius: 50% !important;
-  border-bottom-left-radius: 50% !important; 
+  border-bottom-left-radius: 50% !important;
 }
 .pagination > li > a::before{
   content: "";
@@ -1211,7 +1212,7 @@ border-radius: 0px 0px 8px 8px;
 .pagination > li.active a::before{
   border: 1px solid #056e22;
   color: #fff;
-  color: #fff;  
+  color: #fff;
 }
 .pagination > li:hover a,
 .pagination > li.active a{
@@ -1311,7 +1312,7 @@ border-radius: 0px 0px 8px 8px;
   margin-right: 20px;
   width: 137px;
   height: 36px;
-  margin-top: 10px; 
+  margin-top: 10px;
   position: relative;
 }
 .main-product-detail ul > li .likenow button{
@@ -1338,7 +1339,7 @@ border-radius: 0px 0px 8px 8px;
   background: url('../img/buynow-pro-detail.png');
   width: 137px;
   height: 36px;
-  margin-top: 10px; 
+  margin-top: 10px;
 }
 .main-product-detail ul > li .likenow a{
   font-size: 14px;
@@ -1463,7 +1464,7 @@ border-radius: 0px 0px 8px 8px;
   left: 22%;
   width: 82%;
   height: 2px;
-  border-top: 1px dashed #d2cdc4;  
+  border-top: 1px dashed #d2cdc4;
 }
 .product-concern .title h4::after{
   content:"";
@@ -1472,7 +1473,7 @@ border-radius: 0px 0px 8px 8px;
   left: 22%;
   width: 82%;
   height: 2px;
-  border-top: 1px dashed #d2cdc4;  
+  border-top: 1px dashed #d2cdc4;
 }
 .product-concern .price-product li:first-child{
   padding-left: 10px;
@@ -1704,7 +1705,7 @@ border-radius: 0px 0px 8px 8px;
 
 .main-system{
   margin-top: 40px;
-  
+
 }
 .main-system .col-md-4{
   margin-bottom: 20px;
@@ -2113,7 +2114,7 @@ border-radius: 0px 0px 8px 8px;
   display: inline-block;
   width: 100%;
   position: relative;
- 
+
 }
 .main-left::before{
   border-right: 1px dashed #bababa;

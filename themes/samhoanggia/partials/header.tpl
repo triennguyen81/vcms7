@@ -10,13 +10,24 @@
                     </section><!-- #logo -->
                 </div>
 
-                <div class="col-md-4 col-md-offset-4">
+                <div class="pull-right">
                     <div class="head-top-right">
                         <div class="hotline">
                             <h5> {{ LANG.t('home_hotline',' Hotline:') }}<span> {{ LANG.t('home_hotline_number',' 0913609199') }}</span></h5>
                         </div>
-                        <div class="register">
+                        <div class="register pull-right">
                             <ul>
+                            {% if userLogined %}
+                                <li>
+                                    <i class="fa fa-user" aria-hidden="true"></i>
+                                    {% lang global_hello = 'Xin chào' %}, <strong class="text-danger">{{ userLogined.getName }}</strong>
+                                </li>
+                                <li>
+                                    <a href="{{ BASE_URL }}user/logout" class="btn" title="{% lang global_logout = 'Thoát' %}">
+                                        <i class="fa fa-sign-out" aria-hidden="true"></i> {% lang global_logout = 'Thoát' %}
+                                    </a>
+                                </li>
+                            {% else %}
                                 <li>
                                     <a class="btn" data-toggle="modal" data-target=".modal-users" data-tab="dang-ky">
                                         <i class="fa fa-unlock" aria-hidden="true"></i> {% lang global_label_register = 'Đăng ký' %}
@@ -27,8 +38,10 @@
                                         <i class="fa fa-lock" aria-hidden="true"></i> {% lang global_label_login = 'Đăng nhập' %}
                                     </a>
                                 </li>
+                            {% endif %}
                             </ul>
                             {% set errorRegisterMessages = SESSION.get('error_register_messages') %}
+                            {% set errorLoginMessages = SESSION.get('error_login_messages') %}
                             {% set postData = SESSION.get('post_data') %}
                             <div id="modal_users"{{ errorRegisterMessages ? ' data-show="true"' }} class="modal fade modal-users" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel">
                                 <div class="modal-dialog modal-lg">
@@ -145,17 +158,25 @@
                                                 <div class="row">
                                                     <div class="col-md-8">
                                                         <div class="main-left">
+                                                        <form method="post" action="{{ BASE_URL }}user/login">
+                                                            {% if errorLoginMessages %}
+                                                                <div class="alert alert-danger" role="alert">
+                                                                {% for err in errorLoginMessages %}
+                                                                    <p>{{ err }}</p>
+                                                                {% endfor %}
+                                                                </div>
+                                                            {% endif %}
                                                             <p><strong class="text-danger">*</strong> {% lang global_required = 'Thông tin bắt buộc' %}</p>
                                                             <div class="form-group">
                                                                 <label class="col-sm-4 control-label">{% lang user_email = 'Email' %}<strong class="text-danger">*</strong></label>
                                                                 <div class="col-sm-8">
-                                                                  <input type="text" class="form-control" value="">
+                                                                    <input name="email" type="text" class="form-control" value="{{ postData.email }}">
                                                                 </div>
                                                             </div>
                                                             <div class="form-group">
                                                                 <label class="col-sm-4 control-label">{% lang global_password = 'Mật khẩu' %}<strong class="text-danger">*</strong></label>
                                                                 <div class="col-sm-8">
-                                                                  <input type="text" class="form-control" value="">
+                                                                    <input name="password" type="password" class="form-control" value="">
                                                                 </div>
                                                             </div>
                                                             <div class="form-group">
@@ -170,8 +191,8 @@
                                                                     <button type="submit" class="btn btn-default">{% lang global_button_login = 'Đăng nhập' %}</button>
                                                                 </div>
                                                             </div>
-                                                        </div>
-                                                    </div>
+                                                        </div><!-- .main-left -->
+                                                    </div><!-- .col-md-8 -->
                                                     <div class="col-md-4">
                                                         {% include 'partials/login_by.tpl' %}
                                                     </div>

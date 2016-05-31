@@ -22,3 +22,4 @@
 <link href="{{ PUBLIC_ASSETS_URL }}css/main.css" rel="stylesheet"/>
 <!-- Reponsive -->
 <link href="{{ PUBLIC_ASSETS_URL }}css/reponsive.css" rel="stylesheet"/>
+<link href="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.css" rel="stylesheet">
