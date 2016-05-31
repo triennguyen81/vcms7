@@ -240,7 +240,7 @@ class VSView
         if (defined('VS_ADMIN')) {
             self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
         } else {
-            self::addGlobal('MODULE_URL', BASE_URL . BASE_INDEX . $baseModule . SLASH);
+            self::addGlobal('MODULE_URL', BASE_URL . $baseModule . SLASH);
 
         }
 
@@ -410,4 +410,3 @@ class VSView
     {
     }
 }
-

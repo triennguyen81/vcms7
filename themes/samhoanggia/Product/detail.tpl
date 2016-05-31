@@ -38,11 +38,10 @@
                                 <div class="buynow">
                                     <a href="">Mua ngay</a>
                                 </div>
-                                {% if productIsLiked and userLogined %}
+                                {% if productIsLiked or userLogined %}
                                 <a href="{{ MODULE_URL }}addObject/User/{{ userLogined.getId }}/{{ data.getId }}" class="likenow">
-                                    <a href="">Yêu thích</a>
-                                    <button><i class="fa fa-heart" aria-hidden="true"></i></button>
-                                </div>
+                                    <label>Yêu thích</label> <span><i class="fa fa-heart" aria-hidden="true"></i></span>
+                                </a>
                                 {% endif %}
                                 <div class="open-cart">
                                     <a href="">Cho vào giỏ hàng <i class="fa fa-shopping-cart" aria-hidden="true"></i></a>

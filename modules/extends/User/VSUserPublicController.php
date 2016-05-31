@@ -78,11 +78,18 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         try {
-            $this->model->add($data);
+            $userId = $this->model->add($data);
         } catch (VSException $e) {
             VSSession::set('error_register_messages', $e->message());
             VSSession::set('post_data', $this->request->post());
             VSRedirect::to(VSRequest::referrer());
+        }
+
+        try {
+            $user = $this->model->getItem($userId);
+            $this->model->createLoginedSession($user->getId());
+        } catch (VSException $e) {
+            VSDebug::logError('Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ' . $this->request->post('email'));
         }
 
         $this->setMessage($this->lang->t('user_register_success', 'Đăng ký tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));

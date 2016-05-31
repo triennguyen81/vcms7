@@ -151,5 +151,13 @@ class VSProductPublicController extends VSControllerPublic
         $productId = intval(VSRequest::vs(4));
 
         $listProductsObjects = $this->model->getByObject($object, $itemId);
+
+        if (!array_key_exists($productId, $listProductsObjects)) {
+            if ($this->modelBackend->addObjects($object, $itemId, array($productId))) {
+                $this->setMessage($this->lang->t('product_add_object_' . strtolower($object), 'Đã thêm sản phẩm vào danh sách yêu thích.'));
+            }
+        }
+
+        VSRedirect::to(VSRequest::referrer());
     }
 }
