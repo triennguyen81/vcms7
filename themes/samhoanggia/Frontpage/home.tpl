@@ -79,7 +79,9 @@
 									<li>{{ LANG.t('home_price',' Giá:') }} <span>{{ special.getPrice | number_format }} {{ LANG.t('home_unit',' VND') }}</span></li>
 								</ul>
 								<div class="buynow">
-									<a href="">Mua ngay</a>
+									<a href="{{ BASE_URL }}cart/add/{{ special.getId }}" title="{% lang cart_buy_now_button_title = 'Mua ngay sản phẩm này' %}">
+										{% lang cart_buy_now = 'Mua ngay' %}
+									</a>
 								</div>
 							</div>
 						</div>

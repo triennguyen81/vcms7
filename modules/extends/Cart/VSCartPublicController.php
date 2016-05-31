@@ -35,9 +35,15 @@ class VSCartPublicController extends VSControllerPublic
         $cart            = VSSession::get('cart');
         $listProduct     = $this->modelProduct->getByIds(array_keys($cart));
         $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
+        $cartTotalPrice  = 0;
+
+        foreach ($cart as $productId => $productAmount) {
+            $cartTotalPrice += ($listProduct[$productId]->getPrice() * $productAmount);
+        }
 
         $this->view->make(array(
             'cart'            => $cart,
+            'cartTotalPrice'  => $cartTotalPrice,
             'listProduct'     => $listProduct,
             'listProductImgs' => $listProductImgs,
         ));

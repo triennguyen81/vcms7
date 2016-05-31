@@ -55,7 +55,7 @@
 							<td><h6>{{ product.getCode }}</h6></td>
 							<td>
 								<div class="form-group">
-									<input id="input-select" class="form-control" type="number" value="1" min="1" max="10" />
+									<input id="input-select" class="form-control" type="number" value="{{ cart[productId] }}" min="1" max="10" />
 								</div>
 							</td>
 							<td>
@@ -78,7 +78,10 @@
 				<div class="price-cart">
 					<div class="open-cart-detail">
 						<div class="see-buy">
-							<a href=""><i class="fa fa-shopping-cart" aria-hidden="true"></i> <span>MUA TIẾP</span></a>
+							<a href="{{ BASE_URL }}" title="{% lang cart_buy_more = 'Mua tiếp' %}">
+								<i class="fa fa-shopping-cart" aria-hidden="true"></i>
+								<span>{% lang cart_buy_more = 'Mua tiếp' %}</span>
+							</a>
 						</div>
 						<div class="bill">
 							<a href=""><i class="fa fa-credit-card" aria-hidden="true"></i> <span>THanh toán đơn hàng</span></a>
@@ -87,7 +90,7 @@
 					<div class="total-cart">
 						<p>tổng cộng</p>
 						<div class="price-total">
-							<h3>10.500 000 VND</h3>
+							<h3>{{ cartTotalPrice | number_format }} VND</h3>
 						</div>
 					</div>
 				</div>
