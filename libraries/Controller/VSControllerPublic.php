@@ -64,7 +64,7 @@ class VSControllerPublic extends VSController
      * show a well-designed error message or something more useful for your users).
      * You can see this in action in action in /core/Application.php -> __construct
      */
-    protected function error404()
+    public function error404()
     {
         if (!$this instanceof VSVirtualPublicController) {
             header('HTTP/1.0 404 Not Found', true, 404);

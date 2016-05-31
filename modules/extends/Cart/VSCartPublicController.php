@@ -25,9 +25,9 @@ class VSCartPublicController extends VSControllerPublic
 
         $this->modelProduct = VSModel::getInstance()->load('Product');
 
-        if (!VSSession::get('cart')) {
-            VSSession::set('cart', array());
-        }
+        /*if (!VSSession::get('cart')) {
+    VSSession::set('cart', array());
+    }*/
     }
 
     public function index()
@@ -62,7 +62,7 @@ class VSCartPublicController extends VSControllerPublic
         }
 
         $amount = VSRequest::vs(3) ? intval(VSRequest::vs(3)) : 1;
-        $cart   = VSSession::get('cart');
+        $cart   = VSCart::get();
 
         if (array_key_exists($productId, $cart)) {
             $cart[$productId] += $amount;
@@ -70,7 +70,7 @@ class VSCartPublicController extends VSControllerPublic
             $cart[$productId] = $amount;
         }
 
-        VSSession::set('cart', $cart);
+        VSCart::set($cart);
 
         if ($amount == 1) {
             VSRedirect::to(VSRequest::vs(0));
@@ -92,13 +92,13 @@ class VSCartPublicController extends VSControllerPublic
             VSRedirect::to(VSRequest::vs(0));
         }
 
-        $cart = VSSession::get('cart');
+        $cart = VSCart::get();
 
         if (array_key_exists($productId, $cart)) {
             unset($cart[$productId]);
         }
 
-        VSSession::set('cart', $cart);
+        VSCart::set($cart);
 
         if (!empty($cart)) {
             $this->setMessage($this->lang->t('cart_remove_product_success', 'Xóa sản phẩm khỏi giỏ hàng thành công.'));
