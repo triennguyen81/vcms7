@@ -29,7 +29,6 @@ $adminLoginStatus = $admin->authenticate();
 
 // Check if module is installed
 $moduleName = VSRequest::vs(0);
-
 if (!VSModule::publicCheck($moduleName) && !empty($moduleName)) {
     // If requested module is not valid for public
     // Check if module is virtual
@@ -41,6 +40,5 @@ if (!VSModule::publicCheck($moduleName) && !empty($moduleName)) {
         VSControllerPublic::getInstance()->error404();
     }
 }
-//echo password_hash("zaracos123", PASSWORD_DEFAULT) . "\n";
-//echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
+
 VSController::getInstance()->load($controllerName, $actionName);

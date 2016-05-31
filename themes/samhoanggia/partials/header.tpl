@@ -191,6 +191,7 @@
                                                                     <button type="submit" class="btn btn-default">{% lang global_button_login = 'Đăng nhập' %}</button>
                                                                 </div>
                                                             </div>
+                                                        </form>
                                                         </div><!-- .main-left -->
                                                     </div><!-- .col-md-8 -->
                                                     <div class="col-md-4">
@@ -224,73 +225,55 @@
                 </div>
                 <div class="col-md-1">
                     <div class="icon-cart" id="click-icon-cart">
-                            <i class="fa fa-shopping-cart" aria-hidden="true"></i>
-                            <span>(3)</span>
+                        <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+                        <span>({{ CART|length }})</span>
                         <div class="content-icon-cart">
                             <div class="title">
                                 <h4>Giỏ hàng của bạn</h4>
                                 <img src="{{ PUBLIC_ASSETS_URL }}img/bor-title-icon-cart.png" alt="">
                             </div>
                             <div class="list-item-icon-cart">
+                            {% for productId,product in CART_LIST_PRODUCT %}
                                 <div class="item-icon-cart">
-                                    <a href=""><img src="{{ PUBLIC_ASSETS_URL }}img/img-item-icon-cart.png" alt=""></a>
+                                    <a href="{{ product.getItemSlug }}" title="{{ product.getTitle }}">
+                                        <img src="{{ CART_PRODUCTS_IMGS[productId].getImageThumbUrl(68, 68, 2) }}" alt="{{ product.getTitle }}">
+                                    </a>
                                     <div class="content-item-icon-cart">
-                                        <a href="">
-                                            <h5>CÁC LOẠI  Nhân Sâm Tươi</h5>
+                                        <a href="{{ product.getItemSlug }}" title="{{ product.getTitle }}">
+                                            <h5>{{ product.getTitle }}</h5>
                                         </a>
-                                        <h3>1 x 3 500 000 VND</h3>
+                                        <h3>{{ CART[productId] }} x {{ product.getPrice | number_format }} VND</h3>
                                     </div>
                                     <div class="button-remove">
-                                        <button>x</button>
+                                        <a href="{{ MODULE_URL }}remove/{{ productId }}" title="{% lang cart_remove_product = 'Bỏ sản phẩm này khỏi giỏ hàng' %}">x</a>
                                     </div>
-                                </div>
-                                <div class="item-icon-cart">
-                                    <a href=""><img src="{{ PUBLIC_ASSETS_URL }}img/img-item-icon-cart.png" alt=""></a>
-                                    <div class="content-item-icon-cart">
-                                        <a href="">
-                                            <h5>CÁC LOẠI  Nhân Sâm Tươi</h5>
-                                        </a>
-                                        <h3>1 x 3 500 000 VND</h3>
-                                    </div>
-                                    <div class="button-remove">
-                                        <button>x</button>
-                                    </div>
-                                </div>
-                                <div class="item-icon-cart">
-                                    <a href=""><img src="{{ PUBLIC_ASSETS_URL }}img/img-item-icon-cart.png" alt=""></a>
-                                    <div class="content-item-icon-cart">
-                                        <a href="">
-                                            <h5>CÁC LOẠI  Nhân Sâm Tươi</h5>
-                                        </a>
-                                        <h3>1 x 3 500 000 VND</h3>
-                                    </div>
-                                    <div class="button-remove">
-                                        <button>x</button>
-                                    </div>
-                                </div>
-                            </div>
+                                </div><!-- .item-icon-cart -->
+                            {% endfor %}
+                            </div><!-- .list-item-icon-cart -->
                             <div class="total-icon-cart">
                                 <div class="pull-left">
-                                    <h4>Tổng giá</h4>
+                                    <h4>{% lang cart_total_price = 'Tổng tiền' %}</h4>
                                 </div>
                                 <div class="pull-right">
-                                    <h3>10.500 000 VND</h3>
+                                    <h3>{{ CART_TOTAL_PRICE | number_format }} VND</h3>
                                 </div>
                             </div>
 
                             <div class="button-click-icon-cart">
                                 <div class="button">
-                                    <a href="">Kiểm tra</a>
+                                    <a href="{{ BASE_URL }}cart" title="{% lang cart_view_list = 'Xem giỏ hàng' %}">Kiểm tra</a>
                                 </div>
                                 <div class="button">
-                                    <a href="">Mua tiếp</a>
+                                    <a href="{{ BASE_URL }}product" title="{% lang product_view_all = 'Xem tất cả sản phẩm' %}">
+                                        {% lang cart_buy_more = 'Mua tiếp' %}
+                                    </a>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                            </div><!-- .button-click-icon-cart -->
+                        </div><!-- .content-icon-cart -->
+                    </div><!-- #click-icon-cart -->
+                </div><!-- .col-md-1 -->
+            </div><!-- .row -->
+        </div><!-- .header-menu -->
     </section>
 </div>
 

@@ -33,7 +33,12 @@
                             <li><p>{{ LANG.t('home_MSP',' MSP:') }}</p><i>:</i> {{data.getCode}}</li>
                             <li><p>Tình trạng</p><i>:</i> Còn hàng</li>
                             <li><p>{{ LANG.t('product_price',' Giá hiện tại:') }}</p><i>:</i> {{ data.getPrice | number_format }}</li>
-                            <li><p>{{ LANG.t('product_number',' Số lượng:') }}</p><div class="form-group"><input id="after" class="form-control" type="number" value="1" min="1" max="10" /></div></li>
+                            <li>
+                                <p>{{ LANG.t('product_number',' Số lượng:') }}</p>
+                                <div class="form-group">
+                                    <input id="input_add_cart" class="form-control" type="number" value="1" min="1" max="10" />
+                                </div>
+                            </li>
                             <li>
                                 <div class="buynow">
                                     <a href="{{ BASE_URL }}cart/add/{{ data.getId }}" title="{% lang cart_buy_now_button_title = 'Mua ngay sản phẩm này' %}">
@@ -46,7 +51,10 @@
                                 </a>
                                 {% endif %}
                                 <div class="open-cart">
-                                    <a href="">Cho vào giỏ hàng <i class="fa fa-shopping-cart" aria-hidden="true"></i></a>
+                                    <a href="" id="add_cart">
+                                        {% lang cart_add = 'Cho vào giỏ hàng' %}
+                                        <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+                                    </a>
                                 </div>
                             </li>
                         </ul>
@@ -54,26 +62,40 @@
                 </div>
             </div>
             <div class="content-detail-product">
-                <ul id="menu">
-                    <li class="active"><a href="#">{{ LANG.t('product_info',' Thông tin sản phẩm') }}</a></li>
-                    <li><a href="#album">{{ LANG.t('product_album',' Hình ảnh sản phẩm') }}</a></li>
-                    <li><a href="#video">{{ LANG.t('product_video',' Video sản phẩm') }}</a></li>
+                <ul id="menu" role="tablist">
+                    <li class="active">
+                        <a href="#thong-tin-san-pham" role="tab" data-toggle="tab">
+                            {{ LANG.t('product_info',' Thông tin sản phẩm') }}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#hinh-anh-san-pham" role="tab" data-toggle="tab">
+                            {{ LANG.t('product_album',' Hình ảnh sản phẩm') }}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#video-san-pham" role="tab" data-toggle="tab">
+                            {{ LANG.t('product_video',' Video sản phẩm') }}
+                        </a>
+                    </li>
                 </ul>
-                <div id="info">
-                    <div class="content">
-                        {{ data.getContent | raw }}
+                <div class="tab-content">
+                    <div id="thong-tin-san-pham" class="tab-pane active">
+                        <div class="content">
+                            {{ data.getContent | raw }}
+                        </div>
                     </div>
-                </div>
-                <div id="album">
-                   <div class="content">
-                        {{ data.getAlbum | raw }}
+                    <div id="hinh-anh-san-pham" class="tab-pane">
+                       <div class="content">
+                            {{ data.getAlbum | raw }}
+                        </div>
                     </div>
-                </div>
-                <div id="video">
-                   <div class="content">
-                        {{ data.getVideo | raw }}
+                    <div id="video-san-pham" class="tab-pane">
+                       <div class="content">
+                            {{ data.getVideo | raw }}
+                        </div>
                     </div>
-                </div>
+                </div><!-- .tab-content -->
             </div>
         </section>
         <div class="product-concern">
@@ -129,6 +151,14 @@ $(document).ready(function(){
 
     $('#policy >h3').click(function(){
         $(this).parent().find('.editor').slideToggle(300);
+    });
+
+    $('#input_add_cart').bootstrapNumber();
+
+    $('#add_cart').click(function(e){
+        e.preventDefault();
+
+        location.href = '{{ BASE_URL }}cart/add/{{ data.getId }}/' + $('#input_add_cart').val();
     });
 });
 </script>

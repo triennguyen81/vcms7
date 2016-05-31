@@ -24,15 +24,11 @@ class VSCartPublicController extends VSControllerPublic
         parent::__construct();
 
         $this->modelProduct = VSModel::getInstance()->load('Product');
-
-        /*if (!VSSession::get('cart')) {
-    VSSession::set('cart', array());
-    }*/
     }
 
     public function index()
     {
-        $cart            = VSSession::get('cart');
+        $cart            = VSCart::get();
         $listProduct     = $this->modelProduct->getByIds(array_keys($cart));
         $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
         $cartTotalPrice  = 0;
@@ -105,5 +101,30 @@ class VSCartPublicController extends VSControllerPublic
         }
 
         VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function postUpdateAmount()
+    {
+        $postData = $this->request->post();
+
+        if (isset($postData['hd_product_id']) && !empty($postData['hd_product_id'])) {
+            $cart = VSCart::get();
+
+            foreach ($postData['hd_product_id'] as $k => $productId) {
+                if (isset($postData['product_amount'][$k]) && empty($postData['product_amount'][$k])) {
+                    $postData['product_amount'][$k] = 1;
+                }
+
+                if (array_key_exists($productId, $cart) && isset($postData['product_amount'][$k])) {
+                    $cart[$productId] = $postData['product_amount'][$k];
+                }
+            }
+
+            VSCart::set($cart);
+
+            $this->setMessage($this->lang->t('cart_update_product_amount_success', "Cập nhập số lượng sản phẩm trong giỏ hàng thành công."));
+        }
+
+        VSRedirect::to(VSRequest::vs(0));
     }
 }

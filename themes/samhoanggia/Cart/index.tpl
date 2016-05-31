@@ -26,6 +26,7 @@
 
 			<div class="info-cart">
 			{% if listProduct is not empty %}
+				<form method="post" action="{{ MODULE_URL }}updateAmount">
 				<table class="table table-bordered">
 					<thead>
 						<tr>
@@ -44,7 +45,7 @@
 						<tr>
 							<th scope="row">
 								<div class="item-info-product">
-									<a href="{{ product.getItemSlug }}">
+									<a href="{{ product.getItemSlug }}" title="{{ product.getTitle }}">
 										<div class="image">
 											<img src="{{ listProductImgs[productId].getImageThumbUrl(115, 115, 2) }}" alt="{{ product.getTitle }}">
 										</div>
@@ -55,7 +56,8 @@
 							<td><h6>{{ product.getCode }}</h6></td>
 							<td>
 								<div class="form-group">
-									<input id="input-select" class="form-control" type="number" value="{{ cart[productId] }}" min="1" max="10" />
+									<input name="product_amount[]" class="form-control input_product_amount" type="number" value="{{ cart[productId] }}" min="1" max="10" />
+									<input type="hidden" name="hd_product_id[]" value="{{ productId }}">
 								</div>
 							</td>
 							<td>
@@ -77,23 +79,27 @@
 				</table>
 				<div class="price-cart">
 					<div class="open-cart-detail">
-						<div class="see-buy">
-							<a href="{{ BASE_URL }}" title="{% lang cart_buy_more = 'Mua tiếp' %}">
-								<i class="fa fa-shopping-cart" aria-hidden="true"></i>
-								<span>{% lang cart_buy_more = 'Mua tiếp' %}</span>
-							</a>
-						</div>
-						<div class="bill">
-							<a href=""><i class="fa fa-credit-card" aria-hidden="true"></i> <span>THanh toán đơn hàng</span></a>
-						</div>
+						<button class="btn btn-lg btn-success" type="submit">
+							<i class="fa fa-refresh" aria-hidden="true"></i>
+							{% lang cart_update_amount = 'Cập nhật số lượng' %}
+						</button>
+						<a href="{{ BASE_URL }}" title="{% lang cart_buy_more = 'Mua tiếp' %}" class="buy_more btn">
+							<i class="fa fa-shopping-cart" aria-hidden="true"></i>
+							<span>{% lang cart_buy_more = 'Mua tiếp' %}</span>
+						</a>
+						<a class="bill btn" href="" title="{% lang order_checkout = 'Thanh toán đơn hàng' %}">
+							<i class="fa fa-credit-card" aria-hidden="true"></i>
+							<span>{% lang order_checkout = 'Thanh toán đơn hàng' %}</span>
+						</a>
 					</div>
 					<div class="total-cart">
-						<p>tổng cộng</p>
+						<p>{% lang cart_total_price = 'Tổng tiền' %}</p>
 						<div class="price-total">
 							<h3>{{ cartTotalPrice | number_format }} VND</h3>
 						</div>
 					</div>
-				</div>
+				</div><!-- .price-cart -->
+				</form>
 			{% endif %}
 			</div><!-- .info-cart -->
 		</section>
@@ -104,6 +110,8 @@
 {% block custom_js %}
 <script type="text/javascript">
 $(document).ready(function(){
+	$('.input_product_amount').bootstrapNumber();
+
 	{% if listProduct is empty %}
 		swal('{% lang global_notice = "Thông báo" %}', '{% lang cart_empty = "Giỏ hàng rỗng!" %}', 'info');
 	{% endif %}

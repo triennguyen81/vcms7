@@ -68,8 +68,6 @@ $("#click-icon-cart").click(function(){
     $(".content-icon-cart").toggle();
 });
 
-$('#after').bootstrapNumber();
-$('#input-select').bootstrapNumber();
 // $('#menu').tabify();
 // $('#menu-register').tabify();
 $('#modal_users').on('show.bs.modal', function (event) {

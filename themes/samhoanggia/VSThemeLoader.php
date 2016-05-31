@@ -68,6 +68,20 @@ class VSThemeLoader
             if ($user = $this->modelUser->getUserLogined()) {
                 $controller->view->addGlobal('userLogined', $user);
             }
+
+            $cart            = VSCart::get();
+            $listProduct     = $this->modelProduct->getByIds(array_keys($cart));
+            $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
+            $cartTotalPrice  = 0;
+
+            foreach ($cart as $productId => $productAmount) {
+                $cartTotalPrice += ($listProduct[$productId]->getPrice() * $productAmount);
+            }
+
+            $controller->view->addGlobal('CART', $cart);
+            $controller->view->addGlobal('CART_TOTAL_PRICE', $cartTotalPrice);
+            $controller->view->addGlobal('CART_LIST_PRODUCT', $listProduct);
+            $controller->view->addGlobal('CART_PRODUCTS_IMGS', $listProductImgs);
         }
     }
 
