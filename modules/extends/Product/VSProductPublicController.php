@@ -29,8 +29,9 @@ class VSProductPublicController extends VSControllerPublic
     {
         parent::__construct();
 
-        $this->model         = VSModel::getInstance()->load("Product");
-        $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        $this->model         = VSModel::getInstance()->load($this);
+        $this->modelBackend  = VSModel::getInstance()->load($this, '', '', false);
+        $this->categoryModel = VSModel::getInstance()->load('Category');
         $this->modelLabel    = VSModel::getInstance()->load('Label');
         $this->modelFile     = VSFile::getInstance();
 
@@ -42,19 +43,19 @@ class VSProductPublicController extends VSControllerPublic
 
     public function index()
     {
-        $listProduct = $this->model->getAll();
+        $listProduct      = $this->model->getAll();
         $listFilesProduct = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
-        $keys       = array_merge(array_keys($newests), array_keys($promotions), array_keys($sales));
-        $listFiles  = $this->modelFile->getRepresentative('product', $keys);
+        $keys             = array_merge(array_keys($newests), array_keys($promotions), array_keys($sales));
+        $listFiles        = $this->modelFile->getRepresentative('product', $keys);
 
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_public_nav"));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_public_nav"));
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Sản phẩm'));
         $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'sản phẩm, san pham, shop online'));
         $this->view->make(array(
-            'listFiles'  => $listFiles,
-            'listProduct'=> $listProduct,
-            'listFilesProduct'=> $listFilesProduct,
+            'listFiles'        => $listFiles,
+            'listProduct'      => $listProduct,
+            'listFilesProduct' => $listFilesProduct,
         ));
     }
 
@@ -103,7 +104,7 @@ class VSProductPublicController extends VSControllerPublic
 
     public function detail()
     {
-        $id = $this->request->vs(2);
+        $id = intval($this->request->vs(2));
 
         try {
             $data = $this->model->getItem($id);
@@ -112,14 +113,12 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         try {
-
             $listCate        = $data->getCategories();
             $cate            = end($listCate);
             $catePath        = $this->categoryModel->getPath($cate->getId());
             $relatedProducts = $this->model->getByCategory(array($cate->getId()), VSSetting::s('product_related_limit', 24), $id);
             $ids             = array_merge(array_keys($relatedProducts), array($id));
             $listFiles       = VSFile::getInstance()->getRepresentative('product', $ids);
-            $listMadeIn      = $this->modelLabel->getLabelChildren(10); // Label xuat xu
 
             if (count($catePath) > 1) {
                 array_shift($catePath);
@@ -129,7 +128,7 @@ class VSProductPublicController extends VSControllerPublic
                 $this->view->addNav($c->getTitle(), $c->getPath());
             }
 
-            $this->view->setTitleTag($data->getTitleTag() . $this->lang->t('global_title_tag_suffix', ' | Vina Rèm'));
+            $this->view->setTitleTag($data->getTitleTag());
             $this->view->setMetaDescription($data->getMetaDescription());
             $this->view->setMetaKeyword($data->getMetaKeyword() ? $data->getMetaKeyword() : $data->getTitle());
             $this->view->addGlobal('pageCategory', $cate);
@@ -137,7 +136,6 @@ class VSProductPublicController extends VSControllerPublic
                 'data'            => $data,
                 'listFiles'       => $listFiles,
                 'relatedProducts' => $relatedProducts,
-                'listMadeIn'      => $listMadeIn,
             ));
 
         } catch (VSException $e) {
@@ -146,49 +144,12 @@ class VSProductPublicController extends VSControllerPublic
         }
     }
 
-    public function getRecent($categoryId = 0, $limit = 15)
+    public function addObject()
     {
+        $object    = VSRequest::vs(2);
+        $itemId    = VSRequest::vs(3);
+        $productId = intval(VSRequest::vs(4));
 
-        if (empty($limit)) {
-
-            $limit = VSSetting::s('product_recent_limit', 15);
-
-        }
-
-        $limit = intval($limit);
-
-        $where = array(
-
-            $this->_fieldPrefix . 'lang'   => $this->__lang->getLanguage()->getCode(),
-
-            $this->_fieldPrefix . 'status' => 1,
-
-        );
-
-        // $categoryId = intval($categoryId);
-
-        // if(!empty($categoryId)) {
-
-        //     $where[$this->_fieldPrefix.'categories_id'] = $categoryId;
-
-        // }
-
-        $data = $this->get(array(), $where, "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,' . $limit);
-
-        $products = array();
-
-        foreach ($data as $k => $v) {
-
-            $item = clone $this->_entity->init($v);
-
-            $products[$item->getId()] = $item;
-
-        }
-
-        $this->_items = array_merge($products, $this->_items);
-
-        return $products;
-
+        $listProductsObjects = $this->model->getByObject($object, $itemId);
     }
-
 }

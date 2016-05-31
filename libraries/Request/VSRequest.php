@@ -627,7 +627,7 @@ class VSRequest implements VSInterfaceLibrary
      */
     public static function referrer($default = null)
     {
-        return static::server('HTTP_REFERRER', $default);
+        return static::server('HTTP_REFERER', $default);
     }
 
     /**

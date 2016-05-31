@@ -2,7 +2,7 @@
 {% block header %}{{ LANG.t('banner_index_header',"Banner") }} {% endblock %}
 {% block body %}
 {% hasperm 'banner/add' 'banner/edit' %}
-<div class="col-md-6">
+<div class="col-md-5">
     <hasperm>
     <!-- Default box -->
     <div class="box">
@@ -47,7 +47,7 @@
     </hasperm>
 </div>
 {% endperm %}
-<div class="col-md-6">
+<div class="col-md-7">
     <form action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box">
         <div class="box-header">

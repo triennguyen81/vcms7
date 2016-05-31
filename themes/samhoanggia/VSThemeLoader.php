@@ -78,7 +78,7 @@ class VSThemeLoader
             array_shift($cateFactory); // remove root cate
 
             $listFilesFactory     = $this->modelFile->getRepresentative('Category', array_keys($cateFactory));
-            $special              = $this->modelProduct->getProductByLabel('Product', 6, VSSetting::s('home_product_limit', 4));
+            $special              = $this->modelProduct->getProductByLabel('Product', 4, VSSetting::s('home_product_limit', 4));
             $listFilesSpecials    = $this->modelFile->getRepresentative('Product', array_keys($special));
             $recentArticles       = $this->modelArticle->virtualFilters(array('news'))->getRecent(VSSetting::s('news_home_limit', 3));
             $newsCate             = $this->modelArticle->getByCategory(array(19), 3);
@@ -101,6 +101,26 @@ class VSThemeLoader
             ));
         } else {
             $controller->error404();
+        }
+    }
+
+    private __initProductDetail($controller)
+    {
+        $id = intval($this->request->vs(2));
+
+        if ($user = $this->modelUser->getUserLogined()) {
+            $listProductLike = $this->model->getByObject('User', $user->getId());
+
+            if (array_key_exists(VSRequest::vs(2), $listProductLike)) {
+                $controller->view->addGlobal('productIsLiked', 1);
+            }
+        }
+    }
+
+    public function detail($controller)
+    {
+        if ($controller instanceof VSProductPublicController) {
+            $this->__initProductDetail($controller);
         }
     }
 }

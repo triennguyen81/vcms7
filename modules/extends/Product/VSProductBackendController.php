@@ -79,7 +79,6 @@ class VSProductBackendController extends VSControllerBackend
 
         $paging = $this->model->getPagingElements();
 
-        $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/index', array(
             'list'          => $list,
             'categories'    => $categories,
@@ -215,6 +214,7 @@ class VSProductBackendController extends VSControllerBackend
         array_shift($listLabel); // remove root label
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
+        $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
             'categories' => $categories,
             'labels'     => $listLabel,
