@@ -233,7 +233,7 @@
                             </div>
                             <div class="list-item-icon-cart">
                                 <div class="item-icon-cart">
-                                    <a href=""><img src="img/img-item-icon-cart.png" alt=""></a>
+                                    <a href=""><img src="{{ PUBLIC_ASSETS_URL }}img/img-item-icon-cart.png" alt=""></a>
                                     <div class="content-item-icon-cart">
                                         <a href="">
                                             <h5>CÁC LOẠI  Nhân Sâm Tươi</h5>
@@ -245,7 +245,7 @@
                                     </div>
                                 </div>
                                 <div class="item-icon-cart">
-                                    <a href=""><img src="img/img-item-icon-cart.png" alt=""></a>
+                                    <a href=""><img src="{{ PUBLIC_ASSETS_URL }}img/img-item-icon-cart.png" alt=""></a>
                                     <div class="content-item-icon-cart">
                                         <a href="">
                                             <h5>CÁC LOẠI  Nhân Sâm Tươi</h5>
@@ -257,7 +257,7 @@
                                     </div>
                                 </div>
                                 <div class="item-icon-cart">
-                                    <a href=""><img src="img/img-item-icon-cart.png" alt=""></a>
+                                    <a href=""><img src="{{ PUBLIC_ASSETS_URL }}img/img-item-icon-cart.png" alt=""></a>
                                     <div class="content-item-icon-cart">
                                         <a href="">
                                             <h5>CÁC LOẠI  Nhân Sâm Tươi</h5>

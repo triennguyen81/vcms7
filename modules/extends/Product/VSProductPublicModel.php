@@ -122,6 +122,37 @@ class VSProductPublicModel extends VSModelPublic
         return $item;
     }
 
+    public function getByIds($listProductIds = array())
+    {
+        if (empty($listProductIds)) {
+            return array();
+        }
+
+        foreach ($listProductIds as $k => $id) {
+            if (empty($id)) {
+                unset($listProductIds[$k]);
+                continue;
+            }
+
+            $listProductIds[$k] = intval($id);
+        }
+
+        $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
+        'WHERE ' . $this->_fieldPrefix . 'status=1 ' .
+        'AND ' . $this->_primaryKey . 'IN (' . implode(',', $listProductIds) . ') ' .
+        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+
+        $list = $this->query($sql);
+        $data = array();
+
+        foreach ($data as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $this->_items[$item->getId()] = $item;
+        }
+
+        return $data;
+    }
+
     public function getAll($active = false)
     {
         $elements = array();
@@ -254,4 +285,3 @@ class VSProductPublicModel extends VSModelPublic
     }
 
 }
-

@@ -104,15 +104,15 @@ class VSThemeLoader
         }
     }
 
-    private __initProductDetail($controller)
+    private function __initProductDetail($controller)
     {
-        $id = intval($this->request->vs(2));
+        $id = intval(VSRequest::vs(2));
 
         if ($user = $this->modelUser->getUserLogined()) {
-            $listProductLike = $this->model->getByObject('User', $user->getId());
+            $listProductLike = $this->modelProduct->getByObject('User', $user->getId());
 
-            if (array_key_exists(VSRequest::vs(2), $listProductLike)) {
-                $controller->view->addGlobal('productIsLiked', 1);
+            if (!array_key_exists($id, $listProductLike)) {
+                $controller->view->addGlobal('productNotLike', 1);
             }
         }
     }

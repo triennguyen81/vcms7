@@ -36,9 +36,11 @@
                             <li><p>{{ LANG.t('product_number',' Số lượng:') }}</p><div class="form-group"><input id="after" class="form-control" type="number" value="1" min="1" max="10" /></div></li>
                             <li>
                                 <div class="buynow">
-                                    <a href="">Mua ngay</a>
+                                    <a href="{{ BASE_URL }}cart/add/{{ data.getId }}" title="{% lang cart_buy_now_button_title = 'Mua ngay sản phẩm này' %}">
+                                        {% lang cart_buy_now = 'Mua ngay' %}
+                                    </a>
                                 </div>
-                                {% if productIsLiked or userLogined %}
+                                {% if productNotLike and userLogined %}
                                 <a href="{{ MODULE_URL }}addObject/User/{{ userLogined.getId }}/{{ data.getId }}" class="likenow">
                                     <label>Yêu thích</label> <span><i class="fa fa-heart" aria-hidden="true"></i></span>
                                 </a>
