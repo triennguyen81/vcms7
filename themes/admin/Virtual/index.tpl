@@ -37,13 +37,13 @@
             <div class="form-group">
                 <label>{% lang virtual_status = "Trạng thái" %}</label>
                 <div class="radio">
-                    <label>
-                        <input type="radio" name="virtuals_status" value="1"{{ data.getStatus ? 'checked="checked"' }} /> {% lang global_enable = "Kích hoạt" %}
+                    <label class="no-padding">
+                        <input type="radio" name="virtuals_status" value="1"{{ data.getStatus ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
                     </label>
                 </div>
                 <div class="radio">
-                    <label>
-                        <input type="radio" name="virtuals_status" value="0"{{ data.getStatus ? 'checked="checked"' }} /> {% lang global_disable = "Vô hiệu hóa" %}
+                    <label class="no-padding">
+                        <input type="radio" name="virtuals_status" value="0"{{ data.getStatus ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
                     </label>
                 </div>
             </div>

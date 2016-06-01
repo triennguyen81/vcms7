@@ -6,7 +6,7 @@ require_once VS_VENDOR_PATH . 'captcha' . DS . 'captcha' . PHP_EXT;
 
 class VSCaptcha
 {
-     private static $__instance  = null;
+    private static $__instance = null;
 
     public static function getInstance()
     {
@@ -17,8 +17,8 @@ class VSCaptcha
         return self::$__instance;
     }
 
-    public static function createCaptcha(){
-       return simple_php_captcha();
-       
+    public static function createCaptcha()
+    {
+        return simple_php_captcha();
     }
 }

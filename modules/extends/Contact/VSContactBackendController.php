@@ -39,7 +39,7 @@ class VSContactBackendController extends VSControllerBackend
         $this->view->make(array(
             'items'          => $this->model->getAll(),
             'companyName'    => $this->publicLang->t('global_company_name'),
-            'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_public_content', 'Noi dung lien he')),
+            'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Nội dung trang liên hệ')),
             'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
         ));
     }

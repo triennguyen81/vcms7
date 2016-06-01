@@ -46,3 +46,6 @@ allow from all
 <Files vsadmin.php>
 allow from all
 </Files>
+<Files captcha.php>
+allow from all
+</Files>

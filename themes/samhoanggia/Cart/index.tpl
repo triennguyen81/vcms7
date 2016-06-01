@@ -1,9 +1,6 @@
 {% extends 'layout.tpl' %}
 
 {% block custom_css %}
-<style type="text/css">
-
-</style>
 {% endblock custom_css %}
 
 {% block body %}
@@ -16,13 +13,7 @@
 			</div>
 		</div>
 		<section class="container">
-			<div id="breadcrumb">
-				<ul class="list breadcrumb">
-					<li><a href=""><i class="fa fa-home"></i></a></li>
-					<li>Giỏ hàng</li>
-				</ul>
-				<div class="clearfix"></div>
-			</div><!-- #breadcrumb -->
+			{% include 'partials/breadcrumb.tpl' %}
 
 			<div class="info-cart">
 			{% if listProduct is not empty %}
@@ -87,7 +78,7 @@
 							<i class="fa fa-shopping-cart" aria-hidden="true"></i>
 							<span>{% lang cart_buy_more = 'Mua tiếp' %}</span>
 						</a>
-						<a class="bill btn" href="" title="{% lang order_checkout = 'Thanh toán đơn hàng' %}">
+						<a class="bill btn" href="{{ BASE_URL }}order" title="{% lang order_checkout = 'Thanh toán đơn hàng' %}">
 							<i class="fa fa-credit-card" aria-hidden="true"></i>
 							<span>{% lang order_checkout = 'Thanh toán đơn hàng' %}</span>
 						</a>

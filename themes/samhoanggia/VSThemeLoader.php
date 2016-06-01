@@ -118,6 +118,20 @@ class VSThemeLoader
         }
     }
 
+    private function __initOrderIndex($controller)
+    {
+        $listCheckoutType = $this->modelArticle->getByVirtual(array('CheckoutType'));
+
+        $controller->view->addGlobal('listCheckoutType', $listCheckoutType);
+    }
+
+    public function index($controller)
+    {
+        if ($controller instanceof VSOrderPublicController) {
+            $this->__initOrderIndex($controller);
+        }
+    }
+
     private function __initProductDetail($controller)
     {
         $id = intval(VSRequest::vs(2));

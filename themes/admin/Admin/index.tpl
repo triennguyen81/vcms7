@@ -46,10 +46,22 @@
                         {% endif %}
                         </hasperm>
                     </td>
-                    <td><hasperm><a href="{{ MODULE_URL }}edit/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></hasperm></td>
+                    <td>
+                        <hasperm>
+                            <a href="{{ MODULE_URL }}edit/{{ row.getId }}">
+                                <i class="fa fa-2x fa-edit">&nbsp;</i>
+                            </a>
+                        </hasperm>
+                    </td>
                     {% endperm %}
                     {% hasperm 'nolock' 'admin/delete' %}
-                    <td><hasperm><a href="javascript:confirmDelete('{% lang noedit admin_confirm_delete = 'Bạn có thật sự muốn xóa?' %} = '{{ MODULE_URL }}delete/{{ row.getId }}')"><i class="text-red fa fa-2x fa-close">&nbsp;</i></a></hasperm></td>
+                    <td>
+                        <hasperm>
+                            <a data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
+                                <i class="text-red fa fa-2x fa-close">&nbsp;</i>
+                            </a>
+                        </hasperm>
+                    </td>
                     {% endperm %}
                 </tr>
                 {% endfor %}
@@ -60,7 +72,8 @@
     <!-- /.box -->
     </div>
 {% include 'Admin/form.tpl' %}
-{% endblock %}
+{% endblock body %}
+
 {% block custom_js %}
 {% if edit or error %}
 <script type="text/javascript">
@@ -68,6 +81,7 @@ $('#frm-admin').modal('show');
 </script>
 {% endif %}
 {% include 'partials/setStatus.tpl' %}
+{% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {

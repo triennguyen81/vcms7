@@ -23,11 +23,12 @@ class VSContactPublicController extends VSControllerPublic
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Liên hệ'));
         $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'liên hệ, lien he'));
 
-        $_SESSION['captcha'] = $this->captcha->createCaptcha();
+        $captcha = $this->captcha->createCaptcha();
+        VSSession::set('captcha', $captcha);
 
         $this->view->make(array(
-            'contact_content' => VSLanguagePublic::getInstance()->t('contact_content'),
-            'captcha'         => $_SESSION['captcha']['image_src'],
+            'contactContent' => VSLanguagePublic::getInstance()->t('contact_content'),
+            'captcha'        => $captcha['image_src'],
         ));
     }
 
@@ -35,9 +36,10 @@ class VSContactPublicController extends VSControllerPublic
     {
         $this->captcha = VSCaptcha::getInstance();
 
-        $_SESSION['captcha'] = $this->captcha->createCaptcha();
+        $captcha = $this->captcha->createCaptcha();
+        VSSession::set('captcha', $captcha);
 
-        echo "<img src='" . $_SESSION['captcha']['image_src'] . "'/>";
+        echo "<img src='" . $captcha['image_src'] . "'/>";
     }
 
     public function postIndex()
@@ -53,7 +55,8 @@ class VSContactPublicController extends VSControllerPublic
                 'contacts_content' => 'required',
             ));
 
-            $_SESSION['captcha'] = $this->captcha->createCaptcha();
+            $captcha = $this->captcha->createCaptcha();
+            VSSession::set('captcha', $captcha);
 
             if ($postData === false) {
                 $this->setErrors($this->validate->getErrors($this));
@@ -81,7 +84,7 @@ class VSContactPublicController extends VSControllerPublic
 
                 $this->view->render('Contact/index', array(
                     'contact' => $this->model->getEntity($this->request->post()),
-                    'captcha' => $_SESSION['captcha']['image_src'],
+                    'captcha' => $captcha['image_src'],
                 ));
 
                 return;
@@ -92,7 +95,7 @@ class VSContactPublicController extends VSControllerPublic
 
             $this->view->render('Contact/index', array(
                 'contact' => $this->model->getEntity($this->request->post()),
-                'captcha' => $_SESSION['captcha']['image_src'],
+                'captcha' => $captcha['image_src'],
             ));
         }
 

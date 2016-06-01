@@ -37,10 +37,10 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Đơn hàng', 'order')->setIcon('product-hunt');
-            // ->addMenu('Danh mục', 'category/index/product')->setIcon('angle-right')
-            // ->addMenu('Danh sách', 'product/index')->setIcon('angle-right')
-            // ->addMenu('Thuộc tính đơn giản', 'productproperties')->setIcon('angle-right');
+        $this->addMenu('Đơn hàng', 'order')->setIcon('credit-card');
+        // ->addMenu('Danh mục', 'category/index/product')->setIcon('angle-right')
+        // ->addMenu('Danh sách', 'product/index')->setIcon('angle-right')
+        // ->addMenu('Thuộc tính đơn giản', 'productproperties')->setIcon('angle-right');
         // Adding settings
 
         // Table schema

@@ -12,21 +12,28 @@
             <h3>{{ LANG.t('contact-title_name',' liên hệ ') }}</h3>
         </div>
     </div>
-{% include 'partials/breadcrumb.tpl' %}
 	<div class="container">
-
+		{% include 'partials/breadcrumb.tpl' %}
 		<div class="contact">
-			<div class="maps-contact" id="map_canvas">
+			<div class="maps-contact" id="map_canvas"></div>
 
-			</div>
 			<div class="form-contact">
 				<div class="row">
 					<div class="col-md-6">
 						<h4>{{ LANG.t('contact_title',' thông tin liên hệ ') }}</h4>
-						<p>{{ LANG.t('contact_info',' Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim inventore veritatis ') }}</p>
-						<h5><img src="{{ PUBLIC_ASSETS_URL }}img/img-icon-home.png" alt="">{{ LANG.t('contact_address',' Số Số M09, Tổ 1, Khu dân cư Gia Hòa, Khu phố 6, đường số 9, phường Phước Long B, Quận 9, TP.HCM ') }}</h5>
-						<h5><img src="{{ PUBLIC_ASSETS_URL }}img/img-icon-phone.png" alt="">{{ LANG.t('contact_phone',' (08)35127788 ') }}</h5>
-						<h5><img src="{{ PUBLIC_ASSETS_URL }}img/img-icon-mail.png" alt="">{{ LANG.t('contact_mail',' samhoanggia@gmail.com ') }}</h5>
+						<p>{{ contactContent | raw }}</p>
+						<h5>
+							<img src="{{ PUBLIC_ASSETS_URL }}img/img-icon-home.png" alt="Địa chỉ">
+							{{ LANG.t('contact_address',' Số Số M09, Tổ 1, Khu dân cư Gia Hòa, Khu phố 6, đường số 9, phường Phước Long B, Quận 9, TP.HCM ') }}
+						</h5>
+						<h5>
+							<img src="{{ PUBLIC_ASSETS_URL }}img/img-icon-phone.png" alt="Điện thoại">
+							{{ LANG.t('contact_phone',' (08)35127788 ') }}
+						</h5>
+						<h5>
+							<img src="{{ PUBLIC_ASSETS_URL }}img/img-icon-mail.png" alt="Email">
+							{{ LANG.t('contact_mail',' samhoanggia@gmail.com ') }}
+						</h5>
 					</div>
 					<div class="col-md-6">
                         <form action="{{ BASE_URL }}contact"  method="post" class="form">
@@ -49,7 +56,7 @@
 							<div class="row">
 								<div class="form-group col-md-6 col-sm-6">
 									<div id="img_cap">
-										<img src="{{captcha}}">
+										<img src="{{ captcha }}" alt="Mã chống spam">
 									</div>
 									<a id="reload">Tạo mới</a>
 								</div>
@@ -105,15 +112,12 @@
 {% endblock body %}
 
 {% block custom_js %}
-<script type="text/javascript" src="http://maps.google.com/maps/api/js?sensor=false"></script>
+<script src="http://maps.google.com/maps/api/js?sensor=false" type="text/javascript"></script>
 <script type="text/javascript">
 $(document).ready(function(){
-	{% if success or error %}
-    	$("#myModal").modal();
-    {% endif %}
 
     $("#reload").click(function(){
-	    $.get("{{BASE_URL}}contact/captcha", function(data, status){
+	    $.get("{{ BASE_URL }}contact/captcha", function(data, status){
 			$('#img_cap').html(data);
 	        // alert("Data: " + data + "\nStatus: " + status);
 	    });
@@ -127,7 +131,7 @@ $('body').ready(function(){
 // Script map
 var geocoder;
 var map;
-var address ="{{ LANG.t('contact_gmap_address','sjahdjskl') }}";
+var address ="{{ LANG.t('contact_gmap_address','Số Số M09, Tổ 1, Khu dân cư Gia Hòa, Khu phố 6, đường số 9, Phường Phước Long B, Quận 9, TP.HCM') }}";
 
 function initialize() {
     geocoder = new google.maps.Geocoder();

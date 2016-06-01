@@ -142,7 +142,6 @@
 {% endblock body %}
 
 {% block custom_js %}
-{% include 'partials/sidebar_js.tpl' %}
 <script type="text/javascript">
 $(document).ready(function(){
     $('#content-product >h3').click(function(){
