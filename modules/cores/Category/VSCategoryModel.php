@@ -353,12 +353,6 @@ class VSCategoryModel extends VSCategory
         return $categories;
     }
 
-    private function __uploadImage()
-    {
-        $imagePath = VSImage::upload('category_data_image', VS_UPLOAD_PATH . 'category' . DS . VSDatetime::getNowPath() . DS);
-        return $imagePath;
-    }
-
     public function add($data = array())
     {
         $item = clone $this->_entity->init($data);

@@ -58,9 +58,19 @@ class VSOrderPublicController extends VSControllerPublic
         $listProduct     = $this->modelProduct->getByIds(array_keys($cart));
         $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
         $cartTotalPrice  = 0;
+        $listObjects     = array();
 
         foreach ($cart as $productId => $productAmount) {
             $cartTotalPrice += ($listProduct[$productId]->getPrice() * $productAmount);
+            $listObjects[] = array(
+                'object_type' => 'Product',
+                'item_id'     => $productId,
+                'title'       => $listProduct[$productId]->getTitle(),
+                'description' => $listProduct[$productId]->getIntro(),
+                'image'       => VSImage::getInstance()->getOptimizeEncode($listProductImgs[$productId]->getPath()),
+                'price'       => $listProduct[$productId]->getPrice(),
+                'amount'      => $productAmount,
+            );
         }
 
         $captcha  = VSSession::get('captcha_order');
@@ -78,6 +88,20 @@ class VSOrderPublicController extends VSControllerPublic
 
         if ($captcha['code'] != VSRequest::post('captcha')) {
             $listErrors[] = $this->lang->t('captcha_invalid', 'Mã chống spam không đúng.');
+        }
+
+        if (empty($listErrors)) {
+            $data = array();
+            foreach ($postData as $k => $v) {
+                $data[$this->model->getFieldPrefix() . $k] = $v;
+            }
+
+            if ($this->model->add($data, $listObjects, VSSetting::s('currency_main', 'VND'))) {
+                $this->setMessage($this->lang->t('order_add_success', 'Lưu đơn hàng thành công.'));
+                VSRedirect::to('/');
+            }
+
+            $listErrors[] = $this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.');
         }
 
         if (!empty($listErrors)) {

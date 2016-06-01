@@ -132,6 +132,13 @@ class VSThemeLoader
         }
     }
 
+    public function postIndex($controller)
+    {
+        if ($controller instanceof VSOrderPublicController) {
+            $this->__initOrderIndex($controller);
+        }
+    }
+
     private function __initProductDetail($controller)
     {
         $id = intval(VSRequest::vs(2));
