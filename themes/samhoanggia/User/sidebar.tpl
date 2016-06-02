@@ -1,0 +1,34 @@
+<div class="sidebar-account">
+	<div class="title-side">
+		<p>
+			<a href="{{ MODULE_URL }}" title="{% lang user_account_management = 'Quản lý tài khoản thành viên' %}">
+				{% lang user_account_management = 'Quản lý tài khoản thành viên' %}
+			</a>
+		</p>
+		<h4>{{ userLogined.getName }}</h4>
+	</div>
+	<div class="list-account">
+		<ul id="title-info-account">
+			<li{{ REQUEST.vs(1) == 'account' ? ' class="active"' }}>
+				<a href="{{ MODULE_URL }}account" title="{% lang user_account_info = 'Thông tin tài khoản' %}">
+					<i class="fa fa-user" aria-hidden="true"></i> {% lang user_account_info = 'Thông tin tài khoản' %}
+				</a>
+			</li>
+			<li{{ REQUEST.vs(1) == 'order' ? ' class="active"' }}>
+				<a href="{{ MODULE_URL }}order" title="{% lang user_order_management = 'Quản lý đơn hàng' %}">
+					<i class="fa fa-shopping-cart" aria-hidden="true"></i> {% lang user_order_management = 'Quản lý đơn hàng' %}
+				</a>
+			</li>
+			<li{{ REQUEST.vs(1) == 'object' ? ' class="active"' }}>
+				<a href="{{ MODULE_URL }}object" title="{% lang user_product_like = 'Sản phẩm yêu thích' %}">
+					<i class="fa fa-heart" aria-hidden="true"></i> {% lang user_product_like = 'Sản phẩm yêu thích' %}
+				</a>
+			</li>
+			<li>
+				<a href="{{ MODULE_URL }}logout" title="{% lang global_logout = 'Thoát' %}">
+                    <i class="fa fa-sign-out" aria-hidden="true"></i> {% lang global_logout = 'Thoát' %}
+                </a>
+			</li>
+		</ul>
+	</div>
+</div>

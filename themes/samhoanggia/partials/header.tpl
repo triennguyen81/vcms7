@@ -20,7 +20,9 @@
                             {% if userLogined %}
                                 <li>
                                     <i class="fa fa-user" aria-hidden="true"></i>
-                                    {% lang global_hello = 'Xin chào' %}, <strong class="text-danger">{{ userLogined.getName }}</strong>
+                                    <a href="{{ BASE_URL }}user" title="{% lang user_account_management = 'Quản lý tài khoản thành viên' %}">
+                                        {% lang global_hello = 'Xin chào' %}, <strong class="text-danger">{{ userLogined.getName }}</strong>
+                                    </a>
                                 </li>
                                 <li>
                                     <a href="{{ BASE_URL }}user/logout" class="btn" title="{% lang global_logout = 'Thoát' %}">

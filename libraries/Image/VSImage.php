@@ -100,7 +100,7 @@ class VSImage implements VSInterfaceLibrary
         }
     }
 
-    public static function getOptimizeEncode($filePath = '', $size = 1000000)
+    public static function getOptimizeEncode($filePath = '', $size = 500000)
     {
         if (empty($filePath)) {
             return '';

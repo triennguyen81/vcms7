@@ -34,9 +34,19 @@ class VSUserModel extends VSModelBackend
         return $data;
     }
 
-    public function checkExistEmail($email)
+    public function checkExistEmail($email = '', $except = '')
     {
-        return $this->count($this->_fieldPrefix . "email='$email'");
+        if (empty($email)) {
+            return 0;
+        }
+
+        $where = $this->_fieldPrefix . "email='$email'";
+
+        if (!empty($except)) {
+            $where .= 'AND ' . $this->_fieldPrefix . "email!='$except'";
+        }
+
+        return $this->count($where);
     }
 
     public function getByEmail($email, $status = '')

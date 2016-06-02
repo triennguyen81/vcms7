@@ -2633,3 +2633,210 @@ border-radius: 0px 0px 8px 8px;
 #click-icon-cart{
   cursor: pointer;
 }
+
+
+/*********************** info account *********************/
+
+.main-account{
+  border-top: 1px solid #e8e8e8;
+}
+.sidebar-account{
+  display: inline-block;
+  width: 100%;
+  margin-bottom: 30px;
+}
+.sidebar-account .title-product-selling{
+  margin-top: 30px;
+}
+.sidebar-account .title-side{
+    background: #056e22;
+    padding: 10px 20px;
+    border-bottom: 2px solid #004413;
+}
+.sidebar-account .title-side a{
+    color: #FFF;
+}
+.sidebar-account .title-side p{
+  font-size: 13px;
+  color: #fff;
+  font-family: 'Roboto-Regular', sans-serif;
+  text-shadow: 1px 0px 3px rgba(0,0,0,0.2);
+  margin-bottom: 0px;
+}
+.sidebar-account .title-side h4{
+    color: #fff;
+    font-family: 'Roboto-Regular', sans-serif;
+    text-shadow: 1px 0px 3px rgba(0,0,0,0.2);
+}
+
+.list-account{
+  border: 1px solid #dbdbdb;
+  border-radius: 0px 0px 5px 5px;
+  -webkit-box-shadow: 0 1px 3px 0 rgba(5,5,5,0.1);
+  box-shadow: 0 1px 3px 0 rgba(5,5,5,0.1);
+}
+.list-account ul{
+  list-style: none;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+.list-account ul li{
+  padding: 5px 0px;
+}
+.list-account ul li a{
+  font-size: 13px;
+  color: #414141;
+  /*font-family: 'Roboto-Regular', sans-serif;*/
+  padding-left: 20px;
+  display: block;
+  font-weight: 400;
+}
+.list-account ul li:hover a,
+.list-account ul li.active a{
+  font-weight: 500;
+  color: #000;
+}
+.list-account ul li:hover,
+.list-account ul li.active{
+  background: #ffdd1f;
+}
+.main-content-account h5{
+  font-size: 16px;
+  color: #3b3b3b;
+  font-weight: 700;
+  margin-top: 20px;
+}
+.border-form-account{
+  border-bottom: 1px solid #e8e8e8;
+  display: inline-block;
+  width: 100%;
+}
+.form-account,
+.change-address{
+  display: inline-block;
+  width: 70%;
+  margin-top: 30px;
+}
+.form-account .col-sm-4,
+.form-change-address .col-sm-4{
+  padding-left: 0px;
+}
+.form-change-address label{
+  font-size: 13px;
+  font-weight: 400;
+  text-align: right;
+}
+.form-account .form-group,
+.change-address .form-group{
+  font-size: 13px;
+  color: #3b3b3b;
+  font-weight: 400;
+  margin-bottom: 5px;
+  display: inline-block;
+  width: 100%;
+}
+.form-account .form-group label p,
+.change-address .form-group label p{
+  font-size: 11px;
+  color: #3b3b3b;
+  margin-bottom: 0px;
+}
+.form-account .form-group input,
+.change-address .form-group input,
+.change-address .form-group select,
+.change-address .form-group textarea{
+  border: 1px solid #cccccc;
+  border-radius: 0px;
+}
+.form-account .form-group button,
+.change-address .form-group button{
+  width: 105px;
+  background: #056e22;
+  border: 1px solid #056e22;
+  font-size: 13px;
+  color: #fff;
+  text-shadow: 1px 0px 3px rgba(0,0,0,0.2);
+}
+
+.form-change-address{
+  margin-top: 20px;
+}
+
+#info-account .form-group .checkbox-change-pass{
+  width: 20px;
+  height: 15px;
+  border: 1px solid #f2c122;
+}
+#slideThree{
+  opacity: 0;
+}
+.main-content-account{
+  margin-bottom: 30px;
+}
+
+#info-general .table-bordered th, #info-general .table-bordered td {
+    border: none;
+}
+#info-general thead {
+    background: #ebebeb;
+}
+#info-general tbody a {
+    font-size: 13px;
+    color: #fff;
+    font-family: 'Roboto-Regular', sans-serif;
+    padding: 5px 10px;
+    background: #f2c122;
+    float: right;
+    border-radius: 5px;
+}
+.title-info{
+  display: inline-block;
+  width: 100%;
+  margin-top: 20px;
+}
+.title-info p{
+  font-size: 15px;
+  color: #515151;
+  font-family: 'Roboto-Regular', sans-serif;
+  font-weight: 600;
+}
+.title-info a{
+  font-size: 13px;
+  color: #515151;
+  font-weight: 400;
+}
+.title-info a:hover{
+  color: #f2c222;
+}
+.info-top{
+  width: 40%;
+  margin-top: 10px;
+}
+.info-top .content-info{
+  border: 1px solid #dbdbdb;
+  padding: 8px;
+}
+.info-top .content-info p{
+  margin-bottom: 0px;
+}
+.info-top .content-info p span{
+  display: block;
+  width: 90px;
+  float: left;
+}
+.info-address{
+  width: 40%;
+  padding: 15px;
+  border: 1px dashed #f2c222;
+}
+.info-address h3{
+  font-size: 20px;
+  color: #3b3b3b;
+  font-weight: 700;
+}
+.info-address p{
+  margin-bottom: 0px;
+}
+.main-content-account h6{
+  margin-top: 20px;
+}
