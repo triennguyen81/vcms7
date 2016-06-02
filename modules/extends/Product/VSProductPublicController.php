@@ -45,17 +45,16 @@ class VSProductPublicController extends VSControllerPublic
     {
         $listProduct      = $this->model->getAll();
         $listFilesProduct = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
-        $keys             = array_merge(array_keys($newests), array_keys($promotions), array_keys($sales));
-        $listFiles        = $this->modelFile->getRepresentative('product', $keys);
+        $titleTagSuffix   = VSRequest::get('page') ? ' - ' . $this->lang->t('global_page', 'trang') . VSRequest::get('page') : '';
 
-        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_public_nav"));
-        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_public_nav"));
-        $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Sản phẩm'));
-        $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'sản phẩm, san pham, shop online'));
+        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_page_title", 'Sản phẩm'));
+        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_page_title_tag", 'Sản phẩm') . $titleTagSuffix);
+        $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_meta_description', 'Sản phẩm'));
+        $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_meta_keyword', 'sản phẩm, san pham, shop online'));
         $this->view->make(array(
-            'listFiles'        => $listFiles,
             'listProduct'      => $listProduct,
             'listFilesProduct' => $listFilesProduct,
+            'paging'           => $this->model->getPagingElements(),
         ));
     }
 

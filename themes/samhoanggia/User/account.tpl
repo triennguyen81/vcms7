@@ -57,6 +57,18 @@
 										    </div>
 										</div>
 										<div class="form-group">
+											<label class="col-sm-4 control-label">{% lang global_phone = 'Số điện thoại' %}</label>
+										    <div class="col-sm-8">
+										    	<input name="phone" type="text" class="form-control" value="{{ userLogined.getPhone }}">
+										    </div>
+										</div>
+										<div class="form-group">
+											<label class="col-sm-4 control-label">{% lang global_address = 'Địa chỉ' %}</label>
+										    <div class="col-sm-8">
+										    	<input name="address" type="text" class="form-control" value="{{ userLogined.getAddress }}">
+										    </div>
+										</div>
+										<div class="form-group">
 											<label class="col-sm-4 control-label">{% lang user_birthday = 'Ngày sinh' %}</label>
 										    <div class="col-sm-8">
 											    <div class="row">

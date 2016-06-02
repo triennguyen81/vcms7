@@ -5,11 +5,11 @@
 
 class VSOrderModel extends VSModelBackend
 {
-    protected $_tableName         = TABLE_PREFIX . 'orders';
-    protected $_primaryKey        = 'orders_id';
-    protected $_fieldPrefix       = 'orders_';
-    protected $_objectTableName   = TABLE_PREFIX . 'orders_objects';
-    protected $_objectFieldPrefix = 'orders_objects_';
+    protected $_tableName          = TABLE_PREFIX . 'orders';
+    protected $_primaryKey         = 'orders_id';
+    protected $_fieldPrefix        = 'orders_';
+    protected $_objectsTableName   = TABLE_PREFIX . 'orders_objects';
+    protected $_objectsFieldPrefix = 'orders_objects_';
 
     public function __construct()
     {
@@ -25,13 +25,13 @@ class VSOrderModel extends VSModelBackend
     private function __getStringObjectFields()
     {
         $dataFiledsSelect = array(
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'item_id',
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'order',
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'representative',
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'title',
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'description',
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'alt',
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'url',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'item_id',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'order',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'representative',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'title',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'description',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'alt',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'url',
         );
 
         return implode(',', $dataFiledsSelect);
@@ -40,15 +40,15 @@ class VSOrderModel extends VSModelBackend
     private function __getArrayObjectFields()
     {
         return array(
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . $this->_primaryKey,
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'object_type',
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'item_id',
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'title',
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'description',
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'image',
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'price',
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'currency',
-            $this->_objectTableName . '.' . $this->_objectFieldPrefix . 'amount',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . $this->_primaryKey,
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'object_type',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'item_id',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'title',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'description',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'image',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'price',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'currency',
+            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'amount',
         );
     }
 
@@ -66,6 +66,75 @@ class VSOrderModel extends VSModelBackend
         return $data;
     }
 
+    public function getByObject($object, $itemId = 0)
+    {
+        if (empty($objectType) || empty($itemId)) {
+            VSDebug::logError('Get order by object error: object or itemId is empty.');
+            return array();
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $itemId     = intval($itemId);
+
+        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
+        'LEFT JOIN ' . $this->__objectsTableName . ' ON ' . $this->__getJoinOnObjects() . ' ' .
+        'WHERE ' . $this->__objectsFieldPrefix . 'object_type = ? ' .
+        'AND ' . $this->__objectsFieldPrefix . 'item_id = ? ' .
+        'AND ' . $this->_fieldPrefix . 'status = 1 ' .
+        'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
+
+        $list = $this->query($joinSql, array($moduleName, $itemId));
+        $data = array();
+
+        foreach ($list as $v) {
+            $item                                 = clone $this->_entity->init($v);
+            $data[$v[$this->_primaryKey]]         = $item;
+            $this->_items[$v[$this->_primaryKey]] = $item;
+        }
+
+        return $data;
+    }
+
+    private function __addOneObject($orderId = 0, $objectType = '', $itemId = 0)
+    {
+        if (empty($objectType) || empty($orderId) || empty($itemId)) {
+            VSDebug::logError('Có 1 tham số của hàm __addOneObject bị rỗng.');
+            return false;
+        }
+
+        // Start building mass insert query
+        $data = array(
+            $this->_objectsFieldPrefix . $this->_primaryKey => intval($orderId),
+            $this->_objectsFieldPrefix . 'object_type'      => $objectType,
+            $this->_objectsFieldPrefix . 'item_id'          => intval($itemId),
+        );
+
+        // Beginning transaction
+        $this->start();
+
+        $insertSql = 'INSERT INTO `' . $this->_objectsTableName . '` ' .
+        '(' . VSDatabase::getColumnString('', array_keys($data)) . ') VALUES (?,?,?)';
+
+        $result = $this->query($insertSql, array_values($data));
+
+        if ($result === false) {
+            $this->back();
+            VSDebug::logError('Add orders objects: insert into sql error. SQL: ' . $insertSql);
+            return false;
+        }
+
+        $this->end();
+
+        return true;
+    }
+
     private function __addObjects($orderId = 0, $listObjects = array(), $currency = 'VND')
     {
         if (empty($listObjects) || empty($orderId)) {
@@ -74,18 +143,18 @@ class VSOrderModel extends VSModelBackend
 
         // Start building mass insert query
         $data = array(
-            $this->_objectFieldPrefix . $this->_primaryKey => intval($orderId),
-            $this->_objectFieldPrefix . 'currency'         => $currency,
+            $this->_objectsFieldPrefix . $this->_primaryKey => intval($orderId),
+            $this->_objectsFieldPrefix . 'currency'         => $currency,
         );
         $arrValues = $arrBind = array();
         foreach ($listObjects as $k => $v) {
-            $data[$this->_objectFieldPrefix . 'object_type'] = $v['object_type'];
-            $data[$this->_objectFieldPrefix . 'item_id']     = intval($v['item_id']);
-            $data[$this->_objectFieldPrefix . 'title']       = $v['title'];
-            $data[$this->_objectFieldPrefix . 'description'] = $v['description'];
-            $data[$this->_objectFieldPrefix . 'image']       = $v['image'];
-            $data[$this->_objectFieldPrefix . 'price']       = intval($v['price']);
-            $data[$this->_objectFieldPrefix . 'amount']      = intval($v['amount']);
+            $data[$this->_objectsFieldPrefix . 'object_type'] = $v['object_type'];
+            $data[$this->_objectsFieldPrefix . 'item_id']     = intval($v['item_id']);
+            $data[$this->_objectsFieldPrefix . 'title']       = $v['title'];
+            $data[$this->_objectsFieldPrefix . 'description'] = $v['description'];
+            $data[$this->_objectsFieldPrefix . 'image']       = $v['image'];
+            $data[$this->_objectsFieldPrefix . 'price']       = intval($v['price']);
+            $data[$this->_objectsFieldPrefix . 'amount']      = intval($v['amount']);
 
             $arrValues = array_merge(array_values($data), $arrValues);
             $arrBind[] = '(?,?,?,?,?,?,?,?,?)';
@@ -94,7 +163,7 @@ class VSOrderModel extends VSModelBackend
         // Beginning transaction
         $this->start();
 
-        $insertSql = 'INSERT INTO `' . $this->_objectTableName . '` ' .
+        $insertSql = 'INSERT INTO `' . $this->_objectsTableName . '` ' .
         '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
         ' VALUES ' . implode(',', $arrBind);
         // ddd($listProductIds, $data, $arrValues, $arrBind, $insertSql);
@@ -129,6 +198,15 @@ class VSOrderModel extends VSModelBackend
         } else {
             $this->back();
             return false;
+        }
+
+        if ($user = VSModel::getInstance()->load('User')->getUserLogined()) {
+            if ($this->__addOneObject($orderId, 'User', $user->getId())) {
+                $this->end();
+            } else {
+                $this->back();
+                return false;
+            }
         }
 
         return $orderId;

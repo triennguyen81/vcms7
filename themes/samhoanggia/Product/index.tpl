@@ -15,46 +15,41 @@
 	<div class="main-content-product">
 		<div class="container">
 			<div class="row">
-			{% for listProduct in listProduct %}
+			{% for productId,product in listProduct %}
 				<div class="col-md-3">
 					<div class="item-product">
-						<a href="{{ listProduct.getItemSlug }}">
+						<a href="{{ product.getItemSlug }}">
 							<div class="image">
-								<img src="{{ listFiles[listProduct.getId].getImageThumbUrl(239, 239, 2) }}" alt="">
+								<img src="{{ listFilesProduct[productId].getImageThumbUrl(239, 239, 2) }}" alt="{{ product.getTitle }}">
 							</div>
 						</a>
 						<div class="content-item-product">
-							<h4>{{ listProduct.getTitle }}</h4>
+							<h4>{{ product.getTitle }}</h4>
 							<img src="{{ PUBLIC_ASSETS_URL }}img/border-product-home.png" alt="">
 							<ul class="price-product">
-								<li>{{ LANG.t('home_MSP',' MSP:') }} {{ listProduct.getCode }}</li>
-								<li>{{ LANG.t('home_price',' Giá:') }} <span>{{ listProduct.getPrice | number_format }} {{ LANG.t('home_unit',' VND') }}</span></li>
+								<li>{{ LANG.t('home_MSP',' MSP:') }} {{ product.getCode }}</li>
+								<li>{{ LANG.t('home_price',' Giá:') }} <span>{{ product.getPrice | number_format }} VND </span></li>
 							</ul>
 							<div class="buynow">
-								<a href="">{{ LANG.t('product_buynow',' Mua ngay:') }}</a>
+								<a href="{{ BASE_URL }}cart/add/{{ product.getId }}" title="{% lang product_buy_now_title = 'Mua ngay sản phẩm này' %}">
+									{{ LANG.t('product_buynow','Mua ngay') }}
+								</a>
 							</div>
 						</div>
 					</div>
 				</div>
 			{% endfor %}
 			</div>
-		</div>
+
+			{% include 'partials/paging.tpl' %}
+		</div><!-- .container -->
 	</div>
-</section>
+</section><!-- #main-page -->
 
 {% endblock body %}
 
 {% block custom_js %}
-{% include 'partials/sidebar_js.tpl' %}
-<script type="text/javascript">
-	$('#cate-left > ul.lv1 >li > a').click(function(){
-	    if(!$(this).hasClass('active')){
-	        $(this).parent().parent().find('ul.lv2').slideUp('slow');
-	        $(this).next().slideDown('slow');
-	        $(this).parent().parent().find('a').removeClass('active');
-	        $(this).addClass('active');
-	        return false;
-	    }
-	});
-</script>
+{#<script type="text/javascript">
+
+</script>#}
 {% endblock custom_js %}

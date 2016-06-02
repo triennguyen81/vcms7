@@ -37,9 +37,8 @@ class VSImage implements VSInterfaceLibrary
 
     public function __construct()
     {
-        if (!is_dir(self::IMGS_CACHE_PATH) || !file_exists(self::IMGS_CACHE_PATH)) {
-            mkdir(self::IMGS_CACHE_PATH, 0777, true); // create images cache folders
-        }
+        // create images cache folders
+        VSDir::make(self::IMGS_CACHE_PATH);
 
         $this->autoLoader();
     }

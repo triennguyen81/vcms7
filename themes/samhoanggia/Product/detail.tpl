@@ -41,8 +41,8 @@
                             </li>
                             <li>
                                 <div class="buynow">
-                                    <a href="{{ BASE_URL }}cart/add/{{ data.getId }}" title="{% lang cart_buy_now_button_title = 'Mua ngay sản phẩm này' %}">
-                                        {% lang cart_buy_now = 'Mua ngay' %}
+                                    <a href="{{ BASE_URL }}cart/add/{{ data.getId }}" title="{% lang product_buy_now_title = 'Mua ngay sản phẩm này' %}">
+                                        {% lang product_buy_now = 'Mua ngay' %}
                                     </a>
                                 </div>
                                 {% if productNotLike and userLogined %}

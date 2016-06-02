@@ -41,6 +41,13 @@ class VSDir
         return (is_dir($dirPath) && file_exists($dirPath));
     }
 
+    public static function make($dirPath)
+    {
+        if (!self::exists($dirPath)) {
+            mkdir($dirPath, 0755, true); // create folder
+        }
+    }
+
     public static function md5($dir)
     {
         if (!is_dir($dir)) {

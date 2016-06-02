@@ -6,6 +6,8 @@
 class VSOrderPublicController extends VSControllerPublic
 {
     private static $__instance = null;
+    const ORDER_IMGS_PATH      = VS_UPLOAD_PATH . 'orders' . DS;
+    const ORDER_IMGS_URL       = VS_UPLOAD_URL . 'orders' . SLASH;
 
     /**
      * getInstance
@@ -24,6 +26,9 @@ class VSOrderPublicController extends VSControllerPublic
     {
         parent::__construct();
 
+        // create folder for order images
+        VSDir::make(self::ORDER_IMGS_PATH);
+
         $this->model        = VSModel::getInstance()->load($this);
         $this->modelProduct = VSModel::getInstance()->load('Product');
         $this->captcha      = VSCaptcha::getInstance();
@@ -31,7 +36,12 @@ class VSOrderPublicController extends VSControllerPublic
 
     public function index()
     {
-        $cart            = VSCart::get();
+        $cart = VSCart::get();
+
+        if (empty($cart)) {
+            VSRedirect::to('/');
+        }
+
         $listProduct     = $this->modelProduct->getByIds(array_keys($cart));
         $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
         $cartTotalPrice  = 0;
@@ -62,12 +72,22 @@ class VSOrderPublicController extends VSControllerPublic
 
         foreach ($cart as $productId => $productAmount) {
             $cartTotalPrice += ($listProduct[$productId]->getPrice() * $productAmount);
+
+            $productImg = $listProductImgs[$productId]->getPath();
+            $orderImg   = self::ORDER_IMGS_PATH . time() . '-' . VSString::getLast($productImg, DS);
+
+            if (!copy($productImg, $orderImg)) {
+                VSDebug::logError("Lỗi copy file [$productImg] của sản phẩm [{$listProduct[$productId]->getName()}] khi lưu đơn hàng.");
+                $this->setErrors($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
+                VSRedirect::to(VSRequest::vs(0));
+            }
+
             $listObjects[] = array(
                 'object_type' => 'Product',
                 'item_id'     => $productId,
                 'title'       => $listProduct[$productId]->getTitle(),
                 'description' => $listProduct[$productId]->getIntro(),
-                'image'       => VSImage::getInstance()->getOptimizeEncode($listProductImgs[$productId]->getPath()),
+                'image'       => './' . str_replace(DS, SLASH, str_replace(VS_ROOT_PATH, '', $orderImg)),
                 'price'       => $listProduct[$productId]->getPrice(),
                 'amount'      => $productAmount,
             );
@@ -90,6 +110,8 @@ class VSOrderPublicController extends VSControllerPublic
             $listErrors[] = $this->lang->t('captcha_invalid', 'Mã chống spam không đúng.');
         }
 
+        $captcha = $this->captcha->createCaptcha();
+
         if (empty($listErrors)) {
             $data = array();
             foreach ($postData as $k => $v) {
@@ -98,6 +120,7 @@ class VSOrderPublicController extends VSControllerPublic
 
             if ($this->model->add($data, $listObjects, VSSetting::s('currency_main', 'VND'))) {
                 $this->setMessage($this->lang->t('order_add_success', 'Lưu đơn hàng thành công.'));
+                VSCart::delete();
                 VSRedirect::to('/');
             }
 
@@ -105,7 +128,6 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         if (!empty($listErrors)) {
-            $captcha = $this->captcha->createCaptcha();
             VSSession::set('captcha_order', $captcha);
 
             $this->view->render('Order/index', array(

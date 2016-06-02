@@ -139,14 +139,15 @@ class VSProductPublicModel extends VSModelPublic
 
         $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
         'WHERE ' . $this->_fieldPrefix . 'status=1 ' .
-        'AND ' . $this->_primaryKey . 'IN (' . implode(',', $listProductIds) . ') ' .
+        'AND ' . $this->_primaryKey . ' IN (' . implode(',', $listProductIds) . ') ' .
         'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
         $list = $this->query($sql);
         $data = array();
 
-        foreach ($data as $k => $v) {
+        foreach ($list as $k => $v) {
             $item                         = clone $this->_entity->init($v);
+            $data[$v[$this->_primaryKey]] = $item;
             $this->_items[$item->getId()] = $item;
         }
 
@@ -155,14 +156,16 @@ class VSProductPublicModel extends VSModelPublic
 
     public function getAll($active = false)
     {
-        $elements = array();
-        $where    = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $where = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
         if ($active) {
             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
         }
 
-        $elements['where'] = $where;
+        $elements = array(
+            'where'    => $where,
+            'pagesize' => VSSetting::s('product_public_pagesize', 12),
+        );
 
         $data = $this->getPaging($elements);
 

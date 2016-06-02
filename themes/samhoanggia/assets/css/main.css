@@ -797,7 +797,7 @@ border-radius: 0px 0px 8px 8px;
     font-weight: 400;
     border-right: 1px solid #fff;
     text-align: center;
-    padding: 0px 14px;
+    padding: 0px 4px;
 }
 .price-product li:last-child{
   border-right: none;
@@ -813,12 +813,12 @@ border-radius: 0px 0px 8px 8px;
   margin-top: 10px;
 }
 .buynow a{
-  font-size: 14px;
-  color: #0e8140;
-  font-family: 'Roboto', sans-serif;
-  font-weight: 600;
-  display: block;
-  padding-top: 5px;
+    font-size: 14px;
+    color: #0e8140;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 600;
+    display: block;
+    padding-top: 7px;
 }
 .buynow a:hover{
   color: #17B95E;
@@ -1166,69 +1166,67 @@ border-radius: 0px 0px 8px 8px;
   font-weight: 700;
 }
 /********************* paging ******************/
-/*.pagination{
-  text-align: right;
-  display: inline-block;
-  width: 100%;
-  margin-bottom: 30px;
-}*/
+.paging{
+    text-align: right;
+    display: inline-block;
+    width: 100%;
+    margin-bottom: 30px;
+}
 
-.pagination{
-  list-style: none;
-  padding-left: 0px;
-  display: inline-block;
+.paging ul{
+    list-style: none;
+    padding-left: 0px;
+    display: inline-block;
 }
-.pagination > li > a,
-.pagination > li > a:last-child{
-  width: 30px;
-  height: 30px;
-  background: #f1f1f1;
-  float: left;
-  margin-left: 10px;
-  text-align: center;
-  border-radius: 50%;
-  padding-top: 4px;
-  position: relative;
-  cursor: pointer;
-  border: 1px solid #afafaf;
-  border-top-left-radius: 50% !important;
-  border-bottom-left-radius: 50% !important;
+.paging ul > li{
+    width: 30px;
+    height: 30px;
+    background: #f1f1f1;
+    float: left;
+    margin-left: 10px;
+    text-align: center;
+    border-radius: 50%;
+    padding-top: 3px;
+    position: relative;
+    cursor: pointer;
+    border: 1px solid #afafaf;
 }
-.pagination > li > a::before{
-  content: "";
-  position: absolute;
-  border: 1px solid #e4e4e4;
-  border-radius: 50%;
-  top: -3px;
-  left: -3px;
-  width: calc(100% + 6px);
-  height: calc(100% + 6px);
+.paging ul > li::before{
+    content: "";
+    position: absolute;
+    border: 1px solid #e4e4e4;
+    border-radius: 50%;
+    top: -3px;
+    left: -3px;
+    width: calc(100% + 6px);
+    height: calc(100% + 6px);
 }
-.pagination > li > a{
-  font-size: 13px;
-  color: #8c8c8c;
+.paging ul > li > a > i{
+    font-size: 13px;
+    color: #8c8c8c;
+    padding-top: 3px;
 }
-.pagination > li:hover a::before,
-.pagination > li.active a::before{
-  border: 1px solid #056e22;
-  color: #fff;
-  color: #fff;
+.paging ul > li > a > span{
+    font-size: 13px;
+    color: #8c8c8c;
 }
-.pagination > li:hover a,
-.pagination > li.active a{
-  background: #056e22;
-  border: 1px solid #056e22;
-  color: #fff;
+.paging ul > li:hover::before,
+.paging ul > li.active::before{
+    border: 1px solid #056e22;
 }
-.pagination > li:hover a span,
-.pagination > li:hover a i,
-.pagination > li.active a span,
-.pagination > li.active a iå{
-  color: #fff;
+.paging ul > li:hover,
+.paging ul > li.active{
+    background: #056e22;
+    border: 1px solid #056e22;
+}
+.paging ul > li:hover a span,
+.paging ul > li:hover a,
+.paging ul > li.active a span,
+.paging ul > li.active a {
+    color: #fff;
 }
 
 /******************** product- detail ***********************/
-
 .img-product-detail img{
   max-width: 100%;
   width: 100%;
@@ -1352,10 +1350,12 @@ border-radius: 0px 0px 8px 8px;
     line-height: 26px;
     margin-top: 10px;
 }
-
+.main-product-detail ul > li .buynow a{
+    padding-top: 4px;
+}
 .main-product-detail ul > li .buynow a,
 .main-product-detail ul > li .likenow a{
-  margin-left: -30px;
+    margin-left: -30px;
 }
 .main-product-detail ul > li .open-cart{
   background: #ff4c8b;

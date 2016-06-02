@@ -25,8 +25,17 @@ class VSUserPublicController extends VSControllerPublic
         $this->model = VSModel::getInstance()->load($this);
     }
 
+    private function __checkLogin()
+    {
+        if (!$user = $this->model->getUserLogined()) {
+            VSRedirect::to('/');
+        }
+    }
+
     public function index()
     {
+        $this->__checkLogin();
+
         $this->view->make();
     }
 
@@ -263,6 +272,8 @@ class VSUserPublicController extends VSControllerPublic
 
     public function postAccount()
     {
+        $this->__checkLogin();
+
         $postData    = $this->request->post();
         $userLogined = $this->model->getUserLogined();
 
@@ -334,16 +345,19 @@ class VSUserPublicController extends VSControllerPublic
 
     public function account()
     {
+        $this->__checkLogin();
         $this->view->make();
     }
 
     public function order()
     {
+        $this->__checkLogin();
         $this->view->object();
     }
 
     public function object()
     {
+        $this->__checkLogin();
         $this->view->make();
     }
 

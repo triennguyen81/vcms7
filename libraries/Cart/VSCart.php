@@ -40,4 +40,11 @@ class VSCart
     {
         VSSession::set(self::CART, $var);
     }
+
+    public static function delete()
+    {
+        if (VSSession::get(self::CART)) {
+            return VSSession::forget(self::CART);
+        }
+    }
 }
