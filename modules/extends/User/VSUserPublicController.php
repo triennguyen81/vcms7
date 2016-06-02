@@ -129,7 +129,129 @@ class VSUserPublicController extends VSControllerPublic
         $this->setMessage($this->lang->t('user_login_success', 'Đăng nhập thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
         VSRedirect::to(VSRequest::referrer());
     }
+    public function loginFacebook()
+    {
 
+        $Url=$_SERVER['REQUEST_URI'];
+        $position=strpos ($_SERVER['REQUEST_URI'],'?code=');
+
+        if($position){
+        $app_id = '135518853531864';
+        $app_secret = 'b736308ccae490b55f661698190198f5';
+        $redirect_uri = urlencode(BASE_URL."user/loginFacebook");
+        $code=substr($_SERVER['REQUEST_URI'],$position+6);
+        // Get access token info
+        $facebook_access_token_uri = "https://graph.facebook.com/oauth/access_token?client_id=$app_id&redirect_uri=$redirect_uri&client_secret=$app_secret&code=$code";
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $facebook_access_token_uri);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);  
+        $response = curl_exec($ch);
+        curl_close($ch);
+        // Get access token
+        $aResponse = explode("&", $response);
+        $access_token = str_replace('access_token=', '', $aResponse[0]);
+        // Get user infomation
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, "https://graph.facebook.com/me?fields=id,name,email,birthday&access_token=$access_token");
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);       
+        $response = curl_exec($ch);
+        
+        curl_close($ch,true);
+        $user = json_decode($response);
+        $name=$user->name;
+        $username=$user->email;
+        $postData =
+            array(
+                'name'             => $name,
+                'email'            => $username,
+                'password'         => VSPassword::hash($user->id),
+                'confirm_password' => VSPassword::hash($user->id),
+            );
+        foreach ($postData as $k => $v) {
+            $data[$this->model->getFieldPrefix() . $k] = $v;
+        }
+        $user = $this->model->getByEmail($username);
+        if($user){
+           $this->model->createLoginedSession($user->getId());
+            VSRedirect::to(); 
+        }
+        $userId = $this->model->add($data);
+        $user = $this->model->getItem($userId);
+        $this->model->createLoginedSession($user->getId());
+        VSRedirect::to();
+        }
+    }
+    public function loginGoogle(){
+
+        $url = "https://accounts.google.com/o/oauth2/auth";
+
+        $params = array(
+            "response_type" => "code",
+            "client_id" => "796179241712-s92vvghkqcoprsfuj2u45846v1v7ooil.apps.googleusercontent.com",
+            "redirect_uri" =>BASE_URL."user/loginGoogleaccess",//link redirect in google app
+            "scope" => "https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email"
+            );
+
+        $request_to = $url . '?' . http_build_query($params);
+        header("Location: " . $request_to);
+
+    }
+    public function loginGoogleaccess(){
+        $code = $_GET['code'];
+        $client_id = '796179241712-s92vvghkqcoprsfuj2u45846v1v7ooil.apps.googleusercontent.com';
+        $client_secret = urlencode('DDyuS0irJsh1nB6xAfk5TvbV');
+        $redirect_uri = urlencode(BASE_URL."user/loginGoogleaccess");
+        $grant_type = 'authorization_code';
+        
+        $post_string = "code=$code&client_id={$client_id}&client_secret={$client_secret}&redirect_uri={$redirect_uri}&grant_type={$grant_type}";
+
+        
+        $ch = curl_init();
+        // Get access token
+        curl_setopt($ch, CURLOPT_URL, 'https://accounts.google.com/o/oauth2/token');
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $post_string);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        $result = curl_exec($ch);   
+        $errmsg = curl_error($ch);
+        $aResponse = json_decode($result,true);
+        $access_token = $aResponse['access_token'];
+        // Get userinfo
+        $userinfo ="https://www.googleapis.com/oauth2/v1/userinfo?access_token=$access_token";
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $userinfo);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);  
+        $response = curl_exec($ch);
+        curl_close($ch);
+        $user = json_decode($response);
+        $name=$user->name;
+        $username=$user->email;
+        $postData =
+            array(
+                'name'             => $name,
+                'email'            => $username,
+                'password'         => VSPassword::hash($user->id),
+                'confirm_password' => VSPassword::hash($user->id),
+            );
+        foreach ($postData as $k => $v) {
+            $data[$this->model->getFieldPrefix() . $k] = $v;
+        }
+        
+        $user = $this->model->getByEmail($username);
+        if($user){
+           $this->model->createLoginedSession($user->getId());
+            VSRedirect::to(); 
+        }
+        $userId = $this->model->add($data);
+        $user = $this->model->getItem($userId);
+        $this->model->createLoginedSession($user->getId());
+        VSRedirect::to();
+        
+
+    }
     public function logout()
     {
         $this->model->removeLogined();
