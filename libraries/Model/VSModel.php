@@ -523,7 +523,7 @@ class VSModel
         }
 
         // Identify start row
-        if ($pageSize = VSSetting::s(VSRequest::vs(0) . '_default_pagesize', 15)) {
+        if ($pageSize = VSSetting::s(VSRequest::vs(0) . '_search_pagesize', 0)) {
             $currentPage = intval(VSRequest::get('page'));
             if ($currentPage < 1) {
                 $currentPage = 1;

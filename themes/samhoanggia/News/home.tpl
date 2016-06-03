@@ -15,9 +15,9 @@
 	</div>
 
 	<div class="container main-content-product">
-		{% include 'partials/breadcrumb.tpl' %}
 		<div class="main-news">
 			<div class="row">
+				{% include 'partials/breadcrumb.tpl' %}
 				<div id="wraper-news">
 					{% for article in articles %}
 						<div class="col-md-3">

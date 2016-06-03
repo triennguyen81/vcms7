@@ -12,7 +12,7 @@
 		<div class="banner-page">
 			<img src="{{ PUBLIC_ASSETS_URL }}img/banner-page.png" alt="">
 			<div class="title-banner-page">
-				<h3>Thư ngỏ</h3>
+				<h3>{% lang user_account_info = 'Thông tin tài khoản' %}</h3>
 			</div>
 		</div>
 		<section class="container">

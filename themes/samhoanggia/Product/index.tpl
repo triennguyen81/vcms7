@@ -11,11 +11,13 @@
 			<h3>{{ LANG.t('product_title_index',' Sản phẩm') }}</h3>
 		</div>
 	</div>
-	{% include 'partials/breadcrumb.tpl' %}
+
 	<div class="main-content-product">
 		<div class="container">
 			<div class="row">
-			{% for productId,product in listProduct %}
+				{% include 'partials/breadcrumb.tpl' %}
+
+				{% for productId,product in listProduct %}
 				<div class="col-md-3">
 					<div class="item-product">
 						<a href="{{ product.getItemSlug }}">
@@ -38,7 +40,7 @@
 						</div>
 					</div>
 				</div>
-			{% endfor %}
+				{% endfor %}
 			</div>
 
 			{% include 'partials/paging.tpl' %}

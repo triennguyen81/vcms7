@@ -13,12 +13,13 @@
 			<h3>{{ LANG.t('system_title_index',' Hệ thống ') }}</h3>
 		</div>
 	</div>
-	{% include 'partials/breadcrumb.tpl' %}
+
 	<div class="container main-content-product">
 		<div class="main-news ">
 			<div class="row">
-				<div id="wraper-news" class="main-system">
+				{% include 'partials/breadcrumb.tpl' %}
 
+				<div id="wraper-news" class="main-system">
 					{% for article in articles %}
 						<div class="col-md-4">
 							<div class="item-system">
@@ -33,7 +34,6 @@
 							</div>
 						</div>
 					{% endfor %}
-
 				</div>
 			</div>
 			<div class="col-md-12">

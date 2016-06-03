@@ -12,12 +12,10 @@
 		<div class="banner-page">
 			<img src="{{ PUBLIC_ASSETS_URL }}img/banner-page.png" alt="">
 			<div class="title-banner-page">
-				<h3>Thư ngỏ</h3>
+				<h3>{% lang user_account_management = 'Quản lý tài khoản thành viên' %}</h3>
 			</div>
 		</div>
 		<section class="container">
-			{% include 'partials/breadcrumb.tpl' %}
-
 			<div class="main-account">
 				<div class="row">
 					<div class="col-md-3">
@@ -56,43 +54,37 @@
 										</a>
 									</div>
 								</div>
-								<div class="content-info-order">
-									<table class="table table-bordered">
-										<thead>
-											<tr>
-												<th><p>Mã đơn hàng</p></th>
-												<th>
-													<p>Sản phẩm</p>
-												</th>
-												<th><p>Ngày mua</p></th>
-												<th><p>Số lượng</p></th>
-												<th><p>Tổng tiền</p></th>
-												<th><p>Trạng thái đơn hàng</p></th>
-											</tr>
-										</thead>
-										<tbody>
-											<tr>
-												<th scope="row">
-													<h6>575314876</h6>
-												</th>
-												<td>
-													<div class="content-info-bill">
-														<h5>RAY - BAN Lorem ipsum dolor sit 5762</h5>
-													</div>
-												</td>
-												<td><p>13/10/2016</p>
-												</td>
-												<td><p>1</p>
-												</td>
-												<td><p>2.400.000đ</p>
-												</td>
-												<td><p class="success">Giao hàng thành công</p>
-													<a href="?p=info-account-detail">Chi tiết</a>
-												</td>
-											</tr>
-										</tbody>
-									</table>
-								</div>
+								{% if listOrdersNew is not empty %}
+									<div class="content-info-order">
+										<table class="table table-bordered">
+											<thead>
+												<tr>
+													<th><p>Mã đơn hàng</p></th>
+													<th><p>Ngày mua</p></th>
+													<th><p>Tổng tiền</p></th>
+													<th><p>Trạng thái đơn hàng</p></th>
+												</tr>
+											</thead>
+											<tbody>
+											{% for order in listOrdersNew %}
+												<tr>
+													<th scope="row">
+														<strong>{{ order.getId }}</strong>
+													</th>
+													<td><p>{{ order.getOrderDate }}</p>
+													</td>
+													</td>
+													<td><p>{{ order.getOrderTotal | number_format }} VND</p>
+													</td>
+													<td>
+														<p><span class="label label-info">Mới đặt</p>
+													</td>
+												</tr>
+											{% endfor %}
+											</tbody>
+										</table>
+									</div><!-- .content-info-order -->
+								{% endif %}
 							</div><!-- .info-account -->
 						</div><!-- .main-content-account -->
 					</div><!-- .col-md-9 -->

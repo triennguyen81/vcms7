@@ -102,6 +102,10 @@ class VSThemeLoader
             $avatarOutlets        = $this->modelFile->getRepresentative('Banner', array(3));
             $avatarOutletsCheck   = $this->modelFile->getRepresentative('Banner', array(4));
 
+            $controller->view->setTitle($controller->lang->t('home_title', 'Trung tâm sâm Hoàng Gia'));
+            $controller->view->setTitleTag($controller->lang->t('home_title_tag', 'Trung tâm sâm Hoàng Gia Việt Nam'));
+            $controller->view->setMetaDescription($controller->lang->t('home_meta_description', 'Website của trung tâm Sâm Hoàng Gia Việt Nam'));
+            $controller->view->setMetaKeyword($controller->lang->t('home_meta_keyword', 'sâm việt nam, sam viet nam, nấm việt nam'));
             $controller->view->render('Frontpage/home', array(
                 'banners'              => $this->modelFile->getDataByListIds('Banner', 1),
                 'avatarAbout'          => reset($avatarAbout),

@@ -9,8 +9,9 @@
             <h3>{{ data.getTitle }}</h3>
         </div>
     </div>
-    {% include 'partials/breadcrumb.tpl' %}
+
     <div class="container">
+        {% include 'partials/breadcrumb.tpl' %}
         <div class="content-about content-page-about-us">
             {{ data.getContent | raw }}
         </div>

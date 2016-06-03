@@ -6,6 +6,10 @@
 class VSUserPublicController extends VSControllerPublic
 {
     private static $__instance = null;
+    const STATUS_NEW           = 1;
+    const STATUS_PROCCESSED    = 2;
+    const STATUS_DONE          = 3;
+
     /**
      * getInstance
      * @return $instance
@@ -30,13 +34,19 @@ class VSUserPublicController extends VSControllerPublic
         if (!$user = $this->model->getUserLogined()) {
             VSRedirect::to('/');
         }
+
+        return $user;
     }
 
     public function index()
     {
-        $this->__checkLogin();
-
-        $this->view->make();
+        $userLogined   = $this->__checkLogin();
+        $orderModel    = VSModel::getInstance()->load('Order');
+        $listOrdersNew = $orderModel->getByUser('Product', $userLogined->getId(), self::STATUS_NEW);
+        // ddd($listOrdersNew);
+        $this->view->make(array(
+            'listOrdersNew' => $listOrdersNew,
+        ));
     }
 
     public function postRegister()
@@ -346,6 +356,7 @@ class VSUserPublicController extends VSControllerPublic
     public function account()
     {
         $this->__checkLogin();
+        $this->view->addNav($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'), BASE_URL . VSRequest::vs(0));
         $this->view->make();
     }
 

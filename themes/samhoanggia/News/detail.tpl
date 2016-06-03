@@ -9,10 +9,12 @@
             <h3>{{ data.getTitle }}</h3>
         </div>
     </div>
-    {% include 'partials/breadcrumb.tpl' %}
+
     <div class="container">
         <div class="row">
             <div class="col-md-12">
+                {% include 'partials/breadcrumb.tpl' %}
+
                 <div class="editor">
                     {{data.getContent | raw}}
                 </div>

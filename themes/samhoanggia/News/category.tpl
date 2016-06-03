@@ -11,8 +11,9 @@
 			</div>
 		</div>
 		<div class="main-content-product">
-	        {% include 'partials/breadcrumb.tpl' %}
 			<section class="container">
+				{% include 'partials/breadcrumb.tpl' %}
+
 				<div class="main-news">
 					<div class="row">
 						{% for article in articles %}
@@ -26,7 +27,7 @@
 												<p>{{ article.getDate [0:4]}}</p>
 											</div>
 										</div>
-										
+
 									</a>
 									<div class="item-content-news">
 										<a href="{{ article.getItemSlug }}"><h4>{{ article.getTitle }}</h4></a>
@@ -43,7 +44,7 @@
 			</section>
 		</div>
 	</div>
-		
+
 </section><!-- #page-header -->
 {% endblock %}
 {% block custom_js %}

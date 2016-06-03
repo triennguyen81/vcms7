@@ -89,7 +89,7 @@
 				{% endfor %}
 				</div>
 				<div class="show-all-product">
-					<a href="{{ BASE_URL }}product" title="" title="{% lang global_view_all = 'Xem tất cả' %}">
+					<a href="{{ BASE_URL }}product" title="{% lang global_view_all = 'Xem tất cả' %}">
 						{% lang global_view_all = 'Xem tất cả' %}
 					</a>
 				</div>

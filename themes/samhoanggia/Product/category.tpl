@@ -12,11 +12,13 @@
 			<h3>{{ cate.getTitle }}</h3>
 		</div>
 	</div>
-	{% include 'partials/breadcrumb.tpl' %}
+
 	<div class="main-content-product">
 		<div class="container">
 			<div class="row">
-			{% for list in list %}
+				{% include 'partials/breadcrumb.tpl' %}
+
+				{% for list in list %}
 				<div class="col-md-3">
 					<div class="item-product">
 						<a href="{{ BASE_URL }}{{ list.getItemSlug }}">
@@ -37,7 +39,7 @@
 						</div>
 					</div>
 				</div>
-			{% endfor %}
+				{% endfor %}
 			</div>
 		</div>
 	</div>

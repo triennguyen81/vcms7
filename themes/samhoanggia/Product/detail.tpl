@@ -20,17 +20,20 @@
 
     <div class="main-content-product product-detail">
         <section class="container">
-            {% include 'partials/breadcrumb.tpl' %}
-
             <div class="row">
+                <div class="col-md-12">
+                    {% include 'partials/breadcrumb.tpl' %}
+                </div>
+
                 <div class="col-md-6">
                     <div class="img-product-detail">
-                        <img src="{{ listFiles[data.getId].getImageThumbUrl(555, 391) }}" alt="">
+                        <img src="{{ listFiles[data.getId].getImageUrl() }}" alt="{{ data.getTitle }}">
+                        {#<img src="{{ listFiles[data.getId].getImageThumbUrl(555, 391) }}" alt="">#}
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="main-product-detail">
-                        <h4>{{data.getTitle}}</h4>
+                        <h4>{{ data.getTitle }}</h4>
                         <ul>
                             <li><p>{{ LANG.t('home_MSP',' MSP:') }}</p><i>:</i> {{data.getCode}}</li>
                             <li>

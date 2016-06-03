@@ -24,15 +24,7 @@ class VSOrderModel extends VSModelBackend
 
     private function __getStringObjectFields()
     {
-        $dataFiledsSelect = array(
-            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'item_id',
-            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'order',
-            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'representative',
-            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'title',
-            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'description',
-            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'alt',
-            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'url',
-        );
+        $dataFiledsSelect = $this->__getArrayObjectFields();
 
         return implode(',', $dataFiledsSelect);
     }
@@ -40,8 +32,6 @@ class VSOrderModel extends VSModelBackend
     private function __getArrayObjectFields()
     {
         return array(
-            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . $this->_primaryKey,
-            $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'object_type',
             $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'item_id',
             $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'title',
             $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'description',
@@ -50,6 +40,11 @@ class VSOrderModel extends VSModelBackend
             $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'currency',
             $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . 'amount',
         );
+    }
+
+    private function __getJoinOnObjects()
+    {
+        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->_objectsTableName . '.' . $this->_objectsFieldPrefix . $this->_primaryKey;
     }
 
     public function getAll()
@@ -66,9 +61,73 @@ class VSOrderModel extends VSModelBackend
         return $data;
     }
 
-    public function getByObject($object, $itemId = 0)
+    public function getByUser($object, $userId = 0, $status = '')
     {
-        if (empty($objectType) || empty($itemId)) {
+        if (empty($object) || empty($userId)) {
+            VSDebug::logError('Get order by user error: object or userId is empty.');
+            return array();
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $userId     = intval($userId);
+        $listOrders = $this->getByObject('User', $userId, $status);
+
+        foreach ($listOrders as $orderId => $order) {
+            $listOrders[$orderId]->addObjects($this->getObjectById($moduleName, $orderId));
+        }
+
+        return $listOrders;
+    }
+
+    public function getObjectById($object, $orderId = 0)
+    {
+        if (empty($object) || empty($orderId)) {
+            VSDebug::logError('Get object by order id error: order id is empty.');
+            return array();
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $orderId    = intval($orderId);
+        $order      = $this->getItem($orderId);
+
+        $joinSql = 'SELECT ' . $this->__getStringObjectFields() . ' FROM `' . $this->_objectsTableName . '` ' .
+        'WHERE ' . $this->_objectsFieldPrefix . 'object_type = ? ' .
+        'AND ' . $this->_objectsFieldPrefix . $this->_primaryKey . ' = ?';
+
+        $listObjects = $this->query($joinSql, array($moduleName, $orderId));
+        $data        = array();
+
+        foreach ($listObjects as $obj) {
+            $item = array();
+
+            foreach ($obj as $k => $v) {
+                $item[str_replace($this->_objectsFieldPrefix, '', $k)] = $v;
+
+            }
+
+            $data[] = $item;
+        }
+
+        return $data;
+    }
+
+    public function getByObject($object, $itemId = 0, $status = '')
+    {
+        if (empty($object) || empty($itemId)) {
             VSDebug::logError('Get order by object error: object or itemId is empty.');
             return array();
         }
@@ -82,15 +141,19 @@ class VSOrderModel extends VSModelBackend
 
         $moduleName = VSModule::parse($className);
         $itemId     = intval($itemId);
+        $arrBind    = array($moduleName, $itemId);
 
         $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-        'LEFT JOIN ' . $this->__objectsTableName . ' ON ' . $this->__getJoinOnObjects() . ' ' .
-        'WHERE ' . $this->__objectsFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->__objectsFieldPrefix . 'item_id = ? ' .
-        'AND ' . $this->_fieldPrefix . 'status = 1 ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
+        'LEFT JOIN ' . $this->_objectsTableName . ' ON ' . $this->__getJoinOnObjects() . ' ' .
+        'WHERE ' . $this->_objectsFieldPrefix . 'object_type = ? ' .
+        'AND ' . $this->_objectsFieldPrefix . 'item_id = ? ' .
+            (empty($status) ? '' : 'AND ' . $this->_fieldPrefix . 'status = ? ');
 
-        $list = $this->query($joinSql, array($moduleName, $itemId));
+        if (!empty($status)) {
+            $arrBind[] = intval($status);
+        }
+
+        $list = $this->query($joinSql, $arrBind);
         $data = array();
 
         foreach ($list as $v) {
