@@ -13,25 +13,23 @@
 			<h3>{{ LANG.t('news_title_index',' Tin tức ') }}</h3>
 		</div>
 	</div>
-	{% include 'partials/breadcrumb.tpl' %}
+
 	<div class="container main-content-product">
+		{% include 'partials/breadcrumb.tpl' %}
 		<div class="main-news">
 			<div class="row">
-
 				<div id="wraper-news">
-
 					{% for article in articles %}
 						<div class="col-md-3">
 							<div class="item-news">
-								<a href="{{ article.getItemSlug }}">
+								<a href="{{ article.getItemSlug }}" title="{{ article.getTitle }}">
 									<div class="image">
-										<img src="{{ listFiles[article.getId].getImageThumbUrl(263, 156) }}" alt="">
+										<img src="{{ listFiles[article.getId].getImageThumbUrl(263, 156) }}" alt="{{ article.getTitle }}">
 										<div class="date">
 											<p>{{ article.getDate | date("d/m")}}</p>
 											<p>{{ article.getDate [0:4]}}</p>
 										</div>
 									</div>
-									
 								</a>
 								<div class="item-content-news">
 									<a href="{{ article.getItemSlug }}"><h4>{{ article.getTitle }}</h4></a>
@@ -43,7 +41,7 @@
 
 				</div>
 				<div class="col-md-12">
-				{% include "partials/paging.tpl" %}
+					{% include "partials/paging.tpl" %}
 				</div>
 			</div>
 		</div>

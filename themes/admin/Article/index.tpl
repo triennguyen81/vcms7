@@ -63,11 +63,15 @@
                         </th>
                         <th>ID</th>
                         <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
-                        <th class="sorting"><a href="{{ MODULE_URL }}index&sort=title{% if REQUEST.get('order') == '' %}&order=desc{% endif %}">{% lang article_title = 'Tiêu đề' %}</a></th>
-                        <th><a href="{{ MODULE_URL }}index&sort=author_id{% if REQUEST.get('order') == '' %}&order=desc{% endif %}">{% lang article_author = 'Người gửi' %}</a></th>
+                        <th class="sorting"><a href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang article_title = 'Tiêu đề' %}</a></th>
+                        <th><a href="{{ MODULE_URL }}index&sort=author_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang article_author = 'Người gửi' %}</a></th>
                         <th>{% lang article_category = "Danh mục " %}</th>
-                        <th><a href="{{ MODULE_URL }}index&sort=published_at{% if REQUEST.get('order') == '' %}&order=desc{% endif %}">{% lang article_published = 'Thời gian đăng' %}</a></th>
-                        <th style="width: 100px">{% lang global_order = 'Thứ tự' %}</th>
+                        <th><a href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang article_published = 'Thời gian đăng' %}</a></th>
+                        <th style="width: 100px">
+                            <a href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                {% lang global_order = 'Thứ tự' %}
+                            </a>
+                        </th>
                         <th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>
                         <th style="width: 40px">{% lang article_edit = 'Sửa' %}</th>
                         <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>

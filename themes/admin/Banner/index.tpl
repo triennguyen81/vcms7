@@ -84,9 +84,9 @@
                         {% endperm %}
                         <td>{{ row.getId }}</td>
                         <td>
-                        {% if listFileRepresensative[key].getImageUrl %}
-                                <a href="{{ listFileRepresensative[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFileRepresensative[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                    <img src="{{ listFileRepresensative[key].getImageThumbUrl(100, 90) }}" alt="{{ listFileRepresensative[key].getName }}" />
+                            {% if listFilesBanners[key].getImageUrl %}
+                                <a href="{{ listFilesBanners[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFilesBanners[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                    <img src="{{ listFilesBanners[key].getImageThumbUrl(100, 90) }}" alt="{{ listFilesBanners[key].getName }}" />
                                 </a>
                             {% endif %}
                         </td>

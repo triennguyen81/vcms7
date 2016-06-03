@@ -25,9 +25,9 @@ class VSArticlePublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-        $this->model         = VSModel::getInstance()->load($this);
-        $this->modelBackend  = VSModelBackend::getInstance()->load('VSArticleModel');
-        
+        $this->model        = VSModel::getInstance()->load($this);
+        $this->modelBackend = VSModelBackend::getInstance()->load('VSArticleModel');
+
         $this->modelFile     = VSFile::getInstance();
         $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
 
@@ -40,9 +40,9 @@ class VSArticlePublicController extends VSControllerPublic
         $item       = $this->model->getFirst(VSRequest::vs(0));
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
-        if ($item !== false && count($categories) == 1) {
-            VSRedirect::r301(VSRequest::vs(0) . '/detail/' . $item->getId());
-        }
+        /*if ($item !== false && count($categories) == 1) {
+        VSRedirect::r301(VSRequest::vs(0) . '/detail/' . $item->getId());
+        }*/
 
         $rootCate     = reset($categories);
         $listArticles = $this->model->getByCategory(array($rootCate->getId()), VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 8));
@@ -90,7 +90,6 @@ class VSArticlePublicController extends VSControllerPublic
             $articleIds = array($data->getId());
 
             // $result=$this->modelBackend->updateField($id,'article_view',$data->getView()+1);
-
 
             // Getting related article
             if (VSSetting::s('article_show_related', 1)) {

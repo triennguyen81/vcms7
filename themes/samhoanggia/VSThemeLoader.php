@@ -98,12 +98,15 @@ class VSThemeLoader
             $newsCate             = $this->modelArticle->getByCategory(array(19), 3);
             $listFilesArticlenews = $this->modelFile->getRepresentative('Article', array_keys($recentArticles));
             $listFilesArticle     = $this->modelFile->getRepresentative('Article', array_keys($newsCate));
+            $avatarAbout          = $this->modelFile->getRepresentative('Banner', array(2));
+            $avatarOutlets        = $this->modelFile->getRepresentative('Banner', array(3));
+            $avatarOutletsCheck   = $this->modelFile->getRepresentative('Banner', array(4));
 
             $controller->view->render('Frontpage/home', array(
                 'banners'              => $this->modelFile->getDataByListIds('Banner', 1),
-                'avatarAbout'          => $this->modelFile->getRepresentative('Banner', array(2)),
-                'avatarOutlets'        => $this->modelFile->getRepresentative('Banner', array(4)),
-                'avatarOutletsCheck'   => $this->modelFile->getRepresentative('Banner', array(5)),
+                'avatarAbout'          => reset($avatarAbout),
+                'avatarOutlets'        => reset($avatarOutlets),
+                'avatarOutletsCheck'   => reset($avatarOutletsCheck),
                 'cateFactory'          => $cateFactory,
                 'specials'             => $special,
                 'listFilesSpecials'    => $listFilesSpecials,
@@ -125,10 +128,20 @@ class VSThemeLoader
         $controller->view->addGlobal('listCheckoutType', $listCheckoutType);
     }
 
+    private function __initAboutIndex($controller)
+    {
+        $item = $this->modelArticle->getFirst(VSRequest::vs(0));
+        VSRedirect::r301(VSRequest::vs(0) . '/detail/' . $item->getId());
+    }
+
     public function index($controller)
     {
         if ($controller instanceof VSOrderPublicController) {
             $this->__initOrderIndex($controller);
+        }
+
+        if ($controller instanceof VSArticlePublicController && VSRequest::vs(0) == 'about') {
+            $this->__initAboutIndex($controller);
         }
     }
 

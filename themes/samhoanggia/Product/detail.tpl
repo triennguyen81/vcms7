@@ -17,9 +17,11 @@
             <h3>{{ data.getTitle }}</h3>
         </div>
     </div>
-    {% include 'partials/breadcrumb.tpl' %}
+
     <div class="main-content-product product-detail">
         <section class="container">
+            {% include 'partials/breadcrumb.tpl' %}
+
             <div class="row">
                 <div class="col-md-6">
                     <div class="img-product-detail">
@@ -31,7 +33,14 @@
                         <h4>{{data.getTitle}}</h4>
                         <ul>
                             <li><p>{{ LANG.t('home_MSP',' MSP:') }}</p><i>:</i> {{data.getCode}}</li>
-                            <li><p>Tình trạng</p><i>:</i> Còn hàng</li>
+                            <li>
+                                <p>{% lang global_status = 'Tình trạng' %}</p><i>:</i>
+                                {% if data.isInLabel(5) %}
+                                    {% lang product_in_stock = 'Còn hàng' %}
+                                {% else %}
+                                    {% lang product_out_stock = 'Hết hàng' %}
+                                {% endif %}
+                            </li>
                             <li><p>{{ LANG.t('product_price',' Giá hiện tại:') }}</p><i>:</i> {{ data.getPrice | number_format }}</li>
                             <li>
                                 <p>{{ LANG.t('product_number',' Số lượng:') }}</p>

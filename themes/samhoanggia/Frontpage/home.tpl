@@ -89,7 +89,9 @@
 				{% endfor %}
 				</div>
 				<div class="show-all-product">
-					<a href="">Xem tất cả</a>
+					<a href="{{ BASE_URL }}product" title="" title="{% lang global_view_all = 'Xem tất cả' %}">
+						{% lang global_view_all = 'Xem tất cả' %}
+					</a>
 				</div>
 			</div>
 		</section>
@@ -120,11 +122,15 @@
 				<div class="col-md-3">
 					<div class="item-factory">
 						<div class="image-factory">
-							<a href="?p=system">
+							<a href="{{ BASE_URL }}product" title="{% lang product_title = 'Sản phẩm' %}">
 								<img src="{{ PUBLIC_ASSETS_URL }}img/img-factory.png" alt="">
 							</a>
 						</div>
-						<h4><a href=""> SẢN PHẨM</a></h4>
+						<h4>
+							<a href="{{ BASE_URL }}product" title="{% lang product_title = 'Sản phẩm' %}">
+								{% lang product_title = 'Sản phẩm' %}
+							</a>
+						</h4>
 					</div>
 				</div>
 			</div>

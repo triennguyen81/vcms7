@@ -207,10 +207,10 @@
                             </div><!-- .modal -->
                         </div><!-- .register -->
                     </div>
-                    <div class="form-search">
-                        <input type="text" placeholder="Tìm kiếm sản phẩm..." class="form-control-search">
+                    <form class="form-search" method="post" action="{{ BASE_URL }}product/search">
+                        <input name="kw" type="text" placeholder="{% lang global_search_product = 'Tìm sản phẩm' %} ..." class="form-control-search" value="{{ SESSION.get('search_product_keyword') }}">
                         <button type="submit" name="submit"><i class="fa fa-search"></i></button>
-                    </div>
+                    </form>
                 </div>
             </div><!-- .row-0 -->
         </div>

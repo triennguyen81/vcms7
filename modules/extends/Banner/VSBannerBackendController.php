@@ -14,91 +14,55 @@ class VSBannerBackendController extends VSControllerBackend
      */
     public static function getInstance()
     {
-
         if (null === self::$__instance) {
-
             self::$__instance = new self();
-
         }
 
         return self::$__instance;
-
     }
 
     public function __construct()
     {
-
         parent::__construct();
-
         $this->model = VSModel::getInstance()->load($this);
-
     }
 
     public function index()
     {
-
         $list = $this->model->getAll();
 
         $outputData = array(
-
-            'list'                   => $list,
-
-            'fileObjectType'         => VSVirtual::getInstance()->revertPath($this->request->vs(0)),
-
-            'fileItemId'             => '',
-
-            'settingGroup'           => $this->request->vs(0),
-
-            'listFileRepresensative' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
-
+            'list'             => $list,
+            'listFilesBanners' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
         );
 
         $this->view->renderWithFile('Banner/index', $outputData);
-        // $this->view->make($outputData);
-
     }
 
     public function postIndex()
     {
-
         $data = $this->validate->run($this->request->post(), array(
-
             'banners_title' => 'required',
-
         ));
 
         $listFileIds = $this->request->post('hd_file_banner_ids');
-
-        $list = $this->model->getAll();
-
-        //$listCategory = $this->modelCategory->getModuleCategories($this);
+        $list        = $this->model->getAll();
 
         if ($data === false) {
-
             $this->setErrors($this->validate->getErrors($this));
-
             $this->view->renderWithFile('Banner/index', array(
-
-                'data' => $this->model->getEntity($this->request->post()),
-
-                'list' => $list,
-
-                // 'listCategory' => $listCategory,
-
+                'data'             => $this->model->getEntity($this->request->post()),
+                'list'             => $list,
+                'listFilesBanners' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
             ));
 
             return;
-
         }
 
         try {
-
             $bannerId = $this->model->add($data);
-
             if ($bannerId) {
-
                 VSFile::getInstance()->addData($listFileIds, $this->request->vs(0), $bannerId);
-
             }
 
             $msg = $this->lang->t('banners_add_success', "Thêm Banners mới thành công!");
@@ -106,107 +70,69 @@ class VSBannerBackendController extends VSControllerBackend
             $this->setMessage($msg);
 
             VSRedirect::to('Banner');
-
         } catch (VSException $e) {
-
             $this->setErrors($e->message());
 
             $this->view->renderWithFile('Banner/index', array(
-
-                'data' => $this->model->getEntity($data),
-
-                'list' => $list,
-
-                //'listCategory' => $listCategory,
-
+                'data'             => $this->model->getEntity($data),
+                'list'             => $list,
+                'listFilesBanners' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
             ));
-
         }
-
     }
 
     public function edit()
     {
-
         $id = $this->request->vs(2);
 
         try {
-
             $data = $this->model->getItem($id);
-
             $list = $this->model->getAll();
 
             $this->view->renderWithFile('Banner/index', array(
-
-                'list'           => $list,
-
-                'data'           => $data,
-
-                'fileObjectType' => VSVirtual::getInstance()->revertPath($this->request->vs(0)),
-
-                'fileItemId'     => $id,
-
-                'listFiles'      => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
-
-                'settingGroup'   => $this->request->vs(0),
-
-                'edit'           => true,
-
+                'list'             => $list,
+                'data'             => $data,
+                'listFiles'        => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
+                'listFilesBanners' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
+                'edit'             => true,
             ), $id);
-
         } catch (VSException $e) {
-
             $this->setErrors($e->message());
-
             VSRedirect::to('Banner');
-
         }
-
     }
 
     public function postEdit()
     {
-
-        $list = $this->model->getAll();
-
-        $data = $this->validate->run($this->request->post(), array(
-
+        $id    = $this->request->post('banners_id');
+        $title = $this->request->post('banners_title');
+        $list  = $this->model->getAll();
+        $data  = $this->validate->run($this->request->post(), array(
             'banners_title' => 'required',
-
         ));
 
         if ($data === false) {
-
             $this->setErrors($this->validate->getErrors($this));
 
             $this->view->renderWithFile('Banner/index', array(
-
-                'data' => $this->model->getEntity($this->request->post()),
-
-                'list' => $list,
-
-                'edit' => true,
-
+                'data'             => $this->model->getEntity($this->request->post()),
+                'list'             => $list,
+                'listFiles'        => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
+                'listFilesBanners' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
+                'edit'             => true,
             ));
 
             return;
 
         }
 
-        $id = $this->request->post('banners_id');
-
-        $title = $this->request->post('banners_title');
-
         try {
-
             $listFileIds = $this->request->post('hd_file_banner_ids');
 
             $this->model->edit($id, $data);
 
             if ($id) {
-
                 VSFile::getInstance()->addData($listFileIds, $this->request->vs(0), $id);
-
             }
 
             $msg = sprintf($this->lang->t('banners_edit_success', "Banner %s (#%d) được cập nhật thành công!"), $title, $id);
@@ -214,25 +140,18 @@ class VSBannerBackendController extends VSControllerBackend
             $this->setMessage($msg);
 
             VSRedirect::to('Banner');
-
         } catch (VSException $e) {
-
             $this->setErrors($e->message());
 
             $this->view->renderWithFile('banner/index', array(
-
-                'data'   => $data,
-
-                'list'   => $list,
-
-                'paging' => $paging,
-
-                'edit'   => true,
-
+                'data'             => $data,
+                'list'             => $list,
+                'listFiles'        => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
+                'listFilesBanners' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
+                'paging'           => $paging,
+                'edit'             => true,
             ), $id);
-
         }
-
     }
 
     public function delete()

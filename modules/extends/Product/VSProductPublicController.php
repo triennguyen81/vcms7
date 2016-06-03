@@ -145,18 +145,23 @@ class VSProductPublicController extends VSControllerPublic
 
     public function addObject()
     {
-        $object    = VSRequest::vs(2);
-        $itemId    = VSRequest::vs(3);
-        $productId = intval(VSRequest::vs(4));
+        $moduleName = VSModule::parse(VSRequest::vs(2));
+        $itemId     = VSRequest::vs(3);
+        $productId  = intval(VSRequest::vs(4));
 
-        $listProductsObjects = $this->model->getByObject($object, $itemId);
+        $listProductsObjects = $this->model->getByObject($moduleName, $itemId);
 
         if (!array_key_exists($productId, $listProductsObjects)) {
-            if ($this->modelBackend->addObjects($object, $itemId, array($productId))) {
-                $this->setMessage($this->lang->t('product_add_object_' . strtolower($object), 'Đã thêm sản phẩm vào danh sách yêu thích.'));
+            if ($this->modelBackend->addObjects($moduleName, $itemId, array($productId))) {
+                $this->setMessage($this->lang->t('product_add_object_' . strtolower($moduleName), 'Đã thêm sản phẩm vào danh sách yêu thích.'));
             }
         }
 
         VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function postSearch()
+    {
+        $kw = $this->request->post('kw');
     }
 }
