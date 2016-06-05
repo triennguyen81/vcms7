@@ -10,6 +10,10 @@ class VSOrderModel extends VSModelBackend
     protected $_fieldPrefix        = 'orders_';
     protected $_objectsTableName   = TABLE_PREFIX . 'orders_objects';
     protected $_objectsFieldPrefix = 'orders_objects_';
+    const STATUS_NEW               = 1;
+    const STATUS_PROCESSED         = 2;
+    const STATUS_SUCCESS           = 3;
+    const STATUS_CANCEL            = 4;
 
     public function __construct()
     {
@@ -147,7 +151,8 @@ class VSOrderModel extends VSModelBackend
         'LEFT JOIN ' . $this->_objectsTableName . ' ON ' . $this->__getJoinOnObjects() . ' ' .
         'WHERE ' . $this->_objectsFieldPrefix . 'object_type = ? ' .
         'AND ' . $this->_objectsFieldPrefix . 'item_id = ? ' .
-            (empty($status) ? '' : 'AND ' . $this->_fieldPrefix . 'status = ? ');
+        (empty($status) ? '' : 'AND ' . $this->_fieldPrefix . 'status = ? ') .
+        'ORDER BY ' . $this->_fieldPrefix . 'status,' . $this->_primaryKey . ' DESC';
 
         if (!empty($status)) {
             $arrBind[] = intval($status);

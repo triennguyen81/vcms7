@@ -67,6 +67,7 @@ $(document).ready(function(){
 $("#click-icon-cart").click(function(){
     $(".content-icon-cart").toggle();
 });
+// $('#title-info-account').tabify();
 
 // $('#menu').tabify();
 // $('#menu-register').tabify();

@@ -6,9 +6,6 @@
 class VSUserPublicController extends VSControllerPublic
 {
     private static $__instance = null;
-    const STATUS_NEW           = 1;
-    const STATUS_PROCCESSED    = 2;
-    const STATUS_DONE          = 3;
 
     /**
      * getInstance
@@ -42,8 +39,12 @@ class VSUserPublicController extends VSControllerPublic
     {
         $userLogined   = $this->__checkLogin();
         $orderModel    = VSModel::getInstance()->load('Order');
-        $listOrdersNew = $orderModel->getByUser('Product', $userLogined->getId(), self::STATUS_NEW);
-        // ddd($listOrdersNew);
+        $listOrdersNew = array();
+
+        if (VSModule::checkInstall('product')) {
+            $listOrdersNew = $orderModel->getByUser('Product', $userLogined->getId(), VSOrderModel::STATUS_NEW);
+        }
+
         $this->view->make(array(
             'listOrdersNew' => $listOrdersNew,
         ));
@@ -356,14 +357,48 @@ class VSUserPublicController extends VSControllerPublic
     public function account()
     {
         $this->__checkLogin();
-        $this->view->addNav($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'), BASE_URL . VSRequest::vs(0));
+        $this->view->addNav($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'), VSRequest::vs(0));
         $this->view->make();
+    }
+
+    private function __orderDetail($orderId)
+    {
+        $userLogined = $this->__checkLogin();
+        $orderModel  = VSModel::getInstance()->load('Order');
+
+        try {
+            $order = $orderModel->getItem($orderId);
+        } catch (VSException $e) {
+            VSDebug::logError("Xem đơn hàng chi tiết #$orderId của thành viên {$userLogined->getName()} lỗi: " . $e->message());
+            VSRedirect::to(VSRequest::vs(0) . '/order');
+        }
+
+        $this->view->addNav($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'), VSRequest::vs(0));
+        $this->view->addNav($this->lang->t('user_order_management', 'Quản lý đơn hàng'), VSRequest::vs(0) . '/order');
+        $this->view->render('User/order_detail', array(
+            'userOrder' => $order->addObjects($orderModel->getObjectById('Product', $orderId)),
+        ));
     }
 
     public function order()
     {
-        $this->__checkLogin();
-        $this->view->object();
+        if (VSRequest::vs(2)) {
+            $this->__orderDetail(intval(VSRequest::vs(2)));
+            return;
+        }
+
+        $userLogined = $this->__checkLogin();
+        $orderModel  = VSModel::getInstance()->load('Order');
+        $listOrders  = array();
+
+        if (VSModule::checkInstall('product')) {
+            $listOrders = $orderModel->getByUser('Product', $userLogined->getId());
+        }
+
+        $this->view->addNav($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'), VSRequest::vs(0));
+        $this->view->make(array(
+            'listOrders' => $listOrders,
+        ));
     }
 
     public function object()

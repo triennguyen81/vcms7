@@ -32,7 +32,7 @@ class VSThemeLoader
         $this->modelProduct  = VSModel::getInstance()->load("Product");
         $this->modelArticle  = VSModel::getInstance()->load("Article");
         $this->modelLabel    = VSModel::getInstance()->load('Label');
-        $this->modelCateObj    = VSModel::getInstance()->load('VSCategoryModel','CategoryObject');
+        $this->modelCateObj  = VSModel::getInstance()->load('VSCategoryModel', 'CategoryObject');
         $this->modelFile     = VSFile::getInstance();
     }
 
@@ -42,124 +42,95 @@ class VSThemeLoader
             throw new VSException(__METHOD__ . " - This function can be only called from class inherit VSControllerPublic");
         }
 
-        $supportOnlineModel = VSModel::getInstance()->load('SupportOnline');
-        $controller->view->addGlobal('listSupportonline', $supportOnlineModel->getAll());
-
         $moduleClass = get_class($controller);
         $moduleName  = VSModule::parse($moduleClass);
         // ddd($moduleName);
-            $categoryIds = array();
-            $cateProduct = $this->modelCategory->getModuleCategories('Product');
+        $categoryIds = array();
+        $cateProduct = $this->modelCategory->getModuleCategories('Product');
 
-            array_shift($cateProduct);
+        array_shift($cateProduct);
 
-            foreach ($cateProduct as $cate) {
-                $categoryIds[] = $cate->getId();
-            }
+        foreach ($cateProduct as $cate) {
+            $categoryIds[] = $cate->getId();
+        }
 
-            // $listFiles = $this->modelFile->getRepresentative('Product', array_keys($special));
-            $listIcons = $this->modelFile->getRepresentative('category_icon', $categoryIds);
+        $listIcons = $this->modelFile->getRepresentative('category_icon', $categoryIds);
 
-            $controller->view->addGlobal('cateProducts', $cateProduct);
-            // $controller->view->addGlobal('specials', $special);
-            // $controller->view->addGlobal('listFilesSpecials', $listFiles);
-            $controller->view->addGlobal('listIconsCategories', $listIcons);
+        $controller->view->addGlobal('cateProducts', $cateProduct);
+        $controller->view->addGlobal('listIconsCategories', $listIcons);
 
         $controller->view->addGlobal('moduleName', $moduleName);
     }
 
     public function home($controller)
     {
-        // if ($controller instanceof VSFrontpagePublicController) {
-        //     $cateProducts      = $this->modelCategory->getModuleCategories('Product');
-        //     $special           = $this->modelProduct->getProductByLabel('Product', 8, VSSetting::s('home_product_limit', 10));
-        //     $listFiles         = $this->modelFile->getRepresentative('Category', array_keys($cateProducts));
-        //     $listFilesSpecials = $this->modelFile->getRepresentative('Product', array_keys($special));
-        //     $banners           = $this->modelFile->getDataByListIds('Banner', 1);
-        //     $partners          = $this->modelFile->getDataByListIds('Banner', 2);
-
-        //     array_shift($cateProducts); // remove root cate
-
-        //     $controller->view->render('Frontpage/home', array(
-        //         'banners'           => $banners,
-        //         'partners'          => $partners,
-        //         'cateProducts'      => $cateProducts,
-        //         'specials'          => $special,
-        //         'listFiles'         => $listFiles,
-        //         'listFilesSpecials' => $listFilesSpecials,
-        //     ));
-        // }
-        if ($controller instanceof VSFrontpagePublicController) {
-        $cateProducts     = $this->modelCategory->getModuleCategories('Product');
+        if (!$controller instanceof VSFrontpagePublicController) {
+            throw new VSException(__METHOD__ . " - This function can be only called from VSFrontpagePublicController");
+        }
+        $cateProducts = $this->modelCategory->getModuleCategories('Product');
 
         foreach ($cateProducts as $key => $value) {
-            $value->listPro = $this->modelProduct->getByCategory(array($key),8);
+            $value->listPro   = $this->modelProduct->getByCategory(array($key), 8);
             $value->listFiles = $this->modelFile->getRepresentative('Product', array_keys($value->listPro));
         }
 
         // $listProducts       = $this->modelProduct->getAll();
         // $cateobj=$this->modelCateObj->getAllByCateObj('Product');
-        
 
-        $special           = $this->modelProduct->getProductByLabel('Product', 5, VSSetting::s('home_product_limit', 8));
+        $special = $this->modelProduct->getProductByLabel('Product', 5, VSSetting::s('home_product_limit', 8));
 
-        $newProduct = $this->modelProduct->getRecent('Product', VSSetting::s('home_product_limit', 8));
+        $newProduct          = $this->modelProduct->getRecent('Product', VSSetting::s('home_product_limit', 8));
         $listFilesNewProduct = $this->modelFile->getRepresentative('Product', array_keys($newProduct));
-          
+
         $listFiles         = $this->modelFile->getRepresentative('Category', array_keys($cateProducts));
         $listFilesSpecials = $this->modelFile->getRepresentative('Product', array_keys($special));
         $banners           = $this->modelFile->getDataByListIds('Banner', 1);
         // ddd($banners);
-        $partners          = $this->modelFile->getDataByListIds('Banner', 2);
+        $partners = $this->modelFile->getDataByListIds('Banner', 2);
 
-        $recentArticles    = $this->modelArticle->virtualFilters(array('news'))
-                             ->getRecent(VSSetting::s('news_home_limit', 1));
+        $recentArticles = $this->modelArticle->virtualFilters(array('news'))
+            ->getRecent(VSSetting::s('news_home_limit', 1));
 
-        $recentArticlesNews    = $this->modelArticle->virtualFilters(array('news'))
-                             ->getRecent(VSSetting::s('home_news_limit', 10)); 
-                    
-        $newsCate          = $this->modelArticle->getByCategory(array(13),1);
-        $listFilesArticle  = $this->modelFile->getRepresentative('Article', array_keys($newsCate));
+        $recentArticlesNews = $this->modelArticle->virtualFilters(array('news'))
+            ->getRecent(VSSetting::s('home_news_limit', 10));
 
-        $newsCateSidebar          = $this->modelArticle->getByCategory(array(13),10);
-        $listFilesArticleSidebar  = $this->modelFile->getRepresentative('Article', array_keys($newsCateSidebar));
+        $newsCate         = $this->modelArticle->getByCategory(array(13), 1);
+        $listFilesArticle = $this->modelFile->getRepresentative('Article', array_keys($newsCate));
 
-        $listFilesArticlenews  = $this->modelFile->getRepresentative('Article', array_keys($recentArticles));
-        $listFilesArticlenewssidebar  = $this->modelFile->getRepresentative('Article', array_keys($recentArticlesNews));
-        
-        
+        $newsCateSidebar         = $this->modelArticle->getByCategory(array(13), 10);
+        $listFilesArticleSidebar = $this->modelFile->getRepresentative('Article', array_keys($newsCateSidebar));
+
+        $listFilesArticlenews        = $this->modelFile->getRepresentative('Article', array_keys($recentArticles));
+        $listFilesArticlenewssidebar = $this->modelFile->getRepresentative('Article', array_keys($recentArticlesNews));
+
         array_shift($cateProducts); // remove root cate
 
         $controller->view->render('Frontpage/home', array(
-            'banners'           => $banners,
-            'partners'          => $partners,
-            'cateProducts'      => $cateProducts,
-            'specials'          => $special,
-            'listFiles'         => $listFiles,
-            'listFilesSpecials' => $listFilesSpecials,
-            'newProduct'        => $newProduct,
-            'listFilesNewProduct' => $listFilesNewProduct,
-            'listFilesArticle'  => $listFilesArticle,
-            'recentArticles'    => $recentArticles,
-            'newsCate'          => $newsCate,
-            'recentArticlesNews'=> $recentArticlesNews,
-            'listFilesArticlenews'    => $listFilesArticlenews,
-            'listFilesArticlenewssidebar'=> $listFilesArticlenewssidebar,
-            'newsCateSidebar'=> $newsCateSidebar,
-            'listFilesArticleSidebar'=> $listFilesArticleSidebar,
+            'banners'                     => $banners,
+            'partners'                    => $partners,
+            'cateProducts'                => $cateProducts,
+            'specials'                    => $special,
+            'listFiles'                   => $listFiles,
+            'listFilesSpecials'           => $listFilesSpecials,
+            'newProduct'                  => $newProduct,
+            'listFilesNewProduct'         => $listFilesNewProduct,
+            'listFilesArticle'            => $listFilesArticle,
+            'recentArticles'              => $recentArticles,
+            'newsCate'                    => $newsCate,
+            'recentArticlesNews'          => $recentArticlesNews,
+            'listFilesArticlenews'        => $listFilesArticlenews,
+            'listFilesArticlenewssidebar' => $listFilesArticlenewssidebar,
+            'newsCateSidebar'             => $newsCateSidebar,
+            'listFilesArticleSidebar'     => $listFilesArticleSidebar,
         ));
-    }
     }
 
     public function category($controller)
     {
-        if ($controller instanceof VSProductPublicController) {
-            $this->__initProductCategory();
+        if (!$controller instanceof VSProductPublicController) {
+            return;
         }
-    }
 
-    private function __initProductCategory()
-    {
         $id            = intval(VSRequest::vs(2));
         $categoryModel = VSModel::getInstance()->load('Category');
 
@@ -179,7 +150,5 @@ class VSThemeLoader
         $controller->view->setTitleTag($categoryTitle . $titleTagSuffix);
         $controller->view->setMetaDescription($categoryDesc);
         $controller->view->setMetaKeyword($category->getKeyword() ? $category->getKeyword() : $category->getTitle());
-
-        return;
     }
 }

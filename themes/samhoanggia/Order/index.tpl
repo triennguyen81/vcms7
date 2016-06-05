@@ -33,25 +33,25 @@
 			</div>
 			<div class="form-info-order">
 				<div class="form-group">
-					<label class="col-sm-4 control-label">Tên <strong class="text-danger">*</strong></label>
+					<label class="col-sm-4 control-label">{% lang global_name = 'Tên' %} <strong class="text-danger">*</strong></label>
 				    <div class="col-sm-8">
 				    	<input name="receiver_name" type="text" class="form-control" value="{{ REQUEST.post('receiver_name') ? REQUEST.post('receiver_name') : userLogined.getName }}">
 				    </div>
 				</div>
 				<div class="form-group">
-					<label class="col-sm-4 control-label">Số điện thoại <strong class="text-danger">*</strong></label>
+					<label class="col-sm-4 control-label">{% lang global_phone = 'Số điện thoại' %} <strong class="text-danger">*</strong></label>
 				    <div class="col-sm-8">
 				    	<input name="receiver_phone" type="text" class="form-control" value="{{ REQUEST.post('receiver_phone') ? REQUEST.post('receiver_phone') : userLogined.getPhone }}">
 				    </div>
 				</div>
 				<div class="form-group">
-					<label class="col-sm-4 control-label">Email <strong class="text-danger">*</strong></label>
+					<label class="col-sm-4 control-label">{% lang global_email = 'Email' %} <strong class="text-danger">*</strong></label>
 				    <div class="col-sm-8">
 				    	<input name="receiver_email" type="text" class="form-control" value="{{ REQUEST.post('receiver_email') ? REQUEST.post('receiver_email') : userLogined.getEmail }}">
 				    </div>
 				</div>
 				<div class="form-group">
-					<label class="col-sm-4 control-label">Địa chỉ <strong class="text-danger">*</strong></label>
+					<label class="col-sm-4 control-label">{% lang global_address = 'Địa chỉ' %} <strong class="text-danger">*</strong></label>
 				    <div class="col-sm-8">
 				    	<input name="receiver_address" type="text" class="form-control" value="{{ REQUEST.post('receiver_address') ? REQUEST.post('receiver_address') : userLogined.getAddress }}">
 				    </div>

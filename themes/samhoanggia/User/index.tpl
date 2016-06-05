@@ -69,15 +69,23 @@
 											{% for order in listOrdersNew %}
 												<tr>
 													<th scope="row">
-														<strong>{{ order.getId }}</strong>
+														<a href="{{ MODULE_URL }}order/{{ order.getId }}" title="{% lang user_view_order_detail = 'Xem chi tiết đơn hàng' %}">
+															<strong>{{ order.getId }}</strong>
+														</a>
 													</th>
-													<td><p>{{ order.getOrderDate }}</p>
+													<td>
+														<a href="{{ MODULE_URL }}order/{{ order.getId }}" title="{% lang user_view_order_detail = 'Xem chi tiết đơn hàng' %}">
+															{{ order.getOrderDate }}
+														</a>
 													</td>
-													</td>
-													<td><p>{{ order.getOrderTotal | number_format }} VND</p>
 													</td>
 													<td>
-														<p><span class="label label-info">Mới đặt</p>
+														<a href="{{ MODULE_URL }}order/{{ order.getId }}" title="{% lang user_view_order_detail = 'Xem chi tiết đơn hàng' %}">
+															{{ order.getOrderTotal | number_format }} VND
+														</a>
+													</td>
+													<td>
+														<span class="label label-info">Mới đặt</span>
 													</td>
 												</tr>
 											{% endfor %}
