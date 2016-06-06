@@ -39,7 +39,7 @@
 				<h3>{{ LANG.t('home_title_about',' GIỚI THIỆU VỀ Sâm Hoàng Gia VN') }}</h3>
 				<div class="content-about-us">
 					<ul>
-						{{ LANG.t('home_about',' <li>Nghiên cứu, trồng, chiết xuất các loại Sâm</li>
+						{{ LANG.t('home_about', '<li>Nghiên cứu, trồng, chiết xuất các loại Sâm</li>
 						<li>Cung cấp các loại trà, thảo dược, dược</li>
 						<li>Cung cấp các sản phẩm về cây dược liệu</li>
 						<li>Vườn ươm giống các loại cây thuốc quý.</li>') | raw }}
@@ -231,7 +231,7 @@
 						</div>
 						<div class="list-content-left">
 							<div class="item-video">
-								<iframe width="420" height="315" src="https://www.youtube.com/embed/V-1cUnREU44" frameborder="0" allowfullscreen></iframe>
+								<iframe width="420" height="315" src="https://www.youtube.com/embed/{% lang home_video_clip = 'iqBdUOxxNX4' %}" frameborder="0" allowfullscreen></iframe>
 							</div>
 						</div>
 					</div>

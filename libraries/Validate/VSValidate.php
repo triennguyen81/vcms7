@@ -28,6 +28,10 @@ class VSValidate
     {
         self::$__validator = new GUMP();
 
+        GUMP::add_filter("html_purifier", function ($value, $params = null) {
+            return self::filterHTML($value);
+        });
+
         if (defined('VS_ADMIN')) {
             self::$__lang = VSLanguageBackend::getInstance();
         } else {
@@ -36,9 +40,9 @@ class VSValidate
 
     }
 
-    public function filterHTML($html)
+    public static function filterHTML($html)
     {
-        require_once VS_VENDOR_PATH .'htmlpurifier' . DS . 'library' . DS . 'HTMLPurifier.auto.php';
+        require_once VS_VENDOR_PATH . 'htmlpurifier' . DS . 'library' . DS . 'HTMLPurifier.auto.php';
 
         $config = HTMLPurifier_Config::createDefault();
 
