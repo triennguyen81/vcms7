@@ -136,8 +136,6 @@ class VSModel
      */
     public function getEntity($data = array())
     {
-        // $this->_entity->init($data);
-        // return clone $this->_entity;
         $item = clone $this->_entity->init($data);
 
         if ($this->_multipleCategory) {

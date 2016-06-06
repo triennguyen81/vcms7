@@ -32,6 +32,10 @@ class VSValidate
             return self::filterHTML($value);
         });
 
+        GUMP::add_filter("password_encode", function ($value, $params = null) {
+            return VSPassword::hash($value);
+        });
+
         if (defined('VS_ADMIN')) {
             self::$__lang = VSLanguageBackend::getInstance();
         } else {

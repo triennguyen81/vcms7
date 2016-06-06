@@ -334,4 +334,3 @@ class VSModelBackend extends VSModel
     }
 
 }
-

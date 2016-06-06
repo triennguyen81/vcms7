@@ -1,9 +1,9 @@
 {% extends 'layout.tpl' %}
-{% block header %}{{ LANG.t('user_add_edit_header',"Quản lý user") }} {% endblock %}
+{% block header %}{{ LANG.t('user_add_edit_header',"Quản lý thành viên") }} {% endblock %}
 {% block body %}
 
 <div class="col-md-12">
-    <form method="post" action="{{ MODULE_URL }}save/{{ data.getId ? data.getId }}">
+    <form method="post" action="{{ MODULE_URL }}save/{{ data.getId }}">
      	<div class="box">
      		<div class="box-header with-border">
 	            {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
@@ -55,45 +55,63 @@
 	            <div class="col-md-6">
 	            	<div class="form-group">
 		                <label>{% lang users_birthday = "Ngày sinh" %}</label>
-		                <div class="input-group">
+		               	<div class="row">
+			                <div class="col-md-4">
+			                	<select name="day" class="form-control">
+	                                <option value="">-- {% lang global_day = 'Ngày' %} --</option>
+	                                {% for i in 1..31 %}
+	                                    <option value="{{ i }}"{{ data.getBornDay == i ? ' selected="selected"' }}>{{ i }}</option>
+	                                {% endfor %}
+	                            </select>
+			                </div>
+			                <div class="col-md-4">
+	                            <select name="month" class="form-control">
+	                                <option value="">-- {% lang global_month = 'Tháng' %} --</option>
+	                                {% for i in 1..12 %}
+	                                    <option value="{{ i }}"{{ data.getBornMonth == i ? ' selected="selected"' }}>{{ i }}</option>
+	                                {% endfor %}
+	                            </select>
+	                        </div>
+	                        <div class="col-md-4">
+	                            <select name="year" class="form-control">
+	                                <option value="">-- {% lang global_year = 'Năm' %} --</option>
+	                                {% for i in minBirthYear..maxBirthYear %}
+	                                    <option value="{{ i }}"{{ data.getBornYear == i ? ' selected="selected"' }}>{{ i }}</option>
+	                                {% endfor %}
+	                            </select>
+	                        </div>
+	                    </div><!-- .row -->
+		                {#<div class="input-group">
 	                        <div class="input-group-addon">
 	                            <i class="fa fa-calendar"></i>
 	                        </div>
-	                        <input tabindex="4" id="datepicker" value="{{ data.getBirthday }}" type="text" name="users_birthday" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
-	                    </div>
+	                        <input tabindex="4" id="datepicker" value="{{ data.getBirthdayDate }}" type="text" name="users_birthday" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
+	                    </div>#}
 	                </div>
 
-	                	<div class="form-group">
-	                    	<label>{% lang users_gender = "Giới tính" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label><br/>
-		                     <div class="btn-group" data-toggle="buttons">
-				                <label class="btn btn-default">
-				                    <input type="radio" name="users_gender" value="Nam" /> {% lang users_male = "Nam" %}
-				                </label>
-				                <label class="btn btn-default">
-				                    <input type="radio" name="users_gender" value="Nữ" /> {% lang users_female = "Nữ" %}
-				                </label>
-				                <label class="btn btn-default">
-				                    <input type="radio" name="users_gender" value="Khác" /> {% lang users_other = "Khác" %}
-				                </label>
-				            </div>
-		                </div>
+                	<div class="form-group">
+                    	<label>{% lang users_gender = "Giới tính" %}</label>
+	                    <select name="users_gender" class="form-control">
+                            <option value="1"{{ data.getGender == 1 ? ' selected="selected"' }}>{% lang user_gender_male = 'Nam' %}</option>
+                            <option value="2"{{ data.getGender == 2 ? ' selected="selected"' }}>{% lang user_gender_female = 'Nữ' %}</option>
+                            <option value="3"{{ data.getGender == 3 ? ' selected="selected"' }}>{% lang user_gender_others = 'Khác' %}</option>
+                        </select>
+	                </div>
 
-		                <div class="form-group">
-		                    <label>{% lang users_phone = "Số điện thoại" %}</label>
-		                    <input tabindex=5 class="form-control" type="text" name="users_phone" value="{{ data.getPhone }}" />
-		                </div>
+	                <div class="form-group">
+	                    <label>{% lang users_phone = "Số điện thoại" %}</label>
+	                    <input tabindex=5 class="form-control" type="text" name="users_phone" value="{{ data.getPhone }}" />
+	                </div>
 
-		                <div class="form-group">
-		                    <label>{% lang users_address = "Địa chỉ" %}</label>
-		                    <input tabindex=5 class="form-control" type="text" name="users_address" value="{{ data.getAddress }}" />
-		                </div>
-	            	</div>
-	            </div>
-	        </div><!-- .box-body -->
-	    </div>
-    </form>
+	                <div class="form-group">
+	                    <label>{% lang users_address = "Địa chỉ" %}</label>
+	                    <input tabindex=5 class="form-control" type="text" name="users_address" value="{{ data.getAddress }}" />
+	                </div>
+            	</div>
+            </div><!-- .box-body -->
+        </div><!-- .box -->
+	</form>
 </div>
-
 
 {% endblock %}
 {% block custom_js %}

@@ -22,8 +22,12 @@ class VSUserBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
+
         $this->model      = VSModel::getInstance()->load($this);
         $this->modelGroup = VSModel::getInstance()->load('VSUserModel', 'UserGroup');
+
+        $this->view->addGlobal('minBirthYear', intval(date('Y')) - 100);
+        $this->view->addGlobal('maxBirthYear', intval(date('Y')) - 1);
     }
 
     public function add()
@@ -33,38 +37,119 @@ class VSUserBackendController extends VSControllerBackend
         ));
     }
 
+    public function edit()
+    {
+        $this->view->render('User/form', array(
+            'data'   => $this->model->getItem(intval(VSRequest::vs(2))),
+            'groups' => $this->modelGroup->getAll(),
+        ));
+    }
+
     public function postSave()
     {
-        $data = $this->validate->run($this->request->post(),
-            array(
-                'users_name'     => 'required',
-                'users_password' => 'required',
-                'users_email'    => 'valid_email',
-            )
+        $id   = intval(VSRequest::vs(2));
+        $user = false;
+
+        if (!empty($id)) {
+            try {
+                $user = $this->model->getItem($id);
+            } catch (VSException $e) {
+                VSDebug::logError('Edit user error: ' . $e->message());
+                VSRedirect::to(VSRequest::vs(0));
+            }
+        }
+
+        $postData = $this->request->post();
+
+        if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
+            if ($postData['day'] < 10) {
+                $postData['day'] = "0{$postData['day']}";
+            }
+
+            if ($postData['month'] < 10) {
+                $postData['month'] = "0{$postData['month']}";
+            }
+
+            $postData['users_birthday'] = "{$postData['year']}-{$postData['month']}-{$postData['day']}";
+        }
+
+        $this->validate->filterRules(array(
+            'users_gender'   => 'sanitize_numbers',
+            'users_password' => 'password_encode',
+        ));
+
+        $condValid = array(
+            'users_name'     => 'required',
+            'users_email'    => 'required|valid_email',
+            'users_birthday' => 'date',
         );
 
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('user/form', array(
-                'data'  => $this->model->getEntity($this->request->post()),
-                'error' => true,
+        if ($user) {
+            if (!empty(VSRequest::post('password'))) {
+                $condValid['users_password']         = 'min_len,6';
+                $condValid['users_confirm_password'] = 'min_len,6';
+            }
+        } else {
+            $condValid['users_password']         = 'required|min_len,6';
+            $condValid['users_confirm_password'] = 'required';
+        }
+
+        $postData   = $this->validate->run($postData, $condValid);
+        $listErrors = $this->validate->getErrors($this);
+
+        if (VSRequest::post('users_password') != VSRequest::post('users_confirm_password')) {
+            $listErrors[] = $this->lang->t('user_register_error_confirm_password', 'Mật khẩu nhập lại không khớp.');
+        }
+
+        if ($user) {
+            if ($user->getEmail() != VSRequest::post('users_email') && $this->model->checkExistEmail(VSRequest::post('users_email'), $user->getEmail())) {
+                $listErrors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
+            }
+        } else {
+            if ($this->model->checkExistEmail(VSRequest::post('users_email'))) {
+                $listErrors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
+            }
+        }
+
+        if (!empty($listErrors)) {
+            $this->setErrors($this->validate->getErrors($listErrors));
+            $this->view->render('User/form', array(
+                'data' => $this->model->getEntity(VSRequest::post()),
             ));
             return;
         }
-        if (empty($id)) {
+
+        if ($user) {
+            if (empty($postData['users_password'])) {
+                unset($postData['users_password']);
+            }
+
             try {
-                $this->model->add($data);
+                $userId = $this->model->edit($user->getId(), $postData);
             } catch (VSException $e) {
                 $this->setErrors($e->message());
-                $this->view->render('user/form', array(
-                    'data'  => $this->model->getEntity($data),
-                    'error' => true,
+                $this->view->render('User/form', array(
+                    'data' => $this->model->getEntity(VSRequest::post()),
                 ));
                 return;
             }
 
-            $msg = $this->lang->t(VSRequest::vs(0) . '_add_success', 'Thêm tài khoản hỗ trợ trực tuyến thành công.');
+            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_edit_success', 'Sửa tài khoản thành viên thành công.'));
+        } else {
+            try {
+                $this->model->add($postData);
+            } catch (VSException $e) {
+                $this->setErrors($e->message());
+                $this->view->render('User/form', array(
+                    'data' => $this->model->getEntity(VSRequest::post()),
+                ));
+                return;
+            }
+
+            $this->setMessage($this->lang->t(VSRequest::vs(0) . '_add_success', 'Thêm tài khoản thành viên thành công.'));
         }
+
+        VSRedirect::to(VSRequest::vs(0));
     }
 
 }
