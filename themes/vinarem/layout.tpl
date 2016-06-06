@@ -10,8 +10,7 @@
         <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <meta name="author" content="Viet Solution">
-        <meta name="google-site-verification" content="{{ GOOGLE_SITE_VERIFICATION }}" bd-if="GOOGLE_SITE_VERIFICATION"/>
-        <meta name="SKYPE_TOOLBAR" content="SKYPE_TOOLBAR_PARSER_COMPATIBLE" />
+        <meta name="google-site-verification" content="{{ SETTING.s('google_site_verification', 'vLq94DB5ZIv_U3xsDOQWaXkbAHeO3yLJLeTRjzY6gcs') }}" />
         <meta http-equiv="Content-Language" content="vi" />
         <meta name="title" content="{{ TITLE }}">
         <meta name="description" content="{{ META_DESCRIPTION | raw }}">
