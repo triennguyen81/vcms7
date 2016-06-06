@@ -88,10 +88,11 @@ class VSThemeLoader
     public function home($controller)
     {
         if ($controller instanceof VSFrontpagePublicController) {
-            $cateFactory = $this->modelCategory->getModuleCategories('Factory');
-            array_shift($cateFactory); // remove root cate
+            $cateFactory = $this->modelCategory->getModuleCategories('System');
 
-            $listFilesFactory     = $this->modelFile->getRepresentative('Category', array_keys($cateFactory));
+            unset($cateFactory[key($cateFactory)]); // remove root cate
+
+            $listFilesFactory     = $this->modelFile->getRepresentative('category', array_keys($cateFactory));
             $special              = $this->modelProduct->getProductByLabel('Product', 4, VSSetting::s('home_product_limit', 4));
             $listFilesSpecials    = $this->modelFile->getRepresentative('Product', array_keys($special));
             $recentArticles       = $this->modelArticle->virtualFilters(array('news'))->getRecent(VSSetting::s('news_home_limit', 3));

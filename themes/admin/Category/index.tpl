@@ -50,11 +50,12 @@
                 <textarea rows="3" class="form-control" id="categories_intro" name="categories_intro" placeholder="">{{ data.getIntro }}</textarea>
             </div>
             {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_image' , '1') %}
+                {% set fileSettingGroup = REQUEST.vs(2) ~ '_category' %}
                 {% include "File/data.tpl" %}
             {% endif %}
             {% if SETTING.s(REQUEST.vs(2) ~ '_category_file_icon' , '1') %}
                 {% set fileObjectType = 'category_icon' %}
-                {% set fileSettingGroup = 'category_icon' %}
+                {% set fileSettingGroup = REQUEST.vs(2) ~ '_category_icon' %}
                 {% set listFiles = listFilesIcon %}
                 {% include "File/data.tpl" %}
             {% endif %}
