@@ -92,10 +92,10 @@
 							<td><h6>{{ product.getCode }}</h6></td>
 							<td>{{ cart[productId] }}</td>
 							<td>
-								<p>{{ product.getPrice | number_format }} VND</p>
+								<p>{{ product.getPrice | number_format }} {{ SETTING.s('currency_main', 'VND') }}</p>
 							</td>
 							<td>
-								<p>{{ (product.getPrice * cart[productId]) | number_format }} VND</p>
+								<p>{{ (product.getPrice * cart[productId]) | number_format }} {{ SETTING.s('currency_main', 'VND') }}</p>
 							</td>
 						</tr>
 					{% endfor %}
@@ -106,7 +106,7 @@
 					<div class="total-cart">
 						<p>{% lang cart_total_price = 'Tổng tiền' %}</p>
 						<div class="price-total">
-							<h3>{{ cartTotalPrice | number_format }} VND</h3>
+							<h3>{{ cartTotalPrice | number_format }} {{ SETTING.s('currency_main', 'VND') }}</h3>
 						</div>
 					</div>
 				</div><!-- .price-cart -->

@@ -20,7 +20,7 @@
 				</a>
 			</li>
 			<li{{ REQUEST.vs(1) == 'object' ? ' class="active"' }}>
-				<a href="{{ MODULE_URL }}object" title="{% lang user_product_like = 'Sản phẩm yêu thích' %}">
+				<a href="{{ MODULE_URL }}object/product" title="{% lang user_product_like = 'Sản phẩm yêu thích' %}">
 					<i class="fa fa-heart" aria-hidden="true"></i> {% lang user_product_like = 'Sản phẩm yêu thích' %}
 				</a>
 			</li>

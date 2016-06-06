@@ -13,7 +13,7 @@
 		<div class="banner-page">
 			<img src="{{ PUBLIC_ASSETS_URL }}img/banner-page.png" alt="">
 			<div class="title-banner-page">
-				<h3>{% lang user_account_management = 'Quản lý tài khoản thành viên' %}</h3>
+				<h3>{% lang user_order_management = 'Quản lý đơn hàng' %}</h3>
 			</div>
 		</div>
 		<section class="container">

@@ -86,6 +86,45 @@ class VSProductModel extends VSModelBackend
         return true;
     }
 
+    public function deleteObject($object, $itemId, $listProductIds = array())
+    {
+        if (empty($object) || empty($itemId)) {
+            VSDebug::logError('Remove product object error: object or itemId is empty.');
+            return;
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $itemId     = intval($itemId);
+
+        // Beginning transaction
+        $this->start();
+
+        // First deleting current relationship
+        $deleteSql = 'DELETE FROM `' . $this->__objectsTableName . '` WHERE ' .
+        $this->__objectsFieldPrefix . "object_type = '$moduleName' " .
+        'AND ' . $this->__objectsFieldPrefix . "item_id = $itemId " .
+            (empty($listProductIds) ? '' : 'AND ' . $this->__objectsFieldPrefix . $this->_primaryKey . ' IN(' . implode(',', $listProductIds) . ')');
+
+        $result = $this->query($deleteSql, array($moduleName, $itemId));
+        if ($result === false) {
+            $this->back();
+            VSDebug::logError('Remove product object error: SQL: ' . $deleteSql);
+            return $result;
+        }
+
+        // End transaction
+        $this->end();
+
+        return true;
+    }
+
     public function addObjects($object, $itemId, $listProductIds = array())
     {
         if (empty($object) || empty($itemId)) {

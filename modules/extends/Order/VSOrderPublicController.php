@@ -119,6 +119,19 @@ class VSOrderPublicController extends VSControllerPublic
             }
 
             if ($this->model->add($data, $listObjects, VSSetting::s('currency_main', 'VND'))) {
+                $mail = VSMail::getInstance();
+                $mail->setTo($postData['receiver_email'], $postData['receiver_name']);
+                $mail->setTo(VSSetting::s('order_admin_email', 'nguyen.nd@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
+                $mail->setSubject(VSSetting::s('order_email_confirm', 'Thông tin xác nhận đơn đặt hàng'));
+                $mail->setMessage($this->view->render('Order/email', array(
+                    'cart'            => $cart,
+                    'data'            => $postData,
+                    'cartTotalPrice'  => $cartTotalPrice,
+                    'listProduct'     => $listProduct,
+                    'listProductImgs' => $listProductImgs,
+                ), false));
+                $mail->send();
+
                 $this->setMessage($this->lang->t('order_add_success', 'Lưu đơn hàng thành công.'));
                 VSCart::delete();
                 VSRedirect::to('/');

@@ -261,7 +261,7 @@ class VSView
 
         if (empty(self::$__title)) {
             if (defined('VS_VCMS')) {
-                self::$__title = VSSetting::s('home_title', 'Viet Solution');
+                self::$__title = VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
             }
         }
         self::addGlobal('TITLE', self::$__title);

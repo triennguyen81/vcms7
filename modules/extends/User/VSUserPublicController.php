@@ -24,6 +24,8 @@ class VSUserPublicController extends VSControllerPublic
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+
+        $this->view->setTitleTag($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'));
     }
 
     private function __checkLogin()
@@ -403,8 +405,48 @@ class VSUserPublicController extends VSControllerPublic
 
     public function object()
     {
-        $this->__checkLogin();
-        $this->view->make();
+        $userLogined = $this->__checkLogin();
+        $object      = VSRequest::vs(2);
+        $moduleName  = VSModule::parse($object);
+        $listObjects = $listObjectFiles = array();
+
+        if (VSModule::checkInstall('product')) {
+            $productModel    = VSModel::getInstance()->load('Product');
+            $listObjects     = $productModel->getByObject($this, $userLogined->getId());
+            $listObjectFiles = VSFile::getInstance()->getRepresentative('Product', array_keys($listObjects));
+        }
+
+        $this->view->addNav($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'), VSRequest::vs(0));
+        $this->view->make(array(
+            'listObjects'     => $listObjects,
+            'listObjectFiles' => $listObjectFiles,
+        ));
+    }
+
+    public function objectDelete()
+    {
+        $userLogined = $this->__checkLogin();
+        $objectId    = intval(VSRequest::vs(2));
+        $object      = array();
+
+        if (VSModule::checkInstall('product')) {
+            $productModel = VSModel::getInstance()->load('Product', '', '', false);
+
+            try {
+                $object = $productModel->getItem($objectId);
+            } catch (VSException $e) {
+                VSDebug::logError('Lỗi lấy thông tin sản phẩm: ' . $e->message());
+                VSRedirect::to(VSRequest::vs(0) . '/object');
+            }
+
+            if ($productModel->deleteObject($this, $userLogined->getId(), array($objectId))) {
+                $this->setMessage($this->lang->t('product_delete_like_success', 'Xóa sản phẩm yêu thích thành công.'));
+            } else {
+                $this->setErrors($this->lang->t('product_delete_like_fail', 'Xóa sản phẩm yêu thích thất bại.'));
+            }
+
+            VSRedirect::to(VSRequest::vs(0) . '/object');
+        }
     }
 
     public function logout()
