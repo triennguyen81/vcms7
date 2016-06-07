@@ -231,7 +231,7 @@
 						</div>
 						<div class="list-content-left">
 							<div class="item-video">
-								<iframe width="420" height="315" src="https://www.youtube.com/embed/{% lang home_video_clip = 'iqBdUOxxNX4' %}" frameborder="0" allowfullscreen></iframe>
+								<iframe width="420" height="315" src="https://www.youtube.com/embed/{% lang home_video_youtube = 'iqBdUOxxNX4' %}" frameborder="0" allowfullscreen></iframe>
 							</div>
 						</div>
 					</div>

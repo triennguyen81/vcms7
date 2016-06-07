@@ -247,7 +247,7 @@
                                         <h3>{{ CART[productId] }} x {{ product.getPrice | number_format }} VND</h3>
                                     </div>
                                     <div class="button-remove">
-                                        <a href="{{ MODULE_URL }}remove/{{ productId }}" title="{% lang cart_remove_product = 'Bỏ sản phẩm này khỏi giỏ hàng' %}">x</a>
+                                        <a href="{{ BASE_URL }}cart/remove/{{ productId }}" title="{% lang cart_remove_product = 'Bỏ sản phẩm này khỏi giỏ hàng' %}">x</a>
                                     </div>
                                 </div><!-- .item-icon-cart -->
                             {% endfor %}

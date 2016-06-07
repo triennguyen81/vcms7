@@ -112,7 +112,7 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         try {
-            $listCate        = $data->getCategories();
+            $listCate        = $this->categoryModel->getItemCategories($this, $id);
             $cate            = end($listCate);
             $catePath        = $this->categoryModel->getPath($cate->getId());
             $relatedProducts = $this->model->getByCategory(array($cate->getId()), VSSetting::s('product_related_limit', 24), $id);

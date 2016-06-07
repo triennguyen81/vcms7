@@ -21,9 +21,6 @@
 	.header-top .col-md-4.col-md-offset-4{
 		float: right;
 	}
-	.head-top-right .hotline{
-		float: right;
-	}
 	.banner-slider .swiper-container::before{
 		height: 180px;
 	}
@@ -41,6 +38,8 @@
 	}
 	.price-product li{
 		padding: 0px 3px;
+		float: initial;
+		border-right: none;
 	}
 	.show-all-product{
 		margin-top: 30px;
@@ -68,7 +67,9 @@
 		width: 100%;
 	}
 	.main-content-product .price-product li{
-		padding: 0px 20px;
+		padding: 0px;
+		float: initial;
+		width: initial;
 	}
 	.product-concern .price-product li:first-child{
 		border-right: none;
@@ -100,6 +101,15 @@
 	.main-product-detail ul > li .likenow{
 		margin-right: 5px;
 	}
+	.content-footer-right li{
+		padding: 0px 3px;
+	}
+	.price-product{
+		padding-top: 0px;
+	}
+	.item-content-news p{
+	  min-height: 65px;
+	}
 }
 /* #Tablet (Portrait) 768px */
 
@@ -115,9 +125,6 @@
 		float: left;
 	}
 	.header-top .col-md-4.col-md-offset-4{
-		float: right;
-	}
-	.head-top-right .hotline{
 		float: right;
 	}
 	.banner-slider .swiper-container::before{
@@ -184,6 +191,10 @@
 	.content-item-product .buynow{
 		margin-left: 40px;
 		margin-top: 10px;
+	}
+	.header-menu .col-md-1{
+		width: 20%;
+		float: right;
 	}
 }
 /* #Mobile (Landscape) 480px 
@@ -271,11 +282,6 @@
 		width: 50%;
 		float: left;
 	}
-	.item-news{
-		width: 45%;
-		float: left;
-		margin: 10px;
-	}
 	.detail-page{
 		margin-top: 15px;
 	}
@@ -288,6 +294,93 @@
 	.category-product{
 		display: none;
 	}
+	.header-top .pull-right{
+		width: 60%;
+		padding-right: 15px;
+	}
+	.head-top-right{
+		margin-top: 0px;
+	}
+	.header-top .pull-right.register{
+		width: 100%;
+		padding-right: 0px;
+	}
+	.head-top-right .hotline{
+		float: right;
+		margin-right: 0px;
+	}
+	.image-about-home{
+		display: none;
+	}
+	.main-about-home {
+	    background: url('../img/bk-about-home.png') no-repeat center;
+	}
+	.content-banner{
+		top: 0px;
+	}
+	.product-highlights .title{
+		width: 100%;
+	}
+	.content-product-highlight .col-md-3{
+		width: 50%;
+		float: left;
+		margin-bottom: 20px;
+	}
+	.price-product li{
+		float: initial;
+		border-right: none;
+	}
+	.show-all-product{
+		display: none;
+	}
+	.product-highlights{
+		height: initial;
+	}
+	.main-content-product .col-md-3{
+		width: 50%;
+		float: left;
+	}
+	.main-content-product .price-product li{
+		float: initial;
+		width: 100%;
+	}
+	.price-product{
+		padding-top: 0px;
+	}
+	.title-banner-page h3{
+		font-size: 18px;
+	}
+	.item-content-news p{
+		min-height: 65px;
+	}
+	.paging{
+		margin-bottom: 0px;
+	}
+	.login-diff::before{
+		border-left: none;
+	}
+	.login-diff{
+		width: 100%;
+		text-align: center;
+	}
+	.login-diff .title{
+		width: 100%;
+	}
+	.login-diff ul{
+		padding-bottom: 10%;
+		padding-top: 10%; 
+		float: initial;
+	}
+	.icon-cart{
+		margin-bottom: 10px;
+	}
+	.main-system .col-md-4{
+		width: 50%;
+		float: left;
+	}
+	.main-system{
+		margin-top: 0px;
+	}
 }
 /*  #Mobile (Portrait) 320px
 /* -------------------------------------------------------------------------- */
@@ -296,15 +389,22 @@
 	#header{
 		background-size: cover;
 	}
-	.header-top .col-md-4{
-		display: inline-block;
-		float: left;
+	#logo img{
+		width: 100%;
 	}
 	.header-top .col-md-4.col-md-offset-4{
 		float: right;
 	}
-	.head-top-right .hotline{
+	.header-top .pull-right{
+		padding: 0px 15px;
+	}
+	.head-top-right .hotline,
+	.head-top-right .register{
 		float: right;
+		margin-right: 0px;
+	}
+	.head-top-right .register{
+		padding-right: 0px;
 	}
 	.banner-slider .swiper-container::before{
 		height: 180px;
@@ -336,9 +436,6 @@
 		width: 100%;
 		text-align: center;
 		margin-bottom: 20px;
-	}
-	.price-product{
-		padding-left:20px;
 	}
 	.show-all-product{
 		margin-top: 0px;
@@ -404,5 +501,11 @@
 	}
 	.content-icon-cart{
 		width: 290px;
+	}
+	.product-highlights .title .content-title h3{
+		font-size: 20px;
+	}
+	.price-product li{
+		width: 50%;
 	}
 }

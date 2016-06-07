@@ -8,39 +8,20 @@
         <div class="box-header">
             <form action="{{ MODULE_URL }}search" method="post" class="pull-left form-inline">
                 <input id="search_title" name="kw" type="text" class="form-control" placeholder="{% lang noedit products_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ searchKeyword }}" />
-                <select name="cate" class="form-control">
+                {#<select name="cate" class="form-control">
                 {% for row in categories %}
                     {% set listyle = row.getLevel > 0 ? ' style="padding-left: ' ~ (row.getLevel*19) ~ 'px;"' %}
                     <option value="{{ row.getId }}"{{ listyle | raw }}{{ REQUEST.get('cate') ==  row.getId ? ' checked="checked"' }}>
                         {{ row.getCategoryTitle(0, '') }}
                     </option>
                 {% endfor %}
-                </select>
+                </select>#}
                 <div class="input-group">
                     <span class="input-group-btn">
                         <button type="submit" class="btn btn-default">
                             <i class="fa fa-search"></i> {% lang global_search = 'Tìm' %}
                         </button>
                     </span>
-                </div>
-                <div class="btn-group">
-                    <button class="btn btn-info dropdown-toggle" data-toggle="dropdown">
-                        {% lang global_view = 'Hiển thị' %} <span class="caret"></span>
-                    </button>
-                    <ul class="dropdown-menu">
-                        <li>
-                            <a href="{{ REQUEST.r }}">10 sản phẩm / trang</a>
-                        </li>
-                        <li>
-                            <a href="#">20 sản phẩm / trang</a>
-                        </li>
-                        <li>
-                            <a href="#">50 sản phẩm / trang</a>
-                        </li>
-                        <li>
-                            <a href="#">100 sản phẩm / trang</a>
-                        </li>
-                    </ul>
                 </div>
             </form>
 

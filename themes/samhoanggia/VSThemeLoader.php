@@ -42,24 +42,6 @@ class VSThemeLoader
             $moduleClass = get_class($controller);
             $moduleName  = VSModule::parse($moduleClass);
             // ddd($moduleName);
-            if ($moduleName == 'Product') {
-                $categoryIds = array();
-                $cateProduct = $this->modelCategory->getModuleCategories('Product');
-                array_shift($cateProduct);
-
-                foreach ($cateProduct as $cate) {
-                    $categoryIds[] = $cate->getId();
-                }
-
-                $special   = $this->modelProduct->getProductByLabel('Product', 8);
-                $listFiles = $this->modelFile->getRepresentative('Product', array_keys($special));
-                $listIcons = $this->modelFile->getRepresentative('category_icon', $categoryIds);
-
-                $controller->view->addGlobal('cateProducts', $cateProduct);
-                $controller->view->addGlobal('specials', $special);
-                $controller->view->addGlobal('listFilesSpecials', $listFiles);
-                $controller->view->addGlobal('listIconsCategories', $listIcons);
-            }
 
             $controller->view->addGlobal('moduleName', $moduleName);
             $controller->view->addGlobal('minBirthYear', intval(date('Y')) - 100);
@@ -159,9 +141,8 @@ class VSThemeLoader
 
     private function __initProductDetail($controller)
     {
-        $id = intval(VSRequest::vs(2));
-
         if ($user = $this->modelUser->getUserLogined()) {
+            $id              = intval(VSRequest::vs(2));
             $listProductLike = $this->modelProduct->getByObject('User', $user->getId());
 
             if (!array_key_exists($id, $listProductLike)) {

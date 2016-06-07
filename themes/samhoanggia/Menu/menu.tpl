@@ -42,6 +42,10 @@
     {% if openLi %}{% for k in 1..openLi %}</li>{% endfor %}{% endif %}
 </ul><!-- .lv1 -->
 </nav>
+<nav id="nav-menu-page" class="open-m-extend visible-xs visible-sm" data-fix-extend="#min-menu-page">
+    <div class="lbl">Menu trang</div>
+    <button class="btn btn-info btn-md"><i class="fa fa-navicon"></i></button>
+</nav><!-- #nav menu page -->
 <div class="m-extend-overlay close-m-extend"></div>
 <nav id="min-menu-page" class="m-extend m-extend-fix-left">
     <ul class="lv1">
@@ -67,7 +71,7 @@
             {% set openUl = openUl+1 %}
             <ul class="lv{{ openUl+1 }}">
             {% endif %}
-            <li><a href="{{ BASE_URL }}{{ item.getPath }}">{{ item.getTitle }}</a>
+            <li{{ item.isLeaf ? '' : ' class="have-child"' }}><a href="{{ BASE_URL }}{{ item.getPath }}">{{ item.getTitle }}</a>
             {% set openLi = openLi+1 %}
             {% set previousLevel = item.getLevel %}
         {% endfor %}

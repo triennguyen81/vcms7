@@ -914,8 +914,12 @@ border-radius: 0px 0px 8px 8px;
   font-weight: 500;
   text-transform: uppercase;
 }
+.content-outlets{
+  text-align: center;
+}
 .content-outlets img{
   max-width: 100%;
+  width: 100%;
 }
 .checkin-outlets{
   margin-top: -90px;
@@ -962,18 +966,20 @@ border-radius: 0px 0px 8px 8px;
   height: calc(100% - 0px);
 }
 .item-content-left .content a h4{
-  font-weight: 700;
-  color: #494949;
-  margin-bottom: -5px;
-  font-size: 16px;
+    font-weight: 700;
+    color: #494949;
+    margin-bottom: -5px;
+    font-size: 16px;
+    line-height: 22px;
 }
 .item-content-left .content a h4:hover{
   color: #0e8140;
 }
 .item-content-left .content a h6{
-  font-weight: 400;
-  color: #b29323;
-  font-size: 10px;
+    font-weight: 400;
+    color: #b29323;
+    font-size: 10px;
+    margin-bottom: 5px;
 }
 .item-content-left .content img{
   float: initial;
@@ -1150,6 +1156,7 @@ border-radius: 0px 0px 8px 8px;
   font-size: 20px;
   font-weight: 700;
   text-shadow: none;
+  min-height: 55px;
 }
 .main-content-product .price-product li{
   float: left;
