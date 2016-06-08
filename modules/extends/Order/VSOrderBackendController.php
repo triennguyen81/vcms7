@@ -65,4 +65,20 @@ class VSOrderBackendController extends VSControllerBackend
         ));
     }
 
+    public function postUpdateStatus()
+    {
+        $orderId   = intval($this->request->post('pk'));
+        $newStatus = intval($this->request->post('value'));
+
+        try {
+            $this->model->setStatus($orderId, $newStatus);
+            VSJson::response(array('value' => $newStatus));
+        } catch (VSException $e) {
+            VSDebug::logError('Update order status error: ' . $e->message());
+            VSJson::response(array(
+                'msg'    => $this->lang->t('order_update_status_fail', 'Cập nhật tình trạng đơn hàng thất bại.'),
+                'status' => 'error',
+            ));
+        }
+    }
 }

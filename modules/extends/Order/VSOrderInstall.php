@@ -54,7 +54,7 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('receiver_email')->setVarchar(50)->notNull()->addComment('Email người đặt hàng')
             ->addColumn('receiver_address')->setVarchar(255)->notNull()->addComment('Địa chỉ người nhận, địa chỉ giao hàng')
             ->addColumn('payments')->setVarchar(255)->addComment('Hình thức thanh toán')
-            ->addColumn('status')->setTinyInt(1)->defaultValue(1)->addComment('Trạng thái đơn hàng: 1-Mới đặt chưa xử lý | 2-Đã xử lý | 3-Giao dịch thành công | 0-Hủy')
+            ->addColumn('status')->setTinyInt(2)->defaultValue(1)->addComment('Tình trạng đơn hàng: 1-Mới đặt chưa xử lý | 2-Đã xử lý | 3-Giao dịch thành công | 4-Hủy')
             ->addCreatedAt()->addUpdatedAt()
             ->addTable('orders_objects')
             ->addColumn('orders_id')->setInt(11)->unsigned()

@@ -13,17 +13,12 @@ class VSOrderModel extends VSModelBackend
     const STATUS_NEW               = 1;
     const STATUS_PROCESSED         = 2;
     const STATUS_SUCCESS           = 3;
-    const STATUS_CANCEL            = 0;
+    const STATUS_CANCEL            = 4;
 
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
-    }
-
-    public function getFieldPrefix()
-    {
-        return $this->_fieldPrefix;
     }
 
     private function __getStringObjectFields()
@@ -324,7 +319,7 @@ class VSOrderModel extends VSModelBackend
         }
 
         try {
-            $this->updateField($orderId, $this->_fieldPrefix . 'status', 0);
+            $this->updateField($orderId, $this->_fieldPrefix . 'status', self::STATUS_CANCEL);
         } catch (VSException $e) {
             VSDebug::logError($e->message());
             return false;

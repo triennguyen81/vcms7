@@ -158,7 +158,7 @@ class VSModelBackend extends VSModel
 
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
         if ($result === false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
+            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật trạng thái của đối tượng", 'global_update_item_status_error');
         }
         return true;
     }

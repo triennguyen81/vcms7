@@ -97,7 +97,9 @@ jQuery(function ($) {
                 if(response.status == 'error') {
                     return response.msg;
                 }
-                $(this).html(response.value);
+
+                location.reload();
+                // $(this).html(response.value);
             }
         });
     });
