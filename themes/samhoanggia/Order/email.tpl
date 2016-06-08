@@ -24,7 +24,7 @@
 <table style="width:100%;border-top:1px solid #bbb;border-spacing:0;">
 <thead>
 	<tr>
-		<th style="padding:5px 0;border-top:1px solid #bbb;">#</th>
+		<th style="padding:5px 0;border-top:1px solid #bbb;">Mã</th>
 		<th style="padding:5px 0;border-top:1px solid #bbb;">Tên</th>
 		<th style="padding:5px 0;border-top:1px solid #bbb;">Hình ảnh</th>
 		<th style="padding:5px 0;border-top:1px solid #bbb;">Số lượng</th>
@@ -37,13 +37,13 @@
 	<tr>
 		<td style="padding:5px 0;border-top:1px solid #bbb;">{{ product.getCode }}</td>
 		<td style="padding:5px 0;border-top:1px solid #bbb;">
-			<a href="{{ product.getItemSlug }}" title="{{ product.getTitle }}">
-				<img src="{{ listProductImgs[productId].getImageUrl(1) }}" alt="{{ product.getTitle }}" style="max-width: 150px;">
+			<a href="{{ BASE_URL . product.getItemSlug }}" title="{{ product.getTitle }}">
+				{{ product.getTitle }}
 			</a>
 		</td>
 		<td style="padding:5px 0;border-top:1px solid #bbb;">
-			<a href="{{ product.getItemSlug }}" title="{{ product.getTitle }}">
-				{{ product.getTitle }}
+			<a href="{{ BASE_URL . product.getItemSlug }}" title="{{ product.getTitle }}">
+				<img src="{{ listProductImgs[productId].getImageUrl(1) }}" alt="{{ product.getTitle }}" style="max-width: 150px;">
 			</a>
 		</td>
 		<td style="padding:5px 0;border-top:1px solid #bbb;">{{ cart[productId] }}</td>

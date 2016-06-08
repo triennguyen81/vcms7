@@ -65,7 +65,7 @@ class VSOrderEntity extends VSEntity
 
     public function checkStatusNew()
     {
-        if ($this->getStatus() === VSOrderModel::STATUS_NEW) {
+        if ($this->getStatus() == VSOrderModel::STATUS_NEW) {
             return true;
         }
 
@@ -74,7 +74,7 @@ class VSOrderEntity extends VSEntity
 
     public function checkStatusProcessed()
     {
-        if ($this->getStatus() === VSOrderModel::STATUS_PROCESSED) {
+        if ($this->getStatus() == VSOrderModel::STATUS_PROCESSED) {
             return true;
         }
 
@@ -83,7 +83,7 @@ class VSOrderEntity extends VSEntity
 
     public function checkStatusSuccess()
     {
-        if ($this->getStatus() === VSOrderModel::STATUS_SUCCESS) {
+        if ($this->getStatus() == VSOrderModel::STATUS_SUCCESS) {
             return true;
         }
 
@@ -92,7 +92,7 @@ class VSOrderEntity extends VSEntity
 
     public function checkStatusCancel()
     {
-        if ($this->getStatus() === VSOrderModel::STATUS_CANCEL) {
+        if ($this->getStatus() == VSOrderModel::STATUS_CANCEL) {
             return true;
         }
 

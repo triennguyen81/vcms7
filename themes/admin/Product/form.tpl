@@ -37,12 +37,6 @@
                         <a href="#product_content" data-toggle="tab">{% lang global_content = 'Nội dung' %}</a>
                     </li>
                     <li>
-                        <a href="#product_album" data-toggle="tab">{% lang global_album = 'Album' %}</a>
-                    </li>
-                    <li>
-                        <a href="#product_video" data-toggle="tab">{% lang global_video = 'Video' %}</a>
-                    </li>
-                    <li>
                         <a href="#product_images" data-toggle="tab">{% lang global_image = 'Hình ảnh' %}</a>
                     </li>
                     <li>
@@ -110,26 +104,6 @@
                         <div class="form-group">
                             <label for="products_content">{% lang products_content = 'Nội dung' %}</label>
                             <textarea rows="3" class="form-control vcms-rte" id="products_content" name="products_content" placeholder="">{{ product.getContent }}</textarea>
-                        </div>
-                    </div>
-                    <div id="product_album" class="tab-pane">
-                        <!-- <div class="form-group">
-                            <label for="products_intro">{% lang products_intro = 'Giới thiệu tóm tắt' %}</label>
-                            <textarea rows="3" class="form-control" id="products_intro" name="products_intro" placeholder="">{{ product.getIntro }}</textarea>
-                        </div>
- -->                        <div class="form-group">
-                            <label for="products_album">{% lang products_album = 'Nội dung' %}</label>
-                            <textarea rows="3" class="form-control vcms-rte" id="products_album" name="products_album" placeholder="">{{ product.getAlbum }}</textarea>
-                        </div>
-                    </div>
-                    <div id="product_video" class="tab-pane">
-                        <!-- <div class="form-group">
-                            <label for="products_intro">{% lang products_intro = 'Giới thiệu tóm tắt' %}</label>
-                            <textarea rows="3" class="form-control" id="products_intro" name="products_intro" placeholder="">{{ product.getIntro }}</textarea>
-                        </div> -->
-                        <div class="form-group">
-                            <label for="products_video">{% lang products_video = 'Nội dung' %}</label>
-                            <textarea rows="3" class="form-control vcms-rte" id="products_video" name="products_video" placeholder="">{{ product.getVideo }}</textarea>
                         </div>
                     </div>
                     <div id="product_images" class="tab-pane">
