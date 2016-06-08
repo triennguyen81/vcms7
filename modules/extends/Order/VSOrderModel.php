@@ -53,7 +53,10 @@ class VSOrderModel extends VSModelBackend
 
     public function getAll()
     {
-        $list = $this->all();
+        $list = $this->getPaging(array(
+            'pagesize' => VSSetting::s('order_admin_pagesize', 20),
+            'order'    => $this->_fieldPrefix . 'status,' . $this->_primaryKey . ' DESC',
+        ));
         $data = array();
 
         foreach ($list as $k => $v) {
@@ -90,10 +93,44 @@ class VSOrderModel extends VSModelBackend
         return $listOrders;
     }
 
+    public function getObjectId($object, $listOrderIds = array())
+    {
+        if (empty($object) || empty($listOrderIds)) {
+            VSDebug::logError('Get object id by list order id error: object or list order id is empty.');
+            return array();
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+
+        $joinSql = 'SELECT ' .
+        $this->_objectsFieldPrefix . $this->_primaryKey . ',' .
+        $this->_objectsFieldPrefix . 'object_type' . ',' .
+        $this->_objectsFieldPrefix . 'item_id ' .
+        'FROM `' . $this->_objectsTableName . '` ' .
+        'WHERE ' . $this->_objectsFieldPrefix . "object_type = '$moduleName' " .
+        'AND ' . $this->_objectsFieldPrefix . $this->_primaryKey . ' IN (' . implode(',', $listOrderIds) . ')';
+
+        $listObjects = $this->query($joinSql);
+        $data        = array();
+
+        foreach ($listObjects as $obj) {
+            $data[$obj[$this->_objectsFieldPrefix . $this->_primaryKey]] = $obj[$this->_objectsFieldPrefix . 'item_id'];
+        }
+
+        return $data;
+    }
+
     public function getObjectById($object, $orderId = 0)
     {
         if (empty($object) || empty($orderId)) {
-            VSDebug::logError('Get object by order id error: order id is empty.');
+            VSDebug::logError('Get object by order id error: object or order id is empty.');
             return array();
         }
 
@@ -106,7 +143,6 @@ class VSOrderModel extends VSModelBackend
 
         $moduleName = VSModule::parse($className);
         $orderId    = intval($orderId);
-        $order      = $this->getItem($orderId);
 
         $joinSql = 'SELECT ' . $this->__getStringObjectFields() . ' FROM `' . $this->_objectsTableName . '` ' .
         'WHERE ' . $this->_objectsFieldPrefix . 'object_type = ? ' .
