@@ -36,16 +36,33 @@ class VSOrderBackendController extends VSControllerBackend
         $users       = $userModel->getByIds(array_values($ordersUsers));
 
         $this->view->make(array(
-            'items'       => $list,
-            'ordersUsers' => $ordersUsers,
-            'paging'      => $this->model->getPagingElements(),
-            'users'       => $users,
+            'items'           => $list,
+            'ordersUsers'     => $ordersUsers,
+            'paging'          => $this->model->getPagingElements(),
+            'users'           => $users,
+            'listOrderStatus' => array(
+                VSOrderModel::STATUS_NEW       => $this->lang->t('order_status_new', 'Mới đặt'),
+                VSOrderModel::STATUS_PROCESSED => $this->lang->t('order_status_processed', 'Đã xử lý'),
+                VSOrderModel::STATUS_SUCCESS   => $this->lang->t('order_status_success', 'Thành công'),
+                VSOrderModel::STATUS_CANCEL    => $this->lang->t('order_status_cancel', 'Hủy'),
+            ),
         ));
     }
 
     public function detail()
     {
+        $orderId = intval(VSRequest::vs(2));
 
+        try {
+            $order = $this->model->getItem($orderId);
+        } catch (VSException $e) {
+            VSDebug::logError("Xem đơn hàng chi tiết [#{$orderId}] lỗi: " . $e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+
+        $this->view->make(array(
+            'userOrder' => $order->addObjects($this->model->getObjectById('Product', $orderId)),
+        ));
     }
 
 }

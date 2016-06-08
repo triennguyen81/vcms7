@@ -26,7 +26,9 @@
                             <td>{{ item.getId }}</td>
                             <td>
                                 {% if ordersUsers[orderId] %}
-                                    {{ users[ordersUsers[orderId]].getName }}
+                                    <span class="label label-primary">
+                                        {{ users[ordersUsers[orderId]].getName }}
+                                    </span>
                                 {% endif %}
                             </td>
                             <td>{{ item.getReceiverName }}</td>
@@ -34,12 +36,28 @@
                             <td>{{ item.getReceiverPhone }}</td>
                             <td>{{ item.getReceiverAddress }}</td>
                             <td>{{ item.getOrderDate }}</td>
-                            <td id="td-{{ item.getId }}">
+                            <td data-value="{{ item.getStatus }}">
+                                <a href="#" class="order_status" data-type="select" id="orders_status" data-pk="{{ orderId }}" data-url="{{ MODULE_URL }}updateField" data-title="{% lang order_change_status = 'Đổi trạng thái đơn hàng' %}">
+                                {% if item.checkStatusNew %}
+                                    <span class="label label-info">{% lang order_status_new = 'Mới đặt' %}</span>
+                                {% endif %}
 
+                                {% if item.checkStatusProcessed %}
+                                    <span class="label label-primary">{% lang order_status_processed = 'Đã xử lý' %}</span>
+                                {% endif %}
+
+                                {% if item.checkStatusSuccess %}
+                                    <span class="label label-success">{% lang order_status_success = 'Thành công' %}</span>
+                                {% endif %}
+
+                                {% if item.checkStatusCancel %}
+                                    <span class="label label-danger">{% lang order_status_cancel = 'Hủy' %}</span>
+                                {% endif %}
+                                </a>
                             </td>
                             <td>
                                 <hasperm>
-                                <button type="button" class="btn btn-default" title="{{ LANG.t('order_view_detail', "Xem chi tiết đơn hàng") }}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}detail/{{ item.getId }}" data-title="{{ LANG.t('order_title', "Đơn đặt hàng") }} #{{ item.getId }}">
+                                <button type="button" class="btn btn-warning" title="{{ LANG.t('order_view_detail', "Xem chi tiết đơn hàng") }}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}detail/{{ item.getId }}" data-title="{{ LANG.t('order_title', "Đơn đặt hàng") }} #{{ item.getId }}" data-width="1000">
                                     <i class="fa fa-shopping-cart"></i>
                                 </button>
                                 </hasperm>
@@ -59,4 +77,28 @@
 {% endblock %}
 
 {% block custom_js %}
+<script src="{{ VENDOR_THEME_URL }}x-editable/dist/bootstrap3-editable/js/bootstrap-editable.min.js"></script>
+<script type="text/javascript">
+    jQuery(function ($) {
+        $(document).ready(function() {
+            $('.order_status').editable({
+                value: 1,
+                source: [
+                {% for key,value in listOrderStatus %}
+                    {value: {{ key }}, text: '{{ value }}'},
+                {% endfor %}
+                ],
+                display: function(value, response) {
+                    return false;
+                },
+                success: function(response) {
+                    if(response.status == 'error') {
+                        return response.msg;
+                    }
+                    $(this).html(response.value);
+                }
+            });
+        });
+    });
+</script>
 {% endblock custom_js %}

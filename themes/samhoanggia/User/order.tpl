@@ -70,7 +70,7 @@
 											{% endif %}
 
 											{% if order.checkStatusCancel %}
-												<span class="label label-danger">{% lang order_status_success = 'Hủy' %}</span>
+												<span class="label label-danger">{% lang order_status_cancel = 'Hủy' %}</span>
 											{% endif %}
 										</td>
 									</tr>
