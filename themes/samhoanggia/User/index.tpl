@@ -59,20 +59,21 @@
 										<table class="table table-bordered">
 											<thead>
 												<tr>
-													<th><p>Mã đơn hàng</p></th>
-													<th><p>Ngày mua</p></th>
-													<th><p>Tổng tiền</p></th>
-													<th><p>Trạng thái đơn hàng</p></th>
+													<th>#</th>
+													<th>{% lang order_date = 'Ngày đặt hàng' %}</th>
+													<th>{% lang order_total_money = 'Tổng tiền' %}</th>
+													<th>{% lang order_status = 'Trạng thái đơn hàng' %}</th>
+													<th>{% lang global_cancel = 'Hủy' %}</th>
 												</tr>
 											</thead>
 											<tbody>
 											{% for order in listOrdersNew %}
 												<tr>
-													<th scope="row">
+													<td>
 														<a href="{{ MODULE_URL }}order/{{ order.getId }}" title="{% lang user_view_order_detail = 'Xem chi tiết đơn hàng' %}">
 															<strong>{{ order.getId }}</strong>
 														</a>
-													</th>
+													</td>
 													<td>
 														<a href="{{ MODULE_URL }}order/{{ order.getId }}" title="{% lang user_view_order_detail = 'Xem chi tiết đơn hàng' %}">
 															{{ order.getOrderDate }}
@@ -85,7 +86,26 @@
 														</a>
 													</td>
 													<td>
-														<span class="label label-info">Mới đặt</span>
+														{% if order.checkStatusNew %}
+															<span class="label label-info">{% lang order_status_new = 'Mới đặt' %}</span>
+														{% endif %}
+
+														{% if order.checkStatusProcessed %}
+															<span class="label label-primary">{% lang order_status_processed = 'Đã xử lý' %}</span>
+														{% endif %}
+
+														{% if order.checkStatusSuccess %}
+															<span class="label label-success">{% lang order_status_success = 'Thành công' %}</span>
+														{% endif %}
+
+														{% if order.checkStatusCancel %}
+															<span class="label label-danger">{% lang order_status_cancel = 'Hủy' %}</span>
+														{% endif %}
+													</td>
+													<td>
+														<a href="{{ MODULE_URL }}orderCancel/{{ order.getId }}" class="btn btn-danger" title="{% lang order_cancel = 'Hủy đơn hàng' %}">
+															<i class="fa fa-remove"></i>
+														</a>
 													</td>
 												</tr>
 											{% endfor %}

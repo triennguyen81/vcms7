@@ -13,7 +13,7 @@ class VSOrderModel extends VSModelBackend
     const STATUS_NEW               = 1;
     const STATUS_PROCESSED         = 2;
     const STATUS_SUCCESS           = 3;
-    const STATUS_CANCEL            = 4;
+    const STATUS_CANCEL            = 0;
 
     public function __construct()
     {
@@ -314,5 +314,22 @@ class VSOrderModel extends VSModelBackend
         }
 
         return $orderId;
+    }
+
+    public function cancel($orderId)
+    {
+        if (empty($orderId)) {
+            VSDebug::logError('Cancel order error: empty order id.');
+            return false;
+        }
+
+        try {
+            $this->updateField($orderId, $this->_fieldPrefix . 'status', 0);
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+            return false;
+        }
+
+        return true;
     }
 }

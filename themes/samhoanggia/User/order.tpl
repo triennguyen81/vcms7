@@ -35,6 +35,7 @@
 										<th>{% lang order_date = 'Ngày đặt hàng' %}</th>
 										<th>{% lang order_total_money = 'Tổng tiền' %}</th>
 										<th>{% lang order_status = 'Trạng thái đơn hàng' %}</th>
+										<th>{% lang global_cancel = 'Hủy' %}</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -71,6 +72,13 @@
 
 											{% if order.checkStatusCancel %}
 												<span class="label label-danger">{% lang order_status_cancel = 'Hủy' %}</span>
+											{% endif %}
+										</td>
+										<td>
+											{% if not order.checkStatusCancel %}
+												<a href="{{ MODULE_URL }}orderCancel/{{ order.getId }}" class="btn btn-danger" title="{% lang order_cancel = 'Hủy đơn hàng' %}">
+													<i class="fa fa-remove"></i>
+												</a>
 											{% endif %}
 										</td>
 									</tr>

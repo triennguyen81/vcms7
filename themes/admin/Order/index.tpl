@@ -37,13 +37,16 @@
                             <td>{{ item.getReceiverAddress }}</td>
                             <td>{{ item.getOrderDate }}</td>
                             <td data-value="{{ item.getStatus }}">
-                                <a href="#" class="order_status" data-type="select" id="orders_status" data-pk="{{ orderId }}" data-url="{{ MODULE_URL }}updateField" data-title="{% lang order_change_status = 'Đổi trạng thái đơn hàng' %}">
                                 {% if item.checkStatusNew %}
-                                    <span class="label label-info">{% lang order_status_new = 'Mới đặt' %}</span>
+                                    <a href="#" class="order_status" data-type="select" data-pk="{{ orderId }}" data-url="{{ MODULE_URL }}updateStatus" data-title="{% lang order_change_status = 'Đổi trạng thái đơn hàng' %}">
+                                        <span class="label label-info">{% lang order_status_new = 'Mới đặt' %}</span>
+                                    </a>
                                 {% endif %}
 
                                 {% if item.checkStatusProcessed %}
-                                    <span class="label label-primary">{% lang order_status_processed = 'Đã xử lý' %}</span>
+                                    <a href="#" class="order_status" data-type="select" data-pk="{{ orderId }}" data-url="{{ MODULE_URL }}updateStatus" data-title="{% lang order_change_status = 'Đổi trạng thái đơn hàng' %}">
+                                        <span class="label label-primary">{% lang order_status_processed = 'Đã xử lý' %}</span>
+                                    </a>
                                 {% endif %}
 
                                 {% if item.checkStatusSuccess %}
@@ -53,7 +56,6 @@
                                 {% if item.checkStatusCancel %}
                                     <span class="label label-danger">{% lang order_status_cancel = 'Hủy' %}</span>
                                 {% endif %}
-                                </a>
                             </td>
                             <td>
                                 <hasperm>
@@ -79,26 +81,26 @@
 {% block custom_js %}
 <script src="{{ VENDOR_THEME_URL }}x-editable/dist/bootstrap3-editable/js/bootstrap-editable.min.js"></script>
 <script type="text/javascript">
-    jQuery(function ($) {
-        $(document).ready(function() {
-            $('.order_status').editable({
-                value: 1,
-                source: [
-                {% for key,value in listOrderStatus %}
-                    {value: {{ key }}, text: '{{ value }}'},
-                {% endfor %}
-                ],
-                display: function(value, response) {
-                    return false;
-                },
-                success: function(response) {
-                    if(response.status == 'error') {
-                        return response.msg;
-                    }
-                    $(this).html(response.value);
+jQuery(function ($) {
+    $(document).ready(function() {
+        $('.order_status').editable({
+            value: 1,
+            source: [
+            {% for key,value in listOrderStatus %}
+                {value: {{ key }}, text: '{{ value }}'},
+            {% endfor %}
+            ],
+            display: function(value, response) {
+                return false;
+            },
+            success: function(response) {
+                if(response.status == 'error') {
+                    return response.msg;
                 }
-            });
+                $(this).html(response.value);
+            }
         });
     });
+});
 </script>
 {% endblock custom_js %}

@@ -449,6 +449,21 @@ class VSUserPublicController extends VSControllerPublic
         }
     }
 
+    public function orderCancel()
+    {
+        $userLogined = $this->__checkLogin();
+        $orderId     = intval(VSRequest::vs(2));
+        $orderModel  = VSModel::getInstance()->load('Order');
+
+        if ($orderModel->cancel($orderId)) {
+            $this->setMessage($this->lang->t('order_cancel_success', 'Hủy đơn hàng thành công.'));
+        } else {
+            $this->setErrors($this->lang->t('order_cancel_fail', 'Hủy đơn hàng thất bại.'));
+        }
+
+        VSRedirect::to(VSRequest::referrer());
+    }
+
     public function logout()
     {
         $this->model->removeLogined();
