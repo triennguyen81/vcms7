@@ -282,7 +282,7 @@ jQuery(document).ready(function($){
         prevButton: '.swiper-button-prev',
         spaceBetween: 30,
         effect: 'fade',
-        autoplay: 4000,
+        autoplay: {% setting home_slideshow_autoplay_speed = 4 %} * 1000,
         autoplayDisableOnInteraction: true,
         loop: true
     });

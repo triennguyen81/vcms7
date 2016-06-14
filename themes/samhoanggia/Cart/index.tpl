@@ -13,7 +13,7 @@
 			</div>
 		</div>
 		<section class="container">
-			{% include 'partials/breadcrumb.tpl' %}
+			{# include 'partials/breadcrumb.tpl' #}
 
 			<div class="info-cart">
 			{% if listProduct is not empty %}

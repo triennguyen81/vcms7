@@ -27,7 +27,7 @@ class VSContactPublicController extends VSControllerPublic
         VSSession::set('captcha', $captcha);
 
         $this->view->make(array(
-            'contactContent' => VSLanguagePublic::getInstance()->t('contact_content'),
+            'contactContent' => VSString::htmlDecode(VSLanguagePublic::getInstance()->t('contact_content')),
             'captcha'        => $captcha['image_src'],
         ));
     }

@@ -13,7 +13,7 @@
         </div>
     </div>
 	<div class="container">
-		{% include 'partials/breadcrumb.tpl' %}
+		{# include 'partials/breadcrumb.tpl' #}
 		<div class="contact">
 			<div class="maps-contact" id="map_canvas"></div>
 
@@ -21,7 +21,6 @@
 				<div class="row">
 					<div class="col-md-6">
 						<h4>{{ LANG.t('contact_title',' thông tin liên hệ ') }}</h4>
-						<p>{{ contactContent | raw }}</p>
 						<h5>
 							<img src="{{ PUBLIC_ASSETS_URL }}img/img-icon-home.png" alt="Địa chỉ">
 							{{ LANG.t('contact_address',' Số Số M09, Tổ 1, Khu dân cư Gia Hòa, Khu phố 6, đường số 9, phường Phước Long B, Quận 9, TP.HCM ') }}
@@ -34,6 +33,7 @@
 							<img src="{{ PUBLIC_ASSETS_URL }}img/img-icon-mail.png" alt="Email">
 							{{ LANG.t('contact_mail',' samhoanggia@gmail.com ') }}
 						</h5>
+						<p>{{ contactContent | raw }}</p>
 					</div>
 					<div class="col-md-6">
                         <form action="{{ BASE_URL }}contact"  method="post" class="form">

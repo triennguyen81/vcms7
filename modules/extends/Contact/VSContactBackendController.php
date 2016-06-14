@@ -38,6 +38,7 @@ class VSContactBackendController extends VSControllerBackend
         // ddd($this->lang, $this->publicLang);
         $this->view->make(array(
             'items'          => $this->model->getAll(),
+            'paging'         => $this->model->getPagingElements(),
             'companyName'    => $this->publicLang->t('global_company_name'),
             'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Nội dung trang liên hệ')),
             'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
@@ -59,7 +60,7 @@ class VSContactBackendController extends VSControllerBackend
             'items'          => $this->model->getAll(),
             'view'           => true,
             'companyName'    => $this->publicLang->t('global_company_name'),
-            'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_public_content', 'Noi dung lien he')),
+            'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Noi dung lien he')),
             'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
         ));
 
@@ -78,7 +79,7 @@ class VSContactBackendController extends VSControllerBackend
 
         $data = $this->validate->run($this->request->post(), array(), false);
 
-        $this->publicLang->set('contact_public_content', VSString::htmlEncode($info['contact_info']));
+        $this->publicLang->set('contact_content', VSString::htmlEncode($info['contact_info']));
         $this->publicLang->set('contact_gmap_address', $info['add_map']);
         $this->publicLang->set('global_company_name', $info['add_name']);
         VSRedirect::to(VSRequest::vs(0));
