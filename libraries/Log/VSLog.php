@@ -17,7 +17,7 @@ class VSLog extends VSModelBackend
     protected $_primaryKey     = 'visitors_id';
     protected $_fieldPrefix    = 'visitors_';
 
-    const ONLINE_TIME = 1800;
+    const ONLINE_TIME = 300;
 
     /**
      * GetInstance
