@@ -1,55 +1,99 @@
 <?php
 /**
- * Class VSArray
+ * Class VSLog
  */
+require_once VS_VENDOR_PATH . 'Crawler-Detect' . DS . 'src' . DS . 'Fixtures' . DS . 'AbstractProvider' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'Crawler-Detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Crawlers' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'Crawler-Detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Exclusions' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'Crawler-Detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Headers' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'Crawler-Detect' . DS . 'src' . DS . 'CrawlerDetect' . PHP_EXT;
 
-class VSLog
+use Jaybizzle\CrawlerDetect\CrawlerDetect;
+
+class VSLog extends VSModelBackend
 {
-    public static function report($code, $message, $file, $line)
+    private static $__instance = null;
+    protected $_tableName      = TABLE_PREFIX . 'visitors';
+    protected $_primaryKey     = 'visitors_id';
+    protected $_fieldPrefix    = 'visitors_';
+
+    const ONLINE_TIME = 1800;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
     {
-        ob_end_clean();
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
 
-        $message = $message . ' in file ' . $file . ' at line ' . $line;
-
-        self::error($message);
+        return self::$__instance;
     }
 
-    public static function error($message)
+    public function __construct()
     {
-        self::setLog($message, E_USER_ERROR);
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public static function warning($message)
+    private function __isCrawler($userAgent = '')
     {
-        self::setLog($message, E_USER_WARNING);
+        $crawlerDetect = new CrawlerDetect;
+
+        if (empty($userAgent)) {
+            // Check the user agent of the current 'visitor'
+            if ($crawlerDetect->isCrawler()) {
+                return true;
+            }
+        } else {
+            // Pass a user agent as a string
+            if ($crawlerDetect->isCrawler($userAgent)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    public static function notice($message)
+    public function logAccess()
     {
-        self::setLog($message);
+        // if visitor access is not crawler
+        if (!$this->__isCrawler()) {
+            $data = array(
+                $this->_fieldPrefix . 'real_uri'   => VSRequest::server('REQUEST_URI'),
+                $this->_fieldPrefix . 'vs_uri'     => VSRequest::vs(),
+                $this->_fieldPrefix . 'user_agent' => VSRequest::server('HTTP_USER_AGENT'),
+                $this->_fieldPrefix . 'ip'         => VSRequest::ip(),
+            );
+
+            try {
+                $this->add($data);
+            } catch (VSException $e) {
+                VSDebug::logError($e->message());
+            }
+        }
     }
 
-    public static function showError($message)
+    public function countTotalVisitors()
     {
-        $htmlData = file_get_contents(VIEWS_PATH . 'error.php');
+        $sql = 'SELECT `' . $this->_fieldPrefix . 'ip` FROM ' .
+        '`' . $this->_tableName . '` GROUP BY `' . $this->_fieldPrefix . 'ip`';
 
-        $outData = str_replace('{{ROOT_URL}}', ROOT_URL, $htmlData);
-        $outData = str_replace('{{report}}', $message, $outData);
+        $list = $this->query($sql);
 
-        echo $outData;
+        return count($list);
     }
 
-    public static function setLog($message, $level = E_USER_NOTICE)
+    public function countVisitorsOnline()
     {
-        // $caller = next(debug_backtrace());
+        $sql = 'SELECT `' . $this->_fieldPrefix . 'ip` FROM ' .
+        '`' . $this->_tableName . '` WHERE UNIX_TIMESTAMP(`' . $this->_fieldPrefix . 'created_at`) > UNIX_TIMESTAMP() - ' . self::ONLINE_TIME .
+        ' GROUP BY `' . $this->_fieldPrefix . 'ip`';
 
-        // trigger_error($message.' in file '.$caller['file'].' lines '.$caller['line'], $level);
+        $list = $this->query($sql);
 
-        // echo $message;
-
-        self::showError($message);
-
-        die();
+        return count($list);
     }
-
 }

@@ -16,6 +16,9 @@ function td()
 require 'main.php';
 VSPath::getInstance()->check();
 
+// Log access
+VSLog::getInstance()->logAccess();
+
 // Get controller & action
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();

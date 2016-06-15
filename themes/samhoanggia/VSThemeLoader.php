@@ -64,6 +64,8 @@ class VSThemeLoader
             $controller->view->addGlobal('CART_TOTAL_PRICE', $cartTotalPrice);
             $controller->view->addGlobal('CART_LIST_PRODUCT', $listProduct);
             $controller->view->addGlobal('CART_PRODUCTS_IMGS', $listProductImgs);
+            $controller->view->addGlobal('TOTAL_VISITORS', VSLog::getInstance()->countTotalVisitors());
+            $controller->view->addGlobal('VISITORS_ONLINE', VSLog::getInstance()->countVisitorsOnline());
         }
     }
 

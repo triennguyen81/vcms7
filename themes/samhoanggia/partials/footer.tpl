@@ -22,8 +22,8 @@
                                 </div>
                             </div>
                             <div class="col-sm-4">
-                                <p>{{ LANG.t('home_online',' Đang online:') }}<span>1</span></p>
-                                <p>{{ LANG.t('home_sumvisit',' Tổng truy cập:') }}<span> 13.939 </span></p>
+                                <p>{{ LANG.t('home_online',' Đang online:') }}<span>{{ VISITORS_ONLINE }}</span></p>
+                                <p>{{ LANG.t('home_sumvisit',' Tổng truy cập:') }}<span>{{ TOTAL_VISITORS }}</span></p>
                             </div>
                         </div>
                     </div>
