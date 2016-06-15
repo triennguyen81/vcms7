@@ -30,20 +30,22 @@
 							{% for banner in banners %}
 								<li>
 								    <a href="#slide{{ banner.getId }}">
-								      <img src="{{ banner.getImageUrl }}" alt="">
+								    	<img src="{{ banner.getImageUrl }}" alt="">
 								    </a>
 								</li>
-						    {% endfor %} 
+						    {% endfor %}
 						</ul>
 						<div class="thumb-box">
 							<!-- <div class="row"> -->
 							  	<ul class="thumbs">
 							  	{% for banner in banners %}
-									<li><a href="#{{ banner.getId }}" data-slide="{{ banner.getId }}">
-								    	<div class="content">
-								    		<p>{{ banner.getData('title') | raw }}</p>
-								    	</div>
-								    </a></li>
+									<li>
+										<a href="#{{ banner.getId }}" data-slide="{{ banner.getId }}">
+									    	<div class="content">
+									    		<p>{{ banner.getData('title') | raw }}</p>
+									    	</div>
+								    	</a>
+								    </li>
 							    {% endfor %}
 							  	</ul>
 							<!-- </div> -->
@@ -66,7 +68,7 @@
 							   {% for newProduct in newProduct %}
 							   		<div class="col-md-3">
 							   			<div class="item-product-news">
-								   			<a href="{{ BASE_URL }}{{ newProduct.getItemSlug }}">
+								   			<a href="{{ BASE_URL ~ newProduct.getItemSlug }}" title="{{ newProduct.getTitle }}">
 								   				<div class="image">
 								   					<img src="{{ listFilesNewProduct[newProduct.getId].getImageThumbUrl(147, 141, 2) }}" alt="">
 								   					<div class="icon-news">
@@ -77,7 +79,12 @@
 								   					<h5>{{ newProduct.getTitle }}</h5>
 								   					<h2>{{ newProduct.getPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</h2>
 								   					<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
-								   					<p><img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">{{ LANG.t('product_discount_price',' Giảm:') }} {{ newProduct.getDiscountPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</p>
+								   					{% if newProduct.getDiscountPrice %}
+									   					<p>
+									   						<img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">
+									   						{{ LANG.t('product_discount_price',' Giảm:') }} {{ newProduct.getDiscountPrice | number_format }} {{ LANG.t('product_unit',' đ') }}
+									   					</p>
+									   				{% endif %}
 								   				</div>
 								   			</a>
 							   			</div>
@@ -90,7 +97,7 @@
 							   		{% for special in specials %}
 								   		<div class="col-md-3">
 								   			<div class="item-product-news">
-									   			<a href="{{ BASE_URL }}{{ special.getItemSlug }}">
+									   			<a href="{{ BASE_URL ~ special.getItemSlug }}">
 									   				<div class="image">
 									   					<img src="{{ listFilesSpecials[special.getId].getImageThumbUrl(147, 141, 2) }}" alt="">
 									   					<div class="icon-news">
@@ -117,17 +124,20 @@
 				</div>
 			</div>
 
-		{% for cate in cateProducts %}	
+		{% for cate in cateProducts %}
 			<div class="list-detail-product">
 				<div class="title">
 					<h4>{{ cate.getTitle }}</h4>
 					<div class="select-product">
 						<ul>
-							<li><a href="">USB</a></li>
-							<li>/</li>
-							<li><a href="">Mouse</a></li>
-							<li>/</li>
-							<li><a href="">Headphone</a></li>
+							{% for k2,c2 in cate.listChildren %}
+								<li>
+									<a href="{{ BASE_URL ~ c2.getItemSlug }}" title="{{ c2.getTitle }}">
+										{{ c2.getTitle }}
+									</a>
+								</li>
+								{{ loop.last ? '' : '<li>/</li>' }}
+							{% endfor %}
 						</ul>
 					</div>
 				</div>
@@ -140,29 +150,29 @@
 						</div>
 						<div class="col-md-9">
 							<div class="row">
-							<div class="owl-carousel owl-theme list-product" id="owl-list-product">
-							{% for pro in cate.listPro %}	
-								<div class="col-md-3">
-									<div class="item-detail-product">
-										<a href="">
-											<div class="image">
-												<img src="{{ cate.listFiles[pro.getId].getImageThumbUrl(239, 239, 2) }}" alt="">
-												<div class="saleoff">
-													<img src="{{ PUBLIC_ASSETS_URL }}img/sale-off.png" alt="">
+								<div class="owl-carousel owl-theme list-product" id="owl-list-product">
+								{% for pro in cate.listPro %}
+									<div class="col-md-3">
+										<div class="item-detail-product">
+											<a href="">
+												<div class="image">
+													<img src="{{ cate.listFiles[pro.getId].getImageThumbUrl(239, 239, 2) }}" alt="">
+													<div class="saleoff">
+														<img src="{{ PUBLIC_ASSETS_URL }}img/sale-off.png" alt="">
+													</div>
 												</div>
-											</div>
-											<div class="content">
-												<h5>{{ pro.getTitle }}</h5>
-												<h3>{{ pro.getPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</h3>
-												<h4>{{ pro.getDiscountPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</h4>
-												<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
-								   				<p><img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt=""><span>Mua online giảm:</span> 200,000đ</p>
-											</div>
-										</a>
+												<div class="content">
+													<h5>{{ pro.getTitle }}</h5>
+													<h3>{{ pro.getPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</h3>
+													<h4>{{ pro.getDiscountPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</h4>
+													<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
+									   				<p><img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt=""><span>Mua online giảm:</span> 200,000đ</p>
+												</div>
+											</a>
+										</div>
 									</div>
+								{% endfor %}
 								</div>
-							{% endfor %}
-							</div>
 							</div>
 						</div>
 					</div>

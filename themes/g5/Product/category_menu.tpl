@@ -3,12 +3,12 @@
 </div>
 <div class="content-sidebar-top" style="display: none">
 	<ul>
-		<li><a href=""><img src="" alt="">CHƯƠNG TRÌNH KHUYẾN MÃI</a></li>
-		<li><a href=""><img src="" alt="">THIẾT BỊ TIN HỌC</a></li>
-		<li><a href=""><img src="" alt="">THIẾT BỊ KỸ THUẬT SỐ</a></li>
-		<li><a href=""><img src="" alt="">PHỤ KIỆN NHẠC CỤ</a></li>
-		<li><a href=""><img src="" alt="">THỜI TRANG</a></li>
-		<li><a href=""><img src="" alt="">THỰC PHẨM CÁC LOẠI</a></li>
-		<li><a href=""><img src="" alt="">VẬT PHẨM GIA ĐÌNH</a></li>
+		{% for cateProducts in cateProducts %}
+			<li>
+				<a href="{{ BASE_URL ~ cateProducts.getItemSlug }}" title="{{ cateProducts.getTitle }}">
+					{{ cateProducts.getTitle }}
+				</a>
+			</li>
+		{% endfor %}
 	</ul>
 </div>
