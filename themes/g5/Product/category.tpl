@@ -5,29 +5,24 @@
 {% endblock custom_css %}
 
 {% block body %}
-<section id="page-header" class="detail-page">
+<section id="product-category-page" class="detail-page">
 	<div class="news-page">
 		<section class="container">
 			<div class="row">
 				<div class="col-md-3">
-					<section class="detail-page sidebar-top sidebar-news">
+					<section class="detail-page sidebar-top">
 						{% include 'Product/category_menu.tpl' %}
+						{% include 'Product/filter.tpl' %}
 					</section>
 				</div>
 				<div class="col-md-9">
 					<div class="main-news">
-						<div id="breadcrumb">
-							<ul class="list breadcrumb">
-								<li><a href="?p=home">TRANG CHỦ </a></li>
-								<li>THIẾT BỊ KỸ THUẬT SỐ</li>
-							</ul>
-							<div class="clearfix"></div>
-						</div><!-- #breadcrumb -->
+						{% include 'partials/breadcrumb.tpl' %}
 
 						<div class="title-main">
 							<div class="content-main-title">
 								<div class="title">
-									<h3>THIẾT BỊ KỸ THUẬT SỐ</h3>
+									<h3>{{ cate.getTitle }}</h3>
 								</div>
 								<div class="main-title">
 									<div class="like-share">
@@ -80,9 +75,6 @@
 							   			</div>
 							   		</div>
 							   	{% endfor %}
-							   	<div class="see-more-product">
-							   		<a href="">Xem thêm sản phẩm  >></a>
-							   	</div>
 							</div>
 						</div>
 					</div>

@@ -39,35 +39,25 @@ class VSThemeLoader
 
     public function globalLoad($controller)
     {
-        if (!$controller instanceof VSControllerPublic) {
-            throw new VSException(__METHOD__ . " - This function can be only called from class inherit VSControllerPublic");
+        if ($controller instanceof VSControllerPublic) {
+            $moduleClass = get_class($controller);
+            $moduleName  = VSModule::parse($moduleClass);
+            // ddd($moduleName);
+            $categoryIds     = array();
+            $productCateRoot = $this->modelCategory->getModuleRootCategory('Product');
+            $cateProducts    = $this->modelCategory->getCategoryChildren($productCateRoot->getId());
+
+            $listIcons = $this->modelFile->getRepresentative('category_icon', array_keys($cateProducts));
+
+            $controller->view->addGlobal('cateProducts', $cateProducts);
+            $controller->view->addGlobal('listIconsCategories', $listIcons);
+            $controller->view->addGlobal('moduleName', $moduleName);
         }
-
-        $moduleClass = get_class($controller);
-        $moduleName  = VSModule::parse($moduleClass);
-        // ddd($moduleName);
-        $categoryIds = array();
-        $cateProduct = $this->modelCategory->getModuleCategories('Product');
-
-        array_shift($cateProduct);
-
-        foreach ($cateProduct as $cate) {
-            $categoryIds[] = $cate->getId();
-        }
-
-        $listIcons = $this->modelFile->getRepresentative('category_icon', $categoryIds);
-
-        $controller->view->addGlobal('cateProducts', $cateProduct);
-        $controller->view->addGlobal('listIconsCategories', $listIcons);
-
-        $controller->view->addGlobal('moduleName', $moduleName);
     }
 
     public function home($controller)
     {
         if ($controller instanceof VSFrontpagePublicController) {
-            $productCateRoot = $this->modelCategory->getModuleRootCategory('Product');
-            $cateProducts    = $this->modelCategory->getCategoryChildren($productCateRoot->getId());
 
             foreach ($cateProducts as $key => $value) {
                 $value->listChildren = $this->modelCategory->getCategoryChildren($value->getId());
@@ -105,7 +95,6 @@ class VSThemeLoader
 
             $controller->view->render('Frontpage/home', array(
                 'banners'                     => $banners,
-                'cateProducts'                => $cateProducts,
                 'specials'                    => $special,
                 'listFiles'                   => $listFiles,
                 'listFilesSpecials'           => $listFilesSpecials,

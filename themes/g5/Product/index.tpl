@@ -4,25 +4,22 @@
 {% endblock custom_css %}
 
 {% block body %}
-<section id="main-page">
+<section id="product-page" class="detail-page">
 	<div class="news-page">
 		<section class="container">
 			<div class="row">
 				<div class="col-md-3">
-					<?php require_once('sidebar-products.php');?>
+					<section class="detail-page sidebar-top">
+						{% include 'Product/category_menu.tpl' %}
+						{% include 'Product/filter.tpl' %}
+					</section>
 				</div>
 				<div class="col-md-9">
 					<div class="main-news">
-						<div id="breadcrumb">
-							{% include 'partials/breadcrumb.tpl' %}
-							<div class="clearfix"></div>
-						</div><!-- #breadcrumb -->
+						{% include 'partials/breadcrumb.tpl' %}
 
 						<div class="title-main">
 							<div class="content-main-title">
-								<div class="title">
-									<h3>THIẾT BỊ KỸ THUẬT SỐ</h3>
-								</div>
 								<div class="main-title">
 									<div class="like-share">
 										<div class="arrange">
@@ -49,37 +46,39 @@
 						</div>
 						<div class="content-product">
 							<div class="row">
-								{% for listProduct in listProduct %}
+						   		{% for product in listProduct %}
 							   		<div class="col-md-3">
 							   			<div class="item-product-news">
-								   			<a href="{{ listProduct.getItemSlug }}">
+								   			<a href="{{ BASE_URL ~ product.getItemSlug }}" title="{{ product.getTitle }}">
 								   				<div class="image">
-								   					<img src="{{ listFilesProduct[listProduct.getId].getImageThumbUrl(239, 239, 2) }}" alt="">
+								   					<img src="{{ listFilesProduct[product.getId].getImageThumbUrl(147, 141, 2) }}" alt="">
 								   					<div class="icon-news">
-								   						<p>New</p>
+								   						<p>{{ LANG.t('product_icon_new',' New ') }}</p>
 								   					</div>
 								   				</div>
 								   				<div class="content-product">
-								   					<h5>{{ listProduct.getTitle }}</h5>
-								   					<h2>{{ listProduct.getPrice | number_format }} {{ LANG.t('home_unit',' đ') }}</h2>
+								   					<h5>{{ product.getTitle }}</h5>
+								   					<h2>{{ product.getPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</h2>
 								   					<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
-								   					<p><img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">{{ LANG.t('product_discount_price',' Giảm:') }} {{ special.getDiscountPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</p>
+								   					{% if product.getDiscountPrice %}
+									   					<p>
+									   						<img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">
+									   						{{ LANG.t('product_discount_price',' Giảm:') }} {{ product.getDiscountPrice | number_format }} {{ LANG.t('product_unit',' đ') }}
+									   					</p>
+									   				{% endif %}
 								   				</div>
 								   			</a>
 							   			</div>
 							   		</div>
 							   	{% endfor %}
-						   	</div>
-						   	<div class="see-more-product">
-						   		<a href="">Xem thêm sản phẩm  >></a>
-						   	</div>
+							</div>
 						</div>
 					</div>
 				</div>
-			</div>
-		</section>
-	</div>
-</section>
+			</div><!-- .row -->
+		</section><!-- .container -->
+	</div><!-- .news-page -->
+</section><!-- #page-header -->
 
 {% endblock body %}
 

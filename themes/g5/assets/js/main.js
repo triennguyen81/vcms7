@@ -66,12 +66,12 @@ $(document).ready(function(){
 	});
 });
 	// ---------------- Footer link ----------------
-$(".sidebar-news .title").click(function(){
+$(".sidebar-top .title").click(function(){
     $(".content-sidebar-top").toggle();
 });
 $('#menu-main-product').tabify();
 $('#menu-sidebar').tabify();
-$('#menu-pro-detail').tabify();
+// $('#menu-pro-detail').tabify();
 $(".list-item-news").mCustomScrollbar({
     // setHeight:340,
     theme:"dark-3"
@@ -131,20 +131,20 @@ $(".thumbs").owlCarousel({
       ],
 });
 
-var thumbs = jQuery('#thumbnails').slippry({
+var thumbs = jQuery('#thumbnails-pro').slippry({
   // general elements & wrapper
-  slippryWrapper: '<div class="slippry_box thumbnails" />',
+  slippryWrapper: '<div class="slippry_box thumbnails col-md-10" />',
   // options
   transition: 'horizontal',
   pager: false,
   auto: false,
   onSlideBefore: function (el, index_old, index_new) {
-    jQuery('.thumbs a .content').removeClass('active');
-    jQuery('.content', jQuery('.thumbs a')[index_new]).addClass('active');
+    jQuery('.thumbs-pro a .content').removeClass('active');
+    jQuery('.content', jQuery('.thumbs-pro a')[index_new]).addClass('active');
   }
 });
 
-jQuery('.thumbs a').click(function () {
+jQuery('.thumbs-pro a').click(function () {
   thumbs.goToSlide($(this).data('slide'));
   return false;
 });

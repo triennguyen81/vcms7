@@ -613,6 +613,7 @@ button {
   position: relative;
   background: #595959;
   padding: 10px 0px 10px 50px;
+  cursor: pointer;
 }
 .sidebar-top .title h4::after{
   content: "\f0c9";
@@ -1154,6 +1155,11 @@ button {
 .sidebar-news .title h4 i{
   margin-left: 10px;
 }
+#product-category-page .sidebar-top,
+#product-page .sidebar-top,
+#product-detail-page .sidebar-top {
+  margin-top: 20px
+}
 .sidebar-top .title h4::before{
   display: none;
 }
@@ -1597,7 +1603,7 @@ button {
 .sidebar-news.list-detail-product{
   margin-top: 0px;
 }
-.sidebar-news .title h4::after{
+/*.sidebar-news .title h4::after{
     border-bottom: 34px solid #ff0000;
     border-right: 20px solid transparent;
     content: "";
@@ -1606,7 +1612,7 @@ button {
     width: 10px;
     z-index: 10;
     top: 0px;
-}
+}*/
 .list-news-sidebar{
   display: inline-block;
   width: 100%;
