@@ -48,11 +48,11 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
 
         $this->_installerData->setVersion("1.0")
             ->addTable('banners')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên Banner')
+            ->addColumn('title')->setVarchar(255)->notNull()->addComment('Tên Banner')
+            ->addColumn('key')->setVarchar(255)->notNull()->addComment('Mã Banner')
             ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Banner')
-            ->addCreatedAt()->addUpdatedAt()
-            ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng Banner (Kích hoạt = 1 | Vô hiệu hóa = 0)')
+            ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText();
 
         parent::_init();

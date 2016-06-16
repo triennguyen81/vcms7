@@ -33,6 +33,7 @@ class VSThemeLoader
         $this->modelArticle  = VSModel::getInstance()->load("Article");
         $this->modelLabel    = VSModel::getInstance()->load('Label');
         $this->modelCateObj  = VSModel::getInstance()->load('VSCategoryModel', 'CategoryObject');
+        $this->modelBanner   = VSModel::getInstance()->load('Banner');
         $this->modelFile     = VSFile::getInstance();
     }
 
@@ -84,9 +85,8 @@ class VSThemeLoader
 
             $listFiles         = $this->modelFile->getRepresentative('Category', array_keys($cateProducts));
             $listFilesSpecials = $this->modelFile->getRepresentative('Product', array_keys($special));
-            $banners           = $this->modelFile->getDataByListIds('Banner', 1);
-            // ddd($banners);
-            $partners = $this->modelFile->getDataByListIds('Banner', 2);
+            $homeSlideshow     = $this->modelBanner->publicGet('home_slideshow');
+            $banners           = $this->modelFile->getDataByListIds('Banner', $homeSlideshow->getId());
 
             $recentArticles = $this->modelArticle->virtualFilters(array('news'))
                 ->getRecent(VSSetting::s('news_home_limit', 1));
@@ -105,7 +105,6 @@ class VSThemeLoader
 
             $controller->view->render('Frontpage/home', array(
                 'banners'                     => $banners,
-                'partners'                    => $partners,
                 'cateProducts'                => $cateProducts,
                 'specials'                    => $special,
                 'listFiles'                   => $listFiles,
