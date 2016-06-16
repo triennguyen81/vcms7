@@ -26,7 +26,9 @@
                     <th style="width: 40px"><hasperm>{% lang admin_edit = 'Sửa' %}</hasperm></th>
                     {% endperm %}
                     {% hasperm 'admin/delete' %}
-                    <th style="width: 40px"><hasperm>{% lang admin_delete = 'Xoá' %}</hasperm></th>
+                        {% if adminLogined.isRoot %}
+                            <th style="width: 40px">{% lang admin_delete = 'Xoá' %}</th>
+                        {% endif %}
                     {% endperm %}
                 </tr>
                 {% for row in list %}
@@ -36,32 +38,32 @@
                     <td>{{ row.getFirstName }}</td>
                     <td>{{ row.getEmail }}</td>
                     <td>{{ row.getLastLogin }}</td>
-                    {% hasperm 'nolock' 'admin/edit' %}
-                    <td id="td-{{ row.getId }}">
-                        <hasperm>
-                        {% if row.getStatus %}
-                        <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
-                        {% else %}
-                        <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
-                        {% endif %}
-                        </hasperm>
-                    </td>
-                    <td>
-                        <hasperm>
-                            <a href="{{ MODULE_URL }}edit/{{ row.getId }}">
-                                <i class="fa fa-2x fa-edit">&nbsp;</i>
-                            </a>
-                        </hasperm>
-                    </td>
+                    {% hasperm 'admin/edit' %}
+                        <td id="td-{{ row.getId }}">
+                            {% if adminLogined.getId == row.getId or adminLogined.isRoot %}
+                                {% if row.getStatus %}
+                                    <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
+                                {% else %}
+                                    <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if adminLogined.getId == row.getId or adminLogined.isRoot %}
+                                <a href="{{ MODULE_URL }}edit/{{ row.getId }}">
+                                    <i class="fa fa-2x fa-edit">&nbsp;</i>
+                                </a>
+                            {% endif %}
+                        </td>
                     {% endperm %}
-                    {% hasperm 'nolock' 'admin/delete' %}
-                    <td>
-                        <hasperm>
-                            <a data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
-                                <i class="text-red fa fa-2x fa-close">&nbsp;</i>
-                            </a>
-                        </hasperm>
-                    </td>
+                    {% hasperm 'admin/delete' %}
+                        {% if adminLogined.isRoot %}
+                            <td>
+                                <a data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
+                                    <i class="text-red fa fa-2x fa-close">&nbsp;</i>
+                                </a>
+                            </td>
+                        {% endif %}
                     {% endperm %}
                 </tr>
                 {% endfor %}
