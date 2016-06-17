@@ -3,7 +3,7 @@
  * Class VSSupportonlineInstall
  */
 
-class VSSupportOnlineInstall extends VSInstaller implements VSInstallerInterface
+class VSSupportonlineInstall extends VSInstaller implements VSInstallerInterface
 {
     private static $__instance = null;
 
@@ -50,6 +50,8 @@ class VSSupportOnlineInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('email')->setVarchar(128)->addComment('Địa chỉ email')
             ->addColumn('skype')->setVarchar(50)->addComment('Tài khoản Skype')
             ->addColumn('yahoo')->setVarchar(50)->addComment('Tài khoản Yahoo')
+            ->addColumn('zalo')->setVarchar(50)->addComment('Tài khoản Zalo')
+            ->addColumn('viber')->setVarchar(50)->addComment('Tài khoản Viber')
             ->addColumn('order')->setSmallInt(6)->defaultValue(1)->addComment('Thứ tự hiển thị tài khoản')
             ->addStatus()
         ;
