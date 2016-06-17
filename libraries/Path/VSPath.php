@@ -42,7 +42,13 @@ class VSPath extends VSModelBackend
             return;
         }
 
-        $vs = trim(VSRequest::get('vs'), "/");
+        // remove language code in request get vs uri
+        $vs       = trim($_GET['vs'], SLASH);
+        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        if ($langCode != VSSetting::s('global_public_lang', VSLanguage::DEFAULT_LANGUAGE)) {
+            $_GET['vs'] = VSString::removeFirst($_GET['vs'], SLASH);
+            $vs         = $_GET['vs'];
+        }
 
         // Check if this request path has real
         if ($this->__hasReal($vs) === true) {
@@ -234,6 +240,13 @@ class VSPath extends VSModelBackend
 
         $itemSlug                        = $path->getAlias();
         $this->__itemSlugs[$uniqueIndex] = $itemSlug;
+
+        // Return item slug with lang code prefix
+        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        if ($langCode != VSSetting::s('global_public_lang', VSLanguage::DEFAULT_LANGUAGE)) {
+            return $langCode . SLASH . $itemSlug;
+        }
+
         return $itemSlug;
     }
 

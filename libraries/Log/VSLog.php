@@ -62,9 +62,9 @@ class VSLog extends VSModelBackend
         // if visitor access is not crawler
         if (!$this->__isCrawler()) {
             $data = array(
-                $this->_fieldPrefix . 'real_uri'   => VSRequest::server('REQUEST_URI'),
+                $this->_fieldPrefix . 'real_uri'   => VSRequest::uri(),
                 $this->_fieldPrefix . 'vs_uri'     => VSRequest::vs(),
-                $this->_fieldPrefix . 'user_agent' => VSRequest::server('HTTP_USER_AGENT'),
+                $this->_fieldPrefix . 'user_agent' => VSRequest::agent(),
                 $this->_fieldPrefix . 'ip'         => VSRequest::ip(),
             );
 

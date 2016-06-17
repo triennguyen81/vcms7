@@ -23,13 +23,17 @@ class VSLanguagePublic extends VSLanguage
     public function __construct()
     {
         parent::__construct();
-        /*$languageCode = VSSetting::s('global_public_lang', self::DEFAULT_LANGUAGE);
-        $languageId   = VSSession::get('public_language_id');
-        if (!empty($languageId)) {
-        $languageCode = $this->getItem($languageId)->getCode();
-        }*/
 
-        $this->_setLangCode(VSSetting::s('global_public_lang', self::DEFAULT_LANGUAGE));
+        $vs          = explode(SLASH, trim(VSRequest::get('vs'), SLASH));
+        $defaultLang = VSSetting::s('global_public_lang', self::DEFAULT_LANGUAGE);
+
+        if (!empty($vs)) {
+            if ($lang = $this->getLanguageByCode($vs[0])) {
+                $defaultLang = $lang->getCode();
+            }
+        }
+
+        $this->_setLangCode($defaultLang);
         $this->_setLangType("public");
         $this->_init();
     }
