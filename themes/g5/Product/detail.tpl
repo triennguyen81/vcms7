@@ -91,8 +91,12 @@
                                     <li><a href=""></a></li>
                                     <li>Còn hàng</li>
                                 </ul>
-                                <h2>990.000đ</h2>
-                                <h4>1.500.000đ</h4>
+                                {% if data.getDiscountPrice %}
+                                    <h2>{{ data.getDiscountPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
+                                    <h4>{{ data.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h4>
+                                {% else %}
+                                    <h2>{{ data.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
+                                {% endif %}
                                 <h3>Quà khuyến mãi</h3>
                                 <div class="content">
                                     <p>* Giảm ngay 5% khi Mua Laptop/ Tablet (đến 30/04)</p>
@@ -130,10 +134,7 @@
                             <div class="tab-content">
                                 <div id="gioi-thieu-san-pham" class="tab-pane active">
                                    <div class="content">
-                                        <p>Dễ dàng sao lưu mọi dữ liệu với ổ cứng WD Elements dung lượng lưu trữ lên đến 1.5TB, kết nối với máy tính thông qua cổng USB 3.0 tốc độ nhanh gấp 10 lần so với cổng USB 2.0. Là một giải pháp lưu trữ di động an toàn và tiện lợi, WD Elements không chỉ cho khả năng lưu trữ nhanh chóng các loại dữ liệu số mà còn sở hữu vẻ ngoài sang trọng và tinh tế, hứa hẹn sẽ là người bạn đồng hành lý tưởng dành cho bạn.</p><br>
-                                        <p>TÍNH NĂNG NỔI BẬT</p>
-                                        <p>Kết nối USB 3.0, truyền dữ liệu siêu tốc</p>
-                                        <p>So với kết nối USB 2.0 cho tốc độ truyền dữ liệu tối đa chỉ đạt 480MB/s thì kết nối USB 3.0 cho khả năng truyền dữ liệu gấp 10 lần, có thể đạt tốc độ tối đa lên đến 5GB/s, giúp giảm tối đa thời gian chờ đợi ngay cả khi phải truyền tải khối lượng lớn dữ liệu.</p>
+                                        {{ data.getContent | raw }}
                                    </div>
                                 </div>
                                 <div id="thong-so-ky-thuat" class="tab-pane">

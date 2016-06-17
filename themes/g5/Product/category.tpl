@@ -62,7 +62,11 @@
 								   				</div>
 								   				<div class="content-product">
 								   					<h5>{{ product.getTitle }}</h5>
-								   					<h2>{{ product.getPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</h2>
+								   					{% if product.getDiscountPrice %}
+														<h2>{{ product.getDiscountPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
+													{% else %}
+														<h2>{{ product.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
+													{% endif %}
 								   					<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
 								   					{% if product.getDiscountPrice %}
 									   					<p>
@@ -75,8 +79,10 @@
 							   			</div>
 							   		</div>
 							   	{% endfor %}
-							</div>
-						</div>
+
+							   	{% include 'partials/paging.tpl' %}
+							</div><!-- .row -->
+						</div><!-- .content-product -->
 					</div>
 				</div>
 			</div><!-- .row -->

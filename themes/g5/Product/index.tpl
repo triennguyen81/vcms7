@@ -58,7 +58,11 @@
 								   				</div>
 								   				<div class="content-product">
 								   					<h5>{{ product.getTitle }}</h5>
-								   					<h2>{{ product.getPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</h2>
+								   					{% if product.getDiscountPrice %}
+														<h2>{{ product.getDiscountPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
+													{% else %}
+														<h2>{{ product.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
+													{% endif %}
 								   					<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
 								   					{% if product.getDiscountPrice %}
 									   					<p>
@@ -71,7 +75,9 @@
 							   			</div>
 							   		</div>
 							   	{% endfor %}
-							</div>
+
+							   	{% include 'partials/paging.tpl' %}
+							</div><!-- .row -->
 						</div>
 					</div>
 				</div>
@@ -81,17 +87,3 @@
 </section><!-- #page-header -->
 
 {% endblock body %}
-
-{% block custom_js %}
-<script type="text/javascript">
-	$('#cate-left > ul.lv1 >li > a').click(function(){
-	    if(!$(this).hasClass('active')){
-	        $(this).parent().parent().find('ul.lv2').slideUp('slow');
-	        $(this).next().slideDown('slow');
-	        $(this).parent().parent().find('a').removeClass('active');
-	        $(this).addClass('active');
-	        return false;
-	    }
-	});
-</script>
-{% endblock custom_js %}

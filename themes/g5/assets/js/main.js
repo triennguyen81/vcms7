@@ -1,5 +1,3 @@
-
-
 // ---------------- Check size web ----------------
 (function($, viewport){
     $(document).ready(function(){
@@ -69,8 +67,8 @@ $(document).ready(function(){
 $(".sidebar-top .title").click(function(){
     $(".content-sidebar-top").toggle();
 });
-$('#menu-main-product').tabify();
-$('#menu-sidebar').tabify();
+// $('#menu-main-product').tabify();
+// $('#menu-sidebar').tabify();
 // $('#menu-pro-detail').tabify();
 $(".list-item-news").mCustomScrollbar({
     // setHeight:340,

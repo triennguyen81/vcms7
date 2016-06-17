@@ -27,4 +27,5 @@
         {% endif %}
     {% endfor %}
 </ul>
+</div>
 {% endif %}

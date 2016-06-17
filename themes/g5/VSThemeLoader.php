@@ -58,6 +58,8 @@ class VSThemeLoader
     public function home($controller)
     {
         if ($controller instanceof VSFrontpagePublicController) {
+            $productCateRoot = $this->modelCategory->getModuleRootCategory('Product');
+            $cateProducts    = $this->modelCategory->getCategoryChildren($productCateRoot->getId());
 
             foreach ($cateProducts as $key => $value) {
                 $value->listChildren = $this->modelCategory->getCategoryChildren($value->getId());
@@ -68,7 +70,7 @@ class VSThemeLoader
             // $listProducts       = $this->modelProduct->getAll();
             // $cateobj=$this->modelCateObj->getAllByCateObj('Product');
 
-            $special = $this->modelProduct->getProductByLabel('Product', 5, VSSetting::s('home_product_limit', 8));
+            $special = $this->modelProduct->getProductByLabel('Product', 8, VSSetting::s('home_product_limit', 8));
 
             $newProduct          = $this->modelProduct->getRecent('Product', VSSetting::s('home_product_limit', 8));
             $listFilesNewProduct = $this->modelFile->getRepresentative('Product', array_keys($newProduct));
@@ -94,6 +96,7 @@ class VSThemeLoader
             $listFilesArticlenewssidebar = $this->modelFile->getRepresentative('Article', array_keys($recentArticlesNews));
 
             $controller->view->render('Frontpage/home', array(
+                'cateProducts'                => $cateProducts,
                 'banners'                     => $banners,
                 'specials'                    => $special,
                 'listFiles'                   => $listFiles,
