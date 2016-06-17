@@ -116,9 +116,8 @@ class VSProductPublicController extends VSControllerPublic
             $cate            = end($listCate);
             $catePath        = $this->categoryModel->getPath($cate->getId());
             $relatedProducts = $this->model->getByCategory(array($cate->getId()), VSSetting::s('product_related_limit', 24), $id);
-            $ids             = array_merge(array_keys($relatedProducts), array($id));
             $modelFile       = VSFile::getInstance();
-            $listFiles       = $modelFile->getRepresentative('product', $ids);
+            $listFiles       = $modelFile->getRepresentative('Product', array_merge(array_keys($relatedProducts), array($id)));
 
             if (count($catePath) > 1) {
                 array_shift($catePath);

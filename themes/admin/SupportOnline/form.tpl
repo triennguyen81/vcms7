@@ -28,6 +28,10 @@
                                     <input tabindex=5 class="form-control" type="text" name="support_online_skype" value="{{ data.getSkype }}" />
                                 </div>
                                 <div class="form-group">
+                                    <label>{% lang supportonline_zalo = "Zalo" %}</label>
+                                    <input tabindex=5 class="form-control" type="text" name="support_online_zalo" value="{{ data.getZalo }}" />
+                                </div>
+                                <div class="form-group">
                                     <label for="support_online_labels">{% lang supportonline_dep = "Phòng ban/Bộ phận" %} <small class="label bg-red"></small></label>
                                     {% set fieldName = 'support_online_labels' %}
                                     {% include 'Label/checklist.tpl' %}
@@ -45,6 +49,10 @@
                                 <div class="form-group">
                                     <label>{% lang supportonline_yahoo = "Yahoo" %}</label>
                                     <input tabindex=6 class="form-control" type="text" name="support_online_yahoo" value="{{ data.getYahoo }}" />
+                                </div>
+                                <div class="form-group">
+                                    <label>{% lang supportonline_viber = "Viber" %}</label>
+                                    <input tabindex=6 class="form-control" type="text" name="support_online_viber" value="{{ data.getViber }}" />
                                 </div>
                                 <div class="form-group">
                                     <label>{% lang supportonline_order = "Thứ tự" %}</label>

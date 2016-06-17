@@ -85,12 +85,18 @@
                         <div class="col-md-6">
                             <div class="content-detail-product">
                                 <h5>{{ data.getTitle }}</h5>
-                                <ul class="color">
+                                {#<ul class="color">
                                     <li><a href=""></a></li>
                                     <li><a href=""></a></li>
                                     <li><a href=""></a></li>
-                                    <li>Còn hàng</li>
-                                </ul>
+                                </ul>#}
+                                <div class="status">
+                                    {% if data.isInLabel(10) %}
+                                        <label class="label label-success">{% lang product_in_stock = 'Còn hàng' %}</label>
+                                    {% else %}
+                                        <label class="label label-danger">{% lang product_out_stock = 'Hết hàng' %}</label>
+                                    {% endif %}
+                                </div>
                                 {% if data.getDiscountPrice %}
                                     <h2>{{ data.getDiscountPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
                                     <h4>{{ data.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h4>

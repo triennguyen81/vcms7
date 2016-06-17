@@ -115,6 +115,12 @@ class VSThemeLoader
         }
     }
 
+    private function __initProductDetail($controller)
+    {
+        $supportonlineModel = VSModel::getInstance()->load('Supportonline');
+        $controller->view->addGlobal('listSupportonline', $supportonlineModel->getAll());
+    }
+
     private function __initProductCategory($controller)
     {
         $id            = intval(VSRequest::vs(2));
@@ -139,6 +145,13 @@ class VSThemeLoader
     {
         if ($controller instanceof VSProductPublicController) {
             $this->__initProductCategory($controller);
+        }
+    }
+
+    public function detail($controller)
+    {
+        if ($controller instanceof VSProductPublicController) {
+            $this->__initProductDetail($controller);
         }
     }
 }
