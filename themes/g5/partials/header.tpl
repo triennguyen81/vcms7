@@ -13,10 +13,10 @@
                 <div class="col-md-9">
                     <div class="row">
                         <div class="col-md-7">
-                            <div class="form-search">
-                                <input type="text" placeholder="Tìm kiếm sản phẩm..." class="form-control-search">
+                            <form class="form-search" method="post" action="{{ BASE_URL }}product/search">
+                                <input name="kw" type="text" placeholder="{% lang global_search_product = 'Tìm sản phẩm' %} ..." class="form-control-search" value="{{ productSearchKeyword }}">
                                 <button type="submit" name="submit"><!-- <img src="{{ PUBLIC_ASSETS_URL }}img/icon-search.png" alt=""> --></button>
-                            </div>
+                            </form>
                         </div>
                         <div class="col-md-5">
                             <div class="list-icon-shop">
