@@ -47,10 +47,22 @@
                                 <input name="chkId[]" class="minimal chkUser" type="checkbox" value="{{ item.getId }}">
                             </td>
                             <td>{{ item.getId }}</td>
-                            <td>{{ item.getName }}</td>
+                            <td>
+                                <a id="users_name" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                    {{ item.getName }}
+                                </a>
+                            </td>
                             <td>{{ item.getEmail }}</td>
-                            <td>{{ item.getPhone }}</td>
-                            <td>{{ item.getAddress }}</td>
+                            <td>
+                                <a id="users_phone" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getPhone }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                    {{ item.getPhone }}
+                                </a>
+                            </td>
+                            <td>
+                                <a id="users_address" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getAddress }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                    {{ item.getAddress }}
+                                </a>
+                            </td>
                             <td>{{ item.getBirthdayDate }}</td>
                             <td>{{ item.getGenderText }}</td>
                             <td>{{ item.getRegisterDate }}</td>
