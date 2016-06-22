@@ -50,9 +50,9 @@
                                     <td>{{ LANG.t('product_status','Tình trạng') }}</td>
                                     <td>
                                         {% if data.isInLabel(9) %}
-                                            {% lang product_in_stock = 'Còn hàng' %}
-                                        {% else %}
                                             {% lang product_out_stock = 'Hết hàng' %}
+                                        {% else %}
+                                            {% lang product_in_stock = 'Còn hàng' %}
                                         {% endif %}
                                     </td>
                                 </tr>
@@ -160,3 +160,4 @@ $(document).ready(function(){
 });
 </script>
 {% endblock custom_js %}
+
