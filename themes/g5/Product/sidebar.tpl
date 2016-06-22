@@ -30,8 +30,14 @@
 	<div class="pro-concern">
 		{% for productId,product in relatedProducts%}
 			<div class="item-pro-concern">
-				<img src="{{ listFiles[productId].getImageThumbUrl(240, 215) }}" alt="{{ product.getTitle }}">
-				<p>{{ product.getTitle }}</p>
+				<a href="{{ BASE_URL ~ product.getItemSlug }}" title="{{ product.getTitle }}">
+					<img src="{{ listFiles[productId].getImageThumbUrl(240, 215) }}" alt="{{ product.getTitle }}">
+				</a>
+				<p>
+					<a href="{{ BASE_URL ~ product.getItemSlug }}" title="{{ product.getTitle }}">
+						{{ product.getTitle }}
+					</a>
+				</p>
 				<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
 				{% if product.getDiscountPrice %}
 					<h4>

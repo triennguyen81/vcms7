@@ -68,6 +68,12 @@ class VSFileBackendController extends VSControllerBackend
             $this->view->addGlobal('FILE_DATA_SETTING', $setting);
         }
 
+        if (VSRequest::get('responsive')) {
+            $responsive = VSRequest::get('responsive');
+            $this->__paramUrl .= '&responsive=' . $responsive;
+            $this->view->addGlobal('FILE_DATA_RESPONSIVE', $responsive);
+        }
+
         $this->view->addGlobal('CALL_FROM', VSRequest::get('call-from'));
         $this->view->addGlobal('PARAM_URL', $this->__paramUrl);
     }
@@ -592,14 +598,15 @@ class VSFileBackendController extends VSControllerBackend
 
     public function getList()
     {
-        $listFileIds      = $this->request->get('listFileIds');
-        $objectType       = $this->request->get('objectType');
-        $itemId           = $this->request->get('itemId');
-        $settingGroup     = $this->request->get('settingGroup');
-        $fileType         = $this->request->get('fileType');
-        $listFids         = $this->model->getFileIdByData($objectType, $itemId);
-        $settingFileLimit = VSSetting::s("{$settingGroup}_file_{$fileType}_limit", 1);
-        $result           = array(
+        $listFileIds        = $this->request->get('listFileIds');
+        $objectType         = $this->request->get('objectType');
+        $itemId             = $this->request->get('itemId');
+        $settingGroup       = $this->request->get('settingGroup');
+        $fileType           = $this->request->get('fileType');
+        $showFileResponsive = $this->request->get('showFileResponsive');
+        $listFids           = $this->model->getFileIdByData($objectType, $itemId);
+        $settingFileLimit   = VSSetting::s("{$settingGroup}_file_{$fileType}_limit", 1);
+        $result             = array(
             'error_msg'   => '',
             'success_msg' => '',
             'data_return' => '',
@@ -655,12 +662,13 @@ class VSFileBackendController extends VSControllerBackend
 
         $result['data_return'] = $this->view->render('File/list',
             array(
-                'listFiles'        => $listDataFile,
-                'fileObjectType'   => $objectType,
-                'fileItemId'       => $itemId,
-                'fileSettingGroup' => $settingGroup,
-                'fileType'         => $fileType,
-                'listFileTypes'    => VSFileType::getInstance()->getAllIcon(),
+                'listFiles'          => $listDataFile,
+                'fileObjectType'     => $objectType,
+                'fileItemId'         => $itemId,
+                'fileSettingGroup'   => $settingGroup,
+                'fileType'           => $fileType,
+                'listFileTypes'      => VSFileType::getInstance()->getAllIcon(),
+                'showFileResponsive' => $showFileResponsive,
             ), false
         );
 

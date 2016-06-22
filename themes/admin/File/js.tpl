@@ -47,6 +47,7 @@ $(document).ready(function(){
 	    	var item = '{{ FILE_DATA_ITEM }}';
 	    	var setting = '{{ FILE_DATA_SETTING }}';
 	    	var type = '{{ FILE_TYPE }}';
+	    	var responsive = '{{ FILE_DATA_RESPONSIVE }}';
 	    	var listFileIds = document.getElementsByName('chkId[]');
 	    	var listFileChecked = [];
 
@@ -65,7 +66,7 @@ $(document).ready(function(){
         		return false;
 			}
 
-	        parent.showListFiles(listFileChecked, object, item, setting, type);
+	        parent.showListFiles(listFileChecked, object, item, setting, type, responsive);
 	    });
 	{% endif %}
 });

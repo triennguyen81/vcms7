@@ -26,10 +26,13 @@
 						</section><!-- #detail-page -->
 					</div>
 					<div class="col-md-9">
-						<ul id="thumbnails-pro">
-							{% for banner in banners %}
+						<ul id="thumbnails">
+							{% set i = 0 %}
+                            {% for banner in banners %}
+                            {% set i = i + 1 %}
+							
 								<li>
-								    <a href="#slide{{ banner.getId }}">
+								    <a href="#slide{{ i }}">
 								    	<img src="{{ banner.getImageUrl }}" alt="">
 								    </a>
 								</li>
@@ -38,9 +41,11 @@
 						<div class="thumb-box">
 							<!-- <div class="row"> -->
 							  	<ul class="thumbs">
-							  	{% for banner in banners %}
+							  	{% set i = 0 %}
+	                            {% for banner in banners %}
+	                            {% set i = i + 1 %}
 									<li>
-										<a href="#{{ banner.getId }}" data-slide="{{ banner.getId }}">
+										<a href="#{{ i }}" data-slide="{{ i }}">
 									    	<div class="content">
 									    		<p>{{ banner.getData('title') | raw }}</p>
 									    	</div>
@@ -212,7 +217,23 @@
 {% block custom_js %}
 <script type="text/javascript">
 jQuery(document).ready(function($){
+	var thumbs = jQuery('#thumbnails').slippry({
+  // general elements & wrapper
+  slippryWrapper: '<div class="slippry_box thumbnails" />',
+  // options
+  transition: 'horizontal',
+  pager: false,
+  auto: false,
+  onSlideBefore: function (el, index_old, index_new) {
+    jQuery('.thumbs a .content').removeClass('active');
+    jQuery('.content', jQuery('.thumbs a')[index_new]).addClass('active');
+  }
+});
 
+jQuery('.thumbs a').click(function () {
+  thumbs.goToSlide($(this).data('slide'));
+  return false;
+});
 });
 </script>
 {% endblock custom_js %}

@@ -150,7 +150,7 @@ $('body').on('click', '.delete_file_data', function() {
     unBlockPage();
 });
 
-function showListFiles(listFileIds, object, item, setting, type)
+function showListFiles(listFileIds, object, item, setting, type, responsive)
 {
     var arrTmp = [];
 
@@ -168,7 +168,8 @@ function showListFiles(listFileIds, object, item, setting, type)
                 objectType : object,
                 itemId : item,
                 settingGroup: setting,
-                fileType: type
+                fileType: type,
+                showFileResponsive: responsive
             }
         );
 

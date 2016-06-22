@@ -129,23 +129,23 @@ $(".thumbs").owlCarousel({
       ],
 });
 
-var thumbs = jQuery('#thumbnails-pro').slippry({
-  // general elements & wrapper
-  slippryWrapper: '<div class="slippry_box thumbnails col-md-10" />',
-  // options
-  transition: 'horizontal',
-  pager: false,
-  auto: false,
-  onSlideBefore: function (el, index_old, index_new) {
-    jQuery('.thumbs-pro a .content').removeClass('active');
-    jQuery('.content', jQuery('.thumbs-pro a')[index_new]).addClass('active');
-  }
-});
+// var thumbs = jQuery('#thumbnails-pro').slippry({
+//   // general elements & wrapper
+//   slippryWrapper: '<div class="slippry_box thumbnails col-md-10" />',
+//   // options
+//   transition: 'horizontal',
+//   pager: false,
+//   auto: false,
+//   onSlideBefore: function (el, index_old, index_new) {
+//     jQuery('.thumbs-pro a .content').removeClass('active');
+//     jQuery('.content', jQuery('.thumbs-pro a')[index_new]).addClass('active');
+//   }
+// });
 
-jQuery('.thumbs-pro a').click(function () {
-  thumbs.goToSlide($(this).data('slide'));
-  return false;
-});
+// jQuery('.thumbs-pro a').click(function () {
+//   thumbs.goToSlide($(this).data('slide'));
+//   return false;
+// });
 
 
 

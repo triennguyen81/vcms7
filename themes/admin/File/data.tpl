@@ -5,7 +5,7 @@
 	<input id="file_data_setting_group" type="hidden" value="{{ fileSettingGroup }}" />
 	<input id="file_type" type="hidden" value="{{ fileType }}" />#}
 	{% if listFiles|length < dataLimit %}
-		<a class="btn btn-info" href="{{ REQUEST.r }}file/index/&call-from=form&type={{ fileType }}&object={{ fileObjectType }}&item={{ fileItemId }}&setting={{ fileSettingGroup }}&limit={{ dataLimit }}" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+		<a class="btn btn-info" href="{{ REQUEST.r }}file/index/&call-from=form&type={{ fileType }}&object={{ fileObjectType }}&item={{ fileItemId }}&setting={{ fileSettingGroup }}&limit={{ dataLimit }}&responsive={{ showFileResponsive }}" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
 			<i class="fa fa-1x fa-file"></i> {{ LANG.t(fileSettingGroup ~ '_list_file_' ~ fileType, 'Danh sách file') }}
 		</a>
 	{% else %}

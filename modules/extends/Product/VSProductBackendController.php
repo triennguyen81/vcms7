@@ -63,6 +63,11 @@ class VSProductBackendController extends VSControllerBackend
         $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $searchKw   = VSSessionFlash::get('product_search_keyword');
+        $dataFilter = array(
+            'sort'     => $this->request->get('sort'),
+            'order'    => $this->request->get('order'),
+            'category' => $this->request->get('category'),
+        );
 
         array_shift($listLabel); // remove root label
 
@@ -74,15 +79,13 @@ class VSProductBackendController extends VSControllerBackend
                 $list = array();
             }
         } else {
-            $list = $this->model->getAll();
+            $list = $this->model->getAll($dataFilter);
         }
-
-        $paging = $this->model->getPagingElements();
 
         $this->view->renderWithFile('Product/index', array(
             'list'          => $list,
             'categories'    => $categories,
-            'paging'        => $paging,
+            'paging'        => $this->model->getPagingElements(),
             'labels'        => $listLabel,
             'searchKeyword' => $searchKw,
             'listFiles'     => $this->modelFile->getRepresentative('product', array_keys($list)),
@@ -214,7 +217,7 @@ class VSProductBackendController extends VSControllerBackend
         array_shift($listLabel); // remove root label
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
-        $this->view->addGlobal('showFileResponsive', 1);
+        // $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
             'categories' => $categories,
             'labels'     => $listLabel,
@@ -230,7 +233,7 @@ class VSProductBackendController extends VSControllerBackend
         array_shift($listLabel); // remove root label
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
-        $this->view->addGlobal('showFileResponsive', 1);
+        // $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
             'categories' => $categories,
             'labels'     => $listLabel,
@@ -242,7 +245,7 @@ class VSProductBackendController extends VSControllerBackend
     public function postSave()
     {
         $product     = $this->__checkEditId();
-        $listFileIds = $this->request->post('hd_product_file_ids');
+        $listFileIds = $this->request->post('hd_file_product_ids');
         $listFiles   = $this->modelFile->getByListIds($listFileIds);
         $listLabel   = $this->modelLabel->getModuleLabels($this->__labelKey);
         $categories  = $this->categoryModel->getModuleCategories($this->request->vs(0));

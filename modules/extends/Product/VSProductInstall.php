@@ -58,7 +58,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('meta_keyword')->setVarchar(150)->addComment('Từ khóa Sản phẩm')
             ->addColumn('meta_description')->setVarchar(255)->addComment('Mô tả Sản phẩm')
             ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
-            ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Sản phẩm')
+            ->addColumn('order')->setInt(10)->defaultValue(1)->addComment('Thứ tự Sản phẩm')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText()
             ->addIndex('slug')->unique()

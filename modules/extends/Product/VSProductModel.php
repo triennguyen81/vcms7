@@ -10,6 +10,8 @@ class VSProductModel extends VSModelBackend
     protected $_primaryKey        = 'products_id';
     protected $_fieldPrefix       = 'products_';
     protected $_multipleCategory  = true;
+    private $__cateObjTable       = TABLE_PREFIX . 'categories_objects';
+    private $__cateObjFieldPrefix = "categories_objects_";
     private $__objectsTableName   = TABLE_PREFIX . 'products_objects';
     private $__objectsFieldPrefix = 'products_objects_';
     private $__data               = array();
@@ -228,6 +230,36 @@ class VSProductModel extends VSModelBackend
         return $data;
     }
 
+    public function getByCategory($categoryId = 0)
+    {
+        if (empty($categoryId)) {
+            VSDebug::logError('Get product by cateogry error: category id is empty.');
+            return array();
+        }
+
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+
+        $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
+        'LEFT JOIN ' . $this->__cateObjTable . ' co ' .
+        'ON co.' . $this->__cateObjFieldPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+        'AND co.' . $this->__cateObjFieldPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
+        'WHERE co.' . $this->__cateObjFieldPrefix . 'categories_id=' . intval($categoryId);
+
+        $list = $this->getPagingByCustomSQL($sql, VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15));
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $this->_items[$item->getId()] = $item;
+            $data[$item->getId()]         = $item;
+        }
+
+        $categoryObjectModel->addCategoriesToItems($data, $categoryModel->getModuleCategories(VSRequest::vs(0)));
+
+        return $data;
+    }
+
     public function getItem($id = 0, $reload = false)
     {
         $item   = parent::getItem($id, $reload);
@@ -238,27 +270,65 @@ class VSProductModel extends VSModelBackend
         return $item;
     }
 
-    public function getAll($active = false)
+    public function getAll($dataFilter = array())
     {
-        $elements = array(
-            'pagesize' => VSSetting::s(VSRequest::vs(0) . '_default_pagesize', 15),
-            'order'    => $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC',
-        );
+        if (isset($dataFilter['category'])) {
+            if (is_numeric($dataFilter['category'])) {
+                return $this->getByCategory($dataFilter['category']);
+            }
+        }
 
-        $where = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
-        if ($active) {
-            $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        $elements = array();
+        // Get categories
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+
+        /**
+         * Determine condition
+         */
+        $requestModule = VSRequest::vs(0);
+        $where         = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
+            $where[$this->_fieldPrefix . 'virtual'] = $requestModule;
+
         }
         $elements['where'] = $where;
 
-        $data = $this->getPaging($elements);
-        foreach ($data as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->__data[$item->getId()] = $item;
+        /**
+         * For sorting
+         */
+        $orderBy = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        $sc      = '';
+        if (!empty($dataFilter['sort'])) {
+            if ($this->_entity->hasField($dataFilter['sort'])) {
+                $orderBy = $this->_fieldPrefix . $dataFilter['sort'];
+            }
+
+            $order = strtoupper(empty($dataFilter['order']) ? " DESC" : $dataFilter['order']);
+            if ($order == 'DESC') {
+                $sc = ' DESC';
+            } else {
+                $sc = ' ASC';
+            }
         }
 
-        return $this->__data;
+        $elements['order']    = $orderBy . $sc;
+        $elements['pagesize'] = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
+
+        $list = $this->getPaging($elements);
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $this->_items[$item->getId()] = $item;
+            $data[$item->getId()]         = $item;
+        }
+
+        $categoryObjectModel->addCategoriesToItems($data, $categoryModel->getModuleCategories($requestModule));
+
+        return $data;
     }
+
     public function getIdProduct($categoryId = '', $limit = '')
     {
         $orderlimit = "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,' . $limit;
@@ -273,6 +343,7 @@ class VSProductModel extends VSModelBackend
         }
         return $productIds;
     }
+
     public function getRecent($categoryId = 0, $limit = 15)
     {
         if (empty($limit)) {

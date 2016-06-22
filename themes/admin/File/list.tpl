@@ -2,7 +2,7 @@
 {{ (dataLimit > 1) and showFileResponsive ? '<div class="row">' }}
 {% for fid,file in listFiles %}
 	{% if (dataLimit > 1) and showFileResponsive %}
-	<div class="col-lg-2 col-md-3 col-sm-4">
+	<div class="col-lg-4 col-md-3 col-sm-6">
 	{% endif %}
 		<div class="thumbnail{{ file.getData('representative') == 2 or dataLimit == 1 ? ' file_representative' }}">
 	        <div class="file_image">
@@ -60,9 +60,9 @@
 		</div>
 	{% if dataLimit > 1 and showFileResponsive %}
 	</div><!-- .col-lg-2 -->
-	{{ loop.index % 6 ? '' : '<div class="clearfix visible-lg-block"></div>' }}
+	{{ loop.index % 3 ? '' : '<div class="clearfix visible-lg-block"></div>' }}
 	{{ loop.index % 4 ? '' : '<div class="clearfix visible-md-block"></div>' }}
-	{{ loop.index % 3 ? '' : '<div class="clearfix visible-sm-block"></div>' }}
+	{{ loop.index % 2 ? '' : '<div class="clearfix visible-sm-block"></div>' }}
 	{% endif %}
 {% endfor %}
 {{ (dataLimit > 1) and showFileResponsive ? '</div><!-- .row -->' }}

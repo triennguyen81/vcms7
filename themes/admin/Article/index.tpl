@@ -92,9 +92,11 @@
                         </td>
                         <td><a id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         <td><a href="{{MODULE_URL}}&author={{ row.getAuthorId }}">{% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}</a></td>
-                        <td>{% for category in row.getCategories %}
-                            {% if loop.index > 1 %}, {% endif %}
-                            <a href="{{ MODULE_URL }}&category={{ category.getId }}">{{ category.getTitle }}</a>
+                        <td>
+                            {% for category in row.getCategories %}
+                                <span class="label label-default">
+                                    <a href="{{ MODULE_URL }}&category={{ category.getId }}">{{ category.getTitle }}</a>
+                                </span>
                             {% endfor %}
                         </td>
                         <td>{{ row.publishedTime }}</td>
