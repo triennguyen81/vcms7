@@ -507,13 +507,20 @@ class VSFileBackendController extends VSControllerBackend
         $id         = $this->request->post('id');
         $objectType = $this->request->post('objectType');
         $itemId     = $this->request->post('itemId');
+        $result     = array(
+            'error_msg'   => '',
+            'success_msg' => '',
+        );
 
         try {
             $this->model->deleteData($id, $objectType, $itemId);
-            echo 'true';
         } catch (VSException $e) {
-            echo $e->message();
+            $result['error_msg'] = $e->message();
         }
+
+        $result['success_msg'] = $this->lang->t('file_data_delete_sucess', 'Xóa file thành công');
+
+        echo json_encode($result);
     }
 
     public function folder()
@@ -665,13 +672,20 @@ class VSFileBackendController extends VSControllerBackend
         $dataId     = $this->request->post('dataId');
         $objectType = $this->request->post('objectType');
         $itemId     = $this->request->post('itemId');
+        $result     = array(
+            'error_msg'   => '',
+            'success_msg' => '',
+        );
 
         try {
             $this->model->setRepresentative($dataId, $objectType, $itemId);
-            echo 'true';
         } catch (VSException $e) {
-            echo $e->message();
+            $result['error_msg'] = $e->message();
         }
+
+        $result['success_msg'] = $this->lang->t('file_data_change_representative_success', 'Thay đổi file đại diện thành công');
+
+        echo json_encode($result);
     }
 
     /*public function info()

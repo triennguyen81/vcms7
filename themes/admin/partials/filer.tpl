@@ -79,13 +79,14 @@ function updateRepresentative(obj)
         });
 
         request.done(function(data) {
-            var msg = '';
+            data = JSON.parse(data);
 
-            if (data == 'true') {
-                msg = '{% lang noedit file_data_change_representative_success = "Thay đổi file đại diện thành công" %}';
-                notie.alert(1, msg, 3);
+            if (data['error_msg'] == '') {
+                if (data['success_msg'] != '') {
+                    notie.alert(1, data['success_msg'], 3);
+                }
             } else {
-                notie.alert(3,data,3);
+                notie.alert(3, data['error_msg'], 3);
             }
         });
 
@@ -126,17 +127,19 @@ $('body').on('click', '.delete_file_data', function() {
     });
 
     request.done(function(data) {
-        if (data == 'true') {
-            obj.parents('.thumbnail').remove();
-            var msg = '{% lang file_data_delete_sucess = "Xóa file thành công" %}';
-            notie.alert(1, msg, 3);
+        data = JSON.parse(data);
 
-            // Reload page when delete all file
-            if (!$('#list_files_' + object + ' .thumbnail').length) {
-                location.reload();
+        if (data['error_msg'] == '') {
+            if (data['success_msg'] != '') {
+                obj.parents('.thumbnail').remove();
+                notie.alert(1, data['success_msg'], 3);
+                // Reload page when delete all file
+                if (!$('#list_files_' + object + ' .thumbnail').length) {
+                    location.reload();
+                }
             }
         } else {
-            notie.alert(3, data, 3);
+            notie.alert(3, data['error_msg'], 3);
         }
     });
 

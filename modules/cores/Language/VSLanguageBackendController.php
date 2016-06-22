@@ -118,13 +118,20 @@ class VSLanguageBackendController extends VSControllerBackend
         $langType      = $this->request->post('langtype');
         $langItemKey   = $this->request->post('key');
         $langItemValue = $this->request->post('value');
+        $result        = array(
+            'error_msg'   => '',
+            'success_msg' => '',
+        );
 
         try {
             $this->model->saveItem($langItemKey, $langItemValue, $languageId, $langType);
-            echo 'true';
         } catch (VSException $e) {
-            echo $e->message();
+            $result['error_msg'] = $e->message();
         }
+
+        $result['success_msg'] = $this->lang->t('language_save_item_success', 'Đoạn văn bản đã được lưu thành công');
+
+        echo json_encode($result);
     }
 
     public function viewGroup()

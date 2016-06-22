@@ -26,7 +26,7 @@
 						</section><!-- #detail-page -->
 					</div>
 					<div class="col-md-9">
-						<ul id="thumbnails">
+						<ul id="thumbnails-pro">
 							{% for banner in banners %}
 								<li>
 								    <a href="#slide{{ banner.getId }}">

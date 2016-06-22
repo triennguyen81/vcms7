@@ -76,6 +76,8 @@
 							   		</div>
 							   	{% endfor %}
 
+							   	<div class="clearfix"></div>
+
 							   	{% include 'partials/paging.tpl' %}
 							</div><!-- .row -->
 						</div>
