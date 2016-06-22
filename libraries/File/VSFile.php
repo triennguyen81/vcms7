@@ -108,7 +108,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $list = $this->get(
             array(),
             array($this->_fieldPrefix . 'categories_id' => $cateId),
-            'ORDER BY ' . $this->_fieldPrefix . 'name'
+            'ORDER BY ' . $this->_primaryKey . ' DESC'
         );
         $data = array();
 
@@ -223,7 +223,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         $selectQuery = 'SELECT * FROM ' . $this->_tableName . ' WHERE '
         . $this->_fieldPrefix . 'categories_id = ? '
-        . 'AND (' . implode(' OR ', $orList) . ') ' . 'ORDER BY ' . $this->_fieldPrefix . 'name';
+        . 'AND (' . implode(' OR ', $orList) . ') ' . 'ORDER BY ' . $this->_primaryKey . ' DESC';
 
         array_unshift($listExts, $cateId);
 
