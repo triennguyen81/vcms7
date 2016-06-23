@@ -120,9 +120,9 @@ class VSArticleBackendController extends VSControllerBackend
             $articleId                   = $this->model->add($data);
 
             if ($articleId) {
-                $listFileIds = $this->request->post('hd_file_' . $this->request->vs(0) . '_ids');
-   
-                VSFile::getInstance()->addData($listFileIds, 'article', $articleId);
+                if ($listFileIds = $this->request->post('hd_file_' . VSRequest::vs(0) . '_ids')) {
+                    VSFile::getInstance()->addData($listFileIds, 'article', $articleId);
+                }
 
             }
 
@@ -251,8 +251,9 @@ class VSArticleBackendController extends VSControllerBackend
             $this->model->edit($id, $data);
 
             if ($id) {
-                $listFileIds = $this->request->post('hd_file_article_ids');
-                VSFile::getInstance()->addData($listFileIds, 'article', $id);
+                if ($listFileIds = $this->request->post('hd_file_' . VSRequest::vs(0) . '_ids')) {
+                    VSFile::getInstance()->addData($listFileIds, 'article', $id);
+                }
 
                 if (VSModule::checkInstall('product')) {
                     $listProductIds = $this->request->post('list_products');
