@@ -31,3 +31,5 @@
 <link href="{{ PUBLIC_ASSETS_URL }}css/main.css" rel="stylesheet"/>
 <!-- main -->
 <link href="{{ PUBLIC_ASSETS_URL }}css/reponsive.css" rel="stylesheet"/>
+<link href="{{ PUBLIC_ASSETS_URL }}css/sm-core-css.css" rel="stylesheet"/>
+<link href="{{ PUBLIC_ASSETS_URL }}css/sm-clean.css" rel="stylesheet"/>

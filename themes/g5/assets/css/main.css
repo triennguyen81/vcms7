@@ -629,7 +629,11 @@ button {
   padding: 6px 10px;
 }
 
-.content-sidebar-top ul{
+#category-menu > li > a{
+  text-transform: uppercase;
+  color: #000
+}
+/* .content-sidebar-top ul{
   list-style: none;
   -webkit-box-shadow: 0 2px 3px 0 rgba(0,0,0,0.2);
   box-shadow: 0 2px 3px 0 rgba(0,0,0,0.2);
@@ -736,7 +740,7 @@ button {
 .content-sidebar-top ul li:nth-child(7) a:hover::before{
   background: url('../img/icon-sidebar-left6-hover.png') no-repeat;
 }
-
+ */
 .thumb-box ul{
   list-style: none;
 }

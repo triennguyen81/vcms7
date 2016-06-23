@@ -13,4 +13,5 @@ var lang 			= "{{ BASE_LANG }}";
 <script src="{{ PUBLIC_ASSETS_URL }}js/slick/slick.min.js"></script>
 <script src="{{ PUBLIC_ASSETS_URL }}js/slippry.js"></script>
 <script src="{{ PUBLIC_ASSETS_URL }}js/jquery.mCustomScrollbar.concat.min.js"></script>
+<script src="{{ PUBLIC_ASSETS_URL }}js/jquery.smartmenus.min.js"></script>
 <script src="{{ PUBLIC_ASSETS_URL }}js/main.js"></script>

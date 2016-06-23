@@ -43,13 +43,13 @@ class VSThemeLoader
             $moduleClass = get_class($controller);
             $moduleName  = VSModule::parse($moduleClass);
             // ddd($moduleName);
-            $categoryIds     = array();
-            $productCateRoot = $this->modelCategory->getModuleRootCategory('Product');
-            $cateProducts    = $this->modelCategory->getCategoryChildren($productCateRoot->getId());
+            $categoryIds  = array();
+            $cateProducts = $this->modelCategory->getModuleCategories('Product');
+            array_shift($cateProducts); // remove cate root
 
             $listIcons = $this->modelFile->getRepresentative('category_icon', array_keys($cateProducts));
 
-            $controller->view->addGlobal('cateProducts', $cateProducts);
+            $controller->view->addGlobal('cateProductMenu', $cateProducts);
             $controller->view->addGlobal('listIconsCategories', $listIcons);
             $controller->view->addGlobal('moduleName', $moduleName);
         }

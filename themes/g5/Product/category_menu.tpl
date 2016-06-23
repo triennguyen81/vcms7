@@ -2,13 +2,5 @@
 	<h4>DANH MỤC SẢN PHẨM <i class="fa fa-arrow-circle-down" aria-hidden="true"></i></h4>
 </div>
 <div class="content-sidebar-top" style="display: none">
-	<ul>
-		{% for cateProducts in cateProducts %}
-			<li>
-				<a href="{{ BASE_URL ~ cateProducts.getItemSlug }}" title="{{ cateProducts.getTitle }}">
-					{{ cateProducts.getTitle }}
-				</a>
-			</li>
-		{% endfor %}
-	</ul>
+	{% include 'partials/product_category.tpl' %}
 </div>

@@ -62,6 +62,8 @@ $(document).ready(function(){
 	$('#filter header .expand').click(function(){
 		$('#filter main').slideToggle(300);
 	});
+
+    $('#category-menu').smartmenus()
 });
 	// ---------------- Footer link ----------------
 $(".sidebar-top .title").click(function(){

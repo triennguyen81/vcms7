@@ -1,9 +1,7 @@
 {% extends 'layout.tpl' %}
 
 {% block custom_css %}
-<style type="text/css">
 
-</style>
 {% endblock custom_css %}
 
 {% block breadcrumb %}
@@ -30,7 +28,7 @@
 							{% set i = 0 %}
                             {% for banner in banners %}
                             {% set i = i + 1 %}
-							
+
 								<li>
 								    <a href="#slide{{ i }}">
 								    	<img src="{{ banner.getImageUrl }}" alt="">
