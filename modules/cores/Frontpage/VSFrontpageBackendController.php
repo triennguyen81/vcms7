@@ -31,7 +31,9 @@ class VSFrontpageBackendController extends VSControllerBackend
         parent::__construct();
     }
 
-    public function index() {
-        $this->view->make();
+    public function index()
+    {
+        VSRedirect::to('admin');
+        // $this->view->make();
     }
 }
