@@ -342,14 +342,20 @@ class VSFileBackendController extends VSControllerBackend
                     $listFiles = $this->model->searchByAll($kw);
                 }
 
-                $this->setMessage($this->lang->t(VSRequest::vs(0) . '_search_success', 'Tìm kiếm file thành công'));
+                if (empty($listFiles)) {
+                    $this->setMessage($this->lang->t('global_search_empty', 'Không có kết quả tìm kiếm phù hợp'));
+                } else {
+                    $this->setMessage($this->lang->t(VSRequest::vs(0) . '_search_success', 'Tìm kiếm file thành công'));
+                }
             } catch (VSException $e) {
-                $this->setErrors($e);
+                $this->setErrors($e->message());
             }
         }
 
         $this->view->render('File/index', array(
-            'items' => $listFiles,
+            'items'       => $listFiles,
+            'indexFolder' => $this->modelCategory->getModuleRootCategory(VSRequest::vs(0)),
+            'searching'   => 1,
         ));
     }
 

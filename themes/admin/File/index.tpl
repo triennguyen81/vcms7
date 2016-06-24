@@ -13,16 +13,19 @@
 		}
 	</style>
 {% endblock custom_css %}
+
 {% block body %}
 <div class="col-md-12">
 	<div class="box">
 		<div class="box-header with-border">
 			<div class="row">
+				{% if not searching %}
 				<div class="col-md-7 col-sm-7">
 					<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}/{{ PARAM_URL }}" enctype="multipart/form-data">
 						{% include 'File/form_upload.tpl' %}
 					</form>
 				</div>
+				{% endif %}
 				<div class="col-md-5 col-sm-5">
 					<form id="form_popup_search_file" method="post" action="{{ MODULE_URL }}search/{{ PARAM_URL }}">
 						{% include 'File/form_search.tpl' %}
