@@ -59,7 +59,7 @@
 								{% endif %}
 
 						   		{% for product in listProduct %}
-							   		<div class="col-md-3">
+							   		<div class="col-lg-3 col-md-3">
 							   			<div class="item-product-news">
 								   			<a href="{{ BASE_URL ~ product.getItemSlug }}" title="{{ product.getTitle }}">
 								   				<div class="image">
@@ -86,6 +86,8 @@
 								   			</a>
 							   			</div>
 							   		</div>
+
+							   		{{ loop.index % 4 ? '' : '<div class="clearfix visible-lg-block visible-md-block"></div>' }}
 							   	{% endfor %}
 
 							   	{% include 'partials/paging.tpl' %}

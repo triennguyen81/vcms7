@@ -55,6 +55,22 @@ class VSProductPublicModel extends VSModelPublic
         return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . $this->_primaryKey;
     }
 
+    public function countByLabel($labelId)
+    {
+        $listLabel = $this->__labelModel->getObjectIds($this, array($labelId));
+
+        if (empty($listLabel)) {
+            return 0;
+        }
+
+        $sql = "SELECT count({$this->_primaryKey}) as total FROM {$this->_tableName} " .
+        "WHERE {$this->_primaryKey} IN (" . implode(',', $listLabel) . ') ';
+
+        $result = $this->query($sql);
+
+        return $result[0]['total'];
+    }
+
     public function getProductByLabel($object, $key, $limit = 8)
     {
         $listLabel = $this->__labelModel->getObjectIds($object, array($key));
@@ -249,20 +265,42 @@ class VSProductPublicModel extends VSModelPublic
 
     }
 
+    public function countByCategory($categoryId = 0)
+    {
+        if (empty($categoryId)) {
+            VSDebug::logError('Count product by cateogry in public error: category id is empty.');
+            return array();
+        }
+
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+
+        $sql = 'SELECT count(p.' . $this->_primaryKey . ') as total FROM ' . $this->_tableName . ' p ' .
+        'LEFT JOIN ' . $this->_coTable . ' co ' .
+        'ON co.' . $this->_coPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+        'AND co.' . $this->_coPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
+        'WHERE co.' . $this->_coPrefix . 'categories_id=' . intval($categoryId);
+
+        $result = $this->query($sql);
+
+        return $result[0]['total'];
+    }
+
     public function getByCategory($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
     {
         if (empty($ids)) {
-            throw new VSException(__METHOD__ . " - No specified categories to get Product");
+            VSDebug::logError('Get product by category in public error: category id is empty.');
+            return array();
         }
 
-        $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
-        "LEFT JOIN " . $this->_coTable . " co " .
-        "ON co." . $this->_coPrefix . "item_id = a." . $this->_primaryKey . " " .
-        "AND co." . $this->_coPrefix . "object_type = " . $this->doQuote('Product') . " " .
-        "WHERE co." . $this->_coPrefix . "categories_id IN (" . implode(",", $ids) . ")";
+        $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
+        'LEFT JOIN ' . $this->_coTable . ' co ' .
+        'ON co.' . $this->_coPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+        'AND co.' . $this->_coPrefix . 'object_type = ' . $this->doQuote('Product') . ' ' .
+        'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ')';
 
         if (!empty($ignoreId)) {
-            $sql .= " AND a." . $this->_primaryKey . " <> " . intval($ignoreId);
+            $sql .= '' and p . '' . $this->_primaryKey . '' != '' . intval($ignoreId);
         }
 
         $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';

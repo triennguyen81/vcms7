@@ -53,6 +53,22 @@ class VSThemeLoader
             $controller->view->addGlobal('listIconsCategories', $listIcons);
             $controller->view->addGlobal('moduleName', $moduleName);
         }
+
+        if ($controller instanceof VSProductPublicController) {
+            $listBrand  = $this->modelLabel->getLabelChildren(12);
+            $listFilter = $this->modelLabel->getLabelChildren(16);
+
+            foreach ($listBrand as $b) {
+                $b->totalProduct = $this->modelProduct->countByLabel($b->getId());
+            }
+
+            foreach ($listFilter as $f) {
+                $f->totalProduct = $this->modelProduct->countByLabel($f->getId());
+            }
+
+            $controller->view->addGlobal('listBrand', $listBrand);
+            $controller->view->addGlobal('listFilter', $listFilter);
+        }
     }
 
     public function home($controller)
@@ -123,22 +139,49 @@ class VSThemeLoader
 
     private function __initProductCategory($controller)
     {
-        $id            = intval(VSRequest::vs(2));
-        $categoryModel = VSModel::getInstance()->load('Category');
+        $id = intval(VSRequest::vs(2));
 
         try {
-            $category = $categoryModel->getItem($id);
+            $category = $this->modelCategory->getItem($id);
         } catch (VSException $e) {
             $controller->error404();
         }
 
-        $productCateRoot = $categoryModel->getModuleRootCategory('Product');
-        $cateProducts    = $categoryModel->getCategoryChildren($productCateRoot->getId());
-        $controller->view->addGlobal('cateProducts', $cateProducts);
+        if ($category->isLeaf()) {
+            $cateProductChildren = $this->modelCategory->getCategoryChildren($category->getParentId());
+            unset($cateProductChildren[$id]);
+        } else {
+            $cateProductChildren = $this->modelCategory->getCategoryChildren($id);
+        }
+
+        foreach ($cateProductChildren as $c) {
+            $c->totalProduct = $this->modelProduct->countByCategory($c->getId());
+        }
+
+        $controller->view->addGlobal('cateProductChildren', $cateProductChildren);
         $controller->view->setTitle($category->getTitle());
         $controller->view->setTitleTag($category->getTitleTag() ? $category->getTitleTag() : $category->getTitle());
         $controller->view->setMetaDescription($category->getDescription() ? $category->getDescription() : $category->getTitle());
         $controller->view->setMetaKeyword($category->getKeyword() ? $category->getKeyword() : $category->getTitle());
+    }
+
+    private function __initProductIndex($controller)
+    {
+        $productCateRoot = $this->modelCategory->getModuleRootCategory('Product');
+        $cateProducts    = $this->modelCategory->getCategoryChildren($productCateRoot->getId());
+
+        foreach ($cateProducts as $c) {
+            $c->totalProduct = $this->modelProduct->countByCategory($c->getId());
+        }
+
+        $controller->view->addGlobal('cateProductChildren', $cateProducts);
+    }
+
+    public function index($controller)
+    {
+        if ($controller instanceof VSProductPublicController) {
+            $this->__initProductIndex($controller);
+        }
     }
 
     public function category($controller)

@@ -230,7 +230,28 @@ class VSProductModel extends VSModelBackend
         return $data;
     }
 
-    public function getByCategory($categoryId = 0)
+    public function countByCategory($categoryId = 0)
+    {
+        if (empty($categoryId)) {
+            VSDebug::logError('Count product by cateogry error: category id is empty.');
+            return array();
+        }
+
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+
+        $sql = 'SELECT count(p.' . $this->_primaryKey . ') FROM ' . $this->_tableName . ' p ' .
+        'LEFT JOIN ' . $this->__cateObjTable . ' co ' .
+        'ON co.' . $this->__cateObjFieldPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+        'AND co.' . $this->__cateObjFieldPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
+        'WHERE co.' . $this->__cateObjFieldPrefix . 'categories_id=' . intval($categoryId);
+
+        $result = $this->query($sql);
+
+        return $result[0][$this->_primaryKey];
+    }
+
+    public function getByCategory($categoryId = 0, $pageSize = '')
     {
         if (empty($categoryId)) {
             VSDebug::logError('Get product by cateogry error: category id is empty.');
@@ -246,7 +267,11 @@ class VSProductModel extends VSModelBackend
         'AND co.' . $this->__cateObjFieldPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
         'WHERE co.' . $this->__cateObjFieldPrefix . 'categories_id=' . intval($categoryId);
 
-        $list = $this->getPagingByCustomSQL($sql, VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15));
+        if ($pageSize === '') {
+            $pageSize = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
+        }
+
+        $list = $this->getPagingByCustomSQL($sql, $pageSize);
         $data = array();
 
         foreach ($list as $k => $v) {
