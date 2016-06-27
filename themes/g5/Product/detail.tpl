@@ -42,9 +42,11 @@
                             <div class="image-product-detail" id="list-promo">
                                 <div class="col-md-2 wrap-list-img">
                                     <ul id="list-promo-img" class="thumbs-pro">
+                                    {% set i = 0 %}
                                     {% for img in productFiles %}
+                                        {% set i = i + 1 %}
                                         <li class="img-item">
-                                            <a href="#1" data-slide="1">
+                                            <a href="#{{ i }}" data-slide="{{ i }}">
                                                 <img class="img-full" src="{{ img.getImageThumbUrl(40, 60) }}">
                                             </a>
                                         </li>
@@ -170,7 +172,23 @@
 {% block custom_js %}
 <script type="text/javascript">
 $(document).ready(function(){
+    var thumbs = jQuery('#thumbnails-pro').slippry({
+        // general elements & wrapper
+        slippryWrapper: '<div class="slippry_box thumbnails col-md-10" />',
+        // options
+        transition: 'horizontal',
+        pager: false,
+        auto: false,
+        onSlideBefore: function (el, index_old, index_new) {
+            jQuery('.thumbs-pro a .content').removeClass('active');
+            jQuery('.content', jQuery('.thumbs-pro a')[index_new]).addClass('active');
+        }
+    });
 
+    jQuery('.thumbs-pro a').click(function () {
+        thumbs.goToSlide($(this).data('slide'));
+        return false;
+    });
 });
 </script>
 {% endblock custom_js %}

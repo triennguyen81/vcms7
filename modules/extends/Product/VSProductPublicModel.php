@@ -300,7 +300,7 @@ class VSProductPublicModel extends VSModelPublic
         'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ')';
 
         if (!empty($ignoreId)) {
-            $sql .= '' and p . '' . $this->_primaryKey . '' != '' . intval($ignoreId);
+            $sql .= ' AND p.' . $this->_primaryKey . ' != ' . intval($ignoreId);
         }
 
         $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
