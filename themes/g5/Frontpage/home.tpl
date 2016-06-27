@@ -122,11 +122,11 @@
 										   				</div>
 										   				<div class="content-product">
 										   					<h5>{{ special.getTitle }}</h5>
-										   					{% if pro.getDiscountPrice %}
-																<h3>{{ pro.getDiscountPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h3>
-																<h4>{{ pro.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h4>
+										   					{% if special.getDiscountPrice %}
+																<h3>{{ special.getDiscountPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h3>
+																<h4>{{ special.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h4>
 															{% else %}
-																<h3>{{ pro.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h3>
+																<h3>{{ special.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h3>
 															{% endif %}
 										   					<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
 										   					<p><img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">{{ LANG.t('product_discount_price',' Giảm:') }} {{ special.getDiscountPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</p>

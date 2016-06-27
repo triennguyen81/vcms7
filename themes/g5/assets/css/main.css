@@ -1146,6 +1146,9 @@ button {
 .sidebar-news{
   margin-top: 20px;
 }
+.sidebar-news .title {
+  margin-bottom: 5px
+}
 .sidebar-news .title h4{
   padding: 10px;
   background: #ff0000;
@@ -1163,7 +1166,8 @@ button {
 }
 #product-category-page .sidebar-top,
 #product-page .sidebar-top,
-#product-detail-page .sidebar-top {
+#product-detail-page .sidebar-top,
+#news-page .sidebar-top {
   margin-top: 20px
 }
 .sidebar-top .title h4::before{
@@ -1708,7 +1712,7 @@ button {
   display: inline-block;
 }
 .news-detail-concern h4::after{
-    border-bottom: 39px solid #808080;
+    border-bottom: 40px solid #808080;
     border-right: 20px solid transparent;
     content: "";
     position: absolute;

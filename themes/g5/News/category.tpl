@@ -2,49 +2,79 @@
 {% block custom_css %}
 {% endblock custom_css %}
 {% block body %}
-<section id="main-home" class="detail-page">
-	<div class="main-product">
-		<div class="banner-page">
-			<img src="{{ PUBLIC_ASSETS_URL }}img/banner-page.png" alt="">
-			<div class="title-banner-page">
-				<h3>{{ category.getTitle }}</h3>
+<section id="news-page">
+	<div class="container">
+		<div class="row">
+			<div class="col-md-3">
+				<section class="detail-page sidebar-top">
+					{% include 'Product/category_menu.tpl' %}
+				</section>
+			</div>
+			<div class="col-md-9">
+				<div id="breadcrumb">
+					{% include 'partials/breadcrumb.tpl' %}
+					<div class="clearfix"></div>
+				</div><!-- #breadcrumb -->
+				<div class="like">
+					<p>Like và chia sẻ: </p>
+					<div class="social">
+						<!-- Go to www.addthis.com/dashboard to customize your tools -->
+						<!-- Go to www.addthis.com/dashboard to customize your tools -->
+						<div class="addthis_native_toolbox"></div>
+					</div>
+				</div>
 			</div>
 		</div>
-		<div class="main-content-product">
-	        {% include 'partials/breadcrumb.tpl' %}
-			<section class="container">
-				<div class="main-news">
-					<div class="row">
-						{% for article in articles %}
-							<div class="col-md-3">
-								<div class="item-news">
-									<a href="{{ article.getItemSlug }}">
-										<div class="image">
-											<img src="{{ listFiles[article.getId].getImageThumbUrl(263, 156) }}" alt="">
-											<div class="date">
-												<p>{{ article.getDate | date("d/m")}}</p>
-												<p>{{ article.getDate [0:4]}}</p>
-											</div>
-										</div>
-										
-									</a>
-									<div class="item-content-news">
-										<a href="{{ article.getItemSlug }}"><h4>{{ article.getTitle }}</h4></a>
-										<p>{{ article.getIntro [0:70]}}...</p>
-									</div>
+
+		<div class="news-top">
+			{{ MENU.render('menu-news') }}
+			<div class="content-news-top">
+				<div class="row">
+				{% for article in articles %}
+					<div class="col-md-3">
+						<div class="item">
+							<a href="{{ article.getItemSlug }}">
+								<div class="image">
+									<img src="{{ listFiles[article.getId].getImageThumbUrl(263, 150, 2) }}" alt="">
 								</div>
-							</div>
-						{% endfor %}
+								<p>{{ article.getTitle }}</p>
+							</a>
+						</div>
 					</div>
-					<div class="paging">
-	                    {% include "partials/paging.tpl" %}
-	                </div>
-	            </div>
-			</section>
+				{% endfor %}
+				</div>
+			</div>
+		</div>
+		<div class="content-news">
+			<div class="row">
+				<div class="col-md-9">
+					{% for article in articles %}
+						<div class="item-news">
+							<a href="{{ article.getItemSlug }}">
+								<div class="image">
+									<img src="{{ listFiles[article.getId].getImageThumbUrl(407, 216, 2) }}" alt="">
+								</div>
+
+								<div class="content">
+									<h4>{{ article.getTitle }}</h4>
+									<p>{{ article.getIntro [0:70]}}...</p>
+								</div>
+							</a>
+						</div>
+					{% endfor %}
+
+					<div class="clearfix"></div>
+
+					{% include 'partials/paging.tpl' %}
+				</div>
+
+				<div class="col-md-3">
+					{% include 'News/sidebar.tpl' %}
+				</div>
+			</div>
 		</div>
 	</div>
-		
-</section><!-- #page-header -->
+</section>
 {% endblock %}
 {% block custom_js %}
 {% endblock custom_js %}

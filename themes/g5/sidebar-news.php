@@ -1,9 +1,8 @@
-
 <section class="detail-page sidebar-top sidebar-news list-detail-product">
 	<div class="title">
 		<h4>BÀI VIẾT ĐỌC NHIỀU </h4>
 	</div>
-	
+
 	<div class="list-news-sidebar">
 		<div class="item">
 			<a href="?p=news-detail">
@@ -83,5 +82,5 @@
 			</a>
 		</div>
 	</div>
-	
+
 </section><!-- #detail-page -->

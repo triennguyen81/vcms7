@@ -86,7 +86,7 @@ class VSThemeLoader
             // $listProducts       = $this->modelProduct->getAll();
             // $cateobj=$this->modelCateObj->getAllByCateObj('Product');
 
-            $special = $this->modelProduct->getProductByLabel('Product', 8, VSSetting::s('home_product_limit', 8));
+            $special = $this->modelProduct->getProductByLabel('Product', 18, VSSetting::s('home_product_limit', 8));
 
             $newProduct          = $this->modelProduct->getRecent('Product', VSSetting::s('home_product_limit', 8));
             $listFilesNewProduct = $this->modelFile->getRepresentative('Product', array_keys($newProduct));
