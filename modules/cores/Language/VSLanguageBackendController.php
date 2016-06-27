@@ -103,13 +103,20 @@ class VSLanguageBackendController extends VSControllerBackend
         $langItemKey = $this->request->post('key');
         $langType    = $this->request->post('langtype');
         $languageId  = $this->request->post('langid');
+        $result      = array(
+            'error_msg'   => '',
+            'success_msg' => '',
+        );
 
         try {
             $this->model->deleteItem($langItemKey, $langType, $languageId);
-            echo 'true';
         } catch (VSException $e) {
-            echo $e->message();
+            $result['error_msg'] = $e->message();
         }
+
+        $result['success_msg'] = $this->lang->t('language_delete_item_success', 'Xoá đoạn văn bản thành công: ') . $langItemKey;
+
+        echo json_encode($result);
     }
 
     public function postSaveItem()
@@ -129,7 +136,7 @@ class VSLanguageBackendController extends VSControllerBackend
             $result['error_msg'] = $e->message();
         }
 
-        $result['success_msg'] = $this->lang->t('language_save_item_success', 'Đoạn văn bản đã được lưu thành công');
+        $result['success_msg'] = $this->lang->t('language_save_item_success', 'Đoạn văn bản đã được lưu thành công: ') . $langItemKey;
 
         echo json_encode($result);
     }

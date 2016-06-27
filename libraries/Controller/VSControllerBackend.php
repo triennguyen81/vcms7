@@ -131,13 +131,17 @@ class VSControllerBackend extends VSController
     private function __setStatus($status = 0)
     {
         $itemId = $this->request->get('item_id');
+        $result = array(
+            'error_msg' => '',
+        );
 
         try {
             $this->model->setStatus($itemId, $status);
-            echo 'true';
         } catch (VSException $e) {
-            echo $e->message();
+            $result['error_msg'] = $e->message();
         }
+
+        echo json_encode($result);
     }
 
     public function index()
@@ -189,4 +193,3 @@ class VSControllerBackend extends VSController
         }
     }
 }
-

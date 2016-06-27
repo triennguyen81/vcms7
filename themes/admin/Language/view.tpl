@@ -96,15 +96,16 @@ $(document).ready(function(){
             data: { key : key, langtype: '{{ langtype }}', langid: {{ langid }} }
         });
 
-        request.done(function(msg) {
-            if(msg == 'true') {
-                successMsg = '{% lang noedit language_delete_item_success = "Xoá đoạn văn bản thành công: " %}' + key;
-                notie.alert(1,successMsg,3);
-                $('#tr-' + key).remove();
+        request.done(function(data) {
+            data = JSON.parse(data);
 
-            }
-            else {
-                notie.alert(3,msg,3);
+            if (data['error_msg'] == '') {
+                if (data['success_msg'] != '') {
+                    notie.alert(1, data['success_msg'], 3);
+                    $('#tr-' + key).remove();
+                }
+            } else {
+                notie.alert(3, data['error_msg'], 3);
             }
         });
 
