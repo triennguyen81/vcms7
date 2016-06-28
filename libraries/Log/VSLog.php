@@ -2,11 +2,11 @@
 /**
  * Class VSLog
  */
-require_once VS_VENDOR_PATH . 'Crawler-Detect' . DS . 'src' . DS . 'Fixtures' . DS . 'AbstractProvider' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Crawler-Detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Crawlers' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Crawler-Detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Exclusions' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Crawler-Detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Headers' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'Crawler-Detect' . DS . 'src' . DS . 'CrawlerDetect' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'AbstractProvider' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Crawlers' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Exclusions' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Headers' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'CrawlerDetect' . PHP_EXT;
 
 use Jaybizzle\CrawlerDetect\CrawlerDetect;
 
