@@ -20,12 +20,7 @@
                 <div class="row">
                     <div class="col-md-3">
                         <h4>VỀ G5 COMPANY</h4>
-                        <ul>
-                            <li><a href="">Tổng quan</a></li>
-                            <li><a href="">Thẻ thành viên</a></li>
-                            <li><a href="">Trung tâm bảo hành</a></li>
-                            <li><a href="">Khách hàng doanh nghiệp</a></li>
-                        </ul>
+                        {{ MENU.render('footerabout') }}
                     </div>
                     <div class="col-md-2">
                         <h4>SẢN PHẨM</h4>

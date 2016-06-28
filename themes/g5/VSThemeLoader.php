@@ -43,14 +43,17 @@ class VSThemeLoader
             $moduleClass = get_class($controller);
             $moduleName  = VSModule::parse($moduleClass);
             // ddd($moduleName);
-            $categoryIds  = array();
-            $cateProducts = $this->modelCategory->getModuleCategories('Product');
-            array_shift($cateProducts); // remove cate root
+            $categoryIds     = array();
+            $productCateRoot = $this->modelCategory->getModuleRootCategory('Product');
+            $cateProductMenu = $this->modelCategory->getModuleCategories('Product');
+            $cateProducts    = $this->modelCategory->getCategoryChildren($productCateRoot->getId());
+            array_shift($cateProductMenu); // remove cate root
 
-            $listIcons = $this->modelFile->getRepresentative('category_icon', array_keys($cateProducts));
+            $listImageCP = $this->modelFile->getRepresentative('category', array_keys($cateProducts));
 
             $controller->view->addGlobal('cateProductMenu', $cateProducts);
-            $controller->view->addGlobal('listIconsCategories', $listIcons);
+            $controller->view->addGlobal('cateProducts', $cateProducts);
+            $controller->view->addGlobal('listImageCP', $listImageCP);
             $controller->view->addGlobal('moduleName', $moduleName);
         }
 
@@ -91,7 +94,7 @@ class VSThemeLoader
             $newProduct          = $this->modelProduct->getRecent('Product', VSSetting::s('home_product_limit', 8));
             $listFilesNewProduct = $this->modelFile->getRepresentative('Product', array_keys($newProduct));
 
-            $listFiles         = $this->modelFile->getRepresentative('Category', array_keys($cateProducts));
+            $listImageCP       = $this->modelFile->getRepresentative('Category', array_keys($cateProducts));
             $listFilesSpecials = $this->modelFile->getRepresentative('Product', array_keys($special));
             $homeSlideshow     = $this->modelBanner->publicGet('home_slideshow');
             $banners           = $this->modelFile->getDataByListIds('Banner', $homeSlideshow->getId());
@@ -115,7 +118,7 @@ class VSThemeLoader
                 'cateProducts'                => $cateProducts,
                 'banners'                     => $banners,
                 'specials'                    => $special,
-                'listFiles'                   => $listFiles,
+                'listImageCP'                 => $listImageCP,
                 'listFilesSpecials'           => $listFilesSpecials,
                 'newProduct'                  => $newProduct,
                 'listFilesNewProduct'         => $listFilesNewProduct,

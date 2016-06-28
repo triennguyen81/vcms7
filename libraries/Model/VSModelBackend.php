@@ -70,7 +70,7 @@ class VSModelBackend extends VSModel
         $this->_entity->setId($itemId);
 
         // Processing categories
-        if ($this->_entity->hasMultipleCategories()) {
+        if ($this->_entity->hasMultipleCategories() && isset($data[$this->_fieldPrefix . 'categories'])) {
             try {
                 $categoryModel = VSModel::getInstance()->load('Category');
                 $categoryIds   = $data[$this->_fieldPrefix . 'categories'];

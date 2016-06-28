@@ -167,7 +167,9 @@
 					<div class="row">
 						<div class="col-md-3">
 							<div class="item-left">
-								<img src="{{ PUBLIC_ASSETS_URL }}img/banner-pro-left.png" alt="">
+							{% if listImageCP[cate.getId].getImageUrl %}
+								<img src="{{ listFiles[pro.getId].getImageThumbUrl(270, 295, 2) }}" alt="{{ listFiles[pro.getId].getData('alt') }}">
+							{% endif %}
 							</div>
 						</div>
 						<div class="col-md-9">

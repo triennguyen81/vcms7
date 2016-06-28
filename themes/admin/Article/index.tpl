@@ -61,12 +61,30 @@
                                 </span>
                             </div>
                         </th>
-                        <th>ID</th>
-                        <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
+                            <th>ID</th>
+                        {% endif %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
+                            <th style="width: 120px">{% lang article_picture = 'Hình' %}</th>
+                        {% endif %}
                         <th class="sorting"><a href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang article_title = 'Tiêu đề' %}</a></th>
-                        <th><a href="{{ MODULE_URL }}index&sort=author_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang article_author = 'Người gửi' %}</a></th>
-                        <th>{% lang article_category = "Danh mục " %}</th>
-                        <th><a href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang article_published = 'Thời gian đăng' %}</a></th>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
+                            <th>
+                                <a href="{{ MODULE_URL }}index&sort=author_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                    {% lang article_author = 'Người gửi' %}
+                                </a>
+                            </th>
+                        {% endif %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
+                            <th>{% lang article_category = "Danh mục " %}</th>
+                        {% endif %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
+                            <th>
+                                <a href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                    {% lang article_published = 'Thời gian đăng' %}
+                                </a>
+                            </th>
+                        {% endif %}
                         <th style="width: 100px">
                             <a href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                 {% lang global_order = 'Thứ tự' %}
@@ -82,24 +100,38 @@
                         <td>
                             <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
                         </td>
-                        <td>{{ row.getId }}</td>
-                        <td>
-                            {% if listFiles[key].getImageUrl %}
-                                <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                    <img src="{{ listFiles[key].getImageThumbUrl(100, 90) }}" alt="{{ listFiles[key].getName }}" />
-                                </a>
-                            {% endif %}
-                        </td>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
+                            <td>{{ row.getId }}</td>
+                        {% endif %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
+                            <td>
+                                {% if listFiles[key].getImageUrl %}
+                                    <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                        <img src="{{ listFiles[key].getImageThumbUrl(100, 90) }}" alt="{{ listFiles[key].getName }}" />
+                                    </a>
+                                {% endif %}
+                            </td>
+                        {% endif %}
                         <td><a id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
-                        <td><a href="{{MODULE_URL}}&author={{ row.getAuthorId }}">{% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}</a></td>
-                        <td>
-                            {% for category in row.getCategories %}
-                                <span class="label label-default">
-                                    <a href="{{ MODULE_URL }}&category={{ category.getId }}">{{ category.getTitle }}</a>
-                                </span>
-                            {% endfor %}
-                        </td>
-                        <td>{{ row.publishedTime }}</td>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
+                            <td>
+                                <a href="{{MODULE_URL}}&author={{ row.getAuthorId }}">
+                                    {% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}
+                                </a>
+                            </td>
+                        {% endif %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
+                            <td>
+                                {% for category in row.getCategories %}
+                                    <span class="label label-default">
+                                        <a href="{{ MODULE_URL }}&category={{ category.getId }}">{{ category.getTitle }}</a>
+                                    </span>
+                                {% endfor %}
+                            </td>
+                        {% endif %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
+                            <td>{{ row.publishedTime }}</td>
+                        {% endif %}
                         <td>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
