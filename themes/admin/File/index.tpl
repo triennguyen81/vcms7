@@ -123,9 +123,9 @@
 				{% for file in items %}
 					<tr>
 						<td>
-							{% if CALL_FROM != 'form' %}
+							{% if CALL_FROM == 'form' %}
 								<input name="chkId[]" class="chkFile" type="checkbox" value="{{ file.getId }}">
-							{% else %}
+							{% elseif FILE_DATA_LIMIT == 1 %}
 								<input name="chkId" class="chkFile" type="radio" value="{{ file.getId }}">
 							{% endif %}
 						</td>
