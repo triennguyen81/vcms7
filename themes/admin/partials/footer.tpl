@@ -139,5 +139,12 @@ $.ctrl('S', function() {
     var objFocus = $(':focus');
     objFocus.parents('form').submit();
 });
+
+// prevent Bootstrap from hijacking TinyMCE modal focus
+$(document).on('focusin', function(e) {
+    if ($(e.target).closest(".mce-window").length) {
+        e.stopImmediatePropagation();
+    }
+});
 </script>
 {% include 'partials/adminmode.tpl' %}

@@ -2,7 +2,7 @@
 /**
  * Class VSCaptcha
  */
-require_once VS_VENDOR_PATH . 'captcha' . DS . 'captcha' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'captcha' . DS . 'simple-php-captcha' . PHP_EXT;
 
 class VSCaptcha
 {
