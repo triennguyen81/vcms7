@@ -24,9 +24,6 @@
             </div>
         </div>
 
-        <div class="news-top">
-            {{ MENU.render('menu-news') }}
-        </div>
         <div class="content-news">
             <div class="row">
                 <div class="col-md-12">

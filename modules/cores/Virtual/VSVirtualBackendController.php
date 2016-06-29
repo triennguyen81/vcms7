@@ -180,4 +180,14 @@ class VSVirtualBackendController extends VSControllerBackend
         $actionName = $actionName ? $actionName : 'index';
         $virtual->$actionName();
     }
+
+    public function __call($method, $args)
+    {
+        return $this->processCall($method, $args);
+    }
+
+    public function processCall($method, $args)
+    {
+
+    }
 }

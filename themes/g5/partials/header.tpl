@@ -28,15 +28,15 @@
                                         </a>
                                     </li>
                                     <li>
-                                        <a href="">
-                                            <img src="{{ PUBLIC_ASSETS_URL }}img/gift.png" alt="">
-                                            <p>khuyến mãi</p>
+                                        <a href="{{ BASE_URL }}promotion" title="Tin khuyến mãi">
+                                            <img src="{{ PUBLIC_ASSETS_URL }}img/gift.png" alt="Tin khuyến mãi">
+                                            <p>Khuyến mãi</p>
                                         </a>
                                     </li>
                                     <li>
                                         <a href="">
                                             <img src="{{ PUBLIC_ASSETS_URL }}img/order.png" alt="">
-                                            <p>giao hàng</p>
+                                            <p>Giao hàng</p>
                                         </a>
                                     </li>
                                     <li>

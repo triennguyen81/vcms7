@@ -4,12 +4,8 @@ function setStatus(itemId, status, suffix) {
 
     var url = '{{ MODULE_URL }}' + status;
     if(typeof suffix !== 'undefined') url += suffix;
-    $.get(url,{ item_id: itemId })
-    .done(function(data) {
-        var html = '';
-        var msg = '';
-
-        data = JSON.parse(data);
+    $.get(url,{ item_id: itemId }).done(function(data) {
+        // data = JSON.parse(data);
 
         if (data['error_msg'] == '') {
             if(status == 'disable') {

@@ -51,7 +51,7 @@ class VSThemeLoader
 
             $listImageCP = $this->modelFile->getRepresentative('category', array_keys($cateProducts));
 
-            $controller->view->addGlobal('cateProductMenu', $cateProducts);
+            $controller->view->addGlobal('cateProductMenu', $cateProductMenu);
             $controller->view->addGlobal('cateProducts', $cateProducts);
             $controller->view->addGlobal('listImageCP', $listImageCP);
             $controller->view->addGlobal('moduleName', $moduleName);
@@ -181,6 +181,16 @@ class VSThemeLoader
 
     }
 
+    private function __initAboutIndex($controller)
+    {
+        $item       = $this->modelArticle->getFirst(VSRequest::vs(0));
+        $categories = $this->modelCategory->getModuleCategories(VSRequest::vs(0));
+
+        if ($item !== false && count($categories) == 1) {
+            VSRedirect::r301(VSRequest::vs(0) . '/detail/' . $item->getId());
+        }
+    }
+
     public function index($controller)
     {
         if ($controller instanceof VSProductPublicController) {
@@ -189,6 +199,12 @@ class VSThemeLoader
 
         if ($controller instanceof VSArticlePublicController) {
             switch (VSRequest::vs(0)) {
+                case 'about':
+                    $this->__initAboutIndex($controller);
+                    break;
+                case 'policy':
+                    $this->__initAboutIndex($controller);
+                    break;
                 case 'news':
                     $this->__initNewsIndex($controller);
                     break;

@@ -141,7 +141,7 @@ class VSControllerBackend extends VSController
             $result['error_msg'] = $e->message();
         }
 
-        echo json_encode($result);
+        VSJson::response($result);
     }
 
     public function index()
@@ -188,6 +188,7 @@ class VSControllerBackend extends VSController
     public function processCall($method, $args)
     {
         if (!method_exists($this, $method)) {
+            echo $method;
             echo $this->lang->t('admin_page_not_found', 'Không tìm thấy trang yêu cầu.');
             exit;
         }
