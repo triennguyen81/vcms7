@@ -99,37 +99,23 @@ class VSThemeLoader
             $homeSlideshow     = $this->modelBanner->publicGet('home_slideshow');
             $banners           = $this->modelFile->getDataByListIds('Banner', $homeSlideshow->getId());
 
-            $recentArticles = $this->modelArticle->virtualFilters(array('news'))
-                ->getRecent(VSSetting::s('news_home_limit', 1));
-
-            $recentArticlesNews = $this->modelArticle->virtualFilters(array('news'))
-                ->getRecent(VSSetting::s('home_news_limit', 10));
-
-            $newsCate         = $this->modelArticle->getByCategory(array(13), 1);
-            $listFilesArticle = $this->modelFile->getRepresentative('Article', array_keys($newsCate));
-
-            $newsCateSidebar         = $this->modelArticle->getByCategory(array(13), 10);
-            $listFilesArticleSidebar = $this->modelFile->getRepresentative('Article', array_keys($newsCateSidebar));
-
-            $listFilesArticlenews        = $this->modelFile->getRepresentative('Article', array_keys($recentArticles));
-            $listFilesArticlenewssidebar = $this->modelFile->getRepresentative('Article', array_keys($recentArticlesNews));
+            $listNews          = $this->modelArticle->getByVirtual(array('News'), VSSetting::s('home_news_limit', 10));
+            $listPromotion     = $this->modelArticle->getByVirtual(array('Promotion'), VSSetting::s('home_promotion_news_limit', 10));
+            $listNewsImgs      = $this->modelFile->getRepresentative('Article', array_keys($listNews));
+            $listPromotionImgs = $this->modelFile->getRepresentative('Article', array_keys($listPromotion));
 
             $controller->view->render('Frontpage/home', array(
-                'cateProducts'                => $cateProducts,
-                'banners'                     => $banners,
-                'specials'                    => $special,
-                'listImageCP'                 => $listImageCP,
-                'listFilesSpecials'           => $listFilesSpecials,
-                'newProduct'                  => $newProduct,
-                'listFilesNewProduct'         => $listFilesNewProduct,
-                'listFilesArticle'            => $listFilesArticle,
-                'recentArticles'              => $recentArticles,
-                'newsCate'                    => $newsCate,
-                'recentArticlesNews'          => $recentArticlesNews,
-                'listFilesArticlenews'        => $listFilesArticlenews,
-                'listFilesArticlenewssidebar' => $listFilesArticlenewssidebar,
-                'newsCateSidebar'             => $newsCateSidebar,
-                'listFilesArticleSidebar'     => $listFilesArticleSidebar,
+                'cateProducts'        => $cateProducts,
+                'banners'             => $banners,
+                'specials'            => $special,
+                'listImageCP'         => $listImageCP,
+                'listFilesSpecials'   => $listFilesSpecials,
+                'newProduct'          => $newProduct,
+                'listFilesNewProduct' => $listFilesNewProduct,
+                'listNews'            => $listNews,
+                'listPromotion'       => $listPromotion,
+                'listNewsImgs'        => $listNewsImgs,
+                'listPromotionImgs'   => $listPromotionImgs,
             ));
         }
     }

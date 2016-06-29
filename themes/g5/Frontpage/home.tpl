@@ -82,7 +82,7 @@
 								<div id="san-pham-moi" class="tab-pane active">
 								   <div class="row">
 								   {% for newProduct in newProduct %}
-								   		<div class="col-md-3">
+								   		<div class="col-lg-3 col-md-3">
 								   			<div class="item-product-news">
 									   			<a href="{{ BASE_URL ~ newProduct.getItemSlug }}" title="{{ newProduct.getTitle }}">
 									   				<div class="image">
@@ -98,13 +98,15 @@
 									   					{% if newProduct.getDiscountPrice %}
 										   					<p>
 										   						<img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">
-										   						{{ LANG.t('product_discount_price',' Giảm:') }} {{ newProduct.getDiscountPrice | number_format }} {{ LANG.t('product_unit',' đ') }}
+										   						{{ LANG.t('product_discount_price',' Giảm:') }} {{ (newProduct.getPrice - newProduct.getDiscountPrice) | number_format }} {{ LANG.t('product_unit',' đ') }}
 										   					</p>
 										   				{% endif %}
 									   				</div>
 									   			</a>
 								   			</div>
 								   		</div>
+
+								   		{{ loop.index % 4 ? '' : '<div class="clearfix visible-lg-block visible-md-block"></div>' }}
 								   	{% endfor %}
 								   </div>
 								</div>
@@ -122,14 +124,14 @@
 										   				</div>
 										   				<div class="content-product">
 										   					<h5>{{ special.getTitle }}</h5>
-										   					{% if special.getDiscountPrice %}
-																<h3>{{ special.getDiscountPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h3>
-																<h4>{{ special.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h4>
-															{% else %}
-																<h3>{{ special.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h3>
-															{% endif %}
+										   					<h2>{{ special.getPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</h2>
 										   					<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
-										   					<p><img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">{{ LANG.t('product_discount_price',' Giảm:') }} {{ special.getDiscountPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</p>
+										   					{% if special.getDiscountPrice %}
+										   					<p>
+										   						<img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">
+										   						{{ LANG.t('product_discount_price',' Giảm:') }} {{ (special.getPrice - special.getDiscountPrice) | number_format }} {{ LANG.t('product_unit',' đ') }}
+										   					</p>
+										   				{% endif %}
 										   				</div>
 										   			</a>
 									   			</div>
@@ -168,7 +170,7 @@
 						<div class="col-md-3">
 							<div class="item-left">
 							{% if listImageCP[cate.getId].getImageUrl %}
-								<img src="{{ listFiles[pro.getId].getImageThumbUrl(270, 295, 2) }}" alt="{{ listFiles[pro.getId].getData('alt') }}">
+								<img src="{{ listImageCP[cate.getId].getImageThumbUrl(270, 295, 2) }}" alt="{{ listImageCP[cate.getId].getData('alt') }}">
 							{% endif %}
 							</div>
 						</div>
