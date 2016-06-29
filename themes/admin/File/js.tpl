@@ -38,6 +38,16 @@ $(document).ready(function(){
 
 	        top.tinymce.activeEditor.windowManager.close();
 	    });
+
+	    $('#btn_select_file').click(function(){
+	    	var limit = {{ FILE_DATA_LIMIT > 1 ? FILE_DATA_LIMIT : 1 }};
+	    	var img_url = $('input[name="chkId"]:checked').attr('data-img-url');
+	    	var dialogArguments = top.tinymce.activeEditor.windowManager.getParams();
+
+	        dialogArguments.window.$('#' + dialogArguments.input).val(img_url);
+
+	        top.tinymce.activeEditor.windowManager.close();
+	    });
 	{% endif %}
 
 	{% if CALL_FROM == 'form' %}

@@ -42,16 +42,16 @@
 	<div class="box box-info">
         <div class="box-header with-border">
 			<div id="sticker" class="input-group">
-				{% if FILE_DATA_LIMIT > 1 or CALL_FROM != 'form' %}
+				{% if FILE_DATA_LIMIT > 1 %}
 					<span class="input-group-addon">
 						<input id="chkAllFile" name="chkAll" class="chkAllFile" type="checkbox">
 					</span>
 				{% endif %}
 				<span class="input-group-btn">
-					{% if CALL_FROM == 'form' %}
-						<button id="btn_select_file" type="button" class="btn btn-warning" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}" data-img-url="{{ file.getImageUrl }}">
+					{% if CALL_FROM in ['rte', 'form'] %}
+						<button id="btn_select_file" type="button" class="btn btn-warning" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}">
 							<i class="fa fa-check"></i>
-						</button>
+						</button> data-img-url="{{ file.getImageUrl }}"
 					{% endif %}
 	                {#<button name="action_multi_copy" class="btn btn-info" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_copy_title', "Sao chép file") }}">
 	                	<i class="fa fa-copy"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_copy', "Sao chép") }}
@@ -123,10 +123,10 @@
 				{% for file in items %}
 					<tr>
 						<td>
-							{% if CALL_FROM == 'form' %}
+							{% if CALL_FROM == 'rte' or FILE_DATA_LIMIT == 1 %}
+								<input name="chkId" class="chkFile" type="radio" value="{{ file.getId }}" data-img-url="{{ file.getImageUrl }}">
+							{% else %}
 								<input name="chkId[]" class="chkFile" type="checkbox" value="{{ file.getId }}">
-							{% elseif FILE_DATA_LIMIT == 1 %}
-								<input name="chkId" class="chkFile" type="radio" value="{{ file.getId }}">
 							{% endif %}
 						</td>
 						<td class="file_image">
