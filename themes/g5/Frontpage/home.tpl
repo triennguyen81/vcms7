@@ -151,7 +151,11 @@
 		{% for cate in cateProducts %}
 			<div class="list-detail-product">
 				<div class="title">
-					<h4>{{ cate.getTitle }}</h4>
+					<h4>
+						<a href="{{ BASE_URL ~ cate.getItemSlug }}" title="{{ cate.getTitle }}">
+							{{ cate.getTitle }}
+						</a>
+					</h4>
 					<div class="select-product">
 						<ul>
 							{% for k2,c2 in cate.listChildren %}
@@ -170,7 +174,9 @@
 						<div class="col-md-3">
 							<div class="item-left">
 							{% if listImageCP[cate.getId].getImageUrl %}
-								<img src="{{ listImageCP[cate.getId].getImageThumbUrl(270, 295, 2) }}" alt="{{ listImageCP[cate.getId].getData('alt') }}">
+								<a href="{{ BASE_URL ~ cate.getItemSlug }}" title="{{ cate.getTitle }}">
+									<img src="{{ listImageCP[cate.getId].getImageThumbUrl(270, 295, 2) }}" alt="{{ listImageCP[cate.getId].getData('alt') }}">
+								</a>
 							{% endif %}
 							</div>
 						</div>

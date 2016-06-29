@@ -995,13 +995,15 @@ button {
 }
 .list-detail-product .title h4{
   display: inline-block;
+  background: #ff0000;
+  padding: 9px 20px;
+  position: relative;
+}
+.list-detail-product .title h4 a{
   font-size: 18px;
   color: #fff;
   text-transform: uppercase;
   font-weight: 700;
-  background: #ff0000;
-  padding: 9px 20px;
-  position: relative;
 }
 .list-detail-product .title h4::before{
   border-bottom: 39px solid #ff0000;
