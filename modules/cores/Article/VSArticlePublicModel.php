@@ -155,8 +155,7 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
-        $this->_fieldPrefix . 'published_at DESC,a.' .
-        $this->_primaryKey . ' DESC';
+        $this->_fieldPrefix . 'published_at DESC';
 
         $data     = $this->getPagingByCustomSQL($sql, $limit);
         $articles = array();
@@ -222,8 +221,7 @@ class VSArticlePublicModel extends VSModelPublic
         'AND ' . $this->_fieldPrefix . 'virtual IN (' . implode(',', $virtual) . ') ' .
         'AND ' . $this->_fieldPrefix . "lang='$langCode' " .
         'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
-        $this->_fieldPrefix . 'published_at DESC,' .
-        $this->_primaryKey . ' DESC';
+        $this->_fieldPrefix . 'published_at DESC';
 
         if (!empty($limit)) {
             $sql .= " LIMIT 0,$limit";

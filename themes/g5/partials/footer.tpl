@@ -20,27 +20,15 @@
                 <div class="row">
                     <div class="col-md-3">
                         <h4>VỀ G5 COMPANY</h4>
-                        {{ MENU.render('footerabout') }}
+                        {{ MENU.render('footerabout', 'Menu/footer') }}
                     </div>
                     <div class="col-md-2">
                         <h4>SẢN PHẨM</h4>
-                        <ul>
-                            <li><a href="">Thiết bị tin học</a></li>
-                            <li><a href="">Thiết bị kỹ thuật số</a></li>
-                            <li><a href="">Phụ kiện</a></li>
-                        </ul>
+                        {{ MENU.render('footerproduct', 'Menu/footer') }}
                     </div>
                     <div class="col-md-3">
                         <h4>CHÍNH SÁCH & HỖ TRỢ</h4>
-                        <ul>
-                            <li><a href="">Hướng dẫn mua hàng</a></li>
-                            <li><a href="">Hướng dẫn mua trả góp</a></li>
-                            <li><a href="">Chính sách giao hàng</a></li>
-                            <li><a href="">Chính sách đổi trả</a></li>
-                            <li><a href="">Chính sách bảo hành</a></li>
-                            <li><a href="">Quy chế hoạt động</a></li>
-                            <li><a href="">Chín sách bảo mật thông tin</a></li>
-                        </ul>
+                        {{ MENU.render('footerpolicy', 'Menu/footer') }}
                     </div>
                     <div class="col-md-4">
                         <h4>LIÊN HỆ</h4>

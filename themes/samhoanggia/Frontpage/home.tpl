@@ -123,7 +123,7 @@
 					<div class="item-factory">
 						<div class="image-factory">
 							<a href="{{ BASE_URL }}product" title="{% lang product_title = 'Sản phẩm' %}">
-								<img src="{{ PUBLIC_ASSETS_URL }}img/img-factory.png" alt="">
+								<img src="{{ PUBLIC_ASSETS_URL }}img/sam-ngoc-linh.jpg" alt="{% lang product_title = 'Sản phẩm' %}">
 							</a>
 						</div>
 						<h4>

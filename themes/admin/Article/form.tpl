@@ -64,16 +64,16 @@
                         <p class="help-block">{% lang article_description_help = "Mô tả cho meta description, xuất hiện trên Search Engine" %}.</p>
                     </div>
                 </div>
-                <!--{% if hasProduct %}
-                <div class="form-group">
-                    <label for="list_products">{% lang article_select_product = 'Chọn sản phẩm' %}</label>
-                    <select id="list_products" name="list_products[]" class="form-control" multiple="multiple">
-                    {% for key, product in listProducts %}
-                        <option value="{{ product.getId }}" selected="selected" title="{{ product.getTitle }}">{{ product.getTitle }}</option>
-                    {% endfor %}
-                    </select>
-                </div>
-                {% endif %}-->
+                {% if hasProduct and SETTING.s(REQUEST.vs(0) ~ '_link_to_product', 0) %}
+                    <div class="form-group">
+                        <label for="list_products">{% lang article_select_product = 'Chọn sản phẩm' %}</label>
+                        <select id="list_products" name="list_products[]" class="form-control" multiple="multiple">
+                        {% for key, product in listProducts %}
+                            <option value="{{ product.getId }}" selected="selected" title="{{ product.getTitle }}">{{ product.getTitle }}</option>
+                        {% endfor %}
+                        </select>
+                    </div>
+                {% endif %}
                 <div class="col-md-12">
                     <div class="form-group">
                         <label for="articles_content">{% lang article_content = 'Nội dung' %}</label>

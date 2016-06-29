@@ -123,9 +123,11 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
                             <td>
                                 {% for category in row.getCategories %}
-                                    <span class="label label-default">
-                                        <a href="{{ MODULE_URL }}&category={{ category.getId }}">{{ category.getTitle }}</a>
-                                    </span>
+                                    <a href="{{ MODULE_URL }}&category={{ category.getId }}">
+                                        <span class="label label-default">
+                                            {{ category.getTitle }}
+                                        </span>
+                                    </a><br>
                                 {% endfor %}
                             </td>
                         {% endif %}

@@ -166,10 +166,38 @@ class VSThemeLoader
         $controller->view->addGlobal('cateProductChildren', $cateProducts);
     }
 
+    private function __initArticleIndex($controller)
+    {
+
+    }
+
+    private function __initNewsIndex($controller)
+    {
+
+    }
+
+    private function __initPromotionIndex($controller)
+    {
+
+    }
+
     public function index($controller)
     {
         if ($controller instanceof VSProductPublicController) {
             $this->__initProductIndex($controller);
+        }
+
+        if ($controller instanceof VSArticlePublicController) {
+            switch (VSRequest::vs(0)) {
+                case 'news':
+                    $this->__initNewsIndex($controller);
+                    break;
+                case 'promotion':
+                    $this->__initPromotionIndex($controller);
+                    break;
+                default:
+                    $this->__initArticleIndex($controller);
+            }
         }
     }
 
