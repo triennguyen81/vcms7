@@ -77,11 +77,21 @@
 					<th>{{ LANG.t('global_date', 'Date') }}</th>
 					<th style="width: 200px">{{ LANG.t('global_action', 'Action') }}</th>
 				</tr>
-				{% if not isRoot %}
+				{% if not isRoot and not searching %}
 					<tr>
 						<td></td>
 						<td colspan="6">
 							<a href="{{ MODULE_URL }}index/folder/{{ indexFolder.getParentId }}/{{ PARAM_URL }}" style="display: block" title="{{ LANG.t('global_back', 'Quay lại') }}">
+								<i class="fa fa-long-arrow-left fa-3x"></i>
+							</a>
+						</td>
+					</tr>
+				{% endif %}
+				{% if searching %}
+					<tr>
+						<td></td>
+						<td colspan="6">
+							<a href="{{ MODULE_URL }}index/{{ PARAM_URL }}" style="display: block" title="{{ LANG.t('global_back', 'Quay lại') }}">
 								<i class="fa fa-long-arrow-left fa-3x"></i>
 							</a>
 						</td>

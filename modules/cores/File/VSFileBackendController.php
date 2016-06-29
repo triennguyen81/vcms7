@@ -29,11 +29,11 @@ class VSFileBackendController extends VSControllerBackend
         $this->modelTypes    = VSFileType::getInstance();
         $this->modelCategory = VSModel::getInstance()->load('VSCategoryModel');
 
-        $link     = '';
+        $link     = VSRequest::vs(0);
         $callFrom = VSRequest::get('call-from');
         if (!empty($callFrom)) {
             $this->__paramUrl .= '&call-from=' . $callFrom;
-            $link = VSRequest::vs(0);
+            $link = '';
         }
 
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý file"), $link);
@@ -557,7 +557,8 @@ class VSFileBackendController extends VSControllerBackend
                     'categories_slug'      => VSPath::getInstance()->doSlug($folderName),
                     'categories_parent_id' => $cateParent->getId(),
                 );
-                if ($this->modelCategory->add($data)) {
+
+                if ($this->modelCategory->add($data, false)) {
                     echo $this->lang->t(VSRequest::vs(0) . '_add_folder_success', 'Thêm thư mục thành công');
                 }
             }

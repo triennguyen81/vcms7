@@ -353,7 +353,7 @@ class VSCategoryModel extends VSCategory
         return $categories;
     }
 
-    public function add($data = array())
+    public function add($data = array(), $addPath = true)
     {
         $item = clone $this->_entity->init($data);
         // Begin transaction
@@ -366,7 +366,10 @@ class VSCategoryModel extends VSCategory
         }
 
         $this->_entity->setId($id);
-        VSModel::getInstance()->load('Path')->addPath($this->_entity);
+
+        if ($addPath) {
+            VSModel::getInstance()->load('Path')->addPath($this->_entity);
+        }
 
         // Add category data
         if ($this->dataSetting) {
