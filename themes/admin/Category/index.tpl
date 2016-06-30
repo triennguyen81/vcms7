@@ -150,23 +150,28 @@ var options = {
     hintWrapperClass: 'menu-hint-wrapper',
     onChange: function( cEl )
     {
+        var rootId = {{ cateRoot.getId }};
         var items = $('#menu-items').sortableListsToArray();
         var item;
         var url = "{{ MODULE_URL }}move";
+
         items.forEach(function(entry) {
             if(entry.id==cEl.attr("id")) {
                 item = entry;
                 return;
             }
         });
-        if(item.parentId){
-            $.post( url, { item_id: item.id, parent_id: item.parentId, order: item.order }, function() {
-                var msg = "{% lang noedit menu_move_success = 'Vị trí mới đã được lưu' %}";
-                notie.alert(1,msg,3);
-            }).fail(function(jqXHR, textStatus) {
-                notie.alert(3, "Request failed: " + textStatus,3 );
-            });
+
+        if(item.parentId == undefined) {
+            item.parentId = rootId;
         }
+
+        $.post( url, { item_id: item.id, parent_id: item.parentId, order: item.order }, function() {
+            var msg = "{% lang noedit menu_move_success = 'Vị trí mới đã được lưu' %}";
+            notie.alert(1,msg,3);
+        }).fail(function(jqXHR, textStatus) {
+            notie.alert(3, "Request failed: " + textStatus,3 );
+        });
     },
     opener: {
         active: true,
@@ -178,6 +183,8 @@ var options = {
     ignoreClass: 'clickable'
 };
 $('#menu-items').sortableLists( options );
+console.log($('#menu-items').sortableListsToArray());
+
 // Get edit item form
 function editItem(obj) {
     var url = "{{ MODULE_URL }}edititem";

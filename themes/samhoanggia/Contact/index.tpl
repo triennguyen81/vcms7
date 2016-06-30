@@ -112,10 +112,10 @@
 {% endblock body %}
 
 {% block custom_js %}
-<script src="http://maps.google.com/maps/api/js?sensor=false" type="text/javascript"></script>
+<!-- Register google api key by tech@vietsol.net account -->
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBJUaQ1TMD51WpfWrl3-lM3O3hfYIQyigM&callback=initMap" type="text/javascript"></script>
 <script type="text/javascript">
 $(document).ready(function(){
-
     $("#reload").click(function(){
 	    $.get("{{ BASE_URL }}contact/captcha", function(data, status){
 			$('#img_cap').html(data);
@@ -124,16 +124,12 @@ $(document).ready(function(){
 	});
 });
 
-$('body').ready(function(){
-	initialize();
-});
-
 // Script map
 var geocoder;
 var map;
 var address ="{{ LANG.t('contact_gmap_address','Số Số M09, Tổ 1, Khu dân cư Gia Hòa, Khu phố 6, đường số 9, Phường Phước Long B, Quận 9, TP.HCM') }}";
 
-function initialize() {
+function initMap() {
     geocoder = new google.maps.Geocoder();
     var latlng = new google.maps.LatLng(-34.397, 150.644);
     var myOptions = {
