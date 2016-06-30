@@ -29,7 +29,7 @@ class VSControllerBackend extends VSController
         $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
         $this->lang  = VSLanguageBackend::getInstance();
 
-        $this->view = VSView::getInstance($this);
+        $this->view = VSView::getInstance($this, VS_ADMIN_THEME_PATH, VS_ADMIN_CACHE_PATH);
         $this->view->addGlobal('BASE_ADMIN', BASE_ADMIN);
         $this->view->addGlobal('ADMIN_THEME_URL', BASE_URL . 'themes/admin/');
         // Public theme url
