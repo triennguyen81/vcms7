@@ -277,7 +277,7 @@ class VSView
             self::addGlobal('CANONICAL', self::$__canonical);
         }
 
-        if (!defined('VS_INSTALL')) {
+        if (!defined('VS_INSTALL') && !empty($moduleName) && !empty($functionName)) {
             // Translate module name if this request is in virutal app
             $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
         }
@@ -286,127 +286,5 @@ class VSView
         // render template
         return $template->render($viewData);
     }
-    /**
-     * Similar to render, but accepts an array of separate views to render between the header and footer. Use like
-     * the following: $this->view->renderMulti(array('help/index', 'help/banner'));
-     * @param array $filenames Array of the paths of the to-be-rendered view, usually folder/file(.php) for each
-     * @param array $data Data to be used in the view
-     * @return bool
-     */
-    public function renderMulti($filenames, $data = null)
-    {
-    }
 
-    /**
-     * Same like render(), but does not include header and footer
-     * @param string $filename Path of the to-be-rendered view, usually folder/file(.php)
-     * @param mixed $data Data to be used in the view
-     */
-    public function renderWithoutHeaderAndFooter($filename, $data = null)
-    {
-    }
-
-    /**
-     * Renders pure JSON to the browser, useful for API construction
-     * @param $data
-     */
-    public function renderJSON($data)
-    {
-        header("Content-Type: application/json");
-        echo json_encode($data);
-    }
-
-    /**
-     * renders the feedback messages into the view
-     */
-    public function renderFeedbackMessages()
-    {
-    }
-
-    /**
-     * Checks if the passed string is the currently active controller.
-     * Useful for handling the navigation's active/non-active link.
-     *
-     * @param string $filename
-     * @param string $navigation_controller
-     *
-     * @return bool Shows if the controller is used or not
-     */
-    public function checkForActiveController($filename, $navigation_controller)
-    {
-    }
-
-    /**
-     * Checks if the passed string is the currently active controller-action (=method).
-     * Useful for handling the navigation's active/non-active link.
-     *
-     * @param string $filename
-     * @param string $navigation_action
-     *
-     * @return bool Shows if the action/method is used or not
-     */
-    public function checkForActiveAction($filename, $navigation_action)
-    {
-    }
-
-    /**
-     * Checks if the passed string is the currently active controller and controller-action.
-     * Useful for handling the navigation's active/non-active link.
-     *
-     * @param string $filename
-     * @param string $navigation_controller_and_action
-     *
-     * @return bool
-     */
-    public function checkForActiveControllerAndAction($filename, $navigation_controller_and_action)
-    {
-    }
-
-    /**
-     * Converts characters to HTML entities
-     * This is important to avoid XSS attacks, and attempts to inject malicious code in your page.
-     *
-     * @param  string $str The string.
-     * @return string
-     */
-    public function encodeHTML($str)
-    {
-        return htmlentities($str, ENT_QUOTES, 'UTF-8');
-    }
-
-    public function onCache()
-    {
-    }
-
-    public function offCache()
-    {
-    }
-
-    public function setPath($path)
-    {
-    }
-
-    public function resetPath()
-    {
-    }
-
-    public function makeWithPath($viewName = '', $viewData = array(), $path)
-    {
-    }
-
-    public function parseWithPath($viewName = '', $viewData = array(), $path, $timeLive = 10)
-    {
-    }
-
-    public function parse($viewName = '', $viewData = array(), $timeLive = 10)
-    {
-    }
-
-    public function loadCache($path)
-    {
-    }
-
-    public function saveCache($path)
-    {
-    }
 }

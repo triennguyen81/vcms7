@@ -72,7 +72,7 @@ $(document).ready(function(){
         });
 
         request.done(function(data) {
-            data = JSON.parse(data);
+            // data = JSON.parse(data);
 
             if (data['result']) {
                 notie.alert(1, data['msg'], 3);

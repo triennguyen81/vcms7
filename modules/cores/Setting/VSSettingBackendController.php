@@ -301,12 +301,12 @@ class VSSettingBackendController extends VSControllerBackend
 
         if ($this->model->updateSingle($key, $value)) {
             $this->model->updateCacheFile($key, $value);
-            echo json_encode(array(
+            VSJson::response(array(
                 'result' => 1,
                 'msg'    => $this->lang->t(VSRequest::vs(0) . '_update_success', 'Cập nhật cấu hình thành công'),
             ));
         } else {
-            echo json_encode(array(
+            VSJson::response(array(
                 'result' => 0,
                 'msg'    => $this->lang->t(VSRequest::vs(0) . '_update_error', "Cập nhật cấu hình thất bại"),
             ));
@@ -339,5 +339,10 @@ class VSSettingBackendController extends VSControllerBackend
         }
 
         VSRedirect::to(VSRequest::getVSBack());
+    }
+
+    public function processCall($method, $args)
+    {
+        parent::processCall($method, $args);
     }
 }

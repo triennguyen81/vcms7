@@ -188,9 +188,7 @@ class VSControllerBackend extends VSController
     public function processCall($method, $args)
     {
         if (!method_exists($this, $method)) {
-            echo $method;
-            echo $this->lang->t('admin_page_not_found', 'Không tìm thấy trang yêu cầu.');
-            exit;
+            $this->view->render('Error/404');
         }
     }
 }
