@@ -27,6 +27,9 @@ class VSSettingBackendController extends VSControllerBackend
 
         $this->model      = VSSetting::getInstance();
         $this->groupModel = VSSettingGroup::getInstance();
+
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý cấu hình'), $link);
     }
 
     public function index()
@@ -54,6 +57,8 @@ class VSSettingBackendController extends VSControllerBackend
         $this->view->render('Setting/form_setting', array(
             'groupId'   => intval(VSRequest::vs(2)),
             'treeGroup' => $this->groupModel->getTree(),
+            'typeRoot'  => VSSetting::TYPE_ROOT,
+            'typeAdmin' => VSSetting::TYPE_ADMIN,
         ));
     }
 
@@ -64,6 +69,8 @@ class VSSettingBackendController extends VSControllerBackend
         $this->view->render('Setting/form_setting', array(
             'setting'   => $this->model->findById($id),
             'treeGroup' => $this->groupModel->getTree(),
+            'typeRoot'  => VSSetting::TYPE_ROOT,
+            'typeAdmin' => VSSetting::TYPE_ADMIN,
         ));
     }
 
@@ -343,6 +350,30 @@ class VSSettingBackendController extends VSControllerBackend
 
     public function processCall($method, $args)
     {
-        parent::processCall($method, $args);
+        $key   = VSString::filterDataKey($method);
+        $group = $this->groupModel->getByKey($key);
+
+        if ($group === false) {
+            parent::processCall($method, $args);
+            return;
+        }
+
+        $treeGroup  = $this->groupModel->getTree();
+        $firstGroup = $treeGroup[$group->getId()];
+
+        if (isset($firstGroup['setting_groups_id']) && !empty($firstGroup['setting_groups_id'])) {
+            $firstGroup['list_settings'] = $this->model->getByGroup($firstGroup['setting_groups_id']);
+
+            foreach ($firstGroup['list_groups_lv2'] as $k => $v) {
+                $firstGroup['list_groups_lv2'][$k]['list_settings'] = $this->model->getByGroup($v['setting_groups_id']);
+            }
+        }
+
+        $this->view->clearNav();
+        $this->view->addNav($this->lang->t("{$key}_header", "Quản lý $key"), $key);
+        $this->view->addNav($this->lang->t('global_setting', 'Cấu hình'));
+        $this->view->render('Setting/group', array(
+            'firstGroup' => $firstGroup,
+        ));
     }
 }

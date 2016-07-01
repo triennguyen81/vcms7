@@ -23,8 +23,8 @@ class VSSettingEntity extends VSEntity
         parent::__construct();
     }
 
-    public function getTitle()
+    public function getKeyHumanize()
     {
-        return $this->getKey();
+        return VSString::convertDataKey2Humanize($this->getKey());
     }
 }
