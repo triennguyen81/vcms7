@@ -303,4 +303,19 @@ class VSSetting extends VSModelBackend
 
         return false;
     }
+
+    public function getByKey($key)
+    {
+        $key  = VSString::filterDataKey($key);
+        $item = $this->first(
+            array(),
+            array($this->_fieldPrefix . 'key' => $key)
+        );
+
+        if ($item[$this->_primaryKey]) {
+            return clone $this->_entity->init($item);
+        }
+
+        return false;
+    }
 }

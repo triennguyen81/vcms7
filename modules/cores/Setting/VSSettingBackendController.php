@@ -303,7 +303,24 @@ class VSSettingBackendController extends VSControllerBackend
 
     public function postUpdate()
     {
-        ddd($this->request->post());
+        $group = $this->groupModel->getByKey(VSString::filterDataKey(VSRequest::vs(2)));
+
+        if ($group === false) {
+            parent::processCall($method, $args);
+            return;
+        }
+
+        foreach (VSRequest::post() as $key => $value) {
+            if ($item = $this->model->getByKey($key)) {
+                if ($this->model->updateSingle($key, $value)) {
+                    $this->model->updateCacheFile($key, $value);
+                }
+            }
+        }
+
+        $this->setMessage($this->lang->t(VSRequest::vs(0) . '_update_success', 'Cập nhật cấu hình thành công'));
+
+        VSRedirect::to(VSRequest::vs(0) . SLASH . $groupKey);
     }
 
     public function postUpdateSingle()
