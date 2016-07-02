@@ -301,6 +301,11 @@ class VSSettingBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0));
     }
 
+    public function postUpdate()
+    {
+        ddd($this->request->post());
+    }
+
     public function postUpdateSingle()
     {
         $key   = $this->request->post('key');

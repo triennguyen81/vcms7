@@ -1,5 +1,5 @@
 <div class="col-md-6">
-<form id="frm_list_setting_{{ group.setting_groups_key }}" role="form" action="{{ MODULE_URL }}Update }}" method="post">
+<form id="frm_list_setting_{{ group.setting_groups_key }}" role="form" action="{{ MODULE_URL }}Update" method="post">
     <div class="box box-info">
         <div class="box-header width-border">
             <h3 class="box-title">{{ group.setting_groups_name }}</h3>
@@ -17,7 +17,11 @@
                     {% endif %}
                     <!-- <div class="input-group"> -->
                         {% if s.getFieldType == 'number' %}
-                            <input id="{{ s.getKey }}" class="form-control setting_number" name="{{ s.getKey }}" type="text" value="{{ s.getValue }}">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <input id="{{ s.getKey }}" class="form-control setting_number" name="{{ s.getKey }}" type="text" value="{{ s.getValue }}">
+                                </div>
+                            </div>
                         {% endif %}
                         {% if s.getFieldType == 'text' %}
                             <input id="{{ s.getKey }}" class="form-control" name="{{ s.getKey }}" type="text" value="{{ s.getValue }}">
@@ -64,7 +68,9 @@
             {% endfor %}
         </div><!-- .box-body -->
         <div class="box-footer">
-
+            <button type="submit" class="btn btn-primary" title="{{ LANG.t('global_update', "Lưu") }}">
+                <i class="fa fa-save"></i> {{ LANG.t('global_update', "Lưu") }}
+            </button>
         </div><!-- .box-footer -->
     </div><!-- .box.box-info -->
 </form>
