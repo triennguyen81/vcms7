@@ -223,24 +223,14 @@ class VSArticleBackendController extends VSControllerBackend
         }
 
         $categoryIds = $this->request->post('articles_categories');
-        if (empty($categoryIds)) {
-            $msg = $this->lang->t('article_add_no_category', "Bạn chưa chọn danh mục nào");
-            $this->setErrors($msg);
-            $this->view->render('Article/form', array(
-                'data'       => $this->model->getEntity($this->request->post()),
-                'list'       => $list,
-                'paging'     => $paging,
-                'categories' => $categories,
-                'edit'       => true,
-            ));
-            return;
+        if (!empty($categoryIds)) {
+            $data['articles_categories'] = $categoryIds;
         }
 
         $id    = $this->request->post('articles_id');
         $title = $this->request->post('articles_title');
 
         try {
-            $data['articles_categories'] = $categoryIds;
             $this->model->edit($id, $data);
 
             if ($id) {
