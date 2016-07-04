@@ -126,11 +126,15 @@ class VSSettingBackendController extends VSControllerBackend
         $id  = VSRequest::vs(2);
         $url = VSRequest::vs(0) . ($id ? "/edit/$id" : '/add');
 
+        $this->validate->filterRules(array(
+            'settings_value' => 'html_purifier',
+        ));
+
         $postData = $this->validate->run($this->request->post(), array(
             'settings_key'   => 'required',
             'settings_value' => 'required',
             'settings_title' => 'required',
-        ));
+        ), false);
 
         if ($postData === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -312,6 +316,18 @@ class VSSettingBackendController extends VSControllerBackend
 
         foreach (VSRequest::post() as $key => $value) {
             if ($item = $this->model->getByKey($key)) {
+                switch ($item->getFieldType()) {
+                    case 'rte':
+                        $value = VSString::htmlEncode(VSValidate::filterHTML($value));
+                        break;
+                    case 'number':
+                    case 'boolean':
+                        $value = intval($value);
+                        break;
+                    default:
+                        $value = strip_tags($value);
+                }
+
                 if ($this->model->updateSingle($key, $value)) {
                     $this->model->updateCacheFile($key, $value);
                 }
@@ -320,7 +336,7 @@ class VSSettingBackendController extends VSControllerBackend
 
         $this->setMessage($this->lang->t(VSRequest::vs(0) . '_update_success', 'Cập nhật cấu hình thành công'));
 
-        VSRedirect::to(VSRequest::vs(0) . SLASH . $groupKey);
+        VSRedirect::to(VSRequest::vs(0) . SLASH . $group->getKey());
     }
 
     public function postUpdateSingle()
@@ -392,8 +408,15 @@ class VSSettingBackendController extends VSControllerBackend
         }
 
         $this->view->clearNav();
-        $this->view->addNav($this->lang->t("{$key}_header", "Quản lý $key"), $key);
-        $this->view->addNav($this->lang->t('global_setting', 'Cấu hình'));
+
+        // Check if module is installed
+        $moduleModel  = VSModel::getInstance()->load('Module');
+        $virtualModel = VSModel::getInstance()->load('Virtual');
+        if ($moduleModel->checkInstall($key) || $virtualModel->hasModule($key)) {
+            $this->view->addNav($this->lang->t("{$key}_setting_header", "Quản lý $key"), $key);
+            $this->view->addNav($this->lang->t('global_setting', 'Cấu hình'));
+        }
+
         $this->view->render('Setting/group', array(
             'firstGroup' => $firstGroup,
         ));

@@ -2,12 +2,17 @@
     <div class="footer-top">
         <section class="container">
             <div class="row">
-                <div class="col-md-8 col-md-offset-2">
+                <div class="col-md-6">
                     <div class="form-mail">
                         <h4>Đăng ký nhận tin khuyến mãi hàng tuần từ G5 Company</h4>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-mail">
                         <div class="form-send-mail">
                             <input type="text" placeholder="Địa chỉ email..." class="form-control-search">
                             <button type="submit" name="submit"><i class="fa fa-paper-plane" aria-hidden="true"></i></button>
+                            <div class="clearfix"></div>
                         </div>
                     </div>
                 </div>
@@ -45,10 +50,11 @@
                 <div class="row">
                     <div class="col-md-10">
                         <div class="info-left">
+                            {{ STRING.htmlDecode(SETTING.s('global_footer_content', '
                             <p>CÔNG TY TNHH THƯƠNG MẠI G.5</p>
                             <p>Số ĐKKD: 0313733397 - Ngày cấp lần đầu 04/04/2016</p>
                             <p>Nơi cấp: Phòng đăng ký kinh doanh - Sở kế hoạch và đầu tư TP. Hồ Chí Minh</p>
-                            <p>Địa chỉ trụ sở: Số 47 Đường Tam Bình, P. Hiệp Bình Chánh, Q. Thủ Đức, TP. Hồ Chí Minh</p>
+                            <p>Địa chỉ trụ sở: Số 47 Đường Tam Bình, P. Hiệp Bình Chánh, Q. Thủ Đức, TP. Hồ Chí Minh</p>')) | raw }}
                         </div>
                     </div>
                     <div class="col-md-2">

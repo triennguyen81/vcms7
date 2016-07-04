@@ -117,41 +117,40 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
         $permission  = VSPermission::getInstance();
         $permissions = array(
             array(
-                'title' => 'Thêm ngôn ngữ mới',
-                'path'  => 'language/add',
-
+                'permissions_title' => 'Thêm ngôn ngữ mới',
+                'permissions_path'  => 'language/add',
             ),
             array(
-                'title' => 'Vô hiệu hóa ngôn ngữ',
-                'path'  => 'language/setstatus',
+                'permissions_title' => 'Vô hiệu hóa ngôn ngữ',
+                'permissions_path'  => 'language/setstatus',
             ),
             array(
-                'title' => 'Quản lý module',
-                'path'  => 'module',
+                'permissions_title' => 'Quản lý module',
+                'permissions_path'  => 'module',
             ),
             array(
-                'title' => 'Quản trị phân quyền',
-                'path'  => 'permission',
+                'permissions_title' => 'Quản trị phân quyền',
+                'permissions_path'  => 'permission',
             ),
             array(
-                'title' => 'Quản lý module ảo',
-                'path'  => 'virtual',
+                'permissions_title' => 'Quản lý module ảo',
+                'permissions_path'  => 'virtual',
             ),
             array(
-                'title' => 'Quản lý menu admin',
-                'path'  => 'adminmenu',
+                'permissions_title' => 'Quản lý menu admin',
+                'permissions_path'  => 'adminmenu',
             ),
             array(
-                'title' => 'Quản lý nội dung hướng dẫn sử dụng',
-                'path'  => 'helper',
+                'permissions_title' => 'Quản lý nội dung hướng dẫn sử dụng',
+                'permissions_path'  => 'helper',
             ),
             array(
-                'title' => 'Quản lý bài viết',
-                'path'  => 'article',
+                'permissions_title' => 'Quản lý bài viết',
+                'permissions_path'  => 'article',
             ),
             array(
-                'title' => 'Quản lý tag',
-                'path'  => 'tag',
+                'permissions_title' => 'Quản lý tag',
+                'permissions_path'  => 'tag',
             ),
         );
 

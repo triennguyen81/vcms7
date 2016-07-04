@@ -1,4 +1,5 @@
 {% extends 'layout.tpl' %}
+
 {% block custom_css %}
 <style type="text/css">
     .group_link{
@@ -6,7 +7,7 @@
     }
 </style>
 {% endblock custom_css %}
-{% block header %}{{ LANG.t(REQUEST.vs(1) ~ '_setting_index_header', "Cấu hình") }} {% endblock %}
+{% block header %}{{ LANG.t(REQUEST.vs(1) ~ '_setting_header', "Cấu hình") }} {% endblock %}
 {% block body %}
 
 {% if firstGroup %}

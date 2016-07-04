@@ -30,7 +30,7 @@
                             <textarea id="{{ s.getKey }}" class="form-control" name="{{ s.getKey }}">{{ s.getValue }}</textarea>
                         {% endif %}
                         {% if s.getFieldType == "rte" %}
-                            <textarea id="{{ s.getKey }}" class="form-control vcms-rte" name="{{ s.getKey }}">{{ s.getValue }}</textarea>
+                            <textarea id="{{ s.getKey }}" class="form-control vcms-rte" name="{{ s.getKey }}">{{ STRING.htmlDecode(s.getValue) }}</textarea>
                         {% endif %}
                         {% if s.getFieldType == 'boolean' %}
                             <div class="radio" style="margin-top: 0">
@@ -53,7 +53,7 @@
                                 </a>
                             </div>
                         {% endif %}
-                        {% if s.getFieldType == 'list' %}
+                        {% if s.getFieldType not in ['number','text','textarea','rte','boolean','image'] %}
                             {% set list = STRING.convertStr2ListOption(s.getFieldType) %}
                             <select id="{{ s.getKey }}" class="form-control" name="{{ s.getKey }}">
                                 {% for k, v in list %}

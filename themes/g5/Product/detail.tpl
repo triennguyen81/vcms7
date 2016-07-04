@@ -20,16 +20,6 @@
                     </div>
                     <div class="col-md-9">
                         {% include 'partials/breadcrumb.tpl' %}
-
-                        <div class="like">
-                            <p>Like và chia sẻ: </p>
-                            <div class="social">
-                                <!-- Go to www.addthis.com/dashboard to customize your tools -->
-                                <script type="text/javascript" src="//s7.addthis.com/js/300/addthis_widget.js#pubid=ra-56fcd4647fbd1d24"></script>
-                                <!-- Go to www.addthis.com/dashboard to customize your tools -->
-                                <div class="addthis_native_toolbox"></div>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -105,22 +95,9 @@
                                 {% else %}
                                     <h2>{{ data.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
                                 {% endif %}
-                                <h3>Quà khuyến mãi</h3>
-                                <div class="content">
-                                    <p>* Giảm ngay 5% khi Mua Laptop/ Tablet (đến 30/04)</p>
-                                    <p>* Tặng Bộ 2 túi vải (đến 30/04)</p>
-                                    <p>* Cơ hội trúng 1 tỷ tiền mặt Xem chi tiết (đến 30/04)</p>
-                                    <p>* Mua sim Vina Bùm 50 giá chỉ từ 75.000đ</p>
-                                    <p>* Mua sim Vina Bùm giá chỉ 120.000đ</p>
-                                    <p>* Mua sim Mobi Big giá chỉ từ 75.000đ</p>
-                                </div>
-                                <p>- Bộ sản phẩm gồm: Hộp, Sạc, Tai nghe, Sách hướng dẫn, Cáp, Cây lấy sim </p>
-                                <p>- Bảo hành chính hãng: thân máy 12 tháng, pin 12 tháng, sạc 6 tháng - <a href="">Xem điểm bảo hành</a></p>
-                                <p>- Giao hàng tận nơi miễn phí trong 30 phút. <a href="">Tìm hiểu</a></p>
-                                <p>- 1 đổi 1 trong 1 tháng với sản phẩm lỗi. <a href="">Tìm hiểu</a></p>
-                                <div class="buy-now">
+                                {#<div class="buy-now">
                                     <a href="">MUA HÀNG</a>
-                                </div>
+                                </div>#}
                             </div>
                         </div>
 
@@ -130,9 +107,6 @@
                             <ul id="menu-pro-detail">
                                 <li class="active">
                                     <a href="#gioi-thieu-san-pham" data-toggle="tab">Giới thiệu sản phẩm</a>
-                                </li>
-                                <li>
-                                    <a href="#thong-so-ky-thuat" data-toggle="tab">Thông số kỹ thuật</a>
                                 </li>
                                 <li>
                                     <a href="#danh-gia-nhan-xet" data-toggle="tab">Đánh giá và nhận xét</a>
@@ -145,11 +119,18 @@
                                         {{ data.getContent | raw }}
                                    </div>
                                 </div>
-                                <div id="thong-so-ky-thuat" class="tab-pane">
-                                    <div class="content"></div>
-                                </div>
                                 <div id="danh-gia-nhan-xet" class="tab-pane">
-                                   <div class="content"></div>
+                                   <div class="content">
+                                        <div id="fb-root"></div>
+                                        <script>(function(d, s, id) {
+                                          var js, fjs = d.getElementsByTagName(s)[0];
+                                          if (d.getElementById(id)) return;
+                                          js = d.createElement(s); js.id = id;
+                                          js.src = "//connect.facebook.net/vi_VN/sdk.js#xfbml=1&version=v2.6";
+                                          fjs.parentNode.insertBefore(js, fjs);
+                                        }(document, 'script', 'facebook-jssdk'));</script>
+                                        <div class="fb-comments" data-href="{{ CANONICAL }}" data-numposts="5"></div>
+                                   </div>
                                 </div>
                             </div>
                         </div>
@@ -174,7 +155,7 @@
 $(document).ready(function(){
     var thumbs = jQuery('#thumbnails-pro').slippry({
         // general elements & wrapper
-        slippryWrapper: '<div class="slippry_box thumbnails col-md-10" />',
+        slippryWrapper: '<div class="slippry_box thumbnails" />',
         // options
         transition: 'horizontal',
         pager: false,

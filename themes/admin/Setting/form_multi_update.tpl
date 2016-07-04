@@ -42,7 +42,7 @@
                                 </option>
                             </select>
                         {% endif %}
-                        {% if s.settings_field_type == 'list' %}
+                        {% if s.settings_field_type not in ['number','text','textarea','rte','boolean','image'] %}
                             {% set list = STRING.convertStr2ListOption(s.settings_field_type) %}
                             <select id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">
                                 {% for k, v in list %}
@@ -53,9 +53,7 @@
                             </select>
                         {% endif %}
                         <div class="input-group-btn">
-                            {% if s.settings_field_type != "image" %}
-                                <button class="btn btn-success quick_update_single" type="button" value="{{ s.settings_key }}" title="{{ LANG.t('setting_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
-                            {% endif %}
+                            <button class="btn btn-success quick_update_single" type="button" value="{{ s.settings_key }}" title="{{ LANG.t('setting_quick_update', "Cập nhật nhanh cấu hình này") }}"><i class="fa fa-save"></i></button>
                             <a href="{{ MODULE_URL }}edit/{{ s.settings_id }}" class="btn btn-info" value="{{ s.settings_key }}" title="{{ LANG.t('global_edit',"Sửa") }}"><i class="fa fa-edit"></i></a>
                             <button class="btn btn-danger quick_delete_single" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_quick_delete', "Xóa nhanh cấu hình này") }}"><i class="fa fa-remove"></i></button>
                         </div>

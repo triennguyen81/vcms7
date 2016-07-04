@@ -120,45 +120,41 @@ button {
 }
 .footer-top{
   background: #4e4e4e;
+  min-height: 60px;
 }
 .footer-top .form-mail{
-  display: inline-block;
-  width: 100%;
-  padding: 10px 0px;
+  display: block;
 }
 .footer-top .form-mail h4{
   font-size: 13px;
   color: #fff;
   text-transform: uppercase;
   font-weight: 700;
-  float: left;
-  margin-right: 15px;
-  margin-top: 20px;
+  text-align: right;
+  height: 60px;
+  line-height: 62px;
 }
 .footer-top .form-mail .form-send-mail{
-  width: 48%;
-  float: right;
-  position: relative;
-  margin-top: -25px;
+  padding-top: 11px;
 }
 .footer-top .form-mail .form-send-mail input{
-  width: 87%;
-  height: 36px;
-  display: inline-block;
+  width: 65%;
+  height: 37px;
   border: none;
   background: #fff;
   border-radius: 5px 0px 0px 5px;
-  padding-left: 15px;
+  padding: 5px 15px;
+  float: left;
 }
 .footer-top .form-mail .form-send-mail button{
-  position: absolute;
-  right: 0px;
-  top: 0px;
   background: #ff0000;
   color: #fff;
   font-size: 18px;
   border: none;
-  padding: 8px 12px;
+  height: 38px;
+  margin-left: 5px;
+  padding: 0 12px;
+  float: left;
   border-radius: 0px 5px 5px 0px;
 }
 .footer-top .form-mail .form-send-mail button:hover{
@@ -1010,7 +1006,7 @@ button {
   border-right: 20px solid transparent;
   content: "";
   position: absolute;
-  right: -20px;
+  right: -19px;
   width: 10px;
   z-index: 10;
   top: 0px;
@@ -1532,7 +1528,7 @@ button {
 }
 .item-pro-concern h4 span{
   font-size: 12px;
-  color: #000;
+  color: #aaa;
   font-weight: 700;
   margin-bottom: 15px;
   text-decoration: line-through;
