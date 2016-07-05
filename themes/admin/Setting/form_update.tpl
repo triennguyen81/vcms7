@@ -47,10 +47,18 @@
                             </div>
                         {% endif %}
                         {% if s.getFieldType == "image" %}
-                            <div class="input-group-btn pull-left">
-                                <a href="{{ REQUEST.r }}file/popup/image/Setting/{{ s.getId }}" class="btn btn-default" data-popup="vsbox" data-type="iframe">
-                                    <i class="fa fa-image"></i>
-                                </a>
+                            {% if s.getValue is not empty %}
+                                <div class="thumbnail">
+                                    <img src="{{ s.getValue }}" class="img-responsive">
+                                </div>
+                            {% endif %}
+                            <div class="input-group">
+                                <input id="{{ s.getKey }}" type="text" name="{{ s.getKey }}" value="{{ s.getValue }}" class="form-control">
+                                <span class="input-group-btn">
+                                    <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting={{ s.getKey }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+                                        <i class="fa fa-image"></i>
+                                    </a>
+                                </span>
                             </div>
                         {% endif %}
                         {% if s.getFieldType not in ['number','text','textarea','rte','boolean','image'] %}

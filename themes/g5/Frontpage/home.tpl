@@ -189,9 +189,9 @@
 											<a href="{{ BASE_URL ~ pro.getItemSlug }}" title="{{ pro.getTitle }}">
 												<div class="image">
 													<img src="{{ cate.listFiles[pro.getId].getImageThumbUrl(239, 239, 2) }}" alt="">
-													<div class="saleoff">
+													{#<div class="saleoff">
 														<img src="{{ PUBLIC_ASSETS_URL }}img/sale-off.png" alt="">
-													</div>
+													</div>#}
 												</div>
 												<div class="content">
 													<h5>{{ pro.getTitle }}</h5>
@@ -231,7 +231,7 @@ jQuery(document).ready(function($){
   // options
   transition: 'horizontal',
   pager: false,
-  auto: false,
+  auto: true,
   onSlideBefore: function (el, index_old, index_new) {
     jQuery('.thumbs a .content').removeClass('active');
     jQuery('.content', jQuery('.thumbs a')[index_new]).addClass('active');

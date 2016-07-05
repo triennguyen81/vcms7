@@ -1,4 +1,4 @@
-{% extends CALL_FROM in ['rte', 'form'] ? 'ajax.tpl' : 'layout.tpl' %}
+{% extends CALL_FROM in ['rte', 'form', 'setting'] ? 'ajax.tpl' : 'layout.tpl' %}
 
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
@@ -48,10 +48,10 @@
 					</span>
 				{% endif %}
 				<span class="input-group-btn">
-					{% if CALL_FROM in ['rte', 'form'] %}
+					{% if CALL_FROM in ['rte', 'form', 'setting'] %}
 						<button id="btn_select_file" type="button" class="btn btn-warning" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}">
 							<i class="fa fa-check"></i>
-						</button> data-img-url="{{ file.getImageUrl }}"
+						</button>
 					{% endif %}
 	                {#<button name="action_multi_copy" class="btn btn-info" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_copy_title', "Sao chép file") }}">
 	                	<i class="fa fa-copy"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_copy', "Sao chép") }}
@@ -136,7 +136,7 @@
 							{% if CALL_FROM == 'rte' or FILE_DATA_LIMIT == 1 %}
 								<input name="chkId" class="chkFile" type="radio" value="{{ file.getId }}" data-img-url="{{ file.getImageUrl }}">
 							{% else %}
-								<input name="chkId[]" class="chkFile" type="checkbox" value="{{ file.getId }}">
+								<input name="chkId[]" class="chkFile" type="checkbox" value="{{ file.getId }}" data-img-url="{{ file.getImageUrl }}">
 							{% endif %}
 						</td>
 						<td class="file_image">
