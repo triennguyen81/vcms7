@@ -312,10 +312,6 @@ class VSBinaryTree extends VSModelBackend
             return array();
         }
 
-        // Check and adjust index
-        // First count number of children
-        $numberOfChildren = $this->_getSize($parentId) - 1; // Size of parent exclude parent
-
         $limit = "";
         if ($amount) {
             $limit = "LIMIT 0," . intval($amount);
@@ -397,7 +393,7 @@ class VSBinaryTree extends VSModelBackend
 
         // Check and adjust index
         // First count number of children
-        $numberOfChildren = $this->_getSize($parentId) - 1; // Size of parent exclude parent
+        $numberOfChildren = $this->_countChildren($parentId); //$this->_getSize($parentId) - 1; // Size of parent exclude parent
 
         // Adjust the index
         // If index is negative number and outside of parent size
@@ -907,6 +903,15 @@ class VSBinaryTree extends VSModelBackend
     }
 
     /**
+     * Count number of children of a node.
+     * @param  integer $parentId - Id of parent want to count its children.
+     * @return integer            - Number of children of parent.
+     */
+    protected function _countChildren($parentId=0) {
+        return $this->count($this->_fieldPrefix.'parent_id='.intval($parentId));
+    }
+
+    /**
      * Move a node as nth child of another node.
      * @param $nodeId int - Id of node to move.
      * @param $parentId int - Id of new parent node.
@@ -917,17 +922,17 @@ class VSBinaryTree extends VSModelBackend
     {
         // Getting parent node
         $parentNode = $this->_getNode($parentId);
-        //s($parentNode->isLeaf());exit;
+        // Getting node
+        $node = $this->_getNode($nodeId);
+
         if ($parentNode->isLeaf()) {
-            // Getting node
-            $node = $this->_getNode($nodeId);
-            //s($nodeId);exit;
             // Get node size
             $nodeSize = $this->_getSize($nodeId);
             // First take all branch from node want to move out of tree
             $pushingNumber = $this->__pushBranch($nodeId);
 
             $updateNumber = $nodeSize * 2;
+            // Moving left/up
             $newLeft      = $parentNode->getLeft() + 1;
             $operator     = "+";
             $greater      = $parentNode->getLeft() + 1;
@@ -968,18 +973,27 @@ class VSBinaryTree extends VSModelBackend
                 array($this->_primaryKey => $node->getId())
             );
             if ($result === false) {
-                throw new VSException(__METHOD__ . " - An error ooccur while updating new parent id");
+                throw new VSException(__METHOD__ . " - An error occur while updating new parent id");
             }
         } else {
             $childAtIndexId = $this->_getChildAtIndex($parentId, $index);
-            // Getting number of children
-            $numberOfChildren = $this->_getSize($parentId)-1;
-            if($index >= ($numberOfChildren-1)) {
+            $referNode = $this->_getNode($childAtIndexId);
+            // Moving right/down
+            if($node->getLeft() < $referNode->getLeft()) {
                 $this->_moveAfter($nodeId,$childAtIndexId);
             }
             else {
+                // Moving left/up
                 $this->_moveBefore($nodeId, $childAtIndexId);
             }
+            // Getting number of children
+            // $numberOfChildren = $this->_countChildren($parentId);//$this->_getSize($parentId)-1;
+            // if($index >= ($numberOfChildren-1)) {
+
+            // }
+            // else {
+
+            // }
         }
 
         return true;
