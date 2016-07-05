@@ -84,17 +84,6 @@ class VSCategoryModel extends VSCategory
         return $this->_getDescendants($id);
     }
 
-    public function getPath($id)
-    {
-        try {
-            return $this->_getPath($id);
-        } catch (VSException $e) {
-            VSDebug::logError($e->message());
-
-            return array();
-        }
-    }
-
     public function getItemCategories($object, $itemId = 0)
     {
         if (empty($itemId)) {
@@ -364,13 +353,7 @@ class VSCategoryModel extends VSCategory
         return $categories;
     }
 
-    private function __uploadImage()
-    {
-        $imagePath = VSImage::upload('category_data_image', VS_UPLOAD_PATH . 'category' . DS . VSDatetime::getNowPath() . DS);
-        return $imagePath;
-    }
-
-    public function add($data = array())
+    public function add($data = array(), $addPath = true)
     {
         $item = clone $this->_entity->init($data);
         // Begin transaction
@@ -384,7 +367,9 @@ class VSCategoryModel extends VSCategory
 
         $this->_entity->setId($id);
 
-        VSModel::getInstance()->load('Path')->addPath($this->_entity);
+        if ($addPath) {
+            VSModel::getInstance()->load('Path')->addPath($this->_entity);
+        }
 
         // Add category data
         if ($this->dataSetting) {

@@ -27,9 +27,10 @@ class VSAdminBackendController extends VSControllerBackend
         $this->modelPasswordResets = VSModel::getInstance()->load($this->model, 'VSPasswordResetModel');
     }
 
-    public function switchMode() {
+    public function switchMode()
+    {
         $mode = $this->request->get('mode');
-        $url = $this->request->get('url');
+        $url  = $this->request->get('url');
 
         VSAdmin::getInstance()->getAuthenticatedAdmin()->setMode($mode);
 
@@ -171,10 +172,11 @@ class VSAdminBackendController extends VSControllerBackend
         $languages = $this->__getLanguages();
 
         $this->view->make(array(
-            'list'      => $list,
-            'groups'    => $groups,
-            'roles'     => $roles,
-            'languages' => $languages,
+            'list'         => $list,
+            'groups'       => $groups,
+            'roles'        => $roles,
+            'languages'    => $languages,
+            'adminLogined' => VSAdmin::getInstance()->getAuthenticatedAdmin(),
         ));
     }
 

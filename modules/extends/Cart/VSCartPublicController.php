@@ -1,0 +1,130 @@
+<?php
+/**
+ * Class VSCartPublicController
+ */
+
+class VSCartPublicController extends VSControllerPublic
+{
+    private static $__instance = null;
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->modelProduct = VSModel::getInstance()->load('Product');
+    }
+
+    public function index()
+    {
+        $cart            = VSCart::get();
+        $listProduct     = $this->modelProduct->getByIds(array_keys($cart));
+        $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
+        $cartTotalPrice  = 0;
+
+        foreach ($cart as $productId => $productAmount) {
+            $cartTotalPrice += ($listProduct[$productId]->getPrice() * $productAmount);
+        }
+
+        $this->view->make(array(
+            'cart'            => $cart,
+            'cartTotalPrice'  => $cartTotalPrice,
+            'listProduct'     => $listProduct,
+            'listProductImgs' => $listProductImgs,
+        ));
+    }
+
+    public function add()
+    {
+        $productId = intval(VSRequest::vs(2));
+
+        try {
+            $product = $this->modelProduct->getItem($productId);
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+            $this->setErrors($this->lang->t('cart_add_product_fail', 'Thêm sản phẩm vào giỏ hàng thất bại.'));
+            VSRedirect::to(VSRequest::referrer());
+        }
+
+        $amount = VSRequest::vs(3) ? intval(VSRequest::vs(3)) : 1;
+        $cart   = VSCart::get();
+
+        if (array_key_exists($productId, $cart)) {
+            $cart[$productId] += $amount;
+        } else {
+            $cart[$productId] = $amount;
+        }
+
+        VSCart::set($cart);
+
+        if ($amount == 1) {
+            VSRedirect::to(VSRequest::vs(0));
+        }
+
+        $this->setMessage($this->lang->t('cart_add_product_success', 'Thêm sản phẩm vào giỏ hàng thành công.'));
+        VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function remove()
+    {
+        $productId = intval(VSRequest::vs(2));
+
+        try {
+            $product = $this->modelProduct->getItem($productId);
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+            $this->setErrors($this->lang->t('cart_remove_product_fail', 'Xóa sản phẩm khỏi giỏ hàng thất bại.'));
+            VSRedirect::to(VSRequest::vs(0));
+        }
+
+        $cart = VSCart::get();
+
+        if (array_key_exists($productId, $cart)) {
+            unset($cart[$productId]);
+        }
+
+        VSCart::set($cart);
+
+        if (!empty($cart)) {
+            $this->setMessage($this->lang->t('cart_remove_product_success', 'Xóa sản phẩm khỏi giỏ hàng thành công.'));
+        }
+
+        VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function postUpdateAmount()
+    {
+        $postData = $this->request->post();
+
+        if (isset($postData['hd_product_id']) && !empty($postData['hd_product_id'])) {
+            $cart = VSCart::get();
+
+            foreach ($postData['hd_product_id'] as $k => $productId) {
+                if (isset($postData['product_amount'][$k]) && empty($postData['product_amount'][$k])) {
+                    $postData['product_amount'][$k] = 1;
+                }
+
+                if (array_key_exists($productId, $cart) && isset($postData['product_amount'][$k])) {
+                    $cart[$productId] = $postData['product_amount'][$k];
+                }
+            }
+
+            VSCart::set($cart);
+
+            $this->setMessage($this->lang->t('cart_update_product_amount_success', "Cập nhập số lượng sản phẩm trong giỏ hàng thành công."));
+        }
+
+        VSRedirect::to(VSRequest::vs(0));
+    }
+}

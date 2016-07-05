@@ -1,6 +1,6 @@
 <header class="main-header">
     <!-- Logo -->
-    <a href="{{ BASE_URL }}" class="logo">
+    <a href="{{ BASE_URL }}" class="logo" target="_blank">
         <!-- mini logo for sidebar mini 50x50 pixels -->
         <span class="logo-mini">VCMS</span>
         <!-- logo for regular state and mobile devices -->

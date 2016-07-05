@@ -13,16 +13,19 @@
 		}
 	</style>
 {% endblock custom_css %}
+
 {% block body %}
 <div class="col-md-12">
 	<div class="box">
 		<div class="box-header with-border">
 			<div class="row">
+				{% if not searching %}
 				<div class="col-md-7 col-sm-7">
 					<form id="form_upload_files" method="post" action="{{ MODULE_URL }}upload/{{ indexFolder.getId }}/{{ PARAM_URL }}" enctype="multipart/form-data">
 						{% include 'File/form_upload.tpl' %}
 					</form>
 				</div>
+				{% endif %}
 				<div class="col-md-5 col-sm-5">
 					<form id="form_popup_search_file" method="post" action="{{ MODULE_URL }}search/{{ PARAM_URL }}">
 						{% include 'File/form_search.tpl' %}
@@ -39,16 +42,16 @@
 	<div class="box box-info">
         <div class="box-header with-border">
 			<div id="sticker" class="input-group">
-				{% if FILE_DATA_LIMIT > 1 or CALL_FROM != 'form' %}
+				{% if FILE_DATA_LIMIT > 1 %}
 					<span class="input-group-addon">
 						<input id="chkAllFile" name="chkAll" class="chkAllFile" type="checkbox">
 					</span>
 				{% endif %}
 				<span class="input-group-btn">
-					{% if CALL_FROM == 'form' %}
-						<button id="btn_select_file" type="button" class="btn btn-warning" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}" data-img-url="{{ file.getImageUrl }}">
+					{% if CALL_FROM in ['rte', 'form'] %}
+						<button id="btn_select_file" type="button" class="btn btn-warning" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}">
 							<i class="fa fa-check"></i>
-						</button>
+						</button> data-img-url="{{ file.getImageUrl }}"
 					{% endif %}
 	                {#<button name="action_multi_copy" class="btn btn-info" type="submit" value="1" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_copy_title', "Sao chép file") }}">
 	                	<i class="fa fa-copy"></i> {{ LANG.t(REQUEST.vs(0) ~ '_button_copy', "Sao chép") }}
@@ -74,11 +77,21 @@
 					<th>{{ LANG.t('global_date', 'Date') }}</th>
 					<th style="width: 200px">{{ LANG.t('global_action', 'Action') }}</th>
 				</tr>
-				{% if not isRoot %}
+				{% if not isRoot and not searching %}
 					<tr>
 						<td></td>
 						<td colspan="6">
 							<a href="{{ MODULE_URL }}index/folder/{{ indexFolder.getParentId }}/{{ PARAM_URL }}" style="display: block" title="{{ LANG.t('global_back', 'Quay lại') }}">
+								<i class="fa fa-long-arrow-left fa-3x"></i>
+							</a>
+						</td>
+					</tr>
+				{% endif %}
+				{% if searching %}
+					<tr>
+						<td></td>
+						<td colspan="6">
+							<a href="{{ MODULE_URL }}index/{{ PARAM_URL }}" style="display: block" title="{{ LANG.t('global_back', 'Quay lại') }}">
 								<i class="fa fa-long-arrow-left fa-3x"></i>
 							</a>
 						</td>
@@ -120,10 +133,10 @@
 				{% for file in items %}
 					<tr>
 						<td>
-							{% if FILE_DATA_LIMIT > 1 or CALL_FROM != 'form' %}
-								<input name="chkId[]" class="chkFile" type="checkbox" value="{{ file.getId }}">
+							{% if CALL_FROM == 'rte' or FILE_DATA_LIMIT == 1 %}
+								<input name="chkId" class="chkFile" type="radio" value="{{ file.getId }}" data-img-url="{{ file.getImageUrl }}">
 							{% else %}
-								<input name="chkId" class="chkFile" type="radio" value="{{ file.getId }}">
+								<input name="chkId[]" class="chkFile" type="checkbox" value="{{ file.getId }}">
 							{% endif %}
 						</td>
 						<td class="file_image">

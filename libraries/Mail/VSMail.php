@@ -7,13 +7,14 @@
 
 require_once VS_VENDOR_PATH . 'PHPMailer' . DS . 'PHPMailerAutoload' . PHP_EXT;
 
-class VSMail
+class VSMail// implements VSInterfaceLibrary
+
 {
     /**
      * @var int $_wrap
      */
-    protected $_wrap = 78;
-    private static $__instance  = null;
+    protected $_wrap           = 78;
+    private static $__instance = null;
     /**
      * @var array $_to
      */
@@ -64,10 +65,26 @@ class VSMail
 
         return self::$__instance;
     }
+
     public function __construct()
     {
         $this->reset();
+        // $this->autoLoader();
     }
+
+    /*public function autoLoader()
+    {
+    $vendors = array(
+    'PHPMailer' => VS_VENDOR_PATH . 'PHPMailer' . DS . 'PHPMailerAutoload' . PHP_EXT,
+    );
+
+    spl_autoload_register(function ($name) use ($vendors) {
+    if (isset($vendors[$name])) {
+    require_once $vendors[$name];
+    return;
+    }
+    });
+    }*/
 
     /**
      * reset

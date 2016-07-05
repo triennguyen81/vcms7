@@ -10,6 +10,8 @@ class VSProductModel extends VSModelBackend
     protected $_primaryKey        = 'products_id';
     protected $_fieldPrefix       = 'products_';
     protected $_multipleCategory  = true;
+    private $__cateObjTable       = TABLE_PREFIX . 'categories_objects';
+    private $__cateObjFieldPrefix = "categories_objects_";
     private $__objectsTableName   = TABLE_PREFIX . 'products_objects';
     private $__objectsFieldPrefix = 'products_objects_';
     private $__data               = array();
@@ -81,6 +83,45 @@ class VSProductModel extends VSModelBackend
         $labelIds = $data[$this->_fieldPrefix . 'labels'];
         $this->__addLabels($id, $labelIds);
 
+        $this->end();
+
+        return true;
+    }
+
+    public function deleteObject($object, $itemId, $listProductIds = array())
+    {
+        if (empty($object) || empty($itemId)) {
+            VSDebug::logError('Remove product object error: object or itemId is empty.');
+            return;
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $itemId     = intval($itemId);
+
+        // Beginning transaction
+        $this->start();
+
+        // First deleting current relationship
+        $deleteSql = 'DELETE FROM `' . $this->__objectsTableName . '` WHERE ' .
+        $this->__objectsFieldPrefix . "object_type = '$moduleName' " .
+        'AND ' . $this->__objectsFieldPrefix . "item_id = $itemId " .
+            (empty($listProductIds) ? '' : 'AND ' . $this->__objectsFieldPrefix . $this->_primaryKey . ' IN(' . implode(',', $listProductIds) . ')');
+
+        $result = $this->query($deleteSql, array($moduleName, $itemId));
+        if ($result === false) {
+            $this->back();
+            VSDebug::logError('Remove product object error: SQL: ' . $deleteSql);
+            return $result;
+        }
+
+        // End transaction
         $this->end();
 
         return true;
@@ -189,6 +230,61 @@ class VSProductModel extends VSModelBackend
         return $data;
     }
 
+    public function countByCategory($categoryId = 0)
+    {
+        if (empty($categoryId)) {
+            VSDebug::logError('Count product by cateogry error: category id is empty.');
+            return array();
+        }
+
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+
+        $sql = 'SELECT count(p.' . $this->_primaryKey . ') FROM ' . $this->_tableName . ' p ' .
+        'LEFT JOIN ' . $this->__cateObjTable . ' co ' .
+        'ON co.' . $this->__cateObjFieldPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+        'AND co.' . $this->__cateObjFieldPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
+        'WHERE co.' . $this->__cateObjFieldPrefix . 'categories_id=' . intval($categoryId);
+
+        $result = $this->query($sql);
+
+        return $result[0][$this->_primaryKey];
+    }
+
+    public function getByCategory($categoryId = 0, $pageSize = '')
+    {
+        if (empty($categoryId)) {
+            VSDebug::logError('Get product by cateogry error: category id is empty.');
+            return array();
+        }
+
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+
+        $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
+        'LEFT JOIN ' . $this->__cateObjTable . ' co ' .
+        'ON co.' . $this->__cateObjFieldPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+        'AND co.' . $this->__cateObjFieldPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
+        'WHERE co.' . $this->__cateObjFieldPrefix . 'categories_id=' . intval($categoryId);
+
+        if ($pageSize === '') {
+            $pageSize = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
+        }
+
+        $list = $this->getPagingByCustomSQL($sql, $pageSize);
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $this->_items[$item->getId()] = $item;
+            $data[$item->getId()]         = $item;
+        }
+
+        $categoryObjectModel->addCategoriesToItems($data, $categoryModel->getModuleCategories(VSRequest::vs(0)));
+
+        return $data;
+    }
+
     public function getItem($id = 0, $reload = false)
     {
         $item   = parent::getItem($id, $reload);
@@ -199,23 +295,65 @@ class VSProductModel extends VSModelBackend
         return $item;
     }
 
-    public function getAll($active = false)
+    public function getAll($dataFilter = array())
     {
+        if (isset($dataFilter['category'])) {
+            if (is_numeric($dataFilter['category'])) {
+                return $this->getByCategory($dataFilter['category']);
+            }
+        }
+
         $elements = array();
-        $where    = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
-        if ($active) {
-            $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
+        // Get categories
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+
+        /**
+         * Determine condition
+         */
+        $requestModule = VSRequest::vs(0);
+        $where         = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
+            $where[$this->_fieldPrefix . 'virtual'] = $requestModule;
+
         }
         $elements['where'] = $where;
 
-        $data = $this->getPaging($elements);
-        foreach ($data as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->__data[$item->getId()] = $item;
+        /**
+         * For sorting
+         */
+        $orderBy = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        $sc      = '';
+        if (!empty($dataFilter['sort'])) {
+            if ($this->_entity->hasField($dataFilter['sort'])) {
+                $orderBy = $this->_fieldPrefix . $dataFilter['sort'];
+            }
+
+            $order = strtoupper(empty($dataFilter['order']) ? " DESC" : $dataFilter['order']);
+            if ($order == 'DESC') {
+                $sc = ' DESC';
+            } else {
+                $sc = ' ASC';
+            }
         }
 
-        return $this->__data;
+        $elements['order']    = $orderBy . $sc;
+        $elements['pagesize'] = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
+
+        $list = $this->getPaging($elements);
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $this->_items[$item->getId()] = $item;
+            $data[$item->getId()]         = $item;
+        }
+
+        $categoryObjectModel->addCategoriesToItems($data, $categoryModel->getModuleCategories($requestModule));
+
+        return $data;
     }
+
     public function getIdProduct($categoryId = '', $limit = '')
     {
         $orderlimit = "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,' . $limit;
@@ -230,6 +368,7 @@ class VSProductModel extends VSModelBackend
         }
         return $productIds;
     }
+
     public function getRecent($categoryId = 0, $limit = 15)
     {
         if (empty($limit)) {

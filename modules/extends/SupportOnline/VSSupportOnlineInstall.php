@@ -50,6 +50,8 @@ class VSSupportonlineInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('email')->setVarchar(128)->addComment('Địa chỉ email')
             ->addColumn('skype')->setVarchar(50)->addComment('Tài khoản Skype')
             ->addColumn('yahoo')->setVarchar(50)->addComment('Tài khoản Yahoo')
+            ->addColumn('zalo')->setVarchar(50)->addComment('Tài khoản Zalo')
+            ->addColumn('viber')->setVarchar(50)->addComment('Tài khoản Viber')
             ->addColumn('order')->setSmallInt(6)->defaultValue(1)->addComment('Thứ tự hiển thị tài khoản')
             ->addStatus()
         ;
@@ -69,14 +71,15 @@ class VSSupportonlineInstall extends VSInstaller implements VSInstallerInterface
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
     }
 
-    public function createData() {
+    public function createData()
+    {
         $virtualModel = VSModel::getInstance()->load('Virtual');
         $virtualModel->add(array(
-            'virtuals_name' => "Bộ phận hỗ trợ",
-            'virtuals_into' => "Chức năng phân chia nhóm/bộ phận hỗ trợ trực tuyến",
-            'virtuals_class' => "spdepartment",
+            'virtuals_name'         => "Bộ phận hỗ trợ",
+            'virtuals_into'         => "Chức năng phân chia nhóm/bộ phận hỗ trợ trực tuyến",
+            'virtuals_class'        => "spdepartment",
             'virtuals_parent_class' => "Label",
-            'virtuals_status' => 1
-        ),false);
+            'virtuals_status'       => 1,
+        ), false);
     }
 }

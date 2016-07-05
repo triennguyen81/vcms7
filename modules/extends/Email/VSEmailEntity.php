@@ -3,8 +3,17 @@
  * Class VSEmailEntity
  */
 
-class VSEmailEntity extends VSEntity {
+class VSEmailEntity extends VSEntity
+{
 
-    public function __construct()  {
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+
+    public function __construct()
+    {
+
     }
+
 }

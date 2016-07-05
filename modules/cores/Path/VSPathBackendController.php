@@ -109,6 +109,7 @@ class VSPathBackendController extends VSControllerBackend
         $list        = $this->model->getAllByReal($real);
         $inputReal   = VSSession::get('path_input_real');
         $inputAlias  = VSSession::get('path_input_alias');
+        // ddd($real, $alias, $destination, $newInput, $inputReal, $inputAlias);
 
         if ($destination == 'new') {
             if (empty($newInput)) {

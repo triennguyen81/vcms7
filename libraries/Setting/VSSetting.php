@@ -13,6 +13,8 @@ class VSSetting extends VSModelBackend
     private static $__settings    = array();
     private static $__instance    = null;
     private static $__settingPath = VS_CONFIG_PATH . 'setting' . DS;
+    const TYPE_ROOT               = 1;
+    const TYPE_ADMIN              = 2;
 
     /**
      * getInstance
@@ -169,6 +171,28 @@ class VSSetting extends VSModelBackend
         }
     }
 
+    public function getByGroup($groupId, $type = self::TYPE_ADMIN)
+    {
+        if (empty($groupId)) {
+            return array();
+        }
+
+        $list = $this->get(
+            array(),
+            array(
+                $this->_fieldPrefix . 'setting_groups_id' => $groupId,
+                $this->_fieldPrefix . 'type'              => $type,
+            )
+        );
+        $data = array();
+
+        foreach ($list as $v) {
+            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
+        }
+
+        return $data;
+    }
+
     public function getAll($groupId, $fieldsOptimize = 1)
     {
         if (empty($groupId)) {
@@ -275,6 +299,21 @@ class VSSetting extends VSModelBackend
 
         if (isset($item[0][$this->_primaryKey]) && !empty($item[0][$this->_primaryKey])) {
             return $item[0][$this->_primaryKey];
+        }
+
+        return false;
+    }
+
+    public function getByKey($key)
+    {
+        $key  = VSString::filterDataKey($key);
+        $item = $this->first(
+            array(),
+            array($this->_fieldPrefix . 'key' => $key)
+        );
+
+        if ($item[$this->_primaryKey]) {
+            return clone $this->_entity->init($item);
         }
 
         return false;

@@ -71,5 +71,5 @@ if ($adminLoginStatus === true) {
     }
 }
 
-// echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
+//echo "Controller: " . $controllerName . " - Action: " . $actionName;exit();
 VSController::getInstance()->load($controllerName, $actionName);

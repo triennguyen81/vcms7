@@ -1,3 +1,4 @@
+
 <?php
 /**
  * Class VSModelBackend
@@ -56,7 +57,9 @@ class VSModelBackend extends VSModel
         }
 
         $this->_entity->init($data);
+
         $this->start();
+
         $itemId = $this->insert($this->_entity->getMappingData());
 
         if (!$itemId) {
@@ -67,7 +70,7 @@ class VSModelBackend extends VSModel
         $this->_entity->setId($itemId);
 
         // Processing categories
-        if ($this->_entity->hasMultipleCategories()) {
+        if ($this->_entity->hasMultipleCategories() && isset($data[$this->_fieldPrefix . 'categories'])) {
             try {
                 $categoryModel = VSModel::getInstance()->load('Category');
                 $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
@@ -155,7 +158,7 @@ class VSModelBackend extends VSModel
 
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
         if ($result === false) {
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
+            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật trạng thái của đối tượng", 'global_update_item_status_error');
         }
         return true;
     }

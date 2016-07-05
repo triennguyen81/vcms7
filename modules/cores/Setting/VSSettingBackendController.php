@@ -27,6 +27,9 @@ class VSSettingBackendController extends VSControllerBackend
 
         $this->model      = VSSetting::getInstance();
         $this->groupModel = VSSettingGroup::getInstance();
+
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý cấu hình'), $link);
     }
 
     public function index()
@@ -54,6 +57,8 @@ class VSSettingBackendController extends VSControllerBackend
         $this->view->render('Setting/form_setting', array(
             'groupId'   => intval(VSRequest::vs(2)),
             'treeGroup' => $this->groupModel->getTree(),
+            'typeRoot'  => VSSetting::TYPE_ROOT,
+            'typeAdmin' => VSSetting::TYPE_ADMIN,
         ));
     }
 
@@ -64,6 +69,8 @@ class VSSettingBackendController extends VSControllerBackend
         $this->view->render('Setting/form_setting', array(
             'setting'   => $this->model->findById($id),
             'treeGroup' => $this->groupModel->getTree(),
+            'typeRoot'  => VSSetting::TYPE_ROOT,
+            'typeAdmin' => VSSetting::TYPE_ADMIN,
         ));
     }
 
@@ -119,11 +126,15 @@ class VSSettingBackendController extends VSControllerBackend
         $id  = VSRequest::vs(2);
         $url = VSRequest::vs(0) . ($id ? "/edit/$id" : '/add');
 
+        $this->validate->filterRules(array(
+            'settings_value' => 'html_purifier',
+        ));
+
         $postData = $this->validate->run($this->request->post(), array(
             'settings_key'   => 'required',
             'settings_value' => 'required',
             'settings_title' => 'required',
-        ));
+        ), false);
 
         if ($postData === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -294,6 +305,40 @@ class VSSettingBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0));
     }
 
+    public function postUpdate()
+    {
+        $group = $this->groupModel->getByKey(VSString::filterDataKey(VSRequest::vs(2)));
+
+        if ($group === false) {
+            parent::processCall($method, $args);
+            return;
+        }
+
+        foreach (VSRequest::post() as $key => $value) {
+            if ($item = $this->model->getByKey($key)) {
+                switch ($item->getFieldType()) {
+                    case 'rte':
+                        $value = VSString::htmlEncode(VSValidate::filterHTML($value));
+                        break;
+                    case 'number':
+                    case 'boolean':
+                        $value = intval($value);
+                        break;
+                    default:
+                        $value = strip_tags($value);
+                }
+
+                if ($this->model->updateSingle($key, $value)) {
+                    $this->model->updateCacheFile($key, $value);
+                }
+            }
+        }
+
+        $this->setMessage($this->lang->t(VSRequest::vs(0) . '_update_success', 'Cập nhật cấu hình thành công'));
+
+        VSRedirect::to(VSRequest::vs(0) . SLASH . $group->getKey());
+    }
+
     public function postUpdateSingle()
     {
         $key   = $this->request->post('key');
@@ -301,9 +346,15 @@ class VSSettingBackendController extends VSControllerBackend
 
         if ($this->model->updateSingle($key, $value)) {
             $this->model->updateCacheFile($key, $value);
-            echo 'true';
+            VSJson::response(array(
+                'result' => 1,
+                'msg'    => $this->lang->t(VSRequest::vs(0) . '_update_success', 'Cập nhật cấu hình thành công'),
+            ));
         } else {
-            echo $this->lang->t(VSRequest::vs(0) . '_update_error', "Cập nhật cấu hình thất bại");
+            VSJson::response(array(
+                'result' => 0,
+                'msg'    => $this->lang->t(VSRequest::vs(0) . '_update_error', "Cập nhật cấu hình thất bại"),
+            ));
         }
     }
 
@@ -333,5 +384,41 @@ class VSSettingBackendController extends VSControllerBackend
         }
 
         VSRedirect::to(VSRequest::getVSBack());
+    }
+
+    public function processCall($method, $args)
+    {
+        $key   = VSString::filterDataKey($method);
+        $group = $this->groupModel->getByKey($key);
+
+        if ($group === false) {
+            parent::processCall($method, $args);
+            return;
+        }
+
+        $treeGroup  = $this->groupModel->getTree();
+        $firstGroup = $treeGroup[$group->getId()];
+
+        if (isset($firstGroup['setting_groups_id']) && !empty($firstGroup['setting_groups_id'])) {
+            $firstGroup['list_settings'] = $this->model->getByGroup($firstGroup['setting_groups_id']);
+
+            foreach ($firstGroup['list_groups_lv2'] as $k => $v) {
+                $firstGroup['list_groups_lv2'][$k]['list_settings'] = $this->model->getByGroup($v['setting_groups_id']);
+            }
+        }
+
+        $this->view->clearNav();
+
+        // Check if module is installed
+        $moduleModel  = VSModel::getInstance()->load('Module');
+        $virtualModel = VSModel::getInstance()->load('Virtual');
+        if ($moduleModel->checkInstall($key) || $virtualModel->hasModule($key)) {
+            $this->view->addNav($this->lang->t("{$key}_setting_header", "Quản lý $key"), $key);
+            $this->view->addNav($this->lang->t('global_setting', 'Cấu hình'));
+        }
+
+        $this->view->render('Setting/group', array(
+            'firstGroup' => $firstGroup,
+        ));
     }
 }

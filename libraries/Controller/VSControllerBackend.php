@@ -1,3 +1,4 @@
+
 <?php
 /**
  * Class VSControllerBackend
@@ -28,12 +29,12 @@ class VSControllerBackend extends VSController
         $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
         $this->lang  = VSLanguageBackend::getInstance();
 
-        $this->view = VSView::getInstance($this);
+        $this->view = VSView::getInstance($this, VS_ADMIN_THEME_PATH, VS_ADMIN_CACHE_PATH);
         $this->view->addGlobal('BASE_ADMIN', BASE_ADMIN);
         $this->view->addGlobal('ADMIN_THEME_URL', BASE_URL . 'themes/admin/');
         // Public theme url
-        $publicTheme     = $this->setting->s('global_public_theme', 'public');
-        $publicThemeUrl  = BASE_URL . 'themes/' . $publicTheme . '/';
+        $publicTheme    = $this->setting->s('global_public_theme', 'public');
+        $publicThemeUrl = BASE_URL . 'themes/' . $publicTheme . '/';
         $this->view->addGlobal('PUBLIC_THEME_URL', $publicThemeUrl);
 
         $this->view->addGlobal('LANG', $this->lang);
@@ -130,13 +131,17 @@ class VSControllerBackend extends VSController
     private function __setStatus($status = 0)
     {
         $itemId = $this->request->get('item_id');
+        $result = array(
+            'error_msg' => '',
+        );
 
         try {
             $this->model->setStatus($itemId, $status);
-            echo 'true';
         } catch (VSException $e) {
-            echo $e->message();
+            $result['error_msg'] = $e->message();
         }
+
+        VSJson::response($result);
     }
 
     public function index()
@@ -173,5 +178,17 @@ class VSControllerBackend extends VSController
 
         echo $newSlug;
         exit;
+    }
+
+    public function __call($method, $args)
+    {
+        return $this->processCall($method, $args);
+    }
+
+    public function processCall($method, $args)
+    {
+        if (!method_exists($this, $method)) {
+            $this->view->render('Error/404');
+        }
     }
 }

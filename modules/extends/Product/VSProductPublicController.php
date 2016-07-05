@@ -29,8 +29,9 @@ class VSProductPublicController extends VSControllerPublic
     {
         parent::__construct();
 
-        $this->model         = VSModel::getInstance()->load("Product");
-        $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        $this->model         = VSModel::getInstance()->load($this);
+        $this->modelBackend  = VSModel::getInstance()->load($this, '', '', false);
+        $this->categoryModel = VSModel::getInstance()->load('Category');
         $this->modelLabel    = VSModel::getInstance()->load('Label');
         $this->modelFile     = VSFile::getInstance();
 
@@ -42,39 +43,36 @@ class VSProductPublicController extends VSControllerPublic
 
     public function index()
     {
-        $newests    = $this->model->getProductByLabel('Product', 6);
-        $promotions = $this->model->getProductByLabel('Product', 5);
-        $sales      = $this->model->getProductByLabel('Product', 7);
-        $keys       = array_merge(array_keys($newests), array_keys($promotions), array_keys($sales));
-        $listFiles  = $this->modelFile->getRepresentative('product', $keys);
+        $listProduct      = $this->model->getAll();
+        $listFilesProduct = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
+        $titleTagSuffix   = VSRequest::get('page') ? ' - ' . $this->lang->t('global_page', 'trang') . VSRequest::get('page') : '';
 
-        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_public_nav"));
-        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_public_nav"));
-        $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Sản phẩm'));
-        $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'sản phẩm, san pham, shop online'));
+        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_page_title", 'Sản phẩm'));
+        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_page_title_tag", 'Sản phẩm') . $titleTagSuffix);
+        $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_meta_description', 'Sản phẩm'));
+        $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_meta_keyword', 'sản phẩm, san pham, shop online'));
         $this->view->make(array(
-            'newests'    => $newests,
-            'promotions' => $promotions,
-            'sales'      => $sales,
-            'listFiles'  => $listFiles,
+            'listProduct'      => $listProduct,
+            'listFilesProduct' => $listFilesProduct,
+            'paging'           => $this->model->getPagingElements(),
         ));
     }
 
     public function category()
     {
-        $id       = intval($this->request->vs(2));
-        $category = $this->categoryModel->getItem($id);
+        $id = intval($this->request->vs(2));
 
-        if (!$category->getId()) {
-            VSRedirect::to(VSRequest::vs(0));
+        try {
+            $category = $this->categoryModel->getItem($id);
+        } catch (VSException $e) {
+            $controller->error404();
         }
 
         $catePath = $this->categoryModel->getPath($id);
 
-        $this->view->setTitle($category->getTitle());
-        $this->view->setTitleTag($category->getTitleTag());
-        $this->view->setMetaDescription($category->getDescription());
-        $this->view->setMetaKeyword($category->getKeyword());
+        // $this->view->setTitleTag($category->getTitleTag() . $this->lang->t('global_title_tag_suffix', ' | Vina Rèm'));
+        // $this->view->setMetaDescription($category->getDescription());
+        // $this->view->setMetaKeyword($category->getKeyword());
         $this->view->addGlobal('pageCategory', $category);
 
         if (count($catePath) > 1) {
@@ -86,7 +84,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->addNav($c->getTitle(), $c->getPath());
         }
 
-        if ($this->model->hasMultipleCategories() || $category->isLeaf()) {
+        if ($category->isLeaf()) {
             $products  = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_category_limit', 24));
             $listFiles = VSFile::getInstance()->getRepresentative('Product', array_keys($products));
         } else {
@@ -105,17 +103,21 @@ class VSProductPublicController extends VSControllerPublic
 
     public function detail()
     {
-        $id = $this->request->vs(2);
+        $id = intval($this->request->vs(2));
 
         try {
-            $data            = $this->model->getItem($id);
-            $listCate        = $data->getCategories();
+            $data = $this->model->getItem($id);
+        } catch (VSException $e) {
+            $this->error404();
+        }
+
+        try {
+            $listCate        = $this->categoryModel->getItemCategories($this, $id);
             $cate            = end($listCate);
             $catePath        = $this->categoryModel->getPath($cate->getId());
-            $relatedProducts = $this->model->getByCategory(array($cate->getId()), 10, $id);
-            $ids             = array_merge(array_keys($relatedProducts), array($id));
-            $listFiles       = VSFile::getInstance()->getRepresentative('product', $ids);
-            $listMadeIn      = $this->modelLabel->getLabelChildren(10); // Label xuat xu
+            $relatedProducts = $this->model->getByCategory(array($cate->getId()), VSSetting::s('product_related_limit', 24), $id);
+            $modelFile       = VSFile::getInstance();
+            $listFiles       = $modelFile->getRepresentative('Product', array_merge(array_keys($relatedProducts), array($id)));
 
             if (count($catePath) > 1) {
                 array_shift($catePath);
@@ -125,14 +127,15 @@ class VSProductPublicController extends VSControllerPublic
                 $this->view->addNav($c->getTitle(), $c->getPath());
             }
 
+            $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
             $this->view->setMetaDescription($data->getMetaDescription());
-            $this->view->setMetaKeyword($data->getMetaKeyword());
+            $this->view->setMetaKeyword($data->getMetaKeyword() ? $data->getMetaKeyword() : $data->getTitle());
             $this->view->addGlobal('pageCategory', $cate);
             $this->view->make(array(
                 'data'            => $data,
                 'listFiles'       => $listFiles,
+                'productFiles'    => $modelFile->getDataByListIds('Product', $id),
                 'relatedProducts' => $relatedProducts,
-                'listMadeIn'      => $listMadeIn,
             ));
 
         } catch (VSException $e) {
@@ -141,49 +144,42 @@ class VSProductPublicController extends VSControllerPublic
         }
     }
 
-    public function getRecent($categoryId = 0, $limit = 15)
+    public function addObject()
     {
+        $moduleName = VSModule::parse(VSRequest::vs(2));
+        $itemId     = VSRequest::vs(3);
+        $productId  = intval(VSRequest::vs(4));
 
-        if (empty($limit)) {
+        $listProductsObjects = $this->model->getByObject($moduleName, $itemId);
 
-            $limit = VSSetting::s('product_recent_limit', 15);
-
+        if (!array_key_exists($productId, $listProductsObjects)) {
+            if ($this->modelBackend->addObjects($moduleName, $itemId, array($productId))) {
+                $this->setMessage($this->lang->t('product_add_object_' . strtolower($moduleName), 'Đã thêm sản phẩm vào danh sách yêu thích.'));
+            }
         }
 
-        $limit = intval($limit);
-
-        $where = array(
-
-            $this->_fieldPrefix . 'lang'   => $this->__lang->getLanguage()->getCode(),
-
-            $this->_fieldPrefix . 'status' => 1,
-
-        );
-
-        // $categoryId = intval($categoryId);
-
-        // if(!empty($categoryId)) {
-
-        //     $where[$this->_fieldPrefix.'categories_id'] = $categoryId;
-
-        // }
-
-        $data = $this->get(array(), $where, "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,' . $limit);
-
-        $products = array();
-
-        foreach ($data as $k => $v) {
-
-            $item = clone $this->_entity->init($v);
-
-            $products[$item->getId()] = $item;
-
-        }
-
-        $this->_items = array_merge($products, $this->_items);
-
-        return $products;
-
+        VSRedirect::to(VSRequest::referrer());
     }
 
+    public function postSearch()
+    {
+        $kw = $this->request->post('kw');
+
+        if (strlen($kw) < 3) {
+            $this->setErrors($this->lang->t('global_search_keyword_length_error', 'Từ khóa tìm kiếm phải có chứa ít nhất là 3 ký tự.'));
+            VSRedirect::to('/');
+        }
+
+        $listProduct      = $this->model->search($kw);
+        $listFilesProduct = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
+
+        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_search_page_title_tag", 'Tìm sản phẩm'));
+        $this->view->addGlobal('productSearchKeyword', $kw);
+        $this->view->addNav($this->lang->t('product_search_page_title_tag', 'Tìm sản phẩm'));
+        $this->view->addNav($kw);
+        $this->view->render('Product/search', array(
+            'listProduct'      => $listProduct,
+            'listFilesProduct' => $listFilesProduct,
+        ));
+    }
 }

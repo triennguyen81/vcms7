@@ -200,22 +200,23 @@ class VSArticleModel extends VSModelBackend
          */
         $orderBy = "";
         $sc      = "";
-        if (!empty($dataFilter['sort'])) {
+        if (empty($dataFilter['sort'])) {
+            $elements['order'] = $this->_fieldPrefix . 'order DESC,'
+            . $this->_fieldPrefix . 'published_at DESC';
+        } else {
             if ($this->_entity->hasField($dataFilter['sort'])) {
                 $orderBy = $this->_fieldPrefix . $dataFilter['sort'];
             } else {
                 $orderBy = $this->_fieldPrefix . 'published_at';
             }
 
-            $order = strtoupper(empty($dataFilter['order']) ? " DESC" : $dataFilter['order']);
-            if ($order == "DESC") {
-                $sc = " DESC";
-            } else {
-                $sc = " ASC";
+            $order = strtoupper(empty($dataFilter['order']) ? 'DESC' : $dataFilter['order']);
+            if ($order == 'DESC') {
+                $sc = ' DESC';
             }
-        }
 
-        $elements['order'] = $orderBy . $sc;
+            $elements['order'] = $orderBy . $sc;
+        }
 
         $data     = $this->getPaging($elements);
         $articles = array();
@@ -246,7 +247,8 @@ class VSArticleModel extends VSModelBackend
         "LEFT JOIN " . $this->_coTable . " co " .
         "ON co." . $this->_coPrefix . "item_id = a." . $this->_primaryKey . " " .
         "AND co." . $this->_coPrefix . "object_type=" . $this->doQuote('Article') . " " .
-        "WHERE co." . $this->_coPrefix . "categories_id=" . intval($id);
+        "WHERE co." . $this->_coPrefix . "categories_id=" . intval($id) . ' ' .
+        'ORDER BY a.' . $this->_fieldPrefix . 'order DESC,a.' . $this->_fieldPrefix . 'published_at DESC';
 
         $data = $this->getPagingByCustomSQL($sql);
 
@@ -259,5 +261,33 @@ class VSArticleModel extends VSModelBackend
         $categoryObjectModel->addCategoriesToItems($articles, $categories);
 
         return $articles;
+    }
+    public function getItemByObject($requestModule = array(), $limit = 1)
+    {
+        $virtual = array();
+        if (empty($requestModule)) {
+            return;
+        }
+        foreach ($requestModule as $request) {
+            $virtual[] = "'" . $request . "'";
+        }
+        $sql = "SELECT * FROM " . $this->_tableName .
+        " WHERE " . $this->_fieldPrefix . "status='1'" .
+        " AND " . $this->_fieldPrefix . "virtual in (" . implode(',', $virtual) . ")" .
+            " LIMIT 0," . $limit;
+        $data     = $this->query($sql);
+        $articles = array();
+        foreach ($data as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $articles[$item->getId()]     = $item;
+            $this->_items[$item->getId()] = $item;
+        }
+        return $articles;
+    }
+    public function insertView($id)
+    {
+
+        $sql    = "UPDATE vcms_articles SET `articles_view`=`articles_view` + 1 where `articles_id`=" . $id;
+        $result = $this->query($sql);
     }
 }

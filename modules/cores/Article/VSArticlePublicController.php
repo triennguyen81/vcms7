@@ -25,7 +25,9 @@ class VSArticlePublicController extends VSControllerPublic
     public function __construct()
     {
         parent::__construct();
-        $this->model         = VSModel::getInstance()->load($this);
+        $this->model        = VSModel::getInstance()->load($this);
+        $this->modelBackend = VSModelBackend::getInstance()->load('VSArticleModel');
+
         $this->modelFile     = VSFile::getInstance();
         $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
 
@@ -38,37 +40,33 @@ class VSArticlePublicController extends VSControllerPublic
         $item       = $this->model->getFirst(VSRequest::vs(0));
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
-        if ($item !== false && count($categories) == 1) {
-            VSRedirect::r301(VSRequest::vs(0) . '/detail/' . $item->getId());
-        }
+        /*if ($item !== false && count($categories) == 1) {
+        VSRedirect::r301(VSRequest::vs(0) . '/detail/' . $item->getId());
+        }*/
 
-        $recentArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))->getRecent(VSSetting::s('article_recent_limit', 10));
-        $listFiles      = VSFile::getInstance()->getRepresentative('article', array_keys($recentArticles));
+        $rootCate     = reset($categories);
+        $listArticles = $this->model->getByCategory(array($rootCate->getId()), VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 8));
+        $listFiles    = VSFile::getInstance()->getRepresentative('article', array_keys($listArticles));
 
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Bài viết'));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Bài viết'));
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Bài viết'));
         $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
         $this->view->render('Article/home', array(
-            "articles"    => $recentArticles,
+            "articles"    => $listArticles,
             "listFiles"   => $listFiles,
             "moduleTitle" => $this->view->getModuleTitle($this),
+            'paging'      => $this->model->getPagingElements(),
         ));
 
     }
 
     public function category()
     {
-        $id       = intval($this->request->vs(2));
-        $category = $this->categoryModel->getItem($id);
-
-        // Get articles
-        $articleIds = array();
-        $limit      = VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 8);
-        // $showCategory = VSSetting::s(VSRequest::vs(0) . '_list_show_category', 0);
-        $articles   = $this->model->getByCategory(array($id), $limit);
-        $articleIds = array_keys($articles);
-        $listFiles  = VSFile::getInstance()->getRepresentative('Article', $articleIds);
+        $id        = intval($this->request->vs(2));
+        $category  = $this->categoryModel->getItem($id);
+        $articles  = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 8));
+        $listFiles = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
 
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
@@ -86,16 +84,20 @@ class VSArticlePublicController extends VSControllerPublic
 
         try {
             // Getting item to view detail
+
             $data       = $this->model->getItem($id);
             $category   = current($data->getCategories());
             $articleIds = array($data->getId());
+
+            // $result=$this->modelBackend->updateField($id,'article_view',$data->getView()+1);
 
             // Getting related article
             if (VSSetting::s('article_show_related', 1)) {
                 $limit           = VSSetting::s('article_related_limit', 6);
                 $relatedArticles = $this->model->getSameCategory($data->getId(), false, $limit);
+                $articleIds      = array_merge(array_keys($relatedArticles), $articleIds);
+
                 $this->view->addGlobal('relatedArticles', $relatedArticles);
-                $articleIds = array_merge(array_keys($relatedArticles), $articleIds);
             }
 
             $arrData = array(
@@ -123,7 +125,7 @@ class VSArticlePublicController extends VSControllerPublic
             }
             $this->view->make($arrData);
         } catch (VSException $e) {
-            $this->setErrors($e->message());
+            VSDebug::logError($e->message());
             VSRedirect::to('/');
         }
     }

@@ -31,6 +31,22 @@ class VSCategoryObjectModel extends VSModelBackend
             $items[$coData[$this->_fieldPrefix.'item_id']]->addCategory($category);
         }
     }
+    public function getAllByCateObj($object_type="Product"){
+    
+        if(!$object_type)
+            return false;
+
+        $sql = "SELECT * FROM ".$this->_tableName.
+            " WHERE ".$this->_fieldPrefix."object_type = '".$object_type."'";
+        
+        $data = $this->query($sql);       
+
+        foreach ($data as $k => $v) {
+            $data['list'][$v[$this->_primaryKey]] = clone $this->_entity->init($v);
+        }
+        return $data['list'];
+       
+    }
 
     /**
      * GetInstance

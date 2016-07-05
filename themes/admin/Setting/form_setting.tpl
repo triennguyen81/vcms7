@@ -38,16 +38,31 @@
 	                    <input name="settings_key" class="form-control" id="settings_key" type="text" value="{{ setting.settings_key }}">
 	                </div>
 	                <div class="form-group">
+	                    <label for="settings_value">{% lang global_title = "Tiêu đề" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+	                    <input name="settings_title" class="form-control" id="settings_title" type="text" value="{{ setting.settings_title }}">
+	                </div>
+	                <div class="form-group">
+	                    <label for="settings_value">{% lang global_description = "Mô tả" %}</label>
+	                    <textarea name="settings_description" class="form-control" id="settings_description">{{ setting.settings_description }}</textarea>
+	                </div>
+	                <div class="form-group">
 	                    <label for="settings_value">{{ LANG.t(REQUEST.vs(0) ~ '_value', "Nội dung cấu hình") }} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
 	                    <textarea name="settings_value" class="form-control" id="settings_value">{{ setting.settings_value }}</textarea>
 	                </div>
 	                <div class="form-group">
-	                    <label for="settings_value">{% lang global_title = "Tiêu đề" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-	                    <input name="settings_title" class="form-control" id="settings_title" type="text" value="">
-	                </div>
-	                <div class="form-group">
-	                    <label for="settings_value">{% lang global_description = "Mô tả" %}</label>
-	                    <textarea name="settings_description" class="form-control" id="settings_description"></textarea>
+	                    <label for="settings_value">{{ LANG.t(REQUEST.vs(0) ~ '_type', "Loại cấu hình") }}</label>
+	                    <div class="radio" style="margin-top: 0">
+                            <label class="no-padding">
+                                <input type="radio" name="settings_type" value="{{ typeRoot }}"{{ setting.settings_type == typeRoot ? ' checked="checked"' }} class="minimal" />
+                                {% lang setting_root = "Root developer" %}
+                            </label>
+                        </div>
+                        <div class="radio">
+                            <label class="no-padding">
+                                <input type="radio" name="settings_type" value="{{ typeAdmin }}"{{ setting.settings_type == typeAdmin ? ' checked="checked"' }} class="minimal" />
+                                {% lang global_admin = "Quản trị website" %}
+                            </label>
+                        </div>
 	                </div>
 	                <div class="form-group">
 	                    <label for="settings_setting_groups_id">{{ LANG.t(REQUEST.vs(0) ~ '_group', "Nhóm cấu hình") }}</label>
@@ -67,17 +82,26 @@
 	                <div class="form-group">
 	                	<label for="settings_field_type">{{ LANG.t(REQUEST.vs(0) ~ '_field_type', "Loại dữ liệu cấu hình") }}</label>
 	                	<select id="settings_field_type" class="form-control" name="settings_field_type">
+	                		<option value="number"{{ setting.settings_field_type == 'number' ? ' selected="selected"' }}>
+                                {{ LANG.t(REQUEST.vs(0) ~ '_field_type_number', "Kiểu số") }}
+                            </option>
                             <option value="text"{{ setting.settings_field_type == 'text' ? ' selected="selected"' }}>
-                                {{ LANG.t(REQUEST.vs(0) ~ '_field_type_text', "Text") }}
+                                {{ LANG.t(REQUEST.vs(0) ~ '_field_type_text', "Văn bản") }}
                             </option>
                             <option value="textarea"{{ setting.settings_field_type == 'textarea' ? ' selected="selected"' }}>
-                            	{{ LANG.t(REQUEST.vs(0) ~ '_field_type_textarea', "Textarea") }}
+                            	{{ LANG.t(REQUEST.vs(0) ~ '_field_type_textarea', "Đoạn văn bản") }}
+                            </option>
+                            <option value="rte"{{ setting.settings_field_type == 'rte' ? ' selected="selected"' }}>
+                            	{{ LANG.t(REQUEST.vs(0) ~ '_field_type_rte', "Văn bản có chứa mã HTML") }}
+                            </option>
+                            <option value="boolean"{{ setting.settings_field_type == 'boolean' ? ' selected="selected"' }}>
+                            	{{ LANG.t(REQUEST.vs(0) ~ '_field_type_boolean', "Kiểu logic Có/Không") }}
                             </option>
                             <option value="image"{{ setting.settings_field_type == 'image' ? ' selected="selected"' }}>
                             	{{ LANG.t(REQUEST.vs(0) ~ '_field_type_image', "Hình ảnh") }}
                             </option>
-                            <option value="list_option"{{ setting.settings_field_type in ['text', 'textarea', 'image', ''] ? '' : ' selected="selected"' }}>
-                                {{ LANG.t(REQUEST.vs(0) ~ '_field_type_radio', "Danh sách tùy chọn") }}
+                            <option value="list"{{ setting.settings_field_type == 'list' ? ' selected="selected"' }}>
+                                {{ LANG.t(REQUEST.vs(0) ~ '_field_type_list', "Danh sách tùy chọn") }}
                             </option>
                         </select>
 	                </div>
@@ -109,7 +133,7 @@ $(document).ready(function(){
 function initSettingsFieldType() {
 	var settings_field_type = $('#settings_field_type');
 
-	if (settings_field_type.val() == 'list_option') {
+	if (settings_field_type.val() == 'list') {
 		$('#input_list_option textarea').attr('name', 'settings_field_type');
 		$('#input_list_option').show();
 	} else {

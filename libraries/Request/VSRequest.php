@@ -122,8 +122,15 @@ class VSRequest implements VSInterfaceLibrary
 
     private static function __setVS()
     {
-        $vsParam = self::get('vs');
-        if (!defined('VS_ADMIN')) {
+        $vsParam = trim(self::get('vs'), SLASH);
+        // if public
+        if (!defined('VS_ADMIN') && !empty($vsParam)) {
+            /*$vs = explode(SLASH, $vsParam);
+
+            if ($lang = VSLanguagePublic::getInstance()->getLanguageByCode($vs[0])) {
+            $vsParam = VSString::removeFirst($vsParam, SLASH);
+            }*/
+
             $vsParam = VSPath::getInstance()->getReal($vsParam);
         }
 
@@ -627,7 +634,7 @@ class VSRequest implements VSInterfaceLibrary
      */
     public static function referrer($default = null)
     {
-        return static::server('HTTP_REFERRER', $default);
+        return static::server('HTTP_REFERER', $default);
     }
 
     /**

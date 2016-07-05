@@ -2,7 +2,7 @@
 {% block header %}{{ LANG.t('banner_index_header',"Banner") }} {% endblock %}
 {% block body %}
 {% hasperm 'banner/add' 'banner/edit' %}
-<div class="col-md-6">
+<div class="col-md-5">
     <hasperm>
     <!-- Default box -->
     <div class="box">
@@ -19,16 +19,6 @@
                 <div class="form-group">
                     <label for="banners_title">{% lang banners_title = 'Tiêu đề' %} <small class="label bg-red">{% lang banners_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="form-control inputSlug" id="banners_title" name="banners_title" placeholder="" value="{{ data.getTitle }}">
-                </div>
-                <div class="form-group">
-                    <label for="banners_title">{% lang banners_url = 'Url' %} <small class="label bg-red">{% lang banners_required = 'Bắt buộc' %}</small></label>
-                    <input type="text" class="form-control inputSlug" id="banners_title" name="banners_url" placeholder="" value="{{ data.getUrl }}">
-                </div>
-
-               <div class="form-group">
-                    <label>{% lang banners_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang banners_required = 'Bắt buộc' %}</small></label>
-                    {% set catprefix = 'banners_' %}
-                    {% include 'banner/checklist.tpl' %}
                 </div>
                <!-- <div class="form-group">
                     <label for="banners_content">{% lang products_content = 'Nội dung' %}</label>
@@ -57,7 +47,7 @@
     </hasperm>
 </div>
 {% endperm %}
-<div class="col-md-6">
+<div class="col-md-7">
     <form action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box">
         <div class="box-header">
@@ -93,8 +83,14 @@
                         </td>
                         {% endperm %}
                         <td>{{ row.getId }}</td>
-                        <td></td>
-                        <td><a href="#" id="products_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                        <td>
+                            {% if listFilesBanners[key].getImageUrl %}
+                                <a href="{{ listFilesBanners[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFilesBanners[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                    <img src="{{ listFilesBanners[key].getImageThumbUrl(100, 90) }}" alt="{{ listFilesBanners[key].getName }}" />
+                                </a>
+                            {% endif %}
+                        </td>
+                        <td><a href="#" id="banners_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                         {% hasperm 'nolock' 'banner/edit' %}
                         <td>
                             <hasperm>

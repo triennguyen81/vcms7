@@ -7,6 +7,7 @@ class VSSettingGroup extends VSModelBackend
 {
     protected $_tableName      = TABLE_PREFIX . 'setting_groups';
     protected $_primaryKey     = 'setting_groups_id';
+    protected $_fieldPrefix    = 'setting_groups_';
     private static $__settings = array();
     private static $__instance = null;
 
@@ -27,7 +28,7 @@ class VSSettingGroup extends VSModelBackend
     {
         parent::__construct();
 
-        // $this->_entity = clone VSEntity::getInstance()->load($this, 'VSSettingGroupEntity');
+        $this->_entity = clone VSEntity::getInstance()->load($this, 'VSSettingGroupEntity');
     }
 
     public function findById($id)
@@ -40,20 +41,34 @@ class VSSettingGroup extends VSModelBackend
         $arrSelect = array();
         if ($fieldsOptimize) {
             $arrSelect = array(
-                'setting_groups_id',
-                'setting_groups_name',
+                $this->_primaryKey,
+                $this->_fieldPrefix . 'name',
             );
         }
 
         return $this->get(
             $arrSelect,
-            array('setting_groups_parent_id' => $id)
+            array($this->_fieldPrefix . 'parent_id' => $id)
         );
+    }
+
+    public function getByKey($key)
+    {
+        $result = $this->first(array(), array($this->_fieldPrefix . 'key' => $key));
+
+        if (!empty($result[$this->_primaryKey])) {
+            return clone $this->_entity->init($result);
+        }
+
+        return false;
     }
 
     public function checkKeyExist($key)
     {
-        return $this->first(array('setting_groups_id'), array('setting_groups_key' => $key));
+        return $this->first(
+            array($this->_primaryKey),
+            array($this->_fieldPrefix . 'key' => $key)
+        );
     }
 
     public function getTree($fieldsOptimize = 1)
@@ -105,7 +120,7 @@ class VSSettingGroup extends VSModelBackend
         return $this->update(
             $data,
             array(
-                'setting_groups_id' => $id,
+                $this->_primaryKey => $id,
             )
         );
     }

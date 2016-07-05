@@ -1,6 +1,15 @@
 <IfModule mod_rewrite.c>
 Options -Indexes
 RewriteEngine on
+
+# Redirect http to https #
+#RewriteCond %{HTTPS} off
+#RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Redirect non www to www #
+#RewriteCond %{HTTP_HOST} !^www\.
+#RewriteRule ^(.*)$ http://www.%{HTTP_HOST}/$1 [R=301,L]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^(.*)$ vsindex.php?vs=$1 [L,QSA]
 </IfModule>
@@ -37,6 +46,6 @@ allow from all
 <Files vsadmin.php>
 allow from all
 </Files>
-<Files test.php>
+<Files captcha.php>
 allow from all
 </Files>

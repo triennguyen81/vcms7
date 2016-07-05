@@ -16,12 +16,12 @@ class VSCategory extends VSBinaryTree
     public function getPath($id)
     {
         try {
-            $path = self::getInstance()->_getPath($id);
+            return self::getInstance()->_getPath($id);
         } catch (VSException $e) {
-            return null;
-        }
+            VSDebug::logError($e->message());
 
-        return $path;
+            return array();
+        }
     }
 
     /**

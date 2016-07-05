@@ -26,18 +26,22 @@ class VSContactBackendController extends VSControllerBackend
     {
         parent::__construct();
 
-        $this->model = VSModel::getInstance()->load($this);
-        $moduleUrl   = VSRequest::vs(1) ? '' : VSRequest::vs(0);
+        $this->model      = VSModel::getInstance()->load($this);
+        $this->publicLang = VSLanguagePublic::getInstance();
+        $moduleUrl        = VSRequest::vs(1) ? '' : VSRequest::vs(0);
 
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý thông tin liên hệ"), $moduleUrl);
     }
 
     public function index()
     {
+        // ddd($this->lang, $this->publicLang);
         $this->view->make(array(
-            'items'   => $this->model->getAll(),
-            'content' => VSString::htmlDecode($this->lang->t('contact_content')),
-            'address' => $this->lang->t('contact_address'),
+            'items'          => $this->model->getAll(),
+            'paging'         => $this->model->getPagingElements(),
+            'companyName'    => $this->publicLang->t('global_company_name'),
+            'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Nội dung trang liên hệ')),
+            'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
         ));
     }
 
@@ -51,13 +55,13 @@ class VSContactBackendController extends VSControllerBackend
             $this->setErrors($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
-
         $this->view->render('Contact/index', array(
-            'data'    => $data,
-            'items'   => $this->model->getAll(),
-            'view'    => true,
-            'content' => VSString::htmlDecode($this->lang->t('contact_content')),
-            'address' => $this->lang->t('contact_address'),
+            'data'           => $data,
+            'items'          => $this->model->getAll(),
+            'view'           => true,
+            'companyName'    => $this->publicLang->t('global_company_name'),
+            'contactContent' => VSString::htmlDecode($this->publicLang->t('contact_content', 'Noi dung lien he')),
+            'gmapAddress'    => $this->publicLang->t('contact_gmap_address'),
         ));
 
         if ($data->getView() != 3) {
@@ -75,10 +79,9 @@ class VSContactBackendController extends VSControllerBackend
 
         $data = $this->validate->run($this->request->post(), array(), false);
 
-        $this->lang->set('contact_content', VSString::htmlEncode($info['contact_info']));
-        $this->lang->set('contact_address', $info['add_map']);
-        $this->lang->set('contact_company_name', $info['add_name']);
-
+        $this->publicLang->set('contact_content', VSString::htmlEncode($info['contact_info']));
+        $this->publicLang->set('contact_gmap_address', $info['add_map']);
+        $this->publicLang->set('global_company_name', $info['add_name']);
         VSRedirect::to(VSRequest::vs(0));
     }
 

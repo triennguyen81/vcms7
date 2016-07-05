@@ -64,15 +64,15 @@
                         <p class="help-block">{% lang article_description_help = "Mô tả cho meta description, xuất hiện trên Search Engine" %}.</p>
                     </div>
                 </div>
-                {% if hasProduct %}
-                <div class="form-group">
-                    <label for="list_products">{% lang article_select_product = 'Chọn sản phẩm' %}</label>
-                    <select id="list_products" name="list_products[]" class="form-control" multiple="multiple">
-                    {% for key, product in listProducts %}
-                        <option value="{{ product.getId }}" selected="selected" title="{{ product.getTitle }}">{{ product.getTitle }}</option>
-                    {% endfor %}
-                    </select>
-                </div>
+                {% if hasProduct and SETTING.s(REQUEST.vs(0) ~ '_link_to_product', 0) %}
+                    <div class="form-group">
+                        <label for="list_products">{% lang article_select_product = 'Chọn sản phẩm' %}</label>
+                        <select id="list_products" name="list_products[]" class="form-control" multiple="multiple">
+                        {% for key, product in listProducts %}
+                            <option value="{{ product.getId }}" selected="selected" title="{{ product.getTitle }}">{{ product.getTitle }}</option>
+                        {% endfor %}
+                        </select>
+                    </div>
                 {% endif %}
                 <div class="col-md-12">
                     <div class="form-group">
@@ -82,41 +82,47 @@
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="form-group">
-                    <label>{% lang article_publish_time = "Thời gian đăng bài" %}</label>
-                    <div class="radio">
-                        <label>
-                            <input checked type="radio" name="articles_publish" value="0" />
-                            {% if not edit %}{% lang article_publish_immediately = "Ngay lập tức" %}
-                            {% else %}
-                            {{ data.publishedTime }}
-                            {% endif %}
-                        </label>
-                    </div>
-                    <div class="radio">
-                        <label>
-                            <input id="date_choose" type="radio" name="articles_publish" value="1" /> {% lang article_publish_date = "Chọn ngày" %}:
-                        </label>
-                    </div>
-                    <div class="input-group">
-                        <div class="input-group-addon">
-                            <i class="fa fa-calendar"></i>
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
+                    <div class="form-group">
+                        <label>{% lang article_publish_time = "Thời gian đăng bài" %}</label>
+                        <div class="radio">
+                            <label>
+                                <input checked type="radio" name="articles_publish" value="0" />
+                                {% if not edit %}{% lang article_publish_immediately = "Ngay lập tức" %}
+                                {% else %}
+                                {{ data.publishedTime }}
+                                {% endif %}
+                            </label>
                         </div>
-                        <input id="datepicker" value="" type="text" name="articles_start_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
-                    </div>
-                    <div class="input-group bootstrap-timepicker timepicker">
-                        <div class="input-group-addon">
-                            <i class="fa fa-clock-o"></i>
+                        <div class="radio">
+                            <label>
+                                <input id="date_choose" type="radio" name="articles_publish" value="1" /> {% lang article_publish_date = "Chọn ngày" %}:
+                            </label>
                         </div>
-                        <input id="timepicker" value="" type="text" name="articles_start_time" class="form-control" />
+                        <div class="input-group">
+                            <div class="input-group-addon">
+                                <i class="fa fa-calendar"></i>
+                            </div>
+                            <input id="datepicker" value="" type="text" name="articles_start_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
+                        </div>
+                        <div class="input-group bootstrap-timepicker timepicker">
+                            <div class="input-group-addon">
+                                <i class="fa fa-clock-o"></i>
+                            </div>
+                            <input id="timepicker" value="" type="text" name="articles_start_time" class="form-control" />
+                        </div>
                     </div>
-                </div>
-                <div class="form-group">
-                    <label>{% lang article_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
-                    {% set catprefix = 'articles_' %}
-                    {% include 'Category/checklist.tpl' %}
-                </div>
-                {% taginput articles_tags = data.getId %}
+                {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
+                    <div class="form-group">
+                        <label>{% lang article_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
+                        {% set catprefix = 'articles_' %}
+                        {% include 'Category/checklist.tpl' %}
+                    </div>
+                {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 1) %}
+                    {% taginput articles_tags = data.getId %}
+                {% endif %}
                 <div class="form-group">
                     <label>{% lang article_status = 'Trạng thái' %}</label>
                     <div class="checkbox">
@@ -124,7 +130,9 @@
                         <input type="checkbox" id="articles_status" name="articles_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
                     </div>
                 </div>
-                {% include 'File/data.tpl' %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
+                    {% include 'File/data.tpl' %}
+                {% endif %}
                 {#<button type="submit" class="btn btn-primary">{% lang article_save = 'Lưu' %}</button>
                 <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang article_cancel = 'Bỏ qua' %}</button>#}
             </div>

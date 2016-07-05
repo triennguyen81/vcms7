@@ -58,7 +58,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('meta_keyword')->setVarchar(150)->addComment('Từ khóa Sản phẩm')
             ->addColumn('meta_description')->setVarchar(255)->addComment('Mô tả Sản phẩm')
             ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
-            ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Sản phẩm')
+            ->addColumn('order')->setInt(10)->defaultValue(1)->addComment('Thứ tự Sản phẩm')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText()
             ->addIndex('slug')->unique()
@@ -67,7 +67,8 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến sản phẩm')
             ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến sản phẩm')
             ->addIndex(array('products_id', 'object_type', 'item_id'))->unique()
-            ->addForeignKey('products_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE');
+            ->addForeignKey('products_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ;
         parent::_init();
     }
 

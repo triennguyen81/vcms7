@@ -174,10 +174,20 @@ class VSVirtualBackendController extends VSControllerBackend
         $modulePath   = VSModule::getPath($realModule->getClass());
         $virtualClass = $this->__getVirtualClass($realModule->getClass());
         require_once $modulePath . $virtualClass . PHP_EXT;
-
+        // ddd($requestModule, $realModule, $modulePath, $virtualClass);
         $virtual    = new $virtualClass;
         $actionName = VSRequest::getInstance()->getActionName();
         $actionName = $actionName ? $actionName : 'index';
         $virtual->$actionName();
+    }
+
+    public function __call($method, $args)
+    {
+        return $this->processCall($method, $args);
+    }
+
+    public function processCall($method, $args)
+    {
+
     }
 }

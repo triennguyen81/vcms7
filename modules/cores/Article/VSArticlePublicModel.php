@@ -154,6 +154,9 @@ class VSArticlePublicModel extends VSModelPublic
             $sql .= " AND a." . $this->_primaryKey . " < " . intval($ignoreId);
         }
 
+        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
+        $this->_fieldPrefix . 'published_at DESC';
+
         $data     = $this->getPagingByCustomSQL($sql, $limit);
         $articles = array();
         foreach ($data as $k => $v) {
@@ -199,5 +202,40 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         return false;
+    }
+
+    public function getByVirtual($requestModule = array(), $limit = 0)
+    {
+        if (empty($requestModule) || !$this->_entity->hasField('virtual')) {
+            return array();
+        }
+
+        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        $virtual  = array();
+        foreach ($requestModule as $request) {
+            $virtual[] = "'$request'";
+        }
+
+        $sql = "SELECT * FROM {$this->_tableName} " .
+        'WHERE ' . $this->_fieldPrefix . 'status=1 ' .
+        'AND ' . $this->_fieldPrefix . 'virtual IN (' . implode(',', $virtual) . ') ' .
+        'AND ' . $this->_fieldPrefix . "lang='$langCode' " .
+        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
+        $this->_fieldPrefix . 'published_at DESC';
+
+        if (!empty($limit)) {
+            $sql .= " LIMIT 0,$limit";
+        }
+
+        $list = $this->query($sql);
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $data[$item->getId()]         = $item;
+            $this->_items[$item->getId()] = $item;
+        }
+
+        return $data;
     }
 }

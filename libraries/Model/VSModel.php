@@ -136,8 +136,6 @@ class VSModel
      */
     public function getEntity($data = array())
     {
-        // $this->_entity->init($data);
-        // return clone $this->_entity;
         $item = clone $this->_entity->init($data);
 
         if ($this->_multipleCategory) {
@@ -228,7 +226,6 @@ class VSModel
         }
 
         $sql .= " LIMIT " . $startRow . "," . $pageSize;
-
         // $paging                = VSPaging::getInstance();
         $this->_pagingElements = VSPaging::build($totalRow, $pageSize);
 
@@ -524,7 +521,7 @@ class VSModel
         }
 
         // Identify start row
-        if ($pageSize = VSSetting::s(VSRequest::vs(0) . '_default_pagesize', 15)) {
+        if ($pageSize = VSSetting::s(VSRequest::vs(0) . '_search_pagesize', 0)) {
             $currentPage = intval(VSRequest::get('page'));
             if ($currentPage < 1) {
                 $currentPage = 1;
@@ -567,14 +564,17 @@ class VSModel
      */
     protected function query($sql, $arrayBindWhere = array())
     {
+
         // Does not allow to query to get schema info
         $sql = str_replace('information_schema.', '', $sql);
-        if (!defined('VS_ADMIN')) {
-            $select = VSString::getFirst($sql, ' ');
-            if ($select !== 'SELECT') {
-                throw new VSException(__METHOD__ . " - Query restricted");
-            }
+
+        // Block temporary because process sql delete, update in public
+        /*if (!defined('VS_ADMIN')) {
+        $select = VSString::getFirst($sql, ' ');
+        if ($select !== 'SELECT') {
+        throw new VSException(__METHOD__ . " - Query restricted");
         }
+        }*/
 
         return $this->__db->query($sql, $arrayBindWhere);
     }
@@ -596,19 +596,31 @@ class VSModel
         return VS . $moduleName . MODEL;
     }
 
+    public static function parseBackend($className = "")
+    {
+        $moduleName = VSModule::parse($className);
+        $modulePath = VSModule::getPath($className);
+
+        return VS . $moduleName . MODEL;
+    }
+
     /**
      * Getting path to model by a specified class name.
      * @param $className (string) - class name to identify model path.
      * @return string - path to model (include file).
      */
-    public static function getModelPath($className = "")
+    public static function getModelPath($className = "", $autoPickType = true)
     {
         $modulePath = VSModule::getPath($className);
         if ($modulePath === false) {
             return false;
         }
 
-        return $modulePath . self::parse($className) . PHP_EXT;
+        if ($autoPickType) {
+            return $modulePath . self::parse($className) . PHP_EXT;
+        }
+
+        return $modulePath . self::parseBackend($className) . PHP_EXT;
     }
 
     private static function __parseCustom($className = "", $callerClass = "")
@@ -639,7 +651,7 @@ class VSModel
      * @param $extendModel (string) - Extend model want to load.
      * @param $functionName (string) - function want to call after loading Model.
      */
-    public function load($argument, $className = '', $functionName = 'index')
+    public function load($argument, $className = '', $functionName = 'index', $autoPickType = true)
     {
         // Argument must be pass to this method
         if (empty($argument)) {
@@ -664,8 +676,8 @@ class VSModel
         } else {
             // Load main model
             if (is_string($argument)) {
-                $modelPath = self::getModelPath($argument);
-                $loadClass = self::parse($argument);
+                $modelPath = self::getModelPath($argument, $autoPickType);
+                $loadClass = $autoPickType ? self::parse($argument) : self::parseBackend($argument);
             } else {
                 $callerClass = get_class($argument);
                 // Adding to call real modal
@@ -673,8 +685,8 @@ class VSModel
                     $callerClass = str_replace('Virtual', '', $callerClass);
                 }
 
-                $loadClass = self::parse($callerClass);
-                $modelPath = self::getModelPath($loadClass);
+                $loadClass = $autoPickType ? self::parse($callerClass) : self::parseBackend($callerClass);
+                $modelPath = self::getModelPath($loadClass, $autoPickType);
             }
         }
 
@@ -683,11 +695,13 @@ class VSModel
         }
 
         $model = VSLoad::getInstance()->load($loadClass, $modelPath);
+
         if (method_exists($model, $functionName)) {
             //s($functionName);exit;
             $model->$functionName();
             //s($model);exit;
         }
+
         return $model;
     }
 }

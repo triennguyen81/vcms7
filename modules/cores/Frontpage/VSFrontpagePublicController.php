@@ -1,3 +1,4 @@
+
 <?php
 /**
  * Class VSFrontpagePublicController
@@ -33,9 +34,10 @@ class VSFrontpagePublicController extends VSControllerPublic
     public function home()
     {
         $publicTheme = $this->setting->s('global_public_theme', 'public');
-        require_once VS_THEME_PATH.$publicTheme.DS."VSThemeLoader".PHP_EXT;
+        // require_once VS_THEME_PATH.$publicTheme.DS."VSThemeLoader".PHP_EXT;
 
         $publicLoader = VSThemeLoader::getInstance();
         $publicLoader->home($this);
     }
 }
+

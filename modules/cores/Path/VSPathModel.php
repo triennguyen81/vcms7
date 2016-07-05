@@ -72,6 +72,7 @@ class VSPathModel extends VSPath
 
         // Start editing slug
         $currentSlug = $newItem->getSlug();
+
         // Just update when new input slug is different from old one
         if ($oldSlug == $currentSlug) {
             return;
@@ -80,6 +81,7 @@ class VSPathModel extends VSPath
         try {
             // Get real path of item
             $itemRealPath = $newItem->getRealPath();
+
             // Update all the same real to old redirect
             $result = $this->update(
                 array($this->_fieldPrefix . 'redirect' => self::REDIRECT),
@@ -96,6 +98,7 @@ class VSPathModel extends VSPath
             $alias = $this->__buildSlug($newItem);
             // Get if there is a real path of this alias
             $real = $this->getReal($alias);
+
             // If the real is same as item real path
             if ($real == $itemRealPath) {
                 // Just switch its redirection type
@@ -290,7 +293,8 @@ class VSPathModel extends VSPath
         if ($this->__hasVar($slugFormat, $parentVar)) {
             // Getting parent item
             $categoryModel = VSModel::getInstance()->load('Category');
-            $path          = $categoryModel->getPath($entity->getParentId());
+
+            $path = $categoryModel->getPath($entity->getParentId());
 
             $parentSlug = "";
             foreach ($path as $category) {
@@ -332,6 +336,7 @@ class VSPathModel extends VSPath
         if (!$entity->hasField('slug') || !$entity instanceof VSEntity) {
             return;
         }
+
         // Begin transaction
         $this->start();
 
@@ -345,9 +350,10 @@ class VSPathModel extends VSPath
             // Make sure slug won't be duplicate even when user type it on slug field
             $languageId = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
             $realPath   = $entity->getRealPath();
-            $aliasPath  = $this->__buildSlug($entity);
 
-            $this->validate($realPath, $aliasPath);
+            $aliasPath = $this->__buildSlug($entity);
+
+            $data = $this->validate($realPath, $aliasPath);
 
             $itemSlug        = $this->_getOriginalSlug($entity->getSlug());
             $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
@@ -355,8 +361,8 @@ class VSPathModel extends VSPath
             $pathData = array(
                 $this->_fieldPrefix . 'languages_id'     => $languageId,
                 $this->_fieldPrefix . 'real'             => $realPath,
-                $this->_fieldPrefix . 'alias'            => $aliasPath,
-                $this->_fieldPrefix . 'item_slug'        => $itemSlug,
+                $this->_fieldPrefix . 'alias'            => $data[$this->_fieldPrefix . 'alias'],
+                $this->_fieldPrefix . 'item_slug'        => $this->__doInputSlug($itemSlug),
                 $this->_fieldPrefix . 'duplicated_count' => ($duplicatedCount + 1),
                 $this->_fieldPrefix . 'redirect'         => self::NON_REDIRECT,
             );

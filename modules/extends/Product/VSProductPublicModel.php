@@ -9,7 +9,7 @@ class VSProductPublicModel extends VSModelPublic
     protected $_tableName         = TABLE_PREFIX . 'products';
     protected $_primaryKey        = 'products_id';
     protected $_fieldPrefix       = 'products_';
-    protected $_multipleCategory  = false;
+    protected $_multipleCategory  = true;
     private $__objectsTableName   = TABLE_PREFIX . 'products_objects';
     private $__objectsFieldPrefix = 'products_objects_';
     private $__data               = array();
@@ -53,6 +53,22 @@ class VSProductPublicModel extends VSModelPublic
     private function __getJoinOnObjects()
     {
         return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . $this->_primaryKey;
+    }
+
+    public function countByLabel($labelId)
+    {
+        $listLabel = $this->__labelModel->getObjectIds($this, array($labelId));
+
+        if (empty($listLabel)) {
+            return 0;
+        }
+
+        $sql = "SELECT count({$this->_primaryKey}) as total FROM {$this->_tableName} " .
+        "WHERE {$this->_primaryKey} IN (" . implode(',', $listLabel) . ') ';
+
+        $result = $this->query($sql);
+
+        return $result[0]['total'];
     }
 
     public function getProductByLabel($object, $key, $limit = 8)
@@ -122,16 +138,50 @@ class VSProductPublicModel extends VSModelPublic
         return $item;
     }
 
+    public function getByIds($listProductIds = array())
+    {
+        if (empty($listProductIds)) {
+            return array();
+        }
+
+        foreach ($listProductIds as $k => $id) {
+            if (empty($id)) {
+                unset($listProductIds[$k]);
+                continue;
+            }
+
+            $listProductIds[$k] = intval($id);
+        }
+
+        $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
+        'WHERE ' . $this->_fieldPrefix . 'status=1 ' .
+        'AND ' . $this->_primaryKey . ' IN (' . implode(',', $listProductIds) . ') ' .
+        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+
+        $list = $this->query($sql);
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $data[$v[$this->_primaryKey]] = $item;
+            $this->_items[$item->getId()] = $item;
+        }
+
+        return $data;
+    }
+
     public function getAll($active = false)
     {
-        $elements = array();
-        $where    = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $where = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
         if ($active) {
             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
         }
 
-        $elements['where'] = $where;
+        $elements = array(
+            'where'    => $where,
+            'pagesize' => VSSetting::s('product_public_pagesize', 12),
+        );
 
         $data = $this->getPaging($elements);
 
@@ -215,21 +265,45 @@ class VSProductPublicModel extends VSModelPublic
 
     }
 
+    public function countByCategory($categoryId = 0)
+    {
+        if (empty($categoryId)) {
+            VSDebug::logError('Count product by cateogry in public error: category id is empty.');
+            return array();
+        }
+
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+
+        $sql = 'SELECT count(p.' . $this->_primaryKey . ') as total FROM ' . $this->_tableName . ' p ' .
+        'LEFT JOIN ' . $this->_coTable . ' co ' .
+        'ON co.' . $this->_coPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+        'AND co.' . $this->_coPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
+        'WHERE co.' . $this->_coPrefix . 'categories_id=' . intval($categoryId);
+
+        $result = $this->query($sql);
+
+        return $result[0]['total'];
+    }
+
     public function getByCategory($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
     {
         if (empty($ids)) {
-            throw new VSException(__METHOD__ . " - No specified categories to get Product");
+            VSDebug::logError('Get product by category in public error: category id is empty.');
+            return array();
         }
 
-        $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
-        "LEFT JOIN " . $this->_coTable . " co " .
-        "ON co." . $this->_coPrefix . "item_id = a." . $this->_primaryKey . " " .
-        "AND co." . $this->_coPrefix . "object_type = " . $this->doQuote('Product') . " " .
-        "WHERE co." . $this->_coPrefix . "categories_id IN (" . implode(",", $ids) . ")";
+        $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
+        'LEFT JOIN ' . $this->_coTable . ' co ' .
+        'ON co.' . $this->_coPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+        'AND co.' . $this->_coPrefix . 'object_type = ' . $this->doQuote('Product') . ' ' .
+        'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ')';
 
         if (!empty($ignoreId)) {
-            $sql .= " AND a." . $this->_primaryKey . " <> " . intval($ignoreId);
+            $sql .= ' AND p.' . $this->_primaryKey . ' != ' . intval($ignoreId);
         }
+
+        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
         $data    = $this->getPagingByCustomSQL($sql, $limit);
         $product = array();

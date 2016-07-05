@@ -1,0 +1,28 @@
+@media only screen and (max-width: 991px) {
+	#nav-menu-page{
+		display: inline-block !important
+	}
+	#top{
+		margin-top: 15px;
+	}
+	#special-left{
+		display: none;
+	}
+}
+@media only screen and (max-width: 767px) {
+	.support{
+		display: none !important;
+	}
+	#hotline{
+		margin-bottom: 15px;
+		display: block;
+	}
+	#title-bread #title > h2{
+		font-size: 14px;
+	}
+}
+@media only screen and (max-width: 600px) {
+	.bgban{
+		display: none;
+	}
+}

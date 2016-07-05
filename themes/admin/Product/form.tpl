@@ -62,7 +62,7 @@
                                 <input type="text" class="form-control" id="products_price" name="products_price" placeholder="" value="{{ product.getPrice }}" data-inputmask="'alias': 'numeric'"/>
                             </div>
                         {% endif %}
-                        {% if SETTING.s(REQUEST.vs(0) ~ 'discount_price', '1') %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_discount_price', '1') %}
                             <div class="form-group col-md-6">
                                 <label for="products_discount_price">{% lang products_discount_price = 'Giá giảm' %}</label>
                                 <input type="text" class="form-control" id="products_discount_price" name="products_discount_price" placeholder="" value="{{ product.getDiscountPrice }}" data-inputmask="'alias': 'numeric'"/>
@@ -107,6 +107,7 @@
                         </div>
                     </div>
                     <div id="product_images" class="tab-pane">
+                        {% set showFileResponsive = SETTING.s(REQUEST.vs(0) ~ '_show_file_image_responsive' , '1') %}
                         {% include 'File/data.tpl' %}
                     </div>
                     <div id="product_seo" class="tab-pane">

@@ -70,7 +70,7 @@
 			{% for special in specials %}
 			<div class="col-md5">
 				<a href="{{ BASE_URL }}{{ special.getItemSlug }}">
-					<img class="img-responsive" src="{{ listFilesSpecials[special.getId].getImageThumbUrl(600, 400, 2) }}">
+					<img class="img-responsive" src="{{ listFilesSpecials[special.getId].getImageThumbUrl(600, 465, 2) }}">
 					<h3>{{ special.getTitle }}</h3>
 				</a>
 				<img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/bg_bottompro.png">
@@ -93,7 +93,13 @@
 				<div class="owl-carousel owl-theme"><!--slide carousel-->
 				{% for partner in partners %}
 			     	<div class="item">
-				 		<img class="img-responsive" src="{{ partner.getImageUrl }}">
+			     		{% if partner.getData('url') %}
+			     			<a href="{{ partner.getData('url') }}" title="{{ partner.getData('title') }}">
+			     		{% endif %}
+				 		<img class="img-responsive" src="{{ partner.getImageUrl }}" alt="{{ partner.getData('alt') }}">
+			     		{% if partner.getData('url') %}
+			     			</a>
+			     		{% endif %}
 					</div>
 			    {% endfor %}
 				</div><!--end slide carousel-->

@@ -72,11 +72,12 @@ $(document).ready(function(){
         });
 
         request.done(function(data) {
-            if (data == 'true') {
-                var msg = '{{ LANG.t(REQUEST.vs(0) ~ '_update_success', 'Cập nhật cấu hình thành công') }}';
-                notie.alert(1, msg, 3);
+            // data = JSON.parse(data);
+
+            if (data['result']) {
+                notie.alert(1, data['msg'], 3);
             } else {
-                notie.alert(3,data,3);
+                notie.alert(3, data['msg'], 3);
             }
         });
 

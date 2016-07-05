@@ -38,6 +38,16 @@ $(document).ready(function(){
 
 	        top.tinymce.activeEditor.windowManager.close();
 	    });
+
+	    $('#btn_select_file').click(function(){
+	    	var limit = {{ FILE_DATA_LIMIT > 1 ? FILE_DATA_LIMIT : 1 }};
+	    	var img_url = $('input[name="chkId"]:checked').attr('data-img-url');
+	    	var dialogArguments = top.tinymce.activeEditor.windowManager.getParams();
+
+	        dialogArguments.window.$('#' + dialogArguments.input).val(img_url);
+
+	        top.tinymce.activeEditor.windowManager.close();
+	    });
 	{% endif %}
 
 	{% if CALL_FROM == 'form' %}
@@ -47,6 +57,7 @@ $(document).ready(function(){
 	    	var item = '{{ FILE_DATA_ITEM }}';
 	    	var setting = '{{ FILE_DATA_SETTING }}';
 	    	var type = '{{ FILE_TYPE }}';
+	    	var responsive = '{{ FILE_DATA_RESPONSIVE }}';
 	    	var listFileIds = document.getElementsByName('chkId[]');
 	    	var listFileChecked = [];
 
@@ -59,14 +70,13 @@ $(document).ready(function(){
 		            listFileChecked.push(listFileIds[i]);
 		        }
 		    }
-
 		    if (listFileChecked.length > limit) {
 		    	var msg = '{% lang file_data_over_limit = "Số file chọn đã vượt quá giới hạn cho phép" %}';
 		    	swal('{% lang global_error = "Lỗi!" %}', msg, 'error');
         		return false;
 			}
 
-	        parent.showListFiles(listFileChecked, object, item, setting, type);
+	        parent.showListFiles(listFileChecked, object, item, setting, type, responsive);
 	    });
 	{% endif %}
 });

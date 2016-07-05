@@ -23,18 +23,23 @@ class VSInstallerData
     private $__queries   = array();
     private $__errorMsgs = array();
 
-    public function addDependentData($tables = array(),$columns=array()) {
-        if(count($tables) < 1) return;
+    public function addDependentData($tables = array(), $columns = array())
+    {
+        if (count($tables) < 1) {
+            return;
+        }
 
-        $this->__dependentTables = array_merge($tables,$this->__dependentTables);
+        $this->__dependentTables  = array_merge($tables, $this->__dependentTables);
         $this->__dependentColumns = array_merge($columns, $this->__dependentColumns);
     }
 
-    public function getColumns() {
+    public function getColumns()
+    {
         return $this->__columns;
     }
 
-    public function getTables() {
+    public function getTables()
+    {
         $tables = array();
         foreach ($this->__tables as $version) {
             $tables = array_merge($version, $tables);
@@ -153,9 +158,9 @@ class VSInstallerData
         }
 
         $refNoKeyTables = array_diff($refTables, $keyTables);
-        $refNoKeyTables = array_intersect($refNoKeyTables,$tables);
+        $refNoKeyTables = array_intersect($refNoKeyTables, $tables);
 
-        $strDropTables  = "`" . TABLE_PREFIX . implode("`,`" . TABLE_PREFIX, $refNoKeyTables) . "`";
+        $strDropTables = "`" . TABLE_PREFIX . implode("`,`" . TABLE_PREFIX, $refNoKeyTables) . "`";
         try {
             $this->__pdo->query(sprintf($this->__getQuery('drop_table'), $strDropTables));
         } catch (PDOException $e) {
@@ -187,7 +192,7 @@ class VSInstallerData
 
                 if (in_array($keyTable, $refs1['table'])) {
                     $tables[] = $keyTable;
-                    $hasRef = true;
+                    $hasRef   = true;
                 }
 
             }
@@ -220,21 +225,26 @@ class VSInstallerData
         return true;
     }
 
-    private function __buildMessage($key="",$text="") {
-        if(empty($text) || empty($key)) {
+    private function __buildMessage($key = "", $text = "")
+    {
+        if (empty($text) || empty($key)) {
             throw new VSException("Key and text cannot be empty");
         }
 
-        $arguments = array_slice(func_get_args(),2);
+        $arguments = array_slice(func_get_args(), 2);
 
         $msg = "";
 
         $strEval = 'sprintf(';
-        if(defined('VS_INSTALL')) $strEval .= '$text';
-        else $strEval .= 'VSLanguageBackend::getInstance()->t($key,$text)';
-        $strEval .= ',$arguments['.implode('],$arguments[',array_keys($arguments)).']);';
+        if (defined('VS_INSTALL')) {
+            $strEval .= '$text';
+        } else {
+            $strEval .= 'VSLanguageBackend::getInstance()->t($key,$text)';
+        }
 
-        $strEval = '$msg = '.$strEval;
+        $strEval .= ',$arguments[' . implode('],$arguments[', array_keys($arguments)) . ']);';
+
+        $strEval = '$msg = ' . $strEval;
         eval($strEval);
 
         return $msg;
@@ -463,10 +473,9 @@ class VSInstallerData
         $diffDropColumns = $dropColumns;
         // Declare diff rename columns for later use
         $diffRenameColumns = array();
-        if(!empty($renameColumns)) {
+        if (!empty($renameColumns)) {
             $diffRenameColumns = $renameColumns['old'];
-        }
-        else {
+        } else {
             $renameColumns['old'] = array();
             $renameColumns['new'] = array();
         }
@@ -572,7 +581,7 @@ class VSInstallerData
             }
 
             // Adding foreign keys
-            if(isset($this->__foreignKeys[$table])) {
+            if (isset($this->__foreignKeys[$table])) {
                 // Getting current foreign keys
                 $resultKeys = $this->__getForeignKeys($table);
                 // Getting new foreign key
@@ -595,7 +604,6 @@ class VSInstallerData
 
                 }
             }
-
 
             $sqlTable          = $this->__getQuery('alter_table');
             $this->__queries[] = sprintf($sqlTable, $table, implode(", ", $columnStrings));
@@ -686,7 +694,7 @@ class VSInstallerData
                 $sqlCol = $this->__buildAddColumn($column, $table);
 
                 // If this column will be change name later, replace it
-                if(isset($renameColumns['old'])) {
+                if (isset($renameColumns['old'])) {
                     if (in_array($column, $renameColumns['old'])) {
                         $sqlCol = str_replace($column, $renameColumns['new'][$column], $sqlCol);
                     }
@@ -716,7 +724,7 @@ class VSInstallerData
                     }
 
                     // If this column will be change name later, replace it
-                    if(isset($renameColumns['old'])) {
+                    if (isset($renameColumns['old'])) {
                         $intersectColumnsIndex = array_intersect($iColumns, $renameColumns['old']);
                         if (count($intersectColumnsIndex) > 0) {
                             foreach ($intersectColumnsIndex as $interColumn) {
@@ -778,28 +786,30 @@ class VSInstallerData
             }
 
             $dependentExist = false;
-            if(in_array($refTable,$this->__dependentTables)) $dependentExist = true;
+            if (in_array($refTable, $this->__dependentTables)) {
+                $dependentExist = true;
+            }
 
             // Check if reference table exist in columns array
             $refCol = $this->__foreignKeys[$table]['column'][$kFK];
             if (!isset($this->__columns[$refTable])) {
                 // If not checking in dependencies
-                if($dependentExist === false) {
+                if ($dependentExist === false) {
                     $this->__errorMsgs[] = $this->__buildMessage('install_ref_table_not_exist', "Bảng tham chiếu (Reference Table) %s không tồn tại", $refTable);
                     $result              = false;
                     continue;
                 }
                 // If dependencies table exist, check if it has reference column
-                if(!in_array($refCol,$this->__dependentColumns[$refTable])) {
+                if (!in_array($refCol, $this->__dependentColumns[$refTable])) {
                     $this->__errorMsgs[] = $this->__buildMessage('install_reference_keys_not_exist', "Khoá ngoại (Foreign Key) %s không tồn tại", $refCol);
                     $result              = false;
                     continue;
                 }
             }
             // reference table exist in column array but not ref column does not exist
-            elseif(!in_array($refCol, $this->__columns[$refTable])) {
+            elseif (!in_array($refCol, $this->__columns[$refTable])) {
                 // Check it in dependent columns
-                if(!in_array($refCol,$this->__dependentColumns[$refTable])) {
+                if (!in_array($refCol, $this->__dependentColumns[$refTable])) {
                     $this->__errorMsgs[] = $this->__buildMessage('install_reference_keys_not_exist', "Khoá ngoại (Foreign Key) %s không tồn tại", $refCol);
                     $result              = false;
                     continue;
@@ -825,7 +835,7 @@ class VSInstallerData
 
             $sqlForeignKey = $this->__getForeignKeySQLString($table, $kFK);
             // Replace if there are columns renamed in later version
-            if(isset($renameColumns['old'])) {
+            if (isset($renameColumns['old'])) {
                 if (in_array($foreignKey, $renameColumns['old'])) {
                     $sqlForeignKey = str_replace($foreignKey, $renameColumns['new'][$foreignKey], $sqlForeignKey);
                 }
@@ -959,7 +969,7 @@ class VSInstallerData
             $sqlCol .= " NOT NULL";
         }
         // Primary must be not null and auto increment
-        elseif(isset($this->__primaries[$table])) {
+        elseif (isset($this->__primaries[$table])) {
             if ($this->__primaries[$table] == $column) {
                 $sqlCol .= " NOT NULL AUTO_INCREMENT";
             }
@@ -1221,13 +1231,13 @@ class VSInstallerData
         return $this;
     }
 
-    public function setDouble($limit="9,6")
+    public function setDouble($limit = "9,6")
     {
         $this->setType($limit, 'DOUBLE');
         return $this;
     }
 
-    public function setFloat($limit="9,6")
+    public function setFloat($limit = "9,6")
     {
         $this->setType($limit, 'FLOAT');
         return $this;
@@ -1274,7 +1284,7 @@ class VSInstallerData
             case 'TINYINT':
             case 'SMALLINT':
             case 'MEDIUMIN':
-            case 'BIGINT': $default = intval($value);
+            case 'BIGINT':$default = intval($value);
                 break;
             case 'FLOAT':
             case 'DOUBLE':$default = floatval($value);
@@ -1337,7 +1347,7 @@ class VSInstallerData
 
     public function addStatus()
     {
-        $this->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng (Bật | Tắt)');
+        $this->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng (Bật | Tắt)');
         return $this;
     }
 

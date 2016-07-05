@@ -14,11 +14,11 @@ class VSSupportonlinePublicModel extends VSModelPublic
     protected $_primaryKey     = 'support_online_id';
     protected $_fieldPrefix    = 'support_online_';
 
-    protected $_loTable = TABLE_PREFIX.'labels_objects';
+    protected $_loTable  = TABLE_PREFIX . 'labels_objects';
     protected $_loPrefix = 'labels_objects_';
 
     private $__labelModel = null;
-    private $__labelKey        = 'spdepartment';
+    private $__labelKey   = 'spdepartment';
 
     /**
      * Get instance of object for Singleton.
@@ -40,41 +40,44 @@ class VSSupportonlinePublicModel extends VSModelPublic
     {
         parent::__construct();
         $this->__labelModel = VSModel::getInstance()->load('Label');
-        $this->_entity = VSEntity::getInstance()->load($this);
+        $this->_entity      = VSEntity::getInstance()->load($this);
     }
 
-    private function __getDeps() {
+    private function __getDeps()
+    {
         $deps = $this->__labelModel->getModuleLabels($this->__labelKey);
 
         return $deps;
     }
 
-    public function getAllByDepartments() {
+    public function getAllByDepartments()
+    {
         $deps = $this->__getDeps();
-        $sql = "SELECT sp.*,lo.".$this->_loPrefix."labels_id FROM ".$this->_tableName." sp ".
-            "LEFT JOIN ".$this->_loTable." lo ".
-            "ON sp.".$this->_primaryKey."=lo.".$this->_loPrefix."item_id ".
-            "WHERE sp.".$this->_fieldPrefix."status=1 ".
-            "ORDER BY lo.".$this->_loPrefix."labels_id";
+        $sql  = "SELECT sp.*,lo." . $this->_loPrefix . "labels_id FROM " . $this->_tableName . " sp " .
+        "LEFT JOIN " . $this->_loTable . " lo " .
+        "ON sp." . $this->_primaryKey . "=lo." . $this->_loPrefix . "item_id " .
+        "WHERE sp." . $this->_fieldPrefix . "status=1 " .
+        "ORDER BY lo." . $this->_loPrefix . "labels_id";
         $data = $this->query($sql);
 
         foreach ($data as $k => $v) {
-            $item                  = clone $this->_entity->init($v);
+            $item                         = clone $this->_entity->init($v);
             $this->_items[$item->getId()] = $item;
-            $deps[$v[$this->_loPrefix.'labels_id']]->addItem($item);
+            $deps[$v[$this->_loPrefix . 'labels_id']]->addItem($item);
         }
 
         return $deps;
     }
 
-    public function getAll() {
-        $data = $this->get(array(),array(
-            $this->_fieldPrefix.'status' => 1
-        ),"ORDER BY ".$this->_fieldPrefix.'order');
+    public function getAll()
+    {
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . 'status' => 1,
+        ), "ORDER BY " . $this->_fieldPrefix . 'order');
 
         $items = array();
-        foreach($data as $k => $v) {
-            $item = $this->getEntity($v);
+        foreach ($data as $k => $v) {
+            $item                  = $this->getEntity($v);
             $items[$item->getId()] = $item;
         }
 

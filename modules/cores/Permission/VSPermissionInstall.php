@@ -36,7 +36,7 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Phân quyền','permission')->setIcon('key')
+        $this->addMenu('Phân quyền', 'permission')->setIcon('key')
             ->addMenu('Danh sách quyền', 'permission/index')->setIcon('list')
             ->addMenu('Nhóm người dùng', 'permission/group')->setIcon('group')
             ->addMenu('Nhóm quyền', 'permission/role')->setIcon('user-md')
@@ -112,7 +112,54 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
         //     ->addTable('test7')->setPrimaryKey('id')->setInt(8)->unsigned();
     }
 
-    public function createData() {
+    public function createData()
+    {
+        $permission  = VSPermission::getInstance();
+        $permissions = array(
+            array(
+                'permissions_title' => 'Thêm ngôn ngữ mới',
+                'permissions_path'  => 'language/add',
+            ),
+            array(
+                'permissions_title' => 'Vô hiệu hóa ngôn ngữ',
+                'permissions_path'  => 'language/setstatus',
+            ),
+            array(
+                'permissions_title' => 'Quản lý module',
+                'permissions_path'  => 'module',
+            ),
+            array(
+                'permissions_title' => 'Quản trị phân quyền',
+                'permissions_path'  => 'permission',
+            ),
+            array(
+                'permissions_title' => 'Quản lý module ảo',
+                'permissions_path'  => 'virtual',
+            ),
+            array(
+                'permissions_title' => 'Quản lý menu admin',
+                'permissions_path'  => 'adminmenu',
+            ),
+            array(
+                'permissions_title' => 'Quản lý nội dung hướng dẫn sử dụng',
+                'permissions_path'  => 'helper',
+            ),
+            array(
+                'permissions_title' => 'Quản lý bài viết',
+                'permissions_path'  => 'article',
+            ),
+            array(
+                'permissions_title' => 'Quản lý tag',
+                'permissions_path'  => 'tag',
+            ),
+        );
 
+        foreach ($permissions as $data) {
+            if (!$permission->add($data)) {
+                throw new VSException("Có lỗi xảy ra trong quá trình tạo các phân quyền mặc định");
+            }
+        }
+
+        return true;
     }
 }

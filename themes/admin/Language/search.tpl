@@ -64,12 +64,16 @@ function saveLangItem(btn) {
         data: { langid: langid, langtype: langtype, key : key, value : value }
     });
 
-    request.done(function(msg) {
-        if(msg=='true') {
-            successMsg = '{% lang language_save_item_success = "Đoạn văn bản đã được lưu thành công: " %}' + key;
-            notie.alert(1, successMsg, 3);
+    request.done(function(data) {
+        data = JSON.parse(data);
+
+        if (data['error_msg'] == '') {
+            if (data['success_msg'] != '') {
+                notie.alert(1, data['success_msg'], 3);
+            }
+        } else {
+            notie.alert(3, data['error_msg'], 3);
         }
-        else notie.alert(3,msg,3);
     });
 
     request.fail(function( jqXHR, textStatus ) {

@@ -15,6 +15,10 @@ function td()
 //Load main file
 require 'main.php';
 VSPath::getInstance()->check();
+
+// Log access
+VSLog::getInstance()->logAccess();
+
 // Get controller & action
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
@@ -36,8 +40,8 @@ if (!VSModule::publicCheck($moduleName) && !empty($moduleName)) {
         $actionName     = $moduleName;
     } else {
         // Should be page not found
-        echo "Page not found!";
-        exit();
+        VSControllerPublic::getInstance()->error404();
     }
 }
+
 VSController::getInstance()->load($controllerName, $actionName);
