@@ -102,7 +102,6 @@ class VSMenuBackendController extends VSControllerBackend
         try {
             if(empty($data['parent_id'])) $data['parent_id'] = $this->__getChosenMenuId();
             $this->model->move($data['item_id'],$data['parent_id'],$data['order']);
-            echo 'true';
         }
         catch(VSException $e) {
             echo $e->message();
@@ -153,7 +152,7 @@ class VSMenuBackendController extends VSControllerBackend
     private function postArticle() {
         $articleIds = $this->request->post('chkIdArt');
         $articleIds = empty($articleIds)?$this->request->post('chksIdArt'):$articleIds;
-        
+
         try {
             $menuId = $this->__getChosenMenuId();
             $this->model->addArticles($menuId,$articleIds);
