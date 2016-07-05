@@ -37,3 +37,6 @@ allow from all
 <Files vsadmin.php>
 allow from all
 </Files>
+<Files test.php>
+allow from all
+</Files>
