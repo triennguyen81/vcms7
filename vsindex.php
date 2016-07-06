@@ -17,7 +17,9 @@ require 'main.php';
 VSPath::getInstance()->check();
 
 // Log access
-VSLog::getInstance()->logAccess();
+if (VSModule::checkInstall('Log')) {
+    VSLog::getInstance()->logAccess();
+}
 
 // Get controller & action
 $controllerName = VSRequest::getInstance()->getControllerName();
