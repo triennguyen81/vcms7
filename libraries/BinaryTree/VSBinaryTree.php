@@ -1004,8 +1004,18 @@ class VSBinaryTree extends VSModelBackend
                     $this->_moveAfter($nodeId,$childAtIndexId);
                 }
                 else {
-                    $childAtIndexId = $this->_getChildAtIndex($parentId, $index);
-                    $this->_moveAfter($nodeId,$childAtIndexId);
+                    // Same parent
+                    $referNode = $this->_getNode($childAtIndexId);
+                    // Move left/up
+                    if($node->getLeft() > $referNode->getLeft()) {
+                        $childAtIndexId = $this->_getChildAtIndex($parentId, $index-1);
+                        $this->_moveAfter($nodeId,$childAtIndexId);
+                    }
+                    else {
+                        // Move right/down
+                        $childAtIndexId = $this->_getChildAtIndex($parentId, $index);
+                        $this->_moveAfter($nodeId,$childAtIndexId);
+                    }
                 }
                 // $referNode = $this->_getNode($childAtIndexId);
                 // Moving right/down
