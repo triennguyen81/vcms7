@@ -29,21 +29,21 @@
                 <div class="col-md-9">
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="image-product-detail" id="list-promo">
-                                <div class="col-md-2 wrap-list-img">
+                            <div class="image-product-detail row" id="list-promo">
+                                <div class="col-md-3 wrap-list-img">
                                     <ul id="list-promo-img" class="thumbs-pro">
                                     {% set i = 0 %}
                                     {% for img in productFiles %}
                                         {% set i = i + 1 %}
                                         <li class="img-item">
                                             <a href="#{{ i }}" data-slide="{{ i }}">
-                                                <img class="img-full" src="{{ img.getImageThumbUrl(40, 60) }}">
+                                                <img class="img-full" src="{{ img.getImageThumbUrl(100, 100, 2) }}">
                                             </a>
                                         </li>
                                     {% endfor %}
                                     </ul>
                                 </div>
-                                <div class="col-md-10">
+                                <div class="col-md-9">
                                     <ul id="thumbnails-pro" class="wrap-main-img">
                                     {% for img in productFiles %}
                                         <li>

@@ -34,14 +34,14 @@
                                         </a>
                                     </li>
                                     <li>
-                                        <a href="">
-                                            <img src="{{ PUBLIC_ASSETS_URL }}img/order.png" alt="">
+                                        <a href="{{ BASE_URL ~ SETTING.s('global_order_guide_url', 'policy/detail/huong-dan-mua-hang') }}" title="Hướng dẫn mua hàng">
+                                            <img src="{{ PUBLIC_ASSETS_URL }}img/order.png" alt="order guide">
                                             <p>Giao hàng</p>
                                         </a>
                                     </li>
                                     <li>
-                                        <a href="">
-                                            <img src="{{ PUBLIC_ASSETS_URL }}img/cod.png" alt="">
+                                        <a href="{{ BASE_URL ~ SETTING.s('global_cod_url', 'policy/detail/chinh-sach-cod') }}" title="Chính sách COD">
+                                            <img src="{{ PUBLIC_ASSETS_URL }}img/cod.png" alt="cod">
                                             <p>Cod</p>
                                         </a>
                                     </li>

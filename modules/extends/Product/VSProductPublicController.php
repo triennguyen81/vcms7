@@ -127,6 +127,7 @@ class VSProductPublicController extends VSControllerPublic
                 $this->view->addNav($c->getTitle(), $c->getPath());
             }
 
+            $this->view->setTitle($data->getTitle());
             $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
             $this->view->setMetaDescription($data->getMetaDescription());
             $this->view->setMetaKeyword($data->getMetaKeyword() ? $data->getMetaKeyword() : $data->getTitle());

@@ -31,16 +31,18 @@
 			<div class="content-news-top">
 				<div class="row">
 				{% for article in articles %}
-					<div class="col-md-3">
-						<div class="item">
-							<a href="{{ article.getItemSlug }}">
-								<div class="image">
-									<img src="{{ listFiles[article.getId].getImageThumbUrl(263, 150, 2) }}" alt="">
-								</div>
-								<p>{{ article.getTitle }}</p>
-							</a>
+					{% if loop.index <= 4 %}
+						<div class="col-md-3">
+							<div class="item">
+								<a href="{{ article.getItemSlug }}">
+									<div class="image">
+										<img src="{{ listFiles[article.getId].getImageThumbUrl(263, 150, 2) }}" alt="">
+									</div>
+									<p>{{ article.getTitle }}</p>
+								</a>
+							</div>
 						</div>
-					</div>
+					{% endif %}
 				{% endfor %}
 				</div>
 			</div>
@@ -49,18 +51,20 @@
 			<div class="row">
 				<div class="col-md-9">
 					{% for article in articles %}
-						<div class="item-news">
-							<a href="{{ article.getItemSlug }}">
-								<div class="image">
-									<img src="{{ listFiles[article.getId].getImageThumbUrl(407, 216, 2) }}" alt="">
-								</div>
+						{% if loop.index > 4 %}
+							<div class="item-news">
+								<a href="{{ article.getItemSlug }}">
+									<div class="image">
+										<img src="{{ listFiles[article.getId].getImageUrl }}" alt="">
+									</div>
 
-								<div class="content">
-									<h4>{{ article.getTitle }}</h4>
-									<p>{{ article.getIntro [0:70]}}...</p>
-								</div>
-							</a>
-						</div>
+									<div class="content">
+										<h4>{{ article.getTitle }}</h4>
+										<p>{{ article.getIntro [0:70]}}...</p>
+									</div>
+								</a>
+							</div>
+						{% endif %}
 					{% endfor %}
 
 					<div class="clearfix"></div>
