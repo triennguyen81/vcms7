@@ -72,6 +72,49 @@ class VSThemeLoader
             $controller->view->addGlobal('listBrand', $listBrand);
             $controller->view->addGlobal('listFilter', $listFilter);
         }
+
+        if ($controller instanceof VSArticlePublicController) {
+            switch (VSRequest::vs(0)) {
+                case 'about':
+                    $this->__initAboutGlobal($controller);
+                    break;
+                case 'policy':
+                    $this->__initAboutGlobal($controller);
+                    break;
+                case 'news':
+                    $this->__initNewsGlobal($controller);
+                    break;
+                case 'promotion':
+                    $this->__initPromotionGlobal($controller);
+                    break;
+                default:
+                    $this->__initArticleGlobal($controller);
+            }
+        }
+    }
+
+    private function __initArticleGlobal($controller)
+    {
+
+    }
+
+    private function __initAboutGlobal($controller)
+    {
+
+    }
+
+    private function __initNewsGlobal($controller)
+    {
+        $listNewsSidebar = $this->modelArticle->getByVirtual(array('News'), VSSetting::s('news_sidebar_limit', 10));
+        $controller->view->addGlobal('listNewsSidebar', $listNewsSidebar);
+        $controller->view->addGlobal('listNewsSidebarImgs', $this->modelFile->getRepresentative('article', array_keys($listNewsSidebar)));
+    }
+
+    private function __initPromotionGlobal($controller)
+    {
+        $listNewsSidebar = $this->modelArticle->getByVirtual(array('Promotion'), VSSetting::s('news_sidebar_limit', 10));
+        $controller->view->addGlobal('listNewsSidebar', $listNewsSidebar);
+        $controller->view->addGlobal('listNewsSidebarImgs', $this->modelFile->getRepresentative('article', array_keys($listNewsSidebar)));
     }
 
     public function home($controller)

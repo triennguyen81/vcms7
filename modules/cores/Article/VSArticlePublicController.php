@@ -86,14 +86,13 @@ class VSArticlePublicController extends VSControllerPublic
             // Getting item to view detail
 
             $data       = $this->model->getItem($id);
-            $category   = current($data->getCategories());
             $articleIds = array($data->getId());
 
             // $result=$this->modelBackend->updateField($id,'article_view',$data->getView()+1);
 
             // Getting related article
-            if (VSSetting::s('article_show_related', 1)) {
-                $limit           = VSSetting::s('article_related_limit', 6);
+            if (VSSetting::s(VSRequest::vs(0) . '_public_show_related', 1)) {
+                $limit           = VSSetting::s(VSRequest::vs(0) . '_public_related_limit', 6);
                 $relatedArticles = $this->model->getSameCategory($data->getId(), false, $limit);
                 $articleIds      = array_merge(array_keys($relatedArticles), $articleIds);
 
@@ -101,8 +100,7 @@ class VSArticlePublicController extends VSControllerPublic
             }
 
             $arrData = array(
-                'data'            => $data,
-                'relatedArticles' => $relatedArticles,
+                'data' => $data,
             );
 
             // If product module installed then get products link to article id
@@ -116,13 +114,14 @@ class VSArticlePublicController extends VSControllerPublic
             $arrData['listArticleFiles'] = $this->modelFile->getDataByListIds('article', $data->getId());
 
             // Setting title & title tag
-            $this->view->setTitle($data->getTitle());
+            /*$this->view->setTitle($data->getTitle());
             $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
             $this->view->setMetaDescription($data->getMetaDescription());
             $this->view->setMetaKeyword($data->getMetaKeyword());
             if (!$category->isRoot()) {
-                $this->view->addNav($category->getTitle(), $category->getItemSlug());
-            }
+            $this->view->addNav($category->getTitle(), $category->getItemSlug());
+            }*/
+
             $this->view->make($arrData);
         } catch (VSException $e) {
             VSDebug::logError($e->message());

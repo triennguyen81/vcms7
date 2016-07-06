@@ -38,9 +38,9 @@
                     <div class="col-md-4">
                         <h4>LIÊN HỆ</h4>
                         <ul>
-                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/check.png" alt="">47 Đường Tam Bình, Hiệp Bình Chánh, Thủ Đức, TP.HCM</li>
-                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/phone.png" alt="">0909 263 633</li>
-                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/mail.png" alt="">lienhe.g5company@gmail.com</li>
+                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/check.png" alt="">{% lang contact_address = '47 Đường Tam Bình, Hiệp Bình Chánh, Thủ Đức, TP.HCM' %}</li>
+                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/phone.png" alt="">{% lang contact_mobile = '0909 263 633' %}</li>
+                            <li><img src="{{ PUBLIC_ASSETS_URL }}img/mail.png" alt="">{% lang contact_email = 'lienhe.g5company@gmail.com' %}</li>
                         </ul>
                     </div>
                 </div>

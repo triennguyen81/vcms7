@@ -79,5 +79,14 @@ $(document).ready(function(){
 	        parent.showListFiles(listFileChecked, object, item, setting, type, responsive);
 	    });
 	{% endif %}
+
+	{% if CALL_FROM == 'setting' %}
+	    $('#btn_select_file').click(function(){
+	    	var img_url = $('input[name="chkId"]:checked').attr('data-img-url');
+	    	var setting = '{{ FILE_DATA_SETTING }}';
+
+	        parent.showSettingFiles(setting, img_url);
+	    });
+	{% endif %}
 });
 </script>

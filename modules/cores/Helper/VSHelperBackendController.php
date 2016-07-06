@@ -23,7 +23,7 @@ class VSHelperBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        $this->view->addNav($this->lang->t('helper_nav',"Hướng dẫn sử dụng"),'helper');
+        $this->view->addNav($this->lang->t('helper_nav', "Hướng dẫn sử dụng"), 'helper');
     }
 
     public function postEdit()
@@ -76,7 +76,7 @@ class VSHelperBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $this->view->addNav($this->lang->t('helper_nav_edit',"Chỉnh sửa"));
+        $this->view->addNav($this->lang->t('helper_nav_edit', "Chỉnh sửa"));
         $helperId = $this->request->vs(2);
 
         try {
@@ -97,7 +97,7 @@ class VSHelperBackendController extends VSControllerBackend
 
     public function index()
     {
-        $this->view->addNav($this->lang->t('helper_nav_index',"Danh sách"));
+        $this->view->addNav($this->lang->t('helper_nav_index', "Danh sách"));
 
         $helpers = $this->model->getAll();
         $paging  = $this->model->getPagingElements();
@@ -108,7 +108,7 @@ class VSHelperBackendController extends VSControllerBackend
     public function postIndex()
     {
         $this->validate->filterRules(array(
-            'helpers_content' => 'basic_tags',
+            'helpers_content' => 'html_purifier',
         ));
 
         $helperData = $this->validate->run($this->request->post(), array(
