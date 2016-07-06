@@ -1006,8 +1006,7 @@ class VSBinaryTree extends VSModelBackend
             }
             else {
                 if($node->getParentId() != $parentNode->getId()) {
-                    echo "go here";
-                    echo $childAtIndexId = $this->_getChildAtIndex($parentId, $index-1);
+                    $childAtIndexId = $this->_getChildAtIndex($parentId, $index-1);
                     $this->_moveAfter($nodeId,$childAtIndexId);
                 }
                 else {
