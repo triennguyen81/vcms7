@@ -818,8 +818,13 @@ class VSBinaryTree extends VSModelBackend
         $greater      = $referNode->getRight() + 1;
         $lesser       = $node->getRight();
         // Moving to right/down
-        if ($node->getLeft() < $referNode->getLeft()) {
+        if ($node->getRight() < $referNode->getRight()) {
             $newLeft = $referNode->getLeft()+($referNodeSize-1)*2-($nodeSize-1)*2;
+            // echo "newleft: ".$newLeft;
+            // if($node->getParentId() == $referNode->getId()) {echo "go here";
+            //     $newLeft = $newLeft - $nodeSize*2;
+            // }
+
             $operator = "-";
             $greater  = $node->getLeft();
             $lesser   = $referNode->getRight()+1;
@@ -1001,7 +1006,8 @@ class VSBinaryTree extends VSModelBackend
             }
             else {
                 if($node->getParentId() != $parentNode->getId()) {
-                    $childAtIndexId = $this->_getChildAtIndex($parentId, $index-1);
+                    echo "go here";
+                    echo $childAtIndexId = $this->_getChildAtIndex($parentId, $index-1);
                     $this->_moveAfter($nodeId,$childAtIndexId);
                 }
                 else {
