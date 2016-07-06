@@ -403,7 +403,7 @@ class VSBinaryTree extends VSModelBackend
 
         // Revert the index if it's negative number
         if ($index < 0) {
-            $index = $numberOfChildren + $index - 1;
+            $index = $numberOfChildren + $index;
         }
 
         // Make sure index won't be bigger than volume
@@ -411,9 +411,26 @@ class VSBinaryTree extends VSModelBackend
             $index = $numberOfChildren - 1;
         }
 
-        $nFirstChildren = $this->_getFirstNChildren($parentId, $index + 1);
+        $parentNode = $this->_getNode($parentId);
 
-        return end($nFirstChildren);
+        if ($parentNode->isLeaf()) {
+            // throw new VSException(__METHOD__ . " - a leaf node don't have children");
+            return array();
+        }
+
+        $limit = "LIMIT ".$index.",1";
+        $order = "ASC";
+
+        $sOther       = "ORDER BY " . $this->_fieldPrefix . "left " . $order . " " . $limit;
+        $childrenData = $this->get(array(), array($this->_fieldPrefix . 'parent_id' => $parentNode->getId()), $sOther);
+
+        $node                         = clone $this->_entity->init(current($childrenData));
+        $this->_items[$node->getId()] = $node;
+
+        return $node->getId();
+        // $nFirstChildren = $this->_getFirstNChildren($parentId, $index + 1);
+        //
+        // return end($nFirstChildren);
     }
 
     /**
@@ -976,16 +993,42 @@ class VSBinaryTree extends VSModelBackend
                 throw new VSException(__METHOD__ . " - An error occur while updating new parent id");
             }
         } else {
-            $childAtIndexId = $this->_getChildAtIndex($parentId, $index);
-            $referNode = $this->_getNode($childAtIndexId);
-            // Moving right/down
-            if($node->getLeft() < $referNode->getLeft()) {
-                $this->_moveAfter($nodeId,$childAtIndexId);
-            }
-            else {
-                // Moving left/up
+            // If index = 0
+            if($index == 0) {
+                $childAtIndexId = $this->_getChildAtIndex($parentId, $index);
                 $this->_moveBefore($nodeId, $childAtIndexId);
             }
+            else {
+                if($node->getParentId() != $parentNode->getId()) {
+                    $childAtIndexId = $this->_getChildAtIndex($parentId, $index-1);
+                    $this->_moveAfter($nodeId,$childAtIndexId);
+                }
+                else {
+                    $childAtIndexId = $this->_getChildAtIndex($parentId, $index);
+                    $this->_moveAfter($nodeId,$childAtIndexId);
+                }
+                // $referNode = $this->_getNode($childAtIndexId);
+                // Moving right/down
+                // if($node->getLeft() < $referNode->getLeft()) {echo "right/down";
+                //     $this->_moveAfter($nodeId,$childAtIndexId);
+                // }
+                // else {echo "left/up";
+                //     // Moving left/up
+                //     $this->_moveBefore($nodeId, $childAtIndexId);
+                // }
+            }
+            // $referNode = $this->_getNode($childAtIndexId);
+            // // Moving right/down
+            // if($node->getLeft() < $referNode->getLeft()) {
+            //     if($index != 0)
+            //
+            //     else
+            //
+            // }
+            // else {
+
+
+            // }
             // Getting number of children
             // $numberOfChildren = $this->_countChildren($parentId);//$this->_getSize($parentId)-1;
             // if($index >= ($numberOfChildren-1)) {
