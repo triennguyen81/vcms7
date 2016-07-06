@@ -32,7 +32,7 @@ class VSSettingBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý cấu hình'), $link);
     }
 
-    public function index()
+    public function dev()
     {
         VSRequest::saveVSBack();
 
@@ -46,10 +46,15 @@ class VSSettingBackendController extends VSControllerBackend
             }
         }
 
-        $this->view->make(array(
+        $this->view->render('Setting/index', array(
             'treeGroup'  => $treeGroup,
             'firstGroup' => $firstGroup,
         ));
+    }
+
+    public function index()
+    {
+        VSRedirect::to(VSRequest::vs(0) . SLASH . 'dev');
     }
 
     public function add()

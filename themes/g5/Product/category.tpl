@@ -56,9 +56,9 @@
 								   			<a href="{{ BASE_URL ~ product.getItemSlug }}" title="{{ product.getTitle }}">
 								   				<div class="image">
 								   					<img src="{{ listFiles[product.getId].getImageThumbUrl(147, 141, 2) }}" alt="">
-								   					<div class="icon-news">
+								   					{#<div class="icon-news">
 								   						<p>{{ LANG.t('product_icon_new',' New ') }}</p>
-								   					</div>
+								   					</div>#}
 								   				</div>
 								   				<div class="content-product">
 								   					<h5>{{ product.getTitle }}</h5>
@@ -71,7 +71,7 @@
 								   					{% if product.getDiscountPrice %}
 									   					<p>
 									   						<img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">
-									   						{{ LANG.t('product_discount_price',' Giảm:') }} {{ product.getDiscountPrice | number_format }} {{ LANG.t('product_unit',' đ') }}
+									   						{{ LANG.t('product_discount_price',' Giảm:') }} {{ (product.getPrice - product.getDiscountPrice) | number_format }} {{ LANG.t('product_unit',' đ') }}
 									   					</p>
 									   				{% endif %}
 								   				</div>

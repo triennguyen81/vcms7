@@ -71,6 +71,25 @@ class VSProductPublicModel extends VSModelPublic
         return $result[0]['total'];
     }
 
+    public function getByFilter($dataFilter = array())
+    {
+        $arrWhere = array();
+
+        if (isset($dataFilter['label']) && !empty($dataFilter['label']) && is_array($dataFilter['label'])) {
+            $listProductIds = $this->__labelModel->getObjectIds('Product', $dataFilter['label']);
+        }
+
+        if (isset($dataFilter['category']) && !empty($dataFilter['category']) && is_array($dataFilter['category'])) {
+            $arrWhere[] = 'co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $dataFilter['category']) . ')';
+        }
+
+        $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
+        'LEFT JOIN ' . $this->_coTable . ' co ' .
+        'ON co.' . $this->_coPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+        'AND co.' . $this->_coPrefix . 'object_type = ' . $this->doQuote('Product') . ' ' .
+        'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ')';
+    }
+
     public function getProductByLabel($object, $key, $limit = 8)
     {
         $listLabel = $this->__labelModel->getObjectIds($object, array($key));

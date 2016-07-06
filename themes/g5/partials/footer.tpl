@@ -2,12 +2,12 @@
     <div class="footer-top">
         <section class="container">
             <div class="row">
-                <div class="col-md-6">
+                <div class="col-md-6 col-sm-6">
                     <div class="form-mail">
                         <h4>Đăng ký nhận tin khuyến mãi hàng tuần từ G5 Company</h4>
                     </div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-6 col-sm-6">
                     <div class="form-mail">
                         <div class="form-send-mail">
                             <input type="text" placeholder="Địa chỉ email..." class="form-control-search">
