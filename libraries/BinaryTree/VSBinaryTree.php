@@ -819,7 +819,7 @@ class VSBinaryTree extends VSModelBackend
         $lesser       = $node->getRight();
         // Moving to right/down
         if ($node->getLeft() < $referNode->getLeft()) {
-            $newLeft = $referNode->getLeft()+($referNodeSize-1)*2;
+            $newLeft = $referNode->getLeft()+($referNodeSize-1)*2-($nodeSize-1)*2;
             $operator = "-";
             $greater  = $node->getLeft();
             $lesser   = $referNode->getRight()+1;
