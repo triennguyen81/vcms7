@@ -113,7 +113,7 @@
 								<div id="san-pham-ban-chay" class="tab-pane">
 								   <div class="row">
 								   		{% for special in specials %}
-									   		<div class="col-md-3">
+									   		<div class="col-lg-3 col-md-3">
 									   			<div class="item-product-news">
 										   			<a href="{{ BASE_URL ~ special.getItemSlug }}" title="{{ special.getTitle }}">
 										   				<div class="image">
@@ -136,6 +136,8 @@
 										   			</a>
 									   			</div>
 									   		</div>
+
+									   		{{ loop.index % 4 ? '' : '<div class="clearfix visible-lg-block visible-md-block"></div>' }}
 									   	{% endfor %}
 								   </div>
 								</div>
