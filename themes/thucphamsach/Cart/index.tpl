@@ -9,7 +9,7 @@
     <section class="container">
         <div class="row">
             <div class="col-md-3">
-                {% include 'partials/sidebar.tpl' %} 
+                {% include 'partials/sidebar.tpl' %}
             </div>
             <div class="col-md-9">
 				{# include 'partials/breadcrumb.tpl' #}
@@ -96,7 +96,7 @@
 								{% endfor %}
 								</div>
 							{% endif %}
-								<form method="post">
+								<form method="post" action="{{ BASE_URL }}order">
 									<div class="title-order-bill">
 										<h3>{% lang order_receiver_info = 'FORM THÔNG TIN ĐẶT HÀNG' %}</h3>
 									</div>
@@ -108,7 +108,7 @@
 											    </div>
 											</div>
 											<div class="col-md-6 form-group">
-												
+
 											    <div class="">
 											    	<input name="receiver_phone" type="text" class="form-control" value="{{ REQUEST.post('receiver_phone') ? REQUEST.post('receiver_phone') : userLogined.getPhone }}" placeholder="Số điện thoại">
 											    </div>
@@ -155,8 +155,8 @@
 
 							<div class="col-md-6">
 								<div class="thanks-for">
-									<p>{% lang cart_thanks_for = 'Cám ơn quý khách đã đặt hàng, chúng tôi sẽ liên hệ với bạn ngay! 
-										- Cam kết chất lượng 
+									<p>{% lang cart_thanks_for = 'Cám ơn quý khách đã đặt hàng, chúng tôi sẽ liên hệ với bạn ngay!
+										- Cam kết chất lượng
 									- Giao hàng đúng hạn' %}</p>
 									<img src="{{ PUBLIC_ASSETS_URL }}img/img-thanks.jpg">
 								</div>
@@ -165,7 +165,7 @@
 					</div>
 				{% endif %}
 				</div><!-- .info-cart -->
-				
+
             </div>
         </div>
     </section>
@@ -182,7 +182,7 @@ $(document).ready(function(){
 		swal('{% lang global_notice = "Thông báo" %}', '{% lang cart_empty = "Giỏ hàng rỗng!" %}', 'info');
 	{% endif %}
 	$("#reload").click(function(){
-	    $.get("{{ BASE_URL }}contact/captcha", function(data, status){
+	    $.get("{{ BASE_URL }}order/captcha", function(data, status){
 			$('#img_cap').html(data);
 	        // alert("Data: " + data + "\nStatus: " + status);
 	    });

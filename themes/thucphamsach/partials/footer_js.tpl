@@ -25,24 +25,3 @@ var lang 	= "{{ BASE_LANG }}";
 
 <!-- main -->
 <script src="{{ PUBLIC_ASSETS_URL }}js/main.js"></script>
-{% if SESSION.get('error_register_messages') %}
-	<script type="text/javascript">
-	$(document).ready(function(){
-		$('#modal_users').modal('show');
-		$('#menu-register a[href="#dang-ky"]').tab('show');
-	});
-	</script>
-	{{ SESSION.forget('error_register_messages') }}
-	{{ SESSION.forget('post_data') }}
-{% endif %}
-
-{% if SESSION.get('error_login_messages') %}
-	<script type="text/javascript">
-	$(document).ready(function(){
-		$('#modal_users').modal('show');
-		$('#menu-register a[href="#dang-nhap"]').tab('show');
-	});
-	</script>
-	{{ SESSION.forget('error_login_messages') }}
-	{{ SESSION.forget('post_data') }}
-{% endif %}

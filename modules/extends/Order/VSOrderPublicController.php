@@ -34,6 +34,16 @@ class VSOrderPublicController extends VSControllerPublic
         $this->captcha      = VSCaptcha::getInstance();
     }
 
+    public function captcha()
+    {
+        $this->captcha = VSCaptcha::getInstance();
+
+        $captcha = $this->captcha->createCaptcha();
+        VSSession::set('captcha_order', $captcha);
+
+        echo "<img src='" . $captcha['image_src'] . "'/>";
+    }
+
     public function index()
     {
         $cart = VSCart::get();

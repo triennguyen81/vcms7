@@ -170,7 +170,7 @@
 <script type="text/javascript">
 $(document).ready(function(){
 	$("#reload").click(function(){
-	    $.get("{{ BASE_URL }}contact/captcha", function(data, status){
+	    $.get("{{ BASE_URL }}order/captcha", function(data, status){
 			$('#img_cap').html(data);
 	        // alert("Data: " + data + "\nStatus: " + status);
 	    });
