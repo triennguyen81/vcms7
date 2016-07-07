@@ -156,6 +156,10 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
                 'permissions_title' => 'Cấu hình các thông số lập trình',
                 'permissions_path'  => 'setting/dev',
             ),
+            array(
+                'permissions_title' => 'Xem danh sách loại file',
+                'permissions_path'  => 'file/types',
+            ),
         );
 
         foreach ($permissions as $data) {

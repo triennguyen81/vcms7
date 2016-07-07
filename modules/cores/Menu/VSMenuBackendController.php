@@ -6,7 +6,7 @@
 class VSMenuBackendController extends VSControllerBackend
 {
     private static $__instance = null;
-    private $__menuCachePath = VS_CACHE_PATH."menus".DS;
+    private $__menuCachePath   = VS_CACHE_PATH . "menus" . DS;
 
     /**
      * GetInstance
@@ -24,72 +24,84 @@ class VSMenuBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model     = VSModel::getInstance()->load($this);
-        $this->view->addNav($this->lang->t('menu_nav',"Quản lý menu"));
+        $this->model = VSModel::getInstance()->load($this);
+        $this->view->addNav($this->lang->t('menu_nav', "Quản lý menu"));
     }
 
-    private function __deleteCache() {
-        if(!file_exists($this->__menuCachePath)) return;
+    private function __deleteCache()
+    {
+        if (!file_exists($this->__menuCachePath)) {
+            return;
+        }
 
         VSDir::remove($this->__menuCachePath);
     }
 
-    public function __call($fname, $args) {
+    public function __call($fname, $args)
+    {
         $this->__deleteCache();
-        call_user_func_array(array($this,$fname),$args);
+        call_user_func_array(array($this, $fname), $args);
     }
 
     /**
      * Set menu item target. This function is private to trigger recaching.
      */
-    private function postTarget() {
+    private function postTarget()
+    {
         try {
-            $id = $this->request->post('item_id');
+            $id     = $this->request->post('item_id');
+            $result = array(
+                'error_msg'   => '',
+                'success_msg' => '',
+            );
             $data['menus_target'] = $this->request->post('type');
-            $this->model->edit($id,$data);
-            echo 'true';
+            $this->model->edit($id, $data);
+        } catch (VSException $e) {
+            $result['error_msg'] = $e->message();
         }
-        catch(VSException $e) {
-            echo $e->message();
-        }
+
+        $result['success_msg'] = $this->lang->t('menu_target_save', 'Cách mở đã được chỉnh sang kiểu: ') . $this->request->post('type');
+
+        VSJson::response($result);
     }
 
-    public function menuItem() {
+    public function menuItem()
+    {
         $id = $this->request->get('item_id');
         try {
             $item = $this->model->getItem($id);
-            $this->view->render('Menu/menuitemhtml',array('item' => $item,'ajax'=>true));
-        }
-        catch(VSException $e) {
+            $this->view->render('Menu/menuitemhtml', array('item' => $item, 'ajax' => true));
+        } catch (VSException $e) {
 
         }
     }
     /**
      * Edit title of menu item. This function is private to trigger recaching.
      */
-    private function postEditItem() {
+    private function postEditItem()
+    {
         try {
-            $id = $this->request->post('menus_id');
+            $id                  = $this->request->post('menus_id');
             $data['menus_title'] = $this->request->post('menus_title');
-            if(empty($data['menus_title']))
-                throw new VSException("Tiêu đề menu không được rỗng",'menu_edit_title_empty');
+            if (empty($data['menus_title'])) {
+                throw new VSException("Tiêu đề menu không được rỗng", 'menu_edit_title_empty');
+            }
 
-            $this->model->edit($id,$data);
+            $this->model->edit($id, $data);
             $item = $this->model->getItem($id);
-            $this->view->render('Menu/menuitemhtml',array('item'=>$item,'ajax'=>true));
-        }
-        catch(VSException $e) {
+            $this->view->render('Menu/menuitemhtml', array('item' => $item, 'ajax' => true));
+        } catch (VSException $e) {
             echo 'false';
         }
     }
 
-    public function editItem() {
+    public function editItem()
+    {
         $id = $this->request->get('item_id');
         try {
             $item = $this->model->getItem($id);
-            $this->view->render('Menu/menuitemform',array('menuitem' => $item));
-        }
-        catch(VSException $e) {
+            $this->view->render('Menu/menuitemform', array('menuitem' => $item));
+        } catch (VSException $e) {
 
         }
     }
@@ -97,14 +109,17 @@ class VSMenuBackendController extends VSControllerBackend
     /**
      * Add article to menu. This function is private to trigger recaching.
      */
-    private function postMove() {
+    private function postMove()
+    {
         $data = $this->request->post();
         try {
-            if(empty($data['parent_id'])) $data['parent_id'] = $this->__getChosenMenuId();
-            $this->model->move($data['item_id'],$data['parent_id'],$data['order']);
+            if (empty($data['parent_id'])) {
+                $data['parent_id'] = $this->__getChosenMenuId();
+            }
+
+            $this->model->move($data['item_id'], $data['parent_id'], $data['order']);
             echo 'true';
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             echo $e->message();
         }
     }
@@ -112,10 +127,11 @@ class VSMenuBackendController extends VSControllerBackend
     /**
      * Add custom link to menu. This function is private to trigger recaching.
      */
-    private function postCustomLink() {
+    private function postCustomLink()
+    {
         $data = $this->validate->run($this->request->post(), array(
-            'menus_title'   => 'required',
-            'menus_custom_links_url'     => 'required'
+            'menus_title'            => 'required',
+            'menus_custom_links_url' => 'required',
         ));
 
         if ($data === false) {
@@ -125,7 +141,7 @@ class VSMenuBackendController extends VSControllerBackend
 
         try {
             $menuId = $this->__getChosenMenuId();
-            $this->model->addCustomLink($menuId,$data);
+            $this->model->addCustomLink($menuId, $data);
             $msg = $this->lang->t('menu_add_customlink_success', "Thêm liên kết tuỳ chỉnh thành công vào menu!");
             $this->setMessage($msg);
         } catch (VSException $e) {
@@ -134,79 +150,80 @@ class VSMenuBackendController extends VSControllerBackend
         VSRedirect::to('menu');
     }
 
-    public function postSearchArticle() {
+    public function postSearchArticle()
+    {
         $title = $this->request->post('keywords');
         try {
             $articleModel = VSModel::getInstance()->load('Article');
-            $list   = $articleModel->search($title);
-            $this->view->render("Menu/searchArticle",array(
-                'articleSearchResults' => $list
+            $list         = $articleModel->search($title);
+            $this->view->render("Menu/searchArticle", array(
+                'articleSearchResults' => $list,
             ));
-        }
-        catch(VSException $e) {
-            $this->view->render("Menu/responseFail",array('errormsg' => $e->message()));
+        } catch (VSException $e) {
+            $this->view->render("Menu/responseFail", array('errormsg' => $e->message()));
         }
     }
     /**
      * Add article to menu. This function is private to trigger recaching.
      */
-    private function postArticle() {
+    private function postArticle()
+    {
         $articleIds = $this->request->post('chkIdArt');
-        $articleIds = empty($articleIds)?$this->request->post('chksIdArt'):$articleIds;
+        $articleIds = empty($articleIds) ? $this->request->post('chksIdArt') : $articleIds;
 
         try {
             $menuId = $this->__getChosenMenuId();
-            $this->model->addArticles($menuId,$articleIds);
-            $msg = $this->lang->t('menu_add_article_success',"Thêm bài viết vào menu thành công!");
+            $this->model->addArticles($menuId, $articleIds);
+            $msg = $this->lang->t('menu_add_article_success', "Thêm bài viết vào menu thành công!");
             $this->setMessage($msg);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
         }
         VSRedirect::to('menu');
     }
 
-    private function postCategory() {
+    private function postCategory()
+    {
         $categoryIds = $this->request->post('chkIdCat');
         try {
             $menuId = $this->__getChosenMenuId();
-            $this->model->addCategories($menuId,$categoryIds);
-        }
-        catch(VSException $e) {
+            $this->model->addCategories($menuId, $categoryIds);
+        } catch (VSException $e) {
             $this->setErrors($e->message());
         }
         VSRedirect::to('menu');
     }
 
-    public function category() {
+    public function category()
+    {
         $key = $this->request->get('key');
 
         try {
-            $categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+            $categoryModel    = VSModel::getInstance()->load("VSCategoryModel");
             $moduleCategories = $categoryModel->getModuleCategories($key);
 
-            if(count($moduleCategories) < 2) {
+            if (count($moduleCategories) < 2) {
                 throw new VSException("Module %s không có danh mục nào",
                     'menu_no_categories', ucfirst($key)
                 );
             }
 
-            $this->view->render('Menu/category',array(
+            $this->view->render('Menu/category', array(
                 'categories' => $moduleCategories,
-                'ajax'       => true
+                'ajax'       => true,
             ));
-        }
-        catch(VSException $e) {
-            $this->view->render("Menu/responseFail",array("errormsg" => $e->message()));
+        } catch (VSException $e) {
+            $this->view->render("Menu/responseFail", array("errormsg" => $e->message()));
         }
     }
 
     /**
      * Add new top level menu. This function is private to trigger recaching.
      */
-    private function postAdd() {
+    private function postAdd()
+    {
         $data = $this->validate->run($this->request->post(), array(
-            'menus_title'   => 'required',
+            'menus_title' => 'required',
         ));
 
         if ($data === false) {
@@ -216,10 +233,10 @@ class VSMenuBackendController extends VSControllerBackend
 
         try {
             // Auto generate key & identify parent id
-            $data['menus_key'] = preg_replace('~[^a-z0-9]+~i', '', $data['menus_title']);
+            $data['menus_key']       = preg_replace('~[^a-z0-9]+~i', '', $data['menus_title']);
             $data['menus_parent_id'] = $this->model->getRootId();
-            $menuId = $this->model->add($data);
-            $msg = $this->lang->t('menu_add_success', "Thêm menu mới thành công!");
+            $menuId                  = $this->model->add($data);
+            $msg                     = $this->lang->t('menu_add_success', "Thêm menu mới thành công!");
             $this->setMessage($msg);
             $this->__chooseMenu($menuId);
         } catch (VSException $e) {
@@ -228,70 +245,73 @@ class VSMenuBackendController extends VSControllerBackend
         VSRedirect::to('menu');
     }
 
-    private function __chooseMenu($menuId) {
-        $mins = 24*60*30;
-        VSCookie::make('chosen_menu',$menuId,$mins);
+    private function __chooseMenu($menuId)
+    {
+        $mins = 24 * 60 * 30;
+        VSCookie::make('chosen_menu', $menuId, $mins);
     }
 
-    public function postChoose() {
+    public function postChoose()
+    {
         $menuId = $this->request->post('menus_id');
         $this->__chooseMenu($menuId);
 
         VSRedirect::to('menu');
     }
 
-    private function __getChosenMenuId() {
+    private function __getChosenMenuId()
+    {
         $menuId = VSCookie::get('chosen_menu');
 
-        if(empty($menuId)) {
+        if (empty($menuId)) {
             try {
                 $menuId = $this->model->getFirstMenuId();
                 $this->__chooseMenu($menuId);
-            } catch(VSException $e) {}
+            } catch (VSException $e) {}
         }
 
         return $menuId;
     }
 
-    private function __getData() {
-        $menus = array();
-        $chosenMenuId = 0;
-        $menuItems = array();
-        $recentArticles = array();
+    private function __getData()
+    {
+        $menus            = array();
+        $chosenMenuId     = 0;
+        $menuItems        = array();
+        $recentArticles   = array();
         $moduleCategories = array();
-        $categories = array();
+        $categories       = array();
 
         try {
             // Getting list of menu
             $menus = $this->model->getMenus();
             // Getting chosen menu
             $chosenMenuId = $this->__getChosenMenuId();
-            if(!empty($chosenMenuId)) {
-                $menuItems   = $this->model->getMenuItems($chosenMenuId);
+            if (!empty($chosenMenuId)) {
+                $menuItems = $this->model->getMenuItems($chosenMenuId);
             }
             // Getting list of articles
-            $articleModel = VSModel::getInstance()->load('VSArticleModel');
+            $articleModel   = VSModel::getInstance()->load('VSArticleModel');
             $recentArticles = $articleModel->getRecent();
             // Getting module root categories
-            $categoryModel = VSModel::getInstance()->load('VSCategoryModel');
+            $categoryModel    = VSModel::getInstance()->load('VSCategoryModel');
             $moduleCategories = $categoryModel->getModuleRootCategories();
             // Getting categories of first module root category
-            if(!empty($moduleCategories)) {
+            if (!empty($moduleCategories)) {
                 $firstModuleCategory = current($moduleCategories);
-                $categories = $categoryModel->getModuleCategories($firstModuleCategory->getKey());
+                $categories          = $categoryModel->getModuleCategories($firstModuleCategory->getKey());
             }
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
             // Do nothing
         }
 
-        $this->view->addGlobal('menus',$menus);
-        $this->view->addGlobal('menuitems',$menuItems);
-        $this->view->addGlobal('chosenid',$chosenMenuId);
-        $this->view->addGlobal('recentarticles',$recentArticles);
-        $this->view->addGlobal('modulecategories',$moduleCategories);
-        $this->view->addGlobal('categories',$categories);
+        $this->view->addGlobal('menus', $menus);
+        $this->view->addGlobal('menuitems', $menuItems);
+        $this->view->addGlobal('chosenid', $chosenMenuId);
+        $this->view->addGlobal('recentarticles', $recentArticles);
+        $this->view->addGlobal('modulecategories', $moduleCategories);
+        $this->view->addGlobal('categories', $categories);
     }
 
     public function index()

@@ -35,7 +35,7 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Ngôn ngữ','language')->setIcon('language');
+        $this->addMenu('Ngôn ngữ', 'language')->setIcon('language');
         // Adding settings
 
         // Table schema
@@ -52,7 +52,7 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex('code')->unique()
             ->addTable('lang_items')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('languages_id')->setTinyInt(3)->notNull()->unsigned()->addComment('Id language')
-            // ->addColumn('module_class')->setVarchar(32)->notNull()->addComment('Module class')
+        // ->addColumn('module_class')->setVarchar(32)->notNull()->addComment('Module class')
             ->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm lang items')
             ->addColumn('type')->setTinyInt(4)->defaultValue(1)->notNull()->addComment('Loại lang items (0: admin | 1: both | 2: public)')
             ->addColumn('key')->setVarchar(255)->notNull()->addComment('Key lang items')
@@ -68,8 +68,8 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
 
     public function createData()
     {
-        $language = VSLanguage::getInstance();
-        $languages     = array(
+        $language  = VSLanguage::getInstance();
+        $languages = array(
             array(
                 'languages_code'   => 'vi',
                 'languages_name'   => 'Vietnamese',
@@ -80,25 +80,25 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
                 'languages_code'   => 'en',
                 'languages_name'   => 'English',
                 'languages_native' => 'English',
-                'languages_status' => 1,
+                'languages_status' => 0,
             ),
             array(
                 'languages_code'   => 'ja',
                 'languages_name'   => 'Japanese',
                 'languages_native' => '日本語',
-                'languages_status' => 1,
+                'languages_status' => 0,
             ),
             array(
                 'languages_code'   => 'ko',
                 'languages_name'   => 'Korean',
                 'languages_native' => '한국어',
-                'languages_status' => 1,
+                'languages_status' => 0,
             ),
             array(
                 'languages_code'   => 'zh',
                 'languages_name'   => 'Chinese',
                 'languages_native' => '简体中文',
-                'languages_status' => 1,
+                'languages_status' => 0,
             ),
         );
 

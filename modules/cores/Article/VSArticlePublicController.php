@@ -92,9 +92,15 @@ class VSArticlePublicController extends VSControllerPublic
 
             // Getting related article
             if (VSSetting::s(VSRequest::vs(0) . '_public_show_related', 1)) {
-                $limit           = VSSetting::s(VSRequest::vs(0) . '_public_related_limit', 6);
-                $relatedArticles = $this->model->getSameCategory($data->getId(), false, $limit);
-                $articleIds      = array_merge(array_keys($relatedArticles), $articleIds);
+                $limit = VSSetting::s(VSRequest::vs(0) . '_public_related_limit', 6);
+
+                if ($data->getCategories()) {
+                    $relatedArticles = $this->model->getSameCategory($data->getId(), false, $limit);
+                } else {
+                    $relatedArticles = $this->model->getByVirtual(array(VSRequest::vs(0)), $limit);
+                }
+
+                $articleIds = array_merge(array_keys($relatedArticles), $articleIds);
 
                 $this->view->addGlobal('relatedArticles', $relatedArticles);
             }
@@ -114,13 +120,15 @@ class VSArticlePublicController extends VSControllerPublic
             $arrData['listArticleFiles'] = $this->modelFile->getDataByListIds('article', $data->getId());
 
             // Setting title & title tag
-            /*$this->view->setTitle($data->getTitle());
+            $this->view->setTitle($data->getTitle());
             $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
             $this->view->setMetaDescription($data->getMetaDescription());
             $this->view->setMetaKeyword($data->getMetaKeyword());
-            if (!$category->isRoot()) {
-            $this->view->addNav($category->getTitle(), $category->getItemSlug());
-            }*/
+            if ($data->getCategories()) {
+                if (!$category->isRoot()) {
+                    $this->view->addNav($category->getTitle(), $category->getItemSlug());
+                }
+            }
 
             $this->view->make($arrData);
         } catch (VSException $e) {

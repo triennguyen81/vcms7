@@ -151,7 +151,7 @@ class VSArticlePublicModel extends VSModelPublic
         'AND ' . $this->_fieldPrefix . 'status = 1';
 
         if (!empty($ignoreId)) {
-            $sql .= " AND a." . $this->_primaryKey . " < " . intval($ignoreId);
+            $sql .= " AND a." . $this->_primaryKey . " != " . intval($ignoreId);
         }
 
         $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
