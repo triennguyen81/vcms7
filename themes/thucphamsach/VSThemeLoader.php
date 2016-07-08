@@ -226,7 +226,7 @@ class VSThemeLoader
         }
 
         $captcha  = VSSession::get('captcha_order');
-        $postData = $this->validate->run(VSRequest::post(),
+        $postData = $controller->validate->run(VSRequest::post(),
             array(
                 'receiver_name'    => 'required',
                 'receiver_email'   => 'required|valid_email',
@@ -236,26 +236,26 @@ class VSThemeLoader
             )
         );
 
-        $listErrors = $this->validate->getErrors($this);
+        $listErrors = $controller->validate->getErrors($controller);
 
         if ($captcha['code'] != VSRequest::post('captcha')) {
-            $listErrors[] = $this->lang->t('captcha_invalid', 'Mã chống spam không đúng.');
+            $listErrors[] = $controller->lang->t('captcha_invalid', 'Mã chống spam không đúng.');
         }
 
-        $captcha = $this->captcha->createCaptcha();
+        $captcha = VSCaptcha::getInstance()->createCaptcha();
 
         if (empty($listErrors)) {
             $data = array();
             foreach ($postData as $k => $v) {
-                $data[$this->model->getFieldPrefix() . $k] = $v;
+                $data[$modelOrder->getFieldPrefix() . $k] = $v;
             }
 
-            if ($this->model->add($data, $listObjects, VSSetting::s('currency_main', 'VND'))) {
+            if ($modelOrder->add($data, $listObjects, VSSetting::s('currency_main', 'VND'))) {
                 $mail = VSMail::getInstance();
                 $mail->setTo($postData['receiver_email'], $postData['receiver_name']);
                 $mail->setTo(VSSetting::s('order_admin_email', 'nguyen.nd@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
                 $mail->setSubject(VSSetting::s('order_email_confirm', 'Thông tin xác nhận đơn đặt hàng'));
-                $mail->setMessage($this->view->render('Order/email', array(
+                $mail->setMessage($controller->view->render('Order/email', array(
                     'cart'            => $cart,
                     'data'            => $postData,
                     'cartTotalPrice'  => $cartTotalPrice,
@@ -264,12 +264,12 @@ class VSThemeLoader
                 ), false));
                 $mail->send();
 
-                $this->setMessage($this->lang->t('order_add_success', 'Lưu đơn hàng thành công.'));
+                $controller->setMessage($controller->lang->t('order_add_success', 'Lưu đơn hàng thành công.'));
                 VSCart::delete();
                 VSRedirect::to('/');
             }
 
-            $listErrors[] = $this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.');
+            $listErrors[] = $controller->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.');
         }
 
         if (!empty($listErrors)) {

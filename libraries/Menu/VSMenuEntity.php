@@ -7,7 +7,7 @@ require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 class VSMenuEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
-    protected $_object = null;
+    protected $_object         = null;
 
     /**
      * GetInstance
@@ -32,48 +32,67 @@ class VSMenuEntity extends VSBinaryTreeEntity
      * Getting object of menu, in somecase to access its data.
      * @return instance of VSEntity - object linked by menu.
      */
-    public function getObject() {
-        if($this->_object instanceof VSEntity) return $this->_object;
+    public function getObject()
+    {
+        if ($this->_object instanceof VSEntity) {
+            return $this->_object;
+        }
 
         try {
             $objectType = $this->getObjectType();
             // Special case
-            if($objectType == 'CustomLink') {
+            if ($objectType == 'CustomLink') {
                 $modelName = "VSMenuModel";
                 $menuModel = VSModel::getInstance()->load($modelName);
-                $model = VSModel::getInstance()->load($menuModel,"VSMenuCustomLinkModel");
-            }
-            else {
-                $modelName = VS.ucfirst($objectType).MODEL;
-                $model = VSModel::getInstance()->load($modelName);
+                $model     = VSModel::getInstance()->load($menuModel, "VSMenuCustomLinkModel");
+            } else {
+                $modelName = VS . ucfirst($objectType) . MODEL;
+                $model     = VSModel::getInstance()->load($modelName);
             }
 
-            $item = $model->getItem($this->getItemId(),true);
+            $item          = $model->getItem($this->getItemId(), true);
             $this->_object = $item;
-        }
-        catch(VSException $e) { return null; }
+        } catch (VSException $e) {return null;}
 
         return $this->_object;
     }
 
-    public function getPath() {
+    public function getPath()
+    {
         try {
             $obj = $this->getObject();
-            if(!empty($obj)) return $obj->getItemSlug();
-        }
-        catch(VSException $e) {
+            if (!empty($obj)) {
+                return $obj->getItemSlug();
+            }
+
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
             return '';
         }
     }
 
-    public function getMenuTitle($shiftLevel=0, $levelShiftChar = "--")
+    public function getMenuTitle($shiftLevel = 0, $levelShiftChar = "--")
     {
-        if(empty($this->getTitle()) || $this->isRoot()) return 'Root';
+        if (empty($this->getTitle()) || $this->isRoot()) {
+            return 'Root';
+        }
 
-        $level = $this->getLevel()-$shiftLevel;
-        if($level < 0) $level = 0;
+        $level = $this->getLevel() - $shiftLevel;
+        if ($level < 0) {
+            $level = 0;
+        }
 
-        return str_repeat($levelShiftChar, $level)." ".$this->getTitle();
+        return str_repeat($levelShiftChar, $level) . " " . $this->getTitle();
     }
 
+    public function getModuleSlug()
+    {
+        $path = $this->getPath();
+
+        if (empty($path)) {
+            return '';
+        }
+
+        return VSString::getFirst($path, SLASH);
+    }
 }

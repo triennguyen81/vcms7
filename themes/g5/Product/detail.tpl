@@ -76,7 +76,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="content-detail-product">
-                                <h5>{{ data.getTitle }}</h5>
+                                <h1>{{ data.getTitle }}</h1>
                                 {#<ul class="color">
                                     <li><a href=""></a></li>
                                     <li><a href=""></a></li>
