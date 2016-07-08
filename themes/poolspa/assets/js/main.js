@@ -216,14 +216,14 @@ document.getElementById("footer").onchange = function() {
 };
 
 
-    $(document).ready(function(){
-        var url = window.location;                        
-        $("ul.lv1 li a").filter(function(){
-               return this.href == url;
-        }).parent().addClass('active');
+    // $(document).ready(function(){
+    //     var url = window.location;                        
+    //     $("ul.lv1 li a").filter(function(){
+    //            return this.href == url;
+    //     }).parent().addClass('active');
         
-        $("ul.lv2 li > a").filter(function(){
-               return this.href == url;
-        }).parents().addClass('active');
-        $('.main-menu').parents().removeClass('active');
-    });
+    //     $("ul.lv2 li > a").filter(function(){
+    //            return this.href == url;
+    //     }).parents().addClass('active');
+    //     $('.main-menu').parents().removeClass('active');
+    // });

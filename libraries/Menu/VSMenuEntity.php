@@ -87,12 +87,18 @@ class VSMenuEntity extends VSBinaryTreeEntity
 
     public function getModuleSlug()
     {
-        $path = $this->getPath();
+        $menuPath = $this->getPath();
 
-        if (empty($path)) {
+        if (empty($menuPath)) {
             return '';
         }
 
-        return VSString::getFirst($path, SLASH);
+        $path = VSPath::getInstance()->getByAlias($menuPath);
+
+        if ($path) {
+            $menuPath = $path->getReal();
+        }
+
+        return VSString::getFirst($menuPath, SLASH);
     }
 }
