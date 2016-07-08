@@ -202,6 +202,11 @@ class VSProductPublicModel extends VSModelPublic
             'pagesize' => VSSetting::s('product_public_pagesize', 12),
         );
 
+        /**
+         * For sorting
+         */
+        $elements['order'] = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+
         $data = $this->getPaging($elements);
 
         foreach ($data as $k => $v) {
