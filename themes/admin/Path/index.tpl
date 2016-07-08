@@ -99,4 +99,5 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/editable.tpl' %}
+{% include 'partials/confirm.tpl' %}
 {% endblock %}

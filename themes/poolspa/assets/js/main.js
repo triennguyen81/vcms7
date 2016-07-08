@@ -24,7 +24,7 @@ $( document ).ready(function() {
         loop: true
     });
 
-    
+
     $("#owl-list-product-home").owlCarousel({
       items: 4,
       navigation: true,
@@ -105,7 +105,7 @@ $( document ).ready(function() {
         [1100, 4],
           ],
     });
-    $('[data-toggle="tooltip"]').tooltip(); 
+    $('[data-toggle="tooltip"]').tooltip();
 
     $("#owl-list-product-concern").owlCarousel({
       items: 2,
@@ -188,10 +188,16 @@ $( document ).ready(function() {
 
 });
 
-// ---------------- Check size web ---------------- 
+// ---------------- Check size web ----------------
 
 $(document).ready(function(){
-  // ---------------- Min menu page ---------------- 
+    // Max menu page //
+    $('#max-menu-page > ul > li').each(function(index){
+        if ($(this).find('.active').length) {
+            $(this).addClass('active');
+        }
+    });
+  // ---------------- Min menu page ----------------
   $('#min-menu-page li.have-child > a').click(function(){
     $(this).parent().find('ul:first').slideToggle(function(){
             if(!$(this).is(":hidden")){ // Open
@@ -203,7 +209,7 @@ $(document).ready(function(){
     return false;
   });
 
-  // ---------------- Filter ---------------- 
+  // ---------------- Filter ----------------
   $('#filter header .expand').click(function(){
     $('#filter main').slideToggle(300);
   });
@@ -217,11 +223,11 @@ document.getElementById("footer").onchange = function() {
 
 
     // $(document).ready(function(){
-    //     var url = window.location;                        
+    //     var url = window.location;
     //     $("ul.lv1 li a").filter(function(){
     //            return this.href == url;
     //     }).parent().addClass('active');
-        
+
     //     $("ul.lv2 li > a").filter(function(){
     //            return this.href == url;
     //     }).parents().addClass('active');

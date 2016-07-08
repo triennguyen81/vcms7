@@ -80,8 +80,16 @@ class VSEntity
             return;
         }
 
-        reset($this->_categoryIds);
-        return current($this->_categoryIds);
+        return reset($this->_categoryIds);
+    }
+
+    public function getLastCategoryId()
+    {
+        if (!$this->_multipleCategory || empty($this->_categoryIds)) {
+            return;
+        }
+
+        return end($this->_categoryIds);
     }
 
     public function addCategoryIds($ids = array())

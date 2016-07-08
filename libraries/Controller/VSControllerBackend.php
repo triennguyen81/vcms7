@@ -80,7 +80,7 @@ class VSControllerBackend extends VSController
             $this->setErrors($e->message());
         }
 
-        VSRedirect::to($moduleName);
+        VSRedirect::to($moduleName . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
     }
 
     public function postMultiUpdate($urlSuffix = '', $model = '')
