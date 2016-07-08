@@ -36,7 +36,7 @@ class VSHelperInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Hướng dẫn','helper')->setIcon('question-circle')
+        $this->addMenu('Hướng dẫn', 'helper')->setIcon('question-circle')
 //            ->addMenu('Menu con','actionname')->setIcon('list')
         ;
         // Adding settings
@@ -56,7 +56,82 @@ class VSHelperInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData() {
+    public function createData()
+    {
+        $helperModel = VSModel::getInstance()->load('Helper');
+        $langId      = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
+        $helpers     = array(
+            array(
+                'helpers_languages_id' => $langId,
+                'helpers_title'        => 'Hướng dẫn sử dụng module quản lý ngôn ngữ',
+                'helpers_path'         => 'language',
+                'helpers_content'      => '<iframe width="560" height="315" src="https://www.youtube.com/embed/KHhZbx5dDL8" frameborder="0" allowfullscreen></iframe>',
+                'helpers_status'       => 1,
+            ),
+            array(
+                'helpers_languages_id' => $langId,
+                'helpers_title'        => 'Hướng dẫn sử dụng module quản lý tin tức',
+                'helpers_path'         => 'news',
+                'helpers_content'      => '<iframe width="560" height="315" src="https://www.youtube.com/embed/HNa2H01GHVg" frameborder="0" allowfullscreen></iframe>',
+                'helpers_status'       => 1,
+            ),
+            array(
+                'helpers_languages_id' => $langId,
+                'helpers_title'        => 'Hướng dẫn sử dụng module quản lý tài khoản quản trị cms',
+                'helpers_path'         => 'admin',
+                'helpers_content'      => '<iframe width="560" height="315" src="https://www.youtube.com/embed/O1BOF6o9Hao" frameborder="0" allowfullscreen></iframe>',
+                'helpers_status'       => 1,
+            ),
+            array(
+                'helpers_languages_id' => $langId,
+                'helpers_title'        => 'Hướng dẫn sử dụng module quản lý menu',
+                'helpers_path'         => 'menu',
+                'helpers_content'      => '<iframe width="560" height="315" src="https://www.youtube.com/embed/TLP1Xc3Kjrk" frameborder="0" allowfullscreen></iframe>',
+                'helpers_status'       => 1,
+            ),
+            array(
+                'helpers_languages_id' => $langId,
+                'helpers_title'        => 'Hướng dẫn sử dụng module quản lý thông tin liên hệ',
+                'helpers_path'         => 'contact',
+                'helpers_content'      => '<iframe width="560" height="315" src="https://www.youtube.com/embed/HZrJAfrAoeo" frameborder="0" allowfullscreen></iframe>',
+                'helpers_status'       => 1,
+            ),
+            array(
+                'helpers_languages_id' => $langId,
+                'helpers_title'        => 'Hướng dẫn sử dụng module quản lý phân quyền hệ thống',
+                'helpers_path'         => 'permission/index',
+                'helpers_content'      => '<iframe width="560" height="315" src="https://www.youtube.com/embed/lANFekduT1s" frameborder="0" allowfullscreen></iframe>',
+                'helpers_status'       => 1,
+            ),
+            array(
+                'helpers_languages_id' => $langId,
+                'helpers_title'        => 'Hướng dẫn sử dụng module quản lý đường dẫn hệ thống',
+                'helpers_path'         => 'path',
+                'helpers_content'      => '<iframe width="560" height="315" src="https://www.youtube.com/embed/t4lGCNwX-S0" frameborder="0" allowfullscreen></iframe>',
+                'helpers_status'       => 1,
+            ),
+            array(
+                'helpers_languages_id' => $langId,
+                'helpers_title'        => 'Hướng dẫn sử dụng module quản lý file',
+                'helpers_path'         => 'file/index',
+                'helpers_content'      => '<iframe width="560" height="315" src="https://www.youtube.com/embed/XOqdS0-OGj4" frameborder="0" allowfullscreen></iframe>',
+                'helpers_status'       => 1,
+            ),
+            array(
+                'helpers_languages_id' => $langId,
+                'helpers_title'        => 'Hướng dẫn sử dụng module quản lý đơn hàng',
+                'helpers_path'         => 'order',
+                'helpers_content'      => '<iframe width="560" height="315" src="https://www.youtube.com/embed/ATyOWdOSAfo" frameborder="0" allowfullscreen></iframe>',
+                'helpers_status'       => 1,
+            ),
+        );
 
+        foreach ($helpers as $data) {
+            if (!$helperModel->add($data)) {
+                throw new VSException("Có lỗi xảy ra trong quá trình tạo các hướng dẫn sử dụng cms mặc định");
+            }
+        }
+
+        return true;
     }
 }
