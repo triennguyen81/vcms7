@@ -12,7 +12,7 @@
 {% endblock custom_css %}
 {% block body %}
 <div class="col-md-12">
-    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save/{{ product.getId }}" method="post" enctype="multipart/form-data">
+    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save/{{ product.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" method="post" enctype="multipart/form-data">
     <div class="box box-info">
         <div class="box-header with-border">
         	{% if not product.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
@@ -23,7 +23,7 @@
             </h3>
             <div id="sticker" class="pull-right">
                 <button type="submit" class="btn btn-primary">{% lang products_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}'">{% lang products_cancel = 'Bỏ qua' %}</button>
+                <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'">{% lang products_cancel = 'Bỏ qua' %}</button>
             </div>
             <div class="clearfix"></div>
         </div>

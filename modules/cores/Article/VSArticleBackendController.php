@@ -121,7 +121,7 @@ class VSArticleBackendController extends VSControllerBackend
 
             $msg = $this->lang->t('article_add_success', "Thêm Bài viết mới thành công!");
             $this->setMessage($msg);
-            VSRedirect::to('article');
+            VSRedirect::to('article' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('Article/form', array(
@@ -248,7 +248,7 @@ class VSArticleBackendController extends VSControllerBackend
 
             $msg = sprintf($this->lang->t('article_edit_success', "Bài viết %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
-            VSRedirect::to('article');
+            VSRedirect::to('article' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('Article/form', array(

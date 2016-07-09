@@ -213,7 +213,7 @@ class VSProductBackendController extends VSControllerBackend
             }
         }
 
-        VSRedirect::to('product');
+        VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
     }
 
     public function delete()

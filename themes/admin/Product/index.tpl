@@ -33,7 +33,7 @@
             </form>
 
             <div class="pull-right">
-                <a href="{{ MODULE_URL }}add" class="btn btn-primary" title="{% lang product_add = 'Thêm sản phẩm' %}">
+                <a href="{{ MODULE_URL }}add{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-primary" title="{% lang product_add = 'Thêm sản phẩm' %}">
                     <i class="fa fa-plus"></i> {% lang product_add = 'Thêm sản phẩm' %}
                 </a>
             </div>
@@ -108,7 +108,7 @@
                                 {% endif %}
                             </td>
                             <td>
-                                <a href="{{ MODULE_URL }}edit/{{ row.getId }}">
+                                <a href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}">
                                     <i class="fa fa-2x fa-edit">&nbsp;</i>
                                 </a>
                             </td>

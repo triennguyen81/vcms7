@@ -50,7 +50,7 @@ spl_autoload_register(function ($className) {
         if (strpos($className, $libraryName)) {
             $path = VS_LIBS_PATH . $libraryName . DS . $className . PHP_EXT;
             if (file_exists($path)) {
-                include $path;
+                include_once $path;
                 return;
             }
         }
