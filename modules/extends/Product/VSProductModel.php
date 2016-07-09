@@ -399,9 +399,9 @@ class VSProductModel extends VSModelBackend
         return $products;
     }
 
-    public function searchByTitle($title, $noLimit = false)
+    public function searchAdvanced($title, $cate, $noLimit = false)
     {
-        if (strlen($title) < 3) {
+        if (strlen($title) < 3 && empty($cate)) {
             throw new VSException(
                 'Từ khoá tìm kiếm phải có ít nhất 3 ký tự',
                 'product_search_keyword_length_error'
@@ -410,11 +410,32 @@ class VSProductModel extends VSModelBackend
 
         $totalRow  = 0;
         $arrayBind = array("%{$title}%");
-        $selectSql = 'SELECT * FROM ';
-        $countSql  = 'SELECT COUNT(' . $this->_primaryKey . ') as total FROM ';
-        $searchSql = '`' . $this->_tableName . '` WHERE ' .
-        $this->_fieldPrefix . 'title LIKE ? ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
+
+        if (empty($cate)) {
+            $selectSql = 'SELECT * FROM ';
+            $countSql  = 'SELECT COUNT(' . $this->_primaryKey . ') as total FROM ';
+            $searchSql = '`' . $this->_tableName . '` ' .
+            'WHERE MATCH (' . $this->_fieldPrefix . 'title) AGAINST(? IN NATURAL LANGUAGE MODE) ' .
+            'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        } else {
+            $selectSql = 'SELECT p.* FROM ';
+            $countSql  = 'SELECT COUNT(p.' . $this->_primaryKey . ') as total FROM ';
+            $searchSql = $this->_tableName . ' p ' .
+            'LEFT JOIN ' . $this->__cateObjTable . ' co ' .
+            'ON co.' . $this->__cateObjFieldPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+            'AND co.' . $this->__cateObjFieldPrefix . 'object_type=' . $this->doQuote('Product') . ' ';
+
+            if (empty($title)) {
+                $arrayBind = array(intval($cate));
+                $searchSql .= 'WHERE co.' . $this->__cateObjFieldPrefix . 'categories_id=? ';
+            } else {
+                $arrayBind[] = intval($cate);
+                $searchSql .= 'WHERE MATCH (p.' . $this->_fieldPrefix . 'title) AGAINST(? IN NATURAL LANGUAGE MODE) ' .
+                'AND co.' . $this->__cateObjFieldPrefix . 'categories_id=? ';
+            }
+
+            $searchSql .= 'ORDER BY p.' . $this->_fieldPrefix . 'order DESC,p.' . $this->_primaryKey . ' DESC';
+        }
 
         if (!$noLimit) {
             // Identify start row

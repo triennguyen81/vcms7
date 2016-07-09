@@ -62,7 +62,6 @@ class VSProductBackendController extends VSControllerBackend
     {
         $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-        $searchKw   = VSSessionFlash::get('product_search_keyword');
         $dataFilter = array(
             'sort'     => $this->request->get('sort'),
             'order'    => $this->request->get('order'),
@@ -71,142 +70,20 @@ class VSProductBackendController extends VSControllerBackend
 
         array_shift($listLabel); // remove root label
 
-        if ($searchKw) {
-            try {
-                $list = $this->model->searchByTitle($searchKw);
-            } catch (VSException $e) {
-                $this->setErrors($e->message());
-                $list = array();
-            }
-        } else {
+        try {
             $list = $this->model->getAll($dataFilter);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $list = array();
         }
 
         $this->view->renderWithFile('Product/index', array(
-            'list'          => $list,
-            'categories'    => $categories,
-            'paging'        => $this->model->getPagingElements(),
-            'labels'        => $listLabel,
-            'searchKeyword' => $searchKw,
-            'listFiles'     => $this->modelFile->getRepresentative('product', array_keys($list)),
+            'list'       => $list,
+            'categories' => $categories,
+            'paging'     => $this->model->getPagingElements(),
+            'labels'     => $listLabel,
+            'listFiles'  => $this->modelFile->getRepresentative('product', array_keys($list)),
         ));
-    }
-
-    public function convert()
-    {
-        $listLabel     = $this->modelLabel->getModuleLabels($this->__labelKey);
-        $categories    = $this->categoryModel->getModuleCategories($this->request->vs(0));
-        $listOld       = $this->model->getAllOld();
-        $listCateOld   = array();
-        $listOldNotDel = array();
-
-        array_shift($listLabel); // remove root label
-        array_shift($categories); // remove root category
-
-        foreach ($categories as $v) {
-            $listCateOld[$v->getOld()] = $v->getId();
-        }
-
-        foreach ($listOld as $v) {
-            if (empty($v['deleted_at'])) {
-                $listOldNotDel[] = $v;
-            }
-        }
-
-        // special:
-        // 4: san pham noi bat - 8
-        // 1: san pham khuyen mai - 5
-        // 2: san pham moi nhat - 6
-        // 3: san pham ban chay - 7
-        ddd($listOldNotDel);
-        foreach ($listOldNotDel as $v) {
-            if ($v['id'] <= 33) {
-                continue;
-            }
-
-            $fileName      = VSString::getLast($v['image']);
-            $fileExt       = VSFile::getExtension($fileName);
-            $sourceFileDir = VS_ROOT_PATH . str_replace('/', DS, substr($v['image'], 1));
-            $dataFiles     = array(
-                'files_name'          => VSFile::getName($fileName),
-                'files_extension'     => $fileExt,
-                'files_types_id'      => VSFileType::getInstance()->getIdByExt($fileExt),
-                'files_size'          => filesize($sourceFileDir),
-                'files_real_folder'   => date('Y-m-d'),
-                'files_categories_id' => 33,
-            );
-            $filesDir = VS_UPLOAD_FILES_PATH . str_replace('-', DS, $dataFiles['files_real_folder']) . DS;
-
-            // if file folders not exists then create it
-            if (!is_dir($filesDir) || !file_exists($filesDir)) {
-                mkdir($filesDir, 0777, true); // create files folders
-            }
-
-            $filesPath = $filesDir . $fileName;
-
-            // if file name has exists then rename file name with timestamp suffix
-            if (is_file($filesPath) && file_exists($filesPath)) {
-                $dataFiles['files_name'] .= '-' . time();
-                $fileName  = $dataFiles['files_name'] . '.' . $dataFiles['files_extension'];
-                $filesPath = $filesDir . $fileName;
-            }
-
-            if (copy($sourceFileDir, $filesPath)) {
-                $fileId = $this->modelFile->add($dataFiles);
-                if (!$fileId) {
-                    @unlink($filesPath);
-                    VSDebug::logError("Thêm file '$fileName' không thành công.");
-                }
-            } else {
-                VSDebug::logError("Copy file '$fileName' không thành công.");
-            }
-            // ddd($sourceFileDir, $filesPath);
-            $productSpecial = array(
-                1 => 5,
-                2 => 6,
-                3 => 7,
-                4 => 8,
-            );
-            $productManufacture = array(
-                'Nhật Bản' => 11,
-                'Đài Loan' => 12,
-                'Hàn Quốc' => 13,
-            );
-            $productLabels = array();
-            if ($productSpecial[$v['special']]) {
-                $productLabels[] = $productSpecial[$v['special']];
-            }
-            if ($productManufacture[$v['special']]) {
-                $productLabels[] = $productManufacture[$v['special']];
-            }
-            if ($v['stock_status'] == 'Còn hàng') {
-                $productLabels[] = 9;
-            }
-            $data = array(
-                'products_title'            => $v['title'],
-                'products_code'             => $v['code'],
-                'products_content'          => $v['content'],
-                'products_slug'             => $v['slug'],
-                'products_title_tag'        => $v['heading'],
-                'products_meta_keyword'     => $v['keyword'],
-                'products_meta_description' => $v['description'],
-                'products_status'           => $v['status'],
-                'products_order'            => $v['order'],
-                'products_categories'       => array($listCateOld[$v['category_id']]),
-                'products_labels'           => $productLabels,
-            );
-
-            $productId = $this->model->add($data);
-
-            try {
-                $this->modelFile->addData(array($fileId), 'product', $productId);
-            } catch (VSException $e) {
-                VSDebug::logError($e->message());
-                VSDebug::logError($e->message() . '<br>' . sprintf('Thêm file hình vào sản phẩm #%d không thành công', $productId));
-            }
-        }
-
-        echo 'Convert tat ca san pham thanh cong';
     }
 
     public function add()
@@ -355,38 +232,38 @@ class VSProductBackendController extends VSControllerBackend
         VSRedirect::to('product');
     }
 
-    public function searchByTitle()
+    /*public function searchAdvanced()
     {
-        $kw   = $this->request->get('kw');
-        $data = array();
+    $kw   = $this->request->get('kw');
+    $data = array();
 
-        try {
-            $listProducts = $this->model->searchByTitle($kw, true);
-        } catch (VSException $e) {
-            $data['error'] = $e->message();
-        }
-
-        if (isset($listProducts['list']) && !empty($listProducts['list'])) {
-            $listFiles = VSFile::getInstance()->getRepresentative('product', array_keys($listProducts['list']));
-
-            foreach ($listProducts['list'] as $k => $v) {
-                $tmp = array(
-                    'id'    => $v->getId(),
-                    'title' => $v->getTitle(),
-                );
-
-                if (isset($listFiles[$k])) {
-                    if ($listFiles[$k]->getImageUrl()) {
-                        $tmp['image'] = $listFiles[$k]->getImageThumbUrl(60, 60);
-                    }
-                }
-
-                $data[] = $tmp;
-            }
-        }
-
-        echo json_encode($data);
+    try {
+    $listProducts = $this->model->searchAdvanced($kw, true);
+    } catch (VSException $e) {
+    $data['error'] = $e->message();
     }
+
+    if (isset($listProducts['list']) && !empty($listProducts['list'])) {
+    $listFiles = VSFile::getInstance()->getRepresentative('product', array_keys($listProducts['list']));
+
+    foreach ($listProducts['list'] as $k => $v) {
+    $tmp = array(
+    'id'    => $v->getId(),
+    'title' => $v->getTitle(),
+    );
+
+    if (isset($listFiles[$k])) {
+    if ($listFiles[$k]->getImageUrl()) {
+    $tmp['image'] = $listFiles[$k]->getImageThumbUrl(60, 60);
+    }
+    }
+
+    $data[] = $tmp;
+    }
+    }
+
+    echo json_encode($data);
+    }*/
 
     public function postSearch()
     {
@@ -409,7 +286,7 @@ class VSProductBackendController extends VSControllerBackend
         array_shift($listLabel); // remove root label
 
         try {
-            $data = $this->model->searchByTitle($searchKw);
+            $data = $this->model->searchAdvanced($searchKw, $searchCate);
 
             if ($data['total']) {
                 $this->setMessage(sprintf($this->lang->t('product_search_success', 'Tìm được %d sản phẩm.'), $data['total']));
@@ -428,6 +305,7 @@ class VSProductBackendController extends VSControllerBackend
             'paging'        => $paging,
             'labels'        => $listLabel,
             'searchKeyword' => $searchKw,
+            'searchCate'    => $searchCate,
             'listFiles'     => $this->modelFile->getRepresentative('product', array_keys($data['list'])),
         ));
     }
