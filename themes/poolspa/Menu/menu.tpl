@@ -25,7 +25,7 @@
         {% set openUl = openUl+1 %}
         <ul class="lv{{ openUl+1 }}">
         {% endif %}
-        <li{{ item.getModuleSlug == REQUEST.vs(0) ? ' class="active"' }}>
+        <li{{ item.getModuleSlug == REQUEST.vs(0) ? ' class="active"' }} data-slug="{{ item.getModuleSlug }}">
             <a href="{{ BASE_URL ~ item.getPath }}" title="{{ item.getTitle }}"{{ item.getTarget ? ' target="' ~ item.getTarget ~ '"' }}>
                 {{ item.getTitle }}
             </a>

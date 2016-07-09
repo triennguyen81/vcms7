@@ -89,8 +89,15 @@ class VSMenuEntity extends VSBinaryTreeEntity
     {
         $menuPath = $this->getPath();
 
-        if (empty($menuPath)) {
+        // Return item slug with lang code prefix
+        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+
+        if ($menuPath == $langCode || empty($menuPath)) {
             return '';
+        }
+
+        if ($langCode != VSSetting::s('global_public_lang', VSLanguage::DEFAULT_LANGUAGE)) {
+            $menuPath = str_replace($langCode . SLASH, '', $menuPath);
         }
 
         $path = VSPath::getInstance()->getByAlias($menuPath);
