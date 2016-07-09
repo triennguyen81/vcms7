@@ -408,30 +408,46 @@ class VSProductModel extends VSModelBackend
             );
         }
 
-        $totalRow  = 0;
-        $arrayBind = array("%{$title}%");
+        // Get categories
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+        $totalRow            = 0;
+        $arrayBind           = array("%{$title}%");
+        $requestModule       = VSRequest::vs(0);
+        $where               = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
         if (empty($cate)) {
             $selectSql = 'SELECT * FROM ';
             $countSql  = 'SELECT COUNT(' . $this->_primaryKey . ') as total FROM ';
             $searchSql = '`' . $this->_tableName . '` ' .
-            'WHERE MATCH (' . $this->_fieldPrefix . 'title) AGAINST(? IN NATURAL LANGUAGE MODE) ' .
-            'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+            'WHERE ' . $this->_fieldPrefix . 'lang="' . VSLanguageBackend::getInstance()->getContentLanguage()->getCode() . '" ' .
+            'AND MATCH (' . $this->_fieldPrefix . 'title) AGAINST(? IN NATURAL LANGUAGE MODE) ';
+
+            if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
+                $searchSql .= 'AND ' . $this->_fieldPrefix . 'virtual="' . $requestModule . '" ';
+            }
+
+            $searchSql .= 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         } else {
             $selectSql = 'SELECT p.* FROM ';
             $countSql  = 'SELECT COUNT(p.' . $this->_primaryKey . ') as total FROM ';
             $searchSql = $this->_tableName . ' p ' .
             'LEFT JOIN ' . $this->__cateObjTable . ' co ' .
             'ON co.' . $this->__cateObjFieldPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
-            'AND co.' . $this->__cateObjFieldPrefix . 'object_type=' . $this->doQuote('Product') . ' ';
+            'AND co.' . $this->__cateObjFieldPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
+            'WHERE p.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) . ' ';
 
             if (empty($title)) {
                 $arrayBind = array(intval($cate));
-                $searchSql .= 'WHERE co.' . $this->__cateObjFieldPrefix . 'categories_id=? ';
+                $searchSql .= 'AND co.' . $this->__cateObjFieldPrefix . 'categories_id=? ';
             } else {
                 $arrayBind[] = intval($cate);
-                $searchSql .= 'WHERE MATCH (p.' . $this->_fieldPrefix . 'title) AGAINST(? IN NATURAL LANGUAGE MODE) ' .
+                $searchSql .= 'AND MATCH (p.' . $this->_fieldPrefix . 'title) AGAINST(? IN NATURAL LANGUAGE MODE) ' .
                 'AND co.' . $this->__cateObjFieldPrefix . 'categories_id=? ';
+            }
+
+            if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
+                $searchSql .= 'AND p.' . $this->_fieldPrefix . 'virtual="' . $requestModule . '" ';
             }
 
             $searchSql .= 'ORDER BY p.' . $this->_fieldPrefix . 'order DESC,p.' . $this->_primaryKey . ' DESC';
@@ -474,6 +490,8 @@ class VSProductModel extends VSModelBackend
         foreach ($results as $k => $v) {
             $data['list'][$v[$this->_primaryKey]] = clone $this->_entity->init($v);
         }
+
+        $categoryObjectModel->addCategoriesToItems($data['list'], $categoryModel->getModuleCategories($requestModule));
 
         return $data;
     }
