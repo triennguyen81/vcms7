@@ -103,6 +103,9 @@
 										   				{% endif %}
 									   				</div>
 									   			</a>
+									   			<a href="{{ BASE_URL }}cart/add/{{ newProduct.getId }}" class="btn btn-primary cart" title="Thêm sản phẩm này vào giỏ hàng">
+									   				<i class="fa fa-cart-plus"></i>
+									   			</a>
 								   			</div>
 								   		</div>
 
@@ -133,6 +136,9 @@
 										   					</p>
 										   				{% endif %}
 										   				</div>
+										   			</a>
+										   			<a href="{{ BASE_URL }}cart/add/{{ special.getId }}" class="btn btn-primary cart" title="Thêm sản phẩm này vào giỏ hàng">
+										   				<i class="fa fa-cart-plus"></i>
 										   			</a>
 									   			</div>
 									   		</div>
@@ -207,6 +213,9 @@
 									   				{#<p><img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt=""><span>Mua online giảm:</span> 200,000đ</p>#}
 												</div>
 											</a>
+											<a href="{{ BASE_URL }}cart/add/{{ pro.getId }}" class="btn btn-primary cart" title="Thêm sản phẩm này vào giỏ hàng">
+								   				<i class="fa fa-cart-plus"></i>
+								   			</a>
 										</div>
 									</div>
 								{% endfor %}

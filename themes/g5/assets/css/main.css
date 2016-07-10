@@ -629,114 +629,7 @@ button {
   text-transform: uppercase;
   color: #000
 }
-/* .content-sidebar-top ul{
-  list-style: none;
-  -webkit-box-shadow: 0 2px 3px 0 rgba(0,0,0,0.2);
-  box-shadow: 0 2px 3px 0 rgba(0,0,0,0.2);
-  padding-top: 10px;
-  padding-bottom: 115px;
-}
-.content-sidebar-top ul li a{
-  font-size: 13px;
-  color: #000;
-  font-weight: 400;
-  text-transform: uppercase;
-  padding: 5px 0px 5px 48px;
-  position: relative;
-  display: inline-block;
-  width: 100%;
-}
-.content-sidebar-top ul li a:hover{
-  background: #ff0000;
-}
-.content-sidebar-top ul li a:hover{
-  color: #fff;
-}
-.content-sidebar-top ul li:nth-child(1) a::before{
-  position: absolute;
-  top: 6px;
-  left: 10px;
-  background: url('../img/icon-sidebar-left.png') no-repeat;
-  content: "";
-  width: 17px;
-  height: 16px;
-}
-.content-sidebar-top ul li:nth-child(1) a:hover::before{
-  background: url('../img/icon-sidebar-left-hover.png') no-repeat;
-}
-.content-sidebar-top ul li:nth-child(2) a::before{
-  position: absolute;
-  top: 8px;
-  left: 10px;
-  background: url('../img/icon-sidebar-left1.png') no-repeat;
-  content: "";
-  width: 17px;
-  height: 16px;
-}
-.content-sidebar-top ul li:nth-child(2) a:hover::before{
-  background: url('../img/icon-sidebar-left1-hover.png') no-repeat;
-}
-.content-sidebar-top ul li:nth-child(3) a::before{
-  position: absolute;
-  top: 8px;
-  left: 10px;
-  background: url('../img/icon-sidebar-left2.png') no-repeat;
-  content: "";
-  width: 17px;
-  height: 16px;
-}
-.content-sidebar-top ul li:nth-child(3) a:hover::before{
-  background: url('../img/icon-sidebar-left2-hover.png') no-repeat;
-}
-.content-sidebar-top ul li:nth-child(4) a::before{
-  position: absolute;
-  top: 8px;
-  left: 10px;
-  background: url('../img/icon-sidebar-left3.png') no-repeat;
-  content: "";
-  width: 17px;
-  height: 16px;
-}
-.content-sidebar-top ul li:nth-child(4) a:hover::before{
-  background: url('../img/icon-sidebar-left3-hover.png') no-repeat;
-}
-.content-sidebar-top ul li:nth-child(5) a::before{
-  position: absolute;
-  top: 8px;
-  left: 10px;
-  background: url('../img/icon-sidebar-left4.png') no-repeat;
-  content: "";
-  width: 17px;
-  height: 16px;
-}
-.content-sidebar-top ul li:nth-child(5) a:hover::before{
-  background: url('../img/icon-sidebar-left4-hover.png') no-repeat;
-}
-.content-sidebar-top ul li:nth-child(6) a::before{
-  position: absolute;
-  top: 8px;
-  left: 10px;
-  background: url('../img/icon-sidebar-left5.png') no-repeat;
-  content: "";
-  width: 17px;
-  height: 16px;
-}
-.content-sidebar-top ul li:nth-child(6) a:hover::before{
-  background: url('../img/icon-sidebar-left5-hover.png') no-repeat;
-}
-.content-sidebar-top ul li:nth-child(7) a::before{
-  position: absolute;
-  top: 8px;
-  left: 10px;
-  background: url('../img/icon-sidebar-left6.png') no-repeat;
-  content: "";
-  width: 17px;
-  height: 16px;
-}
-.content-sidebar-top ul li:nth-child(7) a:hover::before{
-  background: url('../img/icon-sidebar-left6-hover.png') no-repeat;
-}
- */
+
 .thumb-box ul{
   list-style: none;
 }
@@ -1042,6 +935,11 @@ button {
   border: 1px solid #dbdbdb;
   padding: 15px;
 }
+.item-product-news .cart,.item-detail-product .cart{
+    position: absolute;
+    right: 5px;
+    top: 5px
+}
 .item-detail-product .image{
   text-align: center;
   margin-top: 14px;
@@ -1166,7 +1064,8 @@ button {
 #product-category-page .sidebar-top,
 #product-page .sidebar-top,
 #product-detail-page .sidebar-top,
-#news-page .sidebar-top {
+#news-page .sidebar-top ,
+#cart-page .sidebar-top {
   margin-top: 20px
 }
 .sidebar-top .title h4::before{
@@ -1425,7 +1324,7 @@ button {
   display: inline-block;
   width: 100%;
   margin-bottom: 30px;
-  margin-top: 30px;
+  margin-top: 5px;
 }
 .content-detail-product .buy-now a{
   font-size: 30px;
@@ -1791,4 +1690,20 @@ button {
 }
 .get-comment-fb iframe, .get-comment-fb .fb-comments, .get-comment-fb .fb-comments span {
     width: 100% !important;
+}
+
+.page-wrapper h1{
+    color: #FF0000;
+    font-size: 25px;
+    margin-top: 20px
+}
+.page-wrapper .social{
+    float: right;
+    margin-top: 20px
+}
+.info-cart {
+    margin: 20px 0
+}
+#reload{
+    cursor: pointer;
 }

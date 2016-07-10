@@ -51,6 +51,7 @@ class VSThemeLoader
 
             $listImageCP = $this->modelFile->getRepresentative('category', array_keys($cateProducts));
 
+            $controller->view->addGlobal('CART', VSCart::get());
             $controller->view->addGlobal('cateProductMenu', $cateProductMenu);
             $controller->view->addGlobal('cateProducts', $cateProducts);
             $controller->view->addGlobal('listImageCP', $listImageCP);

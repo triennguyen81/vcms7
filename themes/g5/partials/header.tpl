@@ -22,9 +22,9 @@
                             <div class="list-icon-shop">
                                 <ul>
                                     <li>
-                                        <a href="">
+                                        <a href="{{ BASE_URL }}cart" title="Xem giỏ hàng">
                                             <img src="{{ PUBLIC_ASSETS_URL }}img/cart.png" alt="">
-                                            <p>Giỏ hàng</p>
+                                            <p>Giỏ hàng ({{ CART|length }})</p>
                                         </a>
                                     </li>
                                     <li>

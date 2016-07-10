@@ -95,9 +95,14 @@
                                 {% else %}
                                     <h2>{{ data.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
                                 {% endif %}
-                                {#<div class="buy-now">
-                                    <a href="">MUA HÀNG</a>
-                                </div>#}
+                                <div class="amount">
+                                    <input id="input_add_cart" class="form-control" type="number" value="1" min="1" max="100" />
+                                </div>
+                                <div class="buy-now">
+                                    <a href="{{ BASE_URL }}cart/add/{{ data.getId }}" id="add_cart" class="btn btn-primary" title="Thêm sản phẩm này vào giỏ hàng">
+                                        <i class="fa fa-cart-plus"></i> Mua hàng
+                                    </a>
+                                </div>
                             </div>
                         </div>
 
@@ -169,6 +174,14 @@ $(document).ready(function(){
     jQuery('.thumbs-pro a').click(function () {
         thumbs.goToSlide($(this).data('slide'));
         return false;
+    });
+
+    $('#input_add_cart').bootstrapNumber();
+
+    $('#add_cart').click(function(e){
+        e.preventDefault();
+
+        location.href = '{{ BASE_URL }}cart/add/{{ data.getId }}/' + $('#input_add_cart').val();
     });
 });
 </script>

@@ -439,7 +439,7 @@ class VSRequest implements VSInterfaceLibrary
      */
     public static function server($key = null, $default = null)
     {
-        return static::lookup($_SERVER, $key, $default);
+        return self::lookup($_SERVER, $key, $default);
     }
 
     /**
@@ -634,7 +634,7 @@ class VSRequest implements VSInterfaceLibrary
      */
     public static function referrer($default = null)
     {
-        return static::server('HTTP_REFERER', $default);
+        return self::server('HTTP_REFERER', $default);
     }
 
     /**

@@ -14,4 +14,6 @@ var lang 			= "{{ BASE_LANG }}";
 <script src="{{ PUBLIC_ASSETS_URL }}js/slippry.js"></script>
 <script src="{{ PUBLIC_ASSETS_URL }}js/jquery.mCustomScrollbar.concat.min.js"></script>
 <script src="{{ PUBLIC_ASSETS_URL }}js/jquery.smartmenus.min.js"></script>
+<script src="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.min.js"></script>
+<script type="text/javascript" src="//s7.addthis.com/js/300/addthis_widget.js#pubid=ra-56fcd4647fbd1d24"></script>
 <script src="{{ PUBLIC_ASSETS_URL }}js/main.js"></script>

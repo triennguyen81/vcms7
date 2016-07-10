@@ -84,6 +84,9 @@
 									   				{% endif %}
 								   				</div>
 								   			</a>
+								   			<a href="{{ BASE_URL }}cart/add/{{ product.getId }}" class="btn btn-primary cart" title="Thêm sản phẩm này vào giỏ hàng">
+								   				<i class="fa fa-cart-plus"></i>
+								   			</a>
 							   			</div>
 							   		</div>
 
