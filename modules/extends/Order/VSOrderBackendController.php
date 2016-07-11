@@ -30,10 +30,15 @@ class VSOrderBackendController extends VSControllerBackend
 
     public function index()
     {
-        $userModel   = VSModel::getInstance()->load('User');
         $list        = $this->model->getAll();
-        $ordersUsers = $this->model->getObjectId('User', array_keys($list));
-        $users       = $userModel->getByIds(array_values($ordersUsers));
+        $ordersUsers = array();
+        $users       = array();
+
+        if (VSModule::checkInstall('User')) {
+            $userModel   = VSModel::getInstance()->load('User');
+            $ordersUsers = $this->model->getObjectId('User', array_keys($list));
+            $users       = $userModel->getByIds(array_values($ordersUsers));
+        }
 
         $this->view->make(array(
             'items'           => $list,

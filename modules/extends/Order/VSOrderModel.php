@@ -299,12 +299,14 @@ class VSOrderModel extends VSModelBackend
             return false;
         }
 
-        if ($user = VSModel::getInstance()->load('User')->getUserLogined()) {
-            if ($this->__addOneObject($orderId, 'User', $user->getId())) {
-                $this->end();
-            } else {
-                $this->back();
-                return false;
+        if (VSModule::checkInstall('User')) {
+            if ($user = VSModel::getInstance()->load('User')->getUserLogined()) {
+                if ($this->__addOneObject($orderId, 'User', $user->getId())) {
+                    $this->end();
+                } else {
+                    $this->back();
+                    return false;
+                }
             }
         }
 
