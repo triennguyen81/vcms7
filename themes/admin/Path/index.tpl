@@ -62,7 +62,7 @@
             <div class="col-md-6 pull-right">
                 <form method="post" action="{{ MODULE_URL }}search">
                     <div class="input-group">
-                    	<input name="keyword" class="form-control" placeholder="{% lang noedit path_search_placeholder = "Nhập vào đường dẫn cần tìm" %}" value="{{ REQUEST.post('keyword') }}" />
+                    	<input name="keyword" class="form-control" placeholder="{% lang noedit path_search_placeholder = "Nhập vào đường dẫn cần tìm" %}" value="{{ searchKeyword }}" />
                     	<span class="input-group-btn">
                     		<button class="btn btn-default"><i class="fa fa-search"></i></button>
                     	</span>
