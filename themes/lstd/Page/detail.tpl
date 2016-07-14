@@ -14,7 +14,7 @@
             {% for lawyerId,lawyer in listLawyers %}
                 <div class="col-lg-4 col-md-4 col-sm-6">
                     <a href="{{ BASE_URL ~ lawyer.getItemSlug }}" title="{{ lawyer.getTitle }}">
-                        <img src="{{ listImgsLawyers[lawyerId].getImageThumbUrl(300, 300) }}" class="img-responsive" alt="{{ lawyer.getTitle }}">
+                        <img src="{{ listImgsLawyers[lawyerId].getImageThumbUrl(300, 300, 6) }}" class="img-responsive" alt="{{ lawyer.getTitle }}">
                     </a>
                     <h5 class="title">
                         <a href="{{ BASE_URL ~ lawyer.getItemSlug }}" title="{{ lawyer.getTitle }}">

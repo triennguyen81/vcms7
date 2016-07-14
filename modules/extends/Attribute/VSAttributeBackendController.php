@@ -27,6 +27,9 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->modelItem  = VSModel::getInstance()->load($this->model, "VSAttributeItemModel");
         $this->modelGroup = VSModel::getInstance()->load($this->model, "VSAttributeGroupModel");
         $this->modelFile  = VSFile::getInstance();
+
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thuộc tính'), $link);
     }
 
     private function __checkEditId()
@@ -86,7 +89,7 @@ class VSAttributeBackendController extends VSControllerBackend
     {
         $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
         $this->view->renderWithFile('Attribute/form', array(
-            'type' => $listType,
+            'listType' => $this->model->getListTypes(),
         ));
     }
 

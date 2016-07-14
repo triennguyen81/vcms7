@@ -41,12 +41,25 @@ class VSAttributeModel extends VSModelBackend
         $this->_modelItem = VSModel::getInstance()->load($this, "VSAttributeItemModel");
     }
 
+    public function getListTypes()
+    {
+        return array(
+            'text'     => self::TYPE_TEXT,
+            'textarea' => self::TYPE_TEXTAREA,
+            'wysiwyg'  => self::TYPE_WYSIWYG,
+            'list'     => self::TYPE_LIST,
+            'radio'    => self::TYPE_RADIO,
+            'checkbox' => self::TYPE_CHECKBOX,
+            'color'    => self::TYPE_COLOR,
+        );
+    }
+
     public function getAll()
     {
         $list = $this->get(array(), array(), "LIMIT 0,10");
         $data = array();
 
-        foreach ($attributesData as $k => $v) {
+        foreach ($list as $v) {
             $item                         = clone $this->_entity->init($v);
             $data[$item->getId()]         = $item;
             $this->_items[$item->getId()] = $item;

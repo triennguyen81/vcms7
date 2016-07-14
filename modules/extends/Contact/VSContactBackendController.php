@@ -28,9 +28,9 @@ class VSContactBackendController extends VSControllerBackend
 
         $this->model      = VSModel::getInstance()->load($this);
         $this->publicLang = VSLanguagePublic::getInstance();
-        $moduleUrl        = VSRequest::vs(1) ? '' : VSRequest::vs(0);
 
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', "Quản lý thông tin liên hệ"), $moduleUrl);
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thông tin liên hệ'), $link);
     }
 
     public function index()

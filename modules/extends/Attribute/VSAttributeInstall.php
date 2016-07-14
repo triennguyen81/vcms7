@@ -28,7 +28,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
-        $this->_setDependencies('Product', 'Label');
+        $this->_setDependencies('Language');
         // ->_setParentClass('SampleClass');
         // ->_setDependencies(array('article'));
         parent::__construct();
@@ -59,7 +59,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên item thuộc tính')
             ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
             ->addIndex('attribute_id')
-            ->addForeignKey('attribute_id', 'id', 'attribute')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
             ->addTable('attribute_groups')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên nhóm thuộc tính')
@@ -72,15 +72,15 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('group_id')->setInt(11)->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
             ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
             ->addIndex(array('attribute_id', 'group_id'))->unique()
-            ->addForeignKey('attribute_id', 'id', 'attribute')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ->addForeignKey('group_id', 'id', 'attribute_group')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addForeignKey('group_id', 'id', 'attribute_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
             ->addTable('attributes_groups_objects')
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến nhóm thuộc tính')
             ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến nhóm thuộc tính')
             ->addColumn('group_id')->setInt(11)->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
             ->addIndex(array('object_type', 'object_id', 'group_id'))->unique()
-            ->addForeignKey('group_id', 'id', 'attribute_group')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addForeignKey('group_id', 'id', 'attribute_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
             ->addTable('attributes_values_objects')
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến giá trị thuộc tính')
@@ -88,7 +88,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
             ->addColumn('value')->setText()->addComment('Nội dung thuộc tính liên kết với đối tượng')
             ->addIndex(array('object_type', 'object_id', 'attribute_id'))->unique()
-            ->addForeignKey('attribute_id', 'id', 'attribute')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
             ->addTable('attributes_items_objects')
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến item của thuộc tính')

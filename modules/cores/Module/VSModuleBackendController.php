@@ -30,7 +30,7 @@ class VSModuleBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
 
-        $this->view->addNav($this->lang->t('module_nav',"Quản lý module"),'module');
+        $this->view->addNav($this->lang->t('module_nav', "Quản lý module"), 'module');
     }
 
     public function uninstall()
@@ -84,7 +84,7 @@ class VSModuleBackendController extends VSControllerBackend
 
     public function install()
     {
-        $this->view->addNav($this->lang->t('module_nav_install',"Cài đặt"));
+        $this->view->addNav($this->lang->t('module_nav_install', "Cài đặt"));
         $uninstalledModules = $this->model->getUninstalledModules();
         $this->view->make(array('umodules' => $uninstalledModules));
     }
@@ -145,7 +145,7 @@ class VSModuleBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $this->view->addNav($this->lang->t('module_nav_edit',"Chỉnh sửa module"));
+        $this->view->addNav($this->lang->t('module_nav_edit', "Chỉnh sửa module"));
 
         $moduleId = $this->request->vs(2);
 
@@ -201,7 +201,7 @@ class VSModuleBackendController extends VSControllerBackend
 
     public function index()
     {
-        $this->view->addNav($this->lang->t('language_nav_index',"Danh sách module"));
+        $this->view->addNav($this->lang->t('language_nav_index', "Danh sách module"));
         $modules = $this->model->getAll();
         $this->view->make(array('modules' => $modules));
     }

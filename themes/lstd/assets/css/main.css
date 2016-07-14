@@ -526,7 +526,7 @@ a:hover,a:active,a:focus{
 #list-lawyers a{
     color: #289dcc
 }
-#list-lawyers .title{
+#list-lawyers img, #list-lawyers .title{
     margin-bottom: 5px;
 }
 #list-lawyers .desc{
