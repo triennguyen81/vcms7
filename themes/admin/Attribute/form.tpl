@@ -32,11 +32,11 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         <label for="attribute_title">{% lang attribute_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                        <input type="text" class="form-control inputSlug" id="attribute_title" name="attribute_title" placeholder="" value="{{ attribute.getTitle }}">
+                        <input type="text" class="form-control inputSlug" name="attributes_title" placeholder="" value="{{ attribute.getTitle }}">
                     </div>
                     <div class="form-group">
                         <label for="attribute_title">{% lang attribute_title_type = 'Kiểu thuộc tính' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                        <select class="form-control changetype" name="attribute_id_type"{% if attribute.getId %} disabled="true" {% endif %}>
+                        <select class="form-control changetype" name="attributes_type"{{ attribute.getId ? ' disabled="true"' }}>
                         {% for title,value in listType %}
                             <option value="{{ value }}"{{ attribute.getType == value ? ' selected="selected"' }}>
                                 {{ LANG.t('attribute_type_' ~ title, title) }}
@@ -49,12 +49,12 @@
                         <label>{% lang adminmenu_status = "Trạng thái" %}</label>
                         <div class="radio">
                             <label class="no-padding">
-                                <input type="radio" name="attribute_status" value="1"{{ attribute.getStatus or attribute.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                                <input type="radio" name="attributes_status" value="1"{{ attribute.getStatus or attribute.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
                             </label>
                         </div>
                         <div class="radio">
                             <label class="no-padding">
-                                <input type="radio" name="attribute_status" value="0"{{ attribute.getStatus is defined and attribute.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                                <input type="radio" name="attributes_status" value="0"{{ attribute.getStatus is defined and attribute.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
                             </label>
                         </div>
                     </div>
@@ -62,7 +62,7 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         <label for="attribute_intro">{% lang attribute_intro = 'Giới thiệu tóm tắt' %}</label>
-                        <textarea rows="3" class="form-control" id="attribute_intro" name="attribute_intro" placeholder="">{{ attribute.getIntro }}</textarea>
+                        <textarea rows="3" class="form-control" name="attributes_intro">{{ attribute.getIntro }}</textarea>
                     </div>
                     {% include 'File/data.tpl' %}
                 </div>
@@ -83,34 +83,27 @@ $(document).ready(function() {
 
     $(".changetype").change(function(){
         var id= $(this).val();
-        var html='<h4><a href="#" id="addScnt" onclick="add()">{% lang attribute_add_value = 'Thêm giá trị' %}</a></h4><div id="p_scents"><p><input type="text" id="p_scnt" class="form-control" name="fieldlist_item[]" value="" /></p></div>';
+        var html='<h4><a href="#" id="addItems" onclick="addItems()">{% lang attribute_add_value = 'Thêm giá trị' %}</a></h4><div id="list_items"><div class="form-group"><div class="input-group"><span class="input-group-btn"><a href="#" class="btn btn-danger remove_item"><i class="fa fa-close"></i></a></span><input type="text" class="form-control attribute_item" name="fieldlist_item[]" value="" /></div></div></div>';
 
         if ($.inArray(id, ["4", "5", "6"]) == -1) {
-            $('#attribute_list_items').hide();
+            $('#item-attribute').hide();
         } else {
-            $('#attribute_list_items').show();
-            document.getElementById("item-attribute").innerHTML = html;
+            $('#item-attribute').show();
+            $('#item-attribute').html(html);
         }
     });
 });
 
-function add(){
-    var scntDiv = $('#p_scents');
-    var i = $('#p_scents p').size() + 1;
+function addItems(){
+    var listItems = $('#list_items');
 
-    $('<p><input type="text" id="p_scnt" class="form-control" size="20" name="fieldlist_item[]" value="" /><a href="#" id="remScnt">{% lang global_delete = 'Xóa' %}</a></p>').appendTo(scntDiv);
-    i++;
+    $('<div class="form-group"><div class="input-group"><span class="input-group-btn"><a href="#" class="btn btn-danger remove_item"><i class="fa fa-close"></i></a></span><input type="text" class="form-control attribute_item" name="fieldlist_item[]" value="" /></div></div>').appendTo(listItems);
 
     return false;
 }
 
-$(document).on('click', '#remScnt', function() {
-    var scntDiv = $('#p_scents');
-    var i = $('#p_scents p').size() + 1;
-    if( i > 2 ) {
-        $(this).parents('p').remove();
-        i--;
-    }
+$(document).on('click', '.remove_item', function() {
+    $(this).parents('.form-group').remove();
     return false;
 });
 </script>

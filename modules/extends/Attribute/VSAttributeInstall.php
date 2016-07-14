@@ -102,6 +102,13 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
 
     public function createData()
     {
-
+        $langModel = VSLanguageBackend::getInstance();
+        $langModel->t('attribute_type_text', 'Văn bản');
+        $langModel->t('attribute_type_textarea', 'Đoạn văn bản');
+        $langModel->t('attribute_type_wysiwyg', 'Nội dung HTML');
+        $langModel->t('attribute_type_list', 'Danh sách xổ xuống');
+        $langModel->t('attribute_type_radio', 'Danh sách chọn một');
+        $langModel->t('attribute_type_checkbox', 'Danh sách chọn nhiều');
+        $langModel->t('attribute_type_color', 'Màu sắc');
     }
 }

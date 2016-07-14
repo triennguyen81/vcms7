@@ -6,8 +6,8 @@
 class VSAttributeItemModel extends VSModelBackend
 {
     protected $_tableName   = TABLE_PREFIX . 'attribute_items';
-    protected $_primaryKey  = 'attribute_itemsid';
-    protected $_fieldPrefix = 'attribute_items';
+    protected $_primaryKey  = 'attribute_items_id';
+    protected $_fieldPrefix = 'attribute_items_';
 
     protected $_tableDataName   = TABLE_PREFIX . 'attributes_items_objects';
     protected $_fieldDataPrefix = 'attributes_items_objects_';
@@ -32,39 +32,41 @@ class VSAttributeItemModel extends VSModelBackend
         return $data;
     }
 
-    public function getByIdAttribute($id)
+    public function getByAttributeId($attributeId)
     {
-        $sqlString = "SELECT * FROM " . $this->_tableName .
-        " WHERE " . $this->_fieldPrefix . "attribue_id =" . $id .
-        " ORDER BY " . $this->_primaryKey . " DESC";
-        $data  = $this->query($sqlString);
-        $items = array();
-        foreach ($data as $k => $v) {
-            $attributeItem                  = clone $this->_entity->init($v);
-            $items[$attributeItem->getId()] = $attributeItem;
+        $list = $this->get(array(), array(
+            $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
+        ));
+        $data = array();
+
+        foreach ($list as $v) {
+            $item                                 = clone $this->_entity->init($v);
+            $this->_items[$v[$this->_primaryKey]] = $item;
+            $data[$v[$this->_primaryKey]]         = $item;
         }
-        return $items;
+
+        return $data;
     }
 
-    public function addData($list = array(), $id)
+    public function addData($list = array(), $attributeId)
     {
-
         // Beginning transaction
         $this->start();
-        // First deleting current relationship
+        // Delete old attribute items
         $deleteSql = 'DELETE FROM ' . $this->_tableName . ' WHERE ' .
-        $this->_fieldPrefix . 'attribue_id =?';
-        $result = $this->query($deleteSql, array($id));
+        $this->_fieldPrefix . 'attribute_id =?';
+        $result = $this->query($deleteSql, array($attributeId));
         if ($result === false) {
             $this->back();
-            VSDebug::logError('Add product object: delete current relationship error. SQL: ' . $deleteSql);
+            VSDebug::logError('Add multi attribute items: delete old attribute items. SQL: ' . $deleteSql);
             return;
         }
 
         if (!empty($list)) {
             $data = array(
-                $this->_fieldPrefix . 'attribue_id' => $id,
+                $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
             );
+
             $arrValues = $arrBind = array();
             foreach ($list as $value) {
                 $data[$this->_fieldPrefix . 'title'] = $value;
@@ -72,16 +74,18 @@ class VSAttributeItemModel extends VSModelBackend
                 $arrValues = array_merge(array_values($data), $arrValues);
                 $arrBind[] = '(?,?)';
             }
+
             $insertSql = 'INSERT INTO `' . $this->_tableName . '` ' .
             '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
             ' VALUES ' . implode(',', $arrBind);
             $result = $this->query($insertSql, $arrValues);
             if ($result === false) {
                 $this->back();
-                VSDebug::logError('Add product object: insert into sql error. SQL: ' . $insertSql);
+                VSDebug::logError('Add multi attribute items: insert into sql error. SQL: ' . $insertSql);
                 return;
             }
         }
+
         $this->end();
 
         return true;

@@ -76,13 +76,12 @@ class VSAttributeBackendController extends VSControllerBackend
 
     public function index()
     {
-        $list       = $this->model->getAll();
-        $outputData = array(
+        $list = $this->model->getAll();
+
+        $this->view->make(array(
             'list'      => $list,
             'listFiles' => $this->modelFile->getRepresentative('attribute', array_keys($list)),
-        );
-
-        $this->view->make($outputData);
+        ));
     }
 
     public function add()
@@ -97,138 +96,104 @@ class VSAttributeBackendController extends VSControllerBackend
     {
         $attribute = $this->__checkEditId();
 
-        $listType      = $this->modelType->getAll();
-        $itemAttribute = $this->modelItem->getByIdAttribute($attribute->getId());
-        $this->view->addNav($this->lang->t('attribute_create_title', 'Sửa thuộc tính'));
-        if (empty($itemAttribute)) {
-            $this->view->renderWithFile('Attribute/form', array(
-                'attribute' => $attribute,
-                'type'      => $listType,
-            ), $attribute->getId());
-            return;
-
-        }
-
-        $count = count($itemAttribute);
+        $this->view->addNav($this->lang->t('attribute_create_title', 'Sửa thuộc tính') . ' ' . $attribute->getTitle());
         $this->view->renderWithFile('Attribute/form', array(
             'attribute' => $attribute,
-            'type'      => $listType,
-            'item'      => $itemAttribute,
-            'count'     => $count,
+            'listType'  => $this->model->getListTypes(),
+            'item'      => $this->modelItem->getByAttributeId($attribute->getId()),
         ), $attribute->getId());
     }
 
     public function postSave()
     {
-
-        $attribute   = $this->__checkEditId();
-        $listFileIds = $this->request->post('hd_file_attribute_ids');
-        $listFiles   = $this->modelFile->getByListIds($listFileIds);
-        // $listLabel   = $this->modelLabel->getModuleLabels($this->__labelKey);
-        // ddd($this->request->post());
-        // array_shift($listLabel); // remove root label
+        $attribute = $this->__checkEditId();
 
         $this->validate->filterRules(array(
-            $this->model->getFieldPrefix() . '_title' => 'sanitize_string',
+            $this->model->getFieldPrefix() . 'title' => 'sanitize_string',
         ));
 
         $data = $this->validate->run($this->request->post(), array(
-            $this->model->getFieldPrefix() . '_title' => 'required',
+            $this->model->getFieldPrefix() . 'title' => 'required',
         ), false);
 
-        if ($attribute) {
-            $this->view->addNav($this->lang->t('attribute_create_title', $attribute->getTitle()));
-        } else {
-            $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
-        }
+        $listErrors = $this->validate->getErrors($this);
 
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('Attribute/form', array(
-                'listFiles' => $listFiles,
-            ));
-            return;
-        }
-        $listItem                                        = $this->request->post('fieldlist_item');
-        $data[$this->model->getFieldPrefix() . '_value'] = $this->request->post('field');
-        $data[$this->model->getFieldPrefix() . '_lang']  = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-
-        try {
-
-            if ($attribute) {
-                $this->model->edit($attribute->getId(), $data);
-            } else {
-                $attributeId = $this->model->add($data);
-
-            }
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->make(array(
-                'attribute' => $this->model->getEntity($this->request->post()),
-                'listFiles' => $listFiles,
-            ));
-            return;
-        }
-
-        if ($attribute) {
-            $this->setMessage($this->lang->t('attribute_edit_success', "Sửa thuộc tính thành công!"));
-        } else {
-            $this->setMessage($this->lang->t('attribute_add_success', "Thêm thuộc tính mới thành công!"));
-        }
-        if ($attribute) {
-            $this->modelItem->addData($listItem, $attribute->getId());
-        } else {
-            $this->modelItem->addData($listItem, $attributeId);
-        }
-
-        if (!$attribute && $attributeId) {
+        if (empty($listErrors)) {
+            $listItem                                       = $this->request->post('fieldlist_item');
+            $data[$this->model->getFieldPrefix() . 'value'] = $this->request->post('field');
+            $data[$this->model->getFieldPrefix() . 'lang']  = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
             try {
-                $this->modelFile->addData($listFileIds, 'attribute', $attributeId);
-
+                if ($attribute) {
+                    $this->model->edit($attribute->getId(), $data);
+                } else {
+                    $attributeId = $this->model->add($data);
+                }
             } catch (VSException $e) {
-                VSDebug::logError($e->message());
-                $this->setErrors(sprintf($this->lang->t('attribute_add_file_image_error', 'Thêm file hình vào thuộc tính #%d không thành công'), $attributeId));
+                $listErrors[] = $e->message();
             }
+        }
+
+        if (empty($listErrors)) {
+            if ($attribute) {
+                $this->modelItem->addData($listItem, $attribute->getId());
+                $this->setMessage($this->lang->t('attribute_edit_success', "Sửa thuộc tính thành công!"));
+            } else {
+                $this->modelItem->addData($listItem, $attributeId);
+                $this->setMessage($this->lang->t('attribute_add_success', "Thêm thuộc tính mới thành công!"));
+            }
+
+            if (!$attribute && $attributeId && $listFileIds = VSRequest::post('hd_file_attribute_ids')) {
+                try {
+                    $this->modelFile->addData($listFileIds, 'attribute', $attributeId);
+                } catch (VSException $e) {
+                    VSDebug::logError($e->message());
+                }
+            }
+        }
+
+        if (!empty($listErrors)) {
+            $this->setErrors($listErrors);
+
+            if ($attribute) {
+                $this->view->addNav($this->lang->t('attribute_edit_title', 'Sửa thuộc tính') . ' ' . $attribute->getTitle());
+                $this->view->renderWithFile('Attribute/form', array(
+                    'attribute' => $attribute,
+                    'listType'  => $this->model->getListTypes(),
+                    'item'      => $this->modelItem->getByIdAttribute($attribute->getId()),
+                ), $attribute->getId());
+            } else {
+                $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
+                $this->view->renderWithFile('Attribute/form', array(
+                    'listType' => $this->model->getListTypes(),
+                ));
+            }
+
+            return;
         }
 
         VSRedirect::to('attribute');
     }
-    //Attribute Group
+
     public function group()
     {
-
-        $list       = $this->modelGroup->getAll();
-        $outputData = array(
-            'list' => $list,
-        );
-        $this->view->make($outputData);
-    }
-
-    public function addgroup()
-    {
-        $listAttribute = $this->model->getAllItem();
-        $this->view->addNav($this->lang->t('attribute_create_title_group', 'Tạo nhóm thuộc tính mới'));
-        $this->view->renderWithFile('Attribute/formgroup', array(
-            'list' => $listAttribute,
+        $this->view->make(array(
+            'list'           => $this->modelGroup->getAll(),
+            'listAttributes' => $this->model->getAllItem(),
         ));
     }
 
     public function editGroup()
     {
-        $id               = $this->request->vs(2);
-        $item             = $this->modelGroup->getItem($id);
+        $id               = intval($this->request->vs(2));
         $listAttribute    = $this->model->getAllItem();
-        $listAttriByGroup = $this->modelGroupData->getListByIdGroup($id);
-        $listIdAttri      = array();
-        foreach ($listAttriByGroup as $ar) {
-            $listIdAttri[] = $ar->getIdAttribute();
-        }
+        $listAttriByGroup = $this->modelGroup->getListByIdGroup($id);
 
+        $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa nhóm thuộc tính') . ' ' . $group->getTitle());
         $this->view->render('Attribute/formgroup', array(
-            'attribute' => $item,
-            'list'      => $listAttribute,
-            'listData'  => $listIdAttri,
+            'group'    => $this->modelGroup->getItem($id),
+            'list'     => $listAttribute,
+            'listData' => $listIdAttri,
         ));
     }
 
@@ -236,32 +201,45 @@ class VSAttributeBackendController extends VSControllerBackend
     {
         $group = $this->__checkGroupId();
 
-        $listAttributeId = $this->request->post('attribute_id');
-
-        $data = array();
+        $listAttributeIds = $this->request->post('attribute_ids');
 
         $data = $this->validate->run($this->request->post(), array(
-            'attribute_group_title' => 'required',
+            $this->modelGroup->getFieldPrefix() . 'title' => 'required',
         ), false);
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('Attribute/formgroup', array(
-            ));
-            return;
+
+        $listErrors = $this->validate->getErrors($this);
+
+        if (empty($listErrors)) {
+            try {
+                if ($group) {
+                    $this->modelGroup->edit($group->getId(), $data);
+                    $this->modelGroup->addData($listAttributeId, $group->getId());
+                } else {
+                    $attributeGroupId = $this->modelGroup->add($data);
+                    $this->modelGroup->addData($listAttributeId, $attributeGroupId);
+                }
+            } catch (VSException $e) {
+                $listErrors[] = $e->message();
+            }
         }
-        $data['attribute_group_title']  = $this->request->post('attribute_group_title');
-        $data['attribute_group_status'] = $this->request->post('attribute_group_status');
-        try {
+
+        if (!empty($listErrors)) {
+            $this->setErrors($listErrors);
 
             if ($group) {
-                $this->modelGroup->edit($group->getId(), $data);
-                $this->modelGroupData->addData($listAttributeId, $group->getId());
+                $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa thuộc tính') . ' ' . $group->getTitle());
+                $this->view->renderWithFile('Attribute/form', array(
+                    'attribute' => $attribute,
+                    'listType'  => $this->model->getListTypes(),
+                    'item'      => $this->modelItem->getByIdAttribute($attribute->getId()),
+                ), $attribute->getId());
             } else {
-                $attributeGroupId = $this->modelGroup->add($data);
-                $this->modelGroupData->addData($listAttributeId, $attributeGroupId);
+                $this->view->addNav($this->lang->t('attribute_group_create_title', 'Tạo thuộc tính mới'));
+                $this->view->renderWithFile('Attribute/form', array(
+                    'listType' => $this->model->getListTypes(),
+                ));
             }
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
+
             return;
         }
 

@@ -28,39 +28,26 @@
             <div class="clearfix"></div>
         </div>
         <div class="box-body">
-            <div class="nav-tabs-custom">
-                <ul class="nav nav-tabs">
-                    <li class="active">
-                        <a href="#attribute_info" data-toggle="tab">{% lang global_info = 'Thông tin' %}</a>
-                    </li>
-
-
-                </ul><!-- .nav nav-tabs -->
-                <div class="tab-content">
-                    <div id="attribute_info" class="tab-pane active">
-                        <div class="row">
-                            <div class="form-group col-md-12">
-                                <label for="attribute_title">{% lang attribute_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                                <input type="text" class="form-control inputSlug" id="attribute_group_title" name="attribute_group_title" placeholder="" value="{{ attribute.getTitle }}">
-                            </div>
-                        </div><!-- .row -->
-                        {% include 'Attribute/listattribute.tpl' %}
-                        <div class="form-group">
-                            <label>{% lang adminmenu_status = "Trạng thái" %}</label>
-                            <div class="radio">
-                                <label class="no-padding">
-                                    <input type="radio" name="attribute_group_status" value="1"{{ attribute.getStatus or attribute.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
-                                </label>
-                            </div>
-                            <div class="radio">
-                                <label class="no-padding">
-                                    <input type="radio" name="attribute_group_status" value="0"{{ attribute.getStatus is defined and attribute.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
-                                </label>
-                            </div>
-                        </div>
-                    </div><!-- #product_content -->  
-                </div><!-- .tab-content -->
-            </div><!-- .nav-tabs-custom -->
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <label for="attribute_title">{% lang attribute_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                    <input type="text" class="form-control inputSlug" id="attribute_group_title" name="attribute_group_title" placeholder="" value="{{ attribute.getTitle }}">
+                </div>
+            </div><!-- .row -->
+            {% include 'Attribute/listattribute.tpl' %}
+            <div class="form-group">
+                <label>{% lang global_status = "Trạng thái" %}</label>
+                <div class="radio">
+                    <label class="no-padding">
+                        <input type="radio" name="attribute_group_status" value="1"{{ attribute.getStatus or attribute.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                    </label>
+                </div>
+                <div class="radio">
+                    <label class="no-padding">
+                        <input type="radio" name="attribute_group_status" value="0"{{ attribute.getStatus is defined and attribute.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                    </label>
+                </div>
+            </div>
         </div><!-- .box-body -->
 	 	<div class="box-footer"></div><!-- .box-footer-->
 	</div><!-- .box-info -->
