@@ -5,11 +5,9 @@
 
 class VSAttributeGroupModel extends VSModelBackend
 {
-    protected $_tableName   = TABLE_PREFIX . 'attribute_group';
-    protected $_primaryKey  = 'attribute_group_id';
-    protected $_fieldPrefix = 'attribute_group_';
-
-    protected $_attributes = array();
+    protected $_tableName   = TABLE_PREFIX . 'attribute_groups';
+    protected $_primaryKey  = 'attribute_groups_id';
+    protected $_fieldPrefix = 'attribute_groups_';
 
     public function __construct()
     {
@@ -19,13 +17,16 @@ class VSAttributeGroupModel extends VSModelBackend
 
     public function getAll()
     {
-        $attributesData = $this->get(array(), array(), "LIMIT 0,10");
+        $list = $this->get();
+        $data = array();
+
         foreach ($attributesData as $k => $v) {
-            $attributeItem                              = clone $this->_entity->init($v);
-            $this->_attributes[$attributeItem->getId()] = $attributeItem;
+            $item                         = clone $this->_entity->init($v);
+            $data[$item->getId()]         = $item;
+            $this->_items[$item->getId()] = $item;
         }
 
-        return $this->_attributes;
+        return $data;
     }
 
 }

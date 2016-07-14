@@ -44,50 +44,66 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData->setVersion("1.0")
-            ->addTable('attribute')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('attributes')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên thuộc tính')
             ->addColumn('intro')->setText()->addComment('Mô tả thuộc tính')
-            ->addColumn('id_type')->setInt(10)->defaultValue(0)->addComment('Kiểu thuộc tính')
-            ->addColumn('value_default')->setText()->addComment('Giá trị thuộc tính')
-            ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
+            ->addColumn('type')->setTinyInt(3)->defaultValue(1)->addComment('Kiểu thuộc tính')
+            ->addColumn('value')->setText()->addComment('Giá trị thuộc tính')
+            ->addColumn('lang')->setVarchar(8)->notNull()->addComment('Mã Ngôn ngữ')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText()
+            ->addIndex('lang')
+            ->addForeignKey('lang', 'code', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
-            ->addTable('attribute_type')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên loại thuộc tính')
-
-            ->addTable('attribute_item')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('attribute_items')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên item thuộc tính')
-            ->addColumn('id_attribute')->setVarchar(128)->notNull()->addComment('Id thuộc tính')
+            ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
+            ->addIndex('attribute_id')
+            ->addForeignKey('attribute_id', 'id', 'attribute')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
-            ->addTable('attribute_group')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('attribute_groups')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên nhóm thuộc tính')
+            ->addColumn('lang')->setVarchar(8)->notNull()->addComment('Mã Ngôn ngữ')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ->addIndex('lang')
+            ->addForeignKey('lang', 'code', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
-            ->addTable('attribute_group_data')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('id_group')->setVarchar(128)->notNull()->addComment('Id nhóm thuộc tính')
-            ->addColumn('id_attribute')->setInt(11)->notNull()->addComment('Id thuộc tính')
+            ->addTable('attributes_groups_data')
+            ->addColumn('group_id')->setInt(11)->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
+            ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
+            ->addIndex(array('attribute_id', 'group_id'))->unique()
+            ->addForeignKey('attribute_id', 'id', 'attribute')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addForeignKey('group_id', 'id', 'attribute_group')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
-            ->addTable('attribute_product_group')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('id_product')->setInt(11)->notNull()->addComment('Id Sản phẩm')
-            ->addColumn('id_group')->setInt(11)->notNull()->addComment('Id nhóm thuộc tính')
+            ->addTable('attributes_groups_objects')
+            ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến nhóm thuộc tính')
+            ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến nhóm thuộc tính')
+            ->addColumn('group_id')->setInt(11)->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
+            ->addIndex(array('object_type', 'object_id', 'group_id'))->unique()
+            ->addForeignKey('group_id', 'id', 'attribute_group')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
-            ->addTable('attribute_product_value')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('id_product')->setInt(11)->notNull()->addComment('Id Sản phẩm')
-            ->addColumn('id_attribute')->setInt(11)->notNull()->addComment('Id thuộc tính')
-            ->addColumn('value')->setText()->addComment('Nội dung sản phẩm')
+            ->addTable('attributes_values_objects')
+            ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến giá trị thuộc tính')
+            ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến giá trị thuộc tính')
+            ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
+            ->addColumn('value')->setText()->addComment('Nội dung thuộc tính liên kết với đối tượng')
+            ->addIndex(array('object_type', 'object_id', 'attribute_id'))->unique()
+            ->addForeignKey('attribute_id', 'id', 'attribute')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
-            ->addTable('attribute_product_item')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('id_product')->setVarchar(128)->notNull()->addComment('Id Sản phẩm')
-            ->addColumn('id_item')->setInt(11)->notNull()->addComment('Id thuộc tính');
-
+            ->addTable('attributes_items_objects')
+            ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến item của thuộc tính')
+            ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến item thuộc tính')
+            ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('Id của item thuộc tính');
+            ->addIndex(array('object_type', 'object_id', 'item_id'))->unique()
+            ->addForeignKey('item_id', 'id', 'attribute_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
         parent::_init();
     }
 
     public function createData()
     {
-        $attributeType  = VSAttributeType::getInstance();
+        /*$helperModel = VSModel::getInstance()->load('Helper');
+        $langId      = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
         $attributeTypes = array(
             array(
                 'attribute_type_title' => 'Textbox',
@@ -119,6 +135,6 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             }
         }
 
-        return true;
+        return true;*/
     }
 }
