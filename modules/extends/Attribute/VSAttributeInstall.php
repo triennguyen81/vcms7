@@ -93,48 +93,15 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('attributes_items_objects')
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến item của thuộc tính')
             ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến item thuộc tính')
-            ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('Id của item thuộc tính');
+            ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('Id của item thuộc tính')
             ->addIndex(array('object_type', 'object_id', 'item_id'))->unique()
-            ->addForeignKey('item_id', 'id', 'attribute_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addForeignKey('item_id', 'id', 'attribute_items')->fkDelete('CASCADE')->fkUpdate('CASCADE');
 
         parent::_init();
     }
 
     public function createData()
     {
-        /*$helperModel = VSModel::getInstance()->load('Helper');
-        $langId      = VSLanguageBackend::getInstance()->getContentLanguage()->getId();
-        $attributeTypes = array(
-            array(
-                'attribute_type_title' => 'Textbox',
-            ),
-            array(
-                'attribute_type_title' => 'Textarea',
-            ),
-            array(
-                'attribute_type_title' => 'WYSIWYG',
-            ),
-            array(
-                'attribute_type_title' => 'Listbox',
-            ),
-            array(
-                'attribute_type_title' => 'Combobox',
-            ),
-            array(
-                'attribute_type_title' => 'Radio',
-            ),
-            array(
-                'attribute_type_title' => 'Checkbox',
-            ),
 
-        );
-
-        foreach ($attributeTypes as $data) {
-            if (!$attributeType->add($data)) {
-                throw new Exception("Có lỗi xảy ra trong quá trình tạo data");
-            }
-        }
-
-        return true;*/
     }
 }
