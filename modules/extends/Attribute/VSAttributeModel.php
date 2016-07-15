@@ -9,22 +9,21 @@ class VSAttributeModel extends VSModelBackend
     protected $_primaryKey  = 'attributes_id';
     protected $_fieldPrefix = 'attributes_';
 
-    protected $_tableGroupData    = TABLE_PREFIX . 'attributes_groups_data';
-    protected $_groupDataKey      = 'attributes_groups_data_id';
-    protected $_fieldGroupDatafix = 'attributes_groups_data_';
+    protected $_tableGroupData       = TABLE_PREFIX . 'attributes_groups_data';
+    protected $_groupDataFieldPrefix = 'attributes_groups_data_';
 
-    protected $_tableItem    = TABLE_PREFIX . 'attribute_items';
-    protected $_itemKey      = 'attribute_items_id';
-    protected $_fieldItemfix = 'attribute_items_';
+    protected $_tableItem       = TABLE_PREFIX . 'attribute_items';
+    protected $_itemPrimaryKey  = 'attribute_items_id';
+    protected $_itemFieldPrefix = 'attribute_items_';
 
-    protected $_tableValue = TABLE_PREFIX . 'attributes_values_objects';
-    protected $_fieldValue = 'attributes_values_objects_';
+    protected $_tableValueObject       = TABLE_PREFIX . 'attributes_values_objects';
+    protected $_valueObjectFieldPrefix = 'attributes_values_objects_';
 
-    protected $_tableDataName   = TABLE_PREFIX . 'attributes_items_objects';
-    protected $_fieldDataPrefix = 'attributes_items_objects_';
+    protected $_tableItemObject       = TABLE_PREFIX . 'attributes_items_objects';
+    protected $_itemObjectFieldPrefix = 'attributes_items_objects_';
 
-    protected $_tableDataGroup       = TABLE_PREFIX . 'attributes_groups_objects';
-    protected $_fieldDataGroupPrefix = 'attributes_groups_objects_';
+    protected $_tableGroupObject       = TABLE_PREFIX . 'attributes_groups_objects';
+    protected $_groupObjectFieldPrefix = 'attributes_groups_objects_';
 
     const TYPE_TEXT     = 1;
     const TYPE_TEXTAREA = 2;
@@ -68,39 +67,27 @@ class VSAttributeModel extends VSModelBackend
         return $data;
     }
 
-    public function getAllItem($active = false)
+    public function getByGroupId($groupId)
     {
-
-        $sqlString = "SELECT * FROM " . $this->_tableName .
-        " WHERE " . $this->_fieldPrefix . "lang = '" . VSLanguageBackend::getInstance()->getContentLanguage()->getCode() . "'" .
-        " AND " . $this->_fieldPrefix . "status = 1";
-
-        $data = $this->query($sqlString);
-
-        foreach ($data as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->__data[$item->getId()] = $item;
+        if (empty($groupId)) {
+            VSDebug::logError('Get attributes by group id error: group id is empty');
+            return array();
         }
 
-        return $this->__data;
-    }
-
-    public function getAttriByGroup($idGroup)
-    {
-        if (!$idGroup) {
-            return;
-        }
         $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-        'LEFT JOIN ' . $this->_tableGroupData . ' ON ' . $this->_tableName . "." . $this->_primaryKey . "=" . $this->_tableGroupData . "." . $this->_fieldGroupDatafix . "id_attribute" .
-        " WHERE " . $this->_fieldGroupDatafix . "id_group = " . $idGroup;
-        $data = $this->query($joinSql);
-        foreach ($data as $k => $v) {
+        'LEFT JOIN ' . $this->_tableGroupData . ' ON ' . $this->_tableName . '.' . $this->_primaryKey . "=" . $this->_tableGroupData . '.' . $this->_groupDataFieldPrefix . 'attribute_id ' .
+        'WHERE ' . $this->_groupDataFieldPrefix . "group_id = " . intval($groupId);
+
+        $list = $this->query($joinSql);
+        $data = array();
+
+        foreach ($list as $k => $v) {
             $item                         = clone $this->_entity->init($v);
-            $this->__data[$item->getId()] = $item;
+            $this->_items[$item->getId()] = $item;
+            $data[$item->getId()]         = $item;
         }
 
-        return $this->__data;
-
+        return $data;
     }
 
     public function displayHTML($item, $attributeItem = array(), $valueAttribute = array(), $listIdItem = array())

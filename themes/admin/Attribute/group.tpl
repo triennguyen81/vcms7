@@ -25,9 +25,9 @@
             <div class="form-group">
                 <label>{% lang attribute_group_select_attribute = 'Chọn thuộc tính' %}</label>
                 <select name="attribute_ids[]" class="form-control select2" multiple="multiple">
-                {% for row in listAttributes %}
-                    <option value="{{ row.getId }}"{{ row.getId in listData ? ' selected="selected"' }}>
-                        {{ row.getTitle }}
+                {% for attr in listAttributes %}
+                    <option value="{{ attr.getId }}"{{ listData[attr.getId] ? ' selected="selected"' }}>
+                        {{ attr.getTitle }}
                     </option>
                 {% endfor %}
                 </select>

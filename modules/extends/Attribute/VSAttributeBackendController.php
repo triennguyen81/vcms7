@@ -165,7 +165,8 @@ class VSAttributeBackendController extends VSControllerBackend
             } else {
                 $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
                 $this->view->renderWithFile('Attribute/form', array(
-                    'listType' => $this->model->getListTypes(),
+                    'attribute' => $this->model->getEntity($this->request->post()),
+                    'listType'  => $this->model->getListTypes(),
                 ));
             }
 
@@ -179,21 +180,20 @@ class VSAttributeBackendController extends VSControllerBackend
     {
         $this->view->make(array(
             'list'           => $this->modelGroup->getAll(),
-            'listAttributes' => $this->model->getAllItem(),
+            'listAttributes' => $this->model->getAll(),
         ));
     }
 
     public function editGroup()
     {
-        $id               = intval($this->request->vs(2));
-        $listAttribute    = $this->model->getAllItem();
-        $listAttriByGroup = $this->modelGroup->getListByIdGroup($id);
+        $group = $this->__checkGroupId();
 
         $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa nhóm thuộc tính') . ' ' . $group->getTitle());
-        $this->view->render('Attribute/formgroup', array(
-            'group'    => $this->modelGroup->getItem($id),
-            'list'     => $listAttribute,
-            'listData' => $listIdAttri,
+        $this->view->render('Attribute/group', array(
+            'group'          => $group,
+            'list'           => $this->modelGroup->getAll(),
+            'listAttributes' => $this->model->getAll(),
+            'listData'       => $this->model->getByGroupId($group->getId()),
         ));
     }
 
@@ -210,13 +210,15 @@ class VSAttributeBackendController extends VSControllerBackend
         $listErrors = $this->validate->getErrors($this);
 
         if (empty($listErrors)) {
+            $data[$this->modelGroup->getFieldPrefix() . 'lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+
             try {
                 if ($group) {
                     $this->modelGroup->edit($group->getId(), $data);
-                    $this->modelGroup->addData($listAttributeId, $group->getId());
+                    $this->modelGroup->addData($listAttributeIds, $group->getId());
                 } else {
                     $attributeGroupId = $this->modelGroup->add($data);
-                    $this->modelGroup->addData($listAttributeId, $attributeGroupId);
+                    $this->modelGroup->addData($listAttributeIds, $attributeGroupId);
                 }
             } catch (VSException $e) {
                 $listErrors[] = $e->message();
@@ -227,16 +229,18 @@ class VSAttributeBackendController extends VSControllerBackend
             $this->setErrors($listErrors);
 
             if ($group) {
-                $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa thuộc tính') . ' ' . $group->getTitle());
-                $this->view->renderWithFile('Attribute/form', array(
-                    'attribute' => $attribute,
-                    'listType'  => $this->model->getListTypes(),
-                    'item'      => $this->modelItem->getByIdAttribute($attribute->getId()),
+                $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa nhóm thuộc tính') . ' ' . $group->getTitle());
+                $this->view->renderWithFile('Attribute/group', array(
+                    'group'    => $group,
+                    'listType' => $this->model->getListTypes(),
+                    'item'     => $this->modelItem->getByIdAttribute($attribute->getId()),
                 ), $attribute->getId());
             } else {
-                $this->view->addNav($this->lang->t('attribute_group_create_title', 'Tạo thuộc tính mới'));
-                $this->view->renderWithFile('Attribute/form', array(
+                $this->view->addNav($this->lang->t('attribute_group_create_title', 'Tạo nhóm thuộc tính mới'));
+                $this->view->renderWithFile('Attribute/group', array(
+                    'group'    => $this->model->getEntity($this->request->post()),
                     'listType' => $this->model->getListTypes(),
+                    'listData' => $listAttributeIds,
                 ));
             }
 

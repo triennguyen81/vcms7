@@ -9,8 +9,8 @@ class VSAttributeGroupModel extends VSModelBackend
     protected $_primaryKey  = 'attribute_groups_id';
     protected $_fieldPrefix = 'attribute_groups_';
 
-    protected $_tableDataName   = TABLE_PREFIX . 'attribute_groups_data';
-    protected $_dataFieldPrefix = 'attribute_groups_data_';
+    protected $_tableDataName   = TABLE_PREFIX . 'attributes_groups_data';
+    protected $_dataFieldPrefix = 'attributes_groups_data_';
 
     protected $_tableObjectsName   = TABLE_PREFIX . 'attributes_groups_objects';
     protected $_objectsFieldPrefix = 'attributes_groups_objects_';
@@ -35,42 +35,54 @@ class VSAttributeGroupModel extends VSModelBackend
         return $data;
     }
 
-    public function addData($listAttribueIds = array(), $groupId)
+    public function addData($listAttributeIds = array(), $groupId)
     {
-
-        // Beginning transaction
-        $this->start();
-        // First deleting old attributes of group
-        $deleteSql = 'DELETE FROM ' . $this->_tableDataName . ' WHERE ' .
-        $this->_fieldPrefix . 'group_id = ' . intval($groupId);
-        $result = $this->query($deleteSql);
-        if ($result === false) {
-            $this->back();
-            VSDebug::logError('Add attribute group data: delete old attributes of group. SQL: ' . $deleteSql);
+        if (empty($listAttributeIds) || empty($groupId)) {
             return;
         }
 
-        if (!empty($listAttribueIds)) {
-            $data = array(
-                $this->_dataFieldPrefix . 'group_id' => $id,
-            );
-            $arrValues = $arrBind = array();
-            foreach ($listAttribueIds as $value) {
-                $data[$this->_dataFieldPrefix . 'id_attribute'] = $value;
+        $groupId = intval($groupId);
 
-                $arrValues = array_merge(array_values($data), $arrValues);
-                $arrBind[] = '(?,?)';
-            }
+        // Beginning transaction
+        $this->start();
 
-            $insertSql = 'INSERT INTO `' . $this->_tableDataName . '` ' .
-            '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
-            ' VALUES ' . implode(',', $arrBind);
-            $result = $this->query($insertSql, $arrValues);
+        $selectSql = 'SELECT COUNT(' . $this->_dataFieldPrefix . 'attribute_id) as c ' .
+        'FROM `' . $this->_tableDataName . '` WHERE `' .
+        $this->_dataFieldPrefix . 'group_id` = ' . $groupId;
+
+        $result = $this->query($selectSql);
+
+        if ($result[0]['c'] > 0) {
+            // First deleting old attributes of group
+            $deleteSql = 'DELETE FROM `' . $this->_tableDataName . '` WHERE `' .
+            $this->_dataFieldPrefix . 'group_id`=?';
+            $result = $this->query($deleteSql, array($groupId));
             if ($result === false) {
                 $this->back();
-                VSDebug::logError('Add attribute group data: insert into sql error. SQL: ' . $insertSql);
+                VSDebug::logError('Add attribute group data: delete old attributes of group. SQL: ' . $deleteSql);
                 return;
             }
+        }
+
+        $data = array(
+            $this->_dataFieldPrefix . 'group_id' => $groupId,
+        );
+        $arrValues = $arrBind = array();
+        foreach ($listAttributeIds as $value) {
+            $data[$this->_dataFieldPrefix . 'attribute_id'] = intval($value);
+
+            $arrValues = array_merge(array_values($data), $arrValues);
+            $arrBind[] = '(?,?)';
+        }
+
+        $insertSql = 'INSERT INTO `' . $this->_tableDataName . '` ' .
+        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+        ' VALUES ' . implode(',', $arrBind);
+        $result = $this->query($insertSql, $arrValues);
+        if ($result === false) {
+            $this->back();
+            VSDebug::logError('Add attribute group data: insert into sql error. SQL: ' . $insertSql);
+            return;
         }
 
         $this->end();
