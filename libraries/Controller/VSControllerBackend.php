@@ -91,7 +91,7 @@ class VSControllerBackend extends VSController
     {
         $postData = $this->request->post();
 
-        if (empty($model) || !($model instanceof VSModel)) {
+        if (empty($model) || !($model instanceof VSModelBackend)) {
             $model = $this->model;
         }
 
@@ -157,14 +157,18 @@ class VSControllerBackend extends VSController
         $this->view->render($moduleName . "/index", array('items' => $items));
     }
 
-    public function postUpdateField()
+    public function postUpdateField($model = '')
     {
+        if (empty($model) || !($model instanceof VSModelBackend)) {
+            $model = $this->model;
+        }
+
         $id    = $this->request->post('pk');
         $name  = $this->request->post('name');
         $value = $this->request->post('value');
 
         try {
-            $newValue = $this->model->updateField($id, $name, $value);
+            $newValue = $model->updateField($id, $name, $value);
             VSJson::response(array('value' => $newValue));
         } catch (VSException $e) {
             VSJson::response(array(

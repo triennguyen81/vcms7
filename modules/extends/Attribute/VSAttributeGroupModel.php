@@ -23,7 +23,7 @@ class VSAttributeGroupModel extends VSModelBackend
 
     public function getAll()
     {
-        $list = $this->get();
+        $list = $this->get(array(), array(), 'ORDER BY ' . $this->_fieldPrefix . 'order DESC');
         $data = array();
 
         foreach ($list as $k => $v) {
@@ -37,7 +37,7 @@ class VSAttributeGroupModel extends VSModelBackend
 
     public function addData($listAttributeIds = array(), $groupId)
     {
-        if (empty($listAttributeIds) || empty($groupId)) {
+        if (empty($groupId)) {
             return;
         }
 
@@ -64,25 +64,27 @@ class VSAttributeGroupModel extends VSModelBackend
             }
         }
 
-        $data = array(
-            $this->_dataFieldPrefix . 'group_id' => $groupId,
-        );
-        $arrValues = $arrBind = array();
-        foreach ($listAttributeIds as $value) {
-            $data[$this->_dataFieldPrefix . 'attribute_id'] = intval($value);
+        if (!empty($listAttributeIds)) {
+            $data = array(
+                $this->_dataFieldPrefix . 'group_id' => $groupId,
+            );
+            $arrValues = $arrBind = array();
+            foreach ($listAttributeIds as $value) {
+                $data[$this->_dataFieldPrefix . 'attribute_id'] = intval($value);
 
-            $arrValues = array_merge(array_values($data), $arrValues);
-            $arrBind[] = '(?,?)';
-        }
+                $arrValues = array_merge(array_values($data), $arrValues);
+                $arrBind[] = '(?,?)';
+            }
 
-        $insertSql = 'INSERT INTO `' . $this->_tableDataName . '` ' .
-        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
-        ' VALUES ' . implode(',', $arrBind);
-        $result = $this->query($insertSql, $arrValues);
-        if ($result === false) {
-            $this->back();
-            VSDebug::logError('Add attribute group data: insert into sql error. SQL: ' . $insertSql);
-            return;
+            $insertSql = 'INSERT INTO `' . $this->_tableDataName . '` ' .
+            '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+            ' VALUES ' . implode(',', $arrBind);
+            $result = $this->query($insertSql, $arrValues);
+            if ($result === false) {
+                $this->back();
+                VSDebug::logError('Add attribute group data: insert into sql error. SQL: ' . $insertSql);
+                return;
+            }
         }
 
         $this->end();

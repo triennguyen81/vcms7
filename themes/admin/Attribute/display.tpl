@@ -10,9 +10,11 @@
             <div class="form-group">
             	<div class="input-group">
 	            	<span class="input-group-btn">
-	            		<a href="#" class="btn btn-danger remove_item"><i class="fa fa-close"></i></a>
+	            		<a href="#" class="btn btn-danger ajax_remove_item" data-item-id="{{ row.getId }}">
+                            <i class="fa fa-close"></i>
+                        </a>
 	            	</span>
-	            	<input type="text" class="form-control attribute_item" name="fieldlist_item[]" value="{{ row.getTitle }}" />
+	            	<input type="text" class="form-control attribute_item" name="items[]" value="{{ row.getTitle }}" data-item-id="{{ row.getId }}" />
 	            </div>
 			</div>
         {% endfor %}

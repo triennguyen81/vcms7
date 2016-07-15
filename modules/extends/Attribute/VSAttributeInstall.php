@@ -64,6 +64,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('attribute_groups')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên nhóm thuộc tính')
             ->addColumn('lang')->setVarchar(8)->notNull()->addComment('Mã Ngôn ngữ')
+            ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự nhóm thuộc tính, số lớn nhất nằm trên cùng và có trạng thái là nhóm mặc định')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('lang')
             ->addForeignKey('lang', 'code', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')

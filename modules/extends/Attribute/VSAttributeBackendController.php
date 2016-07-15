@@ -178,6 +178,7 @@ class VSAttributeBackendController extends VSControllerBackend
 
     public function group()
     {
+        $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'));
         $this->view->make(array(
             'list'           => $this->modelGroup->getAll(),
             'listAttributes' => $this->model->getAll(),
@@ -188,6 +189,7 @@ class VSAttributeBackendController extends VSControllerBackend
     {
         $group = $this->__checkGroupId();
 
+        $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'), 'attribute/group');
         $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa nhóm thuộc tính') . ' ' . $group->getTitle());
         $this->view->render('Attribute/group', array(
             'group'          => $group,
@@ -256,6 +258,16 @@ class VSAttributeBackendController extends VSControllerBackend
         VSRedirect::to('attribute/group');
     }
 
+    public function postMultiUpdateGroup()
+    {
+        $this->postMultiUpdate('/group', $this->modelGroup);
+    }
+
+    public function postUpdateGroupField()
+    {
+        $this->postUpdateField($this->modelGroup);
+    }
+
     public function deleteGroup()
     {
         $id = $this->request->vs(2);
@@ -268,6 +280,40 @@ class VSAttributeBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
+
         VSRedirect::to('attribute/group');
+    }
+
+    public function postDeleteItem()
+    {
+        $itemId = intval($this->request->post('itemId'));
+        $result = array(
+            'error_msg' => '',
+        );
+
+        try {
+            $item = $this->modelItem->getItem($itemId);
+            $this->modelItem->delete($item->getId());
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+            $result['error_msg'] = $this->lang->t('attribute_delete_item_fail', 'Xóa giá trị của thuộc tính thất bại.');
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postUpdateItemTitle()
+    {
+        $itemId = intval($this->request->post('itemId'));
+        $title  = $this->request->post('title');
+        $result = array(
+            'error_msg' => '',
+        );
+
+        if (!$this->modelItem->updateTitle($itemId, $title)) {
+            $result['error_msg'] = $this->lang->t('attribute_update_item_title_fail', 'Cập nhật giá trị của thuộc tính thất bại.');
+        }
+
+        VSJson::response($result);
     }
 }
