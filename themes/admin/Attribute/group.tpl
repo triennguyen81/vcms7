@@ -11,10 +11,6 @@
                 {% if not group.getId %}<b>{% lang attribute_create_title_group = 'Tạo nhóm thuộc tính mới' %}</b>
                 {% else %}{% lang attribute_edit_title_group = 'Chỉnh sửa nhóm thuộc tính: ' %} <b>{{ group.getTitle }}</b>{% endif %}
             </h3>
-            <div class="pull-right">
-                <button type="submit" class="btn btn-primary">{% lang attribute_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}group'">{% lang attribute_cancel = 'Bỏ qua' %}</button>
-            </div>
             <div class="clearfix"></div>
         </div>
         <div class="box-body">
@@ -33,7 +29,7 @@
                 </select>
             </div>
             <div class="form-group">
-                <label>{% lang global_status = "Trạng thái" %}</label>
+                <label class="no-margin">{% lang global_status = "Trạng thái" %}</label>
                 <div class="radio">
                     <label class="no-padding">
                         <input type="radio" name="attribute_groups_status" value="1"{{ group.getStatus or group.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
@@ -46,14 +42,19 @@
                 </div>
             </div>
         </div><!-- .box-body -->
-        <div class="box-footer"></div><!-- .box-footer-->
+        <div class="box-footer">
+            <button type="submit" class="btn btn-primary">{% lang attribute_save = 'Lưu' %}</button>
+            {% if group.getId %}
+                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}group'">{% lang attribute_cancel = 'Bỏ qua' %}</button>
+            {% endif %}
+        </div><!-- .box-footer-->
     </div><!-- .box-info -->
     </form>
 </div>
 <div class="col-md-8">
     <div class="box box-info">
         <div class="box-header">
-            <form action="{{ MODULE_URL }}searchgroup" method="post" class="pull-left form-inline">
+            {#<form action="{{ MODULE_URL }}searchgroup" method="post" class="pull-left form-inline">
                 <input id="search_title" name="kw" type="text" class="form-control" placeholder="{% lang noedit attribute_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ searchKeyword }}" />
 
                 <div class="input-group">
@@ -63,14 +64,13 @@
                         </button>
                     </span>
                 </div>
-
             </form>
 
             <div class="pull-right">
                 <a href="{{ MODULE_URL }}addgroup" class="btn btn-primary" title="{% lang attribute_group_add = 'Thêm nhóm thuộc tính' %}">
                     <i class="fa fa-plus"></i> {% lang attribute_group_add = 'Thêm nhóm thuộc tính' %}
                 </a>
-            </div>
+            </div>#}
 
             <div class="clearfix"></div>
         </div><!-- .box-header -->

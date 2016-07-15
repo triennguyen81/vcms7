@@ -178,6 +178,7 @@ class VSAttributeBackendController extends VSControllerBackend
 
     public function group()
     {
+        $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'));
         $this->view->make(array(
             'list'           => $this->modelGroup->getAll(),
             'listAttributes' => $this->model->getAll(),
@@ -188,6 +189,7 @@ class VSAttributeBackendController extends VSControllerBackend
     {
         $group = $this->__checkGroupId();
 
+        $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'), 'attribute/group');
         $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa nhóm thuộc tính') . ' ' . $group->getTitle());
         $this->view->render('Attribute/group', array(
             'group'          => $group,
