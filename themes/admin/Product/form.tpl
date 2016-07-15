@@ -59,13 +59,13 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_price', '1') %}
                             <div class="form-group col-md-6">
                                 <label for="products_price">{% lang products_price = 'Giá bán' %}</label>
-                                <input type="text" class="form-control" id="products_price" name="products_price" placeholder="" value="{{ product.getPrice }}" data-inputmask="'alias': 'numeric'"/>
+                                <input type="text" class="form-control price_format" id="products_price" name="products_price" placeholder="" value="{{ product.getPrice }}" data-inputmask="'alias': 'numeric'"/>
                             </div>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_discount_price', '1') %}
                             <div class="form-group col-md-6">
                                 <label for="products_discount_price">{% lang products_discount_price = 'Giá giảm' %}</label>
-                                <input type="text" class="form-control" id="products_discount_price" name="products_discount_price" placeholder="" value="{{ product.getDiscountPrice }}" data-inputmask="'alias': 'numeric'"/>
+                                <input type="text" class="form-control price_format" id="products_discount_price" name="products_discount_price" placeholder="" value="{{ product.getDiscountPrice }}" data-inputmask="'alias': 'numeric'"/>
                             </div>
                         {% endif %}
                         </div><!-- .row -->
@@ -140,11 +140,17 @@
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}jquery-price-format/jquery.price_format.min.js"></script>
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
-        $("#products_price").inputmask({ alias: "numeric"});
-        $("#products_discount_price").inputmask({ alias: "numeric"});
+        $('.price_format').priceFormat({
+            prefix: '',
+            thousandsSeparator: '.',
+            centsSeparator: '',
+            centsLimit: 0
+        });
+
         $("#frm").validate({
             rules: {
                 products_title: {

@@ -89,6 +89,7 @@
                                         <label class="label label-danger">{% lang product_out_stock = 'Hết hàng' %}</label>
                                     {% endif %}
                                 </div>
+                                <h2 class="intro">{{ data.getIntro }}</h2>
                                 {% if data.getDiscountPrice %}
                                     <h2>{{ data.getDiscountPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
                                     <h4>{{ data.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h4>

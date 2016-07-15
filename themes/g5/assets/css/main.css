@@ -1306,6 +1306,12 @@ button {
   margin-bottom: 10px;
   font-weight: 700;
 }
+.content-detail-product .intro{
+  font-size: 15px;
+  margin: 5px 0;
+  color: #424242;
+  line-height: 24px;
+}
 .content-detail-product .content {
   border: 1px solid #d3d3d3;
   padding: 13px;

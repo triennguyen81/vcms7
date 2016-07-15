@@ -73,12 +73,11 @@ $('.table input').on('ifUnchecked',(function() {
     var url = "{{ MODULE_URL }}removefromgroup/";
     $.get(url,{ permission_id: permissionId, group_id: groupId })
     .done(function(data) {
-        if(data == 'true') {
+        if(data.error_msg == '') {
             var msg = '{% lang permission_group_assign_remove = "Quyền đã được gỡ bỏ khỏi nhóm" %}';
-            notie.alert(1,msg,3);
-        }
-        else {
-            notie.alert(3,data,3);
+            notie.alert(1, msg, 3);
+        } else {
+            notie.alert(3, data.error_msg, 3);
         }
     })
     .fail(function( jqXHR, textStatus ) {
@@ -91,12 +90,11 @@ $('.table input').on('ifChecked',(function() {
     var url = "{{ MODULE_URL }}addtogroup/";
     $.get(url,{ permission_id: permissionId, group_id: groupId })
     .done(function(data) {
-        if(data == 'true') {
+        if(data.error_msg == '') {
             var msg = '{% lang permission_group_assign_add = "Quyền đã được thêm vào nhóm" %}';
-            notie.alert(1,msg,3);
-        }
-        else {
-            notie.alert(3,data,3);
+            notie.alert(1, msg, 3);
+        } else {
+            notie.alert(3, data.error_msg, 3);
         }
     })
     .fail(function( jqXHR, textStatus ) {
