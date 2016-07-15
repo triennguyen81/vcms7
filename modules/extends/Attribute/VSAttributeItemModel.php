@@ -50,40 +50,33 @@ class VSAttributeItemModel extends VSModelBackend
 
     public function addData($list = array(), $attributeId)
     {
-        // Beginning transaction
-        $this->start();
-        // Delete old attribute items
-        $deleteSql = 'DELETE FROM ' . $this->_tableName . ' WHERE ' .
-        $this->_fieldPrefix . 'attribute_id =?';
-        $result = $this->query($deleteSql, array($attributeId));
-        if ($result === false) {
-            $this->back();
-            VSDebug::logError('Add multi attribute items: delete old attribute items. SQL: ' . $deleteSql);
+        if (empty($list) || empty($attributeId)) {
             return;
         }
 
-        if (!empty($list)) {
-            $data = array(
-                $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
-            );
+        // Beginning transaction
+        $this->start();
 
-            $arrValues = $arrBind = array();
-            foreach ($list as $value) {
-                $data[$this->_fieldPrefix . 'title'] = $value;
+        $data = array(
+            $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
+        );
 
-                $arrValues = array_merge(array_values($data), $arrValues);
-                $arrBind[] = '(?,?)';
-            }
+        $arrValues = $arrBind = array();
+        foreach ($list as $value) {
+            $data[$this->_fieldPrefix . 'title'] = $value;
 
-            $insertSql = 'INSERT INTO `' . $this->_tableName . '` ' .
-            '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
-            ' VALUES ' . implode(',', $arrBind);
-            $result = $this->query($insertSql, $arrValues);
-            if ($result === false) {
-                $this->back();
-                VSDebug::logError('Add multi attribute items: insert into sql error. SQL: ' . $insertSql);
-                return;
-            }
+            $arrValues = array_merge(array_values($data), $arrValues);
+            $arrBind[] = '(?,?)';
+        }
+
+        $insertSql = 'INSERT INTO `' . $this->_tableName . '` ' .
+        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+        ' VALUES ' . implode(',', $arrBind);
+        $result = $this->query($insertSql, $arrValues);
+        if ($result === false) {
+            $this->back();
+            VSDebug::logError('Add multi attribute items: insert into sql error. SQL: ' . $insertSql);
+            return;
         }
 
         $this->end();
