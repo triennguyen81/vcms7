@@ -258,6 +258,16 @@ class VSAttributeBackendController extends VSControllerBackend
         VSRedirect::to('attribute/group');
     }
 
+    public function postMultiUpdateGroup()
+    {
+        $this->postMultiUpdate('/group', $this->modelGroup);
+    }
+
+    public function postUpdateGroupField()
+    {
+        $this->postUpdateField($this->modelGroup);
+    }
+
     public function deleteGroup()
     {
         $id = $this->request->vs(2);
@@ -270,6 +280,7 @@ class VSAttributeBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
+
         VSRedirect::to('attribute/group');
     }
 

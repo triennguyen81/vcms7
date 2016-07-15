@@ -74,67 +74,64 @@
 
             <div class="clearfix"></div>
         </div><!-- .box-header -->
-        <form id="form_multi_update_attribute_group" action="{{ MODULE_URL }}MultiUpdate" method="post">
+        <form id="form_multi_update_attribute_group" action="{{ MODULE_URL }}MultiUpdateGroup" method="post">
         <div class="box-body table-responsive no-padding">
             <table id="treetable" class="table table-hover">
                 <tr>
                     {% hasperm 'attribute/edit' %}
                     <th style="width: 120px">
-                        <hasperm>
-                            <div id="sticker" class="input-group">
-                                <span class="input-group-addon">
-                                    <input id="chkAllAttribute" name="chkAll" class="minimal" type="checkbox">
-                                </span>
-                                <span class="input-group-btn">
-                                    <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
-                                    <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
-                                </span>
-                            </div>
-                        </hasperm>
+                        <div id="sticker" class="input-group">
+                            <span class="input-group-addon">
+                                <input id="chkAllAttribute" name="chkAll" class="minimal" type="checkbox">
+                            </span>
+                            <span class="input-group-btn">
+                                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
+                                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                            </span>
+                        </div>
                     </th>
                     {% endperm %}
                     <th>ID</th>
                     <th>{% lang attribute_title = 'Tiêu đề' %}</th>
                     {% hasperm 'attribute/edit' %}
-                    <th style="width: 100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
-                    <th style="width: 80px"><hasperm>{% lang attribute_status = 'Trạng thái' %}</hasperm></th>
-                    <th style="width: 40px"><hasperm>{% lang attribute_edit = 'Sửa' %}</hasperm></th>
+                    <th style="width: 100px">{% lang global_order = 'Thứ tự' %}</th>
+                    <th style="width: 80px">{% lang attribute_status = 'Trạng thái' %}</th>
+                    <th style="width: 40px">{% lang attribute_edit = 'Sửa' %}</th>
                     {% endperm %}
                     {% hasperm 'attribute/delete' %}
-                    <th style="width: 40px"><hasperm>{% lang attribute_delete = 'Xoá' %}</hasperm></th>
+                    <th style="width: 40px">{% lang attribute_delete = 'Xoá' %}</th>
                     {% endperm %}
                 </tr>
                 {% for key, row in list %}
                     <tr>
                         {% hasperm 'nolock' 'attribute/edit' %}
                         <td>
-                            <hasperm>
-                                <input name="chkId[]" class="minimal chkAttribute" type="checkbox" value="{{ row.getId }}">
-                            </hasperm>
+                            <input name="chkId[]" class="minimal chkAttribute" type="checkbox" value="{{ row.getId }}">
                         </td>
                         {% endperm %}
                         <td>{{ row.getId }}</td>
-                        <td><a href="#" id="attribute_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                        <td><a href="#" id="attribute_groups_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}UpdateGroupField" href="javascript:;">{{ row.getTitle }}</a></td>
                         {% hasperm 'nolock' 'attribute/edit' %}
                         <td>
-                            <hasperm>
+                            {% if loop.first %}
+                                <p>
+                                    <span class="label label-primary">{% lang global_default = 'Mặc định' %}</span>
+                                </p>
+                            {% endif %}
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
-                            </hasperm>
                         </td>
                         <td id="td-{{ row.getId }}">
-                            <hasperm>
                             {% if row.getStatus %}
                             <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_active = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
                             {% else %}
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
-                            </hasperm>
                         </td>
-                        <td><hasperm><a href="{{ MODULE_URL }}editgroup/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></hasperm></td>
+                        <td><a href="{{ MODULE_URL }}editgroup/{{ row.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         {% endperm %}
                         {% hasperm 'nolock' 'attribute/delete' %}
-                        <td><hasperm><a data-objact="deleteGroup" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></hasperm></td>
+                        <td><a data-objact="deleteGroup" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                         {% endperm %}
                     </tr>
                 {% endfor %}
@@ -142,14 +139,6 @@
         </div><!-- .box-body -->
         </form>
         <div class="box-footer">
-            {% hasperm 'attribute/edit' %}
-            <hasperm>
-            {#<div class="btn-group">
-                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i> {% lang global_button_order = 'Sắp xếp' %}</button>
-                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_button_delete = 'Xóa' %}</button>
-            </div>#}
-            </hasperm>
-            {% endperm %}
             {% include 'partials/paging.tpl' %}
         </div>
     </div><!-- .box -->
