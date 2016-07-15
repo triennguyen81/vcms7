@@ -80,6 +80,10 @@ class VSControllerBackend extends VSController
             $this->setErrors($e->message());
         }
 
+        if (VSRequest::get('back')) {
+            VSRedirect::to(VSRequest::get('back') . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+        }
+
         VSRedirect::to($moduleName . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
     }
 

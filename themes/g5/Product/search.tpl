@@ -61,29 +61,33 @@
 						   		{% for product in listProduct %}
 							   		<div class="col-lg-3 col-md-3">
 							   			<div class="item-product-news">
-								   			<a href="{{ BASE_URL ~ product.getItemSlug }}" title="{{ product.getTitle }}">
-								   				<div class="image">
-								   					<img src="{{ listFilesProduct[product.getId].getImageThumbUrl(147, 141, 2) }}" alt="">
-								   					{#<div class="icon-news">
-								   						<p>{{ LANG.t('product_icon_new',' New ') }}</p>
-								   					</div>#}
-								   				</div>
-								   				<div class="content-product">
-								   					<h5>{{ product.getTitle }}</h5>
-								   					{% if product.getDiscountPrice %}
-														<h2>{{ product.getDiscountPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
-													{% else %}
-														<h2>{{ product.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
-													{% endif %}
-								   					<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
-								   					{% if product.getDiscountPrice %}
-									   					<p>
-									   						<img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">
-									   						{{ LANG.t('product_discount_price',' Giảm:') }} {{ (product.getPrice - product.getDiscountPrice) | number_format }} {{ LANG.t('product_unit',' đ') }}
-									   					</p>
-									   				{% endif %}
-								   				</div>
-								   			</a>
+							   				<div class="image">
+							   					<a href="{{ BASE_URL ~ product.getItemSlug }}" title="{{ product.getTitle }}">
+							   						<img src="{{ listFilesProduct[product.getId].getImageThumbUrl(147, 141, 2) }}" alt="">
+							   					</a>
+							   					{#<div class="icon-news">
+							   						<p>{{ LANG.t('product_icon_new',' New ') }}</p>
+							   					</div>#}
+							   				</div>
+							   				<div class="content-product">
+							   					<h5>
+							   						<a href="{{ BASE_URL ~ product.getItemSlug }}" title="{{ product.getTitle }}">
+							   							{{ product.getTitle }}
+							   						</a>
+							   					</h5>
+							   					{% if product.getDiscountPrice %}
+													<h2>{{ product.getDiscountPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
+												{% else %}
+													<h2>{{ product.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
+												{% endif %}
+							   					<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
+							   					{% if product.getDiscountPrice %}
+								   					<p>
+								   						<img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">
+								   						{{ LANG.t('product_discount_price',' Giảm:') }} {{ (product.getPrice - product.getDiscountPrice) | number_format }} {{ LANG.t('product_unit',' đ') }}
+								   					</p>
+								   				{% endif %}
+							   				</div>
 								   			<a href="{{ BASE_URL }}cart/add/{{ product.getId }}" class="btn btn-primary cart" title="Thêm sản phẩm này vào giỏ hàng">
 								   				<i class="fa fa-cart-plus"></i>
 								   			</a>

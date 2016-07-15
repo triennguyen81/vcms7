@@ -84,25 +84,29 @@
 								   {% for newProduct in newProduct %}
 								   		<div class="col-lg-3 col-md-3">
 								   			<div class="item-product-news">
-									   			<a href="{{ BASE_URL ~ newProduct.getItemSlug }}" title="{{ newProduct.getTitle }}">
-									   				<div class="image">
-									   					<img src="{{ listFilesNewProduct[newProduct.getId].getImageThumbUrl(147, 141, 2) }}" alt="">
-									   					<div class="icon-news">
-									   						<p>{{ LANG.t('product_icon_new',' New ') }}</p>
-									   					</div>
-									   				</div>
-									   				<div class="content-product">
-									   					<h5>{{ newProduct.getTitle }}</h5>
-									   					<h2>{{ newProduct.getPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</h2>
-									   					<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
-									   					{% if newProduct.getDiscountPrice %}
-										   					<p>
-										   						<img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">
-										   						{{ LANG.t('product_discount_price',' Giảm:') }} {{ (newProduct.getPrice - newProduct.getDiscountPrice) | number_format }} {{ LANG.t('product_unit',' đ') }}
-										   					</p>
-										   				{% endif %}
-									   				</div>
-									   			</a>
+								   				<div class="image">
+								   					<a href="{{ BASE_URL ~ newProduct.getItemSlug }}" title="{{ newProduct.getTitle }}">
+								   						<img src="{{ listFilesNewProduct[newProduct.getId].getImageThumbUrl(147, 141, 2) }}" alt="">
+								   					</a>
+								   					<div class="icon-news">
+								   						<p>{{ LANG.t('product_icon_new',' New ') }}</p>
+								   					</div>
+								   				</div>
+								   				<div class="content-product">
+								   					<h5>
+								   						<a href="{{ BASE_URL ~ newProduct.getItemSlug }}" title="{{ newProduct.getTitle }}">
+								   							{{ newProduct.getTitle }}
+								   						</a>
+								   					</h5>
+								   					<h2>{{ newProduct.getPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</h2>
+								   					<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
+								   					{% if newProduct.getDiscountPrice %}
+									   					<p>
+									   						<img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">
+									   						{{ LANG.t('product_discount_price',' Giảm:') }} {{ (newProduct.getPrice - newProduct.getDiscountPrice) | number_format }} {{ LANG.t('product_unit',' đ') }}
+									   					</p>
+									   				{% endif %}
+								   				</div>
 									   			<a href="{{ BASE_URL }}cart/add/{{ newProduct.getId }}" class="btn btn-primary cart" title="Thêm sản phẩm này vào giỏ hàng">
 									   				<i class="fa fa-cart-plus"></i>
 									   			</a>
@@ -118,25 +122,29 @@
 								   		{% for special in specials %}
 									   		<div class="col-lg-3 col-md-3">
 									   			<div class="item-product-news">
-										   			<a href="{{ BASE_URL ~ special.getItemSlug }}" title="{{ special.getTitle }}">
-										   				<div class="image">
-										   					<img src="{{ listFilesSpecials[special.getId].getImageThumbUrl(147, 141, 2) }}" alt="">
-										   					<div class="icon-news">
-										   						<p>{{ LANG.t('product_icon_new',' New ') }}</p>
-										   					</div>
-										   				</div>
-										   				<div class="content-product">
-										   					<h5>{{ special.getTitle }}</h5>
-										   					<h2>{{ special.getPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</h2>
-										   					<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
-										   					{% if special.getDiscountPrice %}
-										   					<p>
-										   						<img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">
-										   						{{ LANG.t('product_discount_price',' Giảm:') }} {{ (special.getPrice - special.getDiscountPrice) | number_format }} {{ LANG.t('product_unit',' đ') }}
-										   					</p>
-										   				{% endif %}
-										   				</div>
-										   			</a>
+									   				<div class="image">
+									   					<a href="{{ BASE_URL ~ special.getItemSlug }}" title="{{ special.getTitle }}">
+									   						<img src="{{ listFilesSpecials[special.getId].getImageThumbUrl(147, 141, 2) }}" alt="">
+									   					</a>
+									   					<div class="icon-news">
+									   						<p>{{ LANG.t('product_icon_new',' New ') }}</p>
+									   					</div>
+									   				</div>
+									   				<div class="content-product">
+									   					<h5>
+									   						<a href="{{ BASE_URL ~ special.getItemSlug }}" title="{{ special.getTitle }}">
+									   							{{ special.getTitle }}
+									   						</a>
+									   					</h5>
+									   					<h2>{{ special.getPrice | number_format }} {{ LANG.t('product_unit',' đ') }}</h2>
+									   					<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
+									   					{% if special.getDiscountPrice %}
+									   					<p>
+									   						<img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt="">
+									   						{{ LANG.t('product_discount_price',' Giảm:') }} {{ (special.getPrice - special.getDiscountPrice) | number_format }} {{ LANG.t('product_unit',' đ') }}
+									   					</p>
+									   				{% endif %}
+									   				</div>
 										   			<a href="{{ BASE_URL }}cart/add/{{ special.getId }}" class="btn btn-primary cart" title="Thêm sản phẩm này vào giỏ hàng">
 										   				<i class="fa fa-cart-plus"></i>
 										   			</a>
@@ -194,25 +202,29 @@
 								{% for pro in cate.listPro %}
 									<div class="col-md-3">
 										<div class="item-detail-product">
-											<a href="{{ BASE_URL ~ pro.getItemSlug }}" title="{{ pro.getTitle }}">
-												<div class="image">
+											<div class="image">
+												<a href="{{ BASE_URL ~ pro.getItemSlug }}" title="{{ pro.getTitle }}">
 													<img src="{{ cate.listFiles[pro.getId].getImageThumbUrl(239, 239, 2) }}" alt="">
-													{#<div class="saleoff">
-														<img src="{{ PUBLIC_ASSETS_URL }}img/sale-off.png" alt="">
-													</div>#}
-												</div>
-												<div class="content">
-													<h5>{{ pro.getTitle }}</h5>
-													{% if pro.getDiscountPrice %}
-														<h3>{{ pro.getDiscountPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h3>
-														<h4>{{ pro.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h4>
-													{% else %}
-														<h3>{{ pro.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h3>
-													{% endif %}
-													<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
-									   				{#<p><img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt=""><span>Mua online giảm:</span> 200,000đ</p>#}
-												</div>
-											</a>
+												</a>
+												{#<div class="saleoff">
+													<img src="{{ PUBLIC_ASSETS_URL }}img/sale-off.png" alt="">
+												</div>#}
+											</div>
+											<div class="content">
+												<h5>
+													<a href="{{ BASE_URL ~ pro.getItemSlug }}" title="{{ pro.getTitle }}">
+														{{ pro.getTitle }}
+													</a>
+												</h5>
+												{% if pro.getDiscountPrice %}
+													<h3>{{ pro.getDiscountPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h3>
+													<h4>{{ pro.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h4>
+												{% else %}
+													<h3>{{ pro.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h3>
+												{% endif %}
+												<img src="{{ PUBLIC_ASSETS_URL }}img/img-border-product.png" alt="">
+								   				{#<p><img src="{{ PUBLIC_ASSETS_URL }}img/icon-sell-product.png" alt=""><span>Mua online giảm:</span> 200,000đ</p>#}
+											</div>
 											<a href="{{ BASE_URL }}cart/add/{{ pro.getId }}" class="btn btn-primary cart" title="Thêm sản phẩm này vào giỏ hàng">
 								   				<i class="fa fa-cart-plus"></i>
 								   			</a>

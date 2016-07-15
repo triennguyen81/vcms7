@@ -213,6 +213,10 @@ class VSProductBackendController extends VSControllerBackend
             }
         }
 
+        if (VSRequest::get('back')) {
+            VSRedirect::to(VSRequest::get('back') . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+        }
+
         VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
     }
 
