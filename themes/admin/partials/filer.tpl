@@ -4,23 +4,23 @@ var itemId = $('#file_data_item_id').val();
 var settingGroup = $('#file_data_setting_group').val();
 var fileType = $('#file_type').val();*/
 
-$('body').on('blur', '.file_title', function() {
+$('body').on('change', '.file_title', function() {
     updateFileInfo($(this), 'title');
 });
 
-$('body').on('blur', '.file_desc', function() {
+$('body').on('change', '.file_desc', function() {
     updateFileInfo($(this), 'desc');
 });
 
-$('body').on('blur', '.file_alt', function() {
+$('body').on('change', '.file_alt', function() {
     updateFileInfo($(this), 'alt');
 });
 
-$('body').on('blur', '.file_url', function() {
+$('body').on('change', '.file_url', function() {
     updateFileInfo($(this), 'url');
 });
 
-$('body').on('blur', '.file_order', function() {
+$('body').on('change', '.file_order', function() {
     updateFileInfo($(this), 'order');
 });
 
