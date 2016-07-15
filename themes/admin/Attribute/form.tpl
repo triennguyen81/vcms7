@@ -85,11 +85,83 @@ $(document).ready(function() {
         var id= $(this).val();
         var html='<h4><a href="#" id="addItems" onclick="addItems()">{% lang attribute_add_value = 'Thêm giá trị' %}</a></h4><div id="list_items"><div class="form-group"><div class="input-group"><span class="input-group-btn"><a href="#" class="btn btn-danger remove_item"><i class="fa fa-close"></i></a></span><input type="text" class="form-control attribute_item" name="fieldlist_item[]" value="" /></div></div></div>';
 
-        if ($.inArray(id, ["4", "5", "6"]) == -1) {
+        if ($.inArray(id, ["4", "5", "6", "7"]) == -1) {
             $('#item-attribute').hide();
         } else {
             $('#item-attribute').show();
             $('#item-attribute').html(html);
+        }
+    });
+
+    $('.ajax_remove_item').click(function(e){
+        e.preventDefault();
+        blockPage();
+
+        var obj = $(this);
+        var request = $.ajax({
+            url: "{{ MODULE_URL }}deleteItem",
+            method: "POST",
+            data: {
+                itemId : obj.data('itemId'),
+            }
+        });
+
+        request.done(function(data) {
+            if (data['error_msg'] == '') {
+                obj.parents('.form-group').remove();
+            } else {
+                notie.alert(3, data['error_msg'], 3);
+            }
+        });
+
+        request.fail(function( jqXHR, textStatus ) {
+            notie.alert(3, "Request failed: " + textStatus, 3);
+        });
+
+        unBlockPage();
+    });
+
+    $('#item-attribute').on('change','.attribute_item', function() {
+        var obj = $(this);
+        var itemId = obj.data('itemId');
+        var title = obj.val();
+
+        if (itemId != undefined) {
+            obj.next().remove();
+            obj.parent().removeClass('has-success has-feedback').addClass('has-feedback')
+            obj.after('<i class="fa fa-spinner fa-pulse form-control-feedback"></i>');
+
+            var request = $.ajax({
+                url: "{{ MODULE_URL }}UpdateItemTitle",
+                method: "POST",
+                data: {
+                    itemId : itemId,
+                    title : title
+                }
+            });
+
+            request.done(function(data) {
+                if (data.error_msg == '') {
+                    obj.parent().addClass('has-success');
+                    obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-check');
+                    setTimeout(function(){
+                        obj.parent().removeClass('has-success');
+                        obj.next().removeClass('fa-check');
+                    }, 5000);
+                } else {
+                    notie.alert(3, data.msg, 3);
+                    obj.next().removeClass('fa-spinner fa-pulse');
+                }
+            });
+
+            request.fail(function( jqXHR, textStatus ) {
+                obj.parent().addClass('has-error');
+                obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-close');
+                setTimeout(function(){
+                    obj.parent().removeClass('has-error');
+                    obj.next().removeClass('fa-close');
+                }, 5000);
+            });
         }
     });
 });

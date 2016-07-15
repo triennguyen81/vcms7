@@ -270,4 +270,37 @@ class VSAttributeBackendController extends VSControllerBackend
         }
         VSRedirect::to('attribute/group');
     }
+
+    public function postDeleteItem()
+    {
+        $itemId = intval($this->request->post('itemId'));
+        $result = array(
+            'error_msg' => '',
+        );
+
+        try {
+            $item = $this->modelItem->getItem($itemId);
+            $this->modelItem->delete($item->getId());
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+            $result['error_msg'] = $this->lang->t('attribute_delete_item_fail', 'Xóa giá trị của thuộc tính thất bại.');
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postUpdateItemTitle()
+    {
+        $itemId = intval($this->request->post('itemId'));
+        $title  = $this->request->post('title');
+        $result = array(
+            'error_msg' => '',
+        );
+
+        if (!$this->modelItem->updateTitle($itemId, $title)) {
+            $result['error_msg'] = $this->lang->t('attribute_update_item_title_fail', 'Cập nhật giá trị của thuộc tính thất bại.');
+        }
+
+        VSJson::response($result);
+    }
 }

@@ -84,4 +84,15 @@ class VSAttributeItemModel extends VSModelBackend
         return true;
     }
 
+    public function updateTitle($itemId, $title)
+    {
+        try {
+            $this->updateField($itemId, $this->_fieldPrefix . 'title', $title);
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+            return false;
+        }
+
+        return true;
+    }
 }
