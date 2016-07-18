@@ -98,6 +98,7 @@
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang categories_list = 'Danh sách Danh mục' %}</h3>
+            <div class="pull-right"><button onclick="location.href='{{ MODULE_URL }}reset/{{ REQUEST.vs(2) }}'" title="{% lang noedit category_btn_reset = "Thiết lập lại vị trí" %}" class="btn btn-default"><i class="fa fa-retweet"></i></button></div>
         </div>
         <!-- /.box-header -->
         <div class="box-body no-padding">

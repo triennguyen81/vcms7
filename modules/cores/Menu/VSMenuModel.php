@@ -295,4 +295,12 @@ class VSMenuModel extends VSMenu
         $this->end();
         return true;
     }
+
+    public function reset($menuId = 0) {
+        if(empty($menuId)) {
+            throw new VSException(__METHOD__."Could not identify module name or it's empty");
+        }
+
+        $this->_resetTree($menuId);
+    }
 }

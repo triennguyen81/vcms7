@@ -87,6 +87,7 @@
                     <div class="col-sm-3">
                         <div class="btn-group pull-right">
                             <button class="btn btn-success btn-save" type="button" title="{% lang noedit menu_btn_save = "Lưu chỉnh sửa cho menu này" %}"><i class="fa fa-save"></i></button>
+                            <button type="button" onclick="location.href='{{ MODULE_URL }}reset'" title="{% lang noedit menu_btn_reset = "Thiết lập lại vị trí" %}" class="btn btn-default"><i class="fa fa-retweet"></i></button>
                             <button class="btn btn-danger btn-delete" data-objact="delete" data-objname="{{ menus[chosenid].getTitle }}" data-objid="{{ menus[chosenid].getId }}" data-toggle="modal" data-target="#modal-confirm" type="button" value="" title="{% lang noedit menu_btn_delete = "Xoá menu này" %}"><i class="fa fa-remove"></i></button>
                         </div>
                     </div>

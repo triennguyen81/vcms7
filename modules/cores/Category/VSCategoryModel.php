@@ -459,9 +459,18 @@ class VSCategoryModel extends VSCategory
     public function move($nodeId = 0, $parentId = 0, $index = 0)
     {
         if (empty($nodeId) || empty($parentId)) {
-            throw new VSException("Node id and parent id cannot be empty");
+            throw new VSException(__METHOD__." - Node id and parent id cannot be empty");
         }
 
         return $this->_moveNodeAtIndex($nodeId, $parentId, $index);
+    }
+
+    public function reset($moduleName = '') {
+        if(empty($moduleName)) {
+            throw new VSException(__METHOD__." - Could not identify module name or it's empty");
+        }
+
+        $rootCategory = $this->getModuleRootCategory($moduleName);
+        $this->_resetTree($rootCategory->getId());
     }
 }
