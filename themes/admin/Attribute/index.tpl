@@ -48,6 +48,7 @@
                     <th>{% lang attribute_title = 'Tiêu đề' %}</th>
                     <th>{% lang global_image = 'Hình ảnh' %}</th>
                     {% hasperm 'attribute/edit' %}
+                    <th>{% lang attribute_title_type = 'Kiểu thuộc tính' %}</th>
                     <th style="width: 100px">{% lang global_order = 'Thứ tự' %}</th>
                     <th style="width: 80px">{% lang attribute_status = 'Trạng thái' %}</th>
                     <th style="width: 40px">{% lang attribute_edit = 'Sửa' %}</th>
@@ -73,6 +74,9 @@
                             {% endif %}
                         </td>
                         {% hasperm 'nolock' 'attribute/edit' %}
+                        <td>
+                            {{ LANG.t('attribute_type_' ~ listType[row.getType]) }}
+                        </td>
                         <td>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />

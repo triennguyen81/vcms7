@@ -80,6 +80,7 @@ class VSAttributeBackendController extends VSControllerBackend
 
         $this->view->make(array(
             'list'      => $list,
+            'listType'  => $this->model->getListTypes(),
             'listFiles' => $this->modelFile->getRepresentative('attribute', array_keys($list)),
         ));
     }

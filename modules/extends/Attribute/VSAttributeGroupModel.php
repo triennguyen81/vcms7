@@ -23,7 +23,10 @@ class VSAttributeGroupModel extends VSModelBackend
 
     public function getAll()
     {
-        $list = $this->get(array(), array(), 'ORDER BY ' . $this->_fieldPrefix . 'order DESC');
+        $list = $this->get(array($this->_fieldPrefix), array(),
+            'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
+            $this->_primaryKey . ' DESC'
+        );
         $data = array();
 
         foreach ($list as $k => $v) {
@@ -33,6 +36,24 @@ class VSAttributeGroupModel extends VSModelBackend
         }
 
         return $data;
+    }
+
+    /**
+     * Get attribute group default
+     * @return VSAttributeGroupEntity false if group is empty
+     */
+    public function getDefault()
+    {
+        $groupDefault = $this->first(array($this->_primaryKey),
+            'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
+            $this->_primaryKey . ' DESC'
+        );
+
+        if (isset($groupDefault[$this->_primaryKey])) {
+            return $this->getItem($groupDefault[$this->_primaryKey]);
+        }
+
+        return false;
     }
 
     public function addData($listAttributeIds = array(), $groupId)

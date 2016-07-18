@@ -33,6 +33,11 @@
                     <li class="active">
                         <a href="#product_info" data-toggle="tab">{% lang global_info = 'Thông tin' %}</a>
                     </li>
+                    {% if listAttribute is defined %}
+                    <li>
+                        <a href="#product_attributes" data-toggle="tab">{% lang global_attribute = 'Thuộc tính' %}</a>
+                    </li>
+                    {% endif %}
                     <li>
                         <a href="#product_content" data-toggle="tab">{% lang global_content = 'Nội dung' %}</a>
                     </li>
@@ -96,6 +101,10 @@
                             </div>
                         </div>
                     </div><!-- #product_content -->
+                    {% if listAttribute is defined %}
+                    <div id="product_attributes" class="tab-pane">
+                    </div><!-- #product_attributes -->
+                    {% endif %}
                     <div id="product_content" class="tab-pane">
                         <div class="form-group">
                                 <label for="products_intro">{% lang products_intro = 'Giới thiệu tóm tắt' %}</label>

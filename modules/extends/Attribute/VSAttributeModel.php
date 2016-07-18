@@ -43,13 +43,13 @@ class VSAttributeModel extends VSModelBackend
     public function getListTypes()
     {
         return array(
-            'text'     => self::TYPE_TEXT,
-            'textarea' => self::TYPE_TEXTAREA,
-            'wysiwyg'  => self::TYPE_WYSIWYG,
-            'list'     => self::TYPE_LIST,
-            'radio'    => self::TYPE_RADIO,
-            'checkbox' => self::TYPE_CHECKBOX,
-            'color'    => self::TYPE_COLOR,
+            self::TYPE_TEXT     => 'text',
+            self::TYPE_TEXTAREA => 'textarea',
+            self::TYPE_WYSIWYG  => 'wysiwyg',
+            self::TYPE_LIST     => 'list',
+            self::TYPE_RADIO    => 'radio',
+            self::TYPE_CHECKBOX => 'checkbox',
+            self::TYPE_COLOR    => 'color',
         );
     }
 

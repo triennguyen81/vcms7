@@ -37,9 +37,9 @@
                     <div class="form-group">
                         <label for="attribute_title">{% lang attribute_title_type = 'Kiểu thuộc tính' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                         <select class="form-control changetype" name="attributes_type"{{ attribute.getId ? ' disabled="true"' }}>
-                        {% for title,value in listType %}
-                            <option value="{{ value }}"{{ attribute.getType == value ? ' selected="selected"' }}>
-                                {{ LANG.t('attribute_type_' ~ title, title) }}
+                        {% for key, value in listType %}
+                            <option value="{{ key }}"{{ attribute.getType == key ? ' selected="selected"' }}>
+                                {{ LANG.t('attribute_type_' ~ value, value) }}
                             </option>
                         {% endfor %}
                         </select>

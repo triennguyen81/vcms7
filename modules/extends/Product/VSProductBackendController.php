@@ -93,6 +93,13 @@ class VSProductBackendController extends VSControllerBackend
 
         array_shift($listLabel); // remove root label
 
+        if (VSModule::checkInstall('Attribute')) {
+            $attributeModel      = VSModel::getInstance()->load('Attribute');
+            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+            $groupDefault        = $attributeGroupModel->getDefault();
+            $this->view->addGlobal('listAttribute', $attributeModel->getByGroupId($groupDefault->getId()));
+        }
+
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
         // $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
