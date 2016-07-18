@@ -517,7 +517,7 @@ class VSModel
 
         $searchSql .= $whereSql;
         if (isset($order)) {
-            $searchSql .= " " . $order;
+            $searchSql .= " ORDER BY " . $order;
         }
 
         // Identify start row
