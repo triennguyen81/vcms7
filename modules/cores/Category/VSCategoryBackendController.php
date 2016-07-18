@@ -26,6 +26,20 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
+    public function reset() {
+        $moduleName = $this->request->vs(2);
+        try {
+            $this->model->reset($moduleName);
+            $msg = $this->lang->t('categories_reset_success', "Danh mục được thiết lập lại thành công!");
+            $this->setMessage($msg);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to('category/index/' . $moduleName);
+    }
+
     private function __validateModule($moduleName = "")
     {
         // Check if module is installed

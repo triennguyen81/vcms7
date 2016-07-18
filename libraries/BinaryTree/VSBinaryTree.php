@@ -1,8 +1,12 @@
 <?php
 /**
- * Class VSBinaryTreeItem
+ * Class VSBinaryTree
+ * @category Library
+ * @package BinaryTree
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSBinaryTree extends VSModelBackend
 {
     protected $_primaryKey      = '';
@@ -820,11 +824,6 @@ class VSBinaryTree extends VSModelBackend
         // Moving to right/down
         if ($node->getRight() < $referNode->getRight()) {
             $newLeft = $referNode->getLeft()+($referNodeSize-1)*2-($nodeSize-1)*2;
-            // echo "newleft: ".$newLeft;
-            // if($node->getParentId() == $referNode->getId()) {echo "go here";
-            //     $newLeft = $newLeft - $nodeSize*2;
-            // }
-
             $operator = "-";
             $greater  = $node->getLeft();
             $lesser   = $referNode->getRight()+1;
@@ -1021,36 +1020,7 @@ class VSBinaryTree extends VSModelBackend
                         $this->_moveAfter($nodeId,$childAtIndexId);
                     }
                 }
-                // $referNode = $this->_getNode($childAtIndexId);
-                // Moving right/down
-                // if($node->getLeft() < $referNode->getLeft()) {echo "right/down";
-                //     $this->_moveAfter($nodeId,$childAtIndexId);
-                // }
-                // else {echo "left/up";
-                //     // Moving left/up
-                //     $this->_moveBefore($nodeId, $childAtIndexId);
-                // }
             }
-            // $referNode = $this->_getNode($childAtIndexId);
-            // // Moving right/down
-            // if($node->getLeft() < $referNode->getLeft()) {
-            //     if($index != 0)
-            //
-            //     else
-            //
-            // }
-            // else {
-
-
-            // }
-            // Getting number of children
-            // $numberOfChildren = $this->_countChildren($parentId);//$this->_getSize($parentId)-1;
-            // if($index >= ($numberOfChildren-1)) {
-
-            // }
-            // else {
-
-            // }
         }
 
         return true;
@@ -1102,99 +1072,37 @@ class VSBinaryTree extends VSModelBackend
     /**
      * Update right and left values of each node to ensure there are no gaps in the tree.
      */
-    protected function _closeGaps()
+    protected function _resetTree($nodeId=0)
     {
         $idsNeedToUpdate = array();
 
-        // First count all nodes
-        $superRoot = $this->__getSuperRoot();
-        $superRoot->setLeft(1);
-        $superRoot->setRight(2);
-        $this->_items[$superRoot->getId()]    = $superRoot;
-        $idsNeedToUpdate[$superRoot->getId()] = $superRoot->getId();
-        $levels                               = array($superRoot->getId() => 0);
+        // Getting node need to reset its branch
+        $mainNode = $this->_getNode($nodeId);
+        if($mainNode->isRoot()) {
+            throw new VSException(__METHOD__." - Cannot reset root node of VCMS");
+        }
 
         $nodesData = $this->get(array(), array(
-            $this->_primaryKey . " <>" => $superRoot->getId()),
+                $this->_fieldPrefix.'left >' => $mainNode->getLeft(),
+                'AND '.$this->_fieldPrefix.'right <' => $mainNode->getRight()
+            ),
             "ORDER BY " . $this->_fieldPrefix . "left");
 
-        // Append all nodes to tree and set their left
-        $currentNode  = $superRoot;
-        $currentLevel = 0;
+        $currentNode = $mainNode;
+        $currentNode->setLeft($mainNode->getLeft()-1);
         foreach ($nodesData as $key => $value) {
             $node      = clone $this->_entity->init($value);
-            $nodeLevel = $levels[$node->getParentId()] + 1;
-            $setLeft   = $currentNode->getLeft() + ($currentLevel - $nodeLevel) + 2;
-            if ($node->getParentId() == $currentNode->getId()
-                && $node->getLeft() != ($currentNode->getLeft() + 1)) {
-                $node->setLeft($currentNode->getLeft() + 1);
-                $idsNeedToUpdate[$node->getId()] = $node->getId();
-            } elseif ($node->getParentId() == $currentNode->getParentId()
-                && $node->getLeft() != ($currentNode->getLeft() + 2)) {
-                $node->setLeft($currentNode->getLeft() + 2);
-                $idsNeedToUpdate[$node->getId()] = $node->getId();
-            } elseif ($node->getParentId() != $currentNode->getId()
-                && $node->getLeft() != $setLeft) {
-                $node->setLeft($setLeft);
-                $idsNeedToUpdate[$node->getId()] = $node->getId();
-            }
+            $node->setLeft($currentNode->getLeft()+2);
+            $node->setParentId($mainNode->getId());
 
-            if ($node->getParentId() == $currentNode->getId()) {
-                $currentLevel++;
-            } elseif ($node->getParentId() != $currentNode->getParentId()) {
-                $currentLevel = $levels[$node->getParentId()] + 1;
-            }
-
-            $this->_items[$node->getId()]        = $node;
-            $this->_items[$currentNode->getId()] = $currentNode;
-            $currentNode                         = $node;
-            $levels[$node->getId()]              = $currentLevel;
-        }
-
-        $numberOfNodes = $this->count();
-        $this->_items[$superRoot->getId()]->setRight($numberOfNodes * 2);
-
-        $nodesData = $this->get(array(), array(
-            $this->_primaryKey . " <>" => $superRoot->getId()),
-            "ORDER BY " . $this->_fieldPrefix . "right DESC");
-        // Append all nodes to tree and set their left
-        $currentNode  = $this->_items[$superRoot->getId()];
-        $currentLevel = 0;
-        foreach ($nodesData as $key => $value) {
-            $node      = clone $this->_entity->init($value);
-            $nodeLevel = $levels[$node->getParentId()] + 1;
-            $setRight  = $currentNode->getRight() - ($currentLevel - $nodeLevel + 2);
-
-            if ($node->getParentId() == $currentNode->getId()
-                && $node->getRight() != ($currentNode->getRight() - 1)) {
-                $this->_items[$node->getId()]->setRight($currentNode->getRight() - 1);
-                $idsNeedToUpdate[$node->getId()] = $node->getId();
-            } elseif ($node->getParentId() == $currentNode->getParentId()
-                && $node->getRight() != ($currentNode->getRight() - 2)) {
-                $this->_items[$node->getId()]->setRight($currentNode->getRight() - 2);
-                $idsNeedToUpdate[$node->getId()] = $node->getId();
-            } elseif ($node->getParentId() != $currentNode->getId()
-                && $node->getRight() != $setRight) {
-                $this->_items[$node->getId()]->setRight($setRight);
-                $idsNeedToUpdate[$node->getId()] = $node->getId();
-            }
-
-            if ($node->getParentId() == $currentNode->getId()) {
-                $currentLevel++;
-            } elseif ($node->getParentId() != $currentNode->getParentId()) {
-                $currentLevel = $levels[$node->getParentId()] + 1;
-            }
-
-            $currentNode = $this->_items[$node->getId()];
-        }
-
-        // Start updating
-        foreach ($idsNeedToUpdate as $k => $v) {
             $this->update(array(
-                $this->_fieldPrefix . "left"  => $this->_items[$v]->getLeft(),
-                $this->_fieldPrefix . "right" => $this->_items[$v]->getRight(),
+                $this->_fieldPrefix . "left"  => $node->getLeft(),
+                $this->_fieldPrefix . "right" => $node->getLeft()+1,
+                $this->_fieldPrefix . "parent_id" => $node->getParentId()
             ),
-                array($this->_primaryKey => $v));
+                array($this->_primaryKey => $node->getId()));
+
+            $currentNode = $node;
         }
     }
 }

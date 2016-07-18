@@ -28,6 +28,20 @@ class VSMenuBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('menu_nav', "Quản lý menu"));
     }
 
+    public function reset() {
+        try {
+            $menuId = $this->__getChosenMenuId();
+            $this->model->reset($menuId);
+            $msg = $this->lang->t('menu_reset_success', "Menu được thiết lập lại thành công!");
+            $this->setMessage($msg);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to('menu');
+    }
+
     private function __deleteCache()
     {
         if (!file_exists($this->__menuCachePath)) {

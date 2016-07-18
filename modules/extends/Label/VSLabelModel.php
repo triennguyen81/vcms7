@@ -1,44 +1,24 @@
 <?php
-
 /**
-
  * Class VSLabelModel
-
  * @category Module
-
  * @package Label
-
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
-
  * @copyright 2004-2016 VCMS GroupGroup
-
  * @version 1.0
-
  */
 
 class VSLabelModel extends VSBinaryTree
-
 {
-
     private static $__instance = null;
 
-
-
     // Schema config
-
     protected $_tableName   = TABLE_PREFIX . 'labels';
-
     protected $_primaryKey  = 'labels_id';
-
     protected $_fieldPrefix = 'labels_';
-
     protected $_keyField    = 'labels_key';
-
     protected $_loTable     = TABLE_PREFIX . 'labels_objects';
-
     protected $_loPrefix    = "labels_objects_";
-
-
 
     protected $_rootModules = array();
 
@@ -629,34 +609,34 @@ class VSLabelModel extends VSBinaryTree
 
 
     public function remove($id = 0)
-
     {
-
         $this->_deleteNode($id);
-
         unset($this->_items[$id]);
-
         return true;
-
     }
 
-
-
+    /**
+     * Move a node to an index of a parent node
+     * @param  integer $nodeId   - Node id want to move
+     * @param  integer $parentId - Id of parent node want to move to
+     * @param  integer $index    - New position
+     * @return mixed            - Result of moving
+     */
     public function move($nodeId = 0, $parentId = 0, $index = 0)
-
     {
-
         if (empty($nodeId) || empty($parentId)) {
-
             throw new VSException("Node id and parent id cannot be empty");
-
         }
 
-
-
         return $this->_moveNodeAtIndex($nodeId, $parentId, $index);
-
     }
 
-}
+    public function reset($moduleName = "") {
+        if(empty($moduleName)) {
+            throw new VSException(__METHOD__." - Could not identify module name or it's empty");
+        }
 
+        $rootLabel = $this->getModuleRootLabel($moduleName);
+        $this->_resetTree($rootLabel->getId());
+    }
+}
