@@ -183,7 +183,6 @@ var options = {
     ignoreClass: 'clickable'
 };
 $('#menu-items').sortableLists( options );
-console.log($('#menu-items').sortableListsToArray());
 
 // Get edit item form
 function editItem(obj) {
