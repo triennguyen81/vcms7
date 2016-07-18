@@ -27,7 +27,7 @@ $('#modal-confirm').on('show.bs.modal', function (event) {
     var modal = $(this)
     modal.find('#h4-name').text(objname)
     if(objurl == undefined){
-        objurl = '{{ MODULE_URL }}' + objact + '/' + objid + '{{ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) | raw }}';
+        objurl = '{{ MODULE_URL }}' + objact + '/' + objid + '{{ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) | raw }}' + '{{ (REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs()) | raw }}';
     }
     modal.find('#a-confirm').attr('href',objurl)
 })

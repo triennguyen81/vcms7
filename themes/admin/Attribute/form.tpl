@@ -1,0 +1,182 @@
+{% extends 'layout.tpl' %}
+{% block header %}{% lang attribute_header = 'Quản lý Thuộc tính' %}{% endblock %}
+{% block custom_css %}
+<style type="text/css">
+    #sticker{
+        right: 21px;
+    }
+    .sticky-wrapper{
+        width: 120px
+    }
+</style>
+{% endblock custom_css %}
+{% block body %}
+<div class="col-md-12">
+    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save/{{ attribute.getId }}" method="post" enctype="multipart/form-data">
+    <div class="box box-info">
+        <div class="box-header with-border">
+        	{% if not attribute.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
+            {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
+            <h3 class="box-title">
+                {% if not attribute.getId %}<b>{% lang attribute_create_title = 'Tạo thuộc tính mới' %}</b>
+                {% else %}{% lang attribute_edit_title = 'Chỉnh sửa thuộc tính: ' %} <b>{{ attribute.getTitle }}</b>{% endif %}
+            </h3>
+            <div id="sticker" class="pull-right">
+                <button type="submit" class="btn btn-primary">{% lang attribute_save = 'Lưu' %}</button>
+                <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL }}'">{% lang attribute_cancel = 'Bỏ qua' %}</button>
+            </div>
+            <div class="clearfix"></div>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="attribute_title">{% lang attribute_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                        <input type="text" class="form-control inputSlug" name="attributes_title" placeholder="" value="{{ attribute.getTitle }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="attribute_title">{% lang attribute_title_type = 'Kiểu thuộc tính' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                        <select class="form-control changetype" name="attributes_type"{{ attribute.getId ? ' disabled="true"' }}>
+                        {% for title,value in listType %}
+                            <option value="{{ value }}"{{ attribute.getType == value ? ' selected="selected"' }}>
+                                {{ LANG.t('attribute_type_' ~ title, title) }}
+                            </option>
+                        {% endfor %}
+                        </select>
+                    </div>
+                    {% include 'Attribute/display.tpl' %}
+                    <div class="form-group">
+                        <label>{% lang adminmenu_status = "Trạng thái" %}</label>
+                        <div class="radio">
+                            <label class="no-padding">
+                                <input type="radio" name="attributes_status" value="1"{{ attribute.getStatus or attribute.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                            </label>
+                        </div>
+                        <div class="radio">
+                            <label class="no-padding">
+                                <input type="radio" name="attributes_status" value="0"{{ attribute.getStatus is defined and attribute.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="attribute_intro">{% lang attribute_intro = 'Giới thiệu tóm tắt' %}</label>
+                        <textarea rows="3" class="form-control" name="attributes_intro">{{ attribute.getIntro }}</textarea>
+                    </div>
+                    {% include 'File/data.tpl' %}
+                </div>
+            </div><!-- .row -->
+        </div><!-- .box-body -->
+	 	<div class="box-footer"></div><!-- .box-footer-->
+	</div><!-- .box-info -->
+    </form>
+</div><!-- .col-md-12 -->
+{% endblock body %}
+{% block custom_js %}
+{% include 'partials/rte.tpl' %}
+{% include 'partials/filer.tpl' %}
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
+<script type="text/javascript">
+$(document).ready(function() {
+    $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+
+    $(".changetype").change(function(){
+        var id= $(this).val();
+        var html='<h4><a href="#" id="addItems" onclick="addItems()">{% lang attribute_add_value = 'Thêm giá trị' %}</a></h4><div id="list_items"><div class="form-group"><div class="input-group"><span class="input-group-btn"><a href="#" class="btn btn-danger remove_item"><i class="fa fa-close"></i></a></span><input type="text" class="form-control attribute_item" name="fieldlist_item[]" value="" /></div></div></div>';
+
+        if ($.inArray(id, ["4", "5", "6", "7"]) == -1) {
+            $('#item-attribute').hide();
+        } else {
+            $('#item-attribute').show();
+            $('#item-attribute').html(html);
+        }
+    });
+
+    $('.ajax_remove_item').click(function(e){
+        e.preventDefault();
+        blockPage();
+
+        var obj = $(this);
+        var request = $.ajax({
+            url: "{{ MODULE_URL }}deleteItem",
+            method: "POST",
+            data: {
+                itemId : obj.data('itemId'),
+            }
+        });
+
+        request.done(function(data) {
+            if (data['error_msg'] == '') {
+                obj.parents('.form-group').remove();
+            } else {
+                notie.alert(3, data['error_msg'], 3);
+            }
+        });
+
+        request.fail(function( jqXHR, textStatus ) {
+            notie.alert(3, "Request failed: " + textStatus, 3);
+        });
+
+        unBlockPage();
+    });
+
+    $('#item-attribute').on('change','.attribute_item', function() {
+        var obj = $(this);
+        var itemId = obj.data('itemId');
+        var title = obj.val();
+
+        if (itemId != undefined) {
+            obj.next().remove();
+            obj.parent().removeClass('has-success has-feedback').addClass('has-feedback')
+            obj.after('<i class="fa fa-spinner fa-pulse form-control-feedback"></i>');
+
+            var request = $.ajax({
+                url: "{{ MODULE_URL }}UpdateItemTitle",
+                method: "POST",
+                data: {
+                    itemId : itemId,
+                    title : title
+                }
+            });
+
+            request.done(function(data) {
+                if (data.error_msg == '') {
+                    obj.parent().addClass('has-success');
+                    obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-check');
+                    setTimeout(function(){
+                        obj.parent().removeClass('has-success');
+                        obj.next().removeClass('fa-check');
+                    }, 5000);
+                } else {
+                    notie.alert(3, data.msg, 3);
+                    obj.next().removeClass('fa-spinner fa-pulse');
+                }
+            });
+
+            request.fail(function( jqXHR, textStatus ) {
+                obj.parent().addClass('has-error');
+                obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-close');
+                setTimeout(function(){
+                    obj.parent().removeClass('has-error');
+                    obj.next().removeClass('fa-close');
+                }, 5000);
+            });
+        }
+    });
+});
+
+function addItems(){
+    var listItems = $('#list_items');
+
+    $('<div class="form-group"><div class="input-group"><span class="input-group-btn"><a href="#" class="btn btn-danger remove_item"><i class="fa fa-close"></i></a></span><input type="text" class="form-control attribute_item" name="fieldlist_item[]" value="" /></div></div>').appendTo(listItems);
+
+    return false;
+}
+
+$(document).on('click', '.remove_item', function() {
+    $(this).parents('.form-group').remove();
+    return false;
+});
+</script>
+{% endblock custom_js %}

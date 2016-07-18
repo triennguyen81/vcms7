@@ -1,0 +1,319 @@
+<?php
+/**
+ * Class VSAttributeBackendController
+ */
+
+class VSAttributeBackendController extends VSControllerBackend
+{
+    private static $__instance = null;
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->model      = VSModel::getInstance()->load($this);
+        $this->modelItem  = VSModel::getInstance()->load($this->model, "VSAttributeItemModel");
+        $this->modelGroup = VSModel::getInstance()->load($this->model, "VSAttributeGroupModel");
+        $this->modelFile  = VSFile::getInstance();
+
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thuộc tính'), $link);
+    }
+
+    private function __checkEditId()
+    {
+        $id = intval($this->request->vs(2));
+        if (empty($id)) {
+            return false;
+        }
+
+        try {
+            $attribute = $this->model->getItem($id);
+
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+
+            $this->setErrors(sprintf($this->lang->t('attribute_edit_view_error', 'Không thể vào chế độ chỉnh sửa thuộc tính #%d'), $id));
+
+            VSRedirect::to('attribute');
+        }
+
+        return $attribute;
+    }
+
+    private function __checkGroupId()
+    {
+        $id = intval($this->request->vs(2));
+
+        if (empty($id)) {
+            return false;
+        }
+
+        try {
+            $group = $this->modelGroup->getItem($id);
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+
+            $this->setErrors(sprintf($this->lang->t('attribute_edit_view_error', 'Không thể vào chế độ chỉnh sửa nhóm thuộc tính #%d'), $id));
+
+            VSRedirect::to('attribute/group');
+        }
+
+        return $group;
+    }
+
+    public function index()
+    {
+        $list = $this->model->getAll();
+
+        $this->view->make(array(
+            'list'      => $list,
+            'listFiles' => $this->modelFile->getRepresentative('attribute', array_keys($list)),
+        ));
+    }
+
+    public function add()
+    {
+        $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
+        $this->view->renderWithFile('Attribute/form', array(
+            'listType' => $this->model->getListTypes(),
+        ));
+    }
+
+    public function edit()
+    {
+        $attribute = $this->__checkEditId();
+
+        $this->view->addNav($this->lang->t('attribute_create_title', 'Sửa thuộc tính') . ' ' . $attribute->getTitle());
+        $this->view->renderWithFile('Attribute/form', array(
+            'attribute' => $attribute,
+            'listType'  => $this->model->getListTypes(),
+            'item'      => $this->modelItem->getByAttributeId($attribute->getId()),
+        ), $attribute->getId());
+    }
+
+    public function postSave()
+    {
+        $attribute = $this->__checkEditId();
+
+        $this->validate->filterRules(array(
+            $this->model->getFieldPrefix() . 'title' => 'sanitize_string',
+        ));
+
+        $data = $this->validate->run($this->request->post(), array(
+            $this->model->getFieldPrefix() . 'title' => 'required',
+        ), false);
+
+        $listErrors = $this->validate->getErrors($this);
+
+        if (empty($listErrors)) {
+            $listItem                                       = $this->request->post('fieldlist_item');
+            $data[$this->model->getFieldPrefix() . 'value'] = $this->request->post('field');
+            $data[$this->model->getFieldPrefix() . 'lang']  = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+
+            try {
+                if ($attribute) {
+                    $this->model->edit($attribute->getId(), $data);
+                } else {
+                    $attributeId = $this->model->add($data);
+                }
+            } catch (VSException $e) {
+                $listErrors[] = $e->message();
+            }
+        }
+
+        if (empty($listErrors)) {
+            if ($attribute) {
+                $this->modelItem->addData($listItem, $attribute->getId());
+                $this->setMessage($this->lang->t('attribute_edit_success', "Sửa thuộc tính thành công!"));
+            } else {
+                $this->modelItem->addData($listItem, $attributeId);
+                $this->setMessage($this->lang->t('attribute_add_success', "Thêm thuộc tính mới thành công!"));
+            }
+
+            if (!$attribute && $attributeId && $listFileIds = VSRequest::post('hd_file_attribute_ids')) {
+                try {
+                    $this->modelFile->addData($listFileIds, 'attribute', $attributeId);
+                } catch (VSException $e) {
+                    VSDebug::logError($e->message());
+                }
+            }
+        }
+
+        if (!empty($listErrors)) {
+            $this->setErrors($listErrors);
+
+            if ($attribute) {
+                $this->view->addNav($this->lang->t('attribute_edit_title', 'Sửa thuộc tính') . ' ' . $attribute->getTitle());
+                $this->view->renderWithFile('Attribute/form', array(
+                    'attribute' => $attribute,
+                    'listType'  => $this->model->getListTypes(),
+                    'item'      => $this->modelItem->getByIdAttribute($attribute->getId()),
+                ), $attribute->getId());
+            } else {
+                $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
+                $this->view->renderWithFile('Attribute/form', array(
+                    'attribute' => $this->model->getEntity($this->request->post()),
+                    'listType'  => $this->model->getListTypes(),
+                ));
+            }
+
+            return;
+        }
+
+        VSRedirect::to('attribute');
+    }
+
+    public function group()
+    {
+        $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'));
+        $this->view->make(array(
+            'list'           => $this->modelGroup->getAll(),
+            'listAttributes' => $this->model->getAll(),
+        ));
+    }
+
+    public function editGroup()
+    {
+        $group = $this->__checkGroupId();
+
+        $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'), 'attribute/group');
+        $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa nhóm thuộc tính') . ' ' . $group->getTitle());
+        $this->view->render('Attribute/group', array(
+            'group'          => $group,
+            'list'           => $this->modelGroup->getAll(),
+            'listAttributes' => $this->model->getAll(),
+            'listData'       => $this->model->getByGroupId($group->getId()),
+        ));
+    }
+
+    public function postSaveGroup()
+    {
+        $group = $this->__checkGroupId();
+
+        $listAttributeIds = $this->request->post('attribute_ids');
+
+        $data = $this->validate->run($this->request->post(), array(
+            $this->modelGroup->getFieldPrefix() . 'title' => 'required',
+        ), false);
+
+        $listErrors = $this->validate->getErrors($this);
+
+        if (empty($listErrors)) {
+            $data[$this->modelGroup->getFieldPrefix() . 'lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+
+            try {
+                if ($group) {
+                    $this->modelGroup->edit($group->getId(), $data);
+                    $this->modelGroup->addData($listAttributeIds, $group->getId());
+                } else {
+                    $attributeGroupId = $this->modelGroup->add($data);
+                    $this->modelGroup->addData($listAttributeIds, $attributeGroupId);
+                }
+            } catch (VSException $e) {
+                $listErrors[] = $e->message();
+            }
+        }
+
+        if (!empty($listErrors)) {
+            $this->setErrors($listErrors);
+
+            if ($group) {
+                $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa nhóm thuộc tính') . ' ' . $group->getTitle());
+                $this->view->renderWithFile('Attribute/group', array(
+                    'group'    => $group,
+                    'listType' => $this->model->getListTypes(),
+                    'item'     => $this->modelItem->getByIdAttribute($attribute->getId()),
+                ), $attribute->getId());
+            } else {
+                $this->view->addNav($this->lang->t('attribute_group_create_title', 'Tạo nhóm thuộc tính mới'));
+                $this->view->renderWithFile('Attribute/group', array(
+                    'group'    => $this->model->getEntity($this->request->post()),
+                    'listType' => $this->model->getListTypes(),
+                    'listData' => $listAttributeIds,
+                ));
+            }
+
+            return;
+        }
+
+        if ($group) {
+            $this->setMessage($this->lang->t('attribute_group_edit_success', "Sửa nhóm thuộc tính thành công!"));
+        } else {
+            $this->setMessage($this->lang->t('attribute_group_add_success', "Thêm nhóm thuộc tính mới thành công!"));
+        }
+
+        VSRedirect::to('attribute/group');
+    }
+
+    public function postMultiUpdateGroup()
+    {
+        $this->postMultiUpdate('/group', $this->modelGroup);
+    }
+
+    public function postUpdateGroupField()
+    {
+        $this->postUpdateField($this->modelGroup);
+    }
+
+    public function deleteGroup()
+    {
+        $id = $this->request->vs(2);
+
+        try {
+            $item = $this->modelGroup->getItem($id);
+            $this->modelGroup->remove($id);
+            $msg = sprintf($this->lang->t('attribute_group_delete_success', "Nhóm thuộc tính %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
+            $this->setMessage($msg);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to('attribute/group');
+    }
+
+    public function postDeleteItem()
+    {
+        $itemId = intval($this->request->post('itemId'));
+        $result = array(
+            'error_msg' => '',
+        );
+
+        try {
+            $item = $this->modelItem->getItem($itemId);
+            $this->modelItem->delete($item->getId());
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+            $result['error_msg'] = $this->lang->t('attribute_delete_item_fail', 'Xóa giá trị của thuộc tính thất bại.');
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postUpdateItemTitle()
+    {
+        $itemId = intval($this->request->post('itemId'));
+        $title  = $this->request->post('title');
+        $result = array(
+            'error_msg' => '',
+        );
+
+        if (!$this->modelItem->updateTitle($itemId, $title)) {
+            $result['error_msg'] = $this->lang->t('attribute_update_item_title_fail', 'Cập nhật giá trị của thuộc tính thất bại.');
+        }
+
+        VSJson::response($result);
+    }
+}

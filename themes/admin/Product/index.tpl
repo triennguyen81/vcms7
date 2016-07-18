@@ -108,7 +108,7 @@
                                 {% endif %}
                             </td>
                             <td>
-                                <a href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}">
+                                <a href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}">
                                     <i class="fa fa-2x fa-edit">&nbsp;</i>
                                 </a>
                             </td>

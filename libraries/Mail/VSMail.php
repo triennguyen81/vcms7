@@ -23,6 +23,16 @@ class VSMail// implements VSInterfaceLibrary
     protected $_name_to;
 
     /**
+     * @var array $_cc
+     */
+    protected $_cc = array();
+
+    /**
+     * @var array $_bcc
+     */
+    protected $_bcc = array();
+
+    /**
      * @var string $_subject
      */
     protected $_subject;
@@ -96,6 +106,8 @@ class VSMail// implements VSInterfaceLibrary
     public function reset()
     {
         $this->_to          = array();
+        $this->_cc          = array();
+        $this->_bcc         = array();
         $this->_email_to    = null;
         $this->_name_to     = null;
         $this->_headers     = array();
@@ -118,9 +130,47 @@ class VSMail// implements VSInterfaceLibrary
      */
     public function setTo($email, $name)
     {
-        $this->_email_to = (string) $email;
-        $this->_name_to  = (string) $name;
-        $this->_to[]     = $this->formatHeader((string) $email, (string) $name);
+        $this->_to[] = array(
+            'email' => $this->filterEmail($email),
+            'name'  => $this->encodeUtf8($this->filterName($name)),
+        );
+
+        return $this;
+    }
+
+    /**
+     * setCC
+     *
+     * @param string $email The email address to send to.
+     * @param string $name  The name of the person to send to.
+     *
+     * @return VSMail object
+     */
+    public function setCC($email, $name)
+    {
+        $this->_cc[] = array(
+            'email' => $this->filterEmail($email),
+            'name'  => $this->encodeUtf8($this->filterName($name)),
+        );
+
+        return $this;
+    }
+
+    /**
+     * setBCC
+     *
+     * @param string $email The email address to send to.
+     * @param string $name  The name of the person to send to.
+     *
+     * @return VSMail object
+     */
+    public function setBCC($email, $name)
+    {
+        $this->_bcc[] = array(
+            'email' => $this->filterEmail($email),
+            'name'  => $this->encodeUtf8($this->filterName($name)),
+        );
+
         return $this;
     }
 
@@ -414,10 +464,7 @@ class VSMail// implements VSInterfaceLibrary
      */
     public function send()
     {
-        $to      = $this->getToForSend();
-        $headers = $this->getHeadersForSend();
-
-        if (empty($to)) {
+        if (empty($this->_to)) {
             throw new \RuntimeException(
                 'Unable to send, no To address has been set.'
             );
@@ -440,7 +487,21 @@ class VSMail// implements VSInterfaceLibrary
         $mail->Port       = VSSetting::s('global_public_email_port', '587'); // TCP port to connect to
 
         $mail->setFrom(VSSetting::s('global_public_email_from_address', 'cms@vietsol.net'), VSSetting::s('global_public_email_from_name', 'Admin'));
-        $mail->addAddress($this->_email_to, $this->_name_to);
+
+        // Add to address from array to
+        foreach ($this->_to as $v) {
+            $mail->addAddress($v['email'], $v['name']);
+        }
+
+        // Add cc address from array cc
+        foreach ($this->_cc as $v) {
+            $mail->AddCC($v['email'], $v['name']);
+        }
+
+        // Add bcc address from array bcc
+        foreach ($this->_bcc as $v) {
+            $mail->AddBCC($v['email'], $v['name']);
+        }
 
         if ($this->hasAttachments()) {
             foreach ($this->_attachments as $attachment) {

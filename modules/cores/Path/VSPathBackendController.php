@@ -209,15 +209,25 @@ class VSPathBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $this->view->addNav($this->lang->t('path_nav_search', "Tìm đường dẫn"));
-        $keyword = $this->request->post('keyword');
+        $kw = $this->request->post('keyword');
+
+        VSSession::set('path_search_keyword', $kw);
+
+        VSRedirect::to(VSRequest::vs(0) . '/searching');
+    }
+
+    public function searching()
+    {
+        $keyword = VSSession::get('path_search_keyword');
         $list    = $this->model->search($keyword, array('real', 'alias', 'item_slug'));
         $paging  = $this->model->getPagingElements();
 
+        $this->view->addNav($this->lang->t('path_nav_search', "Tìm đường dẫn"));
         $this->view->render("Path/index", array(
-            'list'        => $list,
-            'paging'      => $paging,
-            'nonredirect' => VSPath::NON_REDIRECT,
+            'list'          => $list,
+            'paging'        => $paging,
+            'nonredirect'   => VSPath::NON_REDIRECT,
+            'searchKeyword' => $keyword,
         ));
     }
 

@@ -251,7 +251,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         // Prepare query for counting & search
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE '
         . $this->_fieldPrefix . 'name LIKE ? '
-        . 'ORDER BY ' . $this->_fieldPrefix . 'name';
+        . 'ORDER BY ' . $this->_primaryKey . ' DESC';
 
         $list = $this->query($searchSql, array("%$cleanKeyword%"));
         $data = array();
@@ -283,7 +283,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE '
         . $this->_fieldPrefix . 'name LIKE ? '
         . 'AND (' . implode(' OR ', $orList) . ') '
-        . 'ORDER BY ' . $this->_fieldPrefix . 'name';
+        . 'ORDER BY ' . $this->_primaryKey . ' DESC';
 
         array_unshift($listExts, "%$cleanKeyword%");
 

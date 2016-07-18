@@ -10,7 +10,7 @@
 
 class VSModuleModel extends VSModule
 {
-    protected $_modules = array();
+    protected $_modules       = array();
     private $__templateSource = VS_CORE_PATH . 'Module' . DS . 'Template';
     private $__rootPath       = VS_ROOT_PATH;
     private $__extendPath     = VS_EXTEND_PATH;
@@ -29,12 +29,16 @@ class VSModuleModel extends VSModule
         }
     }
 
-    public function getModuleByClass($className="") {
-        if(empty($className))
-        throw new VSException(__METHOD__." - Class name cannot be empty");
+    public function getModuleByClass($className = "")
+    {
+        if (empty($className)) {
+            throw new VSException(__METHOD__ . " - Class name cannot be empty");
+        }
 
-        $data = $this->get(array(),array($this->_fieldPrefix.'class' => $className));
-        if(empty($data)) return false;
+        $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
+        if (empty($data)) {
+            return false;
+        }
 
         $module = $this->getEntity(current($data));
 
@@ -431,7 +435,7 @@ class VSModuleModel extends VSModule
         }
 
         // Getting core modules
-        $coreModules    = $this->getCores();
+        $coreModules = $this->getCores();
         // Getting extends modules
         $moduleDirs = VSDir::all($this->__extendPath);
         $modules    = array_diff(array_merge($coreModules, $moduleDirs), $installedClass);

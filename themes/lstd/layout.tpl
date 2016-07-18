@@ -6,7 +6,7 @@
 <html xmlns:og="http://opengraphprotocol.org/schema/" xmlns:fb="http://www.facebook.com/2008/fbml" class="no-js" lang="{{ AppgetLocale }}">
 <!--<![endif]-->
     <head>
-        <title>{{ TITLETAG }}</title>
+        <title>{{ TITLETAG ~ LANG.t('global_title_suffix', ' | Luật Sư Thủ Đô') }}</title>
         <link href="{{ RequestgetUri }}" rel="canonical">
         <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>

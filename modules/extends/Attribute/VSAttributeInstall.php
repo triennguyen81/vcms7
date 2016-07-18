@@ -1,0 +1,115 @@
+<?php
+/**
+ * Class VSProductInstall
+ */
+
+class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
+{
+    private static $__instance = null;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        // These must be declared, the latest info of module
+        $this->_setTitle("Quản trị Thuộc tính");
+        $this->_setDescription("Module quản lý Thuộc tính dành cho quản trị viên VCMS");
+        $this->_setClass($this);
+        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        $this->_setDependencies('Language');
+        // ->_setParentClass('SampleClass');
+        // ->_setDependencies(array('article'));
+        parent::__construct();
+    }
+
+    public function init()
+    {
+        // Adding menu
+        $this->addMenu('Thuộc tính', 'attribute')->setIcon('product-hunt')
+            ->addMenu('Nhóm thuộc tính', 'attribute/group')->setIcon('angle-right')
+            ->addMenu('Danh sách', 'attribute/index')->setIcon('angle-right');
+        // Adding settings
+
+        // Table schema
+        $this->_installerData->setVersion("1.0")
+            ->addTable('attributes')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên thuộc tính')
+            ->addColumn('intro')->setText()->addComment('Mô tả thuộc tính')
+            ->addColumn('type')->setTinyInt(3)->defaultValue(1)->addComment('Kiểu thuộc tính')
+            ->addColumn('value')->setText()->addComment('Giá trị thuộc tính')
+            ->addColumn('lang')->setVarchar(8)->notNull()->addComment('Mã Ngôn ngữ')
+            ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ->addIndex('title')->fullText()
+            ->addIndex('lang')
+            ->addForeignKey('lang', 'code', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
+            ->addTable('attribute_items')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên item thuộc tính')
+            ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
+            ->addIndex('attribute_id')
+            ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
+            ->addTable('attribute_groups')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên nhóm thuộc tính')
+            ->addColumn('lang')->setVarchar(8)->notNull()->addComment('Mã Ngôn ngữ')
+            ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự nhóm thuộc tính, số lớn nhất nằm trên cùng và có trạng thái là nhóm mặc định')
+            ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ->addIndex('lang')
+            ->addForeignKey('lang', 'code', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
+            ->addTable('attributes_groups_data')
+            ->addColumn('group_id')->setInt(11)->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
+            ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
+            ->addIndex(array('attribute_id', 'group_id'))->unique()
+            ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addForeignKey('group_id', 'id', 'attribute_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
+            ->addTable('attributes_groups_objects')
+            ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến nhóm thuộc tính')
+            ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến nhóm thuộc tính')
+            ->addColumn('group_id')->setInt(11)->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
+            ->addIndex(array('object_type', 'object_id', 'group_id'))->unique()
+            ->addForeignKey('group_id', 'id', 'attribute_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
+            ->addTable('attributes_values_objects')
+            ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến giá trị thuộc tính')
+            ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến giá trị thuộc tính')
+            ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
+            ->addColumn('value')->setText()->addComment('Nội dung thuộc tính liên kết với đối tượng')
+            ->addIndex(array('object_type', 'object_id', 'attribute_id'))->unique()
+            ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
+            ->addTable('attributes_items_objects')
+            ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến item của thuộc tính')
+            ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến item thuộc tính')
+            ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('Id của item thuộc tính')
+            ->addIndex(array('object_type', 'object_id', 'item_id'))->unique()
+            ->addForeignKey('item_id', 'id', 'attribute_items')->fkDelete('CASCADE')->fkUpdate('CASCADE');
+
+        parent::_init();
+    }
+
+    public function createData()
+    {
+        $langModel = VSLanguageBackend::getInstance();
+        $langModel->t('attribute_type_text', 'Văn bản');
+        $langModel->t('attribute_type_textarea', 'Đoạn văn bản');
+        $langModel->t('attribute_type_wysiwyg', 'Nội dung HTML');
+        $langModel->t('attribute_type_list', 'Danh sách xổ xuống');
+        $langModel->t('attribute_type_radio', 'Danh sách chọn một');
+        $langModel->t('attribute_type_checkbox', 'Danh sách chọn nhiều');
+        $langModel->t('attribute_type_color', 'Màu sắc');
+    }
+}

@@ -1,9 +1,7 @@
 {% extends 'layout.tpl' %}
 
 {% block custom_css %}
-<style type="text/css">
-
-</style>
+<link href="{{ PUBLIC_ASSETS_URL }}js/fotorama/fotorama.css" rel="stylesheet"/>
 {% endblock custom_css %}
 
 {% block body %}
@@ -29,48 +27,33 @@
                 <div class="col-md-9">
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="image-product-detail row" id="list-promo">
-                                <div class="col-md-3 wrap-list-img">
-                                    <ul id="list-promo-img" class="thumbs-pro">
-                                    {% set i = 0 %}
+                            <div class="image-product-detail" id="list-promo">
+                                <div class="fotorama" data-nav="thumbs" data-allowfullscreen="true" data-thumbwidth="120" data-thumbheight="120" data-loop="true">
                                     {% for img in productFiles %}
-                                        {% set i = i + 1 %}
-                                        <li class="img-item">
-                                            <a href="#{{ i }}" data-slide="{{ i }}">
-                                                <img class="img-full" src="{{ img.getImageThumbUrl(100, 100, 2) }}">
-                                            </a>
-                                        </li>
+                                        <a href="{{ img.getImageUrl }}">
+                                            <img src="{{ img.getImageThumbUrl(120, 120, 2) }}">
+                                        </a>
                                     {% endfor %}
-                                    </ul>
                                 </div>
-                                <div class="col-md-9">
-                                    <ul id="thumbnails-pro" class="wrap-main-img">
-                                    {% for img in productFiles %}
+                                <div class="social-detail">
+                                    <p>CHIA SẺ</p>
+                                    <ul>
                                         <li>
-                                            <img src="{{ img.getImageUrl }}" alt="">
+                                            <a href=""><i class="fa fa-tumblr" aria-hidden="true"></i></a>
                                         </li>
-                                    {% endfor %}
+                                        <li>
+                                            <a href=""><i class="fa fa-facebook"></i></a>
+                                        </li>
+                                        <li>
+                                            <a href=""><i class="fa fa-twitter"></i></a>
+                                        </li>
+                                        <li>
+                                            <a href=""><i class="fa fa-youtube"></i></a>
+                                        </li>
+                                        <li>
+                                            <a href=""><i class="fa fa-google-plus"></i></a>
+                                        </li>
                                     </ul>
-                                    <div class="social-detail">
-                                        <p>CHIA SẺ</p>
-                                        <ul>
-                                            <li>
-                                                <a href=""><i class="fa fa-tumblr" aria-hidden="true"></i></a>
-                                            </li>
-                                            <li>
-                                                <a href=""><i class="fa fa-facebook"></i></a>
-                                            </li>
-                                            <li>
-                                                <a href=""><i class="fa fa-twitter"></i></a>
-                                            </li>
-                                            <li>
-                                                <a href=""><i class="fa fa-youtube"></i></a>
-                                            </li>
-                                            <li>
-                                                <a href=""><i class="fa fa-google-plus"></i></a>
-                                            </li>
-                                        </ul>
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -89,6 +72,7 @@
                                         <label class="label label-danger">{% lang product_out_stock = 'Hết hàng' %}</label>
                                     {% endif %}
                                 </div>
+                                <h2 class="intro">{{ data.getIntro }}</h2>
                                 {% if data.getDiscountPrice %}
                                     <h2>{{ data.getDiscountPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h2>
                                     <h4>{{ data.getPrice | number_format }} {{ LANG.t('product_unit','đ') }}</h4>
@@ -156,9 +140,10 @@
 {% endblock body %}
 
 {% block custom_js %}
+<script src="{{ PUBLIC_ASSETS_URL }}js/fotorama/fotorama.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
-    var thumbs = jQuery('#thumbnails-pro').slippry({
+    /*var thumbs = jQuery('#thumbnails-pro').slippry({
         // general elements & wrapper
         slippryWrapper: '<div class="slippry_box thumbnails" />',
         // options
@@ -174,7 +159,7 @@ $(document).ready(function(){
     jQuery('.thumbs-pro a').click(function () {
         thumbs.goToSlide($(this).data('slide'));
         return false;
-    });
+    });*/
 
     $('#input_add_cart').bootstrapNumber();
 
