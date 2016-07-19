@@ -32,6 +32,7 @@ class VSThemeLoader
         $this->modelProduct  = VSModel::getInstance()->load("Product");
         $this->modelArticle  = VSModel::getInstance()->load("Article");
         $this->modelLabel    = VSModel::getInstance()->load('Label');
+        $this->modelBanner   = VSModel::getInstance()->load('Banner');
         $this->modelUser     = VSModel::getInstance()->load('User');
         $this->modelFile     = VSFile::getInstance();
     }
@@ -44,8 +45,6 @@ class VSThemeLoader
             // ddd($moduleName);
 
             $controller->view->addGlobal('moduleName', $moduleName);
-            $controller->view->addGlobal('minBirthYear', intval(date('Y')) - 100);
-            $controller->view->addGlobal('maxBirthYear', intval(date('Y')) - 1);
 
             if ($user = $this->modelUser->getUserLogined()) {
                 $controller->view->addGlobal('userLogined', $user);
@@ -72,38 +71,15 @@ class VSThemeLoader
     public function home($controller)
     {
         if ($controller instanceof VSFrontpagePublicController) {
-            $cateFactory = $this->modelCategory->getModuleCategories('System');
+            $homeSlider = $this->modelBanner->publicGet('home_slideshow');
 
-            unset($cateFactory[key($cateFactory)]); // remove root cate
-
-            $listFilesFactory     = $this->modelFile->getRepresentative('category', array_keys($cateFactory));
-            $special              = $this->modelProduct->getProductByLabel('Product', 4, VSSetting::s('home_product_limit', 4));
-            $listFilesSpecials    = $this->modelFile->getRepresentative('Product', array_keys($special));
-            $recentArticles       = $this->modelArticle->virtualFilters(array('news'))->getRecent(VSSetting::s('news_home_limit', 3));
-            $newsCate             = $this->modelArticle->getByCategory(array(19), 3);
-            $listFilesArticlenews = $this->modelFile->getRepresentative('Article', array_keys($recentArticles));
-            $listFilesArticle     = $this->modelFile->getRepresentative('Article', array_keys($newsCate));
-            $avatarAbout          = $this->modelFile->getRepresentative('Banner', array(2));
-            $avatarOutlets        = $this->modelFile->getRepresentative('Banner', array(3));
-            $avatarOutletsCheck   = $this->modelFile->getRepresentative('Banner', array(4));
-
-            $controller->view->setTitle($controller->lang->t('home_title', 'Trung tâm sâm Hoàng Gia'));
-            $controller->view->setTitleTag($controller->lang->t('home_title_tag', 'Trung tâm sâm Hoàng Gia Việt Nam'));
-            $controller->view->setMetaDescription($controller->lang->t('home_meta_description', 'Website của trung tâm Sâm Hoàng Gia Việt Nam'));
-            $controller->view->setMetaKeyword($controller->lang->t('home_meta_keyword', 'sâm việt nam, sam viet nam, nấm việt nam'));
+            $controller->view->setTitle($controller->lang->t('home_title', 'VCMS 7.0'));
+            $controller->view->setTitleTag($controller->lang->t('home_title_tag', 'VCMS 7.0'));
+            $controller->view->setMetaDescription($controller->lang->t('home_meta_description', 'Viet Solution CMS'));
+            $controller->view->setMetaKeyword($controller->lang->t('home_meta_keyword', 'viet solution, cms'));
             $controller->view->render('Frontpage/home', array(
-                'banners'              => $this->modelFile->getDataByListIds('Banner', 1),
-                'avatarAbout'          => reset($avatarAbout),
-                'avatarOutlets'        => reset($avatarOutlets),
-                'avatarOutletsCheck'   => reset($avatarOutletsCheck),
-                'cateFactory'          => $cateFactory,
-                'specials'             => $special,
-                'listFilesSpecials'    => $listFilesSpecials,
-                'listFilesFactory'     => $listFilesFactory,
-                'newsCate'             => $newsCate,
-                'listFilesArticle'     => $listFilesArticle,
-                'recentArticles'       => $recentArticles,
-                'listFilesArticlenews' => $listFilesArticlenews,
+                'banners' => $this->modelFile->getDataByListIds('Banner', $homeSlider->getId()),
+
             ));
         } else {
             $controller->error404();

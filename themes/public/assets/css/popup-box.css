@@ -121,7 +121,7 @@ opacity: 0;
   padding: 0 8px;
   -webkit-box-sizing: border-box;
   -moz-box-sizing: border-box;
-  box-sizing: border-box; 
+  box-sizing: border-box;
   background: #52d0c4 !important;
 }
 
@@ -231,7 +231,7 @@ button::-moz-focus-inner {
   color: #000;
   font-style: normal;
   font-size: 28px;
-  outline:none;	
+  outline:none;
  }
   .mfp-close:hover, .mfp-close:focus {
     opacity: 1; }
@@ -245,7 +245,7 @@ button::-moz-focus-inner {
   right: -6px;
   text-align: right;
   padding-right: 6px;
-  width: 100%; 
+  width: 100%;
 }
 /*----*/
 .login{
@@ -258,12 +258,12 @@ button::-moz-focus-inner {
 	width: 93%;
 	border: none;
 	font-size:1.3em;
-	color:#fff;	
+	color:#fff;
 }
-.login input[type="submit"] {	
+.login input[type="submit"] {
 	width: 26px;
 	height: 26px;
-	background: url(../images/search.png) no-repeat ;
+	background: url(../img/search.png) no-repeat ;
 	padding: 0px 1px;
 	border: none;
 	cursor: pointer;
@@ -274,7 +274,7 @@ button::-moz-focus-inner {
 	color:#fff;
 	font-size:1.2em;
 	line-height:1.5em;
-	width:33%;
+	/*width:33%;*/
 	text-align:center;
 	padding: 1em 0;
 }
@@ -304,4 +304,4 @@ button::-moz-focus-inner {
 	width: 70%;
 	font-size:1em;
 }
-} 
+}
