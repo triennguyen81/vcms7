@@ -59,7 +59,7 @@
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang label_list = 'Danh sách' %} {{ module.getName }}</h3>
-            <div class="pull-right"><button onclick="location.href='{{ MODULE_URL }}reset'" title="{% lang noedit label_btn_reset = "Thiết lập lại vị trí" %}" class="btn btn-default"><i class="fa fa-retweet"></i></button></div>
+            {% if ADMIN.isRoot %}<div class="pull-right"><button data-toggle="modal" data-target="#modal-reset" data-objurl="{{ MODULE_URL }}reset" title="{% lang noedit label_btn_reset = "Thiết lập lại vị trí" %}" class="btn btn-default"><i class="fa fa-retweet"></i></button></div>{% endif %}
         </div>
         <!-- /.box-header -->
         <div class="box-body no-padding">
@@ -74,6 +74,9 @@
 <script src="{{ VENDOR_THEME_URL }}jquery-sortable-lists/jquery-sortable-lists.min.js"></script>
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/confirm.tpl' %}
+{% if ADMIN.isRoot %}
+{% include 'partials/binarytree.reset.tpl' %}
+{% endif %}
 {% include 'Label/itemhtml_js.tpl' %}
 <script type="text/javascript">
 jQuery(function ($) {
