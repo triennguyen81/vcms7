@@ -1,6 +1,8 @@
 {% for attr in listAttributes %}
 <div class="form-group">
-	<label>{{ attr.getTitle }}</label>
+	<label>
+		{{ attr.getTitle }}
+	</label>
 	{% if listAttributeTypes[attr.getType] == 'text' %}
 		<input type="text" name="" class="form-control">
 	{% endif %}
@@ -25,7 +27,7 @@
 
 	{% if listAttributeTypes[attr.getType] == 'radio' %}
 		{% for item in attr.getListItems %}
-			<div class="radio">
+			<div class="radio"{{ loop.first ? ' style="margin-top:0"' }}>
 	            <label class="no-padding">
 	                <input type="radio" name="" value="{{ item.getId }}" class="minimal" />
 	                {{ item.getTitle }}
@@ -36,7 +38,7 @@
 
 	{% if listAttributeTypes[attr.getType] == 'checkbox' %}
 		{% for item in attr.getListItems %}
-			<div class="checkbox">
+			<div class="checkbox"{{ loop.first ? ' style="margin-top:0"' }}>
 	            <label class="no-padding">
 	                <input type="checkbox" name="" value="{{ item.getId }}" class="minimal" />
 	                {{ item.getTitle }}
