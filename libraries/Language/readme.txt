@@ -10,8 +10,8 @@ In View, can call:
 
 - Mã ngôn ngữ hiện tại:
     - Admin: VSLanguageBackend::getLanguage()->getCode();
-    - Public: VSLanguageBackend::getInstance()->getContentLanguage()->getCode()
+    - Public: VSLanguagePublic::getInstance()->getContentLanguage()->getCode()
 - Replace chuỗi cũ:
-    {{ LANG.t(' => {% lang 
+    {{ LANG.t(' => {% lang
     ',' ', ' '," ', " => = '
     ') }} ") }} => ' %}

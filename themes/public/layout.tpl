@@ -3,24 +3,25 @@
 <!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
 <!--[if IE 8]>         <html class="no-js lt-ie9"> <![endif]-->
 <!--[if gt IE 8]><!-->
-<html xmlns:og="http://opengraphprotocol.org/schema/" xmlns:fb="http://www.facebook.com/2008/fbml" class="no-js" lang="{{ AppgetLocale }}">
+<html xmlns:og="http://opengraphprotocol.org/schema/" xmlns:fb="http://www.facebook.com/2008/fbml" class="no-js">
 <!--<![endif]-->
     <head>
         <title>{{ TITLETAG }}</title>
         <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
-        <meta name="author" content="Viet Solution">
-        <meta name="google-site-verification" content="{{ SETTING.s('google_site_verification', '0hYRREdkTrsPlRbdaASqk19LJG1frwxg_RhTHvqs-00') }}"/>
-        <meta http-equiv="Content-Language" content="vi" />
+        <meta name="author" content="{% setting global_meta_author = 'Viet Solution' %}">
+        {% if SETTING.s('global_google_site_verification') is not empty %}
+            <meta name="google-site-verification" content="{{ SETTING.s('global_google_site_verification') }}"/>
+        {% endif %}
+        <meta http-equiv="Content-Language" content="{{ LANG.getContentLanguage.getCode }}" />
         <meta name="title" content="{{ TITLE }}">
         <meta name="description" content="{{ META_DESCRIPTION }}">
         <meta name="keyword" content="{{ META_KEYWORD }}">
         <base href="{{ BASE_URL }}" >
         <link href="{{ CANONICAL }}" rel="canonical">
-        <link rel="alternate" href="{{ BASE_URL }}" hreflang="vn-vi" />
-        <!-- Place favicon.ico and apple-touch-icon.png in the root directory -->
-        {% block custom_css %}{% endblock %}
+
         {% include 'partials/header_css.tpl' %}
+        {% block custom_css %}{% endblock %}
     </head>
     <body>
         {% include 'partials/header.tpl' %}
