@@ -1,6 +1,9 @@
 {% extends 'layout.tpl' %}
 {% block header %}{% lang product_header = 'Quản lý Sản phẩm' %}{% endblock %}
 {% block custom_css %}
+{% if listAttributes is defined %}
+    {% include 'Attribute/list_css.tpl' %}
+{% endif %}
 <style type="text/css">
     #sticker{
         right: 21px;
@@ -33,7 +36,7 @@
                     <li class="active">
                         <a href="#product_info" data-toggle="tab">{% lang global_info = 'Thông tin' %}</a>
                     </li>
-                    {% if listAttribute is defined %}
+                    {% if listAttributes is defined %}
                     <li>
                         <a href="#product_attributes" data-toggle="tab">{% lang global_attribute = 'Thuộc tính' %}</a>
                     </li>
@@ -101,8 +104,9 @@
                             </div>
                         </div>
                     </div><!-- #product_content -->
-                    {% if listAttribute is defined %}
+                    {% if listAttributes is defined %}
                     <div id="product_attributes" class="tab-pane">
+                        {% include 'Attribute/list.tpl' %}
                     </div><!-- #product_attributes -->
                     {% endif %}
                     <div id="product_content" class="tab-pane">
@@ -148,6 +152,9 @@
 {% block custom_js %}
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
+{% if listAttributes is defined %}
+    {% include 'Attribute/list_js.tpl' %}
+{% endif %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}jquery-price-format/jquery.price_format.min.js"></script>
 <script type="text/javascript">

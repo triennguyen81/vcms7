@@ -23,7 +23,7 @@ class VSAttributeGroupModel extends VSModelBackend
 
     public function getAll()
     {
-        $list = $this->get(array($this->_fieldPrefix), array(),
+        $list = $this->get(array(), array(),
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
             $this->_primaryKey . ' DESC'
         );

@@ -97,7 +97,8 @@ class VSProductBackendController extends VSControllerBackend
             $attributeModel      = VSModel::getInstance()->load('Attribute');
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
             $groupDefault        = $attributeGroupModel->getDefault();
-            $this->view->addGlobal('listAttribute', $attributeModel->getByGroupId($groupDefault->getId()));
+            $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupDefault->getId()));
+            $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
         }
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
