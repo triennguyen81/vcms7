@@ -317,4 +317,19 @@ class VSAttributeBackendController extends VSControllerBackend
 
         VSJson::response($result);
     }
+
+    public function postUpdateItemValue()
+    {
+        $itemId = intval($this->request->post('itemId'));
+        $value  = $this->request->post('value');
+        $result = array(
+            'error_msg' => '',
+        );
+
+        if (!$this->modelItem->updateValue($itemId, $value)) {
+            $result['error_msg'] = $this->lang->t('attribute_update_item_title_fail', 'Cập nhật giá trị của thuộc tính thất bại.');
+        }
+
+        VSJson::response($result);
+    }
 }

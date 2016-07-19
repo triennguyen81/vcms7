@@ -4,21 +4,21 @@
 		{{ attr.getTitle }}
 	</label>
 	{% if listAttributeTypes[attr.getType] == 'text' %}
-		<input type="text" name="" class="form-control">
+		<input type="text" name="attribute_{{ attr.getId }}" class="form-control" value="{{ listAttributeValues[attr.getId] }}">
 	{% endif %}
 
 	{% if listAttributeTypes[attr.getType] == 'textarea' %}
-		<textarea class="form-control"></textarea>
+		<textarea name="attribute_{{ attr.getId }}" class="form-control">{{ listAttributeValues[attr.getId] }}</textarea>
 	{% endif %}
 
 	{% if listAttributeTypes[attr.getType] == 'wysiwyg' %}
-		<textarea class="form-control vcms-rte"></textarea>
+		<textarea name="attribute_{{ attr.getId }}" class="form-control vcms-rte">{{ listAttributeValues[attr.getId] }}</textarea>
 	{% endif %}
 
 	{% if listAttributeTypes[attr.getType] == 'list' %}
-		<select name="" class="form-control">
+		<select name="attribute_{{ attr.getId }}" class="form-control">
 		{% for item in attr.getListItems %}
-			<option value="{{ item.getId }}">
+			<option value="{{ item.getTitle }}"{{ listAttributeValues[attr.getId] == item.getTitle ? ' selected="selected"' }}>
 				{{ item.getTitle }}
 			</option>
 		{% endfor %}
@@ -29,7 +29,7 @@
 		{% for item in attr.getListItems %}
 			<div class="radio"{{ loop.first ? ' style="margin-top:0"' }}>
 	            <label class="no-padding">
-	                <input type="radio" name="" value="{{ item.getId }}" class="minimal" />
+	                <input type="radio" name="attribute_{{ attr.getId }}" value="{{ item.getTitle }}" class="minimal"{{ listAttributeValues[attr.getId] == item.getTitle ? ' checked="checked"' }} />
 	                {{ item.getTitle }}
 	            </label>
 	        </div>
@@ -40,7 +40,7 @@
 		{% for item in attr.getListItems %}
 			<div class="checkbox"{{ loop.first ? ' style="margin-top:0"' }}>
 	            <label class="no-padding">
-	                <input type="checkbox" name="" value="{{ item.getId }}" class="minimal" />
+	                <input type="checkbox" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in listAttributeItems ? ' checked="checked"' }} />
 	                {{ item.getTitle }}
 	            </label>
 	        </div>
@@ -49,15 +49,13 @@
 
 	{% if listAttributeTypes[attr.getType] == 'color' %}
 		{% for item in attr.getListItems %}
-			<div class="row">
-				<div class="col-md-3">
-					<p class="input-group attribute-colorpicker">
-						<span class="input-group-addon">{{ item.getTitle }}</span>
-						<span class="input-group-addon"><i></i></span>
-						<input type="text" class="form-control">
-					</p>
-				</div>
-			</div>
+			<div class="checkbox"{{ loop.first ? ' style="margin-top:0"' }}>
+	            <label class="no-padding">
+	                <input type="checkbox" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in listAttributeItems ? ' checked="checked"' }} />
+	                <span class="badge" style="background:{{ item.getValue }}">&nbsp;</span>
+	                {{ item.getTitle }}
+	            </label>
+	        </div>
 	    {% endfor %}
 	{% endif %}
 </div>

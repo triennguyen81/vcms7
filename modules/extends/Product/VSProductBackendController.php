@@ -117,6 +117,17 @@ class VSProductBackendController extends VSControllerBackend
 
         array_shift($listLabel); // remove root label
 
+        if (VSModule::checkInstall('Attribute')) {
+            $attributeModel      = VSModel::getInstance()->load('Attribute');
+            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+            $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+            $groupDefault        = $attributeGroupModel->getDefault();
+            $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupDefault->getId()));
+            $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
+            $this->view->addGlobal('listAttributeValues', $attributeModel->getValuesByObject($this, $product->getId()));
+            $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
+        }
+
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
         // $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
@@ -125,6 +136,38 @@ class VSProductBackendController extends VSControllerBackend
             'product'    => $product,
             'listFiles'  => $this->modelFile->getDataByListIds('product', $product->getId()),
         ), $product->getId());
+    }
+
+    private function __saveAttribute($productId)
+    {
+        if (VSModule::checkInstall('Attribute')) {
+            $attributeModel      = VSModel::getInstance()->load('Attribute');
+            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+            $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+            $groupDefault        = $attributeGroupModel->getDefault();
+            $listAttributes      = $attributeModel->getByGroupId($groupDefault->getId());
+            $listValues          = array();
+            $listItems           = array();
+
+            foreach ($listAttributes as $attr) {
+                $postAttr = VSRequest::post("attribute_{$attr->getId()}");
+                if (!empty($postAttr) && !is_array($postAttr)) {
+                    $listValues[$attr->getId()] = VSValidate::filterHTML($postAttr);
+                }
+
+                if (!empty($postAttr) && is_array($postAttr)) {
+                    $listItems = array_merge($listItems, $postAttr);
+                }
+            }
+
+            if (!empty($listValues)) {
+                $attributeModel->addValuesObject($this, $productId, $listValues);
+            }
+
+            if (!empty($listItems)) {
+                $attributeItemModel->addDataObject($this, $productId, $listItems);
+            }
+        }
     }
 
     public function postSave()
@@ -191,8 +234,10 @@ class VSProductBackendController extends VSControllerBackend
 
             if ($product) {
                 $this->model->edit($product->getId(), $data);
+                $this->__saveAttribute($product->getId());
             } else {
                 $productId = $this->model->add($data);
+                $this->__saveAttribute($productId);
             }
         } catch (VSException $e) {
             $this->setErrors($e->message());

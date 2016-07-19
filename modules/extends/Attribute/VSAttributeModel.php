@@ -90,6 +90,100 @@ class VSAttributeModel extends VSModelBackend
         return $data;
     }
 
+    public function getValuesByObject($object = '', $objectId = 0)
+    {
+        if (empty($object) || empty($objectId)) {
+            VSDebug::logError('Get attribute values by object error: object or objectId is empty.');
+            return;
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $objectId   = intval($objectId);
+
+        $joinSql = 'SELECT `' . $this->_tableValueObject . '`.* FROM `' . $this->_tableValueObject . '` ' .
+        'WHERE ' . $this->_valueObjectFieldPrefix . 'object_type = ? ' .
+        'AND ' . $this->_valueObjectFieldPrefix . 'object_id = ? ';
+
+        $list = $this->query($joinSql, array($moduleName, $objectId));
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $data[$v[$this->_valueObjectFieldPrefix . 'attribute_id']] = $v[$this->_valueObjectFieldPrefix . 'value'];
+        }
+
+        return $data;
+    }
+
+    public function addValuesObject($object = '', $objectId = 0, $listValues = array())
+    {
+        if (empty($object) || empty($objectId)) {
+            VSDebug::logError('Add attribute values object error: object or objectId is empty.');
+            return;
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $objectId   = intval($objectId);
+
+        // Beginning transaction
+        $this->start();
+
+        // First deleting current relationship
+        $deleteSql = 'DELETE FROM `' . $this->_tableValueObject . '` WHERE ' .
+        $this->_valueObjectFieldPrefix . 'object_type = ? AND ' . $this->_valueObjectFieldPrefix . 'object_id= ?';
+
+        $result = $this->query($deleteSql, array($moduleName, $objectId));
+        if ($result === false) {
+            $this->back();
+            VSDebug::logError('Add attribute values object: delete current relationship error. SQL: ' . $deleteSql);
+            return;
+        }
+
+        if (!empty($listValues)) {
+            // Start building mass insert query
+            $data = array(
+                $this->_valueObjectFieldPrefix . 'object_type' => $moduleName,
+                $this->_valueObjectFieldPrefix . 'object_id'   => $objectId,
+            );
+            $arrValues = $arrBind = array();
+            foreach ($listValues as $attributeId => $value) {
+                $data[$this->_valueObjectFieldPrefix . 'attribute_id'] = intval($attributeId);
+                $data[$this->_valueObjectFieldPrefix . 'value']        = $value;
+
+                $arrValues = array_merge(array_values($data), $arrValues);
+                $arrBind[] = '(?,?,?,?)';
+            }
+
+            $insertSql = 'INSERT INTO `' . $this->_tableValueObject . '` ' .
+            '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+            ' VALUES ' . implode(',', $arrBind);
+            // ddd($listProductIds, $data, $arrValues, $arrBind, $insertSql);
+            $result = $this->query($insertSql, $arrValues);
+            if ($result === false) {
+                $this->back();
+                VSDebug::logError('Add attribute values object: insert into sql error. SQL: ' . $insertSql);
+                return;
+            }
+        }
+
+        $this->end();
+
+        return true;
+    }
+
     public function displayHTML($item, $attributeItem = array(), $valueAttribute = array(), $listIdItem = array())
     {
 

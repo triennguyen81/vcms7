@@ -48,6 +48,37 @@ class VSAttributeItemModel extends VSModelBackend
         return $data;
     }
 
+    public function getIdsByObject($object = '', $objectId = 0)
+    {
+        if (empty($object) || empty($objectId)) {
+            VSDebug::logError('Get attribute item ids by object error: object or objectId is empty.');
+            return;
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $objectId   = intval($objectId);
+
+        $joinSql = 'SELECT ' . $this->_fieldDataPrefix . 'item_id FROM `' . $this->_tableDataName . '` ' .
+        'WHERE ' . $this->_fieldDataPrefix . 'object_type = ? ' .
+        'AND ' . $this->_fieldDataPrefix . 'object_id = ? ';
+
+        $list = $this->query($joinSql, array($moduleName, $objectId));
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $data[] = $v[$this->_fieldDataPrefix . 'item_id'];
+        }
+
+        return $data;
+    }
+
     public function addData($list = array(), $attributeId)
     {
         if (empty($list) || empty($attributeId)) {
@@ -84,10 +115,84 @@ class VSAttributeItemModel extends VSModelBackend
         return true;
     }
 
+    public function addDataObject($object = '', $objectId = 0, $listItems = array())
+    {
+        if (empty($object) || empty($objectId)) {
+            VSDebug::logError('Add attribute items object error: object or objectId is empty.');
+            return;
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $objectId   = intval($objectId);
+
+        // Beginning transaction
+        $this->start();
+
+        // First deleting current relationship
+        $deleteSql = 'DELETE FROM `' . $this->_tableDataName . '` WHERE ' .
+        $this->_fieldDataPrefix . 'object_type = ? AND ' . $this->_fieldDataPrefix . 'object_id= ?';
+
+        $result = $this->query($deleteSql, array($moduleName, $objectId));
+        if ($result === false) {
+            $this->back();
+            VSDebug::logError('Add attribute items object: delete current relationship error. SQL: ' . $deleteSql);
+            return;
+        }
+
+        if (!empty($listItems)) {
+            // Start building mass insert query
+            $data = array(
+                $this->_fieldDataPrefix . 'object_type' => $moduleName,
+                $this->_fieldDataPrefix . 'object_id'   => $objectId,
+            );
+            $arrValues = $arrBind = array();
+            foreach ($listItems as $itemId) {
+                $data[$this->_fieldDataPrefix . 'item_id'] = intval($itemId);
+
+                $arrValues = array_merge(array_values($data), $arrValues);
+                $arrBind[] = '(?,?,?)';
+            }
+
+            $insertSql = 'INSERT INTO `' . $this->_tableDataName . '` ' .
+            '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+            ' VALUES ' . implode(',', $arrBind);
+            // ddd($listProductIds, $data, $arrValues, $arrBind, $insertSql);
+            $result = $this->query($insertSql, $arrValues);
+            if ($result === false) {
+                $this->back();
+                VSDebug::logError('Add attribute items object: insert into sql error. SQL: ' . $insertSql);
+                return;
+            }
+        }
+
+        $this->end();
+
+        return true;
+    }
+
     public function updateTitle($itemId, $title)
     {
         try {
             $this->updateField($itemId, $this->_fieldPrefix . 'title', $title);
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+            return false;
+        }
+
+        return true;
+    }
+
+    public function updateValue($itemId, $value)
+    {
+        try {
+            $this->updateField($itemId, $this->_fieldPrefix . 'value', $value);
         } catch (VSException $e) {
             VSDebug::logError($e->message());
             return false;

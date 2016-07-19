@@ -1,7 +1,7 @@
 <!-- Tinymce -->
 <script src="{{ VENDOR_THEME_URL }}tinymce/tinymce.min.js"></script>
 <script type="text/javascript">
-if(typeof rteHeight === 'undefined') { var rteHeight = 500; }
+if(typeof rteHeight === 'undefined') { var rteHeight = 300; }
 tinymce.init({
     selector: 'textarea.vcms-rte',
     height: rteHeight,
@@ -16,9 +16,9 @@ tinymce.init({
     relative_urls: false,
     convert_urls : false,
     image_dimensions: true,
-    content_css: [
+    /*content_css: [
         '{% setting rte_content_css = ADMIN_THEME_URL~"assets/css/font.css" %}'
-    ],
+    ],*/
     file_browser_callback: function(field_name, url, type, win) {
         tinyMCE.activeEditor.windowManager.open({
             file : '{{ REQUEST.r }}file/index/&call-from=rte',

@@ -48,7 +48,6 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên thuộc tính')
             ->addColumn('intro')->setText()->addComment('Mô tả thuộc tính')
             ->addColumn('type')->setTinyInt(3)->defaultValue(1)->addComment('Kiểu thuộc tính')
-            ->addColumn('value')->setText()->addComment('Giá trị thuộc tính')
             ->addColumn('lang')->setVarchar(8)->notNull()->addComment('Mã Ngôn ngữ')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText()
@@ -57,6 +56,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
 
             ->addTable('attribute_items')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên item thuộc tính')
+            ->addColumn('value')->setText()->addComment('Giá trị của item thuộc tính')
             ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
             ->addIndex('attribute_id')
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')

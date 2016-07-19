@@ -1,6 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block header %}{% lang attribute_header = 'Quản lý Thuộc tính' %}{% endblock %}
 {% block custom_css %}
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/colorpicker/bootstrap-colorpicker.min.css">
 <style type="text/css">
     #sticker{
         right: 21px;
@@ -76,10 +77,19 @@
 {% block custom_js %}
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
+<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/colorpicker/bootstrap-colorpicker.min.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
     $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+
+    $(".attribute-colorpicker").colorpicker({
+        format: 'rgba'
+    }).on('changeColor', function(e) {
+        var rgba = e.color.toRGB();
+        var value = 'rgba(' + rgba.r + ',' + rgba.g + ',' + rgba.b + ',' + rgba.a + ')';
+        changeAttributeColor($(e.target).find('.attribute_color'), value);
+    });
 
     $(".changetype").change(function(){
         var id= $(this).val();
@@ -165,6 +175,48 @@ $(document).ready(function() {
         }
     });
 });
+
+function changeAttributeColor(obj, value){
+    var itemId = obj.data('itemId');
+
+    if (itemId != undefined) {
+        obj.next().remove();
+        obj.parent().removeClass('has-success has-feedback').addClass('has-feedback')
+        obj.after('<i class="fa fa-spinner fa-pulse form-control-feedback"></i>');
+
+        var request = $.ajax({
+            url: "{{ MODULE_URL }}UpdateItemValue",
+            method: "POST",
+            data: {
+                itemId : itemId,
+                value : value
+            }
+        });
+
+        request.done(function(data) {
+            if (data.error_msg == '') {
+                obj.parent().addClass('has-success');
+                obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-check');
+                setTimeout(function(){
+                    obj.parent().removeClass('has-success');
+                    obj.next().removeClass('fa-check');
+                }, 5000);
+            } else {
+                notie.alert(3, data.msg, 3);
+                obj.next().removeClass('fa-spinner fa-pulse');
+            }
+        });
+
+        request.fail(function( jqXHR, textStatus ) {
+            obj.parent().addClass('has-error');
+            obj.next().removeClass('fa-spinner fa-pulse').addClass('fa-close');
+            setTimeout(function(){
+                obj.parent().removeClass('has-error');
+                obj.next().removeClass('fa-close');
+            }, 5000);
+        });
+    }
+}
 
 function addItems(){
     var listItems = $('#list_items');
