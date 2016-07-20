@@ -4,15 +4,17 @@
             <div class="col-sm-4 world">
                 <ul >
                     <li>
-                    <select class="in-drop">
-                          <option>English</option>
-                          <option>Japanese</option>
-                          <option>French</option>
-                        </select></li>
-                    <li><select class="in-drop1">
-                          <option>Dollar</option>
-                          <option>Euro</option>
-                          <option>Yen</option>
+                        <select class="in-drop">
+                            <option>English</option>
+                            <option>Japanese</option>
+                            <option>French</option>
+                        </select>
+                    </li>
+                    <li>
+                        <select class="in-drop1">
+                            <option>Dollar</option>
+                            <option>Euro</option>
+                            <option>Yen</option>
                         </select>
                     </li>
                 </ul>

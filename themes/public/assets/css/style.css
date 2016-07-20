@@ -60,19 +60,24 @@ h1,h2,h3,h4,h5,h6,label,p{
   color: #000;
   font-size: 1em;
 }
+#footer{
+	margin-top: 5px;
+}
+.content-footer-right{
+	text-align: right;
+}
 .content-footer-right p span{
 	font-weight: 700;
-	color: #ffe001;
 }
 .copy-right{
-	padding-bottom: 20px;
+	padding: 10px 0;
 }
 .copy-right ul{
 	list-style: none;
 	display: inline-block;
 }
 .copy-right li{
-	float: left;
+	display: inline-block;
 	padding: 0px 17px;
 	border-right: 1px solid #143c26;
 }
