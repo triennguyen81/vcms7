@@ -71,15 +71,17 @@ class VSThemeLoader
     public function home($controller)
     {
         if ($controller instanceof VSFrontpagePublicController) {
-            $homeSlider = $this->modelBanner->publicGet('home_slideshow');
+            $homeSlider         = $this->modelBanner->publicGet('home_slideshow');
+            $listRecentProducts = $this->modelProduct->getRecent();
 
             $controller->view->setTitle($controller->lang->t('home_title', 'VCMS 7.0'));
             $controller->view->setTitleTag($controller->lang->t('home_title_tag', 'VCMS 7.0'));
             $controller->view->setMetaDescription($controller->lang->t('home_meta_description', 'Viet Solution CMS'));
             $controller->view->setMetaKeyword($controller->lang->t('home_meta_keyword', 'viet solution, cms'));
             $controller->view->render('Frontpage/home', array(
-                'banners' => $this->modelFile->getDataByListIds('Banner', $homeSlider->getId()),
-
+                'banners'               => $this->modelFile->getDataByListIds('Banner', $homeSlider->getId()),
+                'listRecentProducts'    => $listRecentProducts,
+                'listRecentProductImgs' => $this->modelFile->getRepresentative('Product', array_keys($listRecentProducts)),
             ));
         } else {
             $controller->error404();

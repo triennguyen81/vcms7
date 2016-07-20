@@ -164,9 +164,7 @@ class VSProductBackendController extends VSControllerBackend
                 $attributeModel->addValuesObject($this, $productId, $listValues);
             }
 
-            if (!empty($listItems)) {
-                $attributeItemModel->addDataObject($this, $productId, $listItems);
-            }
+            $attributeItemModel->addDataObject($this, $productId, $listItems);
         }
     }
 

@@ -61,7 +61,7 @@ h1,h2,h3,h4,h5,h6,label,p{
   font-size: 1em;
 }
 #footer{
-	margin-top: 5px;
+	margin-top: 25px;
 }
 .content-footer-right{
 	text-align: right;
@@ -294,33 +294,40 @@ ul.callbacks_tabs.callbacks1_tabs {
 .col-md1 img{
 	margin: 0 auto;
 }
-.col-md1 h3 {
+.col-md1 .product-title {
   	font-size: 1.2em;
   	line-height: 1.1em;
   	font-family: 'OleoScript-Regular';
   	text-align: center;
-  	margin: 0 0 0.7em;
+  	margin: 0.4em 0;
   	color: #000;
 }
-.col-md1 h3 a{
+.col-md1 .product-title a{
   	color: #000;
 	text-decoration: none;
 }
-.price h5{
-	float: left;
+.product-info{
+	text-align: center
+}
+.product-info .sales, .product-info .base {
 	color:#000;
 	font-size: 1.5em;
-	margin-top: 3px;
+	margin: 5px 0;
 }
-.price a {
-    color: #FFF;
-  font-size: 0.9em;
-  display: block;
-  float: right;
-  background-color: #52D0C4;
-  padding: 0.3em 0.6em;
-  border-radius: 3px;
-  text-decoration: none;
+.product-info .base {
+	color: #aaa;
+	text-decoration: line-through;
+	font-size: 16px;
+}
+.add-cart {
+	color: #FFF;
+	font-size: 0.9em;
+	display: inline-block;
+	background-color: #52D0C4;
+	padding: 0.3em 0.6em;
+	border-radius: 3px;
+	text-decoration: none;
+	margin-top: 5px;
 }
 .content-top {
   padding: 4em 0;
@@ -342,7 +349,7 @@ ul.callbacks_tabs.callbacks1_tabs {
   -moz-transition: 0.5s all;
   -ms-transition: 0.5s all;
 }
-.col-md1:hover .price a {
+.col-md1:hover .add-cart {
   background-color: #000;
   transition: 0.5s all;
   -webkit-transition: 0.5s all;
@@ -1311,10 +1318,10 @@ select.in-drop, select.in-drop1 {
 .col-md1 {
   padding: 0.5em;
 }
-.price h5 {
+.product-info .sales {
   font-size: 1.1em;
 }
-.price a {
+.add-cart {
   padding: 0.3em 0.5em;
 }
 /*--single--*/
@@ -1406,9 +1413,9 @@ select.in-drop, select.in-drop1 {
 .content-top {
   padding: 2em 0 1em;
 }
-.price h5 {
+.product-info .sales, .product-info .base {
   font-size: 1em;
-  margin-top: 6px;
+  margin: 5px 0;
 }
 .footer-top {
   padding: 2em 0;
@@ -1447,7 +1454,7 @@ select.in-drop, select.in-drop1 {
   padding: 0 3px;
   margin: 0 0 1em;
 }
-.price a {
+.add-cart {
   font-size: 0.8em;
 }
 .col-md-9 {
@@ -1642,24 +1649,22 @@ p.log {
   padding: 0 5px;
     margin-bottom: 1em;
 }
-.col-md1 h3 {
+.col-md1 .product-title {
   font-size: 1.1em;
 }
-.price a {
+.add-cart {
   font-size: 0.7em;
   display: inline-block;
-  float: none;
   padding: 0.3em 0.6em;
 }
 .col-md1 {
   padding: 0.3em;
 }
-.price h5 {
+.product-info .sales, .product-info .base {
   font-size: 1em;
   margin: 0.4em 0;
-    float: none;
 }
-.price {
+.product-info {
   text-align: center;
 }
 .footer-top {

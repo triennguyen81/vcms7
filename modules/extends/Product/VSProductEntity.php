@@ -55,9 +55,22 @@ class VSProductEntity extends VSEntity
         $this->__labelIds = array_merge($ids, $this->__labelIds);
     }
 
-    public function getLink()
+    public function getSalesPrice()
     {
-        return BASE_URL . "product/detail/" . $this->getSlug();
+        if ($this->getDiscountPrice() > 0) {
+            return $this->getDiscountPrice();
+        }
+
+        return $this->getPrice();
+    }
+
+    public function getBasePrice()
+    {
+        if ($this->getDiscountPrice() > 0) {
+            return $this->getPrice();
+        }
+
+        return '';
     }
 
     public function getDate()

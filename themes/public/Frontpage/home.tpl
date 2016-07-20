@@ -36,19 +36,32 @@
         <div class="content-top">
             <h1>{% lang home_recent_products = 'Sản phẩm mới nhất' %}</h1>
             <div class="content-top1">
+            {% for productId, product in listRecentProducts %}
                 <div class="col-md-3 col-md2">
                     <div class="col-md1">
-                        <a href="single.html">
-                            <img class="img-responsive" src="images/pi.png" alt="" />
+                    {% if listRecentProductImgs[productId].getImageUrl %}
+                        <a href="{{ BASE_URL ~ product.getItemSlug }}" title="{{ product.getTitle }}">
+                            <img src="{{ listRecentProductImgs[productId].getImageThumbUrl(190, 210, 2) }}" class="img-responsive" alt="{{ product.getTitle }}" />
                         </a>
-                        <h3><a href="single.html">Tops</a></h3>
-                        <div class="price">
-                            <h5 class="item_price">$300</h5>
-                            <a href="#" class="item_add">Add To Cart</a>
-                            <div class="clearfix"></div>
+                    {% endif %}
+                        <h2 class="product-title">
+                            <a href="{{ BASE_URL ~ product.getItemSlug }}" title="{{ product.getTitle }}">
+                                {{ product.getTitle }}
+                            </a>
+                        </h2>
+                        <div class="product-info">
+                            <h4 class="sales">{{ product.getSalesPrice | number_format }}<i>{% lang global_currency_default = 'đ' %}</i></h4>
+                            {% if product.getBasePrice %}
+                                <h4 class="base">{{ product.getBasePrice | number_format }}<i>{% lang global_currency_default = 'đ' %}</i></h4>
+                            {% endif %}
+                            <a href="#" class="add-cart" title="{% lang cart_label_add = 'Mua hàng' %}">
+                                {% lang cart_label_add = 'Mua hàng' %}
+                            </a>
                         </div>
+
                     </div><!-- .col-md1 -->
                 </div><!-- .col-md-3.col-md2 -->
+            {% endfor %}
             </div><!-- .content-top1 -->
         </div><!-- .content-top -->
     </div><!-- .container -->
