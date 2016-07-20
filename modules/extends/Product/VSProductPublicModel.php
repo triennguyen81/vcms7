@@ -244,49 +244,34 @@ class VSProductPublicModel extends VSModelPublic
 
     }
 
-    public function getRecent($categoryId = 0, $limit = 15)
+    public function getRecent($limit = '')
     {
-
         if (empty($limit)) {
-
-            $limit = VSSetting::s('article_recent_limit', 15);
-
+            $limit = VSSetting::s('product_public_recent_limit', 16);
         }
 
         $limit = intval($limit);
 
         $where = array(
-
             $this->_fieldPrefix . 'lang'   => VSLanguageBackend::getInstance()->getLanguage()->getCode(),
-
             $this->_fieldPrefix . 'status' => 1,
-
         );
 
-        // $categoryId = intval($categoryId);
+        $list = $this->get(array(), $where,
+            $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC ' .
+            'LIMIT 0,' . $limit
+        );
 
-        // if(!empty($categoryId)) {
+        $data = array();
 
-        //     $where[$this->_fieldPrefix.'categories_id'] = $categoryId;
-
-        // }
-
-        $data = $this->get(array(), $where, "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,' . $limit);
-
-        $products = array();
-
-        foreach ($data as $k => $v) {
-
-            $item = clone $this->_entity->init($v);
-
-            $products[$item->getId()] = $item;
+        foreach ($list as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $this->_items[$item->getId()] = $item;
+            $data[$item->getId()]         = $item;
 
         }
 
-        $this->_items = array_merge($products, $this->_items);
-
-        return $products;
-
+        return $data;
     }
 
     public function countByCategory($categoryId = 0)
