@@ -1,4 +1,4 @@
-<ul class="slimmenu">
+<ul id="main-menu" class="sm sm-mint">
     {% set url = PATH.getAlias(REQUEST.vs()) %}
     {% set previousLevel = 0 %} {# khởi tạo level để so sánh #}
     {% set openUl = 0 %} {# biến để track có bao nhiêu ul được mở #}
@@ -23,9 +23,9 @@
         {# menu hiện tại là menu con của menu trước, mở thêm ul #}
         {% if item.getLevel == previousLevel+1 %}
         {% set openUl = openUl+1 %}
-        <ul class="lv{{ openUl+1 }}">
+        <ul>
         {% endif %}
-        <li{# item.getPath == url ? ' class="activemenu"' #}>
+        <li>
             <a href="{{ BASE_URL ~ item.getPath }}" title="{{ item.getTitle }}">
                 {{ item.getTitle }}
             </a>

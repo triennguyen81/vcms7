@@ -58,10 +58,14 @@
                                 {% lang cart_label_add = 'Mua hàng' %}
                             </a>
                         </div>
-
                     </div><!-- .col-md1 -->
                 </div><!-- .col-md-3.col-md2 -->
+
+                {{ loop.index % 4 ? '' : '<div class="clearfix visible-lg-block visible-md-block"></div>' }}
+                {{ loop.index % 2 ? '' : '<div class="clearfix visible-sm-block visible-xs-block"></div>' }}
             {% endfor %}
+
+                <div class="clearfix"></div>
             </div><!-- .content-top1 -->
         </div><!-- .content-top -->
     </div><!-- .container -->

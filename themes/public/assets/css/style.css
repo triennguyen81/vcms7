@@ -60,9 +60,7 @@ h1,h2,h3,h4,h5,h6,label,p{
   color: #000;
   font-size: 1em;
 }
-#footer{
-	margin-top: 25px;
-}
+
 .content-footer-right{
 	text-align: right;
 }
@@ -120,6 +118,7 @@ h1,h2,h3,h4,h5,h6,label,p{
 	color:#52d0c4;
 	text-decoration:underline;
 }
+
 /*--banner--*/
 /*--header--*/
 select.in-drop,select.in-drop1 {
@@ -189,13 +188,7 @@ i.glyphicon.glyphicon-phone {
 	float:left;
 	margin: 5px 20px 5px 20px ;
 }
-.item_add {
-  color: #000;
-  border:none;
-}
-a.item_add {
- text-decoration: none;
-}
+
 .grid_1 img{
 	margin-bottom:1em;
 }
@@ -320,7 +313,7 @@ ul.callbacks_tabs.callbacks1_tabs {
 	font-size: 16px;
 }
 .add-cart {
-	color: #FFF;
+	color: #fff;
 	font-size: 0.9em;
 	display: inline-block;
 	background-color: #52D0C4;
@@ -328,6 +321,12 @@ ul.callbacks_tabs.callbacks1_tabs {
 	border-radius: 3px;
 	text-decoration: none;
 	margin-top: 5px;
+  	border:none;
+ 	text-decoration: none;
+}
+.add-cart:hover{
+	color: #fff;
+	text-decoration: none;
 }
 .content-top {
   padding: 4em 0;
@@ -431,17 +430,17 @@ ul.callbacks_tabs.callbacks1_tabs {
 	color:#52D0C4;
 	padding: 1em 0 0em;
 }
-p.footer-class {
+.footer-class {
   font-size: 1em;
   color:  #B2B2B2;
   margin: 2em 0 0;
   text-align:center;
 }
-p.footer-class a{
+.footer-class a{
   text-decoration:none;
   color: #52D0C4;
 }
-p.footer-class a:hover{
+.footer-class a:hover{
   color:  #B2B2B2;
 }
 .footer-bottom {
@@ -794,7 +793,7 @@ ul.kid-menu{
 .menu-drop ul li a:hover{
 	color:#000;
 }
-ul.kid-menu li,ul.cute li{
+ul.kid-menu li,ul.menu-drop li{
 	list-style: none;
 }
 /*--//menu-drop--*/

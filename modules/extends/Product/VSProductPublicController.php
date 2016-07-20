@@ -43,18 +43,18 @@ class VSProductPublicController extends VSControllerPublic
 
     public function index()
     {
-        $listProduct      = $this->model->getAll();
-        $listFilesProduct = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
-        $titleTagSuffix   = VSRequest::get('page') ? ' - ' . $this->lang->t('global_page', 'trang') . VSRequest::get('page') : '';
+        $listProduct     = $this->model->getAll();
+        $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
+        $titleTagSuffix  = VSRequest::get('page') ? ' - ' . $this->lang->t('global_page', 'trang') . VSRequest::get('page') : '';
 
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_page_title", 'Sản phẩm'));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_page_title_tag", 'Sản phẩm') . $titleTagSuffix);
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_meta_description', 'Sản phẩm'));
         $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_meta_keyword', 'sản phẩm, san pham, shop online'));
         $this->view->make(array(
-            'listProduct'      => $listProduct,
-            'listFilesProduct' => $listFilesProduct,
-            'paging'           => $this->model->getPagingElements(),
+            'listProducts'    => $listProduct,
+            'listProductImgs' => $listProductImgs,
+            'paging'          => $this->model->getPagingElements(),
         ));
     }
 
@@ -73,7 +73,6 @@ class VSProductPublicController extends VSControllerPublic
         // $this->view->setTitleTag($category->getTitleTag() . $this->lang->t('global_title_tag_suffix', ' | Vina Rèm'));
         // $this->view->setMetaDescription($category->getDescription());
         // $this->view->setMetaKeyword($category->getKeyword());
-        $this->view->addGlobal('pageCategory', $category);
 
         if (count($catePath) > 1) {
             array_shift($catePath);
@@ -85,19 +84,19 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         if ($category->isLeaf()) {
-            $products  = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_category_limit', 24));
-            $listFiles = VSFile::getInstance()->getRepresentative('Product', array_keys($products));
+            $listProducts    = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_category_limit', 24));
+            $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProducts));
         } else {
             $listCateDescendantIds = $this->categoryModel->getDescendantIds($id);
-            $products              = $this->model->getByCategory($listCateDescendantIds, VSSetting::s(VSRequest::vs(0) . '_category_limit', 24));
-            $listFiles             = VSFile::getInstance()->getRepresentative('Product', array_keys($products));
+            $listProducts          = $this->model->getByCategory($listCateDescendantIds, VSSetting::s(VSRequest::vs(0) . '_category_limit', 24));
+            $listProductImgs       = VSFile::getInstance()->getRepresentative('Product', array_keys($listProducts));
         }
 
         $this->view->make(array(
-            'list'      => $products,
-            'cate'      => $category,
-            'listFiles' => $listFiles,
-            'paging'    => $this->model->getPagingElements(),
+            'listProducts'    => $listProducts,
+            'productCategory' => $category,
+            'listProductImgs' => $listProductImgs,
+            'paging'          => $this->model->getPagingElements(),
         ));
     }
 

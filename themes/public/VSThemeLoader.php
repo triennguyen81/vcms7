@@ -66,6 +66,18 @@ class VSThemeLoader
             $controller->view->addGlobal('TOTAL_VISITORS', VSLog::getInstance()->countTotalVisitors());
             $controller->view->addGlobal('VISITORS_ONLINE', VSLog::getInstance()->countVisitorsOnline());
         }
+
+        if ($controller instanceof VSProductPublicController) {
+            $this->__initProductGlobal($controller);
+        }
+    }
+
+    private function __initProductGlobal($controller)
+    {
+        $listProductCategories = $this->modelCategory->getModuleCategories('Product');
+        array_shift($listProductCategories); // remove cate root
+
+        $controller->view->addGlobal('listProductCategories', $listProductCategories);
     }
 
     public function home($controller)
@@ -88,6 +100,11 @@ class VSThemeLoader
         }
     }
 
+    private function __initProductIndex($controller)
+    {
+
+    }
+
     private function __initOrderIndex($controller)
     {
         $listCheckoutType = $this->modelArticle->getByVirtual(array('CheckoutType'));
@@ -105,6 +122,10 @@ class VSThemeLoader
     {
         if ($controller instanceof VSOrderPublicController) {
             $this->__initOrderIndex($controller);
+        }
+
+        if ($controller instanceof VSProductPublicController) {
+            $this->__initProductIndex($controller);
         }
 
         if ($controller instanceof VSArticlePublicController && VSRequest::vs(0) == 'about') {
