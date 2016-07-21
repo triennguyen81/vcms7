@@ -1,167 +1,142 @@
 {% extends 'layout.tpl' %}
 
 {% block custom_css %}
-<style type="text/css">
-#html5-watermark {
-   display: none !important
-}
-</style>
+<link href="{{ PUBLIC_ASSETS_URL }}css/flexslider.css" rel="stylesheet" />
 {% endblock custom_css %}
 
 {% block body %}
-
-<section id="main-page">
-    <div class="banner-page">
-        <img src="{{ PUBLIC_ASSETS_URL }}img/banner-page.png" alt="">
-        <div class="title-banner-page">
-            <h3>{{ data.getTitle }}</h3>
-        </div>
-    </div>
-
-    <div class="main-content-product product-detail">
-        <section class="container">
-            <div class="row">
-                <div class="col-md-12">
-                    {% include 'partials/breadcrumb.tpl' %}
-                </div>
-
-                <div class="col-md-6">
-                    <div class="img-product-detail">
-                        <img src="{{ listFiles[data.getId].getImageUrl() }}" alt="{{ data.getTitle }}">
-                        {#<img src="{{ listFiles[data.getId].getImageThumbUrl(555, 391) }}" alt="">#}
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="main-product-detail">
-                        <h4>{{ data.getTitle }}</h4>
-                        <ul>
-                            <li><p>{{ LANG.t('home_MSP',' MSP:') }}</p><i>:</i> {{data.getCode}}</li>
-                            <li>
-                                <p>{% lang global_status = 'Tình trạng' %}</p><i>:</i>
-                                {% if data.isInLabel(5) %}
-                                    {% lang product_in_stock = 'Còn hàng' %}
-                                {% else %}
-                                    {% lang product_out_stock = 'Hết hàng' %}
-                                {% endif %}
-                            </li>
-                            <li><p>{{ LANG.t('product_price',' Giá hiện tại:') }}</p><i>:</i> {{ data.getPrice | number_format }}</li>
-                            <li>
-                                <p>{{ LANG.t('product_number',' Số lượng:') }}</p>
-                                <div class="form-group">
-                                    <input id="input_add_cart" class="form-control" type="number" value="1" min="1" max="10" />
-                                </div>
-                            </li>
-                            <li>
-                                <div class="buynow">
-                                    <a href="{{ BASE_URL }}cart/add/{{ data.getId }}" title="{% lang product_buy_now_title = 'Mua ngay sản phẩm này' %}">
-                                        {% lang product_buy_now = 'Mua ngay' %}
-                                    </a>
-                                </div>
-                                {% if productNotLike and userLogined %}
-                                <a href="{{ MODULE_URL }}addObject/User/{{ userLogined.getId }}/{{ data.getId }}" class="likenow">
-                                    <label>Yêu thích</label> <span><i class="fa fa-heart" aria-hidden="true"></i></span>
-                                </a>
-                                {% endif %}
-                                <div class="open-cart">
-                                    <a href="" id="add_cart">
-                                        {% lang cart_add = 'Cho vào giỏ hàng' %}
-                                        <i class="fa fa-shopping-cart" aria-hidden="true"></i>
-                                    </a>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <div class="content-detail-product">
-                <ul id="menu" role="tablist">
-                    <li class="active">
-                        <a href="#thong-tin-san-pham" role="tab" data-toggle="tab">
-                            {{ LANG.t('product_info',' Thông tin sản phẩm') }}
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#hinh-anh-san-pham" role="tab" data-toggle="tab">
-                            {{ LANG.t('product_album',' Hình ảnh sản phẩm') }}
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#video-san-pham" role="tab" data-toggle="tab">
-                            {{ LANG.t('product_video',' Video sản phẩm') }}
-                        </a>
-                    </li>
-                </ul>
-                <div class="tab-content">
-                    <div id="thong-tin-san-pham" class="tab-pane active">
-                        <div class="content">
-                            {{ data.getContent | raw }}
-                        </div>
-                    </div>
-                    <div id="hinh-anh-san-pham" class="tab-pane">
-                       <div class="content">
-                            {{ data.getAlbum | raw }}
-                        </div>
-                    </div>
-                    <div id="video-san-pham" class="tab-pane">
-                       <div class="content">
-                            {{ data.getVideo | raw }}
-                        </div>
-                    </div>
-                </div><!-- .tab-content -->
-            </div>
-        </section>
-        <div class="product-concern">
-        <section id="relate-product" class="container">
-            <div class="relate-title title">
-                <h4>{{ LANG.t('product_relate_title','SẢN PHẨM LIÊN QUAN') }}</h4>
-            </div>
-            <div class="clearfix"></div>
-            <section class="block"><!--block-->
-                <div class="row">
-                    <div class="owl-carousel owl-theme list-product" id="owl-list-product-concern">
-                    {% for product in relatedProducts %}
-                        <div class="col-md-3">
-                            <div class="item-product">
-                                <a href="{{ product.getItemSlug }}">
-                                    <div class="image">
-                                        <img src="{{ listFiles[product.getId].getImageThumbUrl(239, 239, 2) }}" alt="">
-                                    </div>
-                                </a>
-                                <div class="content-item-product">
-                                    <h4>{{ product.getTitle }}</h4>
-                                    <img src="{{ PUBLIC_ASSETS_URL }}img/border-product-home.png" alt="">
-                                    <ul class="price-product">
-                                        <li>{{ LANG.t('home_MSP',' MSP:') }} {{ product.getCode }}</li>
-                                        <li>{{ LANG.t('home_price',' Giá:') }} <span>{{ product.getPrice | number_format }} {{ LANG.t('home_unit',' VND') }}</span></li>
-                                    </ul>
-                                    <div class="buynow">
-                                        <a href="">Mua ngay</a>
-                                    </div>
-                                </div>
+<div class="single">
+    <div class="container">
+        <div class="col-md-9">
+            <div class="col-md-5 grid">
+                <div class="flexslider">
+                    <ul class="slides">
+                    {% for img in productImgs %}
+                        <li data-thumb="{{ img.getImageThumbUrl(100, 140, 2) }}">
+                            <div class="thumb-image">
+                                <img src="{{ img.getImageUrl }}" data-imagezoom="true" class="img-responsive" alt="{{ img.getData('alt') }}">
                             </div>
-                        </div>
+                        </li>
                     {% endfor %}
-                    </div>
-                </div><!--row-->
-            </section><!--end bloock-->
-        </section>
-    </div>
-    </div>
+                    </ul>
+                </div>
+            </div><!-- .col-md-5.grid -->
 
-</section>
+            <div class="col-md-7 single-top-in">
+                <div class="single-para">
+                    <h1>{{ product.getTitle }}</h1>
+                    <p>{{ product.getDescription }}</p>
+                    <label class="add-to item_price">{{ product.getSalesPrice | number_format }}<i>{% lang global_currency_default = 'đ' %}</i></label>
 
+                    {% if productAttributes is not empty %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                            {% for attrId, attr in productAttributes %}
+                                <tr>
+                                    <th>{{ attr.getTitle }}</th>
+                                    <td>
+                                        {% if productAttributeValues[attrId] %}
+                                            {{ productAttributeValues[attrId] | raw }}
+                                        {% elseif listAttributeTypes[attr.getType] == 'color' %}
+                                            {% for item in productAttributeItems %}
+                                                {% if item.getAttributeId == attrId %}
+                                                    <p>
+                                                        <span class="badge" style="background:{{ item.getValue }}">&nbsp;</span>&nbsp;{{ item.getTitle }}
+                                                    </p>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% else %}
+                                            {% for item in productAttributeItems %}
+                                                {% if item.getAttributeId == attrId %}
+                                                    <label class="label label-default">{{ item.getTitle }}</label>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </table>
+                        </div>
+                    {% endif %}
+
+                    <div class="buy-like">
+                        <a href="{{ BASE_URL }}cart/add/{{ product.getId }}" title="{% lang product_buy_now_title = 'Mua ngay sản phẩm này' %}" class="btn btn-primary">
+                            <i class="fa fa-cart-plus" aria-hidden="true"></i> {% lang product_buy_now = 'Mua ngay' %}
+                        </a>
+                        {% if productNotLike and userLogined %}
+                            <a href="{{ MODULE_URL }}addObject/User/{{ userLogined.getId }}/{{ product.getId }}" class="btn btn-warning">
+                                <i class="fa fa-heart" aria-hidden="true"></i> {% lang global_like = 'Thích' %}
+                            </a>
+                        {% endif %}
+                        <a href="#" id="add_cart" class="btn btn-success">
+                            <i class="fa fa-cart-plus" aria-hidden="true"></i> {% lang cart_add = 'Cho vào giỏ hàng' %}
+                        </a>
+                    </div><!-- .buy-like -->
+                </div><!-- .single-para -->
+            </div><!-- .col-md-7.single-top-in -->
+
+            <div class="clearfix"></div>
+
+            <div class="panel panel-info" style="margin-top: 15px">
+                <div class="panel-heading">
+                    <h3 class="panel-title">
+                        {{ LANG.t('product_info',' Thông tin sản phẩm') }}
+                    </h3>
+                </div>
+                <div class="panel-body">{{ product.getContent | raw }}</div>
+            </div>
+
+            <div class="content-top1">
+                {% for productId,product in relatedProducts %}
+                    <div class="col-md-4 col-md3">
+                        <div class="col-md1">
+                        {% if listProductImgs[productId].getImageUrl %}
+                            <a href="{{ BASE_URL ~ product.getItemSlug }}" title="{{ product.getTitle }}">
+                                <img src="{{ listProductImgs[productId].getImageThumbUrl(190, 210, 2) }}" class="img-responsive" alt="{{ product.getTitle }}" />
+                            </a>
+                        {% endif %}
+                            <h2 class="product-title">
+                                <a href="{{ BASE_URL ~ product.getItemSlug }}" title="{{ product.getTitle }}">
+                                    {{ product.getTitle }}
+                                </a>
+                            </h2>
+                            <div class="product-info">
+                                <h4 class="sales">{{ product.getSalesPrice | number_format }}<i>{% lang global_currency_default = 'đ' %}</i></h4>
+                                {% if product.getBasePrice %}
+                                    <h4 class="base">{{ product.getBasePrice | number_format }}<i>{% lang global_currency_default = 'đ' %}</i></h4>
+                                {% endif %}
+                                <a href="#" class="add-cart" title="{% lang cart_label_add = 'Mua hàng' %}">
+                                    {% lang cart_label_add = 'Mua hàng' %}
+                                </a>
+                            </div>
+                        </div><!-- .col-md1 -->
+                    </div><!-- .col-md-3.col-md2 -->
+
+                    {{ loop.index % 3 ? '' : '<div class="clearfix visible-lg-block visible-md-block"></div>' }}
+                    {{ loop.index % 2 ? '' : '<div class="clearfix visible-sm-block visible-xs-block"></div>' }}
+                {% endfor %}
+            </div><!-- .content-top1 -->
+        </div><!-- .col-md-9 -->
+
+        <div class="col-md-3 product-bottom">
+            {% include 'Product/sidebar.tpl' %}
+        </div>
+
+        <div class="clearfix"></div>
+    </div><!-- .container -->
+</div><!-- .single -->
 
 {% endblock body %}
 
 {% block custom_js %}
+<script src="{{ PUBLIC_ASSETS_URL }}js/jquery.flexslider.js" type="text/javascript"></script>
+<script src="{{ PUBLIC_ASSETS_URL }}js/imagezoom.js" type="text/javascript"></script>
+<script src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js" type="text/javascript"></script>
 <script type="text/javascript">
 $(document).ready(function(){
-    $('#content-product >h3').click(function(){
-        $(this).parent().find('.editor').slideToggle(300);
-    });
-
-    $('#policy >h3').click(function(){
-        $(this).parent().find('.editor').slideToggle(300);
+    $('.flexslider').flexslider({
+        animation: "slide",
+        controlNav: "thumbnails"
     });
 
     $('#input_add_cart').bootstrapNumber();
@@ -169,7 +144,7 @@ $(document).ready(function(){
     $('#add_cart').click(function(e){
         e.preventDefault();
 
-        location.href = '{{ BASE_URL }}cart/add/{{ data.getId }}/' + $('#input_add_cart').val();
+        location.href = '{{ BASE_URL }}cart/add/{{ product.getId }}/' + $('#input_add_cart').val();
     });
 });
 </script>

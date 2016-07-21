@@ -27,11 +27,22 @@
             </div><!-- .logo -->
 
             <div class="col-sm-4 header-left">
-                <p class="log">
-                    <a href="{{ BASE_URL }}login" title="{% lang global_label_login = 'Đăng nhập' %}">{% lang global_label_login = 'Đăng nhập' %}</a>
+                <div class="log">
+                {% if userLogined %}
+                    <a href="{{ BASE_URL }}user" title="{% lang user_account_management = 'Quản lý tài khoản thành viên' %}">
+                        <i class="fa fa-user" aria-hidden="true"></i>
+                        {% lang global_hello = 'Xin chào' %}, <strong class="text-danger">{{ userLogined.getName }}</strong>
+                    </a>
                     <span>|</span>
-                    <a href="{{ BASE_URL }}register" title="{% lang global_label_register = 'Đăng ký' %}">{% lang global_label_register = 'Đăng ký' %}</a>
-                </p>
+                    <a href="{{ BASE_URL }}user/logout" class="btn" title="{% lang global_logout = 'Thoát' %}">
+                        <i class="fa fa-sign-out" aria-hidden="true"></i> {% lang global_logout = 'Thoát' %}
+                    </a>
+                {% else %}
+                    <a href="{{ BASE_URL }}user/login" title="{% lang global_label_login = 'Đăng nhập' %}">{% lang global_label_login = 'Đăng nhập' %}</a>
+                    <span>|</span>
+                    <a href="{{ BASE_URL }}user/register" title="{% lang global_label_register = 'Đăng ký' %}">{% lang global_label_register = 'Đăng ký' %}</a>
+                {% endif %}
+                </div>
                 <div class="cart box_1">
                     <h3>
                         <span class="badge">{{ CART | length }}</span>

@@ -59,22 +59,18 @@
 </div>
 
 <div class="tag">
-	<h3 class="cate">Tags</h3>
+	<h3 class="cate">{% lang product_property_filter = 'Lọc theo thuộc tính' %}</h3>
 	<div class="tags">
 		<ul>
-			<li><a href="#">design</a></li>
-			<li><a href="#">fashion</a></li>
-			<li><a href="#">lorem</a></li>
-			<li><a href="#">dress</a></li>
-			<li><a href="#">fashion</a></li>
-			<li><a href="#">dress</a></li>
-			<li><a href="#">design</a></li>
-			<li><a href="#">dress</a></li>
-			<li><a href="#">design</a></li>
-			<li><a href="#">fashion</a></li>
-			<li><a href="#">lorem</a></li>
-			<li><a href="#">dress</a></li>
-		<div class="clearfix"> </div>
+		{% for attr in productAttributes %}
+			<li>
+				<a href="#" title="{{ attr.getTitle }}">
+					{{ attr.getTitle }}
+				</a>
+			</li>
+			{{ loop.index % 4 ? '' : '<div class="clearfix"></div>' }}
+		{% endfor %}
 		</ul>
+		<div class="clearfix"></div>
 	</div>
 </div>

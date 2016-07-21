@@ -52,6 +52,16 @@ class VSUserPublicController extends VSControllerPublic
         ));
     }
 
+    public function login()
+    {
+        $this->view->make();
+    }
+
+    public function register()
+    {
+        $this->view->make();
+    }
+
     public function postRegister()
     {
         $postData = $this->request->post();

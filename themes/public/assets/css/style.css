@@ -139,19 +139,19 @@ select.in-drop1{
 .logo{
 	text-align:center;
 }
-p.log{
+.log{
 	float:left;
 	font-size: 1em;
 	width: 60%;
 	margin-top: 4%;
 }
-p.log a{
+.log a{
 	color:#52d0c4;
 	text-decoration:none;
 	margin: 0 5%;
 	display: inline-block;
 }
-p.log a:hover{
+.log a:hover{
 	color:#000;
 }
 .search {
@@ -1125,13 +1125,13 @@ h1.typo1 {
 }
 @media(max-width:768px){
 .col-md2 {
-  width: 50%;
-  float: left;
-  margin-bottom: 2em;
+	width: 50%;
+	float: left;
+	margin-bottom: 2em;
 }
-p.log {
+.log {
     width: 55%;
-  font-size: 0.85em;
+  	font-size: 0.85em;
 }
 .number span {
   color: #000;
@@ -1259,22 +1259,22 @@ h1.grid2 {
 }
 }
 @media (max-width: 736px){
-p.log {
-  width: 60%;
+.log {
+	width: 60%;
 }
 .number span {
-  font-size: 0.75em;
+	font-size: 0.75em;
 }
 }
 @media (max-width: 667px){
-p.log {
-  font-size: 0.77em;
+.log {
+	font-size: 0.77em;
 }
 }
 @media(max-width:640px){
 .world {
-  width: 26%;
-  padding: 0;
+	width: 26%;
+	padding: 0;
 }
 select.in-drop, select.in-drop1 {
   font-size: 0.8em;
@@ -1609,7 +1609,7 @@ h1.typo1 {
 .box_1 h3 {
   font-size: 0.8em;
 }
-p.log {
+.log {
   	margin-top: 7%;
     font-size: 0.9em;
 }

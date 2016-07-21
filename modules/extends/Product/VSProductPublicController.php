@@ -39,6 +39,14 @@ class VSProductPublicController extends VSControllerPublic
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), $link);
+
+        if (VSModule::checkInstall('Attribute')) {
+            $attributeModel      = VSModel::getInstance()->load('Attribute');
+            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+            $groupDefault        = $attributeGroupModel->getDefault();
+            $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
+            $this->view->addGlobal('productAttributes', $attributeModel->getByGroupId($groupDefault->getId()));
+        }
     }
 
     public function index()
@@ -105,9 +113,18 @@ class VSProductPublicController extends VSControllerPublic
         $id = intval($this->request->vs(2));
 
         try {
-            $data = $this->model->getItem($id);
+            $product = $this->model->getItem($id);
         } catch (VSException $e) {
             $this->error404();
+        }
+
+        if (VSModule::checkInstall('Attribute')) {
+            $attributeModel          = VSModel::getInstance()->load('Attribute');
+            $attributeGroupModel     = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+            $attributeItemModel      = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+            $productAttributeItemIds = $attributeItemModel->getIdsByObject($this, $product->getId());
+            $this->view->addGlobal('productAttributeValues', $attributeModel->getValuesByObject($this, $product->getId()));
+            $this->view->addGlobal('productAttributeItems', $attributeItemModel->getByIds($productAttributeItemIds));
         }
 
         try {
@@ -126,15 +143,15 @@ class VSProductPublicController extends VSControllerPublic
                 $this->view->addNav($c->getTitle(), $c->getPath());
             }
 
-            $this->view->setTitle($data->getTitle());
-            $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
-            $this->view->setMetaDescription($data->getMetaDescription());
-            $this->view->setMetaKeyword($data->getMetaKeyword() ? $data->getMetaKeyword() : $data->getTitle());
+            $this->view->setTitle($product->getTitle());
+            $this->view->setTitleTag($product->getTitleTag() ? $product->getTitleTag() : $product->getTitle());
+            $this->view->setMetaDescription($product->getMetaDescription());
+            $this->view->setMetaKeyword($product->getMetaKeyword() ? $product->getMetaKeyword() : $product->getTitle());
             $this->view->addGlobal('pageCategory', $cate);
             $this->view->make(array(
-                'data'            => $data,
-                'listFiles'       => $listFiles,
-                'productFiles'    => $modelFile->getDataByListIds('Product', $id),
+                'product'         => $product,
+                'listProductImgs' => $listFiles,
+                'productImgs'     => $modelFile->getDataByListIds('Product', $id),
                 'relatedProducts' => $relatedProducts,
             ));
 

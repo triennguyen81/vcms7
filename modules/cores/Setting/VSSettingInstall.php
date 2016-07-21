@@ -26,7 +26,7 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Cấu hình hệ thống");
         $this->_setDescription("Module quản lý các thông tin cấu hình trong VCMS");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
         // $this->_setDependencies(array('dep1','dep2'));
@@ -52,16 +52,18 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('setting_groups_id')->setInt(11)->unsigned()->addComment('ID của nhóm, là khóa phụ liên kết đến bảng setting_groups')->notNull()
         // ->addColumn('module_class')->setVarchar(255)->addComment('Tên module')->notNull()
             ->addColumn('field_type')->setVarchar(20)->addComment('Loại field (number | text | textarea | rte | boolean | list | image)')->defaultValue('text')->notNull()
-            ->addColumn('type')->setTinyInt(2)->defaultValue(1)->addComment('Loại cấu hình (1: root dev | 2: admin)')
-            ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của cấu hình')
             ->addColumn('key')->setVarchar(64)->addComment('Mã khóa của cấu hình, không có 2 khóa trùng nhau')->notNull()
             ->addColumn('value')->setText()->addComment('Giá trị của cấu hình')
-            ->addColumn('description')->setVarchar(255)->addComment('Mô tả thông tin cấu hình')
             ->addColumn('created_at')->setDateTime()->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')->notNull()
             ->addColumn('updated_at')->setDateTime()->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')->notNull()
             ->addIndex('key')->unique()
             ->addIndex('setting_groups_id')
             ->addForeignKey('setting_groups_id', 'id', 'setting_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
+            ->setVersion("1.1")->addTable('settings')
+            ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của cấu hình')
+            ->addColumn('type')->setTinyInt(2)->defaultValue(1)->addComment('Loại cấu hình (1: root dev | 2: admin)')
+            ->addColumn('description')->setVarchar(255)->addComment('Mô tả thông tin cấu hình')
         ;
     }
 
