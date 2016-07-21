@@ -642,12 +642,12 @@ a.forgot {
 	display: block;
 }
 .register-top-grid input[type="text"], .register-bottom-grid input[type="text"] {
-	border: 1px solid #EEE;
+	/*border: 1px solid #EEE;*/
 	outline-color:#52D0C4;
 	width: 100%;
 	font-size: 1em;
-	padding: 0.5em;
-	margin: 0.5em 0;
+	/* padding: 0.5em;
+	margin: 0.5em 0; */
 }
 .checkbox {
 	margin-bottom: 4px;

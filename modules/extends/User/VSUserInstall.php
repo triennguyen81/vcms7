@@ -34,9 +34,7 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Thành viên', 'product')->setIcon('user')
-            ->addMenu('Danh sách', 'user/index')->setIcon('list')
-            ->addMenu('Nhóm thành viên', 'user/group')->setIcon('users');
+        $this->addMenu('Thành viên', 'user')->setIcon('user');
         // Adding settings
 
         // Table schema
