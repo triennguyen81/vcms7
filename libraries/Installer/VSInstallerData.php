@@ -424,7 +424,7 @@ class VSInstallerData
 
         $columns = array();
         foreach ($result as $field) {
-            $columns[] = $field['column_name'];
+            $columns[] = $field['Field'];
         }
 
         return $columns;
@@ -449,14 +449,11 @@ class VSInstallerData
 
     private function __getForeignKeys($table)
     {
-        $result = $this->__pdo->query(sprintf($this->__getQuery('get_index'), $table));
+        $result = $this->__pdo->query(sprintf($this->__getQuery('get_key'), $table));
 
         $keys = array();
         foreach ($result as $index) {
-            if (strpos($index['Key_name'], '_ibfk') !== false) {
-                $keys[] = $index['Column_name'];
-            }
-
+            $keys[] = $index['COLUMN_NAME'];
         }
 
         return $keys;
@@ -593,7 +590,7 @@ class VSInstallerData
                     unset($this->__foreignKeys[$table]['delete'][$keyFK]);
                     unset($this->__foreignKeys[$table]['update'][$keyFK]);
                 }
-                if (isset($this->__foreignKeys[$table])) {
+                if (count($this->__foreignKeys[$table]['key'])) {
                     $fkResult = $this->__buildForeignKey($table, $dropColumns, $renameColumns);
                     if ($fkResult !== false) {
                         $fkStrings     = "ADD " . implode(", ADD ", $fkResult);
@@ -1013,8 +1010,9 @@ class VSInstallerData
             'alter_table'     => "ALTER TABLE `" . TABLE_PREFIX . "%s` %s",
             'drop_table'      => "DROP TABLE IF EXISTS %s",
             'add_foreign_key' => "CONSTRAINT `" . TABLE_PREFIX . "%s` FOREIGN KEY (%s) REFERENCES `" . TABLE_PREFIX . "%s` (%s) ON DELETE %s ON UPDATE %s",
-            'get_columns'     => "SELECT column_name FROM information_schema.columns WHERE table_name = '" . TABLE_PREFIX . "%s'",
+            'get_columns'     => "DESC " . TABLE_PREFIX . "%s",
             'get_index'       => "SHOW INDEX FROM `" . TABLE_PREFIX . "%s`",
+            'get_key'         => "SELECT * FROM information_schema.KEY_COLUMN_USAGE WHERE table_schema = '".VSConfig::getDatabase('database', 'backend')."' AND table_name='" . TABLE_PREFIX . "%s' AND referenced_table_name IS NOT NULL",
         );
 
         return $sqlArray[$queryType];
