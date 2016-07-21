@@ -1,7 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block header %}{% lang language_index_header = "Quản lý ngôn ngữ" %} {% endblock %}
 {% block body %}
-{% hasperm 'language/add' %}
+{% hasperm 'language/edit' 'language/add' %}
 <div class="col-md-4">
     <div class="box box-info">
         <div class="box-header with-border">
@@ -63,13 +63,13 @@
                 <th>{% lang language_code %}</th>
                 <th>{% lang language_native %}</th>
                 <th>{% lang language_imex = "Export/Import" %}</th>
-                {% hasperm 'language/add' %}
+                {% hasperm 'language/edit' %}
                     <th>{% lang language_status %}</th>
                 {% endperm %}
                 <th style="width: 90px">{% lang language_view_admin_action = "Xem Admin" %}</th>
                 <th style="width: 90px">{% lang language_view_public_action = "Xem Public" %}</th>
-                <th style="width: 40px">{% lang language_edit_action = "Sửa" %}</th>
-                <th style="width: 40px">{% lang language_delete_action = "Xoá" %}</th>
+                {% hasperm 'language/edit' %}<th style="width: 40px">{% lang language_edit_action = "Sửa" %}</th>{% endperm %}
+                {% hasperm 'language/delete' %}<th style="width: 40px">{% lang language_delete_action = "Xoá" %}</th>{% endperm %}
             </tr>
             {% for language in languages %}
                 {% if language.getStatus or ADMIN.hasPermission('language/setstatus') %}
@@ -79,14 +79,14 @@
                     <td>{{ language.getNative }}</td>
                     <td><a href="{{ MODULE_URL }}export/{{ language.getId }}"<i class="fa fa-2x fa-arrow-circle-up text-green"></i></a> &nbsp;
                     <i class="fa fa-2x fa-arrow-circle-down text-green"></i></td>
-                    {% hasperm 'language/add' %}
+                    {% hasperm 'language/edit' %}
                         <td id="td-{{ language.getId }}">{% if language.getStatus %}<a href="javascript:setStatus({{ language.getId }},'disable')" title="{% lang noedit global_btn_active = "Trạng thái đang bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ language.getId }},'enable')" title="{% lang noedit global_btn_disable = "Trạng thái đang tắt, bấm vào đây để BẬT" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
                     {% endperm %}
                     <td class="text-center"><a title="{% lang noedit language_view_admin_title = "Xem và chỉnh sủa ngôn ngữ Admin" %}" href="{{ MODULE_URL }}viewadmin/{{ language.getId() }}"><i class="fa fa-2x fa-bars">&nbsp;</i></a></td>
                     <td class="text-center"><a title="{% lang noedit language_view_public_title = "Xem và chỉnh sủa ngôn ngữ Public" %}" href="{{ MODULE_URL }}viewpublic/{{ language.getId() }}"><i class="text-green fa fa-2x fa-bars">&nbsp;</i></a></td>
-                    <td><a href="{{ MODULE_URL }}edit/{{ language.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                    <td><a href="{{ MODULE_URL }}delete/{{ language.getId }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                    {% hasperm 'language/edit' %}<td><a href="{{ MODULE_URL }}edit/{{ language.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>{% endperm %}
+                    {% hasperm 'language/delete' %}<td><a href="{{ MODULE_URL }}delete/{{ language.getId }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>{% endperm %}
                 </tr>
                 {% endif %}
             {% endfor %}
