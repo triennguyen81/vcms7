@@ -1,19 +1,43 @@
 <?php
 /**
  * Class VSAdminEntity
+ * @category Library
+ * @package Admin
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.1
  */
-
 class VSAdminEntity extends VSEntity
 {
     private static $__instance = null;
+    /**
+     * Group that entity belong to
+     * @var array
+     */
     private $__groups          = array();
+    /**
+     * Roles that entity has
+     * @var array
+     */
     private $__roles           = array();
+    /**
+     * Permission storage for entity
+     * @var array
+     */
     private $__permissions     = array();
+    /**
+     * Path to ignore when checking for permission
+     * @var array
+     */
     private $__ignorePath      = array(
         'admin/login', 'admin/forgotpass', 'admin/existed', 'admin/resetpath',
         'admin/logout',
     );
 
+    /**
+     * Get last login information of this entity
+     * @return string - Last login time
+     */
     public function getLastLogin()
     {
         $lastLogin = parent::getLastLogin();
@@ -38,16 +62,29 @@ class VSAdminEntity extends VSEntity
     {
     }
 
+    /**
+     * Set current mode for admin, stored in session.
+     * @param  string $mode - type of mode
+     */
     public function setMode($mode = "")
     {
         VSSession::set('admin_mode', $mode);
     }
 
+    /**
+     * Get administration mode of current admin.
+     * @return string - current mode stored in session.
+     */
     public function mode()
     {
         return VSSession::get('admin_mode');
     }
 
+    /**
+     * Store permission for permission checking.
+     * @param  string $path - Path to store.
+     * @param  boolean $type - Allow or not.
+     */
     public function setPermission($path, $type)
     {
         if (empty($path)) {
@@ -57,7 +94,12 @@ class VSAdminEntity extends VSEntity
         $this->__permissions[$path] = $type;
     }
 
-    public function hasPermission($path)
+    /**
+     * Check if admin has a permission to access path or functions.
+     * @param  string  $path - Path for checking.
+     * @return boolean       - allow or not.
+     */
+    public function hasPermission($path = "")
     {
         // Root has all access
         if($this->isRoot()) return true;
@@ -71,17 +113,29 @@ class VSAdminEntity extends VSEntity
         if(PERMISSION_TYPE == 'Allow') $notDefine = true;
         else $notDefine = false;
 
+        // Start checking permission
         $pathParts = explode("/",trim($path,"/"));
-        // Not set permission case
-        if(!isset($this->__permissions[$pathParts[0]])) return $notDefine;
+        $combinedPart = "";
+        foreach($pathParts as $part) {
+            $combinedPart = trim($combinedPart."/".$part,"/");
+            // Not set permission case
+            if(!isset($this->__permissions[$combinedPart])) {
+                if($notDefine === false && !is_numeric($part)) return false;
+            }
+            else {
+                // Checking permission value
+                if($this->__permissions[$combinedPart] === false) return false;
+            }
+        }
 
-        // Checking first level (permission for controller)
-        if($this->__permissions[$pathParts[0]] === false) return false;
+        return true;
 
-        // Checking detail permission
-        if(!isset($this->__permissions[$path])) return $notDefine;
 
-        return $this->__permissions[$path];
+
+        // // Checking detail permission
+        // if(!isset($this->__permissions[$path])) return $notDefine;
+        //
+        // return $this->__permissions[$path];
     }
 
     public function isRoot()

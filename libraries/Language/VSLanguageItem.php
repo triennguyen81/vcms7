@@ -1,8 +1,12 @@
 <?php
 /**
  * Class VSLanguageItem
+ * @category Library
+ * @package Language
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSLanguageItem extends VSModelBackend
 {
     protected $_tableName   = TABLE_PREFIX . 'lang_items';
@@ -157,13 +161,21 @@ class VSLanguageItem extends VSModelBackend
         return $langItem;
     }
 
+    /**
+     * Set a value for a key of specific language & type.
+     * @param  string  $key        - Key to set value.
+     * @param  string  $value      - Value to set.
+     * @param  integer $languageId - Language id to set the value.
+     * @param  string  $langType   - Type of language (admin or public).
+     */
     public function set($key, $value = "", $languageId = 0, $langType = '')
     {
-
+        // Key is mandatory when setting value
         if (empty($key)) {
             throw new VSException(__METHOD__ . " - Key must be specified to set language item");
         }
 
+        // Double check language id & type
         if (empty($languageId)) {
             $languageId = $this->_languageId;
         }
@@ -175,6 +187,7 @@ class VSLanguageItem extends VSModelBackend
         $langGroup = strstr($key, "_", true);
         $langItem  = $this->getLangItem($key, $langType, $languageId);
 
+        // First processing the database
         // If this item not existed, insert it
         if (empty($langItem)) {
             $itemData = array(

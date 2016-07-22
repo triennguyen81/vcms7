@@ -1,8 +1,12 @@
 <?php
 /**
- * Class VSLanguageModel
+ * Class VSLanguageItemModel
+ * @category Module
+ * @package Language
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSLanguageItemModel extends VSLanguageItem
 {
     public function __construct()

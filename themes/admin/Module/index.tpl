@@ -38,7 +38,7 @@
                         {% else %}<a href="{{ MODULE_URL }}enable/{{ module.getId }}" title="{% lang noedit module_enable_status = "Bật" %}"><i class="fa fa-2x fa-toggle-off"></i></a>{% endif %}
                     </td>
                     <td>
-                        {% if not module.isCore  or ADMIN.isRoot %}<a href="#" data-objact="uninstall" data-objname="{{ module.getTitle }}" data-objid="{{ module.getId }}" data-toggle="modal" data-target="#modal-confirm" title="{% lang noedit module_uninstall = "Gỡ bỏ module" %}"><i class="fa fa-2x text-red fa-close"></i></a>{% endif %}
+                        {% if not module.isCore or ADMIN.isRoot %}<a href="#" data-objact="uninstall" data-objname="{{ module.getTitle }}" data-objid="{{ module.getId }}" data-toggle="modal" data-target="#modal-confirm" title="{% lang noedit module_uninstall = "Gỡ bỏ module" %}"><i class="fa fa-2x text-red fa-close"></i></a>{% endif %}
                         {% if module.isUpToDate %}<a href="#" title="{% lang noedit module_is_uptodate = "Module này đã được cập nhật mới nhất" %}"><i class="fa fa-2x text-green fa-check"></i></a>
                         {% else %}<a title="{% lang noedit module_not_uptodate = "Module này cần được cập nhật" %}" href="{{ MODULE_URL }}upgrade/{{ module.getId }}"><i class="text-red fa-2x fa fa-refresh"></i></a>{% endif %}
                         <a href="{{ MODULE_URL }}edit/{{ module.getId }}" title="{% lang noedit module_edit = "Chỉnh sửa" %}"><i class="fa fa-2x fa-edit"></i></a>

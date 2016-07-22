@@ -9,16 +9,25 @@
         </div>
         <div class="col-md-9">
             <div class="row">
-                <div class="col-sm-6">
+                <div class="col-md-5">
                     <input name="lang_search_value" type="text" class="form-control" placeholder="{% lang noedit language_search_keywords = "Nhập vào từ khoá" %}" />
                 </div>
-                <div class="col-sm-2">
-                    <label><input type="radio" class="minimal" name="lang_search_type" value="admin" checked /> Admin</label>
+                <div class="col-md-3">
+                    <select name="code" class="form-control select2">
+                        {% for language in languages %}
+                        {% if language.getStatus %}
+                        <option value="{{ language.getCode }}">{{ language.getName }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
                 </div>
-                <div class="col-sm-2">
-                    <label><input type="radio" class="minimal" name="lang_search_type" value="public" /> Public</label>
+                <div class="col-md-2">
+                    <select name="type" class="form-control">
+                        <option value="admin" selected>Admin</option>
+                        <option value="public">Public</option>
+                    </select>
                 </div>
-                <div class="col-sm-2">
+                <div class="col-md-1">
                     <button type="submit" class="btn btn-primary">
                     {% lang language_btn_search = "Tìm" %}
                     </button>
