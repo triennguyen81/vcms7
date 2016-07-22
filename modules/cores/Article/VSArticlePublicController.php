@@ -84,17 +84,16 @@ class VSArticlePublicController extends VSControllerPublic
 
         try {
             // Getting item to view detail
-
-            $data       = $this->model->getItem($id);
-            $articleIds = array($data->getId());
-
-            // $result=$this->modelBackend->updateField($id,'article_view',$data->getView()+1);
+            $data            = $this->model->getItem($id);
+            $articleIds      = array($data->getId());
+            $listCategories  = $data->getCategories();
+            $articleCategory = reset($listCategories);
 
             // Getting related article
             if (VSSetting::s(VSRequest::vs(0) . '_public_show_related', 1)) {
                 $limit = VSSetting::s(VSRequest::vs(0) . '_public_related_limit', 6);
 
-                if ($data->getCategories()) {
+                if ($articleCategory) {
                     $relatedArticles = $this->model->getSameCategory($data->getId(), false, $limit);
                 } else {
                     $relatedArticles = $this->model->getByVirtual(array(VSRequest::vs(0)), $limit);
@@ -124,9 +123,9 @@ class VSArticlePublicController extends VSControllerPublic
             $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
             $this->view->setMetaDescription($data->getMetaDescription());
             $this->view->setMetaKeyword($data->getMetaKeyword());
-            if ($data->getCategories()) {
-                if (!$category->isRoot()) {
-                    $this->view->addNav($category->getTitle(), $category->getItemSlug());
+            if ($articleCategory) {
+                if (!$articleCategory->isRoot()) {
+                    $this->view->addNav($articleCategory->getTitle(), $articleCategory->getItemSlug());
                 }
             }
 

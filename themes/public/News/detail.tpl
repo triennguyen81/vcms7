@@ -2,54 +2,42 @@
 {% block custom_css %}
 {% endblock custom_css %}
 {% block body %}
-<section id="main-page">
-    <div class="banner-page">
-        <img src="{{ PUBLIC_ASSETS_URL }}img/banner-page.png" alt="">
-        <div class="title-banner-page">
-            <h3>{{ data.getTitle }}</h3>
-        </div>
-    </div>
-
-    <div class="container">
-        <div class="row">
-            <div class="col-md-12">
-                {% include 'partials/breadcrumb.tpl' %}
-
-                <div class="editor">
-                    {{data.getContent | raw}}
+<section class="container">
+    <div class="page">
+        <div class="col-md-12">
+            <h1 class="typo1">{{ data.getTitle }}</h1>
+            <div class="panel panel-default">
+                <div class="panel-body">
+                     {{ data.getContent | raw }}
                 </div>
-                <section id="relate-product" class="product-concern">
-                    <div class="relate-title title">
-                        <h4>{% lang news_relate = "Tin tức liên quan" %}</h4>
-                    </div>
-                    <div class="row">
-                        <div class="owl-carousel owl-theme list-product" id="owl-list-news-concern">
-                            {% for article in relatedArticles %}
-                                <div class="col-md-3">
-                                    <div class="item-news">
-                                        <a href="{{ article.getItemSlug }}">
-                                            <div class="image">
-                                                <img src="{{ listFiles[article.getId].getImageThumbUrl(263, 156) }}" alt="">
-                                                <div class="date">
-                                                    <p>{{ article.getDate | date("d/m")}}</p>
-                                                    <p>{{ article.getDate [0:4]}}</p>
-                                                </div>
-                                            </div>
-                                        </a>
-                                        <div class="item-content-news">
-                                            <a href="{{ article.getItemSlug }}"><h4>{{ article.getTitle }}</h4></a>
-                                            <p>{{ article.getIntro [0:70]}}...</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </section>
             </div>
-        </div>
-    </div>
-</section>
+
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h4>{% lang news_relate = "Tin tức liên quan" %}</h4>
+                </div>
+                <div class="panel-body">
+                {% for article in relatedArticles %}
+                    <div class="col-lg-3 col-md-3 col-sm-6 news-item">
+                        <div class="thumbnail">
+                            <a href="{{ article.getItemSlug }}" title="{{ article.getTitle }}">
+                                <img src="{{ listFiles[article.getId].getImageThumbUrl(300, 200) }}" alt="{{ article.getTitle }}" class="img-responsive">
+                            </a>
+                        </div>
+                        <h2 class="news-title">
+                            <a href="{{ article.getItemSlug }}" title="{{ article.getTitle }}">
+                                {{ article.getTitle }}
+                            </a>
+                        </h2>
+                    </div>
+                    {{ loop.index % 4 ? '' : '<div class="clearfix visible-lg-block visible-md-block"></div>' }}
+                    {{ loop.index % 2 ? '' : '<div class="clearfix visible-sm-block"></div>' }}
+                {% endfor %}
+                </div><!-- .panel-body -->
+            </div><!-- .panel.panel-default -->
+        </div><!-- .col-md-12 -->
+    </div><!-- .page -->
+</section><!-- .container -->
 {% endblock %}
 {% block custom_js %}
 {% endblock custom_js %}

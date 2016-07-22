@@ -5,49 +5,29 @@
 {% endblock custom_css %}
 
 {% block body %}
-
-<section id="main-page">
-	<div class="banner-page">
-		<img src="{{ PUBLIC_ASSETS_URL }}img/banner-page.png" alt="">
-		<div class="title-banner-page">
-			<h3>{{ LANG.t('news_title_index',' Tin tức ') }}</h3>
-		</div>
-	</div>
-
-	<div class="container main-content-product">
-		<div class="main-news">
-			<div class="row">
-				{% include 'partials/breadcrumb.tpl' %}
-				<div id="wraper-news">
-					{% for article in articles %}
-						<div class="col-md-3">
-							<div class="item-news">
-								<a href="{{ article.getItemSlug }}" title="{{ article.getTitle }}">
-									<div class="image">
-										<img src="{{ listFiles[article.getId].getImageThumbUrl(263, 156) }}" alt="{{ article.getTitle }}">
-										<div class="date">
-											<p>{{ article.getDate | date("d/m")}}</p>
-											<p>{{ article.getDate [0:4]}}</p>
-										</div>
-									</div>
-								</a>
-								<div class="item-content-news">
-									<a href="{{ article.getItemSlug }}"><h4>{{ article.getTitle }}</h4></a>
-									<p>{{ article.getIntro [0:70]}}...</p>
-								</div>
-							</div>
-						</div>
-					{% endfor %}
-
+<section class="container">
+    <div class="page">
+		<h1 class="typo1">{{ LANG.t('news_title_index','Tin tức') }}</h1>
+		{% for article in articles %}
+			<div class="col-lg-3 col-md-3 col-sm-6 news-item">
+				<div class="thumbnail">
+					<a href="{{ article.getItemSlug }}" title="{{ article.getTitle }}">
+						<img src="{{ listFiles[article.getId].getImageThumbUrl(300, 200) }}" alt="{{ article.getTitle }}" class="img-responsive">
+					</a>
 				</div>
-				<div class="col-md-12">
-					{% include "partials/paging.tpl" %}
-				</div>
+				<h2 class="news-title">
+					<a href="{{ article.getItemSlug }}" title="{{ article.getTitle }}">
+						{{ article.getTitle }}
+					</a>
+				</h2>
 			</div>
-		</div>
-	</div>
-
-</section>
+			{{ loop.index % 4 ? '' : '<div class="clearfix visible-lg-block visible-md-block"></div>' }}
+            {{ loop.index % 2 ? '' : '<div class="clearfix visible-sm-block"></div>' }}
+		{% endfor %}
+		<div class="clearfix"></div>
+		{% include "partials/paging.tpl" %}
+	</div><!-- .page -->
+</section><!-- .container -->
 
 {% endblock %}
 
