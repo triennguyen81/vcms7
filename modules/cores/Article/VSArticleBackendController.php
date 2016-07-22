@@ -113,8 +113,8 @@ class VSArticleBackendController extends VSControllerBackend
             $articleId = $this->model->add($data);
 
             if ($articleId) {
-                if ($listFileIds = $this->request->post('hd_file_' . VSRequest::vs(0) . '_ids')) {
-                    VSFile::getInstance()->addData($listFileIds, 'article', $articleId);
+                if ($listFileIds = $this->request->post('hd_file_Article_ids')) {
+                    VSFile::getInstance()->addData($listFileIds, 'Article', $articleId);
                 }
 
             }
@@ -186,7 +186,7 @@ class VSArticleBackendController extends VSControllerBackend
                 'categories' => $categories,
                 'data'       => $data,
                 'edit'       => true,
-                'listFiles'  => VSFile::getInstance()->getDataByListIds('article', $id),
+                'listFiles'  => VSFile::getInstance()->getDataByListIds('Article', $id),
             );
             $this->view->renderWithFile('Article/form', $arrData, $id);
         } catch (VSException $e) {
@@ -234,8 +234,8 @@ class VSArticleBackendController extends VSControllerBackend
             $this->model->edit($id, $data);
 
             if ($id) {
-                if ($listFileIds = $this->request->post('hd_file_' . VSRequest::vs(0) . '_ids')) {
-                    VSFile::getInstance()->addData($listFileIds, 'article', $id);
+                if ($listFileIds = $this->request->post('hd_file_Article_ids')) {
+                    VSFile::getInstance()->addData($listFileIds, 'Article', $id);
                 }
 
                 if (VSModule::checkInstall('product')) {
@@ -251,13 +251,13 @@ class VSArticleBackendController extends VSControllerBackend
             VSRedirect::to('article' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->render('Article/form', array(
+            $this->view->renderWithFile('Article/form', array(
                 'data'       => $data,
                 'list'       => $list,
                 'categories' => $categories,
                 'paging'     => $paging,
                 'edit'       => true,
-            ));
+            ), $id);
         }
     }
 }

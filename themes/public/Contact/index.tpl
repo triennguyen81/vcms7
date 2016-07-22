@@ -8,7 +8,7 @@
 	<div class="container">
 		<h1>{{ LANG.t('contact_title', 'Liên hệ') }}</h1>
 
-		<div class="maps-contact" id="map_canvas"></div>
+		<div id="contact-map"></div>
 
 		<div class="form-contact">
 			<div class="row">
@@ -30,34 +30,35 @@
 				<div class="col-md-6">
                     <form action="{{ BASE_URL }}contact"  method="post" class="form">
 						<div class="form-group">
-							<input required name="contacts_name" class="form-control" type="text" value="{{ contact.getName }}" placeholder="Tên" />
-							<span><i class="fa fa-user"></i></span>
+							<label><i class="fa fa-user"></i> {% lang contact_label_name = 'Họ tên' %}</label>
+							<input required name="contacts_name" class="form-control" type="text" value="{{ contact.getName }}" />
 						</div>
 						<div class="form-group">
-							<input required name="contacts_email" class="form-control" type="email" value="{{ contact.getEmail }}" placeholder="Email" />
-							<span><i class="fa fa-envelope"></i></span>
+							<label><i class="fa fa-envelope"></i> {% lang contact_label_email = 'Email' %}</label>
+							<input required name="contacts_email" class="form-control" type="email" value="{{ contact.getEmail }}" />
 						</div>
 						<div class="form-group">
-							<input required name="contacts_title" class="form-control" type="text" value="{{ contact.getTitle }}" placeholder="Tiêu đề thông điệp" />
-							<span><i class="fa fa-file-o" aria-hidden="true"></i></span>
+							<label><i class="fa fa-file-o"></i> {% lang contact_label_subject = 'Tiêu đề' %}</label>
+							<input required name="contacts_title" class="form-control" type="text" value="{{ contact.getTitle }}" />
 						</div>
 						<div class="form-group">
-							<textarea required name="contacts_content" class="form-control" placeholder="Nội dung thông điệp">{{ contact.getContent }}</textarea>
-							<span><i class="fa fa-comments"></i></span>
+							<label><i class="fa fa-comments"></i> {% lang contact_label_content = 'Nội dung' %}</label>
+							<textarea required name="contacts_content" class="form-control">{{ contact.getContent }}</textarea>
 						</div>
 						<div class="row">
 							<div class="form-group col-md-6 col-sm-6">
 								<div id="img_cap">
 									<img src="{{ captcha }}" alt="Mã chống spam">
 								</div>
-								<a id="reload">Tạo mới</a>
+								<a id="reload">{% lang contact_reload_captcha = 'Tạo mã chống spam mới' %}</a>
 							</div>
 							<div class="form-group col-md-6 col-sm-6">
-								<input required class="form-control" name="contacts_code" type="text" placeholder="Mã bảo mật"/>
+								<label><i class="fa fa-comments"></i> {% lang contact_captcha = 'Mã chống spam' %}</label>
+								<input required class="form-control" name="contacts_code" type="text"/>
 							</div>
 						</div>
 						<div class="form-group">
-							<button type="submit" class="btn btn-default">Gửi</button>
+							<button type="submit" class="btn btn-primary"><i class="fa fa-send"></i> Gửi</button>
 						</div>
 					</form>
 				</div>
@@ -97,7 +98,7 @@ function initMap() {
 		navigationControl: true,
 		mapTypeId: google.maps.MapTypeId.ROADMAP
     };
-    map = new google.maps.Map(document.getElementById("map_canvas"), myOptions);
+    map = new google.maps.Map(document.getElementById("contact-map"), myOptions);
     if (geocoder) {
 		geocoder.geocode( { 'address': address}, function(results, status) {
         if (status == google.maps.GeocoderStatus.OK) {

@@ -74,8 +74,8 @@
                         </select>
                     </div>
                 {% endif %}
-                <div class="col-md-12">
-                    <div class="form-group">
+                <div class="row">
+                    <div class="col-md-12 form-group">
                         <label for="articles_content">{% lang article_content = 'Nội dung' %}</label>
                         <textarea rows="3" class="form-control vcms-rte" id="articles_content" name="articles_content" placeholder="">{{ data.getContent }}</textarea>
                     </div>

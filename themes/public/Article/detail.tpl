@@ -2,15 +2,12 @@
 {% block custom_css %}
 {% endblock custom_css %}
 {% block body %}
-<section id="main-page">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-4">      
-                <img class="img-responsive" src="{{PUBLIC_ASSETS_URL}}img/about.jpg">
-                <p>{{ data.getIntro }}</p>
-            </div>
-            <div class="col-md-8">              
-                <div class="editor">
+<section class="container">
+    <div class="page">
+        <div class="col-md-12">
+            <h1 class="typo1">{{ data.getTitle }}</h1>
+            <div class="panel panel-default">
+                <div class="panel-body">
                      {{ data.getContent | raw }}
                 </div>
             </div>

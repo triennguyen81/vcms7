@@ -34,7 +34,7 @@
 			</div><!-- .row -->
 
 			<ul id="list_file_input" class="list-group no-padding" style="margin: 5px 0"></ul>
-			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t(REQUEST.vs(0) ~ '_start_upload',"Start upload") }}</button>
+			<button id="start_upload" class="btn btn-primary" style="display: none">{{ LANG.t('file_start_upload',"Bắt đầu tải file") }}</button>
 		</div><!-- .box-header -->
 	</div><!-- .box -->
 

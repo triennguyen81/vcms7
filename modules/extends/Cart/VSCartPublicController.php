@@ -34,7 +34,7 @@ class VSCartPublicController extends VSControllerPublic
         $cartTotalPrice  = 0;
 
         foreach ($cart as $productId => $productAmount) {
-            $cartTotalPrice += ($listProduct[$productId]->getPrice() * $productAmount);
+            $cartTotalPrice += ($listProduct[$productId]->getSalesPrice() * $productAmount);
         }
 
         $this->view->make(array(
@@ -120,14 +120,14 @@ class VSCartPublicController extends VSControllerPublic
         VSRedirect::to(VSRequest::referrer());
     }
 
-    public function postUpdateAmount()
+    public function postUpdate()
     {
         $postData = $this->request->post();
 
-        if (isset($postData['hd_product_id']) && !empty($postData['hd_product_id'])) {
+        if (isset($postData['btn-update-amount'])) {
             $cart = VSCart::get();
 
-            foreach ($postData['hd_product_id'] as $k => $productId) {
+            foreach ($postData['amount_product_ids'] as $k => $productId) {
                 if (isset($postData['product_amount'][$k]) && empty($postData['product_amount'][$k])) {
                     $postData['product_amount'][$k] = 1;
                 }
@@ -140,6 +140,22 @@ class VSCartPublicController extends VSControllerPublic
             VSCart::set($cart);
 
             $this->setMessage($this->lang->t('cart_update_product_amount_success', "Cập nhập số lượng sản phẩm trong giỏ hàng thành công."));
+        }
+
+        if (isset($postData['btn-remove']) && isset($postData['product_ids'])) {
+            $cart = VSCart::get();
+
+            foreach ($postData['product_ids'] as $productId) {
+                if (array_key_exists($productId, $cart)) {
+                    unset($cart[$productId]);
+                }
+            }
+
+            if (!empty($cart)) {
+                $this->setMessage($this->lang->t('cart_remove_product_success', 'Xóa sản phẩm khỏi giỏ hàng thành công.'));
+            }
+
+            VSCart::set($cart);
         }
 
         VSRedirect::to(VSRequest::vs(0));

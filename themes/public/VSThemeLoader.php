@@ -114,8 +114,11 @@ class VSThemeLoader
 
     private function __initAboutIndex($controller)
     {
-        $item = $this->modelArticle->getFirst(VSRequest::vs(0));
-        VSRedirect::r301(VSRequest::vs(0) . '/detail/' . $item->getId());
+        if ($item = $this->modelArticle->getFirst(VSRequest::vs(0))) {
+            VSRedirect::r301(VSRequest::vs(0) . '/detail/' . $item->getId());
+        }
+
+        VSRedirect::to('/');
     }
 
     public function index($controller)
