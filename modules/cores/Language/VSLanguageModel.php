@@ -1,8 +1,12 @@
 <?php
 /**
  * Class VSLanguageModel
+ * @category Module
+ * @package Language
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSLanguageModel extends VSLanguage
 {
     protected $_tableName  = TABLE_PREFIX . 'languages';
@@ -60,6 +64,14 @@ class VSLanguageModel extends VSLanguage
         return $this->_langItemModel->deleteItem($langItemKey,$langType,$language);
     }
 
+    /**
+     * Saving language item
+     * @param  [type] $langItemKey   - Key of item to save.
+     * @param  [type] $langItemValue - Value to save.
+     * @param  integer $languageId    - Id of language to save.
+     * @param  string $langType      - Admin or public type.
+     * @return boolean                Result true or fail.
+     */
     public function saveItem($langItemKey, $langItemValue,$languageId, $langType) {
         $language = $this->getItem($languageId);
 

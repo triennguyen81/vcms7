@@ -54,7 +54,7 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('languages_id')->setTinyInt(3)->notNull()->unsigned()->addComment('Id language')
         // ->addColumn('module_class')->setVarchar(32)->notNull()->addComment('Module class')
             ->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm lang items')
-            ->addColumn('type')->setTinyInt(4)->defaultValue(1)->notNull()->addComment('Loại lang items (0: admin | 1: both | 2: public)')
+            ->addColumn('type')->setTinyInt(4)->defaultValue(1)->notNull()->addComment('Loại lang items (0: admin | 1: public)')
             ->addColumn('key')->setVarchar(255)->notNull()->addComment('Key lang items')
             ->addColumn('value')->setText()->addComment('Giá trị lang items')
             ->addColumn('created_at')->setDateTime()->notNull()

@@ -829,4 +829,3 @@ class VSString implements VSInterfaceLibrary
         return $ipaddress;
     }
 }
-

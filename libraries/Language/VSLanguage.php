@@ -1,9 +1,12 @@
 <?php
 /**
  * Class VSLanguage
- * @author BabyWolf (Tony Nguyen)
+ * @category Library
+ * @package Language
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSLanguage extends VSModelBackend
 {
     const DEFAULT_LANGUAGE = 'vi';
