@@ -113,10 +113,9 @@ class VSArticleBackendController extends VSControllerBackend
             $articleId = $this->model->add($data);
 
             if ($articleId) {
-                if ($listFileIds = $this->request->post('hd_file_Article_ids')) {
-                    VSFile::getInstance()->addData($listFileIds, 'Article', $articleId);
+                if ($listFileIds = $this->request->post('hd_file_article_ids')) {
+                    VSFile::getInstance()->addData($listFileIds, 'article', $articleId);
                 }
-
             }
 
             $msg = $this->lang->t('article_add_success', "Thêm Bài viết mới thành công!");
@@ -186,7 +185,7 @@ class VSArticleBackendController extends VSControllerBackend
                 'categories' => $categories,
                 'data'       => $data,
                 'edit'       => true,
-                'listFiles'  => VSFile::getInstance()->getDataByListIds('Article', $id),
+                'listFiles'  => VSFile::getInstance()->getDataByListIds('article', $id),
             );
             $this->view->renderWithFile('Article/form', $arrData, $id);
         } catch (VSException $e) {
@@ -234,8 +233,8 @@ class VSArticleBackendController extends VSControllerBackend
             $this->model->edit($id, $data);
 
             if ($id) {
-                if ($listFileIds = $this->request->post('hd_file_Article_ids')) {
-                    VSFile::getInstance()->addData($listFileIds, 'Article', $id);
+                if ($listFileIds = $this->request->post('hd_file_article_ids')) {
+                    VSFile::getInstance()->addData($listFileIds, 'article', $id);
                 }
 
                 if (VSModule::checkInstall('product')) {

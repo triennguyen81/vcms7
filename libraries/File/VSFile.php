@@ -323,10 +323,10 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             }
 
             $order = $representative = 1;
-            if (VSRequest::post("file_title_$fid")) {
-                $order = VSRequest::post("file_title_$fid");
+            if (VSRequest::post("file_{$objectType}_order_$fid")) {
+                $order = VSRequest::post("file_{$objectType}_order_$fid");
             }
-            if (VSRequest::post("file_" . $objectType . "_representative") == $fid) {
+            if (VSRequest::post("file_{$objectType}_representative") == $fid) {
                 $representative = 2;
             }
 

@@ -213,7 +213,7 @@ class VSView
     public function renderWithFile($viewFile, $viewData = array(), $objectItemId = '', $objectType = '', $fileType = 'image', $settingGroup = '', $echo = true)
     {
         if (empty($objectType)) {
-            $objectType = VSVirtual::getInstance()->revertPath(VSRequest::vs(0));
+            $objectType = strtolower(VSVirtual::getInstance()->revertPath(VSRequest::vs(0)));
         }
 
         if (empty($settingGroup)) {
