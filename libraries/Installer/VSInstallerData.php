@@ -626,8 +626,9 @@ class VSInstallerData
         // Getting tables
         $tables = array();
         foreach ($this->__tables as $version) {
-            $tables = array_merge($version, $tables);
+            $tables = array_merge($tables,$version);
         }
+        
         // Remove duplicate tables
         $tables = array_unique($tables);
 

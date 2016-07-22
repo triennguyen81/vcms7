@@ -1,8 +1,12 @@
 <?php
 /**
  * Class VSAdminModel
+ * @category Module
+ * @package Admin
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSAdminModel extends VSAdmin
 {
     protected $_email       = 'admin_email';

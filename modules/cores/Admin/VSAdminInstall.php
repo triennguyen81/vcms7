@@ -1,8 +1,12 @@
 <?php
 /**
  * Class VSAdminInstall
+ * @category Module
+ * @package Admin
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSAdminInstall extends VSInstaller implements VSInstallerInterface
 {
     private static $__instance = null;
@@ -79,6 +83,6 @@ class VSAdminInstall extends VSInstaller implements VSInstallerInterface
     }
 
     public function createData() {
-        
+
     }
 }
