@@ -10,7 +10,6 @@ class VCMSInstallController
 {
     private static $__instance = null;
     private $__pdo             = null;
-    private $__version         = "7.0";
     private $__modules         = array();
     private $__loadedInstaller = array();
 
@@ -27,6 +26,10 @@ class VCMSInstallController
         return self::$__instance;
     }
 
+    /**
+     * Set a message to notify.
+     * @param  string $msg - Message wanted to set.
+     */
     public function setMessage($msg = "")
     {
         if (empty($msg)) {
@@ -42,6 +45,10 @@ class VCMSInstallController
         VSSessionFlash::set('message', $storedMsgs);
     }
 
+    /**
+     * Set error message to session.
+     * @param  mixed $errorMsgs - array or string of message want to set.
+     */
     public function setErrors($errorMsgs = null)
     {
         if (empty($errorMsgs)) {
@@ -70,7 +77,7 @@ class VCMSInstallController
 
         $this->view->addGlobal('INSTALL_THEME_URL', BASE_URL . 'install/Themes/');
         $this->view->addGlobal('INSTALL_URL', INSTALL_URL);
-        $this->view->addGlobal('VERSION', $this->__version);
+        $this->view->addGlobal('VERSION', VERSION);
     }
 
     public function start()
@@ -218,10 +225,12 @@ class VCMSInstallController
 
     private function __createTableSchema($installer)
     {
+        $isError = false;
         $installer->start();
         if (!$installer->install()) {
             $installer->back();
-            $this->setErrors($installer->getErrors());
+            $errors = array_merge(array("MODULE BỊ LỖI: ".$installer->getClass()),$installer->getErrors());
+            $this->setErrors($errors);
             return false;
         }
 
@@ -262,8 +271,10 @@ class VCMSInstallController
 
     /**
      * Sort module list to priority to module has no dependencies first.
+     * Modules with dependecies must be at position after modules it depend on.
+     * @param  array $checkedModules - List of checked modules.
      */
-    private function __sortModules($checkedModules)
+    private function __sortModules($checkedModules = array())
     {
         foreach ($checkedModules as $moduleName) {
             $installer      = VSInstaller::getInstance()->load($moduleName);
@@ -409,7 +420,7 @@ class VCMSInstallController
         foreach ($coreInstaller as $installer) {
             $result = $this->__createTableSchema($installer);
             if ($result === false) {
-                $this->redirect('install');
+                $this->redirect('module');
             }
         }
 
