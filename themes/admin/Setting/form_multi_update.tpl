@@ -19,18 +19,11 @@
                         <div class="input-group-addon">
                             <input name="list_setting_ids[]" class="minimal chk_setting_item" type="checkbox" value="{{ s.settings_id }}">
                         </div>
-                        {% if s.settings_field_type in ['number', 'text'] %}
+                        {% if s.settings_field_type in ['number', 'text', 'image'] %}
                             <input id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
                         {% endif %}
                         {% if s.settings_field_type in ['textarea', 'rte'] %}
                             <textarea id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">{{ s.settings_value }}</textarea>
-                        {% endif %}
-                        {% if s.settings_field_type == 'image' %}
-                            <div class="input-group-btn pull-left">
-                                <a href="{{ REQUEST.r }}file/popup/image/Setting/{{ s.settings_id }}" class="btn btn-default" data-popup="vsbox" data-type="iframe">
-                                    <i class="fa fa-image"></i>
-                                </a>
-                            </div>
                         {% endif %}
                         {% if s.settings_field_type == 'boolean' %}
                             <select id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">

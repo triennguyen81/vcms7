@@ -45,7 +45,7 @@
                 </div>
                 <div class="cart box_1">
                     <h3>
-                        <span class="badge">{{ CART | length }}</span>
+                        <span id="count-cart" class="badge">{{ CART | length }}</span>
                         <img src="{{ PUBLIC_ASSETS_URL }}img/cart.png" alt="{% lang cart_title = 'Giỏ hàng' %}"/>
                     </h3>
                     <p>

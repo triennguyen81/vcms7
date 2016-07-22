@@ -54,7 +54,7 @@
                             {% if product.getBasePrice %}
                                 <h4 class="base">{{ product.getBasePrice | number_format }}<i>{% lang global_currency_default = 'đ' %}</i></h4>
                             {% endif %}
-                            <a href="#" class="add-cart" title="{% lang cart_label_add = 'Mua hàng' %}">
+                            <a href="#" class="add-cart" title="{% lang cart_label_add = 'Mua hàng' %}" data-product-id="{{ product.getId }}">
                                 {% lang cart_label_add = 'Mua hàng' %}
                             </a>
                         </div>

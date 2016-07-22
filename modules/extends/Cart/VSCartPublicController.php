@@ -48,13 +48,22 @@ class VSCartPublicController extends VSControllerPublic
     public function add()
     {
         $productId = intval(VSRequest::vs(2));
+        $result    = array('error_msg' => '', 'success_msg' => '');
 
         try {
             $product = $this->modelProduct->getItem($productId);
         } catch (VSException $e) {
             VSDebug::logError($e->message());
-            $this->setErrors($this->lang->t('cart_add_product_fail', 'Thêm sản phẩm vào giỏ hàng thất bại.'));
-            VSRedirect::to(VSRequest::referrer());
+            $errorMsg = $this->lang->t('cart_add_product_fail', 'Thêm sản phẩm vào giỏ hàng thất bại.');
+
+            if (VSRequest::get('ajax')) {
+                $result['error_msg'] = $errorMsg;
+                VSJson::response($result);
+                return;
+            } else {
+                $this->setErrors($errorMsg);
+                VSRedirect::to(VSRequest::referrer());
+            }
         }
 
         $amount = VSRequest::vs(3) ? intval(VSRequest::vs(3)) : 1;
@@ -68,12 +77,20 @@ class VSCartPublicController extends VSControllerPublic
 
         VSCart::set($cart);
 
-        if ($amount == 1) {
+        if (!VSRequest::vs(3) && !VSRequest::get('ajax')) {
             VSRedirect::to(VSRequest::vs(0));
         }
 
-        $this->setMessage($this->lang->t('cart_add_product_success', 'Thêm sản phẩm vào giỏ hàng thành công.'));
-        VSRedirect::to(VSRequest::referrer());
+        $successMsg = $this->lang->t('cart_add_product_success', 'Thêm sản phẩm vào giỏ hàng thành công.');
+
+        if (VSRequest::get('ajax')) {
+            $result['success_msg'] = $successMsg;
+            $result['count']       = count($cart);
+            VSJson::response($result);
+        } else {
+            $this->setMessage($successMsg);
+            VSRedirect::to(VSRequest::referrer());
+        }
     }
 
     public function remove()

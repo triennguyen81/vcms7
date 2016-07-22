@@ -17,5 +17,32 @@ $(document).ready(function() {
     });
 
     $('#main-menu').smartmenus();
+
+    $('.add-cart').click(function(e){
+        e.preventDefault();
+
+        var productId = $(this).data('productId');
+        var request = $.ajax({
+            url: "{{ BASE_URL }}cart/add/" + productId,
+            data: {
+                ajax : 1
+            }
+        });
+
+        request.done(function(data) {
+            if (data.error_msg == '') {
+                if (data.success_msg != '') {
+                    $('#count-cart').html(data.count);
+                    swal('{% lang global_success = "Thành công" %}', data.success_msg, 'success');
+                }
+            } else {
+                swal('{% lang global_error = "Lỗi" %}', data.error_msg, 'error');
+            }
+        });
+
+        request.fail(function( jqXHR, textStatus ) {
+            swal('{% lang global_error = "Lỗi" %}', "Request failed: " + textStatus, 'error');
+        });
+    });
 });
 </script>
