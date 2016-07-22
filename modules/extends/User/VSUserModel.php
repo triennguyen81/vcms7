@@ -85,7 +85,13 @@ class VSUserModel extends VSModelBackend
             return false;
         }
 
-        return $this->getItem($userId);
+        try {
+            return $this->getItem($userId);
+        } catch (VSException $e) {
+            VSDebug::logError('Get user logined error: ' . $e->message());
+            VSSession::forget($this->_primaryKey);
+            return false;
+        }
     }
 
     public function removeLogined()

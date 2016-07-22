@@ -26,7 +26,7 @@
 					<span>{% lang global_email = 'Email' %}</span>
 					<input type="text" name="email">
 					<span>{% lang user_password = 'Mật khẩu' %}</span>
-					<input type="text" name="password">
+					<input type="password" name="password">
 					<div class="word-in">
 				  		<a class="forgot" href="#">{% lang user_forgot_password = 'Quên mật khẩu?' %}</a>
 				 		<input type="submit" value="{% lang global_label_login = 'Đăng nhập' %}">
