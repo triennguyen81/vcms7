@@ -134,8 +134,8 @@ class VSAdminmenuModel extends VSModelBackend
             );
         }
 
-        if($menuItem->getParentId() > 0) {
-            $this->__deleteChildren($menuItem->getParentId());
+        if($menuItem->getParentId() == 0) {
+            $this->__deleteChildren($menuItem->getId());
         }
         unset($this->_items[$menuItem->getId()]);
 

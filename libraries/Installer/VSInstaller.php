@@ -16,7 +16,6 @@
      private static $__instance = null;
      protected $_installerData = null;
 
-     private $__menuName = "";
      private $__menuItems = array();
      private $__loadedClass = array();
 
