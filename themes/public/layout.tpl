@@ -26,6 +26,8 @@
     <body>
         {% include 'partials/header.tpl' %}
 
+        {% include 'partials/breadcrumb.tpl' %}
+
         {% block body %}{% endblock %}
 
         {% include 'partials/footer.tpl' %}

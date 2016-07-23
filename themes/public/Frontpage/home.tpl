@@ -10,7 +10,7 @@
 {% block body %}
 <div class="banner">
     <div class="col-sm-3 banner-mat">
-        <img class="img-responsive" src="{{ PUBLIC_ASSETS_URL }}img/ba1.jpg" alt="">
+        <img class="img-responsive" src="{{ PUBLIC_ASSETS_URL }}img/ba1.jpg" alt="{% lang home_banner_left = 'Banner quảng cáo bên trái' %}">
     </div>
     <div class="col-sm-6 matter-banner">
         <div class="slider">
@@ -26,7 +26,7 @@
         </div>
     </div>
     <div class="col-sm-3 banner-mat">
-        <img class="img-responsive" src="{{ PUBLIC_ASSETS_URL }}img/ba.jpg" alt="">
+        <img class="img-responsive" src="{{ PUBLIC_ASSETS_URL }}img/ba.jpg" alt="{% lang home_banner_left = 'Banner quảng cáo bên phải' %}">
     </div>
     <div class="clearfix"></div>
 </div><!-- .banner -->

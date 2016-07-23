@@ -45,7 +45,7 @@ class VSArticlePublicController extends VSControllerPublic
         }*/
 
         $rootCate     = reset($categories);
-        $listArticles = $this->model->getByCategory(array($rootCate->getId()), VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 8));
+        $listArticles = $this->model->getByCategory(array($rootCate->getId()), VSSetting::s(VSRequest::vs(0) . '_public_index_limit', 8));
         $listFiles    = VSFile::getInstance()->getRepresentative('article', array_keys($listArticles));
 
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Bài viết'));
@@ -65,7 +65,7 @@ class VSArticlePublicController extends VSControllerPublic
     {
         $id        = intval($this->request->vs(2));
         $category  = $this->categoryModel->getItem($id);
-        $articles  = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_category_public_limit', 8));
+        $articles  = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_public_category_limit', 8));
         $listFiles = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
 
         $this->view->setTitle($category->getTitle());

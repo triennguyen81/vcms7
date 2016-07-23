@@ -25,7 +25,8 @@
             {{ loop.index % 2 ? '' : '<div class="clearfix visible-sm-block"></div>' }}
 		{% endfor %}
 		<div class="clearfix"></div>
-		{% include "partials/paging.tpl" %}
+
+		<div class="col-md-12">{% include "partials/paging.tpl" %}</div>
 	</div><!-- .page -->
 </section><!-- .container -->
 

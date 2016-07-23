@@ -17,7 +17,8 @@ class VSContactPublicController extends VSControllerPublic
 
     public function index()
     {
-        $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), VSRequest::vs(0));
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), $link);
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . "_public_title"));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_public_title_tag"));
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Liên hệ'));

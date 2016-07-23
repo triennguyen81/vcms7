@@ -1,4 +1,5 @@
-<section id="breadcrumb">
+{% if BREADCRUMB is not empty %}
+<section id="breadcrumb" class="container">
 	<ul class="breadcrumb">
 		<li>
 			<a href="{{ BASE_URL }}" title="{% lang home_page_link_title = 'Trang chủ' %}">
@@ -21,3 +22,4 @@
 	</ul>
 	<div class="clearfix"></div>
 </section><!-- #breadcrumb -->
+{% endif %}

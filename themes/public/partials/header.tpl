@@ -79,11 +79,14 @@
 
             <div id="small-dialog" class="mfp-hide">
                 <div class="search-top">
-                    <div class="login">
-                        <input type="submit" value="">
-                        <input type="text" value="Tìm sản phẩm ..." onfocus="this.value = '';" onblur="if (this.value == '') {this.value = '';}">
-                    </div>
-                    <p>điện thoại, laptop, iphone, ...</p>
+                    <h3>{% lang product_search_title = 'Tìm sản phẩm' %}</h3>
+                    <form class="form-search" method="post" action="{{ BASE_URL }}product/search">
+                        <div class="login">
+                            <input type="submit" value="" title="{% lang product_search_title = 'Tìm sản phẩm' %}">
+                            <input name="kw" type="text" value="{{ productSearchKeyword }}">
+                        </div>
+                        <p>{% lang global_product_search_keyword = 'điện thoại, laptop, iphone, ...' %}</p>
+                    </form>
                 </div>
             </div><!-- #small-dialog -->
         </div><!-- .head-top -->
