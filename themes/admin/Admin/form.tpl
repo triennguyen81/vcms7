@@ -14,33 +14,57 @@
             <div class="modal-body">
                   <div class="box">
                     <div class="box-body">
-                        <div class="form-group">
-                            <label for="admin_email">{% lang admin_email = 'Email' %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small></label>
-                            <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.getEmail }}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="admin_email">{% lang admin_email = 'Email' %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small></label>
+                                    <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.getEmail }}">
+                                    <p class="help-block">Nhập vào đúng địa chỉ email để thuận tiện cho việc lấy lại mật khẩu.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="admin_languages_id">{% lang admin_language = 'Ngôn ngữ' %}</label>
+                                    <select style="width: 100%" class="form-control select2" name="admin_languages_id">
+                                        {% for language in languages %}
+                                        <option value="{{ language.getId }}"{% if language.getId == data.getLanguagesId %} selected{% endif %}>{{ language.getNative }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <p class="help-block">Ngôn ngữ sử dụng khi quản trị hệ thống.</p>
+                                </div>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="admin_languages_id">{% lang admin_language = 'Ngôn ngữ sử dụng' %}</label>
-                            <select style="width: 100%" class="form-control select2" name="admin_languages_id">
-                                {% for language in languages %}
-                                <option value="{{ language.getId }}"{% if language.getId == data.getLanguagesId %} selected{% endif %}>{{ language.getNative }}</option>
-                                {% endfor %}
-                            </select>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="admin_first_name">{% lang admin_first_name = 'Tên' %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small></label>
+                                    <input type="text" class="form-control" id="admin_first_name" name="admin_first_name" placeholder="" value="{{ data.getFirstName }}" required>
+                                    <p class="help-block">Tên của bạn. Ví dụ: Tony.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="admin_last_name">{% lang admin_last_name = 'Họ' %}</label>
+                                    <input type="text" class="form-control" id="admin_last_name" name="admin_last_name" placeholder="" value="{{ data.getLastName }}">
+                                    <p class="help-block">Họ và chữ lót. Ví dụ: Nguyễn Văn.</p>
+                                </div>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="admin_password">{% lang admin_password = 'Mật khẩu' %}{% if not edit %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
-                            <input type="password" class="form-control" id="admin_password" name="admin_password" placeholder="">
-                        </div>
-                        <div class="form-group">
-                            <label for="admin_confirm_password">{% lang admin_confirm_password = 'Nhập lại Mật khẩu' %}{% if not edit %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
-                            <input type="password" class="form-control" id="admin_confirm_password" name="admin_confirm_password" placeholder="">
-                        </div>
-                        <div class="form-group">
-                            <label for="admin_first_name">{% lang admin_first_name = 'Tên' %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small></label>
-                            <input type="text" class="form-control" id="admin_first_name" name="admin_first_name" placeholder="" value="{{ data.getFirstName }}" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="admin_last_name">{% lang admin_last_name = 'Họ' %}</label>
-                            <input type="text" class="form-control" id="admin_last_name" name="admin_last_name" placeholder="" value="{{ data.getLastName }}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="admin_password">{% lang admin_password = 'Mật khẩu' %}{% if not edit %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
+                                    <input type="password" class="form-control" id="admin_password" name="admin_password" placeholder="">
+                                    <p class="help-block">Tối thiểu 6 ký tự.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="admin_confirm_password">{% lang admin_confirm_password = 'Nhập lại Mật khẩu' %}{% if not edit %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
+                                    <input type="password" class="form-control" id="admin_confirm_password" name="admin_confirm_password" placeholder="">
+                                    <p class="help-block">Nhập mật khẩu bạn đã nhập trước đó.</p>
+                                </div>
+                            </div>
                         </div>
                         {% if groups %}
                         <div class="form-group">
@@ -50,6 +74,7 @@
                                 <option value="{{ group.getId }}"{% if data.isInGroup(group.getId) %} selected{% endif %}>{{ group.getTitle }}</option>
                             {% endfor %}
                             </select>
+                            <p class="help-block">Bấm chọn nhóm cho quản trị viên. Bấm chuột và giữ Shift nếu muốn chọn nhiều nhóm trong cùng một dãy liên tiếp hoặc giữ Ctrl nếu muốn chọn nhóm ở cách nhau.</p>
                         </div>
                         {% endif %}
                         {% if roles %}
@@ -60,6 +85,7 @@
                                 <option value="{{ role.getId }}"{% if data.hasRole(role.getId) %} selected{% endif %}>{{ role.getTitle }}</option>
                             {% endfor %}
                             </select>
+                            <p class="help-block">Bấm chọn nhóm quyền cho quản trị viên. Tính năng tương tự như chọn nhóm quản trị viên.</p>
                         </div>
                         {% endif %}
                         <div class="row">
