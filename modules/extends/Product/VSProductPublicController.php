@@ -41,11 +41,14 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), $link);
 
         if (VSModule::checkInstall('Attribute')) {
-            $attributeModel      = VSModel::getInstance()->load('Attribute');
-            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-            $groupDefault        = $attributeGroupModel->getDefault();
-            $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
-            $this->view->addGlobal('productAttributes', $attributeModel->getByGroupId($groupDefault->getId()));
+            $this->attributeModel        = VSModel::getInstance()->load('Attribute');
+            $this->attributeGroupModel   = VSModel::getInstance()->load($this->attributeModel, 'AttributeGroup');
+            $this->attributeGroupDefault = $this->attributeGroupModel->getDefault();
+            $this->attributeTypes        = $this->attributeModel->getListTypes();
+            $this->attributes            = $this->attributeModel->getByGroupId($this->attributeGroupDefault->getId());
+
+            $this->view->addGlobal('listAttributeTypes', $this->attributeTypes);
+            $this->view->addGlobal('productAttributes', $this->attributes);
         }
     }
 
@@ -119,11 +122,9 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         if (VSModule::checkInstall('Attribute')) {
-            $attributeModel          = VSModel::getInstance()->load('Attribute');
-            $attributeGroupModel     = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-            $attributeItemModel      = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+            $attributeItemModel      = VSModel::getInstance()->load($this->attributeModel, 'AttributeItem');
             $productAttributeItemIds = $attributeItemModel->getIdsByObject($this, $product->getId());
-            $this->view->addGlobal('productAttributeValues', $attributeModel->getValuesByObject($this, $product->getId()));
+            $this->view->addGlobal('productAttributeValues', $this->attributeModel->getValuesByObject($this, $product->getId()));
             $this->view->addGlobal('productAttributeItems', $attributeItemModel->getByIds($productAttributeItemIds));
         }
 
@@ -187,16 +188,76 @@ class VSProductPublicController extends VSControllerPublic
             VSRedirect::to('/');
         }
 
-        $listProduct      = $this->model->search($kw);
-        $listFilesProduct = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
+        $listProduct     = $this->model->search($kw);
+        $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
 
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_search_page_title_tag", 'Tìm sản phẩm'));
         $this->view->addGlobal('productSearchKeyword', $kw);
         $this->view->addNav($this->lang->t('product_search_page_title_tag', 'Tìm sản phẩm'));
         $this->view->addNav($kw);
         $this->view->render('Product/search', array(
+            'listProduct'     => $listProduct,
+            'listProductImgs' => $listProductImgs,
+        ));
+    }
+
+    public function postFilter()
+    {
+        if (!VSModule::checkInstall('Attribute')) {
+            VSRedirect::to('product');
+        }
+
+        $values = array();
+        $items  = array();
+
+        foreach ($this->attributes as $attr) {
+            $attrPost = VSRequest::post('attribute_' . $attr->getId());
+            if (!empty($attrPost) && !is_array($attrPost)) {
+                $values[] = $attrPost;
+            }
+
+            if (!empty($attrPost) && is_array($attrPost)) {
+                $items = array_merge($items, $attrPost);
+            }
+        }
+
+        VSSession::set('product_filter_attribute_values', $values);
+        VSSession::set('product_filter_attribute_items', $items);
+
+        VSRedirect::to('product/filtering');
+    }
+
+    public function filtering()
+    {
+        if (!VSModule::checkInstall('Attribute')) {
+            VSRedirect::to('product');
+        }
+
+        $values = VSSession::get('product_filter_attribute_values');
+        $items  = VSSession::get('product_filter_attribute_items');
+
+        $attributeItemModel = VSModel::getInstance()->load($this->attributeModel, 'AttributeItem');
+        $productIdsValues   = $this->attributeModel->getObjectIdByValues($this, $values);
+        $productIdsItems    = $attributeItemModel->getObjectIdByIds($this, $items);
+        $productIds         = $productIdsValues;
+
+        foreach ($productIdsItems as $v) {
+            if (!in_array($v, $productIdsValues)) {
+                $productIds[] = $v;
+            }
+        }
+
+        $listProduct     = $this->model->getByIds($productIds);
+        $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
+
+        $this->view->addGlobal('filterValues', $values);
+        $this->view->addGlobal('filterItems', $items);
+        $this->view->setTitleTag($this->lang->t('product_filter_title_tag', 'Lọc sản phẩm'));
+        $this->view->addNav($this->lang->t('product_filter_title_tag'));
+        $this->view->render('Product/filter', array(
             'listProduct'      => $listProduct,
-            'listFilesProduct' => $listFilesProduct,
+            'listProductImgs'  => $listProductImgs,
+            'successFilterMsg' => sprintf($this->lang->t('product_filter_success_msg', 'Có %s sản phẩm phù hợp với điều kiện lọc.'), count($listProduct)),
         ));
     }
 }

@@ -44,7 +44,7 @@
 	</ul>
 </div>
 
-<div class="product-bottom">
+{#<div class="product-bottom">
 	<h3 class="cate">Best Sellers</h3>
 	<div class="product-go">
 		<div class="fashion-grid">
@@ -56,21 +56,67 @@
 		</div>
 		<div class="clearfix"> </div>
 	</div>
-</div>
+</div>#}
 
 <div class="tag">
 	<h3 class="cate">{% lang product_property_filter = 'Lọc theo thuộc tính' %}</h3>
 	<div class="tags">
-		<ul>
+		<form action="{{ MODULE_URL }}filter" method="post">
 		{% for attr in productAttributes %}
-			<li>
-				<a href="#" title="{{ attr.getTitle }}">
-					{{ attr.getTitle }}
-				</a>
-			</li>
-			{{ loop.index % 4 ? '' : '<div class="clearfix"></div>' }}
+			{% if listAttributeTypes[attr.getType] in ['list', 'radio', 'checkbox', 'color'] %}
+				<div class="form-group">
+					<label>
+						{{ attr.getTitle }}
+					</label>
+					{% if listAttributeTypes[attr.getType] == 'list' %}
+						<select name="attribute_{{ attr.getId }}" class="form-control">
+						{% for item in attr.getListItems %}
+							<option value="{{ item.getTitle }}"{{ item.getTitle in filterValues ? ' selected="selected"' }}>
+								{{ item.getTitle }}
+							</option>
+						{% endfor %}
+						</select>
+					{% endif %}
+
+					{% if listAttributeTypes[attr.getType] == 'radio' %}
+						{% for item in attr.getListItems %}
+							<div class="radio"{{ loop.first ? ' style="margin-top:0"' }}>
+					            <label class="no-padding">
+					                <input type="radio" name="attribute_{{ attr.getId }}" value="{{ item.getTitle }}" class="minimal"{{ item.getTitle in filterValues ? ' checked="checked"' }} />
+					                {{ item.getTitle }}
+					            </label>
+					        </div>
+				        {% endfor %}
+					{% endif %}
+
+					{% if listAttributeTypes[attr.getType] == 'checkbox' %}
+						{% for item in attr.getListItems %}
+							<div class="checkbox"{{ loop.first ? ' style="margin-top:0"' }}>
+					            <label class="no-padding">
+					                <input type="checkbox" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in filterItems ? ' checked="checked"' }} />
+					                {{ item.getTitle }}
+					            </label>
+					        </div>
+				        {% endfor %}
+					{% endif %}
+
+					{% if listAttributeTypes[attr.getType] == 'color' %}
+						{% for item in attr.getListItems %}
+							<div class="checkbox"{{ loop.first ? ' style="margin-top:0"' }}>
+					            <label class="no-padding">
+					                <input type="checkbox" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in filterItems ? ' checked="checked"' }} />
+					                <span class="badge" style="background:{{ item.getValue }}">&nbsp;</span>
+					                {{ item.getTitle }}
+					            </label>
+					        </div>
+					    {% endfor %}
+					{% endif %}
+				</div><!-- .form-group -->
+			{% endif %}
 		{% endfor %}
-		</ul>
-		<div class="clearfix"></div>
-	</div>
-</div>
+			<div class="form-group">
+				<button class="btn btn-primary">{% lang product_filter = 'Lọc' %}</button>
+			</div>
+		</form>
+	</div><!-- .tags -->
+</div><!-- .tag -->

@@ -79,6 +79,41 @@ class VSAttributeItemModel extends VSModelBackend
         return $data;
     }
 
+    public function getObjectIdByIds($object = '', $items = array())
+    {
+        if (empty($object) || empty($items)) {
+            return array();
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $arrBind    = array();
+        foreach ($items as $v) {
+            $arrBind[] = '?';
+        }
+        array_unshift($items, $moduleName);
+
+        $sql = 'SELECT `' . $this->_fieldDataPrefix . 'object_id` ' .
+        'FROM `' . $this->_tableDataName . '` ' .
+        'WHERE ' . $this->_fieldDataPrefix . 'object_type = ? ' .
+        'AND ' . $this->_fieldDataPrefix . 'item_id IN (' . implode(',', $arrBind) . ')';
+
+        $list = $this->query($sql, $items);
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $data[] = $v[$this->_fieldDataPrefix . 'object_id'];
+        }
+
+        return $data;
+    }
+
     public function addData($list = array(), $attributeId)
     {
         if (empty($list) || empty($attributeId)) {
