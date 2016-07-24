@@ -22,6 +22,7 @@ $(document).ready(function() {
         e.preventDefault();
 
         var productId = $(this).data('productId');
+
         var request = $.ajax({
             url: "{{ BASE_URL }}cart/add/" + productId,
             data: {

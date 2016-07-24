@@ -59,6 +59,15 @@
                         </div>
                     {% endif %}
 
+                    <div class="form-group">
+                        <input id="input_add_cart" class="form-control" type="text" value="1">
+                    </div>
+                    <div class="form-group">
+                        <a id="add_cart" href="#" class="btn btn-success">
+                            <i class="fa fa-cart-plus" aria-hidden="true"></i> {% lang cart_add = 'Cho vào giỏ hàng' %}
+                        </a>
+                    </div>
+
                     <div class="buy-like">
                         <a href="{{ BASE_URL }}cart/add/{{ product.getId }}" title="{% lang product_buy_now_title = 'Mua ngay sản phẩm này' %}" class="btn btn-primary">
                             <i class="fa fa-cart-plus" aria-hidden="true"></i> {% lang product_buy_now = 'Mua ngay' %}
@@ -68,9 +77,6 @@
                                 <i class="fa fa-heart" aria-hidden="true"></i> {% lang global_like = 'Thích' %}
                             </a>
                         {% endif %}
-                        <a href="#" id="add_cart" class="btn btn-success">
-                            <i class="fa fa-cart-plus" aria-hidden="true"></i> {% lang cart_add = 'Cho vào giỏ hàng' %}
-                        </a>
                     </div><!-- .buy-like -->
                 </div><!-- .single-para -->
             </div><!-- .col-md-7.single-top-in -->
