@@ -78,19 +78,29 @@ class VSLanguageModel extends VSLanguage
 
     /**
      * Saving language item
-     * @param  [type] $langItemKey   - Key of item to save.
-     * @param  [type] $langItemValue - Value to save.
+     * @param  integer $itemId   - Item id want to save or copy its key to save new item for translation.
+     * @param  string $itemValue - Value to save.
      * @param  integer $languageId    - Id of language to save.
      * @param  string $langType      - Admin or public type.
      * @return boolean                Result true or fail.
      */
-    public function saveItem($itemId, $itemValue) {
+    public function saveItem($itemId, $itemValue,$languageId) {
+        if(empty($itemId)) {
+            throw new VSException("Không xác định được đoạn văn bản để thực hiện thay đổi",'language_save_itemid_empty');
+        }
+        if(empty($itemValue)) {
+            throw new VSException("Văn bản yêu cầu rỗng",'language_save_value_empty');
+        }
+        if(empty($languageId)) {
+            throw new VSException("Không xác định được ngôn ngữ",'language_save_language_empty');
+        }
+
         // Getting item
         $item = $this->_langItemModel->getItem($itemId);
         // Setting new value
         $item->setValue($itemValue);
         // Getting language
-        $language = $this->getItem($item->getLanguagesId());
+        $language = $this->getItem($languageId);
 
         return $this->_langItemModel->saveItem($item, $language);
     }
@@ -100,17 +110,17 @@ class VSLanguageModel extends VSLanguage
     }
 
     /**
-     * Get group of lang items. Always get group of default language
+     * Get groups of lang items.
      * @param $languageId - Id of language want to get groups.
-     * @param $langType - Admin or public type.
+     * @param string $langType - Admin or public type.
      * @return array - group of lang items.
      */
     public function getGroups($languageId,$langType) {
-        if(is_null($langType)) {
-            throw new VSException(__METHOD__." - Language type must be specified to get language group");
+        if(empty($languageId) || is_null($langType)) {
+            throw new VSException(__METHOD__." - Language id, type must be specified to get language group");
         }
 
-        $languageType = ($langType=='admin')?0:1;
+        $languageType = VSLanguageItem::TYPE[$langType];//=='admin')?0:1;
 
         return $this->_langItemModel->getGroups($languageId,$languageType);
     }
