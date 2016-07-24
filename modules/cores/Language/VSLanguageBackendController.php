@@ -57,7 +57,7 @@ class VSLanguageBackendController extends VSControllerBackend
         VSRedirect::to($url);
     }
 
-    private function __doSearching($keyword, $langType,$languageId)
+    private function __doSearching($keyword, $langType, $languageId)
     {
         $langItems = array();
 
@@ -68,11 +68,12 @@ class VSLanguageBackendController extends VSControllerBackend
 
             $this->view->render('language/search', array(
                 'paging'    => $paging,
-                'getParams' => array('keyword=' . $keyword, 'type=' . $langType),
+                'getParams' => array('keyword=' . $keyword, 'type=' . $langType,'languageid='.$languageId),
                 'langtype'  => $langType,
                 'languages' => $languages,
                 'langitems' => $langItems,
                 'keyword'   => $keyword,
+                'languageid' => $languageId
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -86,8 +87,8 @@ class VSLanguageBackendController extends VSControllerBackend
 
         $keyword  = $this->request->get('keyword');
         $langType = $this->request->get('type');
-        $langCode = $this->request->get('code');
-        $this->__doSearching($keyword, $langType,$langCode);
+        $languageId = $this->request->get('languageid');
+        $this->__doSearching($keyword, $langType, $languageId);
     }
 
     public function postSearch()
@@ -174,6 +175,10 @@ class VSLanguageBackendController extends VSControllerBackend
         }
     }
 
+    /**
+     * View groups of chosen language and language items of selected group
+     * @param  string $langType - Type of language to view.
+     */
     private function __viewLanguage($langType = 'admin')
     {
         $languageId = $this->request->vs(2);
@@ -201,6 +206,8 @@ class VSLanguageBackendController extends VSControllerBackend
             $langItems = $this->model->getItems($languageId, $langType, $firstGroup);
             $langItems = array_merge($defaultLangItems, $langItems);
 
+            $languages = $this->model->getAll(true);
+
             $this->view->render('language/view', array(
                 'language'  => $language,
                 'langtype'  => $langType,
@@ -208,6 +215,7 @@ class VSLanguageBackendController extends VSControllerBackend
                 'langitems' => $langItems,
                 'langgroup' => $firstGroup,
                 'langid'    => $languageId,
+                'languages' => $languages
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());

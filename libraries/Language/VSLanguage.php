@@ -116,6 +116,11 @@ class VSLanguage extends VSModelBackend
         return $this->_langItemModel->set($key, $value);
     }
 
+    /**
+     * Get all languages.
+     * @param  boolean $active - Flag to get active language or not.
+     * @return array         - List of languages (instance of VSLanguageEntity).
+     */
     public function getAll($active = false)
     {
         $condition = array();
