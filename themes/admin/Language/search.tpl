@@ -6,11 +6,17 @@
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-book text-light-blue"></i>
-            <h3 class="box-title">{% lang language_search_result = "Kết quả tìm kiếm cho cụm từ" %}: <b>{{ keyword }}</b></h3>
+            <h3 class="box-title">
+                {% lang language_search_result = "Kết quả tìm kiếm cho cụm từ" %}: <b>{{ keyword }}</b>
+                 - {% lang language_search_language = "Ngôn ngữ" %}: <b>{{ languages[languageid].getName }}</b>
+                - {% lang language_search_type = "Loại" %}: <b>{{ langtype | title }}</b>
+            </h3>
             {% include 'partials/paging.tpl' %}
         </div>
         <div class="box-body" id="group-items">
-            <p class="help-block">Bạn có thể chỉnh sửa những đoạn văn bản được tìm thấy dưới đây bằng cách thay đổi nội dung sau, hệ thống sẽ tự động lưu với thay đổi của bạn. Trường hợp hệ thống không tự động lưu, nút lưu sẽ tự động kích hoạt, bấm vào nút này để chỉnh sửa những gì bạn đã thay đổi.</p>
+            <div class="col-md-12">
+                <p class="help-block">{% lang language_search_help = "Bạn có thể chỉnh sửa những đoạn văn bản được tìm thấy dưới đây bằng cách thay đổi nội dung sau, hệ thống sẽ tự động lưu với thay đổi của bạn. Trường hợp hệ thống không tự động lưu, nút lưu sẽ tự động kích hoạt, bấm vào nút này để chỉnh sửa những gì bạn đã thay đổi." %}</p>
+            </div>
             {% for key,langitem in langitems %}
             <div class="col-md-6">
                 <div class="item-key bg-aqua">
