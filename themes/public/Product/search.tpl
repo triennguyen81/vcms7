@@ -46,6 +46,7 @@
 	                {{ loop.index % 3 ? '' : '<div class="clearfix visible-lg-block visible-md-block"></div>' }}
 	                {{ loop.index % 2 ? '' : '<div class="clearfix visible-sm-block visible-xs-block"></div>' }}
 				{% endfor %}
+					<div class="clearfix"></div>
 				</div><!-- .content-top1 -->
 
 			{% include 'partials/paging.tpl' %}
