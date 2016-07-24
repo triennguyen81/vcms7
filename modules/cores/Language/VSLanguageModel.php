@@ -19,6 +19,10 @@ class VSLanguageModel extends VSLanguage
         $this->_langItemModel = VSModel::getInstance()->load($this,"VSLanguageItemModel");
     }
 
+    /**
+     * Remove a language and all of its language items.
+     * @param  integer $languageId - Id of language to remove.
+     */
     public function remove($languageId = 0) {
         $language = $this->getItem($languageId);
         // Check if this one is default language
@@ -47,21 +51,29 @@ class VSLanguageModel extends VSLanguage
         }
     }
 
-    public function searchValue($keyword,$langType) {
-        $result = $this->_langItemModel->searchValue($keyword,$langType);
+    /**
+     * Search value of language items of specified language.
+     * @param  string $keyword  - Keyword to search value.
+     * @param  integer $langType - Language type (admin or public).
+     * @param integer $languageId - Id of language want to search.
+     * @return array           - List of language items.
+     */
+    public function searchValue($keyword,$langType,$languageId) {
+        $result = $this->_langItemModel->searchValue($keyword,$langType,$languageId);
         $this->_pagingElements = $this->_langItemModel->getPagingElements();
 
         return $result;
     }
 
-    public function deleteItem($langItemKey,$langType, $languageId) {
-        if(empty($langItemKey) || empty($langType) || empty($languageId)) {
-            throw new VSException(__METHOD__." - Language id, type, item key must be specified to delete");
-        }
+    public function deleteItem($itemId) {
+        // Getting item
+        $item = $this->_langItemModel->getItem($itemId);
+        // Getting language
+        $language = $this->getItem($item->getLanguagesId());
 
-        $language = $this->getItem($languageId);
+        $this->_langItemModel->deleteItem($item,$language);
 
-        return $this->_langItemModel->deleteItem($langItemKey,$langType,$language);
+        return $item;
     }
 
     /**
@@ -72,10 +84,15 @@ class VSLanguageModel extends VSLanguage
      * @param  string $langType      - Admin or public type.
      * @return boolean                Result true or fail.
      */
-    public function saveItem($langItemKey, $langItemValue,$languageId, $langType) {
-        $language = $this->getItem($languageId);
+    public function saveItem($itemId, $itemValue) {
+        // Getting item
+        $item = $this->_langItemModel->getItem($itemId);
+        // Setting new value
+        $item->setValue($itemValue);
+        // Getting language
+        $language = $this->getItem($item->getLanguagesId());
 
-        return $this->_langItemModel->saveItem($langItemKey, $langItemValue,$langType,$language);
+        return $this->_langItemModel->saveItem($item, $language);
     }
 
     public function getItems($languageId,$langType,$langGroup) {

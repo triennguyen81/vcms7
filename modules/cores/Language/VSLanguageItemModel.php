@@ -14,6 +14,10 @@ class VSLanguageItemModel extends VSLanguageItem
         parent::__construct();
     }
 
+    /**
+     * Delete all language items of specified language.
+     * @param  VSLanguageEntity $language - Entity of language want to delete its items.
+     */
     public function deleteLanguage($language)
     {
         // Starting transaction
@@ -56,27 +60,29 @@ class VSLanguageItemModel extends VSLanguageItem
         $this->end();
     }
 
-    public function searchValue($keyword, $langType)
+    /**
+     * Search value of language items.
+     * @param  string $keyword  - Keyword to search value.
+     * @param  string $langType - Lang type (admin or public).
+     * @param  integer $languageId - Id of language want to search.
+     * @return array    - Results of language items.
+     */
+    public function searchValue($keyword, $langType, $languageId)
     {
         $langType = $langType == 'admin' ? 0 : 1;
+        $languageId = intval($languageId);
 
-        $items = $this->search($keyword, array('value'), array('type' => $langType));
+        $items = $this->search($keyword, array('value'), array('type' => $langType,'languages_id' => $languageId));
 
-        $langItems = array();
-        foreach ($items as $item) {
-            $langItems[$item->getKey()][$item->getLanguagesId()] = $item->getValue();
-        }
-
-        return $langItems;
+        return $items;
     }
 
-    public function deleteItem($key, $langType, $language)
+    public function deleteItem($item, $language)
     {
+        $langType = $item->getType()?'public':'admin';
         $this->_langPath   = VS_LANG_PATH . $langType . DS . strtolower($language->getCode()) . DS;
-        $this->_langType   = $langType;
-        $this->_languageId = $language->getId();
 
-        return $this->removeKey($key);
+        return $this->remove($item->getId());
     }
 
     public function getItemById($langItemId = 0)
@@ -100,11 +106,19 @@ class VSLanguageItemModel extends VSLanguageItem
         return $langItem;
     }
 
-    public function saveItem($langItemKey, $langItemValue, $langType, $language)
+    public function saveItem($item, $language)
     {
+        if(!$item instanceof VSEntity) {
+            throw new VSException(__METHOD__." - Item must be instance of VSEntity");
+        }
+
+        $langType = $item->getType()?'public':'admin';
+
         $this->_langPath = VS_LANG_PATH . $langType . DS . strtolower($language->getCode()) . DS;
 
-        return $this->set($langItemKey, $langItemValue, $language->getId(), $langType);
+        $result = $this->set($item->getKey(), $item->getValue(), $item->getLanguagesId(), $langType);
+
+        if($result === true) return $item;
     }
 
     /**

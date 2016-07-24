@@ -1,9 +1,14 @@
 <?php
 /**
  * Class VSPermission
+ * This class is mainly use for Twig custom tag hasperm. Class store in library
+ * to save resource of global use.
+ * @category Library
+ * @package Permission
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
  class VSPermission extends VSModelBackend
 {
     private static $__instance = null;

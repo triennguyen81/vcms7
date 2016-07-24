@@ -57,12 +57,12 @@ class VSLanguageBackendController extends VSControllerBackend
         VSRedirect::to($url);
     }
 
-    private function __doSearching($keyword, $langType)
+    private function __doSearching($keyword, $langType,$languageId)
     {
         $langItems = array();
 
         try {
-            $langItems = $this->model->searchValue($keyword, $langType);
+            $langItems = $this->model->searchValue($keyword, $langType, $languageId);
             $paging    = $this->model->getPagingElements();
             $languages = $this->model->getAll(true);
 
@@ -86,7 +86,8 @@ class VSLanguageBackendController extends VSControllerBackend
 
         $keyword  = $this->request->get('keyword');
         $langType = $this->request->get('type');
-        $this->__doSearching($keyword, $langType);
+        $langCode = $this->request->get('code');
+        $this->__doSearching($keyword, $langType,$langCode);
     }
 
     public function postSearch()
@@ -95,50 +96,48 @@ class VSLanguageBackendController extends VSControllerBackend
 
         $keyword  = $this->request->post('lang_search_value');
         $langType = $this->request->post('lang_search_type');
-        $this->__doSearching($keyword, $langType);
+        $languageId = $this->request->post('lang_search_code');
+        $this->__doSearching($keyword, $langType, $languageId);
     }
 
     public function postDeleteItem()
     {
-        $langItemKey = $this->request->post('key');
-        $langType    = $this->request->post('langtype');
-        $languageId  = $this->request->post('langid');
-        $result      = array(
-            'error_msg'   => '',
-            'success_msg' => '',
+        $itemId = $this->request->post('itemid');
+        $data      = array(
+            'result'   => true,
+            'message' => '',
         );
 
         try {
-            $this->model->deleteItem($langItemKey, $langType, $languageId);
+            $item = $this->model->deleteItem($itemId);
+            $data['message'] = $this->lang->t('language_delete_item_success', 'Xoá đoạn văn bản thành công: ') . $item->getKey();
         } catch (VSException $e) {
-            $result['error_msg'] = $e->message();
+            $data['result'] = false;
+            $data['message'] = $e->message();
         }
 
-        $result['success_msg'] = $this->lang->t('language_delete_item_success', 'Xoá đoạn văn bản thành công: ') . $langItemKey;
-
-        echo json_encode($result);
+        VSJson::response($data);
     }
 
     public function postSaveItem()
     {
-        $languageId    = $this->request->post('langid');
-        $langType      = $this->request->post('langtype');
-        $langItemKey   = $this->request->post('key');
-        $langItemValue = $this->request->post('value');
-        $result        = array(
-            'error_msg'   => '',
-            'success_msg' => '',
+        $itemId    = $this->request->post('itemid');
+        $itemValue = $this->request->post('value');
+
+        $data        = array(
+            'result'   => true,
+            'message' => '',
         );
 
         try {
-            $this->model->saveItem($langItemKey, $langItemValue, $languageId, $langType);
+            $item = $this->model->saveItem($itemId, $itemValue);
+            $data['message'] = $this->lang->t('language_save_item_success', 'Đoạn văn bản đã được lưu thành công: ') . $item->getKey();
         } catch (VSException $e) {
-            $result['error_msg'] = $e->message();
+            $data['result'] = false;
+            $data['message'] = $e->message();
         }
 
-        $result['success_msg'] = $this->lang->t('language_save_item_success', 'Đoạn văn bản đã được lưu thành công: ') . $langItemKey;
-
-        echo json_encode($result);
+        VSJson::response($data);
     }
 
     public function viewGroup()

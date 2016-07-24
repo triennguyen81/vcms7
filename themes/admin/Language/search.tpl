@@ -10,23 +10,19 @@
             {% include 'partials/paging.tpl' %}
         </div>
         <div class="box-body" id="group-items">
+            <p class="help-block">Bạn có thể chỉnh sửa những đoạn văn bản được tìm thấy dưới đây bằng cách thay đổi nội dung sau, hệ thống sẽ tự động lưu với thay đổi của bạn. Trường hợp hệ thống không tự động lưu, nút lưu sẽ tự động kích hoạt, bấm vào nút này để chỉnh sửa những gì bạn đã thay đổi.</p>
             {% for key,langitem in langitems %}
+            <div class="col-md-6">
                 <div class="item-key bg-aqua">
-                <label>{{ key }}</label></div>
-                <div class="row item-group">
+                    <label>{{ langitem.getKey }}</label>
+                    <div class="pull-right"><button data-id="{{ langitem.getId }}" id="btn-{{ langitem.getId }}" type="button" class="btn btn-save btn-success" disabled><i class="fa fa-save"></i></button></div>
+                </div>
+                <div class="item-group">
                     <div class="form-group">
-                    {% for language in languages %}
-                        <div class="col-sm-4">
-                        <label>{{ language.getName }}</label>
-                        <div class="box-tools pull-right">
-                            <button id="btn-{{ key }}-{{ language.getId }}" value="{{ key }}" class="btn btn-success btn-save" disabled><i class="fa fa-save"></i></button>
-                        </div>
-                        <textarea id="li-{{ key }}-{{ language.getId }}" class="form-control" {% if not langitem[language.getId] %}placeholder="{% lang noedit language_not_translated = "Chưa được dịch" %}"{% endif %}>{{ langitem[language.getId] }}</textarea>
-                        <input type="hidden" id="hi-{{key}}-{{ language.getId }}" value="{{ language.getId }}" />
+                        <textarea id="li-{{ langitem.getId }}" data-id="{{ langitem.getId }}" class="form-control" {% if not langitem[language.getId] %}placeholder="{% lang noedit language_not_translated = "Chưa được dịch" %}"{% endif %}>{{ langitem.getValue }}</textarea>
                     </div>
-                    {% endfor %}
                 </div>
-                </div>
+            </div>
             {% endfor %}
         </div>
         <div class="box-footer">
@@ -39,63 +35,9 @@
 <style>
 .item-key { padding: 5px 0px 0px 10px; }
 .item-group { margin-bottom: 20px; }
-.btn-save { padding: 3px 8px; }
+.btn-save { padding: 4px 10px; margin: -5px 0 0;}
 </style>
 {% endblock %}
 {% block custom_js %}
-<script>
-function saveLangItem(btn) {
-    blockPage();
-
-    var key = btn.val();
-    var btnid = btn.attr('id');
-
-    var taid = btnid.replace('btn-','li-');
-    var value = $('#' + taid).val();
-
-    var inid = btnid.replace('btn-','hi-')
-    var langid = $('#' + inid).val();
-
-    var langtype = '{{ langtype }}';
-
-    var request = $.ajax({
-        url: "{{ MODULE_URL }}saveitem",
-        method: "POST",
-        data: { langid: langid, langtype: langtype, key : key, value : value }
-    });
-
-    request.done(function(data) {
-        data = JSON.parse(data);
-
-        if (data['error_msg'] == '') {
-            if (data['success_msg'] != '') {
-                notie.alert(1, data['success_msg'], 3);
-            }
-        } else {
-            notie.alert(3, data['error_msg'], 3);
-        }
-    });
-
-    request.fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
-    });
-
-    unBlockPage();
-    btn.attr('disabled','disabled');
-}
-
-$(document).ready(function(){
-    $('#group-items').on('change','textarea', function() {
-        key = $(this).attr('id');
-        btnkey = key.replace("li-","btn-");
-        $('#'+btnkey).removeAttr('disabled');
-        saveLangItem($('#'+btnkey));
-    });
-
-    $('#group-items').on('click','.btn-save',function(){
-        saveLangItem($(this));
-    });
-
-});
-</script>
+{% include 'Language/saveitem.js.tpl' %}
 {% endblock %}

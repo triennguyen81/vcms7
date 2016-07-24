@@ -9,6 +9,8 @@
  */
 class VSLanguageItem extends VSModelBackend
 {
+    const TYPE = array('admin' => 0, 'public' => 1);
+
     protected $_tableName   = TABLE_PREFIX . 'lang_items';
     protected $_primaryKey  = 'lang_items_id';
     protected $_fieldPrefix = 'lang_items_';
@@ -40,11 +42,13 @@ class VSLanguageItem extends VSModelBackend
         $this->_langPath = $langPath;
     }
 
-    public function removeKey($key)
+    public function remove($itemId=0)
     {
-        if (empty($key) || empty($this->_languageId) || empty($this->_langType)) {
-            throw new VSException("Language id, group, type, key must be specified to get its lang items");
-        }
+        $item = $this->getItem($itemId);
+        $key = $item->getKey();
+
+        // Assign language id to identify ini file
+        $this->_languageId = $item->getLanguagesId();
 
         $langGroup = strstr($key, "_", true);
         // First, removing file
@@ -55,12 +59,7 @@ class VSLanguageItem extends VSModelBackend
             // Nothing to do, just ignore in case no key in file
         }
 
-        $result = $this->massDelete(array(
-            $this->_fieldPrefix . "key"          => $key,
-            $this->_fieldPrefix . "languages_id" => $this->_languageId,
-            $this->_fieldPrefix . "type"         => $this->_langType,
-            $this->_fieldPrefix . "group"        => $langGroup,
-        ));
+        $result = $this->delete($itemId);
 
         if ($result === false) {
             throw new VSException(
@@ -72,6 +71,13 @@ class VSLanguageItem extends VSModelBackend
         return true;
     }
 
+    /**
+     * Get language items of language group with specified type and language id.
+     * @param  integer $languageId - Id of language want to get items.
+     * @param  string $langType   - Type of language (admin or public).
+     * @param  string $langGroup  - Group of items, usually is prefix of key.
+     * @return array             - List of items.
+     */
     public function getItems($languageId, $langType, $langGroup)
     {
         if (empty($languageId) || empty($langGroup) || is_null($langType)) {
@@ -81,7 +87,7 @@ class VSLanguageItem extends VSModelBackend
         $langItemsData = $this->get(array(), array(
             $this->_fieldPrefix . "languages_id" => $languageId,
             $this->_fieldPrefix . "group"        => $langGroup,
-            $this->_fieldPrefix . "type"         => $langType == 'admin' ? 0 : 1,
+            $this->_fieldPrefix . "type"         => self::TYPE[$langType],
         ));
 
         // Set all items to array
@@ -193,7 +199,7 @@ class VSLanguageItem extends VSModelBackend
             $itemData = array(
                 $this->_fieldPrefix . 'languages_id' => $languageId,
                 $this->_fieldPrefix . 'group'        => $langGroup,
-                $this->_fieldPrefix . 'type'         => $langType == 'admin' ? 0 : 1,
+                $this->_fieldPrefix . 'type'         => self::TYPE[$langType],
                 $this->_fieldPrefix . 'key'          => $key,
                 $this->_fieldPrefix . 'value'        => $value,
             );
