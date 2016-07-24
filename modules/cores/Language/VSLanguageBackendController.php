@@ -124,6 +124,7 @@ class VSLanguageBackendController extends VSControllerBackend
     {
         $itemId    = $this->request->post('itemid');
         $itemValue = $this->request->post('value');
+        $languageId = $this->request->post('languageid');
 
         $data        = array(
             'result'   => true,
@@ -131,7 +132,7 @@ class VSLanguageBackendController extends VSControllerBackend
         );
 
         try {
-            $item = $this->model->saveItem($itemId, $itemValue);
+            $item = $this->model->saveItem($itemId, $itemValue,$languageId);
             $data['message'] = $this->lang->t('language_save_item_success', 'Đoạn văn bản đã được lưu thành công: ') . $item->getKey();
         } catch (VSException $e) {
             $data['result'] = false;
@@ -162,12 +163,14 @@ class VSLanguageBackendController extends VSControllerBackend
             $defaultLangItems = $this->model->getItems($defaultLanguage->getId(), $langType, $langGroup);
             // Load language items of language want to edit
             $langItems = $this->model->getItems($languageId, $langType, $langGroup);
+            foreach($langItems as $item) {
+                $item->setTranslated();
+            }
+
             $langItems = array_merge($defaultLangItems, $langItems);
 
             $this->view->render('language/item', array(
                 'langgroup' => $langGroup,
-                'langid'    => $languageId,
-                'langtype'  => $langType,
                 'langitems' => $langItems,
             ));
         } catch (VSException $e) {
@@ -184,6 +187,7 @@ class VSLanguageBackendController extends VSControllerBackend
         $languageId = $this->request->vs(2);
 
         try {
+            // Getting language object
             $language = $this->model->getItem($languageId);
 
             // Getting default language
@@ -204,6 +208,9 @@ class VSLanguageBackendController extends VSControllerBackend
             $defaultLangItems = $this->model->getItems($defaultLanguage->getId(), $langType, $firstGroup);
             // Load language items of language want to edit
             $langItems = $this->model->getItems($languageId, $langType, $firstGroup);
+            foreach($langItems as $item) {
+                $item->setTranslated();
+            }
             $langItems = array_merge($defaultLangItems, $langItems);
 
             $languages = $this->model->getAll(true);
@@ -214,7 +221,6 @@ class VSLanguageBackendController extends VSControllerBackend
                 'groups'    => $langGroups,
                 'langitems' => $langItems,
                 'langgroup' => $firstGroup,
-                'langid'    => $languageId,
                 'languages' => $languages
             ));
         } catch (VSException $e) {

@@ -4,11 +4,12 @@ function saveLangItem(textarea) {
 
     var itemid = textarea.data('id');
     var value = textarea.val();
+    var languageid = {{ languageid }};
 
     var request = $.ajax({
         url: "{{ MODULE_URL }}saveitem",
         method: "POST",
-        data: { itemid: itemid, value : value }
+        data: { itemid: itemid, value : value, languageid: languageid }
     });
 
     request.done(function(data) {

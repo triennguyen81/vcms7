@@ -116,13 +116,13 @@ class VSLanguageItemModel extends VSLanguageItem
 
         $this->_langPath = VS_LANG_PATH . $langType . DS . strtolower($language->getCode()) . DS;
 
-        $result = $this->set($item->getKey(), $item->getValue(), $item->getLanguagesId(), $langType);
+        $result = $this->set($item->getKey(), $item->getValue(), $language->getId(), $langType);
 
         if($result === true) return $item;
     }
 
     /**
-     * Get group of lang items.
+     * Get groups of lang items.
      * @param $languageId - Id of language want to get groups
      * @param $langType - Admin or public type.
      * @return array - group of lang items.
@@ -147,7 +147,7 @@ class VSLanguageItemModel extends VSLanguageItem
 
         $groups = array();
         foreach ($groupData as $group) {
-            $groups[] = $group['groupName'];
+            $groups[] = ucfirst($group['groupName']);
         }
 
         return $groups;

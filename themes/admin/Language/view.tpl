@@ -8,6 +8,13 @@
             <h3 class="box-title">{% lang language_group_list = "Danh Sách Nhóm Từ" %}</h3>
         </div>
         <div class="box-body">
+            <p class="form-inline">{% lang language_choose = "Chọn ngôn ngữ" %}:
+                <select id="choose-language" class="form-control input-sm">
+                    {% for item in languages %}
+                    <option value="{{ item.getId }}"{% if item.getId == language.getId %} seleted{% endif %}>{{ item.getName }}</option>
+                    {% endfor %}
+                </select>
+            </p>
             <p>{% lang language_choose_group = "Chọn nhóm từ để chỉnh sửa hoặc dịch" %}</p>
             <ul class="list-group">
             {% for group in groups %}
@@ -27,6 +34,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/confirm.tpl' %}
+{% set languageid = language.getId %}
 {% include 'Language/saveitem.js.tpl' %}
 <script type="text/javascript">
 function viewgroup(group) {
@@ -41,6 +49,10 @@ function viewgroup(group) {
 }
 
 $(document).ready(function(){
+    $('#choose-language').change(function(){
+        var url = '{{ MODULE_URL }}view{{ langtype }}/' + $(this).val();
+        $(location).attr('href',url);
+    });
     $('#group-items').on('click','.btn-delete', function(){
         blockPage();
 
