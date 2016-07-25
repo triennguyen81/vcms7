@@ -55,7 +55,7 @@
                                 <div class="form-group">
                                     <label for="admin_password">{% lang admin_password = 'Mật khẩu' %}{% if not edit %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
                                     <input type="password" class="form-control" id="admin_password" name="admin_password" placeholder="">
-                                    <p class="help-block">{% land admin_password_help = "Tối thiểu 6 ký tự." %}</p>
+                                    <p class="help-block">{% lang admin_password_help = "Tối thiểu 6 ký tự." %}</p>
                                 </div>
                             </div>
                             <div class="col-md-6">

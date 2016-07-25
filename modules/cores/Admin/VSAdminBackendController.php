@@ -180,8 +180,7 @@ class VSAdminBackendController extends VSControllerBackend
             'list'         => $list,
             'groups'       => $groups,
             'roles'        => $roles,
-            'languages'    => $languages,
-            'adminLogined' => VSAdmin::getInstance()->getAuthenticatedAdmin(),
+            'languages'    => $languages
         ));
     }
 
