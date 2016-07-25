@@ -41,6 +41,16 @@ class VSEntity
     private $__properties = array();
 
     /**
+     * Bind properties and their values to XML document.
+     * @param  SimpleXMLElement $xml - XML node want to bind data.
+     */
+    public function bindXML(SimpleXMLElement $xml) {
+        foreach($this->__vars as $key => $value) {
+            $xml->addChild(lcfirst($key),$value);
+        }
+    }
+
+    /**
      * Check if entity is in category.
      * @param  integer $categoryId - Id of category to check.
      * @return boolean

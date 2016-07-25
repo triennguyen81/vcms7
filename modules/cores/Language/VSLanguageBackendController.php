@@ -28,6 +28,106 @@ class VSLanguageBackendController extends VSControllerBackend
         $this->view->addNav($title, 'language');
     }
 
+    private function __importItem($node,$type, $language, $languageType,$importType) {
+        $languageItem = new VSLanguageItem();
+        $languageItem->setLanguageId($language->getId());
+        $languageItem->setLangPath(VS_LANG_PATH . $type . DS . strtolower($language->getCode()) . DS);
+        $languageItem->setLangType($type);
+
+        $fieldPrefix = 'lang_items';
+
+        foreach($node as $item) {
+            // If import type is 0 or 1, just using set function
+            if($importType < 2) {
+                $languageItem->set($item->key->__toString(),$item->value->__toString());
+                continue;
+            }
+
+            $languageItem->getText($item->key->__toString(),$item->value->__toString());
+        }
+    }
+
+    public function postImport() {
+        // Getting submit data
+        $languageId = $this->request->post('language_id');
+        $file = $this->request->files('import_file');
+        $importType = $this->request->post('import_type');
+        $languageType = $this->request->post('language_type');
+
+        try {
+            $language = $this->model->getItem($languageId);
+
+            // Empty language if import type is 0
+            if($importType == 0) {
+                $this->model->emptyLanguage($languageId);
+            }
+
+            $xml = VSXML::read($file['tmp_name']);
+            $adminItems = $xml->data->language->admin->items->languageitem;
+            $publicItems = $xml->data->language->public->items->languageitem;
+
+            $languageItem = new VSLanguageItem();
+
+            // Importing admin type
+            if($languageType != 2) {
+                $this->__importItem($adminItems,'admin',$language,$languageType,$importType);
+            }
+            // Importing public type
+            if($languageType != 1) {
+                $this->__importItem($publicItems,'public',$language,$languageType,$importType);
+            }
+
+            $msg = sprintf($this->lang->t('language_import_success',"Ngôn ngữ %s đã được cập nhật dữ liệu thành công"),$language->getName());
+            $this->setMessage($msg);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to('language');
+    }
+
+    public function export() {
+        try {
+            // Initialize xml document
+            $xml = VSXML::create();
+            $xml->addDocumment("Language data");
+            $xml->addImportAction("language/import","Import Language");
+            $xml->addModule($this);
+
+            // Getting language
+            $languageId = $this->request->vs(2);
+            $language = $this->model->getItem($languageId);
+
+            // Add language data
+            $languageNode = $xml->addVSEntity($language);
+
+            $public = $languageNode->addChild("public");
+            $publicItems = $public->addChild("items");
+
+            $admin = $languageNode->addChild("admin");
+            $adminItems = $admin->addChild("items");
+
+            // Getting items
+            $items = $this->model->getLanguageItems($languageId);
+            foreach($items as $key => $item) {
+                if($item->getType()) {
+                    $xml->addVSEntity($item,$publicItems);
+                }
+                else {
+                    $xml->addVSEntity($item,$adminItems);
+                }
+            }
+            // $xml->output();
+            $filename = "language.".$language->getCode().date(".Y-m-d.His", time());
+            $xml->download($filename);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('language');
+        }
+    }
+
     public function postQuickEdit()
     {
         $key   = $this->request->post('pk');
@@ -189,7 +289,7 @@ class VSLanguageBackendController extends VSControllerBackend
         try {
             // Getting language object
             $language = $this->model->getItem($languageId);
-
+ddd($language);
             // Getting default language
             $defaultLangCode = $this->setting->s('global_admin_lang', 'vi');
             $defaultLanguage = $this->model->getLanguageByCode($defaultLangCode);
