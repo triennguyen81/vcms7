@@ -23,7 +23,7 @@
                 <th>{% lang language_name %}</th>
                 <th>{% lang language_code %}</th>
                 <th>{% lang language_native %}</th>
-                <th>{% lang language_imex = "Export/Import" %}</th>
+                {% if ADMIN.isRoot %}<th>{% lang language_imex = "Export/Import" %}</th>{% endif %}
                 {% hasperm 'language/edit' %}
                     <th><hasperm>{% lang language_status %}</hasperm></th>
                 {% endperm %}
@@ -38,8 +38,8 @@
                     <td><a title="{% lang noedit language_view_public_title = "Xem và chỉnh sủa ngôn ngữ Public" %}" href="{{ MODULE_URL }}viewpublic/{{ language.getId() }}">{{ language.getName }}</a></td>
                     <td>{{ language.getCode }}</td>
                     <td>{{ language.getNative }}</td>
-                    <td><a href="{{ MODULE_URL }}export/{{ language.getId }}"><i class="fa fa-2x fa-arrow-circle-up text-green"></i></a> &nbsp;
-                    <a data-id="{{ language.getId }}" data-name="{{ language.getName }}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-2x fa-arrow-circle-down text-green"></i></a></td>
+                    {% if ADMIN.isRoot %}<td><a href="{{ MODULE_URL }}export/{{ language.getId }}"><i class="fa fa-2x fa-arrow-circle-up text-green"></i></a> &nbsp;
+                    <a data-id="{{ language.getId }}" data-name="{{ language.getName }}" data-toggle="modal" data-target="#modal-import" href="#"><i class="fa fa-2x fa-arrow-circle-down text-green"></i></a></td>{% endif %}
                     {% hasperm 'nolock' 'language/edit' %}
                         <td id="td-{{ language.getId }}"><hasperm>{% if language.getStatus %}<a href="javascript:setStatus({{ language.getId }},'disable')" title="{% lang noedit global_btn_active = "Trạng thái đang bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
                         {% else %}<a href="javascript:setStatus({{ language.getId }},'enable')" title="{% lang noedit global_btn_disable = "Trạng thái đang tắt, bấm vào đây để BẬT" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></hasperm></td>
@@ -64,51 +64,51 @@
         <h4 class="modal-title">{% lang language_import_header = "Nạp dữ liệu cho ngôn ngữ" %}: <b id="h4-name"></b></h4>
       </div>
       <div class="modal-body">
-        <p>Bạn đang sử dụng chức năng nạp dữ liệu ngôn ngữ thông qua file XML. Vui lòng chọn chính xác và hiểu các tuỳ chọn dưới đây để <b>tránh thất thoát dữ liệu</b>.</p>
+        <p>{% lang language_import_desc = "Bạn đang sử dụng chức năng nạp dữ liệu ngôn ngữ thông qua file XML. Vui lòng chọn chính xác và hiểu các tuỳ chọn dưới đây để <b>tránh thất thoát dữ liệu</b>." %}</p>
         <div class="form-group">
-            <label>Chọn file nạp dữ liệu</label>
+            <label>{% lang language_import_file = "Chọn file nạp dữ liệu" %}</label>
             <input id="import-file" name="import_file" class="form-control" type="file" />
-            <p class="help-block">Chỉ chấp nhập file với định dạng XML. <b id="file-msg" class="text-red"></b></p>
+            <p class="help-block">{% lang language_import_file_help = "Chỉ chấp nhập file với định dạng XML" %}. <b id="file-msg" class="text-red"></b></p>
         </div>
         <div class="form-group">
-            <label>Kiểu nạp dữ liệu</label>
+            <label>{% lang language_import_type = "Kiểu nạp dữ liệu" %}</label>
             <div class="col-md-12">
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="import_type" value="0" /> Nạp mới hoàn toàn
-                        <p class="help-block">Tất cả dữ liệu cũ sẽ bị xoá và nạp dữ liệu mới theo file</p>
+                        <input type="radio" name="import_type" value="0" /> {% lang language_import_type_new = "Nạp mới hoàn toàn" %}
+                        <p class="help-block">{% lang language_import_type_new_help = "Tất cả dữ liệu cũ sẽ bị xoá và nạp dữ liệu mới theo file" %}</p>
                     </label>
                 </div>
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="import_type" value="1" checked /> Thay dữ liệu mới
-                        <p class="help-block">Dữ liệu cũ được giữ, dữ liệu trùng lặp thay mới bằng dữ liệu từ file</p>
+                        <input type="radio" name="import_type" value="1" checked /> {% lang language_import_type_change = "Thay dữ liệu mới" %}
+                        <p class="help-block">{% lang language_import_type_change_help = "Dữ liệu cũ được giữ, dữ liệu trùng lặp thay mới bằng dữ liệu từ file" %}</p>
                     </label>
                 </div>
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="import_type" value="2" /> Giữ dữ liệu cũ
-                        <p class="help-block">Giữ dữ liệu cũ, dữ liệu trùng lặp từ file sẽ không được nạp</p>
+                        <input type="radio" name="import_type" value="2" /> {% lang language_import_type_add = "Giữ dữ liệu cũ" %}
+                        <p class="help-block">{% lang language_import_type_add = "Giữ dữ liệu cũ, dữ liệu trùng lặp từ file sẽ không được nạp" %}</p>
                     </label>
                 </div>
             </div>
         </div>
         <div class="form-group">
-            <label>Loại ngôn ngữ</label>
+            <label>{% lang language_import_langtype = "Loại ngôn ngữ" %}</label>
             <div class="col-md-12">
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="language_type" value="0" checked /> Cả hai
+                        <input type="radio" name="language_type" value="0" checked /> {% lang language_import_langtype_both = "Cả hai" %}
                     </label>
                 </div>
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="language_type" value="1" /> Chỉ Admin
+                        <input type="radio" name="language_type" value="1" /> {% lang language_import_langtype_admin = "Chỉ Admin" %}
                     </label>
                 </div>
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="language_type" value="2" /> Chỉ Public
+                        <input type="radio" name="language_type" value="2" /> {% lang language_import_langtype_public = "Chỉ Public" %}
                     </label>
                 </div>
             </div>
@@ -138,7 +138,7 @@ $('#modal-import').on('show.bs.modal', function (event) {
 });
 $('#frm-import').submit(function(){
     if($('#import-file').val()=='') {
-        $('#file-msg').html("Bạn chưa chọn file nào để upload");
+        $('#file-msg').html("{% lang language_import_file_empty = "Bạn chưa chọn file nào để upload" %}");
         return false;
     }
 });
