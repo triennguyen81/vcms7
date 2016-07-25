@@ -25,11 +25,17 @@
                     <textarea rows="3" class="form-control vcms-rte" id="banners_content" name="banners_content" placeholder="">{{ data.getContent }}</textarea>
                 </div>-->
                 {% include "File/data.tpl" %}
-                <div class="row">
-                    <div class="col-xs-4"><label>{% lang banners_status = 'Trạng thái' %}</label>
-                        <div class="checkbox">
-                            <input type="checkbox" id="banners_status" name="banners_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang banners_active = 'Kích hoạt' %}
-                        </div>
+                <div class="form-group">
+                    <label>{% lang global_status = "Trạng thái" %}</label>
+                    <div class="radio">
+                        <label class="no-padding">
+                            <input type="radio" name="banners_status" value="1"{{ data.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                        </label>
+                    </div>
+                    <div class="radio">
+                        <label class="no-padding">
+                            <input type="radio" name="banners_status" value="0"{{ data is defined and data.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                        </label>
                     </div>
                 </div>
             </div>

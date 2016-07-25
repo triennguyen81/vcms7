@@ -8,7 +8,12 @@
 		<label>{{ LANG.t(fileSettingGroup ~ '_list_file_' ~ fileType, 'Danh sách file') }}</label>
 	{% endif %}
 	<p class="help-block">
-		{% lang file_data_limit = 'Số file cho phép:' %} <small class="label bg-red">{{ dataLimit }}</small>
+		{% lang file_data_limit = 'Số file cho phép:' %} <small class="label label-info">{{ dataLimit }}</small>
 	</p>
+	{% if SETTING.s(fileSettingGroup ~ '_file_' ~ fileType ~  '_show_dimension', 1) %}
+		<p class="help-block">
+			{% lang file_data_dimension = 'Kích thước tiêu biểu:' %} <small class="label label-info">{{ LANG.t(fileSettingGroup ~ '_file_' ~ fileType ~ '_dimension', '100x100') }}</small>
+		</p>
+	{% endif %}
 </div>
 <div id="list_files_{{ fileObjectType }}" class="list_files">{% include 'File/list.tpl' %}</div>
