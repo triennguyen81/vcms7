@@ -1,11 +1,21 @@
 <?php
 /**
  * Class VSPath
+ * @category Library
+ * @package Path
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSPath extends VSModelBackend
 {
+    /**
+     * Non redirect type, this record is for alias.
+     */
     const NON_REDIRECT = 1;
+    /**
+     * Redirect type, this record is for indentifying redirection from Url1 => Url2.
+     */
     const REDIRECT     = 2;
 
     private static $__instance = null;
@@ -15,25 +25,97 @@ class VSPath extends VSModelBackend
     protected $_fieldPrefix = "paths_";
     private $__aliasPaths   = array();
 
+    /**
+     * Detail action name, for slug builder for item detail
+     * @var string
+     */
     protected $_actionName = "detail";
 
+    /**
+     * Language to identify path when pull data from database
+     * @var VSLanguageEntity
+     */
+    private $__language = null;
+
+    /**
+     * Check if language is assgined.
+     */
+    public function checkLanguage() {
+        // Check if language is empty
+        if(empty($this->__language)) {
+            throw new VSException(__METHOD__." - Language does not set to acess function");
+        }
+        // Check if language is not correct instance
+        if(!$this->__language instanceof VSLanguageEntity) {
+            throw new VSException(__METHOD__." - Language must be instance of VSLanguageEntity");
+        }
+    }
+
+    /**
+     * Setting language.
+     * @param  VSLanguageEntity $language - Language want to set.
+     */
+    public function setLanguage($language) {
+        if(!$language instanceof VSLanguageEntity) {
+            throw new VSException(__METHOD__." - Language must be instance of VSLanguageEntity");
+        }
+
+        $this->__language = $language;
+    }
+
+    /**
+     * Get action name property.
+     * @return string - Action name.
+     */
     public function getActionName()
     {
         return $this->_actionName;
     }
 
+    /**
+     * Set action name property.
+     * @param  string $name - Action name to set.
+     */
     public function setActionName($name)
     {
         $this->_actionName = $name;
     }
 
     /**
+     * Pure path, path without language code at the beginning.
+     * @return string - Pure path.
+     */
+    public function pure()
+    {
+        // Make sure this function is just allow to access in public application
+        if(defined('VS_ADMIN')) {
+            throw new VSException(__METHOD__." - Illegal access, this one just can access in public application");
+        }
+
+        // Remove the first element of URL if its the language code
+        $vs = trim($_GET['vs'], SLASH);
+        // Compare if current language different from default
+        if (!$this->__language->isDefault()) {
+            // Remove the first element
+            $_GET['vs'] = VSString::removeFirst($_GET['vs'], SLASH);
+            $vs         = $_GET['vs'];
+        }
+
+        return $vs;
+    }
+
+    /**
      * Public checking for redirection.
-     * @return [type] [description]
-     * @author BabyWolf (Tony Nguyen)
+     * If requested path have alias, redirect to its alias.
+     * If requested path is redrection type, redirect to destination.
      */
     public function check()
     {
+        // Make sure this function is just allow to access in public application
+        if(defined('VS_ADMIN')) {
+            throw new VSException(__METHOD__." - Illegal access, this one just can access in public application");
+        }
+
         // Check the setting
         $setting = VSSetting::s('path_redirect_real', 1);
         // If setting is not set or set to no need to redirect for real path.
@@ -42,14 +124,9 @@ class VSPath extends VSModelBackend
             return;
         }
 
-        // remove language code in request get vs uri
-        $vs       = trim($_GET['vs'], SLASH);
-        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
-        if ($langCode != VSSetting::s('global_public_lang', VSLanguage::DEFAULT_LANGUAGE)) {
-            $_GET['vs'] = VSString::removeFirst($_GET['vs'], SLASH);
-            $vs         = $_GET['vs'];
-        }
-
+        // Getting pure url without language code element
+        $vs = $this->pure();
+        // Redirect from real url to alias
         // Check if this request path has real
         if ($this->__hasReal($vs) === true) {
             // Get path that redirection type in non redirect
@@ -64,18 +141,20 @@ class VSPath extends VSModelBackend
         // Check if this request path has alias
         if ($this->__hasAlias($vs) === true) {
             $requestPath = $this->getByAlias($vs);
+            // No need to check this, the hasAlias already did it
+            // if ($requestPath === false) {
+            //     return;
+            // }
 
-            if ($requestPath === false) {
-                return;
-            }
-
+            // If this path is non redirect, just return, no need to do anything else
             if ($requestPath->getRedirect() == self::NON_REDIRECT) {
                 return;
             }
-            // ddd($requestPath);
+            // Request path is redirection type
             // Get non redirect path that have same real of this
             $path = $this->getByReal($requestPath->getReal(), self::NON_REDIRECT);
             if ($path === false) {
+                // No destination, just return
                 return;
             }
 
@@ -99,13 +178,18 @@ class VSPath extends VSModelBackend
     }
 
     /**
-     * Check if there is path with alias path.
+     * Check if specified path exist in alias column.
      * @param  string  $alias - Alias path to check.
      * @return boolean
      */
-    private function __hasAlias($alias = "")
+    private function __hasAlias($path = "")
     {
-        $result = $this->count($this->_fieldPrefix . "alias=" . $this->doQuote($alias));
+        $this->checkLanguage();
+
+        $result = $this->count(
+            $this->_fieldPrefix . "alias=" . $this->doQuote($path).
+            " AND ".$this->_fieldPrefix."languages_id=".$this->__language->getId()
+        );
 
         if ($result > 0) {
             return true;
@@ -115,13 +199,18 @@ class VSPath extends VSModelBackend
     }
 
     /**
-     * Check if a request path has alias
+     * Check if a specified path exist in real column.
      * @param  string  $real - Real path to check.
      * @return boolean
      */
-    private function __hasReal($real = "")
+    private function __hasReal($path = "")
     {
-        $result = $this->count($this->_fieldPrefix . "real=" . $this->doQuote($real));
+        $this->checkLanguage();
+
+        $result = $this->count(
+            $this->_fieldPrefix . "real=" . $this->doQuote($path) .
+            " AND " . $this->_fieldPrefix . "languages_id=" . $this->__language->getId()
+        );
 
         if ($result > 0) {
             return true;
@@ -140,7 +229,12 @@ class VSPath extends VSModelBackend
             return $this->__aliasPaths[$alias];
         }
 
-        $data = $this->first(array(), array($this->_fieldPrefix . "alias" => $alias));
+        $this->checkLanguage();
+
+        $data = $this->first(array(), array(
+            $this->_fieldPrefix . "alias" => $alias,
+            $this->_fieldPrefix . "languages_id" => $this->__language->getId()
+        ));
 
         if (empty($data)) {
             return false;
@@ -164,9 +258,13 @@ class VSPath extends VSModelBackend
             return false;
         }
 
+        $this->checkLanguage();
+
         $where = array(
-            $this->_fieldPrefix . 'real' => $realPath,
+            $this->_fieldPrefix . 'real'         => $realPath,
+            $this->_fieldPrefix . 'languages_id' => $this->__language->getId(),
         );
+
         if (!empty($type)) {
             $where[$this->_fieldPrefix . 'redirect'] = $type;
         }
@@ -240,12 +338,6 @@ class VSPath extends VSModelBackend
 
         $itemSlug                        = $path->getAlias();
         $this->__itemSlugs[$uniqueIndex] = $itemSlug;
-
-        // Return item slug with lang code prefix
-        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
-        if ($langCode != VSSetting::s('global_public_lang', VSLanguage::DEFAULT_LANGUAGE)) {
-            return $langCode . SLASH . $itemSlug;
-        }
 
         return $itemSlug;
     }
@@ -376,5 +468,9 @@ class VSPath extends VSModelBackend
 
         $this->_entity     = VSEntity::getInstance()->load($this);
         $this->_actionName = VSSetting::s('path_detail_action', 'detail');
+
+        if(!defined("VS_ADMIN")) {
+            $this->__language = VSLanguagePublic::getInstance()->getLanguage();
+        }
     }
 }

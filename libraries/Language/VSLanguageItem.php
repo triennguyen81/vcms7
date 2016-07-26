@@ -15,6 +15,10 @@ class VSLanguageItem extends VSModelBackend
     protected $_primaryKey  = 'lang_items_id';
     protected $_fieldPrefix = 'lang_items_';
 
+    /**
+     * Array of ConfigLite objects that store language item.
+     * @var array
+     */
     private $__configs = array();
 
     protected $_languageId = 0;
@@ -42,13 +46,16 @@ class VSLanguageItem extends VSModelBackend
         $this->_langPath = $langPath;
     }
 
-    public function remove($itemId=0)
+    /**
+     * Remove item by a key.
+     * @param  string $key - Key to remove.
+     * @return boolean      - True if success.
+     */
+    public function removeKey($key)
     {
-        $item = $this->getItem($itemId);
-        $key = $item->getKey();
-
-        // Assign language id to identify ini file
-        $this->_languageId = $item->getLanguagesId();
+        if (empty($key) || empty($this->_languageId) || empty($this->_langType)) {
+            throw new VSException("Language id, group, type, key must be specified to get its lang items");
+        }
 
         $langGroup = strstr($key, "_", true);
         // First, removing file
@@ -59,7 +66,12 @@ class VSLanguageItem extends VSModelBackend
             // Nothing to do, just ignore in case no key in file
         }
 
-        $result = $this->delete($itemId);
+        $result = $this->massDelete(array(
+            $this->_fieldPrefix . "key"          => $key,
+            $this->_fieldPrefix . "languages_id" => $this->_languageId,
+            $this->_fieldPrefix . "type"         => $this->_langType,
+            $this->_fieldPrefix . "group"        => $langGroup,
+        ));
 
         if ($result === false) {
             throw new VSException(
@@ -69,6 +81,19 @@ class VSLanguageItem extends VSModelBackend
         }
 
         return true;
+    }
+
+    /**
+     * Overwrite remove method of parent.
+     * @param  integer $itemId - Id of item to remove.
+     * @return boolean          - True if success.
+     */
+    public function remove($itemId=0)
+    {
+        $item = $this->getItem($itemId);
+        $key = $item->getKey();
+
+        return $this->removeKey($key);
     }
 
     /**
@@ -103,15 +128,24 @@ class VSLanguageItem extends VSModelBackend
         return $items;
     }
 
+    /**
+     * Get the text of an item specified by key.
+     * @param  string $key          - Key to get text.
+     * @param  string $defaultValue - Default value, if specified key doesn't exist.
+     * @return string               - Text of specified key or default passed value.
+     */
     public function getText($key, $defaultValue = "")
     {
         if (empty($key)) {
+            // Just do nothing and returning default value
             VSDebug::logError(__METHOD__ . " - no key specified to get lang item");
             VSDebug::logError("Returning default value: " . $defaultValue);
             return $defaultValue;
         }
 
+        // Identify item group by key
         $langGroup = strstr($key, "_", true);
+        // First load value from file
         try {
             $value = $this->__loadFile($langGroup)->getString(null, $key);
         } catch (Exception $e) {
@@ -119,6 +153,7 @@ class VSLanguageItem extends VSModelBackend
             $value = null;
         }
 
+        // If key & value are existed, just return it
         if (!empty($value)) {
             return $value;
         }
@@ -138,11 +173,19 @@ class VSLanguageItem extends VSModelBackend
             $this->_writeFile($key, $value);
             return $value;
         }
-
+        // This key does not exist in both database & file, setup new one
         $this->set($key, $defaultValue, $this->_languageId, $this->_langType);
+
         return $defaultValue;
     }
 
+    /**
+     * Get language item specified by key, type, language from database.
+     * @param  string $langItemKey  - Specified key to get item.
+     * @param  string $langItemType - Type of item (admin or public).
+     * @param  integer $languageId   - Language id to get item.
+     * @return VSEntity               - Language item.
+     */
     public function getLangItem($langItemKey, $langItemType, $languageId)
     {
         if (empty($langItemKey) || empty($langItemType) || empty($languageId)) {
@@ -151,7 +194,7 @@ class VSLanguageItem extends VSModelBackend
 
         $langItemData = $this->get(array(), array(
             $this->_fieldPrefix . 'key'          => $langItemKey,
-            $this->_fieldPrefix . 'type'         => $langItemType == 'admin' ? 0 : 1,
+            $this->_fieldPrefix . 'type'         => self::TYPE[$langItemType],
             $this->_fieldPrefix . 'languages_id' => $languageId,
         ));
 

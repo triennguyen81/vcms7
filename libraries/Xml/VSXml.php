@@ -168,7 +168,7 @@ class VSXML
         $document = self::$__document;
         $document->addChild("name",$name);
         $document->addChild("website",VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution'));
-        $document->addChild("address",BASE_URL);
+        $document->addChild("address",VSUrl::base());
         $document->addChild("createdAt",date("Y-m-d H:i:s", time()));
 
         return $document;

@@ -28,7 +28,7 @@ class VSModuleEntity extends VSEntity
     public function getSettingURL()
     {
         $settingURI = VSModule::getURI('Setting');
-        return BASE_URL . BASE_ADMIN . $settingURI . '/group/' . strtolower($this->getClass());
+        return VSUrl::base() . BASE_ADMIN . $settingURI . '/group/' . strtolower($this->getClass());
     }
 
     public function isUpToDate()

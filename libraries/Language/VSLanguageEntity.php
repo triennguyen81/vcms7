@@ -1,8 +1,12 @@
 <?php
 /**
  * Class VSLanguageEntity
+ * @category Library
+ * @package Language
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSLanguageEntity extends VSEntity
 {
     private static $__instance = null;
@@ -25,6 +29,10 @@ class VSLanguageEntity extends VSEntity
         parent::__construct();
     }
 
+    /**
+     * Check if language is active
+     * @return boolean
+     */
     public function isActive()
     {
         if ($this->getStatus()) {
@@ -34,9 +42,16 @@ class VSLanguageEntity extends VSEntity
         return false;
     }
 
+    /**
+     * Check if language is default
+     * @return boolean
+     */
     public function isDefault()
     {
-        $defaultLangCode = VSSetting::s('global_admin_lang', 'vi');
+        if(!defined("VS_ADMIN")) {
+            $defaultLangCode = VSSetting::s('global_public_lang', VSLanguage::DEFAULT_LANGUAGE);
+        }
+        else $defaultLangCode = VSSetting::s('global_admin_lang', VSLanguage::DEFAULT_LANGUAGE);
 
         if ($this->getCode() == $defaultLangCode) {
             return true;

@@ -28,7 +28,7 @@ class VSBannerEntity extends VSEntity {
 
     public function getLink()
     {
-        return BASE_URL . "banner/detail/" . $this->getSlug();
+        return VSUrl::base() . "banner/detail/" . $this->getSlug();
     }
 
     public function getDate()

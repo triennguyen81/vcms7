@@ -176,7 +176,7 @@ class VSUserPublicController extends VSControllerPublic
         if ($position) {
             $app_id       = '135518853531864';
             $app_secret   = 'b736308ccae490b55f661698190198f5';
-            $redirect_uri = urlencode(BASE_URL . "user/loginFacebook");
+            $redirect_uri = urlencode(VSUrl::base() . "user/loginFacebook");
             $code         = substr($_SERVER['REQUEST_URI'], $position + 6);
             // Get access token info
             $facebook_access_token_uri = "https://graph.facebook.com/oauth/access_token?client_id=$app_id&redirect_uri=$redirect_uri&client_secret=$app_secret&code=$code";
@@ -230,7 +230,7 @@ class VSUserPublicController extends VSControllerPublic
         $params = array(
             "response_type" => "code",
             "client_id"     => "796179241712-s92vvghkqcoprsfuj2u45846v1v7ooil.apps.googleusercontent.com",
-            "redirect_uri"  => BASE_URL . "user/loginGoogleaccess", //link redirect in google app
+            "redirect_uri"  => VSUrl::base() . "user/loginGoogleaccess", //link redirect in google app
             "scope"         => "https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email",
         );
 
@@ -244,7 +244,7 @@ class VSUserPublicController extends VSControllerPublic
         $code          = $_GET['code'];
         $client_id     = '796179241712-s92vvghkqcoprsfuj2u45846v1v7ooil.apps.googleusercontent.com';
         $client_secret = urlencode('DDyuS0irJsh1nB6xAfk5TvbV');
-        $redirect_uri  = urlencode(BASE_URL . "user/loginGoogleaccess");
+        $redirect_uri  = urlencode(VSUrl::base() . "user/loginGoogleaccess");
         $grant_type    = 'authorization_code';
 
         $post_string = "code=$code&client_id={$client_id}&client_secret={$client_secret}&redirect_uri={$redirect_uri}&grant_type={$grant_type}";

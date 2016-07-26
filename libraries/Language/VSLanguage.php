@@ -20,10 +20,32 @@ class VSLanguage extends VSModelBackend
     private $__langCode = "";
     private $__langType = "";
     private $__langPath = "";
+
+    /**
+     * Application current language.
+     * @var VSLanguageEntity
+     */
     private $__language = null;
 
     private $_langItemModel = null;
 
+    /**
+     * Check if application language is default one.
+     * @return boolean - True if it is default language.
+     */
+    public function isDefault() {
+        if($this->__language->getCode() == VSSetting::s('global_public_lang', VSLanguage::DEFAULT_LANGUAGE)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Get language by language code (vi, en).
+     * @param  string $languageCode - specified code to get language.
+     * @return VSLanguageEntity
+     */
     public function getLanguageByCode($languageCode = "")
     {
         $languageData = $this->get(array(), array($this->_fieldPrefix . "code" => $languageCode));
@@ -39,17 +61,26 @@ class VSLanguage extends VSModelBackend
         return $language;
     }
 
+    /**
+     * Set language code
+     * @param  string $langCode - Language code value.
+     */
     protected function _setLangCode($langCode = "")
     {
         $this->__langCode = strtolower($langCode);
     }
 
+    /**
+     * Set language type (admin or public).
+     * @param  string $langType - Language type value.
+     */
     protected function _setLangType($langType = "")
     {
+        // Make default language type is admin if its setting value is empty
         if (empty($langType)) {
             $langType = "admin";
         }
-
+        // Make sure language type is public for public application
         if (!defined("VS_ADMIN")) {
             $langType = "public";
         }
@@ -57,6 +88,11 @@ class VSLanguage extends VSModelBackend
         $this->__langType = $langType;
     }
 
+    /**
+     * Get path of current language specified by language code.
+     * @param  string $langCode - Code to get path.
+     * @return string           - Path store language item files.
+     */
     private function __getLangPath($langCode = "")
     {
         if (empty($langCode)) {
@@ -66,6 +102,9 @@ class VSLanguage extends VSModelBackend
         return VS_LANG_PATH . $this->__langType . DS . strtolower($langCode) . DS;
     }
 
+    /**
+     * Initialize application language
+     */
     protected function _init()
     {
         if (!$this->__langCode || !$this->__langType) {
@@ -74,6 +113,7 @@ class VSLanguage extends VSModelBackend
         $this->__langPath = $this->__getLangPath($this->__langCode);
         // Load language item model
         $this->_langItemModel = clone VSModel::getInstance()->load($this, "VSLanguageItem");
+
         // Setting language path for language item
         $this->_langItemModel->setLangPath($this->__langPath);
         // Getting language by code
@@ -84,11 +124,20 @@ class VSLanguage extends VSModelBackend
         $this->_langItemModel->setLangType($this->__langType);
     }
 
+    /**
+     * Get current language.
+     * @return VSLanguageEntity
+     */
     public function getLanguage()
     {
         return $this->__language;
     }
 
+    /**
+     * Remove an item of current language.
+     * @param  string $key - Specified key to remove.
+     * @return boolean  - True if success.
+     */
     public function removeItem($key)
     {
         return $this->_langItemModel->removeKey($key);

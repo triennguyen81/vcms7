@@ -88,7 +88,7 @@
                 <div class="radio">
                     <label class="no-padding">
                         <input type="radio" name="import_type" value="2" /> {% lang language_import_type_add = "Giữ dữ liệu cũ" %}
-                        <p class="help-block">{% lang language_import_type_add = "Giữ dữ liệu cũ, dữ liệu trùng lặp từ file sẽ không được nạp" %}</p>
+                        <p class="help-block">{% lang language_import_type_help = "Giữ dữ liệu cũ, dữ liệu trùng lặp từ file sẽ không được nạp" %}</p>
                     </label>
                 </div>
             </div>

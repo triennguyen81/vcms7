@@ -4,16 +4,19 @@
  * @CreatedDate 2015-11
  */
 
-//Define CMS
+// Define CMS public application constant
 define('VS_VCMS', true);
+// Just for time debugging
 $startTime = microtime();
 function td()
 {
     global $startTime;
     echo ((microtime() - $startTime) * 1000);exit();
 }
-//Load main file
+
+// Load main file
 require 'main.php';
+// Redirection checking, we put checking here to save process & resource
 VSPath::getInstance()->check();
 
 // Log access
@@ -34,15 +37,18 @@ $adminLoginStatus = $admin->authenticate();
 
 // Check if module is installed
 $moduleName = VSRequest::vs(0);
-if (!VSModule::publicCheck($moduleName) && !empty($moduleName)) {
-    // If requested module is not valid for public
-    // Check if module is virtual
-    if (VSVirtual::getInstance()->publicCheck($moduleName)) {
-        $controllerName = "VSVirtualPublicController";
-        $actionName     = $moduleName;
-    } else {
-        // Should be page not found
-        VSControllerPublic::getInstance()->error404();
+// If module name is not empty, check if it's installed
+if(!empty($moduleName)) {
+    if (!VSModule::publicCheck($moduleName)) {
+        // If requested module is not valid for public
+        // Check if module is virtual
+        if (VSVirtual::getInstance()->publicCheck($moduleName)) {
+            $controllerName = "VSVirtualPublicController";
+            $actionName     = $moduleName;
+        } else {
+            // Should be page not found
+            VSControllerPublic::getInstance()->error404();
+        }
     }
 }
 

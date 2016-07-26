@@ -4,7 +4,7 @@
  * @CreatedDate 2015-11
  */
 
-//Define Admin
+// Define admin application constant
 define('VS_ADMIN', true);
 //Load file main
 require 'main.php';

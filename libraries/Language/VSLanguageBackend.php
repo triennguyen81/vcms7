@@ -11,13 +11,26 @@
 class VSLanguageBackend extends VSLanguage
 {
     private static $__instance = null;
+
+    /**
+     * Current content language
+     * @var [type]
+     */
     private $__contentLanguage = null;
 
+    /**
+     * Getting choosen content language in admin application.
+     * @return VSLanguageEntity
+     */
     public function getContentLanguage()
     {
         return $this->__contentLanguage;
     }
 
+    /**
+     * Set current content language.
+     * @param  VSLanguageEntity $language - Language to set.
+     */
     protected function _setContentLanguage($language)
     {
         $this->__contentLanguage = $language;
@@ -39,12 +52,15 @@ class VSLanguageBackend extends VSLanguage
     public function __construct()
     {
         parent::__construct();
+        // Getting specified default language in settings, if there is no value, use package constant
         $languageCode = VSSetting::s('global_admin_lang', self::DEFAULT_LANGUAGE);
+        // Get language stored in session
         $languageId   = VSSession::get('admin_language_id');
+        // Reassign language code
         if (!empty($languageId)) {
             $languageCode = $this->getItem($languageId)->getCode();
         }
-
+        // Initialize application language
         $this->_setLangCode($languageCode);
         $this->_setLangType("admin");
         $this->_init();

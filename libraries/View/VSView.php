@@ -99,8 +99,8 @@ class VSView
         VSCustomTag::add(self::$__templateEngine);
         // }
         // set template variables
-        self::addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes/vendor/');
-        self::addGlobal('BASE_URL', BASE_URL);
+        self::addGlobal('VENDOR_THEME_URL', VSUrl::base() . 'themes/vendor/');
+        self::addGlobal('BASE_URL', VSUrl::base());
     }
 
     /**
@@ -238,9 +238,9 @@ class VSView
     {
         $baseModule = VSModule::getURI(VSRequest::vs(0));
         if (defined('VS_ADMIN')) {
-            self::addGlobal('MODULE_URL', BASE_URL . BASE_ADMIN . $baseModule . SLASH);
+            self::addGlobal('MODULE_URL', VSUrl::base() . BASE_ADMIN . $baseModule . SLASH);
         } else {
-            self::addGlobal('MODULE_URL', BASE_URL . $baseModule . SLASH);
+            self::addGlobal('MODULE_URL', VSUrl::base() . $baseModule . SLASH);
 
         }
 

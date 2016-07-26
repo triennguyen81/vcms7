@@ -112,7 +112,7 @@ class VSAdminBackendController extends VSControllerBackend
         //Email template
         $emailTemplate = VS_ADMIN_THEME_PATH . 'Admin' . DS . 'forgotpass' . EMAIL_TPL_EXT;
         $emailHtml     = new VSMailTemplateParser($emailTemplate);
-        $emailHtml->setVar('baseURL', BASE_URL . BASE_ADMIN);
+        $emailHtml->setVar('baseURL', VSUrl::base() . BASE_ADMIN);
         $emailHtml->setVar('email', $email);
         $emailHtml->setVar('token', $token);
 

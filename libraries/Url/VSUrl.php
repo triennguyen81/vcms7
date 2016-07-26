@@ -6,6 +6,19 @@ require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Url' . PHP_EXT;
 
 class VSUrl
 {
+    public static function base() {
+        $baseURL = BASE_URL;
+
+        if(!defined("VS_ADMIN")) {
+            $language = VSLanguagePublic::getInstance()->getLanguage();
+            if(!$language->isDefault()) {
+                $baseURL .= $language->getCode().SLASH;
+            }
+        }
+
+        return $baseURL;
+    }
+
     public static function themeController($controlName, $themeName)
     {
         $url = ADMINCP_URL . 'theme/setting/' . $themeName . '/controller/' . $controlName . '/';

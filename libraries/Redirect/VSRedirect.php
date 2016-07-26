@@ -12,7 +12,7 @@ class VSRedirect
      */
     public static function home()
     {
-        header("location: " . BASE_URL);
+        header("location: " . VSUrl::base());
     }
 
     /**
@@ -49,12 +49,12 @@ class VSRedirect
             if ($path != '/') {
                 $uri = VSModule::getURI($path);
             }
-            header("location: " . BASE_URL . BASE_ADMIN . $uri);
+            header("location: " . VSUrl::base() . BASE_ADMIN . $uri);
         } else {
             if ($path == '/') {
-                header("location: " . BASE_URL);
+                header("location: " . VSUrl::base());
             } else {
-                header("location: " . BASE_URL . $path);
+                header("location: " . VSUrl::base() . $path);
             }
         }
         exit();

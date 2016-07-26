@@ -118,6 +118,7 @@ class VSLanguageBackendController extends VSControllerBackend
                     $xml->addVSEntity($item,$adminItems);
                 }
             }
+            // Just for testing xml document structure & data
             // $xml->output();
             $filename = "language.".$language->getCode().date(".Y-m-d.His", time());
             $xml->download($filename);
