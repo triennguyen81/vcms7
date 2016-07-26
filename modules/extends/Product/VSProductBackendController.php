@@ -88,19 +88,25 @@ class VSProductBackendController extends VSControllerBackend
 
     public function add()
     {
+        if (VSModule::checkInstall('Attribute')) {
+            $attributeModel      = VSModel::getInstance()->load('Attribute');
+            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+            $groupSelected       = VSSessionFlash::get('product_attribute_group_selected');
+
+            if (VSSetting::s('product_allow_select_attribute', 1) && is_null($groupSelected)) {
+                VSRedirect::to('attribute/selectGroup/product/add');
+            } else {
+                $groupSelected = $attributeGroupModel->getDefault();
+            }
+
+            $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
+            $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
+        }
+
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
 
         array_shift($listLabel); // remove root label
-
-        if (VSModule::checkInstall('Attribute')) {
-            $attributeModel      = VSModel::getInstance()->load('Attribute');
-            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-            $groupDefault        = $attributeGroupModel->getDefault();
-            $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupDefault->getId()));
-            $this->view->addGlobal('listAttributeGroups', $attributeGroupModel->getAll());
-            $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
-        }
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
         // $this->view->addGlobal('showFileResponsive', 1);

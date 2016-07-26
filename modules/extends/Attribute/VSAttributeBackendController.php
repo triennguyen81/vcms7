@@ -32,6 +32,21 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thuộc tính'), $link);
     }
 
+    private function __validateModule($moduleName = "")
+    {
+        // Check if module is installed
+        $moduleModel  = VSModel::getInstance()->load('Module');
+        $virtualModel = VSModel::getInstance()->load('Virtual');
+        if ($moduleModel->checkInstall($moduleName) === false
+            && $virtualModel->hasModule($moduleName) === false) {
+            $msg = sprintf(
+                $this->lang->t('attribute_module_not_install', "Module %s chưa được cài đặt để quản lý thuộc tính"),
+                ucfirst($moduleName));
+            $this->setErrors($msg);
+            VSRedirect::to('attribute');
+        }
+    }
+
     private function __checkEditId()
     {
         $id = intval($this->request->vs(2));
@@ -198,6 +213,34 @@ class VSAttributeBackendController extends VSControllerBackend
             'listAttributes' => $this->model->getAll(),
             'listData'       => $this->model->getByGroupId($group->getId()),
         ));
+    }
+
+    public function selectGroup()
+    {
+        $moduleName = VSRequest::vs(2);
+        $this->__validateModule($moduleName);
+
+        $this->view->addNav($this->lang->t("attribute_select_group_$moduleName", "Chọn nhóm thuộc tính cho $moduleName"));
+        $this->view->make(array(
+            'listAttributeGroups' => $this->modelGroup->getAll(),
+        ));
+    }
+
+    public function postSelectGroup()
+    {
+        $moduleName = VSRequest::vs(2);
+        $this->__validateModule($moduleName);
+
+        try {
+            $groupSelected = $this->modelGroup->getItem(intval(VSRequest::post('attribute_group')));
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+            $this->setErrors($this->lang->t('attribute_select_group_empty', 'Chưa có nhóm thuộc tính nào được chọn.'));
+            VSRedirect::to(VSRequest::vs());
+        }
+
+        VSSessionFlash::set("{$moduleName}_attribute_group_selected", $groupSelected->getId());
+        VSRedirect::to(str_replace('attribute/selectgroup/', '', VSRequest::vs()));
     }
 
     public function postSaveGroup()
