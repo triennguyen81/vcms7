@@ -28,7 +28,7 @@ class VSControllerPublic extends VSController
         $this->lang      = VSLanguagePublic::getInstance();
         $publicTheme     = $this->setting->s('global_public_theme', 'public');
         $publicThemePath = VS_THEME_PATH . $publicTheme . '/';
-        $publicThemeUrl  = VSUrl::base() . 'themes/' . $publicTheme . '/';
+        $publicThemeUrl  = BASE_URL . 'themes/' . $publicTheme . '/';
         $this->view      = VSView::getInstance($this, $publicThemePath, VS_THEMES_CACHE_PATH . $publicTheme);
         $aliasPath       = VSPath::getInstance()->getAlias(VSRequest::vs());
 
