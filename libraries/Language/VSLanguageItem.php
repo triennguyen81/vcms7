@@ -111,7 +111,6 @@ class VSLanguageItem extends VSModelBackend
             return $defaultValue;
         }
 
-        $needToSet = false;
         $langGroup = strstr($key, "_", true);
         try {
             $value = $this->__loadFile($langGroup)->getString(null, $key);

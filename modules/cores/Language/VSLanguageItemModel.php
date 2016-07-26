@@ -122,6 +122,28 @@ class VSLanguageItemModel extends VSLanguageItem
     }
 
     /**
+     * Get all items of specified language.
+     * @param  integer $languageId - Id of language want to get items.
+     * @return array              - List of language items.
+     */
+    public function getLanguageItems($languageId=0) {
+        $languageId = intval($languageId);
+
+        if(empty($languageId)) {
+            throw new VSException(__METHOD__." - Language id cannot be empty");
+        }
+        $data = $this->get(array(),array($this->_fieldPrefix.'languages_id' => $languageId));
+
+        $items = array();
+        foreach($data as $key => $value) {
+            $item = clone $this->_entity->init($value);
+            $items[$item->getId()] = $item;
+        }
+
+        return $items;
+    }
+
+    /**
      * Get groups of lang items.
      * @param $languageId - Id of language want to get groups
      * @param $langType - Admin or public type.

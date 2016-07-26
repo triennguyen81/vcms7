@@ -17,17 +17,17 @@
             <table class="table table-hover table-striped">
                 <tr>
                     <th>ID</th>
-                    <th>Họ</th>
-                    <th>Tên</th>
-                    <th>Email</th>
-                    <th>Lần đăng nhập cuối</th>
+                    <th>{% lang admin_lastname = "Họ" %}</th>
+                    <th>{% lang admin_firstname = "Tên" %}</th>
+                    <th>{% lang admin_email = "Email" %}</th>
+                    <th>{% lang admin_last_login = "Lần đăng nhập cuối" %}</th>
                     {% hasperm 'admin/edit' %}
                     <th style="width: 80px"><hasperm>{% lang admin_status = 'Trạng thái' %}</hasperm></th>
                     <th style="width: 40px"><hasperm>{% lang admin_edit = 'Sửa' %}</hasperm></th>
                     {% endperm %}
                     {% hasperm 'admin/delete' %}
-                        {% if adminLogined.isRoot %}
-                            <th style="width: 40px">{% lang admin_delete = 'Xoá' %}</th>
+                        {% if ADMIN.isRoot %}
+                            <th style="width: 40px"><hasperm>{% lang admin_delete = 'Xoá' %}</hasperm></th>
                         {% endif %}
                     {% endperm %}
                 </tr>
@@ -40,7 +40,7 @@
                     <td>{{ row.getLastLogin }}</td>
                     {% hasperm 'admin/edit' %}
                         <td id="td-{{ row.getId }}">
-                            {% if adminLogined.getId == row.getId or adminLogined.isRoot %}
+                            {% if ADMIN.getId == row.getId or ADMIN.isRoot %}
                                 {% if row.getStatus %}
                                     <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
                                 {% else %}
@@ -49,7 +49,7 @@
                             {% endif %}
                         </td>
                         <td>
-                            {% if adminLogined.getId == row.getId or adminLogined.isRoot %}
+                            {% if ADMIN.getId == row.getId or ADMIN.isRoot %}
                                 <a href="{{ MODULE_URL }}edit/{{ row.getId }}">
                                     <i class="fa fa-2x fa-edit">&nbsp;</i>
                                 </a>
@@ -57,7 +57,7 @@
                         </td>
                     {% endperm %}
                     {% hasperm 'admin/delete' %}
-                        {% if adminLogined.isRoot %}
+                        {% if ADMIN.isRoot %}
                             <td>
                                 <a data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
                                     <i class="text-red fa fa-2x fa-close">&nbsp;</i>
