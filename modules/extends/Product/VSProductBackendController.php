@@ -98,6 +98,7 @@ class VSProductBackendController extends VSControllerBackend
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
             $groupDefault        = $attributeGroupModel->getDefault();
             $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupDefault->getId()));
+            $this->view->addGlobal('listAttributeGroups', $attributeGroupModel->getAll());
             $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
         }
 

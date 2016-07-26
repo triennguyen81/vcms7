@@ -1,9 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block header %}{% lang product_header = 'Quản lý Sản phẩm' %}{% endblock %}
 {% block custom_css %}
-{% if listAttributes is defined %}
-    {% include 'Attribute/list_css.tpl' %}
-{% endif %}
 <style type="text/css">
     #sticker{
         right: 21px;
@@ -152,9 +149,6 @@
 {% block custom_js %}
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
-{% if listAttributes is defined %}
-    {% include 'Attribute/list_js.tpl' %}
-{% endif %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}jquery-price-format/jquery.price_format.min.js"></script>
 <script type="text/javascript">
