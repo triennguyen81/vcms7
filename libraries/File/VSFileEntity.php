@@ -121,7 +121,7 @@ class VSFileEntity extends VSEntity
                     return $imgUrl;
                 }
 
-                return str_replace(VSUrl::base(), './', $imgUrl);
+                return str_replace(BASE_URL, './', $imgUrl);
             }
         }
 
@@ -141,7 +141,7 @@ class VSFileEntity extends VSEntity
                 return $fileUrl;
             }
 
-            return str_replace(VSUrl::base(), './', $fileUrl);
+            return str_replace(BASE_URL, './', $fileUrl);
         }
 
         return '';
