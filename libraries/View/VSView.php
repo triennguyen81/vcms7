@@ -99,7 +99,7 @@ class VSView
         VSCustomTag::add(self::$__templateEngine);
         // }
         // set template variables
-        self::addGlobal('VENDOR_THEME_URL', VSUrl::base() . 'themes/vendor/');
+        self::addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes/vendor/');
         self::addGlobal('BASE_URL', VSUrl::base());
     }
 
