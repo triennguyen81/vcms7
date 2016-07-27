@@ -9,7 +9,7 @@
     <!-- /.login-logo -->
     <div class="login-box-body">
         <p class="login-box-msg">{{ LANG.t('admin_forgotpass_info','Nếu bạn quên mật khẩu, đừng lo lắng: nhập email của bạn dưới đây và chúng tôi sẽ gửi link khởi tạo lại mật khẩu mới.') }}</p>
-        <form id="frm" name="frm" action="{{ MODULE_URL }}{{ BASE_ACTION }}" method="post">
+        <form id="frm" name="frm" action="{{ MODULE_URL }}forgotpass" method="post">
             <div class="form-group has-feedback">
                 <input type="email" class="form-control" id="email" name="email" placeholder="{{ LANG.t('admin_forgotpass_email','Email') }}" autofocus>
                 <span class="glyphicon glyphicon-envelope form-control-feedback"></span>

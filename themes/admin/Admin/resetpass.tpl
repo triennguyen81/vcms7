@@ -8,7 +8,7 @@
     </div>
     <!-- /.login-logo -->
     <div class="login-box-body">
-        <form id="frm" name="frm" action="{{ MODULE_URL }}{{ BASE_ACTION }}" method="post">
+        <form id="frm" name="frm" action="{{ MODULE_URL }}resetpass" method="post">
             <div class="form-group has-feedback">
                 <input type="password" class="form-control" id="password" name="password" placeholder="{{ LANG.t('admin_resetpass_password','Mật khẩu') }}" autofocus>
                 <span class="glyphicon glyphicon-lock form-control-feedback"></span>

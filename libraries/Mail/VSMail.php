@@ -486,7 +486,7 @@ class VSMail// implements VSInterfaceLibrary
         $mail->SMTPSecure = VSSetting::s('global_public_email_encryption', 'tls'); // Enable TLS encryption, `ssl` also accepted
         $mail->Port       = VSSetting::s('global_public_email_port', '587'); // TCP port to connect to
 
-        $mail->setFrom(VSSetting::s('global_public_email_from_address', 'cms@vietsol.net'), VSSetting::s('global_public_email_from_name', 'Admin'));
+        $mail->setFrom(VSSetting::s('global_public_email_from_address', 'postmaster@vietsol.net'), VSSetting::s('global_public_email_from_name', 'Admin'));
 
         // Add to address from array to
         foreach ($this->_to as $v) {
