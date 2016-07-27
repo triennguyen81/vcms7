@@ -24,6 +24,7 @@ class VSControllerPublic extends VSController
     public function __construct()
     {
         parent::__construct();
+
         $this->module    = VSModel::getInstance()->load('Module');
         $this->lang      = VSLanguagePublic::getInstance();
         $publicTheme     = $this->setting->s('global_public_theme', 'public');
@@ -46,6 +47,9 @@ class VSControllerPublic extends VSController
         $this->view->addGlobal('MENU', $this->menu);
         // Just for debuging
         //$this->menu->render('topmenu');
+    }
+
+    public function init() {
         require_once VS_THEME_PATH . $publicTheme . DS . "VSThemeLoader" . PHP_EXT;
 
         $publicLoader = VSThemeLoader::getInstance();
