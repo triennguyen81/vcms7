@@ -115,6 +115,9 @@ class VCMSInstallController
     public function complete()
     {
         $adminUrl = VSSetting::s('global_base_url') . BASE_ADMIN;
+        // Write install.lock to prevent refresh data by using install functions
+        $resource = fopen('install.lock', 'w');
+        fclose($resource);
 
         $this->view->render('Themes/complete', array('admin_url' => $adminUrl));
     }
