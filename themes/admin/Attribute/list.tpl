@@ -60,3 +60,4 @@
 	{% endif %}
 </div>
 {% endfor %}
+<input type="hidden" name="attribute_group_selected" value="{{ attributeGroupSelected }}">
