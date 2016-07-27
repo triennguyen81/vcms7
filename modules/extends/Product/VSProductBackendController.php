@@ -99,6 +99,7 @@ class VSProductBackendController extends VSControllerBackend
                 $groupSelected = $attributeGroupModel->getDefault();
             }
 
+            $this->view->addGlobal('attributeGroupSelected', $groupSelected->getId());
             $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
             $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
         }
@@ -151,10 +152,16 @@ class VSProductBackendController extends VSControllerBackend
             $attributeModel      = VSModel::getInstance()->load('Attribute');
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
             $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
-            $groupDefault        = $attributeGroupModel->getDefault();
-            $listAttributes      = $attributeModel->getByGroupId($groupDefault->getId());
-            $listValues          = array();
-            $listItems           = array();
+
+            if (VSRequest::post('attribute_group_selected')) {
+                $groupSelected = $attributeGroupModel->getItem(intval(VSRequest::post('attribute_group_selected')));
+            } else {
+                $groupSelected = $attributeGroupModel->getDefault();
+            }
+
+            $listAttributes = $attributeModel->getByGroupId($groupSelected->getId());
+            $listValues     = array();
+            $listItems      = array();
 
             foreach ($listAttributes as $attr) {
                 $postAttr = VSRequest::post("attribute_{$attr->getId()}");

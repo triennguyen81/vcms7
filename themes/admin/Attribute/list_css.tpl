@@ -1,1 +1,0 @@
-<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/colorpicker/bootstrap-colorpicker.min.css">
