@@ -56,6 +56,10 @@ class VSControllerBackend extends VSController
         }
     }
 
+    public function init() {
+
+    }
+    
     public function delete()
     {
         $itemId      = $this->request->vs(2);

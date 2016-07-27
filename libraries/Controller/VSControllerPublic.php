@@ -27,11 +27,12 @@ class VSControllerPublic extends VSController
 
         $this->module    = VSModel::getInstance()->load('Module');
         $this->lang      = VSLanguagePublic::getInstance();
+
         $publicTheme     = $this->setting->s('global_public_theme', 'public');
+        require_once VS_THEME_PATH . $publicTheme . DS . "VSThemeLoader" . PHP_EXT;
         $publicThemePath = VS_THEME_PATH . $publicTheme . '/';
         $publicThemeUrl  = BASE_URL . 'themes/' . $publicTheme . '/';
         $this->view      = VSView::getInstance($this, $publicThemePath, VS_THEMES_CACHE_PATH . $publicTheme);
-        $aliasPath       = VSPath::getInstance()->getAlias(VSRequest::vs());
 
         $this->view->addGlobal('PUBLIC_THEME_URL', $publicThemeUrl);
         $this->view->addGlobal('PUBLIC_ASSETS_URL', $publicThemeUrl . 'assets/');
@@ -41,17 +42,16 @@ class VSControllerPublic extends VSController
         $this->view->addGlobal('REQUEST', $this->request);
         $this->view->addGlobal('SESSION', VSSession::getInstance());
         $this->view->addGlobal('STRING', VSString::getInstance());
+    }
+
+    public function init() {
+        $aliasPath       = VSPath::getInstance()->getAlias(VSRequest::vs());
         $this->view->setCanonical(VSUrl::base() . $aliasPath);
 
         $this->menu = VSMenu::getInstance();
         $this->view->addGlobal('MENU', $this->menu);
         // Just for debuging
         //$this->menu->render('topmenu');
-    }
-
-    public function init() {
-        require_once VS_THEME_PATH . $publicTheme . DS . "VSThemeLoader" . PHP_EXT;
-
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
 

@@ -52,5 +52,4 @@ if(!empty($moduleName)) {
     }
 }
 // Add this so the 404 won't do stupid process
-VSController::getInstance()->init();
 VSController::getInstance()->load($controllerName, $actionName);
