@@ -258,7 +258,7 @@ class VSProductPublicModel extends VSModelPublic
         );
 
         $list = $this->get(array(), $where,
-            $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC ' .
+            "ORDER BY ".$this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC ' .
             'LIMIT 0,' . $limit
         );
 
