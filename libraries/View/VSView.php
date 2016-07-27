@@ -1,4 +1,3 @@
-
 <?php
 
 /**
@@ -101,6 +100,7 @@ class VSView
         // set template variables
         self::addGlobal('VENDOR_THEME_URL', BASE_URL . 'themes/vendor/');
         self::addGlobal('BASE_URL', VSUrl::base());
+        self::addGlobal('ROOT_URL', BASE_URL);
     }
 
     /**

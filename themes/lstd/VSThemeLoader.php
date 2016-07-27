@@ -59,7 +59,7 @@ class VSThemeLoader
         // Loading article model
         $articleModel = VSModel::getInstance()->load("Article");
         // Getting recent articles
-        $recentArticles = $articleModel->virtualFilters(array('announcement', 'services', 'news'))
+        $recentArticles = $articleModel->virtualFilters(array('announcement', 'service', 'news'))
             ->getRecent(VSSetting::s('frontpage_recent_limit', 10));
         // Getting consulting articles
         $rightArticles = $articleModel->virtualFilters(array('article'))
