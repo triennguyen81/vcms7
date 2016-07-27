@@ -59,7 +59,6 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('keyword')->setVarchar(255)->addComment('Từ khóa Bài viết')
                 ->addColumn('description')->setVarchar(1024)->addComment('Mô tả Bài viết')
                 ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
-                ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Bài viết')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
                 ->addIndex('slug')->unique()
@@ -68,7 +67,10 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('published_at')->setDateTime()->notNull()
                     ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian hiển thị')
             // ->dropColumn('order','articles')
-                ->addColumn('author_id')->setInt(11)->unsigned()->addComment("Id người post");
+                ->addColumn('author_id')->setInt(11)->unsigned()->addComment("Id người post")
+            ->setVersion("1.2")->addTable('articles')
+                ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Bài viết')
+            ;
         parent::_init();
     }
 

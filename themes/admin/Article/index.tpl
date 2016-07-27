@@ -85,11 +85,13 @@
                                 </a>
                             </th>
                         {% endif %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                         <th style="width: 100px">
                             <a href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                 {% lang global_order = 'Thứ tự' %}
                             </a>
                         </th>
+                        {% endif %}
                         <th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>
                         <th style="width: 40px">{% lang article_edit = 'Sửa' %}</th>
                         <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>
@@ -134,10 +136,12 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
                             <td>{{ row.publishedTime }}</td>
                         {% endif %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                         <td>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
                             <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
                         </td>
+                        {% endif %}
                         <td id="td-{{ row.getId }}">
                             {% if row.getStatus %}
                             <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_active = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>

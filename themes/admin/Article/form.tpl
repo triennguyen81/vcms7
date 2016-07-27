@@ -82,7 +82,7 @@
                 </div>
             </div>
             <div class="col-md-3">
-                {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'published_at' %}
                     <div class="form-group">
                         <label>{% lang article_publish_time = "Thời gian đăng bài" %}</label>
                         <div class="radio">
@@ -111,6 +111,12 @@
                             </div>
                             <input id="timepicker" value="" type="text" name="articles_start_time" class="form-control" />
                         </div>
+                    </div>
+                {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
+                    <div class="form-group">
+                        <label>{% lang article_order = "Thứ tự" %}</label>
+                        <input type="text" name="articles_order" class="form-control" />
                     </div>
                 {% endif %}
                 {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
