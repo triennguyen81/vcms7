@@ -271,7 +271,7 @@ class VSCategoryModel extends VSCategory
      * @return array - all categories entity of module
      * @author BabyWolf (Tony Nguyen)
      */
-    public function getModuleCategories($arg = null)
+    public function getModuleCategories($arg = null, $getDisable = true)
     {
         if (empty($arg)) {
             throw new VSException("Argument must be specified to get categories");
@@ -298,7 +298,7 @@ class VSCategoryModel extends VSCategory
         foreach ($levels as $id => $level) {
             $node = $this->_items[$id];
 
-            if (!$this->_items[$node->getParentId()]->getStatus()) {
+            if ((!$this->_items[$node->getParentId()]->getStatus() || !$node->getStatus()) && !$getDisable) {
                 $node->setStatus(0);
                 continue;
             }

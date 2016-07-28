@@ -74,7 +74,7 @@ class VSThemeLoader
 
     private function __initProductGlobal($controller)
     {
-        $listProductCategories = $this->modelCategory->getModuleCategories('Product');
+        $listProductCategories = $this->modelCategory->getModuleCategories($controller, false);
         array_shift($listProductCategories); // remove cate root
 
         $controller->view->addGlobal('listProductCategories', $listProductCategories);
