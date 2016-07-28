@@ -5,7 +5,7 @@
 {% endblock custom_css %}
 
 {% block body %}
-	
+
 	{% if childCat %}
 		<section id="main-page">
 			<div id="main" role="main">
@@ -13,11 +13,11 @@
                     <div class="swiper-container">
                         <div class="swiper-wrapper">
                         {% for banner in listCateFile %}
-                        {% if banner.getData('representative')!=2 %}
-                            <div class="swiper-slide">
-                                <img src="{{ banner.getImageUrl }}">
-                            </div>
-                        {% endif %}
+                            {% if banner.getData('representative')!=2 %}
+                                <div class="swiper-slide">
+                                    <img src="{{ banner.getImageUrl }}">
+                                </div>
+                            {% endif %}
                         {% endfor %}
                         </div>
                         <!-- Add Pagination -->
@@ -25,6 +25,7 @@
                         <div class="swiper-button-next swiper-button-white"></div>
                         <div class="swiper-button-prev swiper-button-white"></div>
                     </div>
+                    <img class="bottom-bn" src="{{ PUBLIC_ASSETS_URL }}/img/vien.png">
                 </div>
                 <!--end banner slider-->
 
@@ -45,19 +46,19 @@
 	                                <img src="{{cateFile[cateName.getId].getImageThumbUrl(364,228,2)}}" alt="">
 	                            </div>
 	                            <div class="content-img-detail">
-	                                {{cateName.getIntro}}
+	                                {{cateName.getIntro | raw}}
 	                            </div>
 	                        </div>
 		                    <div class="list-product">
                              <div class="title-cat-product">
                                 <h5>{{ LANG.t('product_cat_title','Danh mục sản phẩm') }}</h5>
-                            </div>  
+                            </div>
 		                        <div class="row">
 			                        {% for childCat in childCat %}
 				                        {% if cateProduct.getLevel == 0 %}
 				                            <div class="col-md-3 item-product">
 				                                <div class="img-product">
-				                                    <a href="{{ childCat.getItemSlug }}">
+				                                    <a href="{{ BASE_URL }}{{ childCat.getItemSlug }}">
 				                                        <img src="{{ listFilesChildCat[childCat.getId].getImageThumbUrl(263, 162, 2) }}" alt="{{ childCat.getTitle }}">
 				                                    </a>
 				                                </div>
@@ -91,6 +92,7 @@
                     <div class="swiper-button-next swiper-button-white"></div>
                     <div class="swiper-button-prev swiper-button-white"></div>
                 </div>
+                <img class="bottom-bn" src="{{ PUBLIC_ASSETS_URL }}/img/vien.png">
             </div>
             <!--end banner slider-->
 
@@ -104,16 +106,16 @@
                         <img src="{{ PUBLIC_ASSETS_URL }}img/border-bot-title.png" alt="">
                     </div>
                     <!-- filter-->
-                    <br/> <br/> 
+                    <br/> <br/>
                     <div class="content-detail">
                         <div class="img-detail">
                             <img src="{{cateFile[cate.getId].getImageThumbUrl(364,228,2)}}" alt="">
                         </div>
                         <div class="content-img-detail">
-                            {{cate.getIntro}}
+                            {{cate.getContent | raw}}
                         </div>
                     </div>
-                    <br/> <br/> 
+                    <br/> <br/>
                     <div class="filter">
                         <div class="title-filter">
                             <h5>{{ LANG.t('product_filter_title',' Bộ lọc sản phẩm') }}</h5>
@@ -126,7 +128,7 @@
 	                                    {% for listCategory in listCategory %}
 	                                        <option value="{{ listCategory.getId }}">{% if listCategory.getLevel==1%} --- {%endif%}{{ listCategory.getTitle }}</option>
 	                                    {% endfor %}
-                                    </select> 
+                                    </select>
                                 </div>
                                 <div class="col-xs-6 col-md-4 form-group">
                                     <select class="form-control" name="listdistributor">
@@ -140,12 +142,15 @@
                                     <select class="form-control" name="listprice">
                                     	<option value="0">{{ LANG.t('product_price_filter','Khoản giá') }}</option>
 	                                    {% for price in listPrice %}
-	                                        <option value="{{ price.getTitle }}">{{ price.getTitle }}</option>
+                                            {% set arrPrice = price.getTitle|split('-') %}
+	                                        <option value="{{ price.getTitle }}">
+                                                {{ arrPrice.0 | number_format }} - {{ arrPrice.1 | number_format }}
+                                            </option>
 	                                    {% endfor %}
                                     </select>
                                 </div>
                                 <div class="col-xs-12 col-md-12 form-group">
-                                    <button type="submit" class="btn btn-default"><i class="fa fa-filter"></i>{{ LANG.t('product_search_for',' Tìm kiếm') }}</button> 
+                                    <button type="submit" class="btn btn-default"><i class="fa fa-filter"></i>{{ LANG.t('product_search_for',' Tìm kiếm') }}</button>
                                 </div>
                             </form>
                         </div>
@@ -167,9 +172,14 @@
                             <div class="col-md-6">
                                 <div class="item-cat-product">
                                     <div class="wrap-img">
-                                        <a href="{{ ls.getItemSlug }}">
+                                        <a href="{{ ROOT_URL }}{{ ls.getItemSlug }}">
                                             <div class="above">
                                                 <img src="{{ listFiles[ls.getId].getImageThumbUrl(243, 181, 2) }}" alt="{{ childCat.getTitle }}">
+                                                {% if ls.getDiscountPrice > 0 and ls.getDiscountPrice < ls.getPrice %}
+                                                    <div class="sale">
+                                                     -{{ (100-(ls.getDiscountPrice*100)/ls.getPrice)|number_format(0,',','.') }}%
+                                                    </div>
+                                                {% endif %}
                                             </div>
                                             <div class="behind">
                                                 <img src="{{ PUBLIC_ASSETS_URL }}img/icon-search.png" alt="">
@@ -177,10 +187,10 @@
                                         </a>
                                     </div>
                                     <div class="content-item-cat-product">
-                                        <a href="{{ ls.getItemSlug }}"><h5>{{ ls.getTitle }}</h5></a>
+                                        <a href="{{ BASE_URL }}{{ ls.getItemSlug }}"><h5>{{ ls.getTitle }}</h5></a>
                                         <p>{{ LANG.t('product_MSP',' Mã sản phẩm:') }} <span>{{ ls.getCode }}</span> </p>
-                                        <h3>{{ ls.getPrice | number_format }} {{ LANG.t('product_unit',' VND') }}</h3>
-                                        <h6>{{ ls.getDiscountPrice | number_format }} {{ LANG.t('product_unit',' VND') }}</h6>
+                                        <h3>{{ ls.getDiscountPrice | number_format }} {{ LANG.t('product_unit',' VND') }}</h3>
+                                        <h6>{{ ls.getPrice | number_format }} {{ LANG.t('product_unit',' VND') }}</h6>
                                         <div class="product-compare">
                                             <div class="pull-left">
                                                 <div class="checkbox">
@@ -191,7 +201,7 @@
                                                 </div>
                                             </div>
                                             <div class="pull-right">
-                                                <a href="{{ ls.getItemSlug }}">{{ LANG.t('product_more','Xem chi tiết') }}</a>
+                                                <a href="{{ BASE_URL }}{{ ls.getItemSlug }}">{{ LANG.t('product_more','Xem chi tiết') }}</a>
                                             </div>
                                         </div>
                                     </div>

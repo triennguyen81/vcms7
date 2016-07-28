@@ -21,13 +21,13 @@
 						{% for article in articles %}
 							<div class="col-md-3 list-library-advisory">
 	                            <div class="item">
-	                                <img src="{{ listFilesArticle[article.getId].getImageThumbUrl(263, 196, 2) }}" alt="">
+	                                <a href="{{ article.getItemSlug }}"><img src="{{ listFilesArticle[article.getId].getImageThumbUrl(263, 196, 2) }}" alt=""></a>
 	                                <div class="content-item-question">
-	                                    <h4>{{ article.getTitle }}</h4>
+	                                    <a href="{{ article.getItemSlug }}"><h4>{{ article.getTitle }}</h4></a>
 	                                    <img src="{{ PUBLIC_ASSETS_URL }}img/bor-question.png" alt="">
 	                                    <p>{{ article.getIntro [0:100]}}...</p>
 	                                    <div class="see-detail">
-	                                        <a href="{{ article.getItemSlug }}">Xem chi tiết</a>
+	                                        <a href="{{ article.getItemSlug }}">{% lang library_more = 'Xem chi tiết' %}</a>
 	                                    </div>
 	                                </div>
 	                            </div>

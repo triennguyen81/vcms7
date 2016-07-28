@@ -1,58 +1,29 @@
-<!doctype html>
-<html lang="en">
-<head>
-	<meta charset="utf-8">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-	<title>Không tìm thấy trang yêu cầu - Lỗi 404</title>
-	<meta name="viewport" content="width=device-width">
-	<link href='http://fonts.googleapis.com/css?family=Amarante' rel='stylesheet' type='text/css'>
-	<style type="text/css">
-		body{
-			background:url("{{ PUBLIC_ASSETS_URL ~ 'img/404/bg.png' }}");
-			margin:0;
-		}
-		.wrap{
-			margin:0 auto;
-			width:1000px;
-		}
-		.logo{
-			text-align:center;
-		}
-		.logo p span{
-			color:lightgreen;
-		}
-		.sub a{
-			color:white;
-			background:rgba(0,0,0,0.3);
-			text-decoration:none;
-			padding:5px 10px;
-			font-size:13px;
-			font-family: arial, serif;
-			font-weight:bold;
-		}
-		.footer{
-			color:#555;
-			position:absolute;
-			right:10px;
-			bottom:10px;
-			font-weight:bold;
-			font-family:arial, serif;
-		}
-		.footer a{
-			font-size:16px;
-			color:#ff4800;
-		}
-	</style>
-</head>
-<body>
-	<img src="{{ PUBLIC_ASSETS_URL ~ 'img/404/label.png' }}"/>
-	<div class="wrap">
-		<div class="logo">
-			<img src="{{ PUBLIC_ASSETS_URL ~ 'img/404/woody-404.png' }}"/>
-			<div class="sub">
-				<p><a href="{{ BASE_URL }}" title="Quay về trang chủ">Quay về trang chủ</a></p>
-			</div>
-		</div><!-- .logo -->
-	</div><!-- .wrap -->
-</body>
-</html>
+{% extends 'layout.tpl' %}
+{% block body %}
+<div id="main" role="main">
+    <div class="banner-slider img-banner">
+        <img src="{{ PUBLIC_ASSETS_URL }}img/bk-about.jpg" alt="">
+    </div>
+    <!--end banner slider-->
+
+    <!--breadrumd-->
+    <section class="container thankyou">
+		<H2>{{ LANG.t('global_page_note_found','Trang không tìm thấy trang yêu cầu!') }}</H2>
+		<img src="{{ PUBLIC_ASSETS_URL }}img/404.png">
+		<a href="{{ BASE_URL }}">{{ LANG.t('product_price_homepage','Về trang chủ') }}</a>
+	</section>
+</div>
+<style type="text/css">
+	body{
+		background: #f8f8f8
+	}
+	.thankyou{
+		text-align: center;
+	}
+	.thankyou a{
+		display: block;
+		font-weight: bold;
+	}
+</style>
+{% include 'partials/partner.tpl' %}
+{% endblock body %}

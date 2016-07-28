@@ -22,11 +22,11 @@
                 <img src="{{ PUBLIC_ASSETS_URL }}img/border-bot-title.png" alt="">
             </div>
 
-            <div class="content-about">
+            <div class="about">
                 <div class="row">
                 {% for article in articles %}
                     <div class="col-md-4">
-                        <a href="{{ article.getItemSlug }}">
+                        <a href="{% if filePDF[article.getId] %} {{ filePDF[article.getId].getImageUrl }} {% else %} {{ article.getItemSlug }} {% endif %} ">
                             <div class="title-about">
                                 <img src="{{ listFiles[article.getId].getImageThumbUrl(45, 45) }}" alt="{{ article.getTitle }}">
                                 <h5>{{ article.getTitle }}</h5>

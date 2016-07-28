@@ -17,17 +17,41 @@
                 <h4>{{ LANG.t('footer_contact_us','HÃY LIÊN HỆ VỚI CHÚNG TÔI') }}</h4>
                 <p>{{ LANG.t('footer_contactus_intro','Hãy gửi mail cho chúng tôi để nhận được thông tin, chương trình nổi bật') }}</p>
                 <div class="form-send-mail">
-                    <form action="https://docs.google.com/a/vietsol.net/forms/d/1t6MVoU909SsbnE6kD3RGuHca2G3xPOnigtQnxZ1Km0A/formResponse" 
-                    target="_self" method="POST" id="mG61Hd">
+                    <form action="{{ BASE_URL }}email" method="POST">
                         <div class="col-xs-6 col-md-5 form-group">
-                            <input class="form-control" type="text" name="entry.298582965" jsname="L9xHkb" value="" placeholder="Họ tên">
+                            <input required class="form-control" type="text" name="emails_title" id="titlename" placeholder="Họ tên">
                         </div>
                         <div class="col-xs-6 col-md-5 form-group">
-                            <input type="text" name="entry.1764102296" jsname="L9xHkb" placeholder="Email.." class="form-control" >
+                            <input required type="email" name="emails_email" placeholder="Email.." id="emailemail" class="form-control" >
                         </div>
                         <div class="col-xs-6 col-md-2 form-group">
-                            <button type="submit" class="btn btn-default">{{ LANG.t('footer_send_email','Gửi mail') }}</button> 
+                            <button type="button" class="btn btn-default" id="cap_bt" data-toggle="modal" data-target="#myModal">{{ LANG.t('footer_send_email','Gửi mail') }}</button>
+
                         </div>
+                         <!-- Modal -->
+                          <div class="modal fade" id="myModal" role="dialog">
+                            <div class="modal-dialog">
+                              <!-- Modal content-->
+                              <div class="modal-content">
+                                <div class="modal-header">
+                                  <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                  <h4 class="modal-title">{{ LANG.t('footer_email_captcha','Nhập mã bảo vệ') }}</h4>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="row">
+                                        <div class="col-md-5" id='img-cap-email'>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="text" placeholder="{{ LANG.t('footer_email_place_captcha','Mã bảo vệ') }}" name="captchae" class="form-control">
+                                            <button style="margin-top: 5px;" type="submit" id="modal-cap" class="btn btn-default">{{ LANG.t('footer_send_email','Gửi mail') }}</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                              </div>
+                            </div>
+                          </div>
+                        <!--end modal-->
                     </form>
                 </div>
                 <div class="tagline">
@@ -54,10 +78,30 @@
                     <div class="copyright">
                         <p><a href="http://www.vietsol.net/">Thiết kế web</a> bởi <a href="http://www.vietsol.net/gioi-thieu-cong-ty/"><span>Viet Solution</span></a></p>
                     </div>
-                    <p>Copyright@2011, HAITAM TRADING & CONSTRUCTION CO.,LTD</p>
+                    <p>Copyright @ 2011, HAITAM TRADING & CONSTRUCTION CO.,LTD</p>
                 </div>
             </div>
-            
+
         </div>
     </section>
 </div><!-- #footer -->
+
+<script src="{{ PUBLIC_ASSETS_URL }}js/vendor/jquery-1.11.2.min.js"></script>
+<script type="text/javascript">
+    $("#cap_bt").click(function(){
+        if($('#titlename').val()==''){
+            alert('{{ LANG.t('footer_none_name','Bạn chưa nhập tên!') }}');
+            return false;
+        }
+        if($('#emailemail').val()==''){
+            alert('{{ LANG.t('footer_none_email','Bạn chưa nhập email!') }}');
+            return false;
+        }
+
+
+        $.get("{{ BASE_URL }}email/captcha", function(data, status){
+            $("#img-cap-email").html(data);
+            // alert("Data: " + data + "\nStatus: " + status);
+        });
+    });
+</script>
