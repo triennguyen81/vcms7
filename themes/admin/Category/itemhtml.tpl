@@ -1,4 +1,13 @@
 {{ item.getTitle }}
+{% hasperm 'product/edit' %}
+    <span id="td-{{ item.getId }}">
+        {% if item.getStatus %}
+        <a href="javascript:setStatus({{ item.getId }},'disable')" title="{% lang noedit global_btn_active = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
+        {% else %}
+        <a href="javascript:setStatus({{ item.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
+        {% endif %}
+    </span>
+{% endperm %}
 <div class="btn-group btn-group-xs pull-right">
 	{% hasperm 'product/edit' %}
 	<hasperm>

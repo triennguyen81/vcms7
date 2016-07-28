@@ -297,6 +297,12 @@ class VSCategoryModel extends VSCategory
         $categories = array();
         foreach ($levels as $id => $level) {
             $node = $this->_items[$id];
+
+            if (!$this->_items[$node->getParentId()]->getStatus()) {
+                $node->setStatus(0);
+                continue;
+            }
+
             $node->setLevel($level - 1);
             $categories[$id] = $this->_items[$id];
         }
@@ -459,15 +465,16 @@ class VSCategoryModel extends VSCategory
     public function move($nodeId = 0, $parentId = 0, $index = 0)
     {
         if (empty($nodeId) || empty($parentId)) {
-            throw new VSException(__METHOD__." - Node id and parent id cannot be empty");
+            throw new VSException(__METHOD__ . " - Node id and parent id cannot be empty");
         }
 
         return $this->_moveNodeAtIndex($nodeId, $parentId, $index);
     }
 
-    public function reset($moduleName = '') {
-        if(empty($moduleName)) {
-            throw new VSException(__METHOD__." - Could not identify module name or it's empty");
+    public function reset($moduleName = '')
+    {
+        if (empty($moduleName)) {
+            throw new VSException(__METHOD__ . " - Could not identify module name or it's empty");
         }
 
         $rootCategory = $this->getModuleRootCategory($moduleName);
