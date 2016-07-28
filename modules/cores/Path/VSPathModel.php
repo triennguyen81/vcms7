@@ -20,7 +20,11 @@ class VSPathModel extends VSPath
 
     public function removeByReal($real = "")
     {
-        return $this->massDelete(array($this->_fieldPrefix . 'real' => $real));
+        return $this->massDelete(array(
+            $this->_fieldPrefix . 'real' => $real,
+            // No need, because real path is unique with specified language
+            // $this->_fieldPrefix.'languages_id' => $this->_language->getId(),
+        ));
     }
 
     /**
@@ -788,7 +792,10 @@ class VSPathModel extends VSPath
         if ($this->__aliasExist($alias)) {
             $result = $this->update(
                 array($this->_fieldPrefix . 'redirect' => self::NON_REDIRECT),
-                array($this->_fieldPrefix . 'alias' => $alias)
+                array(
+                    $this->_fieldPrefix . 'alias' => $alias,
+                    $this->_fieldPrefix.'languages_id' => $this->_language->getId()
+                )
             );
             if ($result === false) {
                 $this->back();
