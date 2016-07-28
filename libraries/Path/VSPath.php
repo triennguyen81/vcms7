@@ -352,7 +352,10 @@ class VSPath extends VSModelBackend
     {
         return $this->max(
             $this->_fieldPrefix . 'duplicated_count',
-            array($this->_fieldPrefix . 'item_slug' => $slug)
+            array(
+                $this->_fieldPrefix . 'item_slug' => $slug,
+                $this->_fieldPrefix.'languages_id' => $this->_language->getId()
+            )
         );
     }
 
