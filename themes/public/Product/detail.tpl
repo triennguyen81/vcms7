@@ -28,10 +28,10 @@
                     <p>{{ product.getDescription }}</p>
                     <label class="add-to item_price">{{ product.getSalesPrice | number_format }}<i>{% lang global_currency_default = 'đ' %}</i></label>
 
-                    {% if productAttributes is not empty %}
+                    {% if productDetailAttributes is not empty %}
                         <div class="table-responsive">
                             <table class="table table-bordered">
-                            {% for attrId, attr in productAttributes %}
+                            {% for attrId, attr in productDetailAttributes %}
                                 <tr>
                                     <th>{{ attr.getTitle }}</th>
                                     <td>

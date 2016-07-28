@@ -362,9 +362,13 @@ class VSModel
      * @param  array  $where
      * @return array
      */
-    protected function first($columns = array(), $where = array())
+    protected function first($columns = array(), $where = array(), $tableName = '')
     {
-        return $this->__db->first($this->_tableName, $this->_primaryKey, $columns, $where);
+        if (empty($tableName)) {
+            return $this->__db->first($this->_tableName, $this->_primaryKey, $columns, $where);
+        }
+
+        return $this->__db->first($tableName, $this->_primaryKey, $columns, $where);
     }
 
     /**

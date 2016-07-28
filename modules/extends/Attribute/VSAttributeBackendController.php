@@ -24,8 +24,8 @@ class VSAttributeBackendController extends VSControllerBackend
         parent::__construct();
 
         $this->model      = VSModel::getInstance()->load($this);
-        $this->modelItem  = VSModel::getInstance()->load($this->model, "VSAttributeItemModel");
-        $this->modelGroup = VSModel::getInstance()->load($this->model, "VSAttributeGroupModel");
+        $this->modelItem  = VSModel::getInstance()->load($this->model, "AttributeItem");
+        $this->modelGroup = VSModel::getInstance()->load($this->model, "AttributeGroup");
         $this->modelFile  = VSFile::getInstance();
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);

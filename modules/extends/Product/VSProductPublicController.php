@@ -79,6 +79,12 @@ class VSProductPublicController extends VSControllerPublic
             $controller->error404();
         }
 
+        if (VSModule::checkInstall('Attribute')) {
+            if ($groupSelected = $this->attributeGroupModel->getByObject($this->categoryModel, $category->getId())) {
+                $this->view->addGlobal('productAttributes', $this->attributeModel->getByGroupId($groupSelected->getId()));
+            }
+        }
+
         $catePath = $this->categoryModel->getPath($id);
 
         // $this->view->setTitleTag($category->getTitleTag() . $this->lang->t('global_title_tag_suffix', ' | Vina Rèm'));
@@ -124,6 +130,9 @@ class VSProductPublicController extends VSControllerPublic
         if (VSModule::checkInstall('Attribute')) {
             $attributeItemModel      = VSModel::getInstance()->load($this->attributeModel, 'AttributeItem');
             $productAttributeItemIds = $attributeItemModel->getIdsByObject($this, $product->getId());
+            $groupSelected           = $this->attributeGroupModel->getByObject($this, $product->getId());
+
+            $this->view->addGlobal('productDetailAttributes', $this->attributeModel->getByGroupId($groupSelected->getId()));
             $this->view->addGlobal('productAttributeValues', $this->attributeModel->getValuesByObject($this, $product->getId()));
             $this->view->addGlobal('productAttributeItems', $attributeItemModel->getByIds($productAttributeItemIds));
         }

@@ -59,16 +59,28 @@
                 {% set listFiles = listFilesIcon %}
                 {% include "File/data.tpl" %}
             {% endif %}
+            {% if listAttributeGroups is not empty and SETTING.s(REQUEST.vs(2) ~ '_category_allow_attribute', 0) %}
+                <div class="form-group">
+                    <label>{% lang categories_select_attribute_group = 'Chọn nhóm thuộc tính' %}</label>
+                    <select name="attribute_group" class="form-control">
+                    {% for groupId,group in listAttributeGroups %}
+                        <option value="{{ group.getId }}"{{ attributeGroupSelected.getId == group.getId ? ' selected="selected"' }}>
+                            {{ group.getTitle }}
+                        </option>
+                    {% endfor %}
+                    </select>
+                </div>
+            {% endif %}
             <div class="form-group">
                 <label for="categories_title_tag">{% lang categories_title_tag = 'Tag tiêu đề' %}</label>
                 <input type="text" class="form-control" id="categories_title_tag" name="categories_title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
             </div>
             <div class="form-group">
-                <label for="categories_keyword">{% lang categories_keyword = 'Từ khóa' %}</label>
+                <label for="categories_keyword">{% lang global_meta_keyword = 'Thẻ Meta keyword' %}</label>
                 <input type="text" class="form-control" id="categories_keyword" name="categories_keyword" placeholder="" value="{{ data.getKeyword }}"/>
             </div>
             <div class="form-group">
-                <label for="categories_description">{% lang categories_description = 'Mô tả' %}</label>
+                <label for="categories_description">{% lang global_meta_description = 'Thẻ Meta description' %}</label>
                 <input type="text" class="form-control" id="categories_description" name="categories_description" placeholder="" value="{{ data.getDescription }}"/>
             </div>
             <div class="row">
