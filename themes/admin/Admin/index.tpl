@@ -26,9 +26,7 @@
                     <th style="width: 40px"><hasperm>{% lang admin_edit = 'Sửa' %}</hasperm></th>
                     {% endperm %}
                     {% hasperm 'admin/delete' %}
-                        {% if ADMIN.isRoot %}
-                            <th style="width: 40px"><hasperm>{% lang admin_delete = 'Xoá' %}</hasperm></th>
-                        {% endif %}
+                        <th style="width: 40px"><hasperm>{% lang admin_delete = 'Xoá' %}</hasperm></th>
                     {% endperm %}
                 </tr>
                 {% for row in list %}
@@ -57,13 +55,11 @@
                         </td>
                     {% endperm %}
                     {% hasperm 'admin/delete' %}
-                        {% if ADMIN.isRoot %}
-                            <td>
-                                <a data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
-                                    <i class="text-red fa fa-2x fa-close">&nbsp;</i>
-                                </a>
-                            </td>
-                        {% endif %}
+                        <td>
+                            <a data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
+                                <i class="text-red fa fa-2x fa-close">&nbsp;</i>
+                            </a>
+                        </td>
                     {% endperm %}
                 </tr>
                 {% endfor %}
