@@ -30,16 +30,16 @@
 		                        {% if cateProduct.getLevel == 0 %}
 		                            <div class="col-md-3 item-product">
 		                                <div class="img-product">
-		                                    <a href="{{ cateProduct.getItemSlug }}">
+		                                    <a href="{{ BASE_URL }}{{ cateProduct.getItemSlug }}">
 		                                        <img src="{{ listFilesCateProducts[cateProduct.getId].getImageThumbUrl(263, 162, 2) }}" alt="{{ cateProduct.getTitle }}">
 		                                    </a>
 		                                </div>
-		                                <h5><a href="{{ cateProduct.getItemSlug }}">{{ cateProduct.getTitle }}</a></h5>
+		                                <h5><a href="{{ BASE_URL }}{{ cateProduct.getItemSlug }}">{{ cateProduct.getTitle }}</a></h5>
 		                            </div>
 		                        {% endif %}
 	                        {% endfor %}
                         </div>
-                        {% include 'partials/paging.tpl' %}
+                        {# include 'partials/paging.tpl' #}
                     </div>
                 </div>
             </div>

@@ -27,9 +27,9 @@
                             <form class="form-search" method="post" action="{{ BASE_URL }}product/search">
                                 <input id="txt_search" name="kw" type="text" placeholder="{% lang global_search_product = 'Tìm sản phẩm' %} ..." class="form-control-search" value="{{ productSearchKeyword }}">
                                 <button id="bt_search" type="submit" name="submit"><i class="fa fa-search"></i></button>
-                            </form>                            
+                            </form>
                         </div>
-                        
+
                     </div>
                     <div class="main-menu-nav" id="menu-page">
                         <nav id="max-menu-page" class="hidden-xs hidden-sm">
@@ -40,14 +40,14 @@
                     {% set lang=SESSION.get('public_language_id') %}
                         <ul>
                             <li {% if langCode=='vi' %}class='active'{%endif%}>
-                                <a href="{{ BASE_URL }}"><img src="{{ PUBLIC_ASSETS_URL }}img/vn.jpg" alt=""></a>
+                                <a href="{{ ROOT_URL }}"><img src="{{ PUBLIC_ASSETS_URL }}img/vn.jpg" alt=""></a>
                             </li>
                             <li {% if langCode=='en' %}class='active'{%endif%}>
-                                <a href="{{ BASE_URL }}en"><img src="{{ PUBLIC_ASSETS_URL }}img/en.jpg" alt=""></a>
+                                <a href="{{ ROOT_URL }}en"><img src="{{ PUBLIC_ASSETS_URL }}img/en.jpg" alt=""></a>
                             </li>
                         </ul>
                     </div>
-                    
+
                 </div>
             </div>
 
@@ -65,9 +65,9 @@
                     <i class="fa fa-times"></i>
                 </div>
             </nav><!-- #min-menu-page -->
-            
+
         </section>
-            <div id="sub-menu-sp" class="sub-menu">
+            <!-- <div id="sub-menu-sp" class="sub-menu">
                 <section class="container">
                     <ul class="sub-cat-menu">
                         {% set url = PATH.getAlias(REQUEST.vs()) %}
@@ -110,9 +110,9 @@
                             {% endfor %}
                         {% endif %}
                         {% if openLi %}{% for k in 1..openLi %}</li>{% endfor %}{% endif %}
-                    </ul><!-- .lv1 -->
+                    </ul>
                 </section>
-            </div>
+            </div> -->
         <div class="clearfix"></div>
     </div>
 </header>

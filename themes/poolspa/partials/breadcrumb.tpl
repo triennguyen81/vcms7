@@ -2,7 +2,7 @@
 <section id="breadcrumb">
 	<div class="container">
 		<ul class="breadcrumb menu-breadcrumb">
-			<li><a href="/"><i style="font-size:18px" class="fa fa-home"></i> Trang chủ</a></li>
+			<li><a href="{{ BASE_URL }}"><i style="font-size:18px" class="fa fa-home"></i></a></li>
 			{% for nav in BREADCRUMB %}
 			<li{% if loop.last %} class="active"{% endif %}>
 			    {% if nav.path %}
@@ -17,5 +17,6 @@
 			</li>
 			{% endfor %}
 		</ul>
+		<div class="clearfix"></div>
 	</div>
 </section>

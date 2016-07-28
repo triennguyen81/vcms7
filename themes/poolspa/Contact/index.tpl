@@ -31,21 +31,21 @@
                                 <p style="color:red"> {{error}}</p>
                             {% endif %}
                             <div class="form">
-                                <form action="{{ BASE_URL }}contact"  method="post" class="form">
+                                <form action="{{ BASE_URL }}contact"  method="post" class="form" id="formcontact">
                                     <div class="form-group">
-                                        <input required name="contacts_name" class="form-control" type="text" value="{{ contact.getName }}" placeholder="Họ và Tên" />
+                                        <input required name="contacts_name" id='name' class="form-control" type="text" value="{{ contact.getName }}" placeholder="Họ và Tên" />
                                         <span><i class="fa fa-user"></i></span>
                                     </div>
                                     <div class="form-group">
-                                        <input required name="contacts_sdt" class="form-control" type="text" value="{{ contact.getEmail }}" placeholder="SĐT" />
+                                        <input required name="contacts_sdt" id="phone" class="form-control" type="text" value="{{ contact.getEmail }}" placeholder="SĐT" />
                                         <span><i class="fa fa-phone"></i></span>
                                     </div>
                                     <div class="form-group">
-                                        <input required name="contacts_email" class="form-control" type="email" value="{{ contact.getEmail }}" placeholder="Email" />
+                                        <input required name="contacts_email" id="email" class="form-control" type="email" value="{{ contact.getEmail }}" placeholder="Email" />
                                         <span><i class="fa fa-envelope"></i></span>
                                     </div>
                                     <div class="form-group">
-                                        <textarea required name="contacts_content" class="form-control" placeholder="" rows="8">{{ contact.getContent }}</textarea>
+                                        <textarea required name="contacts_content" id="content" class="form-control" placeholder="" rows="8">{{ contact.getContent }}</textarea>
                                         <span><i class="fa fa-comments"></i></span>
                                     </div>
                                     <div class="row">
@@ -56,13 +56,14 @@
                                             <a id="reload"><i class="fa fa-refresh" aria-hidden="true"></i></a>
                                         </div>
                                         <div class="form-group col-md-6 col-sm-6">
-                                            <input required class="form-control" name="contacts_code" type="text" placeholder="Mã bảo mật"/>
+                                            <input required class="form-control" id="capcha" name="contacts_code" type="text" placeholder="Mã bảo mật"/>
                                         </div>
                                     </div>   
                                     <div class="form-group">
-                                        <button type="submit" class="btn btn-default">Gửi</button>
+                                        <button type="submit" id="btsubmit" class="btn btn-default">Gửi</button>
                                     </div>
                                 </form>
+
                             </div>
                         </div>
                     </div>
@@ -73,28 +74,32 @@
                             <div class="maps" id="map_canvas"></div>
                             <div class="info-detail-contact">
                                 <div class="row">
-                                    <div class="col-md-6">
+                                    <div class="col-md-6 col-sm-12">
                                         <div class="icon-contact">
                                             <img src="{{ PUBLIC_ASSETS_URL }}img/icon-address.png" alt="">
                                             <h4>{{ LANG.t('contact_address_title',' Địa chỉ ') }}</h4>
                                         </div>
                                         <p> {{ LANG.t('contact_address',' Số 5, Thành Thái, Phường 14, Quận 10, TP.HCM ') }}</p>
+                                        <div class="clearfix"></div>
                                     </div>
-                                    <div class="col-md-6">
+
+                                    <div class="col-md-6 col-sm-12">
                                         <div class="icon-contact">
                                             <img src="{{ PUBLIC_ASSETS_URL }}img/icon-telephone.png" alt="">
                                             <h4>{{ LANG.t('contact_phone_title',' Số điện thoại ') }}</h4>
                                         </div>
                                         <p>{{ LANG.t('contact_phone_number',' 08 3868 8268 – 3868 8269 ') }}</p>
                                         <p>{{ LANG.t('contact_phone_number1',' 0913 717 127 – 0916 699 412 ') }}</p>
+                                        <div class="clearfix"></div>
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-md-6 col-sm-12">
                                         <div class="icon-contact">
                                             <img src="{{ PUBLIC_ASSETS_URL }}img/icon-email.png" alt="">
                                             <h4>{{ LANG.t('contact_email_website',' Email - Website ') }}</h4>
                                         </div>
                                         <p>{{ LANG.t('contact_email',' nfo@poolspa.vn ') }}</p>
                                         <p>{{ LANG.t('contact_website',' www.poolspa.com.vn ') }}</p>
+                                        <div class="clearfix"></div>
                                     </div>
                                 </div>
                             </div>
@@ -113,6 +118,9 @@
 {% block custom_js %}
 <script type="text/javascript" src="http://maps.google.com/maps/api/js?sensor=false"></script>
 <script type="text/javascript">
+
+    
+
 $(document).ready(function(){
 	{% if msg_success or error %}
     	alert('{{msg_success}}');
@@ -124,6 +132,34 @@ $(document).ready(function(){
 	        // alert("Data: " + data + "\nStatus: " + status);
 	    });
 	});
+    $("#btsubmit").click(function(){
+        
+        if($('#name').val()=='')
+        {
+            alert('{{ LANG.t('contact_none_name','Bạn chưa nhập tên') }}');
+            return false;
+        }
+        if($('#phone').val()=='')
+        {
+            alert('{{ LANG.t('contact_none_phone','Bạn chưa nhập tên') }}');
+            return false;
+        }
+        if($('#email').val()=='')
+        {
+            alert('{{ LANG.t('contact_none_email','Bạn chưa nhập tên') }}');
+            return false;
+        }
+        if($('#content').val()=='')
+        {
+            alert('{{ LANG.t('contact_none_content','Bạn chưa nhập tên') }}');
+            return false;
+        }
+        if($('#capcha').val()=='')
+        {
+            alert('{{ LANG.t('contact_none_capcha','Bạn chưa nhập tên') }}');
+            return false;
+        }
+    });
 });
 
 $('body').ready(function(){

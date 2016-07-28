@@ -34,6 +34,7 @@ class VSThemeLoader
         $this->modelLabel    = VSModel::getInstance()->load('Label');
         $this->modelBanner   = VSModel::getInstance()->load('Banner');
         $this->modelFile     = VSFile::getInstance();
+        
     }
 
     public function globalLoad($controller)
@@ -41,14 +42,12 @@ class VSThemeLoader
         if (!$controller instanceof VSControllerPublic) {
             throw new VSException(__METHOD__ . " - This function can be only called from class inherit VSControllerPublic");
         }
-       // ddd($this->modelBanner);
         $listBanner = $this->modelBanner->getAll();
         foreach($listBanner as $value) { 
             $value->listFiles = $this->modelFile->getDataByListIds('Banner', $value->getId());
         }
         $getChildCat = $this->modelCategory->getModuleCategories('product');
         array_shift($getChildCat);
-        // ddd($getChildCat);
 
         $listPartner = $this->modelFile->getDataByListIds('Banner', 5);
         $moduleClass = get_class($controller);
@@ -78,6 +77,7 @@ class VSThemeLoader
         $controller->view->addGlobal('listBanner', $listBanner);
         $controller->view->addGlobal('listPartner', $listPartner);
         $controller->view->addGlobal('childCatMenu', $getChildCat);
+               
     }
 
     public function home($controller)
@@ -104,9 +104,12 @@ class VSThemeLoader
             $controller->view->setTitleTag($controller->lang->t('home_title_tag', 'Công ty TNHH XD – TM Hải Tâm PoolSpa Vietnam'));
             $controller->view->setMetaDescription($controller->lang->t('home_meta_description', 'Công ty CP Vina Rèm là một Công ty hàng đầu về các sản phẩm nội thất màn rèm cửa cao cấp. Chuyên tư vấn thiết kế màn rèm cao cấp các loại từ phong cách cổ điển đến hiện đại cho các công trình: Biệt thự, khách sạn, resort, nhà phố, căn hộ ...'));
             $controller->view->setMetaKeyword($controller->lang->t('home_meta_keyword', 'sản phẩm nội thất, màn rèm rửa cao cấp, rèm cửa, màn cửa'));
-            
+            if(VSLanguagePublic::getInstance()->getLanguage()->getCode()=='vi')
+                $bannerhome=$this->modelFile->getDataByListIds('Banner', 1);
+            if(VSLanguagePublic::getInstance()->getLanguage()->getCode()=='en')
+                $bannerhome=$this->modelFile->getDataByListIds('Banner', 12);
             $controller->view->render('Frontpage/home', array(
-                'banners'              => $this->modelFile->getDataByListIds('Banner', 1),
+                'banners'              => $bannerhome,
                 'avatarAbout'          => $this->modelFile->getRepresentative('Banner', array(2)),
                 'avatarOutlets'        => $this->modelFile->getRepresentative('Banner', array(4)),
                 'avatarOutletsCheck'   => $this->modelFile->getRepresentative('Banner', array(5)),

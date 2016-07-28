@@ -13,14 +13,14 @@
         <div class="swiper-container">
             <div class="swiper-wrapper">
             {% for banner in banners %}
-                <div class="swiper-slide">
-                    
+                <div class="swiper-slide">    
+                {% if banner.getData('description') != '' %}                
                         <div class="intro-banner">
                             <h3 class='title'>{{banner.getData('title')}}</h3>
-                            <p class='desc'>{{banner.getData('desc')}}</p>
+                            <p class='desc'>{{banner.getData('description')}}</p>
                             <a class='more' href="{{banner.getData('url')}}">{{ LANG.t('home_more_banner',' Xem thêm') }}</a>
-                        </div>  
-                    
+                        </div>
+                {% endif %}
                     <img src="{{ banner.getImageUrl }}">
                 </div>
             {% endfor %}
@@ -30,6 +30,7 @@
             <div class="swiper-button-next swiper-button-white"></div>
             <div class="swiper-button-prev swiper-button-white"></div>
         </div>
+        <img class="bottom-bn" src="{{ PUBLIC_ASSETS_URL }}/img/vien.png">
     </div>
     <!--end banner slider-->
 
@@ -125,7 +126,7 @@
                                     <img src="{{ listFilesCateProduct[cate.getId].getImageThumbUrl(265, 204, 2) }}" alt="">
                                     <div class="content-item-product-home">
                                         <h4>{{ cate.getTitle }}</h4>
-                                        <p>{{ cate.getIntro [0:100]}}...</p>
+                                        <p>{{ cate.getIntro [0:100] | striptags | raw}}...</p>
                                     </div>
                                 </a>
                             </div>

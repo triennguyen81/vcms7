@@ -8,11 +8,16 @@
 
 /* -------------------------------------------------------------------------- */
 
+
+
 @media only screen and (min-width: 960px) and (max-width: 1240px) {
 
 /*********************home*****************/	
    	.title-product{
    		/*margin-left: 90px;*/
+   	}
+   	.content-item-cat-product p{
+   		min-height: 55px;
    	}
    	.sub-menu-product{
    		max-width: 1000px;
@@ -70,10 +75,10 @@
 		left: 510px;
 	}
 	.list-solution-spa ul li:nth-child(5){
-		left: 755px;
+		left: 695px;
 	}
 	.list-solution-spa ul li:nth-child(6){
-		left: 680px;
+		left: 770px;
 	}
 	#owl-list-product-home .owl-prev{
 		top: 112px;
@@ -101,10 +106,29 @@
 		font-size: 16px;
 		width: 82%;
 	}
+	.bottom-bn{
+		bottom: -1px;
+	}
 
 }
 /* #Tablet (Portrait) 768px */
+@media only screen and (max-width: 1024px) {
+	#max-menu-page > ul.lv1 > li > a{
+		font-size: 16px;
+	}
+	.intro-banner{
+		top: 250px;
+		left: 100px;
+	}
+	
 
+}
+@media only screen and (min-width: 768px) and (max-width: 1024px) {
+	.compare-product .pull-left a::before{
+		width: calc(100% - 260px);
+		height: calc(100% - 21px);
+	}
+}
 /* -------------------------------------------------------------------------- */
 
 
@@ -139,6 +163,7 @@
 		float: initial;
 		position: absolute;
     	right: 80px;
+    	bottom: -45px;
 	}
 	.dl-menuwrapper button{
 		margin-top: 10px;
@@ -230,7 +255,7 @@
 		left: 5px;
 	}
 	.item-list-cat-poolspa .pull-right{
-		margin-top: -40px;
+		/*margin-top: -40px;*/
 	}
 	.content-swim .col-md-3{
 		width: 50%;
@@ -283,6 +308,11 @@
 	.compare-product .pull-left a::before{
 		border: none;
 	}
+	.banner-slider .swiper-container::before{
+	  background: url('../img/vien.png') no-repeat center bottom;
+	  height: 56px;
+	}
+
 }
 /* #Mobile (Landscape) 480px 
 /* -------------------------------------------------------------------------- */
@@ -385,9 +415,11 @@
 		padding-left: 0px;
 	}
 	.title-solution-spa{
-		width: 515px;
-		margin-left: 30px;
+		max-width: 100%;
+		margin-left: 0px;
 		padding-bottom: 78px;
+		width: initial;
+		background-size: contain;
 	}
 	.title p{
 		padding: 0px;
@@ -396,11 +428,32 @@
 	#owl-list-product-home .owl-prev{
 		display: none;
 	}
+	.title-solution-spa h3{
+		font-size: 22px;
+	}
+	#slider .swiper-slide{
+		width: 100% !important;
+	}
+	.content-img-detail iframe{
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+	.compare-product .pull-left{
+		width: 100%;
+		text-align: center;
+	}
+	.compare-product .pull-left a::before{
+		border: none;
+	}
+	.compare-product .pull-left p{
+		margin-top: 0px;
+	}
 }
 /*  #Mobile (Portrait) 320px
 /* -------------------------------------------------------------------------- */
 
 @media only screen and (min-width: 100px) and (max-width: 479px) {
+
 	.main-menu-nav{
 		display: none;
 	}
@@ -528,7 +581,7 @@
 		left: 5px;
 	}
 	.item-list-cat-poolspa .pull-right{
-		margin-top: -25px;
+		/*margin-top: -25px;*/
 	}
 	.content-swim .col-md-3{
 		width: 50%;
@@ -600,6 +653,12 @@
 	.language ul > li{
 		margin-left: 0px
 	}
+	.header-top-right,.header-top-left{
+		display: none !important;
+	}
+	.header-top .header-top-center{
+		display: block !important;
+	}
 }
 @media only screen and (max-width: 991px) {
 	#min-menu-page{
@@ -621,10 +680,61 @@
 	.image-product-detail .owl-carousel .owl-wrapper-outer{
 	  margin-left: -10px
 	}
-
+	.intro-banner{
+		left: 50px;
+		top: 170px;
+		max-width: calc(100% - 70px);
+		z-index: 999999
+	}
+	.banner-slider .swiper-container::before{
+	  background: url('../img/vien.png') no-repeat center bottom;
+	  height: 56px;
+	}
+	.title{
+		margin: 0px
+	}
+	.content-about{
+		margin-top:10px;
+	}
+	.title h3{
+		margin-top: 0px;
+	}
+	.header-top{
+		text-align: right;
+	}
+	.header-top >div{
+		display: inline-block;
+		float: none;
+	}
+	.header-top-center{
+		width: 150px
+	}
+	.header-top-right{
+		display: none !important
+	}
+	.title-product-home{
+		margin-bottom: 80px;
+	}
 }
 @media only screen and (max-width: 320px) {
 	#nav-menu-page{
 		margin-bottom: 0px
 	}
+	.header-top-center{
+		width: 144px;
+	}
 }
+@media only screen and (max-width: 767px) {
+	.intro-banner{
+		display: none;
+	}
+	#breadcrumb{
+		margin-top: 20px
+	}
+	#owl-list-question .item{
+		margin:0px;
+		margin-left: 20px
+	}
+}
+
+

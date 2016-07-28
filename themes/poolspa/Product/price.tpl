@@ -21,7 +21,14 @@
                 <h3>{{ LANG.t('product_info_acc_table', 'BẢNG THÔNG TIN KHÁCH HÀNG') }}</h3>
                 <img src="{{ PUBLIC_ASSETS_URL }}img/border-bot-title.png" alt="">
             </div>
-            <form action="https://docs.google.com/forms/d/1qn4untvt3bJezLQgEj8cbt5x5KyPjyaG9axwdh8RjHk/formResponse" method="POST" enctype="multipart/form-data">
+            <script type="text/javascript">var submitted=false;</script>
+            <iframe name="hidden_iframe" id="hidden_iframe"
+                style="display:none;" onload="if(submitted)
+                {window.location='{{ BASE_URL }}product/thankyou';}">                
+            </iframe>
+            <form action="https://docs.google.com/forms/d/1qn4untvt3bJezLQgEj8cbt5x5KyPjyaG9axwdh8RjHk/formResponse" method="post"
+            target="hidden_iframe" onsubmit="submitted=true;">
+            <!--<form action="https://docs.google.com/forms/d/1qn4untvt3bJezLQgEj8cbt5x5KyPjyaG9axwdh8RjHk/formResponse" method="POST" enctype="multipart/form-data">-->
                 <div class="info-customer">
                     <div class="title">
                         <h4>{{ LANG.t('product_info_acc','Thông tin khách hàng') }}</h4>
@@ -642,30 +649,27 @@
 
 {% block custom_js %}
 <script>
-$(document).ready(function(){
-
-    $('.checkbox input:checkbox').change(function(){
-         if($(this).attr('checked', true)){
-              // $('.diff .checkbox label input').attr('disabled','true');
-              var vl = $(this).parent().children("span").html();
-              $(this).parent().children("input[type='hidden']").val(vl);
-         }else{
-             $(this).parent().children("input[type='hidden']").val('');
-
-         }
-    });
+$(document).ready(function(){  
 
     $('.diff .checkbox label input:checkbox').change(function(){
-         if($(this).attr('checked', true)){
-              // $(this).val("__other_option__");
+         if($(this).is(':checked')){
               $(this).parent().children("input[type='hidden']").val('__other_option__');
-              // alert('hu');
          }else{
               // $(this).attr('disabled','disabled');
          }
-         // alert('hu hu');
     });
 });
+
+ $('.checkbox input:checkbox').click(function(){
+       if($(this).is(':checked')){
+            var vl = $(this).parent().children("span").html();
+            $(this).parent().children("input[type='hidden']").val(vl);
+       }
+        else{              
+           $(this).parent().children("input[type='hidden']").val('');
+       }
+  });
+
 $("form").submit(function(){
 	if($('input[name="loaihoboi"]:checked').length <= 0){
 		alert('{{ LANG.t('product_price_none_loaihoboi','Bạn chưa chọn loại hồ bơi!') }}');

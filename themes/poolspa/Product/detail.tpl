@@ -87,8 +87,8 @@
                                         {% endfor %}</span></p>
                                 </div>
                                 <div class="price-detail">
-                                    <h2>{{ data.getPrice | number_format }} {{ LANG.t('home_unit',' VND') }}</h2>
-                                    <h4>{{ data.getDiscountPrice | number_format }} {{ LANG.t('home_unit',' VND') }}</h4>
+                                    <h2>{{ data.getDiscountPrice | number_format }} {{ LANG.t('home_unit',' VND') }}</h2>
+                                    <h4>{{ data.getPrice | number_format }} {{ LANG.t('home_unit',' VND') }}</h4>
                                 </div>
                                 <div class="link-social">
                                     <p><img src="" alt="">{{ LANG.t('product_link','Liên kết:') }}</p>
@@ -115,8 +115,8 @@
                         <div role="tabpanel" class="tab-pane active" id="details">
                             {{ data.getContent | raw }}
                         </div>
-                        <div role="tabpanel" class="tab-pane" id="manual">{{ data.getSpecifications | raw }}</div>
-                        <div role="tabpanel" class="tab-pane" id="specifications">{{ data.getManual | raw }}</div>
+                        <div role="tabpanel" class="tab-pane" id="specifications">{{ data.getSpecifications | raw }}</div>
+                        <div role="tabpanel" class="tab-pane" id="manual">{{ data.getManual | raw }}</div>
                   </div>
                 </div>
                 <!-- end tab -->
@@ -142,8 +142,8 @@
                                     <div class="content-item-cat-product">
                                         <a href="{{ relatedProducts.getItemSlug }}"><h5>{{ relatedProducts.getTitle }}</h5></a>
                                         <p>{{ LANG.t('product_MSP',' Mã sản phẩm:') }} <span>{{ relatedProducts.getCode }}</span> </p>
-                                        <h3>{{ relatedProducts.getPrice | number_format }} {{ LANG.t('product_unit',' VND') }}</h3>
-                                        <h6>{{ relatedProducts.getDiscountPrice | number_format }} {{ LANG.t('product_unit',' VND') }}</h6>
+                                        <h3>{{ relatedProducts.getDiscountPrice | number_format }} {{ LANG.t('product_unit',' VND') }}</h3>
+                                        <h6>{{ relatedProducts.getPrice | number_format }} {{ LANG.t('product_unit',' VND') }}</h6>
                                         <div class="product-compare">
                                             <div class="pull-left">
                                                 <div class="checkbox">

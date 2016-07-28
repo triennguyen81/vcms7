@@ -51,7 +51,7 @@ $( document ).ready(function() {
         itemsCustom : [
         [0, 1],
         [450, 2],
-        [600, 7],
+        [600, 2],
         [700, 2],
         [1000, 3],
         [1100, 3],
@@ -78,7 +78,7 @@ $( document ).ready(function() {
         itemsCustom : [
         [0, 1],
         [450, 2],
-        [600, 7],
+        [600, 2],
         [700, 3],
         [1000, 3],
         [1100, 4],
@@ -99,7 +99,7 @@ $( document ).ready(function() {
         itemsCustom : [
         [0, 1],
         [450, 2],
-        [600, 7],
+        [600, 2],
         [700, 3],
         [1000, 3],
         [1100, 4],
@@ -117,7 +117,7 @@ $( document ).ready(function() {
         itemsCustom : [
         [0, 1],
         [450, 2],
-        [600, 7],
+        [600, 2],
         [700, 4],
         [1000, 2],
         [1100, 2],
@@ -215,11 +215,11 @@ $(document).ready(function(){
   });
 });
 
-document.getElementById("footer").onchange = function() {
-    if (this.selectedIndex!==0) {
-        window.open(this.value);
-    }
-};
+// document.getElementById("footer").onchange = function() {
+//     if (this.selectedIndex!==0) {
+//         window.open(this.value);
+//     }
+// };
 
 
     // $(document).ready(function(){

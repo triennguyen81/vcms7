@@ -2,12 +2,11 @@
     <div class="swiper-container">
         <div class="swiper-wrapper">
             {% for item in listBanner %}
-	            {% if item.getTitle == REQUEST.vs(0) %}
-				 	
+	            {% if item.getTitle == REQUEST.vs(0) %}				 	
 						{% for img in item.listFiles %}
-						<div class="swiper-slide">
-	                    	<img src="{{ img.getImageUrl }}">
-	                    </div>
+    						<div class="swiper-slide">
+    	                    	<img src="{{ img.getImageUrl }}">
+    	                    </div>
 						{% endfor %}
 	            {% endif %}
 		    {% endfor %}
@@ -18,4 +17,5 @@
         <div class="swiper-button-next swiper-button-white"></div>
         <div class="swiper-button-prev swiper-button-white"></div>
     </div>
+    <img class="bottom-bn" src="{{ PUBLIC_ASSETS_URL }}/img/vien.png">
 </div>

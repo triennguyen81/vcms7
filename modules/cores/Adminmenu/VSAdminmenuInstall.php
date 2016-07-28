@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSAdminmenuInstall
+ * @category Module
+ * @package Adminmenu
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSAdminmenuInstall extends VSInstaller implements VSInstallerInterface
@@ -71,6 +76,6 @@ class VSAdminmenuInstall extends VSInstaller implements VSInstallerInterface
     }
 
     public function createData() {
-        
+
     }
 }
