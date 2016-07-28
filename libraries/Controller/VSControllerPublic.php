@@ -42,16 +42,17 @@ class VSControllerPublic extends VSController
         $this->view->addGlobal('REQUEST', $this->request);
         $this->view->addGlobal('SESSION', VSSession::getInstance());
         $this->view->addGlobal('STRING', VSString::getInstance());
+
+        $aliasPath       = VSPath::getInstance()->getAlias(VSRequest::vs());
+        $this->view->setCanonical(VSUrl::base() . $aliasPath);
     }
 
     public function init() {
-        $aliasPath       = VSPath::getInstance()->getAlias(VSRequest::vs());
-        $this->view->setCanonical(VSUrl::base() . $aliasPath);
-
         $this->menu = VSMenu::getInstance();
         $this->view->addGlobal('MENU', $this->menu);
         // Just for debuging
-        //$this->menu->render('topmenu');
+        // $this->menu->render('topmenu');
+
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
 
