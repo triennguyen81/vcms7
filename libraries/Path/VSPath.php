@@ -35,20 +35,21 @@ class VSPath extends VSModelBackend
      * Language to identify path when pull data from database
      * @var VSLanguageEntity
      */
-    private $__language = null;
+    protected $_language = null;
 
     /**
      * Check if language is assgined.
      */
     public function checkLanguage() {
         // Check if language is empty
-        if(empty($this->__language)) {
+        if(empty($this->_language)) {
             throw new VSException(__METHOD__." - Language does not set to acess function");
         }
         // Check if language is not correct instance
-        if(!$this->__language instanceof VSLanguageEntity) {
+        if(!$this->_language instanceof VSLanguageEntity) {
             throw new VSException(__METHOD__." - Language must be instance of VSLanguageEntity");
         }
+
     }
 
     /**
@@ -60,7 +61,7 @@ class VSPath extends VSModelBackend
             throw new VSException(__METHOD__." - Language must be instance of VSLanguageEntity");
         }
 
-        $this->__language = $language;
+        $this->_language = $language;
     }
 
     /**
@@ -95,7 +96,7 @@ class VSPath extends VSModelBackend
         // Remove the first element of URL if its the language code
         $vs = trim($_GET['vs'], SLASH);
         // Compare if current language different from default
-        if (!$this->__language->isDefault()) {
+        if (!$this->_language->isDefault()) {
             // Remove the first element
             $_GET['vs'] = VSString::removeFirst($_GET['vs'], SLASH);
             $vs         = $_GET['vs'];
@@ -188,7 +189,7 @@ class VSPath extends VSModelBackend
 
         $result = $this->count(
             $this->_fieldPrefix . "alias=" . $this->doQuote($path).
-            " AND ".$this->_fieldPrefix."languages_id=".$this->__language->getId()
+            " AND ".$this->_fieldPrefix."languages_id=".$this->_language->getId()
         );
 
         if ($result > 0) {
@@ -209,7 +210,7 @@ class VSPath extends VSModelBackend
 
         $result = $this->count(
             $this->_fieldPrefix . "real=" . $this->doQuote($path) .
-            " AND " . $this->_fieldPrefix . "languages_id=" . $this->__language->getId()
+            " AND " . $this->_fieldPrefix . "languages_id=" . $this->_language->getId()
         );
 
         if ($result > 0) {
@@ -233,7 +234,7 @@ class VSPath extends VSModelBackend
 
         $data = $this->first(array(), array(
             $this->_fieldPrefix . "alias" => $alias,
-            $this->_fieldPrefix . "languages_id" => $this->__language->getId()
+            $this->_fieldPrefix . "languages_id" => $this->_language->getId()
         ));
 
         if (empty($data)) {
@@ -262,7 +263,7 @@ class VSPath extends VSModelBackend
 
         $where = array(
             $this->_fieldPrefix . 'real'         => $realPath,
-            $this->_fieldPrefix . 'languages_id' => $this->__language->getId(),
+            $this->_fieldPrefix . 'languages_id' => $this->_language->getId(),
         );
 
         if (!empty($type)) {
@@ -470,7 +471,10 @@ class VSPath extends VSModelBackend
         $this->_actionName = VSSetting::s('path_detail_action', 'detail');
 
         if(!defined("VS_ADMIN")) {
-            $this->__language = VSLanguagePublic::getInstance()->getLanguage();
+            $this->_language = VSLanguagePublic::getInstance()->getLanguage();
+        }
+        else {
+            $this->_language = VSLanguageBackend::getInstance()->getContentLanguage();
         }
     }
 }
