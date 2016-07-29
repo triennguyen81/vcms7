@@ -13,8 +13,7 @@
             {% for s in group.list_settings %}
                 <div class="form-group" id="frm_{{ s.settings_key }}">
                     <label for="{{ s.settings_key }}" class="control-label">
-                    {{ s.settings_key }}</label>
-                    {% if s.settings_description %}<p class="help-block">{{ s.settings_description }}</p>{% endif %}
+                    {{ s.settings_title is empty ? s.settings_key : s.settings_title }}</label>
                     <div class="input-group">
                         <div class="input-group-addon">
                             <input name="list_setting_ids[]" class="minimal chk_setting_item" type="checkbox" value="{{ s.settings_id }}">
@@ -51,6 +50,7 @@
                             <button class="btn btn-danger quick_delete_single" type="button" value="{{ s.settings_key }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_quick_delete', "Xóa nhanh cấu hình này") }}"><i class="fa fa-remove"></i></button>
                         </div>
                     </div><!-- .input-group -->
+                    {% if s.settings_description %}<p class="help-block">{{ s.settings_description }}</p>{% endif %}
                 </div><!-- .form-group -->
             {% endfor %}
         </div><!-- .box-body -->

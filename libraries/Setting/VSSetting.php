@@ -205,7 +205,9 @@ class VSSetting extends VSModelBackend
                 'settings_id',
                 'settings_field_type',
                 'settings_key',
+                'settings_title',
                 'settings_value',
+                'settings_description',
             );
         }
 
