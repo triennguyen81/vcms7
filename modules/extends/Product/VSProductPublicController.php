@@ -45,7 +45,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->attributeGroupModel   = VSModel::getInstance()->load($this->attributeModel, 'AttributeGroup');
             $this->attributeGroupDefault = $this->attributeGroupModel->getDefault();
             $this->attributeTypes        = $this->attributeModel->getListTypes();
-            $this->attributes            = $this->attributeModel->getByGroupId($this->attributeGroupDefault->getId());
+            $this->attributes            = $this->attributeModel->getByGroupId($this->attributeGroupDefault->getId(), false);
 
             $this->view->addGlobal('listAttributeTypes', $this->attributeTypes);
             $this->view->addGlobal('productAttributes', $this->attributes);
@@ -81,7 +81,7 @@ class VSProductPublicController extends VSControllerPublic
 
         if (VSModule::checkInstall('Attribute')) {
             if ($groupSelected = $this->attributeGroupModel->getByObject($this->categoryModel, $category->getId())) {
-                $this->view->addGlobal('productAttributes', $this->attributeModel->getByGroupId($groupSelected->getId()));
+                $this->view->addGlobal('productAttributes', $this->attributeModel->getByGroupId($groupSelected->getId(), false));
             }
         }
 
@@ -132,7 +132,7 @@ class VSProductPublicController extends VSControllerPublic
             $productAttributeItemIds = $attributeItemModel->getIdsByObject($this, $product->getId());
             $groupSelected           = $this->attributeGroupModel->getByObject($this, $product->getId());
 
-            $this->view->addGlobal('productDetailAttributes', $this->attributeModel->getByGroupId($groupSelected->getId()));
+            $this->view->addGlobal('productDetailAttributes', $this->attributeModel->getByGroupId($groupSelected->getId(), false));
             $this->view->addGlobal('productAttributeValues', $this->attributeModel->getValuesByObject($this, $product->getId()));
             $this->view->addGlobal('productAttributeItems', $attributeItemModel->getByIds($productAttributeItemIds));
         }

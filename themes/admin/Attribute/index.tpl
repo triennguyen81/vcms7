@@ -46,7 +46,9 @@
                     {% endperm %}
                     <th>ID</th>
                     <th>{% lang attribute_title = 'Tiêu đề' %}</th>
-                    <th>{% lang global_image = 'Hình ảnh' %}</th>
+                    {% if SETTING.s('attribute_show_image', 0) %}
+                        <th>{% lang attribute_image = 'Hình minh họa' %}</th>
+                    {% endif %}
                     {% hasperm 'attribute/edit' %}
                     <th>{% lang attribute_title_type = 'Kiểu thuộc tính' %}</th>
                     <th style="width: 100px">{% lang global_order = 'Thứ tự' %}</th>
@@ -66,13 +68,15 @@
                         {% endperm %}
                         <td>{{ row.getId }}</td>
                         <td><a href="#" id="attributes_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
-                        <td>
-                            {% if listFiles[key].getImageUrl %}
-                                <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                    <img src="{{ listFiles[key].getImageThumbUrl(100, 90) }}" alt="{{ listFiles[key].getName }}" />
-                                </a>
-                            {% endif %}
-                        </td>
+                        {% if SETTING.s('attribute_show_image', 0) %}
+                            <td>
+                                {% if listFiles[key].getImageUrl %}
+                                    <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                        <img src="{{ listFiles[key].getImageThumbUrl(100, 90) }}" alt="{{ listFiles[key].getName }}" />
+                                    </a>
+                                {% endif %}
+                            </td>
+                        {% endif %}
                         {% hasperm 'nolock' 'attribute/edit' %}
                         <td>
                             {{ LANG.t('attribute_type_' ~ listType[row.getType]) }}

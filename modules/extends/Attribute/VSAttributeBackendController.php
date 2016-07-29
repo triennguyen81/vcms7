@@ -192,6 +192,38 @@ class VSAttributeBackendController extends VSControllerBackend
         VSRedirect::to('attribute');
     }
 
+    public function postSearch()
+    {
+        $kw = $this->request->post('kw');
+
+        VSSession::set('attribute_search_keyword', $kw);
+
+        VSRedirect::to('attribute/searching');
+    }
+
+    public function searching()
+    {
+        $searchKw = VSSession::get('attribute_search_keyword');
+
+        try {
+            $list = $this->model->searchTitle($searchKw);
+
+            if (count($list) > 0) {
+                $this->setMessage(sprintf($this->lang->t('attribute_search_success', 'Tìm được %d thuộc tính.'), count($list)));
+            } else {
+                $this->setMessage($this->lang->t('attribute_find_not_found', 'Không có thuộc tính nào phù hợp với tiêu đề tìm kiếm.'));
+            }
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $this->view->renderWithFile('Attribute/index', array(
+            'list'          => $list,
+            'searchKeyword' => $searchKw,
+            'listFiles'     => $this->modelFile->getRepresentative('product', array_keys($list)),
+        ));
+    }
+
     public function group()
     {
         $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'));
