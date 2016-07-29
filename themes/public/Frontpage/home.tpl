@@ -18,7 +18,13 @@
                 <ul class="rslides" id="home-slider">
                 {% for banner in banners %}
 					<li>
+                    {% if banner.getData('url') %}
+                        <a href="{{ banner.getData('url') }}" title="{{ banner.getData('title') }}" target="_blank">
+                    {% endif %}
                         <img src="{{ banner.getImageUrl }}" alt="{{ banner.getData('alt') }}">
+                    {% if banner.getData('url') %}
+                        </a>
+                    {% endif %}
                     </li>
 			    {% endfor %}
                 </ul>

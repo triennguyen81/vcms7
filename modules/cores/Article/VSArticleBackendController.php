@@ -147,9 +147,10 @@ class VSArticleBackendController extends VSControllerBackend
             $list   = $this->model->getAll();
             $paging = $this->model->getPagingElements();
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->make(array(
+            $this->view->renderWithFile('article/index', array(
                 'data'       => $this->model->getEntity($this->request->post()),
                 'list'       => $list,
+                'listFiles'  => VSFile::getInstance()->getRepresentative('article', array_keys($list)),
                 'paging'     => $paging,
                 'categories' => $categories,
             ));

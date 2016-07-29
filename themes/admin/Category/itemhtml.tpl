@@ -1,16 +1,14 @@
 {{ item.getTitle }}
-{% hasperm 'product/edit' %}
-    <span id="td-{{ item.getId }}">
+<div class="btn-group btn-group pull-right">
+	{% hasperm 'product/edit' %}
+	<hasperm>
+    {#<span id="td-{{ item.getId }}" class="btn">
         {% if item.getStatus %}
         <a href="javascript:setStatus({{ item.getId }},'disable')" title="{% lang noedit global_btn_active = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
         {% else %}
         <a href="javascript:setStatus({{ item.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
         {% endif %}
-    </span>
-{% endperm %}
-<div class="btn-group btn-group-xs pull-right">
-	{% hasperm 'product/edit' %}
-	<hasperm>
+    </span>#}
     <a data-id="{{ item.getId }}" class="btn-edit-open btn btn-info" href="#" onclick="openEdit('{{ MODULE_URL }}edit/{{ module }}/{{ item.getId }}')"><i class="clickable fa fa-pencil"></i></a>
     <a data-id="{{ item.getId }}" class="btn-edit btn btn-info clickable" href="#"><i class="clickable fa fa-edit"></i></a>
     </hasperm>

@@ -107,9 +107,7 @@ class VSThemeLoader
 
     private function __initOrderIndex($controller)
     {
-        $listCheckoutType = $this->modelArticle->getByVirtual(array('CheckoutType'));
 
-        $controller->view->addGlobal('listCheckoutType', $listCheckoutType);
     }
 
     private function __initAboutIndex($controller)

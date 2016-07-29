@@ -38,7 +38,7 @@
                     <td>{{ row.getLastLogin }}</td>
                     {% hasperm 'admin/edit' %}
                         <td id="td-{{ row.getId }}">
-                            {% if ADMIN.getId == row.getId or ADMIN.isRoot %}
+                            {% if ADMIN.getId != row.getId or ADMIN.isRoot %}
                                 {% if row.getStatus %}
                                     <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
                                 {% else %}
@@ -47,7 +47,7 @@
                             {% endif %}
                         </td>
                         <td>
-                            {% if ADMIN.getId == row.getId or ADMIN.isRoot %}
+                            {% if ADMIN.getId != row.getId or ADMIN.isRoot %}
                                 <a href="{{ MODULE_URL }}edit/{{ row.getId }}">
                                     <i class="fa fa-2x fa-edit">&nbsp;</i>
                                 </a>
@@ -56,9 +56,11 @@
                     {% endperm %}
                     {% hasperm 'admin/delete' %}
                         <td>
-                            <a data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
-                                <i class="text-red fa fa-2x fa-close">&nbsp;</i>
-                            </a>
+                            {% if ADMIN.getId != row.getId or ADMIN.isRoot %}
+                                <a data-objact="delete" data-objname="{{ row.getFirstName }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
+                                    <i class="text-red fa fa-2x fa-close">&nbsp;</i>
+                                </a>
+                            {% endif %}
                         </td>
                     {% endperm %}
                 </tr>
