@@ -224,6 +224,7 @@ class VSView
         $viewData['fileItemId']       = $objectItemId;
         $viewData['fileType']         = $fileType;
         $viewData['fileSettingGroup'] = $settingGroup;
+        $viewData['listFileTypes']    = VSFileType::getInstance()->getAllIcon();
 
         $result = $this->render($viewFile, $viewData, $echo);
 

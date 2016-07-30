@@ -12,6 +12,7 @@
 					</a>
 				{% else %}
 					<i class="fa fa-5x {{ listFileTypes[file.getExtension].getIcon }}"></i>
+					<p class="help-block">{{ file.getFileName }}</p>
 				{% endif %}
 				<div class="representative">
 					<input name="file_{{ fileObjectType }}_representative" class="rdo_representative" type="radio" class="form-control" value="{{ file.getId }}" title="{% lang file_select_representative = 'Chọn file đại diện' %}"{{ file.getData('representative') == 2 or (file.getData('representative') is empty and dataLimit == 1) ? ' checked="checked"' }} data-object="{{ fileObjectType }}" data-item="{{ fileItemId }}" data-ajax="{{ file.getData('item_id') }}"/>
