@@ -506,7 +506,7 @@ class VSModel
         if (!empty($extra)) {
             foreach ($extra as $field => $value) {
                 if (!is_numeric($value)) {
-                    $vale = $this->doQuote($value);
+                    $value = $this->doQuote($value);
                 }
 
                 if (strstr(trim($field, " "), " ")) {
