@@ -333,8 +333,4 @@ class VSModelBackend extends VSModel
         return $this->__db->massDelete($tableName, $where);
     }
 
-    public function getCountModel(){
-        return $this->count();
-    }
-
 }
