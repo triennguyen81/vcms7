@@ -40,6 +40,19 @@ class VSCategoryBackendController extends VSControllerBackend
         VSRedirect::to('category/index/' . $moduleName);
     }
 
+    private function __saveAttributeGroup($cateId)
+    {
+        if (VSModule::checkInstall('Attribute')) {
+            $attributeModel      = VSModel::getInstance()->load('Attribute');
+            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+            $groupPosted         = intval(VSRequest::post('attribute_group'));
+
+            if ($groupPosted) {
+                $attributeGroupModel->addObject($this, $cateId, $groupPosted);
+            }
+        }
+    }
+
     private function __validateModule($moduleName = "")
     {
         // Check if module is installed
@@ -62,6 +75,13 @@ class VSCategoryBackendController extends VSControllerBackend
     {
         $moduleName = $this->request->vs(2);
         $this->__validateModule($moduleName);
+
+        if (VSModule::checkInstall('Attribute')) {
+            $attributeModel      = VSModel::getInstance()->load('Attribute');
+            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+            $this->view->addGlobal('listAttributeGroups', $attributeGroupModel->getAll());
+        }
+
         $list = $this->model->getModuleCategories($moduleName);
         $this->view->renderWithFile('Category/index', array(
             'list'        => $list,
@@ -114,6 +134,9 @@ class VSCategoryBackendController extends VSControllerBackend
 
                 $fileModel->addData($listFileIds, 'category', $id);
                 $fileModel->addData($listIconIds, 'category_icon', $id);
+
+                // Link attribute group to category
+                $this->__saveAttributeGroup($id);
             }
 
             $msg = $this->lang->t('categories_add_success', "Thêm Danh mục mới thành công!");
@@ -138,6 +161,14 @@ class VSCategoryBackendController extends VSControllerBackend
 
         try {
             $data = $this->model->getItem($id);
+
+            if (VSModule::checkInstall('Attribute')) {
+                $attributeModel      = VSModel::getInstance()->load('Attribute');
+                $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+                $this->view->addGlobal('listAttributeGroups', $attributeGroupModel->getAll());
+                $this->view->addGlobal('attributeGroupSelected', $attributeGroupModel->getByObject($this, $data->getId()));
+            }
+
             $list = $this->model->getModuleCategories($moduleName);
             $this->view->renderWithFile('Category/index', array(
                 'list'          => $list,
@@ -158,6 +189,8 @@ class VSCategoryBackendController extends VSControllerBackend
     public function postEdit()
     {
         $moduleName = $this->request->vs(2);
+        $fileModel  = VSFile::getInstance();
+
         $this->__validateModule($moduleName);
 
         $list = $this->model->getModuleCategories($moduleName);
@@ -184,8 +217,8 @@ class VSCategoryBackendController extends VSControllerBackend
                 'edit'          => true,
                 'module'        => $moduleName,
                 'datasetting'   => $this->__dataSetting,
-                'listFiles'     => VSFile::getInstance()->getDataByListIds('category', intval(VSRequest::post('categories_id'))),
-                'listFilesIcon' => VSFile::getInstance()->getDataByListIds('category_icon', intval(VSRequest::post('categories_id'))),
+                'listFiles'     => $fileModel->getDataByListIds('category', intval(VSRequest::post('categories_id'))),
+                'listFilesIcon' => $fileModel->getDataByListIds('category_icon', intval(VSRequest::post('categories_id'))),
             ));
             return;
         }
@@ -196,18 +229,18 @@ class VSCategoryBackendController extends VSControllerBackend
         try {
             $this->model->edit($id, $data);
 
-            if ($id) {
-                $listFileIds = $this->request->post('hd_file_category_ids');
-                $listIconIds = $this->request->post('hd_file_category_icon_ids');
-                // ddd($listFileIds, $listIconIds);
-                $fileModel = VSFile::getInstance();
+            // Insert images categories to file data
+            $listFileIds = $this->request->post('hd_file_category_ids');
+            $listIconIds = $this->request->post('hd_file_category_icon_ids');
+            $fileModel->addData($listFileIds, 'category', $id);
+            $fileModel->addData($listIconIds, 'category_icon', $id);
 
-                $fileModel->addData($listFileIds, 'category', $id);
-                $fileModel->addData($listIconIds, 'category_icon', $id);
-            }
+            // Link attribute group to category
+            $this->__saveAttributeGroup($id);
 
             $msg = sprintf($this->lang->t('categories_edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
+
             VSRedirect::to('category/index/' . $moduleName);
         } catch (VSException $e) {
             $this->setErrors($e->message());

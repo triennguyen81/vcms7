@@ -28,7 +28,8 @@ class VSLanguageBackendController extends VSControllerBackend
         $this->view->addNav($title, 'language');
     }
 
-    private function __importItem($node,$type, $language, $languageType,$importType) {
+    private function __importItem($node, $type, $language, $languageType, $importType)
+    {
         $languageItem = new VSLanguageItem();
         $languageItem->setLanguageId($language->getId());
         $languageItem->setLangPath(VS_LANG_PATH . $type . DS . strtolower($language->getCode()) . DS);
@@ -36,94 +37,93 @@ class VSLanguageBackendController extends VSControllerBackend
 
         $fieldPrefix = 'lang_items';
 
-        foreach($node as $item) {
+        foreach ($node as $item) {
             // If import type is 0 or 1, just using set function
-            if($importType < 2) {
-                $languageItem->set($item->key->__toString(),$item->value->__toString());
+            if ($importType < 2) {
+                $languageItem->set($item->key->__toString(), $item->value->__toString());
                 continue;
             }
 
-            $languageItem->getText($item->key->__toString(),$item->value->__toString());
+            $languageItem->getText($item->key->__toString(), $item->value->__toString());
         }
     }
 
-    public function postImport() {
+    public function postImport()
+    {
         // Getting submit data
-        $languageId = $this->request->post('language_id');
-        $file = $this->request->files('import_file');
-        $importType = $this->request->post('import_type');
+        $languageId   = $this->request->post('language_id');
+        $file         = $this->request->files('import_file');
+        $importType   = $this->request->post('import_type');
         $languageType = $this->request->post('language_type');
 
         try {
             $language = $this->model->getItem($languageId);
 
             // Empty language if import type is 0
-            if($importType == 0) {
+            if ($importType == 0) {
                 $this->model->emptyLanguage($languageId);
             }
 
-            $xml = VSXML::read($file['tmp_name']);
-            $adminItems = $xml->data->language->admin->items->languageitem;
+            $xml         = VSXML::read($file['tmp_name']);
+            $adminItems  = $xml->data->language->admin->items->languageitem;
             $publicItems = $xml->data->language->public->items->languageitem;
 
             $languageItem = new VSLanguageItem();
 
             // Importing admin type
-            if($languageType != 2) {
-                $this->__importItem($adminItems,'admin',$language,$languageType,$importType);
+            if ($languageType != 2) {
+                $this->__importItem($adminItems, 'admin', $language, $languageType, $importType);
             }
             // Importing public type
-            if($languageType != 1) {
-                $this->__importItem($publicItems,'public',$language,$languageType,$importType);
+            if ($languageType != 1) {
+                $this->__importItem($publicItems, 'public', $language, $languageType, $importType);
             }
 
-            $msg = sprintf($this->lang->t('language_import_success',"Ngôn ngữ %s đã được cập nhật dữ liệu thành công"),$language->getName());
+            $msg = sprintf($this->lang->t('language_import_success', "Ngôn ngữ %s đã được cập nhật dữ liệu thành công"), $language->getName());
             $this->setMessage($msg);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
         VSRedirect::to('language');
     }
 
-    public function export() {
+    public function export()
+    {
         try {
             // Initialize xml document
             $xml = VSXML::create();
             $xml->addDocumment("Language data");
-            $xml->addImportAction("language/import","Import Language");
+            $xml->addImportAction("language/import", "Import Language");
             $xml->addModule($this);
 
             // Getting language
             $languageId = $this->request->vs(2);
-            $language = $this->model->getItem($languageId);
+            $language   = $this->model->getItem($languageId);
 
             // Add language data
             $languageNode = $xml->addVSEntity($language);
 
-            $public = $languageNode->addChild("public");
+            $public      = $languageNode->addChild("public");
             $publicItems = $public->addChild("items");
 
-            $admin = $languageNode->addChild("admin");
+            $admin      = $languageNode->addChild("admin");
             $adminItems = $admin->addChild("items");
 
             // Getting items
             $items = $this->model->getLanguageItems($languageId);
-            foreach($items as $key => $item) {
-                if($item->getType()) {
-                    $xml->addVSEntity($item,$publicItems);
-                }
-                else {
-                    $xml->addVSEntity($item,$adminItems);
+            foreach ($items as $key => $item) {
+                if ($item->getType()) {
+                    $xml->addVSEntity($item, $publicItems);
+                } else {
+                    $xml->addVSEntity($item, $adminItems);
                 }
             }
             // Just for testing xml document structure & data
             // $xml->output();
-            $filename = "language.".$language->getCode().date(".Y-m-d.His", time());
+            $filename = "language." . $language->getCode() . date(".Y-m-d.His", time());
             $xml->download($filename);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to('language');
         }
@@ -168,13 +168,13 @@ class VSLanguageBackendController extends VSControllerBackend
             $languages = $this->model->getAll(true);
 
             $this->view->render('language/search', array(
-                'paging'    => $paging,
-                'getParams' => array('keyword=' . $keyword, 'type=' . $langType,'languageid='.$languageId),
-                'langtype'  => $langType,
-                'languages' => $languages,
-                'langitems' => $langItems,
-                'keyword'   => $keyword,
-                'languageid' => $languageId
+                'paging'     => $paging,
+                'getParams'  => array('keyword=' . $keyword, 'type=' . $langType, 'languageid=' . $languageId),
+                'langtype'   => $langType,
+                'languages'  => $languages,
+                'langitems'  => $langItems,
+                'keyword'    => $keyword,
+                'languageid' => $languageId,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -186,8 +186,8 @@ class VSLanguageBackendController extends VSControllerBackend
     {
         $this->view->addNav($this->lang->t('language_nav_search', "Tìm kiếm"));
 
-        $keyword  = $this->request->get('keyword');
-        $langType = $this->request->get('type');
+        $keyword    = $this->request->get('keyword');
+        $langType   = $this->request->get('type');
         $languageId = $this->request->get('languageid');
         $this->__doSearching($keyword, $langType, $languageId);
     }
@@ -196,8 +196,8 @@ class VSLanguageBackendController extends VSControllerBackend
     {
         $this->view->addNav($this->lang->t('language_nav_search', "Tìm kiếm"));
 
-        $keyword  = $this->request->post('lang_search_value');
-        $langType = $this->request->post('lang_search_type');
+        $keyword    = $this->request->post('lang_search_value');
+        $langType   = $this->request->post('lang_search_type');
         $languageId = $this->request->post('lang_search_code');
         $this->__doSearching($keyword, $langType, $languageId);
     }
@@ -205,16 +205,16 @@ class VSLanguageBackendController extends VSControllerBackend
     public function postDeleteItem()
     {
         $itemId = $this->request->post('itemid');
-        $data      = array(
-            'result'   => true,
+        $data   = array(
+            'result'  => true,
             'message' => '',
         );
 
         try {
-            $item = $this->model->deleteItem($itemId);
+            $item            = $this->model->deleteItem($itemId);
             $data['message'] = $this->lang->t('language_delete_item_success', 'Xoá đoạn văn bản thành công: ') . $item->getKey();
         } catch (VSException $e) {
-            $data['result'] = false;
+            $data['result']  = false;
             $data['message'] = $e->message();
         }
 
@@ -223,20 +223,20 @@ class VSLanguageBackendController extends VSControllerBackend
 
     public function postSaveItem()
     {
-        $itemId    = $this->request->post('itemid');
-        $itemValue = $this->request->post('value');
+        $itemId     = $this->request->post('itemid');
+        $itemValue  = $this->request->post('value');
         $languageId = $this->request->post('languageid');
 
-        $data        = array(
-            'result'   => true,
+        $data = array(
+            'result'  => true,
             'message' => '',
         );
 
         try {
-            $item = $this->model->saveItem($itemId, $itemValue,$languageId);
+            $item            = $this->model->saveItem($itemId, $itemValue, $languageId);
             $data['message'] = $this->lang->t('language_save_item_success', 'Đoạn văn bản đã được lưu thành công: ') . $item->getKey();
         } catch (VSException $e) {
-            $data['result'] = false;
+            $data['result']  = false;
             $data['message'] = $e->message();
         }
 
@@ -264,7 +264,7 @@ class VSLanguageBackendController extends VSControllerBackend
             $defaultLangItems = $this->model->getItems($defaultLanguage->getId(), $langType, $langGroup);
             // Load language items of language want to edit
             $langItems = $this->model->getItems($languageId, $langType, $langGroup);
-            foreach($langItems as $item) {
+            foreach ($langItems as $item) {
                 $item->setTranslated();
             }
 
@@ -309,7 +309,7 @@ class VSLanguageBackendController extends VSControllerBackend
             $defaultLangItems = $this->model->getItems($defaultLanguage->getId(), $langType, $firstGroup);
             // Load language items of language want to edit
             $langItems = $this->model->getItems($languageId, $langType, $firstGroup);
-            foreach($langItems as $item) {
+            foreach ($langItems as $item) {
                 $item->setTranslated();
             }
             $langItems = array_merge($defaultLangItems, $langItems);
@@ -322,7 +322,7 @@ class VSLanguageBackendController extends VSControllerBackend
                 'groups'    => $langGroups,
                 'langitems' => $langItems,
                 'langgroup' => $firstGroup,
-                'languages' => $languages
+                'languages' => $languages,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());

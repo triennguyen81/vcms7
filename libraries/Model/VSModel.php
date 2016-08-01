@@ -362,9 +362,13 @@ class VSModel
      * @param  array  $where
      * @return array
      */
-    protected function first($columns = array(), $where = array())
+    protected function first($columns = array(), $where = array(), $tableName = '')
     {
-        return $this->__db->first($this->_tableName, $this->_primaryKey, $columns, $where);
+        if (empty($tableName)) {
+            return $this->__db->first($this->_tableName, $this->_primaryKey, $columns, $where);
+        }
+
+        return $this->__db->first($tableName, $this->_primaryKey, $columns, $where);
     }
 
     /**
@@ -520,8 +524,9 @@ class VSModel
             $searchSql .= " ORDER BY " . $order;
         }
 
+        $type = defined('VS_ADMIN') ? 'admin' : 'public';
         // Identify start row
-        if ($pageSize = VSSetting::s(VSRequest::vs(0) . '_search_pagesize', 0)) {
+        if ($pageSize = VSSetting::s(VSRequest::vs(0) . "_{$type}_search_pagesize", 0)) {
             $currentPage = intval(VSRequest::get('page'));
             if ($currentPage < 1) {
                 $currentPage = 1;

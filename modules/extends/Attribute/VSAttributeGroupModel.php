@@ -38,19 +38,54 @@ class VSAttributeGroupModel extends VSModelBackend
         return $data;
     }
 
+    public function getByObject($object = '', $objectId = 0)
+    {
+        if (empty($object) || empty($objectId)) {
+            return false;
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $objectId   = intval($objectId);
+
+        $result = $this->get(
+            array($this->_objectsFieldPrefix . 'group_id'),
+            array(
+                $this->_objectsFieldPrefix . 'object_type' => $moduleName,
+                $this->_objectsFieldPrefix . 'object_id'   => $objectId,
+            ),
+            'LIMIT 1',
+            $this->_tableObjectsName
+        );
+
+        if (isset($result[0][$this->_objectsFieldPrefix . 'group_id'])) {
+            return $this->getItem($result[0][$this->_objectsFieldPrefix . 'group_id']);
+        }
+
+        return false;
+    }
+
     /**
      * Get attribute group default
      * @return VSAttributeGroupEntity false if group is empty
      */
     public function getDefault()
     {
-        $groupDefault = $this->first(array($this->_primaryKey),
+        $result = $this->get(
+            array($this->_primaryKey),
+            array(),
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
-            $this->_primaryKey . ' DESC'
+            $this->_primaryKey . ' DESC LIMIT 0,1'
         );
 
-        if (isset($groupDefault[$this->_primaryKey])) {
-            return $this->getItem($groupDefault[$this->_primaryKey]);
+        if (isset($result[0][$this->_primaryKey])) {
+            return $this->getItem($result[0][$this->_primaryKey]);
         }
 
         return false;
@@ -111,5 +146,43 @@ class VSAttributeGroupModel extends VSModelBackend
         $this->end();
 
         return true;
+    }
+
+    public function addObject($object = '', $objectId = 0, $groupId = 0)
+    {
+        if (empty($groupId) || empty(($object) || empty($objectId))) {
+            VSDebug::logError('Add attribute group object error: some parameter is empty');
+            return false;
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $objectId   = intval($objectId);
+        $groupId    = intval($groupId);
+
+        if ($objectEdited = $this->getByObject($object, $objectId)) {
+            return $this->update(
+                array($this->_objectsFieldPrefix . 'group_id' => $groupId),
+                array(
+                    $this->_objectsFieldPrefix . 'object_type' => $moduleName,
+                    $this->_objectsFieldPrefix . 'object_id'   => $objectId,
+                ),
+                '', $this->_tableObjectsName
+            );
+        }
+
+        $data = array(
+            $this->_objectsFieldPrefix . 'object_type' => $moduleName,
+            $this->_objectsFieldPrefix . 'object_id'   => $objectId,
+            $this->_objectsFieldPrefix . 'group_id'    => $groupId,
+        );
+
+        return $this->insert($data, $this->_tableObjectsName);
     }
 }

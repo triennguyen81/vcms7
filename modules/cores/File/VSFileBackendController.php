@@ -215,12 +215,15 @@ class VSFileBackendController extends VSControllerBackend
             $this->view->addNav($title, $url);
         }
 
-        switch (VSRequest::get('type')) {
+        switch ($fileType = VSRequest::get('type')) {
             case 'image':
                 $listFiles = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png')));
                 break;
-            default:
+            case '':
                 $listFiles = $this->model->getAll($indexFolder->getId());
+                break;
+            default:
+                $listFiles = $this->model->getByExt($indexFolder->getId(), explode(',', VSSetting::s("file_{$fileType}_extension_allow", '')));
         }
 
         $this->view->make(array(

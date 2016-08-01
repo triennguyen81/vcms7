@@ -53,21 +53,38 @@ class VSAttributeModel extends VSModelBackend
         );
     }
 
-    public function getAll()
+    public function getAll($getDisable = true)
     {
-        $list = $this->get(array(), array(), "LIMIT 0,10");
-        $data = array();
+        $elements             = array();
+        $arrWhere             = array();
+        $elements['order']    = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        $elements['pagesize'] = VSSetting::s('attribute_admin_default_pagesize', 30);
 
-        foreach ($list as $v) {
+        if (!$getDisable) {
+            $arrWhere[$this->_fieldPrefix . 'status'] = 1;
+        }
+
+        $elements['where'] = $arrWhere;
+        $list              = $this->getPaging($elements);
+        $data              = array();
+
+        foreach ($list as $k => $v) {
             $item                         = clone $this->_entity->init($v);
-            $data[$item->getId()]         = $item;
             $this->_items[$item->getId()] = $item;
+            $data[$item->getId()]         = $item;
         }
 
         return $data;
     }
 
-    public function getByGroupId($groupId)
+    public function searchTitle($keyword)
+    {
+        return $this->search($keyword, array(), array(
+            'order' => $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC',
+        ));
+    }
+
+    public function getByGroupId($groupId, $getDisable = true)
     {
         if (empty($groupId)) {
             VSDebug::logError('Get attributes by group id error: group id is empty');
@@ -77,6 +94,10 @@ class VSAttributeModel extends VSModelBackend
         $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
         'LEFT JOIN ' . $this->_tableGroupData . ' ON ' . $this->_tableName . '.' . $this->_primaryKey . "=" . $this->_tableGroupData . '.' . $this->_groupDataFieldPrefix . 'attribute_id ' .
         'WHERE ' . $this->_groupDataFieldPrefix . "group_id = " . intval($groupId);
+
+        if (!$getDisable) {
+            $joinSql .= ' AND `' . $this->_tableName . '`.`' . $this->_fieldPrefix . 'status`=1';
+        }
 
         $list = $this->query($joinSql);
         $data = array();

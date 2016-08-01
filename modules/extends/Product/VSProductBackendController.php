@@ -95,8 +95,10 @@ class VSProductBackendController extends VSControllerBackend
 
             if (VSSetting::s('product_allow_select_attribute', 1) && is_null($groupSelected)) {
                 VSRedirect::to('attribute/selectGroup/product/add');
-            } else {
+            } elseif (is_null($groupSelected)) {
                 $groupSelected = $attributeGroupModel->getDefault();
+            } else {
+                $groupSelected = $attributeGroupModel->getItem($groupSelected);
             }
 
             $this->view->addGlobal('attributeGroupSelected', $groupSelected->getId());
@@ -129,8 +131,12 @@ class VSProductBackendController extends VSControllerBackend
             $attributeModel      = VSModel::getInstance()->load('Attribute');
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
             $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
-            $groupDefault        = $attributeGroupModel->getDefault();
-            $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupDefault->getId()));
+
+            if (!($groupSelected = $attributeGroupModel->getByObject($this, $product->getId()))) {
+                $groupSelected = $attributeGroupModel->getDefault();
+            }
+
+            $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
             $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
             $this->view->addGlobal('listAttributeValues', $attributeModel->getValuesByObject($this, $product->getId()));
             $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
@@ -152,10 +158,16 @@ class VSProductBackendController extends VSControllerBackend
             $attributeModel      = VSModel::getInstance()->load('Attribute');
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
             $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+            $groupSelected       = $attributeGroupModel->getByObject($this, $productId);
+            $groupPosted         = intval(VSRequest::post('attribute_group_selected'));
 
-            if (VSRequest::post('attribute_group_selected')) {
-                $groupSelected = $attributeGroupModel->getItem(intval(VSRequest::post('attribute_group_selected')));
-            } else {
+            if (!$groupSelected && $groupPosted) {
+                if ($groupSelected = $attributeGroupModel->addObject($this, $productId, $groupPosted)) {
+                    $groupSelected = $attributeGroupModel->getItem($groupPosted);
+                } else {
+                    return;
+                }
+            } elseif (!$groupSelected) {
                 $groupSelected = $attributeGroupModel->getDefault();
             }
 

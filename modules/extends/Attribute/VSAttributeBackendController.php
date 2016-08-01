@@ -24,8 +24,8 @@ class VSAttributeBackendController extends VSControllerBackend
         parent::__construct();
 
         $this->model      = VSModel::getInstance()->load($this);
-        $this->modelItem  = VSModel::getInstance()->load($this->model, "VSAttributeItemModel");
-        $this->modelGroup = VSModel::getInstance()->load($this->model, "VSAttributeGroupModel");
+        $this->modelItem  = VSModel::getInstance()->load($this->model, "AttributeItem");
+        $this->modelGroup = VSModel::getInstance()->load($this->model, "AttributeGroup");
         $this->modelFile  = VSFile::getInstance();
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
@@ -190,6 +190,38 @@ class VSAttributeBackendController extends VSControllerBackend
         }
 
         VSRedirect::to('attribute');
+    }
+
+    public function postSearch()
+    {
+        $kw = $this->request->post('kw');
+
+        VSSession::set('attribute_search_keyword', $kw);
+
+        VSRedirect::to('attribute/searching');
+    }
+
+    public function searching()
+    {
+        $searchKw = VSSession::get('attribute_search_keyword');
+
+        try {
+            $list = $this->model->searchTitle($searchKw);
+
+            if (count($list) > 0) {
+                $this->setMessage(sprintf($this->lang->t('attribute_search_success', 'Tìm được %d thuộc tính.'), count($list)));
+            } else {
+                $this->setMessage($this->lang->t('attribute_find_not_found', 'Không có thuộc tính nào phù hợp với tiêu đề tìm kiếm.'));
+            }
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $this->view->renderWithFile('Attribute/index', array(
+            'list'          => $list,
+            'searchKeyword' => $searchKw,
+            'listFiles'     => $this->modelFile->getRepresentative('product', array_keys($list)),
+        ));
     }
 
     public function group()

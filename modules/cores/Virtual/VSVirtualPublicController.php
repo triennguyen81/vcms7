@@ -35,6 +35,7 @@ class VSVirtualPublicController extends VSControllerPublic
         $requestModule = $this->request->vs(0);
 
         if ($requestModule != 'virtual') {
+            $this->init();
             $this->__loadModule();
             return;
         }
@@ -66,4 +67,3 @@ class VSVirtualPublicController extends VSControllerPublic
         $controller->$actionName();
     }
 }
-
