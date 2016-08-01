@@ -23,6 +23,13 @@
                     <label for="labels_title">{% lang label_title = 'Tiêu đề' %} <small class="label bg-red">{% lang label_required = 'Bắt buộc' %}</small></label>
                     <input type="text" class="form-control" id="labels_title" name="labels_title" placeholder="" value="{{ data.getTitle }}">
                 </div>
+                {% if ADMIN.isRoot %}
+                <div class="form-group">
+                    <label for="labels_title">{% lang label_key = 'Khoá' %}</label>
+                    <input type="text" class="form-control" id="labels_key" name="labels_key" placeholder="" value="{{ data.getKey }}">
+                    <p class="help-block">{% lang label_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
+                </div>
+                {% endif %}
                 <div class="form-group">
                     <label>{{ module.getName }} {% lang label_parent_id = 'cha' %} <small class="label bg-red">{% lang label_required = 'Bắt buộc' %}</small></label>
                     <select class="form-control select2" id="labels_parent_id" name="labels_parent_id">
