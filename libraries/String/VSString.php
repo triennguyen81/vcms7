@@ -50,20 +50,6 @@ class VSString implements VSInterfaceLibrary
         $this->autoLoader();
     }
 
-    public static function LimitWords($string, $limit = '')
-    {
-        if (empty($limit)) {
-            return $string;
-        }
-
-        $words = explode(' ', strip_tags($string), ($limit + 1));
-        if (count($words) > $limit) {
-            array_pop($words);
-        }
-
-        return implode(' ', $words);
-    }
-
     /**
      * Removing last element of a string separated by a character.
      * @param  string $string - String to remove.
@@ -772,12 +758,12 @@ class VSString implements VSInterfaceLibrary
         return mb_decode_numericentity($str, $convmap, "UTF-8");
     }
 
-    public static function safeTruncate($string, $length, $substr = "")
+    public static function safeTruncate($string, $length, $substr = '...')
     {
         return S::create($string)->safeTruncate($length, $substr)->__toString();
     }
 
-    public static function truncate($string, $length, $substr = "")
+    public static function truncate($string, $length, $substr = '...')
     {
         return S::create($string)->truncate($length, $substr)->__toString();
     }

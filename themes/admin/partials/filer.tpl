@@ -122,19 +122,17 @@ $('body').on('click', '.delete_file_data', function() {
     });
 
     request.done(function(data) {
-        data = JSON.parse(data);
-
-        if (data['error_msg'] == '') {
-            if (data['success_msg'] != '') {
+        if (data.error_msg == '') {
+            if (data.success_msg != '') {
                 obj.parents('.thumbnail').remove();
-                notie.alert(1, data['success_msg'], 3);
+                notie.alert(1, data.success_msg, 3);
                 // Reload page when delete all file
                 if (!$('#list_files_' + object + ' .thumbnail').length) {
                     location.reload();
                 }
             }
         } else {
-            notie.alert(3, data['error_msg'], 3);
+            notie.alert(3, data.error_msg, 3);
         }
     });
 
