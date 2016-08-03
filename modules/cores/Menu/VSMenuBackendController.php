@@ -277,12 +277,25 @@ class VSMenuBackendController extends VSControllerBackend
     {
         $menuId = VSCookie::get('chosen_menu');
 
-        if (empty($menuId)) {
-            try {
+        try {
+            $menuReload = false;
+            // Check if chosen menu is empty
+            if (empty($menuId)) {
+                $menuReload = true;
+            }
+            else { // Check if chosen menu is appropriate with languages
+                $menu = $this->model->getItem($menuId);
+                $parentMenu = $this->model->getItem($menu->getParentId());
+                if($parentMenu->getKey() != VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) {
+                    $menuReload = true;
+                }
+            }
+
+            if($menuReload) {
                 $menuId = $this->model->getFirstMenuId();
                 $this->__chooseMenu($menuId);
-            } catch (VSException $e) {}
-        }
+            }
+        } catch (VSException $e) {}
 
         return $menuId;
     }

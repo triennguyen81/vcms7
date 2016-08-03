@@ -40,10 +40,6 @@ class VSArticlePublicController extends VSControllerPublic
         $item       = $this->model->getFirst(VSRequest::vs(0));
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
-        /*if ($item !== false && count($categories) == 1) {
-        VSRedirect::r301(VSRequest::vs(0) . '/detail/' . $item->getId());
-        }*/
-
         $rootCate     = reset($categories);
         $listArticles = $this->model->getByCategory(array($rootCate->getId()), VSSetting::s(VSRequest::vs(0) . '_public_index_limit', 8));
         $listFiles    = VSFile::getInstance()->getRepresentative('article', array_keys($listArticles));
@@ -134,5 +130,40 @@ class VSArticlePublicController extends VSControllerPublic
             VSDebug::logError($e->message());
             VSRedirect::to('/');
         }
+    }
+
+    public function postSearch()
+    {
+        $kw   = $this->request->post('kw');
+        $cate = $this->request->post('cate');
+
+        VSSession::set(VSRequest::vs(0) . '_search_keyword', $kw);
+        VSRedirect::to(VSRequest::vs(0) . '/searching');
+    }
+
+    public function searching()
+    {
+        $searchKw = VSSession::get(VSRequest::vs(0) . '_search_keyword');
+
+        try {
+            $data = $this->model->searchTitle($searchKw);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        if (count($data) > 0) {
+            $this->setMessage(sprintf($this->lang->t('article_search_success', 'Tìm được %d bài viết.'), count($data)));
+        } else {
+            $this->setMessage($this->lang->t('article_find_not_found', 'Không có bài viết nào phù hợp với yêu cầu tìm kiếm.'));
+        }
+
+        $paging = $this->model->getPagingElements();
+
+        $this->view->addGlobal('articleSearchKeyword', $searchKw);
+        $this->view->renderWithFile('Article/searching', array(
+            'articles'  => $data,
+            'paging'    => $paging,
+            'listFiles' => $this->modelFile->getRepresentative('article', array_keys($data)),
+        ));
     }
 }

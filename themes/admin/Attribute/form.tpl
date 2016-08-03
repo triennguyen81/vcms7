@@ -65,7 +65,9 @@
                         <label for="attribute_intro">{% lang attribute_intro = 'Giới thiệu tóm tắt' %}</label>
                         <textarea rows="3" class="form-control" name="attributes_intro">{{ attribute.getIntro }}</textarea>
                     </div>
-                    {% include 'File/data.tpl' %}
+                    {% if SETTING.s('attribute_show_image', 0) %}
+                        {% include 'File/data.tpl' %}
+                    {% endif %}
                 </div>
             </div><!-- .row -->
         </div><!-- .box-body -->

@@ -46,7 +46,10 @@ class VSBannerModel extends VSModelBackend
 
         $key = VSString::filterDataKey($key);
 
-        if ($banner = $this->get(array(), array($this->_fieldPrefix . 'key' => $key))) {
+        if ($banner = $this->get(array(), array(
+            $this->_fieldPrefix . 'key'    => $key,
+            $this->_fieldPrefix . 'status' => 1,
+        ))) {
             return $this->getItem($banner[0][$this->_primaryKey]);
         }
 

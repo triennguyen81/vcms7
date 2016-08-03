@@ -58,7 +58,7 @@
                                         <div class="form-group col-md-6 col-sm-6">
                                             <input required class="form-control" id="capcha" name="contacts_code" type="text" placeholder="Mã bảo mật"/>
                                         </div>
-                                    </div>   
+                                    </div>
                                     <div class="form-group">
                                         <button type="submit" id="btsubmit" class="btn btn-default">Gửi</button>
                                     </div>
@@ -67,7 +67,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="col-md-6">
                         <h4>{{ LANG.t('contact_title_name',' Thông tin liên hệ ') }}</h4>
                         <div class="info-contact">
@@ -107,7 +107,7 @@
                     </div>
                 </div>
             </div>
-            
+
         </div>
     </section>
 
@@ -119,7 +119,7 @@
 <script type="text/javascript" src="http://maps.google.com/maps/api/js?sensor=false"></script>
 <script type="text/javascript">
 
-    
+
 
 $(document).ready(function(){
 	{% if msg_success or error %}
@@ -133,7 +133,7 @@ $(document).ready(function(){
 	    });
 	});
     $("#btsubmit").click(function(){
-        
+
         if($('#name').val()=='')
         {
             alert('{{ LANG.t('contact_none_name','Bạn chưa nhập tên') }}');
@@ -166,14 +166,14 @@ $('body').ready(function(){
 	initialize();
 });
 
-// Script map
-var geocoder;
-var map;
-var address ="{{ LANG.t('contact_gmap_address','sjahdjskl') }}";
-
 function initialize() {
+    // Script map
+    var geocoder;
+    var map;
+    var address ="{{ LANG.t('contact_gmap_address','sjahdjskl') }}";
+
     geocoder = new google.maps.Geocoder();
-    var latlng = new google.maps.LatLng(-34.397, 150.644);
+    var latlng = new google.maps.LatLng({{ SETTING.s('contact_gmap_lat','10.769402'}},{{ SETTING.s('contact_gmap_lng','106.666193'}});
     var myOptions = {
 		zoom: 16,
 		center: latlng,
@@ -195,7 +195,7 @@ function initialize() {
                 });
 
             var marker = new google.maps.Marker({
-                position: results[0].geometry.location,
+                position: latlng,
                 map: map,
                 title:address
             });

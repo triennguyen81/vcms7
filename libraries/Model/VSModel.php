@@ -437,6 +437,11 @@ class VSModel
         return $this->__db->count($this->_tableName, $where);
     }
 
+    public function getCountAll()
+    {
+        return $this->count();
+    }
+
     /**
      * Quote
      * @param  string $string
@@ -465,7 +470,6 @@ class VSModel
      */
     public function search($keyword, $columns = array(), $extra = array())
     {
-
         $cleanKeyword = VSString::unicodeAlphaNumeric($keyword);
         $noSpace      = str_replace(" ", "", $cleanKeyword);
         if (strlen($noSpace) < 3) {
@@ -496,7 +500,14 @@ class VSModel
 
         // Prepare query for counting & search
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ';
-        $whereSql  = 'MATCH(' . $columnString . ') AGAINST(\'' . $cleanKeyword . '\' IN NATURAL LANGUAGE MODE)';
+        $whereSql  = '(MATCH(' . $columnString . ') AGAINST(\'' . $cleanKeyword . '\' IN NATURAL LANGUAGE MODE)';
+
+        foreach ($columns as $col) {
+            $colStr = VSDatabase::getColumnString($this->_fieldPrefix, array($col));
+            $whereSql .= " OR $colStr LIKE '%{$cleanKeyword}%'";
+        }
+
+        $whereSql .= ')';
 
         if (isset($extra['order'])) {
             $order = $extra['order'];
@@ -506,7 +517,7 @@ class VSModel
         if (!empty($extra)) {
             foreach ($extra as $field => $value) {
                 if (!is_numeric($value)) {
-                    $vale = $this->doQuote($value);
+                    $value = $this->doQuote($value);
                 }
 
                 if (strstr(trim($field, " "), " ")) {
@@ -524,8 +535,9 @@ class VSModel
             $searchSql .= " ORDER BY " . $order;
         }
 
+        $type = defined('VS_ADMIN') ? 'admin' : 'public';
         // Identify start row
-        if ($pageSize = VSSetting::s(VSRequest::vs(0) . '_search_pagesize', 0)) {
+        if ($pageSize = VSSetting::s(VSRequest::vs(0) . "_{$type}_search_pagesize", 0)) {
             $currentPage = intval(VSRequest::get('page'));
             if ($currentPage < 1) {
                 $currentPage = 1;

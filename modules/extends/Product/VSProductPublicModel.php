@@ -191,7 +191,7 @@ class VSProductPublicModel extends VSModelPublic
 
     public function getAll($active = false)
     {
-        $where = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $where = array($this->_fieldPrefix . 'lang' => VSLanguagePublic::getInstance()->getContentLanguage()->getCode());
 
         if ($active) {
             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
@@ -253,12 +253,12 @@ class VSProductPublicModel extends VSModelPublic
         $limit = intval($limit);
 
         $where = array(
-            $this->_fieldPrefix . 'lang'   => VSLanguageBackend::getInstance()->getLanguage()->getCode(),
+            $this->_fieldPrefix . 'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
             $this->_fieldPrefix . 'status' => 1,
         );
 
         $list = $this->get(array(), $where,
-            "ORDER BY ".$this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC ' .
+            "ORDER BY " . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC ' .
             'LIMIT 0,' . $limit
         );
 
@@ -334,4 +334,15 @@ class VSProductPublicModel extends VSModelPublic
         return $product;
     }
 
+    public function searchTitle($keyword = '')
+    {
+        return $this->search($keyword,
+            array('title', 'code'),
+            array(
+                'order'  => $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC',
+                'status' => 1,
+                'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+            )
+        );
+    }
 }

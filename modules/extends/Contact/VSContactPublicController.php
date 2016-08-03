@@ -50,7 +50,7 @@ class VSContactPublicController extends VSControllerPublic
         if ($_SESSION['captcha']['code'] == $code['contacts_code']) {
             $postData = $this->validate->run($this->request->post(), array(
                 'contacts_name'    => 'required',
-                'contacts_phone'   => 'required',
+                // 'contacts_phone'   => 'required',
                 'contacts_email'   => 'required|valid_email',
                 'contacts_title'   => 'required',
                 'contacts_content' => 'required',
@@ -93,6 +93,9 @@ class VSContactPublicController extends VSControllerPublic
 
         } else {
             $this->setErrors($this->lang->t('error_cap', 'Captcha không đúng!'));
+
+            $captcha = $this->captcha->createCaptcha();
+            VSSession::set('captcha', $captcha);
 
             $this->view->render('Contact/index', array(
                 'contact' => $this->model->getEntity($this->request->post()),

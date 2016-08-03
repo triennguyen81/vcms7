@@ -114,9 +114,11 @@
                     </div>
                 {% endif %}
                 {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                    <div class="form-group">
-                        <label>{% lang article_order = "Thứ tự" %}</label>
-                        <input type="text" name="articles_order" class="form-control" />
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            <label>{% lang article_order = "Thứ tự" %}</label>
+                            <input id="articles_order" type="text" name="articles_order" class="form-control" />
+                        </div>
                     </div>
                 {% endif %}
                 {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
@@ -152,7 +154,8 @@
 {% block custom_js %}
 {% include 'partials/filer.tpl' %}
 {% include 'partials/rte.tpl' %}
-<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
+<script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
+<script src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js" type="text/javascript"></script>
 <script type="text/javascript">
 $(document).ready(function(){
     $('#date_choose').change(function() {
@@ -160,6 +163,8 @@ $(document).ready(function(){
             $('#datepicker').focus();
         }
     });
+
+    $('#articles_order').bootstrapNumber();
 
     $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 

@@ -10,6 +10,11 @@
 	<p class="help-block">
 		{% lang file_data_limit = 'Số file cho phép:' %} <small class="label label-info">{{ dataLimit }}</small>
 	</p>
+	{% if SETTING.s(fileSettingGroup ~ '_file_' ~ fileType ~  '_show_extension_allow', 1) %}
+		<p class="help-block">
+			{% lang file_data_extension_allow = 'Định dạng file cho phép:' %} <small class="label label-info">{{ SETTING.s('file_' ~ fileType ~ '_extension_allow') }}</small>
+		</p>
+	{% endif %}
 	{% if SETTING.s(fileSettingGroup ~ '_file_' ~ fileType ~  '_show_dimension', 1) %}
 		<p class="help-block">
 			{% lang file_data_dimension = 'Kích thước tiêu biểu:' %} <small class="label label-info">{{ LANG.t(fileSettingGroup ~ '_file_' ~ fileType ~ '_dimension', '100x100') }}</small>

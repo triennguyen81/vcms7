@@ -1,4 +1,9 @@
 {% if HELPER.hasContent %}
+<style type="text/css">
+#modal-helper .modal-dialog {
+    width: 80% !important;
+}
+</style>
 <div id="modal-helper" class="modal fade" tabindex="-1" role="dialog">
   <div class="modal-dialog">
     <div class="modal-content">

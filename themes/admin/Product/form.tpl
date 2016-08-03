@@ -81,11 +81,13 @@
                                 {% set data = product %}
                                 {% include 'Category/checklist.tpl' %}
                             </div>
-                            <div class="form-group col-md-6">
-                                <label for="products_labels">{% lang product_simple_properties = "Các thuộc tính đơn giản" %}</label>
-                                {% set fieldName = 'products_labels' %}
-                                {% include 'Label/checklist.tpl' %}
-                            </div>
+                            {% if SETTING.s('product_show_properties', 0) %}
+                                <div class="form-group col-md-6">
+                                    <label for="products_labels">{% lang product_simple_properties = "Các thuộc tính đơn giản" %}</label>
+                                    {% set fieldName = 'products_labels' %}
+                                    {% include 'Label/checklist.tpl' %}
+                                </div>
+                            {% endif %}
                         </div><!-- .row -->
                         <div class="form-group">
                             <label>{% lang adminmenu_status = "Trạng thái" %}</label>

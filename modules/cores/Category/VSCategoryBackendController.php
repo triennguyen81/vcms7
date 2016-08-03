@@ -100,7 +100,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
         if ($this->__dataSetting) {
             $this->validate->filterRules(array(
-                'category_data_content' => 'basic_tags',
+                'category_data_content' => 'html_purifier',
             ));
             $san = false;
         }
@@ -198,7 +198,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
         if ($this->__dataSetting) {
             $this->validate->filterRules(array(
-                'category_data_content' => 'basic_tags',
+                'category_data_content' => 'html_purifier',
             ));
             $san = false;
         }

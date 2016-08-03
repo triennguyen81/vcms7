@@ -54,7 +54,7 @@
 </div>
 {% endperm %}
 <div class="col-md-7">
-    <form action="{{ MODULE_URL }}MultiUpdate" method="post">
+    <form action="{{ MODULE_URL }}MultiUpdate" method="post" id="form_multi_update_banners">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
@@ -65,7 +65,7 @@
             <table id="treetable" class="table table-responsive table-hover table-striped">
                 <tr>
                     {% hasperm 'banner/edit' %}
-                    <th style="width: 20px"><hasperm><input name="chkAll" class="minimal" type="checkbox"></hasperm></th>
+                    <th style="width: 20px"><hasperm><input id="chkAllBanners" name="chkAll" class="minimal" type="checkbox"></hasperm></th>
                     {% endperm %}
                     <th>ID</th>
                     <th>{% lang banners_avatar = 'Avatar' %}</th>
@@ -84,7 +84,7 @@
                         {% hasperm 'nolock' 'banner/edit' %}
                         <td>
                             <hasperm>
-                            <input name="chkId[]" class="minimal chk_file_types_item" type="checkbox" value="{{ row.getId }}">
+                            <input name="chkId[]" class="minimal chkBanner" type="checkbox" value="{{ row.getId }}">
                             </hasperm>
                         </td>
                         {% endperm %}
@@ -143,5 +143,11 @@
 {% if not edit %}
 {% include 'partials/slug.tpl' %}
 {% endif %}
-
+<script type="text/javascript">
+jQuery(function ($) {
+    $(document).ready(function() {
+        initCheckAll('#form_multi_update_banners', '#chkAllBanners', '.chkBanner');
+    });
+});
+</script>
 {% endblock custom_js %}

@@ -58,6 +58,14 @@
 	</div>
 </div>#}
 
+{% set showAttribute = 0 %}
+{% for attr in productAttributes %}
+	{% if listAttributeTypes[attr.getType] in ['list', 'radio', 'checkbox', 'color'] %}
+		{% set showAttribute = 1 %}
+	{% endif %}
+{% endfor %}
+
+{% if productAttributes is not empty and showAttribute %}
 <div class="tag">
 	<h3 class="cate">{% lang product_property_filter = 'Lọc theo thuộc tính' %}</h3>
 	<div class="tags">
@@ -120,3 +128,4 @@
 		</form>
 	</div><!-- .tags -->
 </div><!-- .tag -->
+{% endif %}

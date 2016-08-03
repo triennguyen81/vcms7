@@ -154,12 +154,13 @@ class VSArticlePublicModel extends VSModelPublic
             $sql .= " AND a." . $this->_primaryKey . " != " . intval($ignoreId);
         }
 
-        if(!empty(VSRequest::vs(0))) {
-            $order = VSSetting::s(VSRequest::vs(0).'_order_by','published_at');
-            $orderType = VSSetting::s(VSRequest::vs(0).'_order_type','DESC');
-            $sql .= ' ORDER BY ' . $this->_fieldPrefix . $order.' '.$orderType;
+        if (!empty(VSRequest::vs(0))) {
+            $order     = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
+            $orderType = VSSetting::s(VSRequest::vs(0) . '_order_type', 'DESC');
+            $sql .= ' ORDER BY ' . $this->_fieldPrefix . $order . ' ' . $orderType;
+        } else {
+            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'published_at DESC';
         }
-        else $sql .= ' ORDER BY ' . $this->_fieldPrefix .'published_at DESC';
 
         $data     = $this->getPagingByCustomSQL($sql, $limit);
         $articles = array();
@@ -198,7 +199,7 @@ class VSArticlePublicModel extends VSModelPublic
             array($this->_primaryKey),
             $arrWhere,
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
-            $this->_primaryKey . ' LIMIT 0,1'
+            $this->_fieldPrefix . 'published_at DESC LIMIT 0,1'
         );
         // ddd($arrWhere, $result);
         if (isset($result[0][$this->_primaryKey]) && !empty($result[0][$this->_primaryKey])) {
@@ -206,5 +207,17 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         return false;
+    }
+
+    public function searchTitle($keyword = '')
+    {
+        return $this->search($keyword,
+            array('title'),
+            array(
+                'order'  => $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC',
+                'status' => 1,
+                'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+            )
+        );
     }
 }

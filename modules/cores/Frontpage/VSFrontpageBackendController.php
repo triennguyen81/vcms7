@@ -11,6 +11,7 @@
 class VSFrontpageBackendController extends VSControllerBackend
 {
     private static $__instance = null;
+    private static $modeModule = null;
     public $model;
 
     /**
@@ -22,7 +23,7 @@ class VSFrontpageBackendController extends VSControllerBackend
         if (null === self::$__instance) {
             self::$__instance = new self();
         }
-
+        $modeModule = VSModule::getInstance();
         return self::$__instance;
     }
 
@@ -33,7 +34,10 @@ class VSFrontpageBackendController extends VSControllerBackend
 
     public function index()
     {
-        VSRedirect::to('admin');
-        // $this->view->make();
+        //VSRedirect::to('admin');
+        //$this->view->make();
+        $countModule = VSModule::getInstance()->getCountAll();
+        $countUserAdmin = VSAdmin::getInstance()->getCountAll();
+        $this->view->render("Frontpage/dashboardIndex",array('totalModule' => $countModule, 'totalNew'=>250,'totalOrder'=>300,'totalUser'=>$countUserAdmin));
     }
 }

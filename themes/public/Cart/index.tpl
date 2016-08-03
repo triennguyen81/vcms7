@@ -47,7 +47,7 @@
 									</h5>
 									<p>{{ product.getDescription }}</p>
 								</div>
-							</th>
+							</td>
 							<td>
 								<div class="form-group">
 									<input name="product_amount[]" class="form-control input_product_amount" type="number" value="{{ cart[productId] }}" />
@@ -64,7 +64,7 @@
 					{% endfor %}
 					</tbody>
 				</table>
-			</div><!-- .price-cart -->
+			</div><!-- .table-responsive -->
 			<div class="cart-bottom">
 				<div class="pull-left">
 					<a href="{{ BASE_URL }}product" title="{% lang cart_buy_more = 'Mua tiếp' %}" class="btn btn-info">
