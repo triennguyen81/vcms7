@@ -192,13 +192,12 @@ class VSProductPublicController extends VSControllerPublic
     {
         $kw = $this->request->post('kw');
 
-        if (strlen($kw) < 3) {
-            $this->setErrors($this->lang->t('global_search_keyword_length_error', 'Từ khóa tìm kiếm phải có chứa ít nhất là 3 ký tự.'));
-            VSRedirect::to('/');
+        try {
+            $listProduct     = $this->model->searchTitle($kw);
+            $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
         }
-
-        $listProduct     = $this->model->search($kw);
-        $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
 
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_search_page_title_tag", 'Tìm sản phẩm'));
         $this->view->addGlobal('productSearchKeyword', $kw);

@@ -334,4 +334,15 @@ class VSProductPublicModel extends VSModelPublic
         return $product;
     }
 
+    public function searchTitle($keyword = '')
+    {
+        return $this->search($keyword,
+            array('title', 'code'),
+            array(
+                'order'  => $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC',
+                'status' => 1,
+                'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+            )
+        );
+    }
 }
