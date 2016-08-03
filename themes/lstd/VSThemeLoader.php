@@ -59,8 +59,9 @@ class VSThemeLoader
         // Loading article model
         $articleModel = VSModel::getInstance()->load("Article");
         // Getting recent articles
-        $recentArticles = $articleModel->virtualFilters(array('announcement', 'service', 'news'))
+        $recentArticles = $articleModel->virtualFilters(array('announcement', 'service', 'consulting'))
             ->getRecent(VSSetting::s('frontpage_recent_limit', 10));
+
         // Getting consulting articles
         $rightArticles = $articleModel->virtualFilters(array('article'))
             ->getRecent(VSSetting::s('frontpage_right_recent_limit', 3));
@@ -76,19 +77,15 @@ class VSThemeLoader
 
     private function __initPageDetail($controller)
     {
-        if (VSRequest::vs(2) == 2) {
-            // Loading article model
+        if (VSRequest::vs(0) == 'page') {
             $articleModel = VSModel::getInstance()->load('Article');
-            $listLawyers  = $articleModel->virtualFilters(array('lawyer'))->getRecent(VSSetting::s('lawyer_recent_limit', 100));
-            // Getting recent articles
-            $controller->view->addGlobal('listLawyers', $listLawyers);
-            $controller->view->addGlobal('listImgsLawyers', VSFile::getInstance()->getRepresentative('Article', array_keys($listLawyers)));
-        }
 
-        if (VSRequest::vs(2) == 4) {
-            // Loading article model
-            $articleModel = VSModel::getInstance()->load('Article');
-            $listLawyers  = $articleModel->getByCategory(array(23));
+            if(VSRequest::vs(2) != 4) {
+                $listLawyers  = $articleModel->getByCategory(array(22));
+            }
+            else {
+                $listLawyers  = $articleModel->getByCategory(array(23));
+            }
             // Getting recent articles
             $controller->view->addGlobal('listLawyers', $listLawyers);
             $controller->view->addGlobal('listImgsLawyers', VSFile::getInstance()->getRepresentative('Article', array_keys($listLawyers)));
@@ -97,7 +94,7 @@ class VSThemeLoader
 
     public function detail($controller)
     {
-        if ($controller instanceof VSArticlePublicController) {
+        if ($controller instanceof VSVirtualPublicController) {
             switch (VSRequest::vs(0)) {
                 case 'page':
                     $this->__initPageDetail($controller);
