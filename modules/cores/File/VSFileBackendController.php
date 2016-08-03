@@ -535,7 +535,7 @@ class VSFileBackendController extends VSControllerBackend
 
         $result['success_msg'] = $this->lang->t('file_data_delete_sucess', 'Xóa file thành công');
 
-        echo json_encode($result);
+        VSJson::response($result);
     }
 
     public function folder()
