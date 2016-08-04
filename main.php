@@ -60,6 +60,9 @@ spl_autoload_register(function ($className) {
 
 if (ERROR_LOG) {
     $vsDebug = new VSDebug();
+} else {
+    // Turn off all error reporting
+    error_reporting(0);
 }
 
 VSSession::init();
