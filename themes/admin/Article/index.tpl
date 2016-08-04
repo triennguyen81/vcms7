@@ -116,10 +116,10 @@
                                 {% endif %}
                             </td>
                         {% endif %}
-                        <td><a id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
+                        <td><a title="{% lang article_edit_title = "Bấm vào đây để chỉnh sửa tiêu đề" %}" id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
                             <td>
-                                <a href="{{MODULE_URL}}&author={{ row.getAuthorId }}">
+                                <a title="{% lang article_view_author = "Xem bài viết gửi bởi" %} {% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ row.getAuthorId }}">
                                     {% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}
                                 </a>
                             </td>
@@ -127,7 +127,7 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
                             <td>
                                 {% for category in row.getCategories %}
-                                    <a href="{{ MODULE_URL }}&category={{ category.getId }}">
+                                    <a title="{% lang article_view_author = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
                                         <span class="label label-default">
                                             {{ category.getTitle }}
                                         </span>
@@ -151,8 +151,8 @@
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
                         </td>
-                        <td><a href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        <td><a title="{% lang article_edit_title = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        <td><a title="{% lang article_delete_title = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
             </table>
