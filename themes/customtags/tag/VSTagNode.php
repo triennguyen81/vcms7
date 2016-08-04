@@ -49,11 +49,14 @@ class VSTagNode extends \Twig_Node
             $tagsString .= sprintf($tagFormat,$tag->getSlug(),$tag->getName()).", ";
         }
 
-        $html = '
-        <div class="tags-output">
-            <i class="fa fa-tags"></i> '.trim($tagsString,", ").'
-        </div>
-        ';
+        $html = "";
+        if(!empty($html)) {
+            $html = '
+            <div class="tags-output">
+                <i class="fa fa-tags"></i> '.trim($tagsString,", ").'
+            </div>
+            ';
+        }
 
         echo $html;
     }
