@@ -21,9 +21,11 @@
             </div><!-- .world -->
 
             <div class="col-sm-4 logo">
+            {% if SETTING.s('global_image_logo', 0) %}
                 <a href="{{ BASE_URL }}" title="{% lang global_logo_title = 'VCMS public theme' %}">
-                    <img src="{% setting global_image_logo = 'Image logo' %}" alt="{% lang global_logo_alt = 'Logo' %}"/>
+                    <img src="{{ SETTING.s('global_image_logo') }}" alt="{% lang global_logo_alt = 'Logo' %}"/>
                 </a>
+            {% endif %}
             </div><!-- .logo -->
 
             <div class="col-sm-4 header-left">

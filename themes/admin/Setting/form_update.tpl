@@ -47,7 +47,7 @@
                             </div>
                         {% endif %}
                         {% if s.getFieldType == "image" %}
-                            {% if s.getValue is not empty %}
+                            {% if s.getValue %}
                                 <div class="thumbnail">
                                     <img src="{{ s.getValue }}" class="img-responsive">
                                 </div>
