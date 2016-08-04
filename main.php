@@ -5,6 +5,7 @@
  */
 
 if (version_compare(PHP_VERSION, '5.5.0', '<')) {
+    header('Content-Type: text/html; charset=utf-8');
     echo 'Host đang sử dụng phiên bản PHP không tương thích, vui lòng nâng cấp lên phiên bản PHP từ 5.5 trở lên.</br>';
     echo 'Please update php verion 5.5 or later.';
     exit;
@@ -57,6 +58,8 @@ spl_autoload_register(function ($className) {
     }
 });
 
-$vsDebug = new VSDebug();
+if (ERROR_LOG) {
+    $vsDebug = new VSDebug();
+}
 
 VSSession::init();

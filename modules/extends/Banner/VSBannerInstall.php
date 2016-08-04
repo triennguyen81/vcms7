@@ -30,7 +30,7 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Quản trị Banner");
         $this->_setDescription("Module quản lý Banner");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         //$this->_setDependencies('Category');
         // ->_setParentClass('SampleClass');
@@ -49,11 +49,13 @@ class VSBannerInstall extends VSInstaller implements VSInstallerInterface
         $this->_installerData->setVersion("1.0")
             ->addTable('banners')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(255)->notNull()->addComment('Tên Banner')
-            ->addColumn('key')->setVarchar(255)->notNull()->addComment('Mã Banner')
             ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
             ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Banner')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex('title')->fullText();
+            ->addIndex('title')->fullText()
+
+            ->setVersion("1.1")->addTable('banners')
+            ->addColumn('key')->setVarchar(255)->notNull()->addComment('Mã Banner');
 
         parent::_init();
     }

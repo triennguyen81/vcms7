@@ -1,5 +1,10 @@
 {% extends 'layout.tpl' %}
 {% block header %}{{ LANG.t('banner_index_header',"Banner") }} {% endblock %}
+
+{% block custom_css %}
+{% include 'partials/stick_button_save.css.tpl' %}
+{% endblock custom_css %}
+
 {% block body %}
 {% hasperm 'banner/add' 'banner/edit' %}
 <div class="col-md-5">
@@ -13,6 +18,11 @@
                 {% if not edit %}{% lang banner_create_title = 'Tạo Banner mới' %}
                 {% else %}{% lang banner_edit_title = 'Chỉnh sửa Banner: ' %} <b>{{ data.getTitle }}</b>{% endif %}
             </h3>
+
+            <div id="sticker" class="btn-group pull-right">
+                <button type="submit" class="btn btn-primary">{% lang banners_save = 'Lưu' %}</button>
+                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang banners_cancel = 'Bỏ qua' %}</button>
+            </div>
         </div>
         <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post" enctype="multipart/form-data">
             <div class="box-body">
@@ -42,10 +52,7 @@
             <!-- /.box-body -->
             {% if data.getId %}<input type="hidden" id="banners_id" name="banners_id" value="{{ data.getId }}" />{% endif %}
             {% if categoryData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryData.getId }}" />{% endif %}
-            <div class="box-footer">
-                <button type="submit" class="btn btn-primary">{% lang banners_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang banners_cancel = 'Bỏ qua' %}</button>
-            </div>
+            <div class="box-footer"></div>
             <!-- /.box-footer-->
         </form>
     </div>
@@ -140,6 +147,7 @@
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
+{% include 'partials/stick_button_save.js.tpl' %}
 {% if not edit %}
 {% include 'partials/slug.tpl' %}
 {% endif %}

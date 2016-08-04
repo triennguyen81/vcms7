@@ -34,10 +34,10 @@ class VSFrontpageBackendController extends VSControllerBackend
 
     public function index()
     {
-        //VSRedirect::to('admin');
+        VSRedirect::to('admin');
         //$this->view->make();
-        $countModule = VSModule::getInstance()->getCountAll();
-        $countUserAdmin = VSAdmin::getInstance()->getCountAll();
-        $this->view->render("Frontpage/dashboardIndex",array('totalModule' => $countModule, 'totalNew'=>250,'totalOrder'=>300,'totalUser'=>$countUserAdmin));
+        /*$countModule = VSModule::getInstance()->getCountAll();
+    $countUserAdmin = VSAdmin::getInstance()->getCountAll();
+    $this->view->render("Frontpage/dashboardIndex",array('totalModule' => $countModule, 'totalNew'=>250,'totalOrder'=>300,'totalUser'=>$countUserAdmin));*/
     }
 }

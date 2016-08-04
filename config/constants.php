@@ -7,6 +7,7 @@ define('VERSION', '7.0');
 //VietSol prefix
 define('VS', 'VS');
 define('DEBUG_BAR', true);
+define('ERROR_LOG', false);
 define('SQL_DEBUG', true);
 define('TEMPLATE_DEBUG', true);
 //PHP extension constant

@@ -3,7 +3,7 @@
  * Class VSDebug
  */
 
-include VS_VENDOR_PATH . 'tracy' . DS . 'src' . DS . 'tracy' . PHP_EXT;
+require_once 'phar://' . VS_VENDOR_PATH . 'tracy' . DS . 'tracy.phar';
 use Tracy\Debugger;
 
 class VSDebug
