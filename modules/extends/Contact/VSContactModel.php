@@ -17,6 +17,7 @@ class VSContactModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
     }
+
     public function getAll()
     {
         $list = $this->getPaging(array(
@@ -32,5 +33,21 @@ class VSContactModel extends VSModelBackend
         }
 
         return $data;
+    }
+
+    public function countByStatus($status = self::NOT_VIEW)
+    {
+        $status = intval($status);
+        $sql    = 'SELECT count(`' . $this->_primaryKey . '`) as total ' .
+        'FROM `' . $this->_tableName . '` ' .
+        'WHERE ' . $this->_fieldPrefix . "view=$status";
+
+        $result = $this->query($sql);
+
+        if (isset($result[0]['total'])) {
+            return $result[0]['total'];
+        }
+
+        return 0;
     }
 }

@@ -47,11 +47,9 @@
                             {% endif %}
                         </td>
                         <td>
-                            {% if ADMIN.getId != row.getId or ADMIN.isRoot %}
-                                <a href="{{ MODULE_URL }}edit/{{ row.getId }}">
-                                    <i class="fa fa-2x fa-edit">&nbsp;</i>
-                                </a>
-                            {% endif %}
+                            <a href="{{ MODULE_URL }}edit/{{ row.getId }}">
+                                <i class="fa fa-2x fa-edit">&nbsp;</i>
+                            </a>
                         </td>
                     {% endperm %}
                     {% hasperm 'admin/delete' %}

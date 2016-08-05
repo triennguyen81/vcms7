@@ -44,8 +44,9 @@ class VSControllerBackend extends VSController
         $this->view->addGlobal('STRING', VSString::getInstance());
         $this->view->addGlobal('ADMIN', $this->admin);
 
+        // Load helper
         if (VSModule::checkInstall('Helper')) {
-            $this->helper = VSModel::getInstance()->load('VSHelperModel');
+            $this->helper = VSModel::getInstance()->load('Helper');
             $this->view->addGlobal('HELPER', $this->helper);
         }
 
@@ -54,12 +55,19 @@ class VSControllerBackend extends VSController
             $adminMenus = VSModel::getInstance()->load('Adminmenu')->getAll(true, true);
             $this->view->addGlobal('MENU', $adminMenus);
         }
+
+        // Load count contact info new
+        if (VSModule::checkInstall('Contact')) {
+            $contactModel = VSModel::getInstance()->load('Contact');
+            $this->view->addGlobal('totalContactNew', $contactModel->countByStatus());
+        }
     }
 
-    public function init() {
+    public function init()
+    {
 
     }
-    
+
     public function delete()
     {
         $itemId      = $this->request->vs(2);
