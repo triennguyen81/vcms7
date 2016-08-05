@@ -9,9 +9,9 @@
  */
 class VSAdminModel extends VSAdmin
 {
-    protected $_email       = 'admin_email';
-    protected $_password    = 'admin_password';
-    protected $_status      = 'admin_status';
+    protected $_email    = 'admin_email';
+    protected $_password = 'admin_password';
+    protected $_status   = 'admin_status';
 
     private $__data = array();
     private $__moduleModel;
@@ -22,7 +22,7 @@ class VSAdminModel extends VSAdmin
     public function __construct()
     {
         parent::__construct();
-        $this->_entity       = VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::getInstance()->load($this);
         $this->_login  = VSModel::getInstance()->load($this, 'VSLoginModel');
 
         if (VSModule::checkInstall('Permission')) {
@@ -32,20 +32,20 @@ class VSAdminModel extends VSAdmin
         }
     }
 
-    public function getSamePermission($path = "") {
-        $sql = "SELECT a.* FROM ".$this->_tableName." a ".
-            "WHERE a.".$this->_fieldPrefix."id IN (SELECT ag.".$this->_agPrefix."admin_id FROM ".$this->_agTable." ag ".
-            "LEFT JOIN ".$this->_gpTable." gp ON gp.".$this->_gpPrefix."groups_id=ag.".$this->_agPrefix."groups_id ".
-            "LEFT JOIN ".$this->_pTable." p on p.".$this->_pPrefix."id=gp.".$this->_gpPrefix."permissions_id ".
-            "WHERE p.".$this->_pPrefix."path=".$this->doQuote($path).")";
-            ;
+    public function getSamePermission($path = "")
+    {
+        $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
+        "WHERE a." . $this->_fieldPrefix . "id IN (SELECT ag." . $this->_agPrefix . "admin_id FROM " . $this->_agTable . " ag " .
+        "LEFT JOIN " . $this->_gpTable . " gp ON gp." . $this->_gpPrefix . "groups_id=ag." . $this->_agPrefix . "groups_id " .
+        "LEFT JOIN " . $this->_pTable . " p on p." . $this->_pPrefix . "id=gp." . $this->_gpPrefix . "permissions_id " .
+        "WHERE p." . $this->_pPrefix . "path=" . $this->doQuote($path) . ")";
 
-        $data = $this->query($sql);
+        $data   = $this->query($sql);
         $admins = array();
-        foreach($data as $adminData) {
-            $item = $this->getEntity($adminData);
+        foreach ($data as $adminData) {
+            $item                         = $this->getEntity($adminData);
             $this->_items[$item->getId()] = $item;
-            $admins[$item->getId()] = $item;
+            $admins[$item->getId()]       = $item;
         }
 
         return $admins;
@@ -145,10 +145,10 @@ class VSAdminModel extends VSAdmin
             return $admin;
         }
 
-        $sql = "SELECT g.* FROM " . $this->_agTable." ag " .
-            "LEFT JOIN " . TABLE_PREFIX . "groups g " .
-            "ON g.groups_id=ag.".$this->_agPrefix."groups_id " .
-            "WHERE ag.".$this->_agPrefix."admin_id=" . $id;
+        $sql = "SELECT g.* FROM " . $this->_agTable . " ag " .
+        "LEFT JOIN " . TABLE_PREFIX . "groups g " .
+        "ON g.groups_id=ag." . $this->_agPrefix . "groups_id " .
+        "WHERE ag." . $this->_agPrefix . "admin_id=" . $id;
         $groupData = $this->query($sql);
         foreach ($groupData as $data) {
             $group = $this->__groupModel->getEntity($data);
@@ -262,6 +262,8 @@ class VSAdminModel extends VSAdmin
 
         $this->__cleanGroups($id);
         unset($this->__data[$id]);
+
+        $this->end();
         return true;
     }
 
@@ -295,7 +297,7 @@ class VSAdminModel extends VSAdmin
         }
         // Do nothing if no group ids
 
-        $sql    = "INSERT INTO " . $this->_agTable." (".$this->_agPrefix."admin_id,".$this->_agPrefix."groups_id) VALUES ";
+        $sql    = "INSERT INTO " . $this->_agTable . " (" . $this->_agPrefix . "admin_id," . $this->_agPrefix . "groups_id) VALUES ";
         $values = array();
         foreach ($groupIds as $v) {
             $sql .= "(?,?),";
@@ -315,7 +317,7 @@ class VSAdminModel extends VSAdmin
     {
         $adminId = intval($adminId);
         // First deleting all admin & group relationship
-        $sqlDelete = "DELETE FROM " . $this->_agTable." WHERE ".$this->_agPrefix."admin_id=?";
+        $sqlDelete = "DELETE FROM " . $this->_agTable . " WHERE " . $this->_agPrefix . "admin_id=?";
         $this->query($sqlDelete, array($adminId));
     }
 
@@ -333,28 +335,31 @@ class VSAdminModel extends VSAdmin
      * @return array      - array of VSAdminEntity
      * @author BabyWolf (Tony Nguyen)
      */
-    public function getAdmins($ids = array()) {
-        if(empty($ids)) return array();
+    public function getAdmins($ids = array())
+    {
+        if (empty($ids)) {
+            return array();
+        }
 
-        $sql = "SELECT * FROM ".$this->_tableName.
-            " WHERE ".$this->_fieldPrefix."id IN (".implode(",",$ids).")";
+        $sql = "SELECT * FROM " . $this->_tableName .
+        " WHERE " . $this->_fieldPrefix . "id IN (" . implode(",", $ids) . ")";
         $data = $this->query($sql);
 
         $admins = array();
-        foreach($data as $v) {
-            $item = $this->getEntity($v);
-            $admins[$item->getId()] = $item;
+        foreach ($data as $v) {
+            $item                         = $this->getEntity($v);
+            $admins[$item->getId()]       = $item;
             $this->_items[$item->getId()] = $item;
         }
 
         $rootData = array(
-            'admin_id' => 0,
+            'admin_id'         => 0,
             'admin_first_name' => 'Root',
-            'admin_last_name' => 'Viet Solution',
-            'admin_email' => 'root@vietsol.net'
+            'admin_last_name'  => 'Viet Solution',
+            'admin_email'      => 'root@vietsol.net',
         );
-        $root = $this->getEntity($rootData);
-        $admins[$root->getId()] = $root;
+        $root                         = $this->getEntity($rootData);
+        $admins[$root->getId()]       = $root;
         $this->_items[$root->getId()] = $root;
 
         return $admins;
