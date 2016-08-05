@@ -42,6 +42,7 @@
     margin-left: -35px;
     margin-right: 5px;
     font-size: 1.1em;
+    cursor: pointer;
 }
 
 .check-list {
