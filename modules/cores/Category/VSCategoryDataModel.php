@@ -47,14 +47,36 @@ class VSCategoryDataModel extends VSModelBackend
 
     public function getCategoryData($categoryId = 0)
     {
-        $data = $this->get(array(), array($this->_fieldPrefix . 'categories_id' => $categoryId));
+        if (empty($categoryId)) {
+            return false;
+        }
+
+        if (is_array($categoryId)) {
+            $arrCategory = array_filter($categoryId, function ($val) {
+                return intval($val);
+            });
+            $sql = 'SELECT * FROM ' . $this->_tableName . ' ' .
+            'WHERE ' . $this->_fieldPrefix . 'categories_id IN (' . implode(',', $arrCategory) . ')';
+            $data = $this->query($sql);
+        } else {
+            $data = $this->get(array(), array($this->_fieldPrefix . 'categories_id' => $categoryId));
+        }
+
         if (empty($data)) {
             return false;
         }
 
-        $item = clone $this->_entity->init(current($data));
+        if (is_array($categoryId)) {
+            $list = array();
 
-        return $item;
+            foreach ($data as $value) {
+                $list[$value[$this->_fieldPrefix . 'categories_id']] = clone $this->_entity->init($value);
+            }
+
+            return $list;
+        } else {
+            return clone $this->_entity->init(current($data));
+        }
     }
 
     public function add($categoryId = 0, $data = array())
