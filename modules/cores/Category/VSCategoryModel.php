@@ -304,7 +304,17 @@ class VSCategoryModel extends VSCategory
             }
 
             $node->setLevel($level - 1);
-            $categories[$id] = $this->_items[$id];
+
+            // add category data
+            if ($this->dataSetting) {
+                $dataItem = $this->_dataModel->getCategoryData($id);
+
+                if ($dataItem !== false) {
+                    $node->addData($dataItem);
+                }
+            }
+
+            $categories[$id] = $node;
         }
 
         $this->_moduleCategories[$moduleName] = $categories;
