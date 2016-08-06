@@ -4,10 +4,10 @@
  * @CreatedDate 2015-11
  */
 
-if (version_compare(PHP_VERSION, '5.5.0', '<')) {
+if (version_compare(PHP_VERSION, '5.6.0', '<')) {
     header('Content-Type: text/html; charset=utf-8');
     echo 'Host đang sử dụng phiên bản PHP không tương thích, vui lòng nâng cấp lên phiên bản PHP từ 5.5 trở lên.</br>';
-    echo 'Please update php verion 5.5 or later.';
+    echo 'Please update php verion 5.6.0 or later.';
     exit;
 }
 
