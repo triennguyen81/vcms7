@@ -79,13 +79,16 @@ class VSThemeLoader
     {
         if (VSRequest::vs(0) == 'page') {
             $articleModel = VSModel::getInstance()->load('Article');
+            $listLawyers  = array();
 
-            if(VSRequest::vs(2) != 4) {
-                $listLawyers  = $articleModel->getByCategory(array(22));
+            switch (VSRequest::vs(2)) {
+                case 2:
+                    $listLawyers = $articleModel->getByCategory(array(22));
+                    break;
+                case 4:
+                    $listLawyers = $articleModel->getByCategory(array(23));
             }
-            else {
-                $listLawyers  = $articleModel->getByCategory(array(23));
-            }
+
             // Getting recent articles
             $controller->view->addGlobal('listLawyers', $listLawyers);
             $controller->view->addGlobal('listImgsLawyers', VSFile::getInstance()->getRepresentative('Article', array_keys($listLawyers)));
