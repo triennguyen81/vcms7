@@ -6,34 +6,6 @@
 {% endblock header %}
 {% block body %}
 <div class="col-md-12">
-    {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
-    <div class="box box-info">
-        <div class="box-header with-border">
-            <form action="{{ MODULE_URL }}search" method="post">
-            <div class="row">
-                <div class="col-md-3"><i class="fa fa-search text-light-blue"></i>
-                <h3 class="box-title">
-                    {% lang article_search_title = 'Tìm kiếm' %}
-                </h3>
-            </div>
-            <div class="col-md-9">
-                <div class="row">
-                    <div class="col-sm-6">
-                    <input id="search_title" name="search_title" type="text" class="form-control" placeholder="{% lang noedit article_search_title_placeholder = 'Nhập vào tiêu đề' %}" />
-                </div>
-                <div class="col-sm-2">
-                    <button type="submit" class="btn btn-primary">
-                    {% lang article_search = 'Tìm' %}
-                    </button>
-                </div>
-            </div>
-            </div>
-        </div>
-            </form>
-        </div>
-    </div><!-- .box -->
-    {% endif %}
-
     <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box">
         <div class="box-header">
@@ -47,20 +19,26 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
+            <div class="col-md-2">
+                {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
+                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
+                {% endif %}
+                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+            </div>
+            <div class="col-md-10">
+                {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
+                <input id="search_title" name="search_title" type="text" class="form-control" placeholder="{% lang noedit article_search_title_placeholder = 'Nhập vào tiêu đề' %}" />
+                <button type="submit" class="btn btn-primary">
+                {% lang article_search = 'Tìm' %}
+                </button>
+                {% endif %}
+            </div>
             <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
                 <thead>
                     <tr>
-                        <th style="width: 120px">
+                        <th>
                             <div id="sticker" class="input-group">
-                                <span class="input-group-addon">
-                                    <input name="chkAll" id="chkAllArticles" class="minimal" type="checkbox">
-                                </span>
-                                <span class="input-group-btn">
-                                    {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                                    <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
-                                    {% endif %}
-                                    <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
-                                </span>
+                                <input name="chkAll" id="chkAllArticles" class="minimal" type="checkbox">
                             </div>
                         </th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
@@ -116,7 +94,7 @@
                                 {% endif %}
                             </td>
                         {% endif %}
-                        <td><a title="{% lang article_edit_title = "Bấm vào đây để chỉnh sửa tiêu đề" %}" id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
+                        <td><a title="{% lang article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
                             <td>
                                 <a title="{% lang article_view_author = "Xem bài viết gửi bởi" %} {% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ row.getAuthorId }}">
@@ -127,7 +105,7 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
                             <td>
                                 {% for category in row.getCategories %}
-                                    <a title="{% lang article_view_author = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
+                                    <a title="{% lang article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
                                         <span class="label label-default">
                                             {{ category.getTitle }}
                                         </span>
@@ -151,8 +129,8 @@
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
                         </td>
-                        <td><a title="{% lang article_edit_title = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a title="{% lang article_delete_title = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        <td><a title="{% lang article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        <td><a title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
             </table>

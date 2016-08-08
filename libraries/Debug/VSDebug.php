@@ -10,6 +10,10 @@ class VSDebug
 {
     public function __construct()
     {
+        if (!VSDir::exists(VS_LOGS_PATH)) {
+            @mkdir(VS_LOGS_PATH, 0755, true);
+        }
+
         if (DEBUG_BAR) {
             Debugger::enable(Debugger::DEVELOPMENT, VS_LOGS_PATH);
         } else {
