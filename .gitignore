@@ -1,10 +1,15 @@
-/*.lock
+/install/*.lock
+/cache
 /cache/*
+/logs
 /logs/*.log
 /logs/*.html
+/languages
 /languages/*
 /config/*.ini
 /config/setting/*.ini
+/uploads
 /uploads/*
 /tags
 /.tags_swap
+/vendor/htmlpurifier/library/HTMLPurifier/DefinitionCache/Serializer/HTML/*

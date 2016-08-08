@@ -35,9 +35,8 @@ class VSSetting extends VSModelBackend
 
         $this->_entity = VSEntity::getInstance()->load($this);
 
-        if (!VSDir::exists(self::$__settingPath)) {
-            @mkdir(self::$__settingPath, 0755, true);
-        }
+        // create folder for setting cache
+        VSDir::make(self::$__settingPath);
     }
 
     public function checkKeyExist($key)

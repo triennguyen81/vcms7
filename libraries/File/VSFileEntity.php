@@ -84,9 +84,7 @@ class VSFileEntity extends VSEntity
             $folderUrl  = str_replace('-', SLASH, $this->getRealFolder());
             $thumbPath  = VS_UPLOAD_FILES_PATH . $folderPath . DS . IMAGE_THUMBS;
 
-            if (!is_dir($thumbPath) || !file_exists($thumbPath)) {
-                mkdir($thumbPath, 0755);
-            }
+            VSDir::make($thumbPath);
 
             $imgPath      = VS_UPLOAD_FILES_PATH . $folderPath . DS . $fileName;
             $imgUrl       = VS_UPLOAD_FILES_URL . $folderUrl . SLASH . $fileName;
