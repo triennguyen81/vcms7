@@ -42,7 +42,7 @@ class VSArticlePublicModel extends VSModelPublic
     private function __addCategories($item)
     {
         $categoryModel       = VSModel::getInstance()->load('Category');
-        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, 'Object');
 
         $moduleName = 'Article';
         if ($this->_entity->hasField('virtual')) {
@@ -78,7 +78,7 @@ class VSArticlePublicModel extends VSModelPublic
 
             $this->__addCategories($item);
         } catch (VSExeption $e) {
-            throw new VSException("Nội dung này không tồn tại", 'article_not_found');
+            throw new VSException('Nội dung này không tồn tại', 'article_not_found');
         }
 
         return $item;
@@ -98,26 +98,31 @@ class VSArticlePublicModel extends VSModelPublic
         return $this;
     }
 
-    public function getRecent($limit = 15, $categoryId = 0)
+    public function getRecent($limit = 0, $ignoreId = 0)
     {
         if (empty($limit)) {
             $limit = VSSetting::s('article_recent_limit', 15);
         }
+
         $where = array();
         $limit = intval($limit);
 
         $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
-        $sql      = "SELECT * FROM " . $this->_tableName . " WHERE " .
-        $this->_fieldPrefix . "lang = " . $this->doQuote($langCode) .
-        " AND " . $this->_fieldPrefix . 'status = 1' .
-        " AND " . $this->_fieldPrefix . 'published_at < ' . $this->doQuote(date('Y-m-d H:i:s'));
+        $sql      = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' .
+        $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) .
+        ' AND ' . $this->_fieldPrefix . 'status = 1' .
+        ' AND ' . $this->_fieldPrefix . 'published_at < ' . $this->doQuote(date('Y-m-d H:i:s'));
 
         if (!empty($this->__virtualFilters)) {
-            $sql .= " AND " . $this->_fieldPrefix . "virtual IN (" . VSString::implode(",", $this->__virtualFilters, "'%s'") . ")";
+            $sql .= ' AND ' . $this->_fieldPrefix . 'virtual IN (' . VSString::implode(',', $this->__virtualFilters, "'%s'") . ')';
             $this->__virtualFilters = array();
         }
 
-        $sql .= " ORDER BY " . $this->_fieldPrefix . "published_at DESC LIMIT 0," . $limit;
+        if (!empty($ignoreId)) {
+            $sql .= ' AND ' . $this->_primaryKey . ' != ' . intval($ignoreId);
+        }
+
+        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'published_at DESC LIMIT 0,' . $limit;
 
         $data     = $this->query($sql);
         $articles = array();
@@ -140,18 +145,18 @@ class VSArticlePublicModel extends VSModelPublic
     public function getByCategory($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
     {
         if (empty($ids)) {
-            throw new VSException(__METHOD__ . " - No specified categories to get articles");
+            throw new VSException(__METHOD__ . ' - No specified categories to get articles');
         }
 
-        $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
-        "LEFT JOIN " . $this->_coTable . " co " .
-        "ON co." . $this->_coPrefix . "item_id = a." . $this->_primaryKey . " " .
-        "AND co." . $this->_coPrefix . "object_type = " . $this->doQuote('Article') . " " .
-        "WHERE co." . $this->_coPrefix . "categories_id IN (" . implode(",", $ids) . ") " .
+        $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
+        'LEFT JOIN ' . $this->_coTable . ' co ' .
+        'ON co.' . $this->_coPrefix . 'item_id = a.' . $this->_primaryKey . ' ' .
+        'AND co.' . $this->_coPrefix . 'object_type = ' . $this->doQuote('Article') . ' ' .
+        'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ') ' .
         'AND ' . $this->_fieldPrefix . 'status = 1';
 
         if (!empty($ignoreId)) {
-            $sql .= " AND a." . $this->_primaryKey . " != " . intval($ignoreId);
+            $sql .= ' AND a.' . $this->_primaryKey . ' != ' . intval($ignoreId);
         }
 
         if (!empty(VSRequest::vs(0))) {
@@ -175,7 +180,7 @@ class VSArticlePublicModel extends VSModelPublic
             $rootCategory  = current($categoryModel->getPath(array_shift($ids)));
             $categories    = $categoryModel->getModuleCategories($rootCategory->getKey());
 
-            $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+            $categoryObjectModel = VSModel::getInstance()->load($categoryModel, 'Object');
             $categoryObjectModel->addCategoriesToItems($articles, $categories);
         }
 

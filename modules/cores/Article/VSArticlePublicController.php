@@ -76,7 +76,7 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function detail()
     {
-        $id = $this->request->vs(2);
+        $id = intval($this->request->vs(2));
 
         try {
             // Getting item to view detail
@@ -90,9 +90,9 @@ class VSArticlePublicController extends VSControllerPublic
                 $limit = VSSetting::s(VSRequest::vs(0) . '_public_related_limit', 6);
 
                 if ($articleCategory) {
-                    $relatedArticles = $this->model->getSameCategory($data->getId(), false, $limit);
+                    $relatedArticles = $this->model->getSameCategory($id, false, $limit);
                 } else {
-                    $relatedArticles = $this->model->getByVirtual(array(VSRequest::vs(0)), $limit);
+                    $relatedArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))->getRecent($limit);
                 }
 
                 $articleIds = array_merge(array_keys($relatedArticles), $articleIds);
