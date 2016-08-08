@@ -81,7 +81,7 @@ class VSLanguageItemModel extends VSLanguageItem
     {
         $langType = $item->getType()?'public':'admin';
         $this->_langPath   = VS_LANG_PATH . $langType . DS . strtolower($language->getCode()) . DS;
-
+        
         return $this->remove($item->getId());
     }
 

@@ -54,7 +54,7 @@ class VSLanguageItem extends VSModelBackend
     public function removeKey($key)
     {
         if (empty($key) || empty($this->_languageId) || empty($this->_langType)) {
-            throw new VSException("Language id, group, type, key must be specified to get its lang items");
+            throw new VSException("Language id, type, key must be specified to get its lang items");
         }
 
         $langGroup = strstr($key, "_", true);
@@ -93,6 +93,8 @@ class VSLanguageItem extends VSModelBackend
         $item = $this->getItem($itemId);
         $key = $item->getKey();
 
+        $this->_languageId = $item->getLanguagesId();
+        $this->_langType = $item->getType();
         return $this->removeKey($key);
     }
 
