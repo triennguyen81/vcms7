@@ -1,5 +1,9 @@
 <?php
 /**
+ * Admin libraries
+ */
+
+/**
  * Class VSAdmin
  * @category Library
  * @package Admin
@@ -14,13 +18,13 @@ class VSAdmin extends VSModelBackend
     protected $_fieldPrefix = 'admin_';
 
     protected $_agPrefix = "admin_groups_";
-    protected $_agTable = TABLE_PREFIX."admin_groups";
+    protected $_agTable  = TABLE_PREFIX . "admin_groups";
 
     protected $_pPrefix = "permissions_";
-    protected $_pTable = TABLE_PREFIX."permissions";
+    protected $_pTable  = TABLE_PREFIX . "permissions";
 
     protected $_gpPrefix = "groups_permissions_";
-    protected $_gpTable = TABLE_PREFIX."groups_permissions";
+    protected $_gpTable  = TABLE_PREFIX . "groups_permissions";
 
     private static $__instance   = null;
     private $_authenticatedAdmin = null;
@@ -48,10 +52,10 @@ class VSAdmin extends VSModelBackend
             $admin->setPermission($permission->getPath(), $defaultType);
         }
         // Loading permission assigned to group that this admin belong to
-        $sql      = "SELECT p." . $this->_pPrefix . "path AS path, p." . $this->_pPrefix . "id AS id FROM " . $this->_agTable." ag " .
-            "LEFT JOIN " . $this->_gpTable." gp ON ag." . $this->_agPrefix . "groups_id=gp." . $this->_gpPrefix . "groups_id " .
-            "LEFT JOIN " . $this->_pTable." p ON gp." . $this->_gpPrefix . "permissions_id=p." . $this->_pPrefix . "id " .
-            "WHERE ag." . $this->_agPrefix . "admin_id=" . $adminId . " AND p." . $this->_pPrefix . 'status=1';
+        $sql = "SELECT p." . $this->_pPrefix . "path AS path, p." . $this->_pPrefix . "id AS id FROM " . $this->_agTable . " ag " .
+        "LEFT JOIN " . $this->_gpTable . " gp ON ag." . $this->_agPrefix . "groups_id=gp." . $this->_gpPrefix . "groups_id " .
+        "LEFT JOIN " . $this->_pTable . " p ON gp." . $this->_gpPrefix . "permissions_id=p." . $this->_pPrefix . "id " .
+        "WHERE ag." . $this->_agPrefix . "admin_id=" . $adminId . " AND p." . $this->_pPrefix . 'status=1';
         $pData1 = $this->query($sql);
         foreach ($pData1 as $data) {
             $admin->setPermission($data['path'], $setType);
@@ -60,10 +64,10 @@ class VSAdmin extends VSModelBackend
         $arPrefix = "admin_roles_";
         $grPrefix = "groups_roles_";
         $sql      = "SELECT p." . $this->_pPrefix . "path AS path,p." . $this->_pPrefix . "id AS id FROM " . TABLE_PREFIX . "admin_roles ar " .
-            "LEFT JOIN " . TABLE_PREFIX . "groups_roles gr ON gr." . $grPrefix . "roles_id=ar." . $arPrefix . "roles_id " .
-            "LEFT JOIN " . $this->_gpTable." gp ON gp." . $this->_gpPrefix . "groups_id=gr." . $grPrefix . "groups_id " .
-            "LEFT JOIN " . $this->_pTable." p ON p." . $this->_pPrefix . "id=gp." . $this->_gpPrefix . "permissions_id " .
-            "WHERE ar." . $arPrefix . "admin_id=" . $adminId . " AND p." . $this->_pPrefix . 'status=1';
+        "LEFT JOIN " . TABLE_PREFIX . "groups_roles gr ON gr." . $grPrefix . "roles_id=ar." . $arPrefix . "roles_id " .
+        "LEFT JOIN " . $this->_gpTable . " gp ON gp." . $this->_gpPrefix . "groups_id=gr." . $grPrefix . "groups_id " .
+        "LEFT JOIN " . $this->_pTable . " p ON p." . $this->_pPrefix . "id=gp." . $this->_gpPrefix . "permissions_id " .
+        "WHERE ar." . $arPrefix . "admin_id=" . $adminId . " AND p." . $this->_pPrefix . 'status=1';
         $pData2 = $this->query($sql);
         foreach ($pData2 as $data) {
             $admin->setPermission($data['path'], $setType);
@@ -102,7 +106,7 @@ class VSAdmin extends VSModelBackend
         $adminId = VSSession::get('admin_id');
         $token   = VSSession::get('admin_login_token');
 
-        if(defined('VS_ADMIN')) {
+        if (defined('VS_ADMIN')) {
             $result = $this->_login->validate($adminId, $token);
             if ($result === false) {
                 return false;

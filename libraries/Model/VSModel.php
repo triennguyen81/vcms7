@@ -100,7 +100,8 @@ class VSModel
     /**
      * GetItem
      * @param  integer $itemId
-     * @return array
+     * @param boolean $reload reload item (query db) or get it from cache
+     * @return object return Entity object
      */
     public function getItem($itemId = 0, $reload = false)
     {
@@ -650,6 +651,7 @@ class VSModel
     /**
      * Getting path to model by a specified class name.
      * @param $className (string) - class name to identify model path.
+     * @param boolean $autoPickType auto pick model public or not, default true (auto pick model public)
      * @return string - path to model (include file).
      */
     public static function getModelPath($className = "", $autoPickType = true)
@@ -690,9 +692,11 @@ class VSModel
 
     /**
      * Load VCMS Model.
-     * @param $argument (mixed) - String or object to identify model to load.
-     * @param $extendModel (string) - Extend model want to load.
-     * @param $functionName (string) - function want to call after loading Model.
+     * @param mixed $argument String or object to identify model to load.
+     * @param string $className Extend model want to load.
+     * @param string $functionName function want to call after loading Model.
+     * @param string $autoPickType auto pick model public or not, default is true (auto pick model public)
+     * @return object return model object loaded
      */
     public function load($argument, $className = '', $functionName = 'index', $autoPickType = true)
     {

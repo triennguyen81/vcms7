@@ -774,7 +774,7 @@ class VSRequest implements VSInterfaceLibrary
      * Associate a format with a media type.
      *
      * @param  string $format The format.
-     * @param  string $type   The media type.
+     * @param  string $types The media type.
      * @return void
      */
     public static function format($format, $types)

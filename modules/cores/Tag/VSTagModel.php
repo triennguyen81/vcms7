@@ -7,273 +7,299 @@
  * @copyright 2004-2016 VCMS GroupGroup
  * @version 1.0
  */
-class VSTagModel extends VSTag {
-     private static $__instance = null;
-     protected $_tableName      = TABLE_PREFIX . 'tags';
-     protected $_primaryKey     = 'tags_id';
-     protected $_fieldPrefix    = 'tags_';
+class VSTagModel extends VSTag
+{
+    private static $__instance = null;
+    protected $_tableName      = TABLE_PREFIX . 'tags';
+    protected $_primaryKey     = 'tags_id';
+    protected $_fieldPrefix    = 'tags_';
 
-     private function __has($name = "") {
-         if(empty($name)) return null;
+    private function __has($name = "")
+    {
+        if (empty($name)) {
+            return null;
+        }
 
-         $result = $this->count(
-             $this->_fieldPrefix.'name='.$this->doQuote($name)
-         );
-         if($result > 0) return true;
-
-         return false;
-     }
-
-     /**
-      * Get keyword entity from database by keyword.
-      * @param $keyword (string) - keyword to get keyword entity.
-      * @param instance of VSEntity.
-      */
-     public function getTagEntity($name = "") {
-         if(empty($name)) return false;
-
-         $data = $this->get(array(),array($this->_fieldPrefix.'name' => $name));
-         if(empty($data)) return false;
-
-         $item = clone $this->_entity->init(current($data));
-
-         $this->_items[$item->getId()] = $item;
-
-         return $item;
-     }
-
-     /**
-      * Adding tags to an object.
-      * @param  string $tagsString - Tag list separated by comma.
-      * @author BabyWolf (Tony Nguyen)
-      */
-     public function addTags($object, $itemId = 0, $tagsString = "") {
-         if (empty($itemId)) {
-             throw new VSException(__METHOD__ . " - Item id cannot be empty to add categories");
-         }
-
-         // Identify class name
-         if (is_object($object)) {
-             $className = get_class($object);
-         } else {
-             $className = $object;
-         }
-
-         $moduleName = VSModule::parse($className);
-         $itemId = intval($itemId);
-
-         // Beginning transaction
-         $this->start();
-         // First deleting current relationship
-         $deleteString = "DELETE FROM " . $this->_toTable . " WHERE " .
-         "`" . $this->_toPrefix . "object_type`= ? AND `" . $this->_toPrefix . "item_id`= ?";
-
-         $result = $this->query($deleteString, array($moduleName, $itemId));
-
-         if ($result === false) {
-             $this->back();
-             throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
-         }
-
-         // Explore tag separated by comma
-         $tags = explode(",",$tagsString);
-
-         // Make array of tags unique
-         $tags = array_unique($tags);
-
-         $path = VSPath::getInstance();
-
-         $data = array(
-             $this->_toPrefix.'object_type' => $moduleName,
-             $this->_toPrefix.'item_id' => $itemId
-         );
-
-         $vlString = array();
-         $values = array();
-         foreach($tags as $tag) {
-             // Ignore tag process if it is empty
-             if(empty($tag)) continue;
-
-             $tag = trim($tag);
-             // Get tag id, first check if tag existed
-             if($this->__has($tag)) {
-                 // Just getting entity and return id
-                 $tagId = $this->getTagEntity($tag)->getId();
-             }
-             else {
-                 // Insert new tag
-                 $tagData = array(
-                     $this->_fieldPrefix.'name' => $tag,
-                     $this->_fieldPrefix.'slug' => $path->doSlug($tag)
-                 );
-                 try {
-                     $tagId = $this->add($tagData);
-                 }
-                 catch(VSException $e) {
-                     $this->back();
-                     throw $e;
-                 }
-             }
-
-             $data[$this->_toPrefix.$this->_primaryKey] = $tagId;
-             $values = array_merge(array_values($data),$values);
-             $vlString[]                               = "(?,?,?)";
-         }
-
-         $sqlString = "INSERT INTO " . $this->_toTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
-         $sqlString .= " VALUES " . implode(",", $vlString);
-
-         $result = $this->query($sqlString, $values);
-         if ($result === false) {
-             $this->back();
-             throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
-         }
-
-         if($this->_noCommit === false) {
-             $this->end();
-         }
-
-         return true;
-     }
-
-     /**
-      * Overwrite edit method of parent.
-      * @param  integer $tagId - Tag id to edit.
-      * @param  array   $data  - Tag data to edit.
-      * @return boolean         - True if success.
-      * @author BabyWolf (Tony Nguyen)
-      */
-     public function edit($tagId=0,$data=array()) {
-         $tagId = intval($tagId);
-         if(empty($tagId) || empty($data)) {
-             throw new VSException(
-                 "Không thể xác định đường dẫn hoặc dữ liệu cần update rỗng",
-                 'tag_update_null'
-             );
-         }
-
-         // First checking if tag is duplicated
-         if($this->__isExisted($data[$this->_fieldPrefix.'name'],$tagId)) {
-             throw new VSException("Tag này đã tồn tại",'tag_add_existed');
-         }
-
-         // Parsing slug in case user input slug directly
-         $data[$this->_fieldPrefix.'slug'] = VSString::slugify($data[$this->_fieldPrefix.'slug']);
-         if($this->__isSlugExisted($data[$this->_fieldPrefix.'slug'],$tagId)) {
-             throw new VSException("Slug bị trùng lặp",'tag_slug_duplicated');
-         }
-
-         parent::edit($tagId, $data);
-     }
-
-     /**
-      * Check if tag is existed.
-      * @param  string  $name     - Name to check. Tag name must be unique.
-      * @param  integer $ignoreId - Id to ignore checking. Usually used for edit item.
-      * @return boolean
-      */
-     private function __isExisted($name="",$ignoreId=0) {
-         if(empty($name)) return false;
-
-         $result = $this->count(
-                        $this->_fieldPrefix.'name='.$this->doQuote($name).
-                        (empty($ignoreId)?"":' AND '.$this->_primaryKey.'='.intval($ignoreId))
-                    );
-
-        if($result > 0) return true;
+        $result = $this->count(
+            $this->_fieldPrefix . 'name=' . $this->doQuote($name)
+        );
+        if ($result > 0) {
+            return true;
+        }
 
         return false;
-     }
+    }
 
-     /**
-      * Check if slug is existed.
-      * @param  string  $slug     - Slug to check. Slug must be unique.
-      * @param  integer $ignoreId - Id to ignore checking. Usually used for edit item.
-      * @return boolean
-      */
-     private function __isSlugExisted($slug="",$ignoreId=0) {
-         if(empty($slug)) return false;
+    /**
+     * Get keyword entity from database by keyword.
+     * @param strin $name keyword to get keyword entity.
+     * @return object instance of VSEntity.
+     */
+    public function getTagEntity($name = "")
+    {
+        if (empty($name)) {
+            return false;
+        }
 
-         $result = $this->count(
-                        $this->_fieldPrefix.'slug='.$this->doQuote($slug).
-                        (empty($ignoreId)?"":' AND '.$this->_primaryKey.'='.intval($ignoreId))
-                    );
+        $data = $this->get(array(), array($this->_fieldPrefix . 'name' => $name));
+        if (empty($data)) {
+            return false;
+        }
 
-        if($result > 0) return true;
+        $item = clone $this->_entity->init(current($data));
 
-        return false;
-     }
-     /**
-      * Overwrite method of parent.
-      * @param  array $data [description]
-      * @author BabyWolf (Tony Nguyen)
-      */
-     public function add($data=array()) {
+        $this->_items[$item->getId()] = $item;
+
+        return $item;
+    }
+
+    /**
+     * Adding tags to an object.
+     * @param mixed $object object or string of class object
+     * @param integer $itemId id of object item
+     * @param string $tagsString - Tag list separated by comma.
+     * @return boolean return true if add tags success, throw 1 object VSException if failed
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function addTags($object, $itemId = 0, $tagsString = "")
+    {
+        if (empty($itemId)) {
+            throw new VSException(__METHOD__ . " - Item id cannot be empty to add categories");
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $itemId     = intval($itemId);
+
+        // Beginning transaction
+        $this->start();
+        // First deleting current relationship
+        $deleteString = "DELETE FROM " . $this->_toTable . " WHERE " .
+        "`" . $this->_toPrefix . "object_type`= ? AND `" . $this->_toPrefix . "item_id`= ?";
+
+        $result = $this->query($deleteString, array($moduleName, $itemId));
+
+        if ($result === false) {
+            $this->back();
+            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
+        }
+
+        // Explore tag separated by comma
+        $tags = explode(",", $tagsString);
+
+        // Make array of tags unique
+        $tags = array_unique($tags);
+
+        $path = VSPath::getInstance();
+
+        $data = array(
+            $this->_toPrefix . 'object_type' => $moduleName,
+            $this->_toPrefix . 'item_id'     => $itemId,
+        );
+
+        $vlString = array();
+        $values   = array();
+        foreach ($tags as $tag) {
+            // Ignore tag process if it is empty
+            if (empty($tag)) {
+                continue;
+            }
+
+            $tag = trim($tag);
+            // Get tag id, first check if tag existed
+            if ($this->__has($tag)) {
+                // Just getting entity and return id
+                $tagId = $this->getTagEntity($tag)->getId();
+            } else {
+                // Insert new tag
+                $tagData = array(
+                    $this->_fieldPrefix . 'name' => $tag,
+                    $this->_fieldPrefix . 'slug' => $path->doSlug($tag),
+                );
+                try {
+                    $tagId = $this->add($tagData);
+                } catch (VSException $e) {
+                    $this->back();
+                    throw $e;
+                }
+            }
+
+            $data[$this->_toPrefix . $this->_primaryKey] = $tagId;
+            $values                                      = array_merge(array_values($data), $values);
+            $vlString[]                                  = "(?,?,?)";
+        }
+
+        $sqlString = "INSERT INTO " . $this->_toTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
+        $sqlString .= " VALUES " . implode(",", $vlString);
+
+        $result = $this->query($sqlString, $values);
+        if ($result === false) {
+            $this->back();
+            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
+        }
+
+        if ($this->_noCommit === false) {
+            $this->end();
+        }
+
+        return true;
+    }
+
+    /**
+     * Overwrite edit method of parent.
+     * @param  integer $tagId - Tag id to edit.
+     * @param  array   $data  - Tag data to edit.
+     * @return boolean         - True if success.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function edit($tagId = 0, $data = array())
+    {
+        $tagId = intval($tagId);
+        if (empty($tagId) || empty($data)) {
+            throw new VSException(
+                "Không thể xác định đường dẫn hoặc dữ liệu cần update rỗng",
+                'tag_update_null'
+            );
+        }
+
         // First checking if tag is duplicated
-        if($this->__isExisted($data[$this->_fieldPrefix.'name'])) {
-            throw new VSException("Tag này đã tồn tại",'tag_add_existed');
+        if ($this->__isExisted($data[$this->_fieldPrefix . 'name'], $tagId)) {
+            throw new VSException("Tag này đã tồn tại", 'tag_add_existed');
         }
 
         // Parsing slug in case user input slug directly
-        $data[$this->_fieldPrefix.'slug'] = VSString::slugify($data[$this->_fieldPrefix.'slug']);
-        if($this->__isSlugExisted($data[$this->_fieldPrefix.'slug'])) {
-            throw new VSException("Slug bị trùng lặp",'tag_slug_duplicated');
+        $data[$this->_fieldPrefix . 'slug'] = VSString::slugify($data[$this->_fieldPrefix . 'slug']);
+        if ($this->__isSlugExisted($data[$this->_fieldPrefix . 'slug'], $tagId)) {
+            throw new VSException("Slug bị trùng lặp", 'tag_slug_duplicated');
         }
 
+        parent::edit($tagId, $data);
+    }
+
+    /**
+     * Check if tag is existed.
+     * @param  string  $name     - Name to check. Tag name must be unique.
+     * @param  integer $ignoreId - Id to ignore checking. Usually used for edit item.
+     * @return boolean
+     */
+    private function __isExisted($name = "", $ignoreId = 0)
+    {
+        if (empty($name)) {
+            return false;
+        }
+
+        $result = $this->count(
+            $this->_fieldPrefix . 'name=' . $this->doQuote($name) .
+            (empty($ignoreId) ? "" : ' AND ' . $this->_primaryKey . '=' . intval($ignoreId))
+        );
+
+        if ($result > 0) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Check if slug is existed.
+     * @param  string  $slug     - Slug to check. Slug must be unique.
+     * @param  integer $ignoreId - Id to ignore checking. Usually used for edit item.
+     * @return boolean
+     */
+    private function __isSlugExisted($slug = "", $ignoreId = 0)
+    {
+        if (empty($slug)) {
+            return false;
+        }
+
+        $result = $this->count(
+            $this->_fieldPrefix . 'slug=' . $this->doQuote($slug) .
+            (empty($ignoreId) ? "" : ' AND ' . $this->_primaryKey . '=' . intval($ignoreId))
+        );
+
+        if ($result > 0) {
+            return true;
+        }
+
+        return false;
+    }
+    /**
+     * Overwrite method of parent.
+     * @param  array $data [description]
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function add($data = array())
+    {
+        // First checking if tag is duplicated
+        if ($this->__isExisted($data[$this->_fieldPrefix . 'name'])) {
+            throw new VSException("Tag này đã tồn tại", 'tag_add_existed');
+        }
+
+        // Parsing slug in case user input slug directly
+        $data[$this->_fieldPrefix . 'slug'] = VSString::slugify($data[$this->_fieldPrefix . 'slug']);
+        if ($this->__isSlugExisted($data[$this->_fieldPrefix . 'slug'])) {
+            throw new VSException("Slug bị trùng lặp", 'tag_slug_duplicated');
+        }
 
         return parent::add($data);
-     }
+    }
 
-     /**
-      * This function for quick update slug in the list.
-      * @param  integer $itemId - Item id to edit.
-      * @param  string  $value  - new slug to edit.
-      * @return string          - New slug after edit.
-      * @author BabyWolf (Tony Nguyen)
-      */
-     public function editSlug($itemId = 0, $value = '')
-     {
-         $data = array($this->_fieldPrefix.'slug' => $value);
-         $this->edit($itemId,$data);
+    /**
+     * This function for quick update slug in the list.
+     * @param  integer $itemId - Item id to edit.
+     * @param  string  $value  - new slug to edit.
+     * @return string          - New slug after edit.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function editSlug($itemId = 0, $value = '')
+    {
+        $data = array($this->_fieldPrefix . 'slug' => $value);
+        $this->edit($itemId, $data);
 
-         return $value;
-     }
+        return $value;
+    }
 
-     /**
-      * Get instance of object for Singleton.
-      * @return $__instance - Instance of object.
-      */
-     public static function getInstance()
-     {
-         if (null === self::$__instance) {
-             self::$__instance = new self();
-         }
+    /**
+     * Get instance of object for Singleton.
+     * @return $__instance - Instance of object.
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
 
-         return self::$__instance;
-     }
+        return self::$__instance;
+    }
 
-     /**
-      * Class constructor. A model need to load an enity.
-      */
-     public function __construct()
-     {
-         parent::__construct();
-         $this->_entity = VSEntity::getInstance()->load($this);
-     }
+    /**
+     * Class constructor. A model need to load an enity.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
 
-     public function getAll()
-     {
-         $elms['order'] = $this->_fieldPrefix."name";
+    public function getAll()
+    {
+        $elms['order'] = $this->_fieldPrefix . "name";
 
-         $data     = $this->getPaging($elms);
-         $items = array();
-         foreach ($data as $k => $v) {
-             $item                     = clone $this->_entity->init($v);
-             $items[$item->getId()] = $item;
-         }
+        $data  = $this->getPaging($elms);
+        $items = array();
+        foreach ($data as $k => $v) {
+            $item                  = clone $this->_entity->init($v);
+            $items[$item->getId()] = $item;
+        }
 
-         $this->_items = array_merge($items, $this->_items);
+        $this->_items = array_merge($items, $this->_items);
 
-         return $items;
-     }
+        return $items;
+    }
 }

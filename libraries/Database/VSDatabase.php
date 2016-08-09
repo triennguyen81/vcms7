@@ -236,6 +236,7 @@ class VSDatabase
      * Max method
      * @param  string $table
      * @param  string $field
+     * @param array $where sql where array
      * @return array
      */
     public function max($table, $field, $where = array())
@@ -332,8 +333,7 @@ class VSDatabase
      * @param  array   $data
      * @param  integer  $primaryKey
      * @param  integer $id
-     * @param  array   $where
-     * @return integer
+     * @return integer return amount of affected rows
      */
     public function save($table, $data = array(), $primaryKey, $id = 0)
     {

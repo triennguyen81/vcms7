@@ -28,7 +28,8 @@ class VSLanguageModel extends VSLanguage
      * Empty language. All item of specified language will be deleted.
      * @param  integer $languageId - Id of language want to empty
      */
-    public function emptyLanguage($languageId = 0) {
+    public function emptyLanguage($languageId = 0)
+    {
         $language = $this->getItem($languageId);
         $this->_langItemModel->deleteLanguage($language);
     }
@@ -98,7 +99,6 @@ class VSLanguageModel extends VSLanguage
      * @param  integer $itemId   - Item id want to save or copy its key to save new item for translation.
      * @param  string $itemValue - Value to save.
      * @param  integer $languageId    - Id of language to save.
-     * @param  string $langType      - Admin or public type.
      * @return boolean                Result true or fail.
      */
     public function saveItem($itemId, $itemValue, $languageId)

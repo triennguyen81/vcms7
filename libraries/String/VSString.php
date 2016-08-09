@@ -255,8 +255,9 @@ class VSString implements VSInterfaceLibrary
      * $replacement. The replacement defaults to a single dash, and the string
      * is also converted to lowercase.
      *
-     * @param  string  $replacement The string used to replace whitespace
-     * @return Stringy Object whose $str has been converted to an URL slug
+     * @param string $string The string used to replace whitespace
+     * @param string $replacement character separated in URL slug
+     * @return Object whose $str has been converted to an URL slug
      */
     public static function slugify($string, $replacement = '-')
     {
