@@ -16,7 +16,7 @@ class VSPath extends VSModelBackend
     /**
      * Redirect type, this record is for indentifying redirection from Url1 => Url2.
      */
-    const REDIRECT     = 2;
+    const REDIRECT = 2;
 
     private static $__instance = null;
 
@@ -40,14 +40,15 @@ class VSPath extends VSModelBackend
     /**
      * Check if language is assgined.
      */
-    public function checkLanguage() {
+    public function checkLanguage()
+    {
         // Check if language is empty
-        if(empty($this->_language)) {
-            throw new VSException(__METHOD__." - Language does not set to acess function");
+        if (empty($this->_language)) {
+            throw new VSException(__METHOD__ . " - Language does not set to acess function");
         }
         // Check if language is not correct instance
-        if(!$this->_language instanceof VSLanguageEntity) {
-            throw new VSException(__METHOD__." - Language must be instance of VSLanguageEntity");
+        if (!$this->_language instanceof VSLanguageEntity) {
+            throw new VSException(__METHOD__ . " - Language must be instance of VSLanguageEntity");
         }
 
     }
@@ -56,9 +57,10 @@ class VSPath extends VSModelBackend
      * Setting language.
      * @param  VSLanguageEntity $language - Language want to set.
      */
-    public function setLanguage($language) {
-        if(!$language instanceof VSLanguageEntity) {
-            throw new VSException(__METHOD__." - Language must be instance of VSLanguageEntity");
+    public function setLanguage($language)
+    {
+        if (!$language instanceof VSLanguageEntity) {
+            throw new VSException(__METHOD__ . " - Language must be instance of VSLanguageEntity");
         }
 
         $this->_language = $language;
@@ -89,8 +91,8 @@ class VSPath extends VSModelBackend
     public function pure()
     {
         // Make sure this function is just allow to access in public application
-        if(defined('VS_ADMIN')) {
-            throw new VSException(__METHOD__." - Illegal access, this one just can access in public application");
+        if (defined('VS_ADMIN')) {
+            throw new VSException(__METHOD__ . " - Illegal access, this one just can access in public application");
         }
 
         // Remove the first element of URL if its the language code
@@ -113,8 +115,8 @@ class VSPath extends VSModelBackend
     public function check()
     {
         // Make sure this function is just allow to access in public application
-        if(defined('VS_ADMIN')) {
-            throw new VSException(__METHOD__." - Illegal access, this one just can access in public application");
+        if (defined('VS_ADMIN')) {
+            throw new VSException(__METHOD__ . " - Illegal access, this one just can access in public application");
         }
 
         // Check the setting
@@ -188,8 +190,8 @@ class VSPath extends VSModelBackend
         $this->checkLanguage();
 
         $result = $this->count(
-            $this->_fieldPrefix . "alias=" . $this->doQuote($path).
-            " AND ".$this->_fieldPrefix."languages_id=".$this->_language->getId()
+            $this->_fieldPrefix . "alias=" . $this->doQuote($path) .
+            " AND " . $this->_fieldPrefix . "languages_id=" . $this->_language->getId()
         );
 
         if ($result > 0) {
@@ -233,8 +235,8 @@ class VSPath extends VSModelBackend
         $this->checkLanguage();
 
         $data = $this->first(array(), array(
-            $this->_fieldPrefix . "alias" => $alias,
-            $this->_fieldPrefix . "languages_id" => $this->_language->getId()
+            $this->_fieldPrefix . "alias"        => $alias,
+            $this->_fieldPrefix . "languages_id" => $this->_language->getId(),
         ));
 
         if (empty($data)) {
@@ -283,9 +285,9 @@ class VSPath extends VSModelBackend
 
     /**
      * Get slug of an item with its alias.
-     * @param $entity (VSEntity) - Entity to get slug.
-     * @param $returmModuleSlug (boolean) - If false, return false if path of item does not exist
-     * @return string or false
+     * @param object $entity Object Entity to get slug.
+     * @param boolean $returnModuleSlug If false, return false if path of item does not exist
+     * @return string/false return string of slug, false if failed
      */
     public function getItemSlug($entity, $returnModuleSlug)
     {
@@ -353,8 +355,8 @@ class VSPath extends VSModelBackend
         return $this->max(
             $this->_fieldPrefix . 'duplicated_count',
             array(
-                $this->_fieldPrefix . 'item_slug' => $slug,
-                $this->_fieldPrefix.'languages_id' => $this->_language->getId()
+                $this->_fieldPrefix . 'item_slug'    => $slug,
+                $this->_fieldPrefix . 'languages_id' => $this->_language->getId(),
             )
         );
     }
@@ -473,10 +475,9 @@ class VSPath extends VSModelBackend
         $this->_entity     = VSEntity::getInstance()->load($this);
         $this->_actionName = VSSetting::s('path_detail_action', 'detail');
 
-        if(!defined("VS_ADMIN")) {
+        if (!defined("VS_ADMIN")) {
             $this->_language = VSLanguagePublic::getInstance()->getLanguage();
-        }
-        else {
+        } else {
             $this->_language = VSLanguageBackend::getInstance()->getContentLanguage();
         }
     }

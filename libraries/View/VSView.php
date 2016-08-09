@@ -206,6 +206,7 @@ class VSView
      * @param  string  $objectItemId object item id file data
      * @param  string  $objectType   objec type file data
      * @param  string  $fileType     file type
+     * @param string $settingGroup setting group
      * @param  boolean $echo         mode return of view render function
      * @return string|void           return string(echo = false) or void (echo = true)
      * @author asmking <nguyen.nd@vietsol.net>

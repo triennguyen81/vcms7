@@ -435,7 +435,6 @@ class VSMail// implements VSInterfaceLibrary
      * getAttachmentMimeTemplate
      *
      * @param array  $attachment An array containing 'file' and 'data' keys.
-     * @param string $uid        A unique identifier for the boundary.
      *
      * @return string
      */
