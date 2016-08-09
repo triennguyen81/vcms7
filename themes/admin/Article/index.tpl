@@ -20,10 +20,12 @@
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
             <div class="col-md-2">
-                {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                <button name="action_multi_change_order" class="btn btn-info btn-multi" type="button" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
-                {% endif %}
-                <button name="action_multi_delete" class="btn btn-danger btn-multi" type="button" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                <div id="sticker">
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
+                    <button name="action_multi_change_order" class="btn btn-info btn-multi" type="button" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
+                    {% endif %}
+                    <button name="action_multi_delete" class="btn btn-danger btn-multi" type="button" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                </div>
             </div>
             <div id="datepicker" class="col-md-10">
                 {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
