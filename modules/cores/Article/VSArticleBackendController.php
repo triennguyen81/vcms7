@@ -68,16 +68,19 @@ class VSArticleBackendController extends VSControllerBackend
         $paging = $this->model->getPagingElements();
 
         $authorIds = array();
-        foreach ($list as $k => $article) {
+        foreach ($list as $article) {
             $authorIds[] = intval($article->getAuthorId());
         }
         $authorIds = array_unique($authorIds);
-        $authors   = VSModel::getInstance()->load('Admin')->getAdmins($authorIds);
+        $adminModel = VSModel::getInstance()->load('Admin');
+        $authors   = $adminModel->getAdmins($authorIds);
+        $users = $adminModel->getAll(true);
 
         $this->view->make(array(
             'list'      => $list,
             'paging'    => $paging,
             'authors'   => $authors,
+            'users'     => $users,
             'listFiles' => VSFile::getInstance()->getRepresentative('article', array_keys($list)),
         ));
     }
@@ -132,41 +135,87 @@ class VSArticleBackendController extends VSControllerBackend
         }
     }
 
-    public function postSearch()
+    public function search()
     {
-        $this->validate->filterRules(array(
-            'search_title' => 'sanitize_string',
-        ));
-        $data = $this->validate->run($this->request->post(), array(
-            'search_title' => 'required',
-        ), false);
-
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-
-        if ($data === false) {
-            $list   = $this->model->getAll();
-            $paging = $this->model->getPagingElements();
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->renderWithFile('article/index', array(
-                'data'       => $this->model->getEntity($this->request->post()),
-                'list'       => $list,
-                'listFiles'  => VSFile::getInstance()->getRepresentative('article', array_keys($list)),
-                'paging'     => $paging,
-                'categories' => $categories,
-            ));
-            return;
-        }
-
-        $title = $this->request->post('search_title');
+        $title = $this->request->get('title');
+        $author = $this->request->get('author');
+        $from = VSDatetime::getDateTimeString(
+            VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $this->request->get('from').' 00:00:00');
+        $to = VSDatetime::getDateTimeString(
+            VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $this->request->get('to').' 24:00:00');
 
         try {
-            $list   = $this->model->search($title);
-            $paging = $this->model->getPagingElements();
+            // If title is not empty, using fulltext search for title
+            if(!empty($title)) {
+                if(strlen($title) < 4) {
+                    $this->setErrors($this->lang->t('article_filter_title_length',"Bạn phải nhập vào ít nhất 4 ký tự cho tiêu đề"));
+                    VSRedirect::to('article');
+                }
+
+                // Other filters
+                $extra = array(
+                    'author_id' => $author,
+                    'published_at >=' => $from,
+                    'published_at <=' => $to,
+                    'lang' => $this->lang->getContentLanguage()->getCode()
+                );
+
+                $list   = $this->model->search($title,array(),$extra);
+            }
+            else {
+                if(empty($author) && empty($from) && empty($to)) {
+                    $this->setErrors($this->lang->t('article_filter_empty',"Bạn không có lựa chọn nào, hệ thống hiển thị tất cả bài viết"));
+                    VSRedirect::to('article');
+                }
+
+                $where = array('articles_lang =' => $this->lang->getContentLanguage()->getCode());
+                $elms = array();
+                if(!empty($author)) $where['AND articles_author_id ='] = $author;
+                if(!empty($from)) $where['AND articles_published_at >='] = $from;
+                if(!empty($to)) $where['AND articles_published_at <='] = $to;
+
+                $elms['where'] = $where;
+                $elms['order'] = 'articles_published_at DESC';
+                $articles = $this->model->getPaging($elms);
+
+                $list = array();
+                foreach($articles as $data) {
+                    $article = $this->model->getEntity($data);
+                    $list[$article->getId()] = $article;
+                }
+            }
+
+            $adminModel = VSModel::getInstance()->load('Admin');
+            if(!empty($list)) {
+                // Get categories
+                $categoryModel       = VSModel::getInstance()->load('Category');
+                $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+                $requestModule = VSRequest::vs(0);
+                $categories    = array();
+                if (!empty($requestModule)) {
+                    $categories                             = $categoryModel->getModuleCategories($requestModule);
+                }
+                $categoryObjectModel->addCategoriesToItems($list,$categories);
+                // Get authors
+                $authorIds = array();
+                foreach ($list as $article) {
+                    $authorIds[] = intval($article->getAuthorId());
+                }
+                $authorIds = array_unique($authorIds);
+                $authors   = $adminModel->getAdmins($authorIds);
+                // Get paging
+                $paging = $this->model->getPagingElements();
+            }
+
+            $users = $adminModel->getAll(true);
 
             $this->view->renderWithFile('article/index', array(
                 'list'       => $list,
                 'paging'     => $paging,
+                'getParams'  => array('title='.$title,'author='.$author,'from='.$from,'to='.$to),
                 'categories' => $categories,
+                'authors'    => $authors,
+                'users'      => $users,
                 'listFiles'  => VSFile::getInstance()->getRepresentative('article', array_keys($list)),
             ));
         } catch (VSException $e) {

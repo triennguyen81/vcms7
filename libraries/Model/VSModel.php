@@ -237,7 +237,7 @@ class VSModel
      * @param $elms (array) - element array with keys: pagesize,columns, where, order
      * @return dataset (array) - same as VSModel::get() data type.
      */
-    protected function getPaging($elms = array())
+    public function getPaging($elms = array())
     {
         $pageSize = empty($elms['pagesize']) ? null : intval($elms['pagesize']);
         if (empty($pageSize)) {
@@ -256,15 +256,34 @@ class VSModel
         $order   = empty($elms['order']) ? "" : "ORDER BY " . $elms['order'];
 
         $whereSQL = "";
+        $customSQL = false;
         $count    = 1;
-        foreach ($where as $k => $v) {
-            if ($count > 1) {
-                $whereSQL .= " AND ";
+        foreach ($where as $field => $value) {
+            if (strstr(trim($field, " "), " ")) {
+                $f = explode(" ", $field);
+                if(count($f) < 3)
+                    $whereSQL .= "`" . $f[0] . "`".$f[1];
+                else $whereSQL .= " ".$f[0]." `".$f[1]."`".$f[2];
+                $customSQL = true;
             }
-            $whereSQL .= "`" . $k . "`=";
-            $whereSQL .= is_int($v) ? $v : $this->doQuote($v);
+            else {
+                if ($count > 1) {
+                    $whereSQL .= " AND ";
+                }
+                $whereSQL .= "`" . $field. "`=";
+            }
+
+            $whereSQL .= is_numeric($value) ? $value : $this->doQuote($value);
             $count++;
         }
+
+        // Virtual data filter
+        if($count > 1 && $this->_entity->hasField('virtual')) {
+            if($customSQL) $where['AND '.$this->_fieldPrefix.'virtual ='] = VSRequest::vs(0);
+            else $where[$this->_fieldPrefix.'virtual'] = VSRequest::vs(0);
+            $whereSQL .= " AND `".$this->_fieldPrefix.'virtual`='.$this->doQuote(VSRequest::vs(0));
+        }
+
         $totalRow = $this->count($whereSQL);
 
         if ($startRow > $totalRow) {
@@ -280,7 +299,9 @@ class VSModel
         $paging                = VSPaging::getInstance();
         $this->_pagingElements = $paging->build($totalRow, $pageSize);
 
-        return $this->get($columns, $where, $sql);
+        $result = $this->get($columns, $where, $sql);
+
+        return $result;
     }
 
     /**
@@ -514,8 +535,14 @@ class VSModel
             unset($extra['order']);
         }
 
+        if($this->_entity->hasField('virtual')) {
+            $extra['virtual'] = VSRequest::vs(0);
+        }
+
         if (!empty($extra)) {
             foreach ($extra as $field => $value) {
+                if(empty($value)) continue;
+
                 if (!is_numeric($value)) {
                     $value = $this->doQuote($value);
                 }

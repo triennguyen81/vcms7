@@ -6,7 +6,7 @@
 {% endblock header %}
 {% block body %}
 <div class="col-md-12">
-    <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate" method="post">
+    <form id="form_multi_update_articles" action="{{ MODULE_URL }}search" method="post">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
@@ -21,16 +21,44 @@
         <div class="box-body table-responsive no-padding">
             <div class="col-md-2">
                 {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
+                <button name="action_multi_change_order" class="btn btn-info btn-multi" type="button" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
                 {% endif %}
-                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                <button name="action_multi_delete" class="btn btn-danger btn-multi" type="button" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
             </div>
-            <div class="col-md-10">
+            <div id="datepicker" class="col-md-10">
                 {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
-                <input id="search_title" name="search_title" type="text" class="form-control" placeholder="{% lang noedit article_search_title_placeholder = 'Nhập vào tiêu đề' %}" />
-                <button type="submit" class="btn btn-primary">
-                {% lang article_search = 'Tìm' %}
-                </button>
+                <div class="col-md-3">
+                    <input id="search_title" name="search_title" type="text" class="form-control" placeholder="{% lang noedit article_search_title_placeholder = 'Nhập vào tiêu đề' %}" />
+                </div>
+                <div class="col-md-2">
+                    <select id="search_author" class="select2 form-control">
+                        <option value="0">{% lang article_search_all_authors = "Tất cả người gửi" %}</option>
+                        {% for author in users %}
+                        <option value="{{ author.getId }}">{{ author.getFirstName }}, {{ author.getLastName }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <div class="input-group-addon">
+                            <i class="fa fa-calendar"></i>
+                        </div>
+                        <input id="search_from" readonly name="search_from" type="text" class="form-control datepicker" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <div class="input-group-addon">
+                            <i class="fa fa-calendar"></i>
+                        </div>
+                        <input id="search_to" readonly name="search_to" type="text" class="form-control datepicker" />
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <button type="button" class="btn btn-primary btn-search">
+                    {% lang article_search = 'Lọc' %}
+                    </button>
+                </div>
                 {% endif %}
             </div>
             <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
@@ -148,6 +176,7 @@
     </div>
 {% endblock %}
 {% block custom_js %}
+{% include 'partials/daterange.picker.tpl' %}
 {% include 'Tag/taginput_js.tpl' %}
 {% include 'partials/filer.tpl' %}
 {% include 'partials/setStatus.tpl' %}
@@ -174,6 +203,23 @@ jQuery(function ($) {
         });
 
         $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+
+        $('.btn-multi').click(function() {
+            var frm = $('#form_multi_update_articles');
+            var url = '{{ MODULE_URL }}MultiUpdate';
+            frm.attr('action',url);
+            frm.submit();
+        });
+
+        $('.btn-search').click(function(){
+            var sTitle = $('#search_title').val();
+            var sAuthor = $('#search_author').val();
+            var sFrom = $('#search_from').val();
+            var sTo = $('#search_to').val();
+
+            var url = '{{ MODULE_URL }}search&title='+sTitle+'&author='+sAuthor+'&from='+sFrom+'&to='+sTo;
+            $(location).attr('href',url);
+        });
     });
 });
 

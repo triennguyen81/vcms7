@@ -126,9 +126,13 @@ class VSAdminModel extends VSAdmin
         );
     }
 
-    public function getAll()
+    public function getAll($active=false)
     {
-        $results = $this->all();
+        $condition = array();
+        if($active) $condition[$this->_fieldPrefix.'status'] = 1;
+
+        $results = $this->get(array(),$condition);
+
         foreach ($results as $key => $value) {
             $item                         = clone $this->_entity->init($value);
             $this->__data[$item->getId()] = $item;

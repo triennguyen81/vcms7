@@ -182,8 +182,7 @@ class VSArticleModel extends VSModelBackend
 
         $requestModule = VSRequest::vs(0);
         $categories    = array();
-        if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-            $where[$this->_fieldPrefix . 'virtual'] = $requestModule;
+        if (!empty($requestModule)) {
             $categories                             = $categoryModel->getModuleCategories($requestModule);
         }
 
@@ -226,8 +225,6 @@ class VSArticleModel extends VSModelBackend
         }
 
         $categoryObjectModel->addCategoriesToItems($articles, $categories);
-
-        // $this->_items = array_merge($articles, $this->_items);
 
         return $articles;
     }
