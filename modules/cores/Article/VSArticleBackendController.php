@@ -185,6 +185,8 @@ class VSArticleBackendController extends VSControllerBackend
                 }
             }
 
+            $paging = array();
+            $categories = array();
             $adminModel = VSModel::getInstance()->load('Admin');
             if(!empty($list)) {
                 // Get categories

@@ -19,20 +19,12 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            <div class="col-md-2">
-                <div id="sticker">
-                    {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                    <button name="action_multi_change_order" class="btn btn-info btn-multi" type="button" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
-                    {% endif %}
-                    <button name="action_multi_delete" class="btn btn-danger btn-multi" type="button" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
-                </div>
-            </div>
-            <div id="datepicker" class="col-md-10">
+            <div id="datepicker" class="pull-right col-md-10">
                 {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <input id="search_title" name="search_title" type="text" class="form-control" placeholder="{% lang noedit article_search_title_placeholder = 'Nhập vào tiêu đề' %}" />
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3">
                     <select id="search_author" class="select2 form-control">
                         <option value="0">{% lang article_search_all_authors = "Tất cả người gửi" %}</option>
                         {% for author in users %}
@@ -40,7 +32,7 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <div class="input-group">
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
@@ -48,7 +40,7 @@
                         <input id="search_from" readonly name="search_from" type="text" class="form-control datepicker" />
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <div class="input-group">
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
@@ -62,6 +54,14 @@
                     </button>
                 </div>
                 {% endif %}
+            </div>
+            <div class="col-md-2">
+                <div id="sticker">
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
+                    <button name="action_multi_change_order" class="btn btn-info btn-multi" type="button" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
+                    {% endif %}
+                    <button name="action_multi_delete" class="btn btn-danger btn-multi" type="button" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                </div>
             </div>
             <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
                 <thead>
