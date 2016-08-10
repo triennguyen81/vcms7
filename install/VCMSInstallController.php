@@ -389,7 +389,7 @@ class VCMSInstallController
 
         $checkedModules = $this->request->post('modules');
         // Make sure $checkModules is an array
-        if(empty($checkModules)) $checkedModules = array();
+        if(empty($checkedModules)) $checkedModules = array();
 
         $checkedModules = array_merge($coreModules,$checkedModules);
 
