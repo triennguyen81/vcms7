@@ -280,8 +280,10 @@ class VSModel
 
         // Virtual data filter
         if($count > 1 && $this->_entity->hasField('virtual')) {
+            // Adding for conditions
             if($customSQL) $where['AND '.$this->_fieldPrefix.'virtual ='] = VSRequest::vs(0);
             else $where[$this->_fieldPrefix.'virtual'] = VSRequest::vs(0);
+            // For counting
             $whereSQL .= " AND `".$this->_fieldPrefix.'virtual`='.$this->doQuote(VSRequest::vs(0));
         }
 
@@ -301,7 +303,7 @@ class VSModel
         $this->_pagingElements = $paging->build($totalRow, $pageSize);
 
         $result = $this->get($columns, $where, $sql);
-
+        
         return $result;
     }
 

@@ -143,6 +143,67 @@ class VSArticleModel extends VSModelBackend
         $this->__lang  = VSLanguageBackend::getInstance();
     }
 
+    public function search($title="",$columns=array(),$extra=array()) {
+        $result = array();
+        // Adding language filter to extra conditions
+        $languageCode = $this->__lang->getContentLanguage()->getCode();
+        // Converting datetime input value
+        $from = VSDatetime::getDateTimeString(
+            VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['from'].' 00:00:00');
+        $to = VSDatetime::getDateTimeString(
+            VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['to'].' 24:00:00');
+
+        // If title is not empty, using fulltext search for title
+        if(!empty($title)) {
+            $conditions[$this->_fieldPrefix.'author_id'] = $extra['author'];
+            $conditions[$this->_fieldPrefix.'lang'] = $languageCode;
+            $conditions['AND '.$this->_fieldPrefix.'publised_at >='] = $from;
+            $conditions['AND '.$this->_fieldPrefix.'publised_at <='] = $to;
+
+            $result = parent::search($title,$columns,$conditions);
+        }
+        else {
+            if(empty($extra['author']) && empty($extra['from']) && empty($extra['to'])) {
+                throw new VSException(
+                    "Bạn không có lựa chọn nào, hệ thống hiển thị tất cả bài viết",
+                    'article_filter_empty'
+                );
+            }
+
+            $sql = "SELECT * FROM ".$this->_tableName." WHERE ".
+                $this->_fieldPrefix."lang=".$this->doQuote($this->__lang->getContentLanguage()->getCode())." ";
+
+            if($this->_entity->hasField('virtual'))
+                $sql .= "AND ".$this->_fieldPrefix.'virtual='.$this->doQuote(VSRequest::vs(0))." ";
+
+            if(!empty($extra['from']))
+                $sql .= "AND ".$this->_fieldPrefix.'published_at>='.$this->doQuote($from)." ";
+            if(!empty($extra['to']))
+                $sql .= "AND ".$this->_fieldPrefix.'published_at<='.$this->doQuote($to)." ";
+
+            $result = $this->getPagingByCustomSQL($sql);
+        }
+
+        $items = array();
+        if(!empty($result)) {
+            foreach($result as $data) {
+                $item = clone $this->_entity->init($data);
+                $this->_items[$item->getId()] = $items[$item->getId()] = $item;
+            }
+            // Get categories
+            $categoryModel       = VSModel::getInstance()->load('Category');
+            $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+            $requestModule = VSRequest::vs(0);
+            $categories    = array();
+            if (!empty($requestModule)) {
+                $categories = $categoryModel->getModuleCategories($requestModule);
+            }
+            $categoryObjectModel->addCategoriesToItems($items,$categories);
+        }
+
+        return $items;
+    }
+
     public function getRecent()
     {
         $where = array(

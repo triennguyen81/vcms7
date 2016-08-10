@@ -138,66 +138,19 @@ class VSArticleBackendController extends VSControllerBackend
     public function search()
     {
         $title = $this->request->get('title');
-        $author = $this->request->get('author');
-        $from = VSDatetime::getDateTimeString(
-            VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $this->request->get('from').' 00:00:00');
-        $to = VSDatetime::getDateTimeString(
-            VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $this->request->get('to').' 24:00:00');
+        // Other filters
+        $extra = array(
+            'author' => $this->request->get('author'),
+            'from' => $this->request->get('from'),
+            'to' => $this->request->get('to')
+        );
 
         try {
-            // If title is not empty, using fulltext search for title
-            if(!empty($title)) {
-                if(strlen($title) < 4) {
-                    $this->setErrors($this->lang->t('article_filter_title_length',"Bạn phải nhập vào ít nhất 4 ký tự cho tiêu đề"));
-                    VSRedirect::to('article');
-                }
-
-                // Other filters
-                $extra = array(
-                    'author_id' => $author,
-                    'published_at >=' => $from,
-                    'published_at <=' => $to,
-                    'lang' => $this->lang->getContentLanguage()->getCode()
-                );
-
-                $list   = $this->model->search($title,array(),$extra);
-            }
-            else {
-                if(empty($author) && empty($from) && empty($to)) {
-                    $this->setErrors($this->lang->t('article_filter_empty',"Bạn không có lựa chọn nào, hệ thống hiển thị tất cả bài viết"));
-                    VSRedirect::to('article');
-                }
-
-                $where = array('articles_lang =' => $this->lang->getContentLanguage()->getCode());
-                $elms = array();
-                if(!empty($author)) $where['AND articles_author_id ='] = $author;
-                if(!empty($from)) $where['AND articles_published_at >='] = $from;
-                if(!empty($to)) $where['AND articles_published_at <='] = $to;
-
-                $elms['where'] = $where;
-                $elms['order'] = 'articles_published_at DESC';
-                $articles = $this->model->getPaging($elms);
-
-                $list = array();
-                foreach($articles as $data) {
-                    $article = $this->model->getEntity($data);
-                    $list[$article->getId()] = $article;
-                }
-            }
+            $list   = $this->model->search($title,array(),$extra);
 
             $paging = array();
-            $categories = array();
             $adminModel = VSModel::getInstance()->load('Admin');
             if(!empty($list)) {
-                // Get categories
-                $categoryModel       = VSModel::getInstance()->load('Category');
-                $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
-                $requestModule = VSRequest::vs(0);
-                $categories    = array();
-                if (!empty($requestModule)) {
-                    $categories                             = $categoryModel->getModuleCategories($requestModule);
-                }
-                $categoryObjectModel->addCategoriesToItems($list,$categories);
                 // Get authors
                 $authorIds = array();
                 foreach ($list as $article) {
@@ -214,8 +167,7 @@ class VSArticleBackendController extends VSControllerBackend
             $this->view->renderWithFile('article/index', array(
                 'list'       => $list,
                 'paging'     => $paging,
-                'getParams'  => array('title='.$title,'author='.$author,'from='.$from,'to='.$to),
-                'categories' => $categories,
+                'getParams'  => array('title='.$title,'author='.$extra['author'],'from='.$extra['from'],'to='.$extra['to']),
                 'authors'    => $authors,
                 'users'      => $users,
                 'listFiles'  => VSFile::getInstance()->getRepresentative('article', array_keys($list)),
