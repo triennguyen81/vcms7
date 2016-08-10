@@ -174,6 +174,7 @@ class VSProductPublicModel extends VSModelPublic
 
         $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
         'WHERE ' . $this->_fieldPrefix . 'status=1 ' .
+        'AND ' . $this->_fieldPrefix . 'lang' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . ' ' .
         'AND ' . $this->_primaryKey . ' IN (' . implode(',', $listProductIds) . ') ' .
         'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
@@ -191,7 +192,7 @@ class VSProductPublicModel extends VSModelPublic
 
     public function getAll($active = false)
     {
-        $where = array($this->_fieldPrefix . 'lang' => VSLanguagePublic::getInstance()->getContentLanguage()->getCode());
+        $where = array($this->_fieldPrefix . 'lang' => VSLanguagePublic::getInstance()->getLanguage()->getCode());
 
         if ($active) {
             $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
@@ -215,33 +216,6 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         return $this->__data;
-    }
-
-    public function getIdProduct($categoryId = '', $limit = '')
-    {
-
-        $orderlimit = "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,' . $limit;
-
-        if (empty($limit)) {
-
-            $orderlimit = "ORDER BY " . $this->_fieldPrefix . 'created_at DESC';
-
-        }
-
-        $productIds = array();
-
-        $listProductId = $this->get(array($this->_fieldPrefix . 'id'), array(), $orderlimit);
-
-        foreach ($listProductId as $k => $v) {
-
-            $item = clone $this->_entity->init($v);
-
-            $productIds[] = $item->getId();
-
-        }
-
-        return $productIds;
-
     }
 
     public function getRecent($limit = '')
