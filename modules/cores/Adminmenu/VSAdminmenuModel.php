@@ -91,7 +91,7 @@ class VSAdminmenuModel extends VSModelBackend
         }
 
         // Check if this menu has children
-        if($this->__countChildren($menuId) > 0) {
+        if($this->__countChildren($menuId) > 0 && $menuItem->getParentId()!=0) {
             throw new VSException(
                 "Hệ thống menu hai cấp, chỉ menu không có con mới có thể làm con của menu khác",
                 'adminmenu_child_error'
