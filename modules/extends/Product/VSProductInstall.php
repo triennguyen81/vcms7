@@ -60,7 +60,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
             ->addColumn('order')->setInt(10)->defaultValue(1)->addComment('Thứ tự Sản phẩm')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
-            ->addIndex('title')->fullText()
+            ->addIndex(array('title', 'code'))->fullText()
             ->addIndex('slug')->unique()
             ->addTable('products_objects')
             ->addColumn('products_id')->setInt(11)->notNull()->unsigned()

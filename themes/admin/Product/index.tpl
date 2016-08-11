@@ -1,5 +1,14 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
+<style type="text/css">
+.sticky-wrapper{
+    float: left;
+    width: 175px
+}
+#search_title{
+    width: 300px
+}
+</style>
 {% endblock custom_css %}
 {% block header %}
     {% if REQUEST.vs(1) == 'searching' %}
@@ -11,7 +20,7 @@
 {% block body %}
 <div class="col-md-12">
     <div class="box box-info">
-        <div class="box-header">
+        <div class="box-body">
             <form action="{{ MODULE_URL }}search" method="post" class="pull-left form-inline">
                 <input id="search_title" name="kw" type="text" class="form-control" placeholder="{% lang noedit products_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ searchKeyword }}" />
                 <select name="cate" class="form-control">
@@ -23,6 +32,17 @@
                     </option>
                 {% endfor %}
                 </select>
+                {% if SETTING.s('product_show_properties', 0) %}
+                    <select name="property" class="form-control">
+                        <option value="">--- {% lang global_search_not_property = 'Không tìm theo thuộc tính đơn giản' %} ---</option>
+                    {% for label in labels %}
+                        {% set listyle = label.getLevel > 0 ? ' style="padding-left: ' ~ (label.getLevel*20) ~ 'px;"' %}
+                        <option value="{{ label.getId }}"{{ listyle | raw }}{{ searchProperty ==  label.getId ? ' selected="selected"' }}>
+                            {{ label.getLabelTitle(0, '') }}
+                        </option>
+                    {% endfor %}
+                    </select>
+                {% endif %}
                 <div class="input-group">
                     <span class="input-group-btn">
                         <button type="submit" class="btn btn-default">
@@ -31,6 +51,34 @@
                     </span>
                 </div>
             </form>
+        </div><!-- .box-body -->
+    </div><!-- .box.box-info -->
+
+    <div class="box box-info">
+        <div class="box-header">
+            <div id="sticker" class="input-group pull-left">
+                <span class="input-group-addon">
+                    <input id="chkAllProducts" name="chkAll" class="minimal" type="checkbox">
+                </span>
+                {% hasperm 'product/edit' %}
+                <span class="input-group-btn">
+                {% if SETTING.s('product_show_properties', 0) %}
+                    <select id="list-labels" class="form-control">
+                    {% for label in labels %}
+                        {% set listyle = label.getLevel > 0 ? ' style="padding-left: ' ~ (label.getLevel*20) ~ 'px;"' %}
+                        <option value="{{ label.getId }}"{{ listyle | raw }}>
+                            {{ label.getLabelTitle(0, '') }}
+                        </option>
+                    {% endfor %}
+                    </select>
+                    <button id="product-update-property" class="btn btn-warning" type="button" title="{% lang noedit product_button_update_property = 'Cập nhật thuộc tính đơn giản của các sản phẩm đã chọn' %}"><i class="fa fa-plus-circle"></i></button>
+                    <button id="product-remove-property" class="btn btn-danger" type="button" title="{% lang noedit product_button_remove_property = 'Xóa thuộc tính đơn giản của các sản phẩm đã chọn' %}"><i class="fa fa-times-circle"></i></button>
+                {% endif %}
+                    <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-sort-numeric-desc"></i></button>
+                    <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                </span>
+                {% endperm %}
+            </div>
 
             <div class="pull-right">
                 <a href="{{ MODULE_URL }}add{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-primary" title="{% lang product_add = 'Thêm sản phẩm' %}">
@@ -45,8 +93,8 @@
             <table id="treetable" class="table table-hover">
                 <tr>
                     {% hasperm 'product/edit' %}
-                    <th style="width: 120px">
-                        <div id="sticker" class="input-group">
+                    <th>
+                        {#<div id="sticker" class="input-group">
                             <span class="input-group-addon">
                                 <input id="chkAllProducts" name="chkAll" class="minimal" type="checkbox">
                             </span>
@@ -54,7 +102,7 @@
                                 <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
                                 <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
                             </span>
-                        </div>
+                        </div>#}
                     </th>
                     {% endperm %}
                     <th>ID</th>
@@ -151,6 +199,88 @@ initCheckAll('#form_multi_update_products', '#chkAllProducts', '.chkProduct');
 jQuery(function ($) {
     $(document).ready(function() {
         $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+
+        $('#product-update-property').click(function(){
+            var labelId = $('#list-labels').val();
+            var listProductIds = document.getElementsByName('chkId[]');
+            var listProductChecked = [];
+
+            for (i = 0; i < listProductIds.length; i++) {
+                if (listProductIds[i].checked) {
+                    listProductChecked.push(listProductIds[i].value);
+                }
+            }
+
+            if (!listProductChecked.length) {
+                swal('{% lang global_error = "Lỗi" %}', '{% lang product_not_checked = "Chưa có sản phẩm nào được chọn" %}', 'error');
+                return;
+            }
+
+            var request = $.ajax({
+                url: "{{ MODULE_URL }}UpdateProperty",
+                method: "POST",
+                data: {
+                    labelId : labelId,
+                    productIds : listProductChecked
+                }
+            });
+
+            request.done(function(data) {
+                if (data.success_msg != '') {
+                    notie.alert(1, data.success_msg, 3);
+                    // location.reload();
+                } else {
+                    if (data.error_msg != '') {
+                        notie.alert(3, data.error_msg, 3);
+                    }
+                }
+            });
+
+            request.fail(function( jqXHR, textStatus ) {
+                notie.alert(3, "Ajax request failed: " + textStatus, 3);
+            });
+        });
+
+        $('#product-remove-property').click(function(){
+            var labelId = $('#list-labels').val();
+            var listProductIds = document.getElementsByName('chkId[]');
+            var listProductChecked = [];
+
+            for (i = 0; i < listProductIds.length; i++) {
+                if (listProductIds[i].checked) {
+                    listProductChecked.push(listProductIds[i].value);
+                }
+            }
+
+            if (!listProductChecked.length) {
+                swal('{% lang global_error = "Lỗi" %}', '{% lang product_not_checked = "Chưa có sản phẩm nào được chọn" %}', 'error');
+                return;
+            }
+
+            var request = $.ajax({
+                url: "{{ MODULE_URL }}RemoveProperty",
+                method: "POST",
+                data: {
+                    labelId : labelId,
+                    productIds : listProductChecked
+                }
+            });
+
+            request.done(function(data) {
+                if (data.success_msg != '') {
+                    notie.alert(1, data.success_msg, 3);
+                    location.reload();
+                } else {
+                    if (data.error_msg != '') {
+                        notie.alert(3, data.error_msg, 3);
+                    }
+                }
+            });
+
+            request.fail(function( jqXHR, textStatus ) {
+                notie.alert(3, "Ajax request failed: " + textStatus, 3);
+            });
+        });
     });
 });
 </script>
