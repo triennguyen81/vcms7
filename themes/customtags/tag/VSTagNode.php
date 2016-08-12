@@ -42,7 +42,7 @@ class VSTagNode extends \Twig_Node
         $tag = VSTag::getInstance();
         // Current tags of object
         $tags       = $tag->getTags($key, $value);
-        $tagPath    = strtolower(VSPath::getInstance()->getAlias("tag/" . $key));
+        $tagPath    = strtolower(VSPath::getInstance()->getAlias("tag/detail/" . $key));
         $tagFormat  = '<a href="' . BASE_URL . $tagPath . '/%s" class="tag-ouput">%s</a>';
         $tagsString = "";
         foreach ($tags as $tag) {
