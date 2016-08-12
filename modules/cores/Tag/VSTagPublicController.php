@@ -75,7 +75,7 @@ class VSTagPublicController extends VSControllerPublic
         try {
             $tag = $this->model->getBySlug($tagSlug);
             $this->view->setTitleTag(empty($tag->getMetaTitle()) ? $tag->getName() : $tag->getMetaTitle());
-            $contents = $this->model->getContents($moduleName, $tagSlug);
+            $contents = $this->model->getContents($moduleName, $tagSlug, VSSetting::s(VSRequest::vs(2) . '_tag_pagesize', 12));
 
             $templatePath = $this->__getTemplatePath($moduleName);
             $listFiles    = VSFile::getInstance()->getRepresentative($moduleName, array_keys($contents));
@@ -84,6 +84,7 @@ class VSTagPublicController extends VSControllerPublic
                 'tagContents' => $contents,
                 'moduleName'  => $moduleName,
                 'listFiles'   => $listFiles,
+                'paging'      => $this->model->getPagingElements(),
             ));
         } catch (VSException $e) {
             ddd($e->message());
