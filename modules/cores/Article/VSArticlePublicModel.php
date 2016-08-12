@@ -122,7 +122,7 @@ class VSArticlePublicModel extends VSModelPublic
             $sql .= ' AND ' . $this->_primaryKey . ' != ' . intval($ignoreId);
         }
 
-        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'published_at DESC LIMIT 0,' . $limit;
+        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC LIMIT 0,' . $limit;
 
         $data     = $this->query($sql);
         $articles = array();
@@ -160,9 +160,7 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         if (!empty(VSRequest::vs(0))) {
-            $order     = VSSetting::s(VSRequest::vs(0) . '_order_by', 'published_at');
-            $orderType = VSSetting::s(VSRequest::vs(0) . '_order_type', 'DESC');
-            $sql .= ' ORDER BY ' . $this->_fieldPrefix . $order . ' ' . $orderType;
+            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
         } else {
             $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'published_at DESC';
         }

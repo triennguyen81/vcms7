@@ -30,6 +30,7 @@
                     <p class="help-block">{% lang label_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
                 </div>
                 {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_parent', 1) %}
                 <div class="form-group">
                     <label>{{ module.getName }} {% lang label_parent_id = 'cha' %} <small class="label bg-red">{% lang label_required = 'Bắt buộc' %}</small></label>
                     <select class="form-control select2" id="labels_parent_id" name="labels_parent_id">
@@ -38,6 +39,7 @@
                         {% endfor %}
                     </select>
                 </div>
+                {% endif %}
                 <div class="form-group">
                     <label for="labels_intro">{% lang label_intro = 'Mô tả' %}</label>
                     <textarea rows="3" class="form-control" id="labels_intro" name="labels_intro" placeholder="">{{ data.getIntro }}</textarea>
