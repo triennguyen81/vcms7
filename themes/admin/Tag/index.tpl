@@ -52,6 +52,7 @@
 </div>
 {% endif %}
 <div class="col-md-8">
+    <form id="form_multi_update_tags" action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box box-info">
         <div class="box-header width-border">
             <i class="fa fa-bars text-light-blue"></i>
@@ -60,7 +61,7 @@
         <div class="box-body table-responsive no-padding">
             <table class="table table-responsive table-hover table-striped">
                 <tr>
-                    <th style="width: 20px"><input name="chkAll" class="minimal" type="checkbox"></th>
+                    <th style="width: 20px"><input id="chkAllTags" class="minimal" type="checkbox"></th>
                     <th>{% lang tag_name = "Tên thẻ" %}</th>
                     <th>{% lang tag_meta_title = "HTML Title" %}</th>
                     <th>{% lang tag_slug = "Slug" %}</th>
@@ -70,7 +71,7 @@
                 {% for item in list %}
                 <tr>
                     <td>
-                        <input name="chkId[]" class="minimal" type="checkbox" value="{{ item.getId }}">
+                        <input name="chkId[]" class="minimal chkTag" type="checkbox" value="{{ item.getId }}">
                     </td>
                     <td><b><a id="tags_name" data-value="{{ item.getName }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editableText" title="{% lang tag_description %}: {{ item.getDescription }}" href="#">{{ item.getName }}</a></b></td>
                     <td><a id="tags_meta_title" data-value="{{ item.getMetaTitle }}" data-url="{{ MODULE_URL }}updateField" data-type="text" data-pk="{{ item.getId }}" class="editableText" title="{% lang tag_meta_description %}: {{ item.getMetaDescription }}" href="#">{{ item.getMetaTitle }}</a></td>
@@ -97,6 +98,6 @@
 {% include 'partials/slug.tpl' %}
 {% endif %}
 <script type="text/javascript">
-checkAll();
+initCheckAll('#form_multi_update_tags', '#chkAllTags', '.chkTag');
 </script>
 {% endblock %}
