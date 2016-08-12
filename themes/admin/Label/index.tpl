@@ -41,7 +41,7 @@
                 </div>
                 {% endif %}
                 <div class="form-group">
-                    <label for="labels_intro">{% lang label_intro = 'Mô tả' %}</label>
+                    <label for="labels_intro">{{ LANG.t(REQUEST.vs(0) ~ '_intro', 'Mô tả') }}</label>
                     <textarea rows="3" class="form-control" id="labels_intro" name="labels_intro" placeholder="">{{ data.getIntro }}</textarea>
                 </div>
                 <div class="row">
