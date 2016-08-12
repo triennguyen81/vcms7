@@ -69,7 +69,7 @@ class VSTagPublicController extends VSControllerPublic
 
     public function detail()
     {
-        $moduleName = $this->request->vs(2);
+        $moduleName = VSVirtual::getInstance()->revertPath($this->request->vs(2));
         $tagSlug    = $this->request->vs(3);
 
         try {

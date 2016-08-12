@@ -9,7 +9,7 @@
 {% hasperm 'banner/add' 'banner/edit' %}
 <div class="col-md-5">
     <hasperm>
-    <!-- Default box -->
+    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post" enctype="multipart/form-data">
     <div class="box">
         <div class="box-header with-border">
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
@@ -24,39 +24,35 @@
                 <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang banners_cancel = 'Bỏ qua' %}</button>
             </div>
         </div>
-        <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}{% if not edit %}index{%else%}edit{% endif %}" method="post" enctype="multipart/form-data">
-            <div class="box-body">
-                <div class="form-group">
-                    <label for="banners_title">{% lang banners_title = 'Tiêu đề' %} <small class="label bg-red">{% lang banners_required = 'Bắt buộc' %}</small></label>
-                    <input type="text" class="form-control inputSlug" id="banners_title" name="banners_title" placeholder="" value="{{ data.getTitle }}">
+        <div class="box-body">
+            <div class="form-group">
+                <label for="banners_title">{% lang banners_title = 'Tiêu đề' %} <small class="label bg-red">{% lang banners_required = 'Bắt buộc' %}</small></label>
+                <input type="text" class="form-control inputSlug" id="banners_title" name="banners_title" placeholder="" value="{{ data.getTitle }}">
+            </div>
+           <!-- <div class="form-group">
+                <label for="banners_content">{% lang products_content = 'Nội dung' %}</label>
+                <textarea rows="3" class="form-control vcms-rte" id="banners_content" name="banners_content" placeholder="">{{ data.getContent }}</textarea>
+            </div>-->
+            {% include "File/data.tpl" %}
+            <div class="form-group">
+                <label>{% lang global_status = "Trạng thái" %}</label>
+                <div class="radio">
+                    <label class="no-padding">
+                        <input type="radio" name="banners_status" value="1"{{ data.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                    </label>
                 </div>
-               <!-- <div class="form-group">
-                    <label for="banners_content">{% lang products_content = 'Nội dung' %}</label>
-                    <textarea rows="3" class="form-control vcms-rte" id="banners_content" name="banners_content" placeholder="">{{ data.getContent }}</textarea>
-                </div>-->
-                {% include "File/data.tpl" %}
-                <div class="form-group">
-                    <label>{% lang global_status = "Trạng thái" %}</label>
-                    <div class="radio">
-                        <label class="no-padding">
-                            <input type="radio" name="banners_status" value="1"{{ data.getStatus or data is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
-                        </label>
-                    </div>
-                    <div class="radio">
-                        <label class="no-padding">
-                            <input type="radio" name="banners_status" value="0"{{ data is defined and data.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
-                        </label>
-                    </div>
+                <div class="radio">
+                    <label class="no-padding">
+                        <input type="radio" name="banners_status" value="0"{{ data is defined and data.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                    </label>
                 </div>
             </div>
-            <!-- /.box-body -->
-            {% if data.getId %}<input type="hidden" id="banners_id" name="banners_id" value="{{ data.getId }}" />{% endif %}
-            {% if categoryData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryData.getId }}" />{% endif %}
-            <div class="box-footer"></div>
-            <!-- /.box-footer-->
-        </form>
-    </div>
-    <!-- /.box -->
+        </div><!-- /.box-body -->
+        {% if data.getId %}<input type="hidden" id="banners_id" name="banners_id" value="{{ data.getId }}" />{% endif %}
+        {% if categoryData.getId %}<input type="hidden" id="category_data_id" name="category_data_id" value="{{ categoryData.getId }}" />{% endif %}
+        <div class="box-footer"></div><!-- /.box-footer-->
+    </div><!-- /.box -->
+    </form>
     </hasperm>
 </div>
 {% endperm %}
