@@ -28,6 +28,9 @@ class VSTagBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t('tag_index_header', 'Quản lý thẻ nội dung'), $link);
     }
 
     public function postUpdateField($model = '')
@@ -53,7 +56,8 @@ class VSTagBackendController extends VSControllerBackend
     {
         $list = $this->model->getAll();
         $this->view->render('Tag/index', array(
-            'list' => $list,
+            'list'   => $list,
+            'paging' => $this->model->getPagingElements(),
         ));
     }
 
@@ -70,8 +74,9 @@ class VSTagBackendController extends VSControllerBackend
             $this->setErrors($this->validate->getErrors($this));
             $item = $this->model->getEntity($this->request->post());
             $this->view->render('Tag/index', array(
-                'data' => $item,
-                'list' => $list,
+                'data'   => $item,
+                'list'   => $list,
+                'paging' => $this->model->getPagingElements(),
             ));
             return;
         }
@@ -98,9 +103,10 @@ class VSTagBackendController extends VSControllerBackend
             $data = $this->model->getItem($id);
             $list = $this->model->getAll();
             $this->view->render('Tag/index', array(
-                'list' => $list,
-                'data' => $data,
-                'edit' => true,
+                'list'   => $list,
+                'data'   => $data,
+                'edit'   => true,
+                'paging' => $this->model->getPagingElements(),
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -120,9 +126,10 @@ class VSTagBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('Tag/index', array(
-                'data' => $this->model->getEntity($this->request->post()),
-                'list' => $list,
-                'edit' => true,
+                'data'   => $this->model->getEntity($this->request->post()),
+                'list'   => $list,
+                'paging' => $this->model->getPagingElements(),
+                'edit'   => true,
             ));
             return;
         }

@@ -1,5 +1,5 @@
 {% extends 'layout.tpl' %}
-{% block header %}{% lang tag_index_header = "Quản lý menu admin" %} {% endblock %}
+{% block header %}{% lang tag_index_header = "Quản lý thẻ nội dung" %} {% endblock %}
 {% block body %}
 {% if ADMIN.hasPermission('tag/index') %}
 <div class="col-md-4">
@@ -86,6 +86,7 @@
             <div class="btn-group">
                 <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = "Xóa hết các mục đã chọn" %}"><i class="fa fa-remove"></i> {% lang global_button_delete = "Xóa" %}</button>
             </div>
+            {% include 'partials/paging.tpl' %}
         </div>
     </div><!-- .box-info -->
     </form>
