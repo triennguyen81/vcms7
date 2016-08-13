@@ -1,5 +1,6 @@
+<div class="row">
 {% for attr in listAttributes %}
-<div class="form-group">
+<div class="form-group col-md-6">
 	<label>
 		{{ attr.getTitle }}
 	</label>
@@ -59,5 +60,7 @@
 	    {% endfor %}
 	{% endif %}
 </div>
+{{ loop.index % 2 ? '' : '<div class="clearfix"></div>' }}
 {% endfor %}
+</div>
 <input type="hidden" name="attribute_group_selected" value="{{ attributeGroupSelected }}">

@@ -5,7 +5,7 @@ class VSTagNode extends \Twig_Node
 
     public function __construct($name, $value, $line, $tag = null)
     {
-        parent::__construct(array('value'=> $value), array('name' => $name), $line, $tag);
+        parent::__construct(array('value' => $value), array('name' => $name), $line, $tag);
     }
 
     public function compile(Twig_Compiler $compiler)
@@ -13,9 +13,9 @@ class VSTagNode extends \Twig_Node
         $compiler
             ->addDebugInfo($this);
         $compiler
-                ->write('$_mytag[] = "'.$this->getAttribute('name')->getNode(0).'"')
-                ->raw(';')
-                ->raw(PHP_EOL);
+            ->write('$_mytag[] = "' . $this->getAttribute('name')->getNode(0) . '"')
+            ->raw(';')
+            ->raw(PHP_EOL);
         $compiler
             ->write('$_mytag[] = ')
             ->subcompile($this->getNode('value'))
@@ -36,28 +36,29 @@ class VSTagNode extends \Twig_Node
     {
         $params = func_get_args();
         // Get parameters
-        $key = $params[0];
+        $key   = $params[0];
         $value = $params[1];
         // Get tags
         $tag = VSTag::getInstance();
         // Current tags of object
-        $tags = $tag->getTags($key,$value);
-        $tagPath = strtolower(VSPath::getInstance()->getAlias("tag/".$key));
-        $tagFormat = '<a href="'.BASE_URL.$tagPath.'/%s" class="tag-ouput">%s</a>';
-        $tagsString = "";
-        foreach($tags as $tag) {
-            $tagsString .= sprintf($tagFormat,$tag->getSlug(),$tag->getName()).", ";
-        }
+        $tags = $tag->getTags($key, $value);
 
-        $html = "";
-        if(!empty($html)) {
+        if (empty($tags)) {
+            echo '';
+        } else {
+            $tagPath    = strtolower(VSPath::getInstance()->getAlias("tag/detail/" . $key));
+            $tagFormat  = '<a href="' . BASE_URL . $tagPath . '/%s" class="tag-ouput">%s</a>';
+            $tagsString = "";
+            foreach ($tags as $tag) {
+                $tagsString .= sprintf($tagFormat, $tag->getSlug(), $tag->getName()) . ", ";
+            }
+
             $html = '
-            <div class="tags-output">
-                <i class="fa fa-tags"></i> '.trim($tagsString,", ").'
-            </div>
-            ';
-        }
+                <div class="tags-output">
+                    <i class="fa fa-tags"></i> ' . trim($tagsString, ", ") . '
+                </div>';
 
-        echo $html;
+            echo $html;
+        }
     }
 }

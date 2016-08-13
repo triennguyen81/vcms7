@@ -5,16 +5,18 @@
 
 class VSProductModel extends VSModelBackend
 {
-    private static $__instance    = null;
-    protected $_tableName         = TABLE_PREFIX . 'products';
-    protected $_primaryKey        = 'products_id';
-    protected $_fieldPrefix       = 'products_';
-    protected $_multipleCategory  = true;
-    private $__cateObjTable       = TABLE_PREFIX . 'categories_objects';
-    private $__cateObjFieldPrefix = "categories_objects_";
-    private $__objectsTableName   = TABLE_PREFIX . 'products_objects';
-    private $__objectsFieldPrefix = 'products_objects_';
-    private $__data               = array();
+    private static $__instance     = null;
+    protected $_tableName          = TABLE_PREFIX . 'products';
+    protected $_primaryKey         = 'products_id';
+    protected $_fieldPrefix        = 'products_';
+    protected $_multipleCategory   = true;
+    private $__cateObjTable        = TABLE_PREFIX . 'categories_objects';
+    private $__cateObjFieldPrefix  = "categories_objects_";
+    private $__labelObjTable       = TABLE_PREFIX . 'labels_objects';
+    private $__labelObjFieldPrefix = 'labels_objects_';
+    private $__objectsTableName    = TABLE_PREFIX . 'products_objects';
+    private $__objectsFieldPrefix  = 'products_objects_';
+    private $__data                = array();
     private $__labelModel;
 
     /**
@@ -399,9 +401,9 @@ class VSProductModel extends VSModelBackend
         return $products;
     }
 
-    public function searchAdvanced($title, $cate, $noLimit = false)
+    public function searchAdvanced($title, $cate, $property, $noLimit = false)
     {
-        if (strlen($title) < 3 && empty($cate)) {
+        if (strlen($title) < 3 && empty($cate) && empty($property)) {
             throw new VSException(
                 'Từ khoá tìm kiếm phải có ít nhất 3 ký tự',
                 'product_search_keyword_length_error'
@@ -416,7 +418,7 @@ class VSProductModel extends VSModelBackend
         $requestModule       = VSRequest::vs(0);
         $where               = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
-        if (empty($cate)) {
+        if (empty($cate) && empty($property)) {
             $selectSql = 'SELECT * FROM ';
             $countSql  = 'SELECT COUNT(' . $this->_primaryKey . ') as total FROM ';
             $searchSql = '`' . $this->_tableName . '` ' .
@@ -428,7 +430,7 @@ class VSProductModel extends VSModelBackend
             }
 
             $searchSql .= 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
-        } else {
+        } elseif (empty($property)) {
             $selectSql = 'SELECT p.* FROM ';
             $countSql  = 'SELECT COUNT(p.' . $this->_primaryKey . ') as total FROM ';
             $searchSql = $this->_tableName . ' p ' .
@@ -444,6 +446,39 @@ class VSProductModel extends VSModelBackend
                 $arrayBind[] = intval($cate);
                 $searchSql .= 'AND MATCH (p.' . $this->_fieldPrefix . 'title) AGAINST(? IN NATURAL LANGUAGE MODE) ' .
                 'AND co.' . $this->__cateObjFieldPrefix . 'categories_id=? ';
+            }
+
+            if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
+                $searchSql .= 'AND p.' . $this->_fieldPrefix . 'virtual="' . $requestModule . '" ';
+            }
+
+            $searchSql .= 'ORDER BY p.' . $this->_fieldPrefix . 'order DESC,p.' . $this->_primaryKey . ' DESC';
+        } else {
+            $selectSql = 'SELECT p.* FROM ';
+            $countSql  = 'SELECT COUNT(p.' . $this->_primaryKey . ') as total FROM ';
+            $searchSql = $this->_tableName . ' p ' .
+            'LEFT JOIN ' . $this->__labelObjTable . ' lo ' .
+            'ON lo.' . $this->__labelObjFieldPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+            'AND lo.' . $this->__labelObjFieldPrefix . 'object_type=' . $this->doQuote('Product') . ' ';
+
+            if (!empty($cate)) {
+                $searchSql .= 'LEFT JOIN ' . $this->__cateObjTable . ' co ' .
+                'ON co.' . $this->__cateObjFieldPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+                'AND co.' . $this->__cateObjFieldPrefix . 'object_type=' . $this->doQuote('Product') . ' ';
+            }
+
+            $searchSql .= 'WHERE p.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) . ' ';
+
+            if (!empty($title)) {
+                $searchSql .= 'AND MATCH (p.' . $this->_fieldPrefix . 'title,p.' . $this->_fieldPrefix . 'code) AGAINST(? IN NATURAL LANGUAGE MODE) ';
+            }
+
+            $arrayBind = array(intval($property));
+            $searchSql .= 'AND lo.' . $this->__labelObjFieldPrefix . 'labels_id=? ';
+
+            if (!empty($cate)) {
+                $arrayBind[] = intval($cate);
+                $searchSql .= 'AND co.' . $this->__cateObjFieldPrefix . 'categories_id=? ';
             }
 
             if ($this->_entity->hasField('virtual') && !empty($requestModule)) {

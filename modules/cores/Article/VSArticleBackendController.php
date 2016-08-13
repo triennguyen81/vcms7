@@ -71,10 +71,10 @@ class VSArticleBackendController extends VSControllerBackend
         foreach ($list as $article) {
             $authorIds[] = intval($article->getAuthorId());
         }
-        $authorIds = array_unique($authorIds);
+        $authorIds  = array_unique($authorIds);
         $adminModel = VSModel::getInstance()->load('Admin');
-        $authors   = $adminModel->getAdmins($authorIds);
-        $users = $adminModel->getAll(true);
+        $authors    = $adminModel->getAdmins($authorIds);
+        $users      = $adminModel->getAll(true);
 
         $this->view->make(array(
             'list'      => $list,
@@ -141,16 +141,16 @@ class VSArticleBackendController extends VSControllerBackend
         // Other filters
         $extra = array(
             'author' => $this->request->get('author'),
-            'from' => $this->request->get('from'),
-            'to' => $this->request->get('to')
+            'from'   => $this->request->get('from'),
+            'to'     => $this->request->get('to'),
         );
 
         try {
-            $list   = $this->model->search($title,array(),$extra);
+            $list = $this->model->search($title, array(), $extra);
 
-            $paging = array();
+            $paging     = array();
             $adminModel = VSModel::getInstance()->load('Admin');
-            if(!empty($list)) {
+            if (!empty($list)) {
                 // Get authors
                 $authorIds = array();
                 foreach ($list as $article) {
@@ -165,12 +165,12 @@ class VSArticleBackendController extends VSControllerBackend
             $users = $adminModel->getAll(true);
 
             $this->view->renderWithFile('article/index', array(
-                'list'       => $list,
-                'paging'     => $paging,
-                'getParams'  => array('title='.$title,'author='.$extra['author'],'from='.$extra['from'],'to='.$extra['to']),
-                'authors'    => $authors,
-                'users'      => $users,
-                'listFiles'  => VSFile::getInstance()->getRepresentative('article', array_keys($list)),
+                'list'      => $list,
+                'paging'    => $paging,
+                'getParams' => array('title=' . $title, 'author=' . $extra['author'], 'from=' . $extra['from'], 'to=' . $extra['to']),
+                'authors'   => $authors,
+                'users'     => $users,
+                'listFiles' => VSFile::getInstance()->getRepresentative('article', array_keys($list)),
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());

@@ -24,47 +24,50 @@ class VSLabelBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        $moduleName = $this->__getModuleName();
-        if(strtolower($moduleName) == 'label') {
+        $moduleName  = $this->__getModuleName();
+        if (strtolower($moduleName) == 'label') {
             VSRedirect::to('permission/denied');
         }
     }
 
-    public function reset() {
+    public function reset()
+    {
         $moduleName = $this->__getModuleName();
         try {
             $this->model->reset($moduleName);
             $msg = $this->lang->t('label_reset_success', "Cấu trúc các thành phần được thiết lập lại thành công!");
             $this->setMessage($msg);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
-        VSRedirect::to($moduleName.'/index');
+        VSRedirect::to($moduleName . '/index');
     }
 
     public function index()
     {
         $moduleName = $this->__getModuleName();
-        $module = VSVirtual::getInstance()->getModuleByClass($moduleName);
-        $list = $this->model->getModuleLabels($moduleName);
+        $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
+        $list       = $this->model->getModuleLabels($moduleName);
         $this->view->render('Label/index', array(
-            'list'        => $list,
-            'module'      => $module,
+            'list'   => $list,
+            'module' => $module,
         ));
     }
 
     public function postIndex()
     {
-        $data = $this->validate->run($this->request->post(), array(
-            'labels_title'     => 'required',
-            'labels_parent_id' => 'required',
-        ));
+        $arrValidate = array('labels_title' => 'required');
 
-        $moduleName = trim($this->request->vs(0),"/");
-        $module = VSVirtual::getInstance()->getModuleByClass($moduleName);
-        $list = $this->model->getModuleLabels($moduleName);
+        if (VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
+            $arrValidate['labels_parent_id'] = 'required';
+        }
+
+        $data = $this->validate->run($this->request->post(), $arrValidate);
+
+        $moduleName = trim($this->request->vs(0), "/");
+        $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
+        $list       = $this->model->getModuleLabels($moduleName);
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -77,14 +80,19 @@ class VSLabelBackendController extends VSControllerBackend
             return;
         }
 
+        if (!VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
+            $labelRoot                = reset($list);
+            $data['labels_parent_id'] = $labelRoot->getId();
+        }
+
         try {
             $id  = $this->model->add($data);
-            $msg = sprintf($this->lang->t('label_add_success', "Thêm %s mới thành công!"),$module->getName());
+            $msg = sprintf($this->lang->t('label_add_success', "Thêm %s mới thành công!"), $module->getName());
             $this->setMessage($msg);
-            VSRedirect::to($moduleName.'/index');
+            VSRedirect::to($moduleName . '/index');
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->render($moduleName.'/index', array(
+            $this->view->render($moduleName . '/index', array(
                 'data'   => $this->model->getEntity($data),
                 'list'   => $list,
                 'module' => $module,
@@ -95,33 +103,34 @@ class VSLabelBackendController extends VSControllerBackend
     public function edit()
     {
         $moduleName = $this->__getModuleName();
-        $module = VSVirtual::getInstance()->getModuleByClass($moduleName);
-        $id = $this->request->vs(2);
+        $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
+        $id         = $this->request->vs(2);
 
         try {
             $data = $this->model->getItem($id);
             $list = $this->model->getModuleLabels($moduleName);
             $this->view->render('Label/index', array(
-                'list'        => $list,
-                'data'        => $data,
-                'module'      => $module,
-                'edit'        => true,
+                'list'   => $list,
+                'data'   => $data,
+                'module' => $module,
+                'edit'   => true,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            VSRedirect::to($moduleName.'/index');
+            VSRedirect::to($moduleName . '/index');
         }
     }
 
-    private function __getModuleName() {
-        return trim($this->request->vs(0),"/");
+    private function __getModuleName()
+    {
+        return trim($this->request->vs(0), "/");
     }
 
     public function postEdit()
     {
         $moduleName = $this->__getModuleName();
-        $module = VSVirtual::getInstance()->getModuleByClass($moduleName);
-        $list = $this->model->getModuleLabels($moduleName);
+        $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
+        $list       = $this->model->getModuleLabels($moduleName);
 
         $data = $this->validate->run($this->request->post(), array(
             'labels_title'     => 'required',
@@ -146,7 +155,7 @@ class VSLabelBackendController extends VSControllerBackend
             $this->model->edit($id, $data);
             $msg = sprintf($this->lang->t('label_edit_success', "%s %s (#%d) được cập nhật thành công!"), $module->getName(), $title, $id);
             $this->setMessage($msg);
-            VSRedirect::to($moduleName.'/index');
+            VSRedirect::to($moduleName . '/index');
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('Label/index', array(
@@ -163,7 +172,7 @@ class VSLabelBackendController extends VSControllerBackend
         $id = $this->request->get('item_id');
         try {
             $item = $this->model->getItem($id);
-            $this->view->render('Label/itemhtml', array('item' => $item,'ajax' => true));
+            $this->view->render('Label/itemhtml', array('item' => $item, 'ajax' => true));
         } catch (VSException $e) {
 
         }
@@ -184,17 +193,17 @@ class VSLabelBackendController extends VSControllerBackend
     {
         try {
             $moduleName = $this->__getModuleName();
-            $module = VSVirtual::getInstance()->getModuleByClass($moduleName);
+            $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
 
             $id    = $this->request->post('item_id');
             $value = $this->request->post('item_title');
             if (empty($value)) {
-                throw new VSException("Tiêu đề %s không được rỗng", 'labels_edit_title_empty',$module->getName());
+                throw new VSException("Tiêu đề %s không được rỗng", 'labels_edit_title_empty', $module->getName());
             }
 
             $result = $this->model->updateField($id, 'labels_title', $value);
             $item   = $this->model->getItem($id);
-            $this->view->render('Label/itemhtml', array('item' => $item,'ajax' => true));
+            $this->view->render('Label/itemhtml', array('item' => $item, 'ajax' => true));
         } catch (VSException $e) {
             echo 'false';
         }
@@ -202,10 +211,13 @@ class VSLabelBackendController extends VSControllerBackend
 
     public function postMove()
     {
-        $data = $this->request->post();
+        $data       = $this->request->post();
         $moduleName = $this->__getModuleName();
         try {
-            if(empty($data['parent_id'])) $data['parent_id'] = $this->model->getModuleRootLabel($moduleName)->getId();
+            if (empty($data['parent_id'])) {
+                $data['parent_id'] = $this->model->getModuleRootLabel($moduleName)->getId();
+            }
+
             $this->model->move($data['item_id'], $data['parent_id'], $data['order']);
             echo 'true';
         } catch (VSException $e) {

@@ -100,7 +100,7 @@
                             <option value="image"{{ setting.settings_field_type == 'image' ? ' selected="selected"' }}>
                             	{{ LANG.t(REQUEST.vs(0) ~ '_field_type_image', "Hình ảnh") }}
                             </option>
-                            <option value="list"{{ setting.settings_field_type == 'list' ? ' selected="selected"' }}>
+                            <option value="list"{{ setting.settings_field_type not in ['number', 'text', 'textarea', 'rte', 'boolean', 'image'] ? ' selected="selected"' }}>
                                 {{ LANG.t(REQUEST.vs(0) ~ '_field_type_list', "Danh sách tùy chọn") }}
                             </option>
                         </select>

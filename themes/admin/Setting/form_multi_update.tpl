@@ -18,7 +18,7 @@
                         <div class="input-group-addon">
                             <input name="list_setting_ids[]" class="minimal chk_setting_item" type="checkbox" value="{{ s.settings_id }}">
                         </div>
-                        {% if s.settings_field_type in ['number', 'text', 'image'] %}
+                        {% if s.settings_field_type in ['number', 'text', 'image'] or s.settings_field_type is empty %}
                             <input id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}" type="text" value="{{ s.settings_value }}">
                         {% endif %}
                         {% if s.settings_field_type in ['textarea', 'rte'] %}
@@ -34,7 +34,7 @@
                                 </option>
                             </select>
                         {% endif %}
-                        {% if s.settings_field_type not in ['number','text','textarea','rte','boolean','image'] %}
+                        {% if s.settings_field_type not in ['number','text','textarea','rte','boolean','image'] and s.settings_field_type is not empty %}
                             {% set list = STRING.convertStr2ListOption(s.settings_field_type) %}
                             <select id="{{ s.settings_key }}" class="form-control" name="{{ s.settings_key }}">
                                 {% for k, v in list %}

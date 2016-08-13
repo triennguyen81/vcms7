@@ -90,58 +90,60 @@ class VSTagModel extends VSTag
             throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
         }
 
-        // Explore tag separated by comma
-        $tags = explode(",", $tagsString);
+        if (!empty($tagsString)) {
+            // Explore tag separated by comma
+            $tags = explode(",", $tagsString);
 
-        // Make array of tags unique
-        $tags = array_unique($tags);
+            // Make array of tags unique
+            $tags = array_unique($tags);
 
-        $path = VSPath::getInstance();
+            $path = VSPath::getInstance();
 
-        $data = array(
-            $this->_toPrefix . 'object_type' => $moduleName,
-            $this->_toPrefix . 'item_id'     => $itemId,
-        );
+            $data = array(
+                $this->_toPrefix . 'object_type' => $moduleName,
+                $this->_toPrefix . 'item_id'     => $itemId,
+            );
 
-        $vlString = array();
-        $values   = array();
-        foreach ($tags as $tag) {
-            // Ignore tag process if it is empty
-            if (empty($tag)) {
-                continue;
-            }
-
-            $tag = trim($tag);
-            // Get tag id, first check if tag existed
-            if ($this->__has($tag)) {
-                // Just getting entity and return id
-                $tagId = $this->getTagEntity($tag)->getId();
-            } else {
-                // Insert new tag
-                $tagData = array(
-                    $this->_fieldPrefix . 'name' => $tag,
-                    $this->_fieldPrefix . 'slug' => $path->doSlug($tag),
-                );
-                try {
-                    $tagId = $this->add($tagData);
-                } catch (VSException $e) {
-                    $this->back();
-                    throw $e;
+            $vlString = array();
+            $values   = array();
+            foreach ($tags as $tag) {
+                // Ignore tag process if it is empty
+                if (empty($tag)) {
+                    continue;
                 }
+
+                $tag = trim($tag);
+                // Get tag id, first check if tag existed
+                if ($this->__has($tag)) {
+                    // Just getting entity and return id
+                    $tagId = $this->getTagEntity($tag)->getId();
+                } else {
+                    // Insert new tag
+                    $tagData = array(
+                        $this->_fieldPrefix . 'name' => $tag,
+                        $this->_fieldPrefix . 'slug' => $path->doSlug($tag),
+                    );
+                    try {
+                        $tagId = $this->add($tagData);
+                    } catch (VSException $e) {
+                        $this->back();
+                        throw $e;
+                    }
+                }
+
+                $data[$this->_toPrefix . $this->_primaryKey] = $tagId;
+                $values                                      = array_merge(array_values($data), $values);
+                $vlString[]                                  = "(?,?,?)";
             }
 
-            $data[$this->_toPrefix . $this->_primaryKey] = $tagId;
-            $values                                      = array_merge(array_values($data), $values);
-            $vlString[]                                  = "(?,?,?)";
-        }
+            $sqlString = "INSERT INTO " . $this->_toTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
+            $sqlString .= " VALUES " . implode(",", $vlString);
 
-        $sqlString = "INSERT INTO " . $this->_toTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
-        $sqlString .= " VALUES " . implode(",", $vlString);
-
-        $result = $this->query($sqlString, $values);
-        if ($result === false) {
-            $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
+            $result = $this->query($sqlString, $values);
+            if ($result === false) {
+                $this->back();
+                throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
+            }
         }
 
         if ($this->_noCommit === false) {
@@ -287,11 +289,21 @@ class VSTagModel extends VSTag
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getAll()
+    /**
+     * Get all tags
+     * @param  boolean $hasPaging get list tags with paging or not
+     * @return array return list tags
+     */
+    public function getAll($hasPaging = true)
     {
-        $elms['order'] = $this->_fieldPrefix . "name";
+        $elms['order'] = $this->_fieldPrefix . 'name';
 
-        $data  = $this->getPaging($elms);
+        if ($hasPaging) {
+            $data = $this->getPaging($elms);
+        } else {
+            $data = $this->get(array(), array(), 'ORDER BY ' . $this->_fieldPrefix . 'name');
+        }
+
         $items = array();
         foreach ($data as $k => $v) {
             $item                  = clone $this->_entity->init($v);

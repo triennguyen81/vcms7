@@ -348,26 +348,30 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $kw   = $this->request->post('kw');
-        $cate = $this->request->post('cate');
+        $kw       = $this->request->post('kw');
+        $cate     = $this->request->post('cate');
+        $property = $this->request->post('property');
 
         VSSession::set('product_search_keyword', $kw);
         VSSession::set('product_search_cate', $cate);
+        VSSession::set('product_search_property', $property);
 
         VSRedirect::to(VSRequest::vs(0) . '/searching');
     }
 
     public function searching()
     {
-        $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-        $searchKw   = VSSession::get('product_search_keyword');
-        $searchCate = VSSession::get('product_search_cate');
+        $listLabel      = $this->modelLabel->getModuleLabels($this->__labelKey);
+        $categories     = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $searchKw       = VSSession::get('product_search_keyword');
+        $searchCate     = VSSession::get('product_search_cate');
+        $searchProperty = VSSession::get('product_search_property');
+        $data           = array('total' => 0, 'list' => array());
 
         array_shift($listLabel); // remove root label
 
         try {
-            $data = $this->model->searchAdvanced($searchKw, $searchCate);
+            $data = $this->model->searchAdvanced($searchKw, $searchCate, $searchProperty);
 
             if ($data['total']) {
                 $this->setMessage(sprintf($this->lang->t('product_search_success', 'Tìm được %d sản phẩm.'), $data['total']));
@@ -381,13 +385,58 @@ class VSProductBackendController extends VSControllerBackend
         $paging = $this->model->getPagingElements();
 
         $this->view->renderWithFile('Product/index', array(
-            'list'          => $data['list'],
-            'categories'    => $categories,
-            'paging'        => $paging,
-            'labels'        => $listLabel,
-            'searchKeyword' => $searchKw,
-            'searchCate'    => $searchCate,
-            'listFiles'     => $this->modelFile->getRepresentative('product', array_keys($data['list'])),
+            'list'           => $data['list'],
+            'categories'     => $categories,
+            'paging'         => $paging,
+            'labels'         => $listLabel,
+            'searchKeyword'  => $searchKw,
+            'searchCate'     => $searchCate,
+            'searchProperty' => $searchProperty,
+            'listFiles'      => $this->modelFile->getRepresentative('product', array_keys($data['list'])),
         ));
+    }
+
+    public function postUpdateProperty()
+    {
+        $postData = VSRequest::post();
+        $result   = array(
+            'error_msg'   => '',
+            'success_msg' => '',
+        );
+
+        try {
+            $this->modelLabel->addObjects($postData['labelId'], $this, $postData['productIds']);
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+            $result['error_msg'] = $this->lang->t('product_update_property_error', 'Cập nhật thuộc tính đơn giản cho sản phẩm thất bại.');
+        }
+
+        if (empty($result['error_msg'])) {
+            $result['success_msg'] = $this->lang->t('product_update_property_success', 'Cập nhật thuộc tính đơn giản cho sản phẩm thành công.');
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postRemoveProperty()
+    {
+        $postData = VSRequest::post();
+        $result   = array(
+            'error_msg'   => '',
+            'success_msg' => '',
+        );
+
+        try {
+            $this->modelLabel->removeObjects($postData['labelId'], $this, $postData['productIds']);
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+            $result['error_msg'] = $this->lang->t('product_remove_property_error', 'Xóa thuộc tính đơn giản cho sản phẩm thất bại.');
+        }
+
+        if (empty($result['error_msg'])) {
+            $result['success_msg'] = $this->lang->t('product_remove_property_success', 'Xóa thuộc tính đơn giản cho sản phẩm thành công.');
+        }
+
+        VSJson::response($result);
     }
 }

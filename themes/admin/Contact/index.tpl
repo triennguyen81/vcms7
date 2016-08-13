@@ -2,7 +2,7 @@
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_index_header',"Quản lý thông tin liên Hệ") }} {% endblock %}
 {% block body %}
 <div class="col-md-12">
-    <form action="{{ MODULE_URL }}MultiUpdate" method="post">
+    <form id="form_multi_update_contacts" action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box box-info">
         <div class="box-header with-border">
             <i class="fa fa-bars text-light-blue"></i>
@@ -28,7 +28,7 @@
                 {% for item in items %}
                     <tr>
                         <td>
-                            <input name="chkId[]" class="minimal chk_contact" type="checkbox" value="{{ type.getId }}">
+                            <input name="chkId[]" class="minimal chkContact" type="checkbox" value="{{ item.getId }}">
                         </td>
                         <td>{{ item.getName }}</td>
                         <td>{{ item.getPhone }}</td>
@@ -73,7 +73,7 @@
 {% include 'partials/confirm.tpl' %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript">
-initCheckAll('#form_multi_update_file', '#chkAllContact', '.chk_contact');
+initCheckAll('#form_multi_update_contacts', '#chkAllContact', '.chkContact');
 </script>
 {% if view %}
 <script type="text/javascript">

@@ -188,6 +188,27 @@ class VSProductPublicController extends VSControllerPublic
         VSRedirect::to(VSRequest::referrer());
     }
 
+    public function search()
+    {
+        $kw = VSRequest::get('kw');
+
+        try {
+            $listProduct     = $this->model->searchTitle($kw);
+            $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_search_page_title_tag", 'Tìm sản phẩm'));
+        $this->view->addGlobal('productSearchKeyword', $kw);
+        $this->view->addNav($this->lang->t('product_search_page_title_tag', 'Tìm sản phẩm'));
+        $this->view->addNav($kw);
+        $this->view->render('Product/search', array(
+            'listProduct'     => $listProduct,
+            'listProductImgs' => $listProductImgs,
+        ));
+    }
+
     public function postSearch()
     {
         $kw = $this->request->post('kw');

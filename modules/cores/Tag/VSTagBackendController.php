@@ -28,22 +28,25 @@ class VSTagBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t('tag_index_header', 'Quản lý thẻ nội dung'), $link);
     }
 
-    public function postUpdateField()
+    public function postUpdateField($model = '')
     {
-        $name  = $this->request->post('name');
+        $name = $this->request->post('name');
         // Normal text update, just pass to parent
-        if($name != 'tags_slug') {
+        if ($name != 'tags_slug') {
             parent::postUpdateField();
             return;
         }
 
-        $id = $this->request->post('pk');
+        $id    = $this->request->post('pk');
         $value = $this->request->post('value');
         try {
             $newValue = $this->model->editSlug($id, $value);
-            VSJson::response(array('value'=> $newValue));
+            VSJson::response(array('value' => $newValue));
         } catch (VSException $e) {
             VSJson::response(array('status' => 'error', 'msg' => $e->message()));
         }
@@ -53,14 +56,15 @@ class VSTagBackendController extends VSControllerBackend
     {
         $list = $this->model->getAll();
         $this->view->render('Tag/index', array(
-            'list'        => $list,
+            'list'   => $list,
+            'paging' => $this->model->getPagingElements(),
         ));
     }
 
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'tags_name'     => 'required',
+            'tags_name' => 'required',
             'tags_slug' => 'required',
         ));
 
@@ -71,21 +75,22 @@ class VSTagBackendController extends VSControllerBackend
             $item = $this->model->getEntity($this->request->post());
             $this->view->render('Tag/index', array(
                 'data'   => $item,
-                'list'   => $list
+                'list'   => $list,
+                'paging' => $this->model->getPagingElements(),
             ));
             return;
         }
 
         try {
             $id  = $this->model->add($data);
-            $msg = sprintf($this->lang->t('tags_add_success', "Thêm thẻ %s mới thành công!"),$data['tags_name']);
+            $msg = sprintf($this->lang->t('tags_add_success', "Thêm thẻ %s mới thành công!"), $data['tags_name']);
             $this->setMessage($msg);
             VSRedirect::to('tag');
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('tag/index', array(
-                'data'   => $this->model->getEntity($data),
-                'list'   => $list
+                'data' => $this->model->getEntity($data),
+                'list' => $list,
             ));
         }
     }
@@ -98,9 +103,10 @@ class VSTagBackendController extends VSControllerBackend
             $data = $this->model->getItem($id);
             $list = $this->model->getAll();
             $this->view->render('Tag/index', array(
-                'list'        => $list,
-                'data'        => $data,
-                'edit'        => true,
+                'list'   => $list,
+                'data'   => $data,
+                'edit'   => true,
+                'paging' => $this->model->getPagingElements(),
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -113,7 +119,7 @@ class VSTagBackendController extends VSControllerBackend
         $list = $this->model->getAll();
 
         $data = $this->validate->run($this->request->post(), array(
-            'tags_name'     => 'required',
+            'tags_name' => 'required',
             'tags_slug' => 'required',
         ));
 
@@ -122,7 +128,8 @@ class VSTagBackendController extends VSControllerBackend
             $this->view->render('Tag/index', array(
                 'data'   => $this->model->getEntity($this->request->post()),
                 'list'   => $list,
-                'edit'   => true
+                'paging' => $this->model->getPagingElements(),
+                'edit'   => true,
             ));
             return;
         }
@@ -138,9 +145,9 @@ class VSTagBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('Tag/index', array(
-                'data'   => $data,
-                'list'   => $list,
-                'edit'   => true
+                'data' => $data,
+                'list' => $list,
+                'edit' => true,
             ));
         }
     }

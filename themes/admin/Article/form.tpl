@@ -154,6 +154,9 @@
 {% block custom_js %}
 {% include 'partials/filer.tpl' %}
 {% include 'partials/rte.tpl' %}
+{% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 1) %}
+    {% include 'Tag/taginput_js.tpl' %}
+{% endif %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js" type="text/javascript"></script>
 <script type="text/javascript">
