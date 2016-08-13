@@ -53,7 +53,7 @@ class VSLanguageItem extends VSModelBackend
      */
     public function removeKey($key)
     {
-        if (empty($key) || empty($this->_languageId) || empty($this->_langType)) {
+        if (is_null($key) || is_null($this->_languageId) || is_null($this->_langType)) {
             throw new VSException("Language id, type, key must be specified to get its lang items");
         }
 

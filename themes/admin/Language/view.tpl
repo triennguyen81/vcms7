@@ -67,7 +67,7 @@ $(document).ready(function(){
         request.done(function(data) {
             if (data.result == true) {
                 notie.alert(1, data.message, 3);
-                $('#tr-' + key).remove();
+                $('#tr-' + itemid).remove();
             } else {
                 notie.alert(3, data.message, 3);
             }
