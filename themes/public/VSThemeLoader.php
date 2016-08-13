@@ -65,6 +65,7 @@ class VSThemeLoader
             $controller->view->addGlobal('CART_PRODUCTS_IMGS', $listProductImgs);
             $controller->view->addGlobal('TOTAL_VISITORS', VSLog::getInstance()->countTotalVisitors());
             $controller->view->addGlobal('VISITORS_ONLINE', VSLog::getInstance()->countVisitorsOnline());
+            $controller->view->addGlobal('listLinks', $this->modelLabel->getModuleLabels('Link'));
         }
 
         if ($controller instanceof VSProductPublicController) {
