@@ -1,4 +1,5 @@
 <script src="{{ PUBLIC_ASSETS_URL }}js/jquery.min.js" type="text/javascript"></script>
+<script src="{{ VENDOR_THEME_URL }}AdminLTE/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
 <script src="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.min.js" type="text/javascript"></script>
 <script src="{{ PUBLIC_ASSETS_URL }}js/jquery.magnific-popup.js" type="text/javascript"></script>
 <script src="{{ PUBLIC_ASSETS_URL }}js/smartmenus/jquery.smartmenus.min.js" type="text/javascript"></script>

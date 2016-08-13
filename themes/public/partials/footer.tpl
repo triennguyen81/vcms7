@@ -9,6 +9,20 @@
             </div>
             <div class="col-md-6">
                 <div class="content-footer-right">
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown">
+                            {% lang global_link = '--- Liên kết ---' %} <span class="caret"></span>
+                        </button>
+                        <ul class="dropdown-menu">
+                        {% for link in listLinks %}
+                            <li>
+                                <a href="{{ link.getIntro | raw }}" title="{{ link.getTitle }}" target="_blank">
+                                    {{ link.getTitle }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    </div>
                     <p>{{ LANG.t('global_online','Đang online:') }}<span>{{ VISITORS_ONLINE }}</span></p>
                     <p>{{ LANG.t('global_total_visitors','Tổng truy cập:') }}<span>{{ TOTAL_VISITORS }}</span></p>
                 </div>
