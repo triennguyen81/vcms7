@@ -74,12 +74,14 @@
                         </select>
                     </div>
                 {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_content', 1) %}
                 <div class="row">
                     <div class="col-md-12 form-group">
                         <label for="articles_content">{% lang article_content = 'Nội dung' %}</label>
                         <textarea rows="3" class="form-control vcms-rte" id="articles_content" name="articles_content" placeholder="">{{ data.getContent }}</textarea>
                     </div>
                 </div>
+                {% endif %}
             </div>
             <div class="col-md-3">
                 {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'published_at' %}
@@ -141,8 +143,15 @@
                 {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                     {% include 'File/data.tpl' %}
                 {% endif %}
-                {#<button type="submit" class="btn btn-primary">{% lang article_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang article_cancel = 'Bỏ qua' %}</button>#}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_docs', 0) %}
+                    {% set fileObjectType = 'article_docs' %}
+                    {% set fileSettingGroup = REQUEST.vs(0) ~ '_docs' %}
+                    {% set listFiles = listArticleDocs %}
+                    {% include 'File/data.tpl' %}
+                {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_videos', 0) %}
+
+                {% endif %}
             </div>
         </div><!-- /.box-body -->
         {% if data.getId %}<input type="hidden" id="articles_id" name="articles_id" value="{{ data.getId }}" />{% endif %}

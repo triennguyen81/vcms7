@@ -36,19 +36,18 @@ class VSTaginputNode extends \Twig_Node
     {
         $params = func_get_args();
         // Get parameters
-        $key   = $params[0];
+        $key   = $params[0]; // real module name (not virtual module)
         $value = $params[1];
         // Get language
         $lang = VSLanguageBackend::getInstance();
         // Get tags
-        $moduleName = VSVirtual::getInstance()->revertPath(VSRequest::vs(0));
-        $tag        = VSModel::getInstance()->load('Tag');
+        $tag = VSModel::getInstance()->load('Tag');
         // Current tags of object
         if (VSRequest::isPOST()) {
             $tagsString = VSRequest::post($key);
             $tagsArray  = VSRequest::post($key);
         } else {
-            $tags       = $tag->getTagsInput($moduleName, $value);
+            $tags       = $tag->getTagsInput($key, $value);
             $tagsString = implode(", ", $tags);
             $tagsArray  = $tags;
         }

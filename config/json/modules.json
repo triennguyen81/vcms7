@@ -19,7 +19,6 @@
     ],
     "allow_alias": [
         "Article",
-        "Label",
-        "Banner"
+        "Label"
     ]
 }
