@@ -77,7 +77,7 @@ class VSSupportonlineBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
 
-            $this->view->render('SupportOnline/index', array(
+            $this->view->render('Supportonline/index', array(
                 'items'  => $this->model->getAll(),
                 'labels' => $this->modelLabel->getModuleLabels($this->__labelKey),
                 'data'   => $this->model->getEntity($this->request->post()),
