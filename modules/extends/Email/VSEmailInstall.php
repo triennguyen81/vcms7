@@ -23,7 +23,7 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản trị Email thông báo");
+        $this->_setTitle("Quản trị Email nhận tin");
         $this->_setDescription("Module quản lý thông tin đăng ký nhận tin của khách hàng");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
@@ -36,7 +36,7 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Email thông báo', 'email')->setIcon('envelope-o')
+        $this->addMenu('Email nhận tin', 'email')->setIcon('envelope-o')
         // ->addMenu('Danh sách', 'email/index')->setIcon('envelope-o')
         // ->addMenu('Danh mục', 'category/module/supportonline')->setIcon('list')
         ;

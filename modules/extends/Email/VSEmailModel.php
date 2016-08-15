@@ -16,15 +16,30 @@ class VSEmailModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this, 'VSEmailEntity');
     }
 
-    public function getAll()
+    /**
+     * get all emails in table
+     * @param  boolean $getDisabled just get any emails with status=1 if false, otherwise get all
+     * @return array array object email entity
+     */
+    public function getAll($getDisabled = true)
     {
-        $emailsData = $this->get(array(), array(), "LIMIT 0,10");
-        foreach ($emailsData as $k => $v) {
-            $emailItem                          = clone $this->_entity->init($v);
-            $this->_emails[$emailItem->getId()] = $emailItem;
+        $elements = array();
+
+        if (!$getDisabled) {
+            $elements['where'][$this->_fieldPrefix . 'status'] = 1;
         }
 
-        return $this->_emails;
+        $elements['order'] = $this->_primaryKey . ' DESC';
+        $list              = $this->getPaging($elements);
+        $data              = array();
+
+        foreach ($list as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $data[$item->getId()]         = $item;
+            $this->_items[$item->getId()] = $item;
+        }
+
+        return $data;
     }
 
     public function checkExistEmail($email = '', $except = '')

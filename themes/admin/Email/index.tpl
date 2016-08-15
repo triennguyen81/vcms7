@@ -1,5 +1,5 @@
 {% extends 'layout.tpl' %}
-{% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_index_header',"Quản lý Email Thông Báo") }} {% endblock %}
+{% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_index_header',"Quản lý Email nhận tin") }} {% endblock %}
 
 {% block custom_css %}
 
@@ -9,6 +9,16 @@
 <div class="col-md-12">
     <form action="{{ MODULE_URL }}MultiUpdate" method="post" id="form_multi_update_emails">
     <div class="box box-info">
+        <div class="box-header">
+            <i class="fa fa-bars text-light-blue"></i>
+            <h3 class="box-title">{% lang email_list = 'Danh sách email nhận tin' %}</h3>
+
+            <div class="pull-right">
+                <a href="{{ MODULE_URL }}export" class="btn btn-primary" title="{% lang email_export = 'Xuất file excel' %}">
+                    <i class="fa fa-file-excel-o"></i> {% lang email_export = 'Xuất danh sách ra file excel' %}
+                </a>
+            </div>
+        </div>
         <div class="box-body table-responsive no-padding">
             <table id="list-emails" class="table table-responsive table-hover table-striped">
                 <tr>
