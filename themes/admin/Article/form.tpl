@@ -149,9 +149,6 @@
                     {% set listFiles = listArticleDocs %}
                     {% include 'File/data.tpl' %}
                 {% endif %}
-                {% if SETTING.s(REQUEST.vs(0) ~ '_show_videos', 0) %}
-
-                {% endif %}
             </div>
         </div><!-- /.box-body -->
         {% if data.getId %}<input type="hidden" id="articles_id" name="articles_id" value="{{ data.getId }}" />{% endif %}

@@ -9,6 +9,17 @@
             </div>
             <div class="col-md-6">
                 <div class="content-footer-right">
+                    <form action="{{ BASE_URL }}email" method="post" class="form-group">
+                        <label>{% lang email_title = 'Đăng ký nhận tin' %}</label>
+                        <div class="input-group">
+                            <input type="text" name="emails_email" class="form-control">
+                            <span class="input-group-btn">
+                                <button class="btn btn-default" title="{% lang emails_send = 'Gửi thông tin email' %}">
+                                    <i class="fa fa-envelope"></i>
+                                </button>
+                            </span>
+                        </div>
+                    </form>
                     <div class="btn-group">
                         <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown">
                             {% lang global_link = '--- Liên kết ---' %} <span class="caret"></span>

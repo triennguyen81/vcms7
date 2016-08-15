@@ -24,7 +24,7 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
     {
         // These must be declared, the latest info of module
         $this->_setTitle("Quản trị Email thông báo");
-        $this->_setDescription("Module quản lý cbaosemail nhận thông báo từ quản trị");
+        $this->_setDescription("Module quản lý thông tin đăng ký nhận tin của khách hàng");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
@@ -45,13 +45,10 @@ class VSEmailInstall extends VSInstaller implements VSInstallerInterface
         $this->_installerData->setVersion("1.0")
             ->addTable('emails')
             ->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('title')->setVarchar(100)->notNull()->addComment('Tên khách hàng')
-            ->addColumn('email')->setVarchar(100)->addComment('Email khách hàng')
-
-            ->addColumn('order')->setInt(10)->defaultValue(1)->addComment('Thứ tự hiển thị')
-            ->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng (Kích hoạt = 1 | Vô hiệu hóa = 0)')
-
-        ;
+            ->addColumn('name')->setVarchar(255)->addComment('Tên khách hàng')
+            ->addColumn('email')->setVarchar(255)->notNull()->addComment('Email khách hàng')
+            ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại của khách hàng')
+            ->addStatus()->addCreatedAt()->addUpdatedAt();
         parent::_init();
         // Just sample functions
         // ->setVersion("1.1")

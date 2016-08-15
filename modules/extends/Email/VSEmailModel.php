@@ -26,18 +26,19 @@ class VSEmailModel extends VSModelBackend
 
         return $this->_emails;
     }
-    public function validate($email = "")
-    {
 
-        $result = $this->first(array(), array(
-            $this->_fieldPrefix . 'email' => $email,
-        ));
-        if (!empty($result)) {
-            return;
+    public function checkExistEmail($email = '', $except = '')
+    {
+        if (empty($email)) {
+            return 0;
         }
-        $data = array(
-            $this->_fieldPrefix . 'email' => $email,
-        );
-        return $data;
+
+        $where = $this->_fieldPrefix . "email='$email'";
+
+        if (!empty($except)) {
+            $where .= 'AND ' . $this->_fieldPrefix . "email!='$except'";
+        }
+
+        return $this->count($where);
     }
 }

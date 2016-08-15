@@ -68,7 +68,7 @@ class VSBannerBackendController extends VSControllerBackend
                 VSFile::getInstance()->addData($listFileIds, $this->request->vs(0), $bannerId);
             }
 
-            $msg = $this->lang->t('banners_add_success', "Thêm Banners mới thành công!");
+            $msg = $this->lang->t('banner_add_success', "Thêm Banners mới thành công!");
 
             $this->setMessage($msg);
 
@@ -138,7 +138,7 @@ class VSBannerBackendController extends VSControllerBackend
                 VSFile::getInstance()->addData($listFileIds, $this->request->vs(0), $id);
             }
 
-            $msg = sprintf($this->lang->t('banners_edit_success', "Banner %s (#%d) được cập nhật thành công!"), $title, $id);
+            $msg = sprintf($this->lang->t('banner_edit_success', "Banner %s (#%d) được cập nhật thành công!"), $title, $id);
 
             $this->setMessage($msg);
 

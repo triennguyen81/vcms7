@@ -15,10 +15,22 @@ class VSBannerModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getAll()
+    /**
+     * get all banners in table
+     * @param  boolean $getDisabled just get any banners with status=1 if false, otherwise get all
+     * @return array array object banner entity
+     */
+    public function getAll($getDisabled = true)
     {
-        $list = $this->get();
-        $data = array();
+        $elements['where'] = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+
+        if (!$getDisabled) {
+            $elements['where'][$this->_fieldPrefix . 'status'] = 1;
+        }
+
+        $elements['order'] = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        $list              = $this->getPaging($elements);
+        $data              = array();
 
         foreach ($list as $k => $v) {
             $item                         = clone $this->_entity->init($v);
@@ -29,6 +41,11 @@ class VSBannerModel extends VSModelBackend
         return $data;
     }
 
+    /**
+     * add data to banners tables
+     * @param array $data array of data
+     * @return int retunr id of new banner, throw a error if fail
+     */
     public function add($data = array())
     {
         $data[$this->_fieldPrefix . 'lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
@@ -37,6 +54,11 @@ class VSBannerModel extends VSModelBackend
         return parent::add($data);
     }
 
+    /**
+     * get 1 banner with key
+     * @param  string $key key of banner, key allow a-z, A-Z, 0-9 and underscore (_)
+     * @return array|object return object banner entity if key exist, otherwise an empty array
+     */
     public function publicGet($key = '')
     {
         if (empty($key)) {
