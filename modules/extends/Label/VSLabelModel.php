@@ -490,4 +490,25 @@ class VSLabelModel extends VSBinaryTree
         $rootLabel = $this->getModuleRootLabel($moduleName);
         $this->_resetTree($rootLabel->getId());
     }
+
+    /**
+     * check key exist in database
+     * @param  string $key  key need check
+     * @param  string $except check any key except this key
+     * @return int return amount of key in database
+     */
+    public function checkExistKey($key = '', $except = '')
+    {
+        if (empty($key)) {
+            return 0;
+        }
+
+        $where = $this->_fieldPrefix . "key='$key'";
+
+        if (!empty($except)) {
+            $where .= 'AND ' . $this->_fieldPrefix . "key!='$except'";
+        }
+
+        return $this->count($where);
+    }
 }

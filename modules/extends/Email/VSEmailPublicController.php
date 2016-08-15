@@ -21,7 +21,7 @@ class VSEmailPublicController extends VSControllerPublic
         $listErrors = $this->validate->getErrors($this);
 
         if ($this->model->checkExistEmail($this->request->post('email'))) {
-            $listErrors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
+            $listErrors[] = $this->lang->t('email_error_email_duplicated', 'Email này đã được sử dụng.');
         }
 
         if (!empty($listErrors)) {

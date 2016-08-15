@@ -68,36 +68,37 @@ class VSLabelBackendController extends VSControllerBackend
         $moduleName = trim($this->request->vs(0), "/");
         $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
         $list       = $this->model->getModuleLabels($moduleName);
+        $listErrors = $this->validate->getErrors($this);
 
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $item = $this->model->getEntity($this->request->post());
-            $this->view->render('Label/index', array(
-                'data'   => $item,
-                'list'   => $list,
-                'module' => $module,
-            ));
-            return;
+        if ($this->model->checkExistKey($this->request->post('key'))) {
+            $listErrors[] = $this->lang->t('label_key_error_duplicated', 'Khóa này đã được sử dụng.');
         }
 
-        if (!VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
-            $labelRoot                = reset($list);
-            $data['labels_parent_id'] = $labelRoot->getId();
+        if (empty($listErrors)) {
+            if (!VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
+                $labelRoot                = reset($list);
+                $data['labels_parent_id'] = $labelRoot->getId();
+            }
+
+            try {
+                $id = $this->model->add($data);
+            } catch (VSException $e) {
+                $listErrors[] = $e->message();
+            }
         }
 
-        try {
-            $id  = $this->model->add($data);
+        if (empty($listErrors)) {
             $msg = sprintf($this->lang->t('label_add_success', "Thêm %s mới thành công!"), $module->getName());
             $this->setMessage($msg);
             VSRedirect::to($moduleName . '/index');
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->render($moduleName . '/index', array(
-                'data'   => $this->model->getEntity($data),
-                'list'   => $list,
-                'module' => $module,
-            ));
         }
+
+        $this->setErrors($listErrors);
+        $this->view->render($moduleName . '/index', array(
+            'data'   => $this->model->getEntity($this->request->post()),
+            'list'   => $list,
+            'module' => $module,
+        ));
     }
 
     public function edit()
@@ -132,39 +133,55 @@ class VSLabelBackendController extends VSControllerBackend
         $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
         $list       = $this->model->getModuleLabels($moduleName);
 
-        $data = $this->validate->run($this->request->post(), array(
-            'labels_title'     => 'required',
-            'labels_parent_id' => 'required',
-        ));
+        $arrValidate = array(
+            'labels_id' => 'required',
+            'labels_title' => 'required'
+        );
 
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('Label/index', array(
-                'data'   => $this->model->getEntity($this->request->post()),
-                'list'   => $list,
-                'edit'   => true,
-                'module' => $module,
-            ));
-            return;
+        if (VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
+            $arrValidate['labels_parent_id'] = 'required';
         }
 
-        $id    = $data['labels_id'];
-        $title = $data['labels_title'];
+        $data = $this->validate->run(VSRequest::post(), $arrValidate);
+        $listErrors = $this->validate->getErrors($this);
 
-        try {
-            $this->model->edit($id, $data);
-            $msg = sprintf($this->lang->t('label_edit_success', "%s %s (#%d) được cập nhật thành công!"), $module->getName(), $title, $id);
+        if (empty($listErrors)) {
+            try {
+                $label = $this->model->getItem($data['labels_id']);
+            } catch (VSException $e) {
+                $listErrors[] = $e->message();
+            }
+        }
+
+        if (empty($listErrors)) {
+            if ($this->model->checkExistKey(VSRequest::post('key')), $label->getKey()) {
+                $listErrors[] = $this->lang->t('label_key_error_duplicated', 'Khóa này đã được sử dụng.');
+            }
+        }
+
+        if (empty($listErrors)) {
+            $title = $data['labels_title'];
+
+            try {
+                $this->model->edit($label->getId(), $data);
+            } catch (VSException $e) {
+                $listErrors[] = $e->message();
+            }
+        }
+
+        if (empty($listErrors)) {
+            $msg = sprintf($this->lang->t('label_edit_success', "%s %s (#%d) được cập nhật thành công!"), $module->getName(), $title, $label->getId());
             $this->setMessage($msg);
             VSRedirect::to($moduleName . '/index');
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->render('Label/index', array(
-                'data'   => $data,
-                'list'   => $list,
-                'edit'   => true,
-                'module' => $module,
-            ));
         }
+
+        $this->setErrors($listErrors);
+        $this->view->render('Label/index', array(
+            'data'   => $this->model->getEntity($this->request->post()),
+            'list'   => $list,
+            'edit'   => true,
+            'module' => $module,
+        ));
     }
 
     public function labelItem()

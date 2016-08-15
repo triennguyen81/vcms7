@@ -42,6 +42,12 @@ class VSEmailModel extends VSModelBackend
         return $data;
     }
 
+    /**
+     * check email exist in database
+     * @param  string $email  email need check
+     * @param  string $except check any email except this email
+     * @return int return amount of email in database
+     */
     public function checkExistEmail($email = '', $except = '')
     {
         if (empty($email)) {
