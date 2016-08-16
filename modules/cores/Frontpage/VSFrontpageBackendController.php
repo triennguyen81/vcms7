@@ -34,7 +34,7 @@ class VSFrontpageBackendController extends VSControllerBackend
 
     public function index()
     {
-        VSRedirect::to('admin');
+        VSRedirect::to(VSSetting::s('admin_home_page_url', 'admin'));
         //$this->view->make();
         /*$countModule = VSModule::getInstance()->getCountAll();
     $countUserAdmin = VSAdmin::getInstance()->getCountAll();

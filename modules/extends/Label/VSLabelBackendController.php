@@ -134,15 +134,15 @@ class VSLabelBackendController extends VSControllerBackend
         $list       = $this->model->getModuleLabels($moduleName);
 
         $arrValidate = array(
-            'labels_id' => 'required',
-            'labels_title' => 'required'
+            'labels_id'    => 'required',
+            'labels_title' => 'required',
         );
 
         if (VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
             $arrValidate['labels_parent_id'] = 'required';
         }
 
-        $data = $this->validate->run(VSRequest::post(), $arrValidate);
+        $data       = $this->validate->run(VSRequest::post(), $arrValidate);
         $listErrors = $this->validate->getErrors($this);
 
         if (empty($listErrors)) {
@@ -154,7 +154,7 @@ class VSLabelBackendController extends VSControllerBackend
         }
 
         if (empty($listErrors)) {
-            if ($this->model->checkExistKey(VSRequest::post('key')), $label->getKey()) {
+            if ($this->model->checkExistKey(VSRequest::post('key'), $label->getKey())) {
                 $listErrors[] = $this->lang->t('label_key_error_duplicated', 'Khóa này đã được sử dụng.');
             }
         }
