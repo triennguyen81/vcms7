@@ -61,7 +61,7 @@
                     </p>
                     {% if data.getUrl and SETTING.s(REQUEST.vs(0) ~ '_show_video', 1) %}
                         <video controls>
-                            <source src="{{ data.getUrl }}" type="video/{{ data.getUrlExt }}">
+                            <source src="{{ data.getUrl }}" type="video/{{ STRING.getLast(data.getData('video'), '.') }}">
                             {% lang banner_browser_not_support = 'Trình duyệt của bạn không hỗ trợ HTML video.' %}
                         </video>
                     {% endif %}

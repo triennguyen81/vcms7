@@ -149,6 +149,31 @@
                     {% set listFiles = listArticleDocs %}
                     {% include 'File/data.tpl' %}
                 {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_url', 0) %}
+                    <div class="form-group">
+                        <label>{{ LANG.t(REQUEST.vs(0) ~ '_url', 'Link URL') }}</label>
+                        <div class="input-group">
+                            <input id="banner_{{ data.getId }}" type="text" name="articledata_video" value="{{ data.getData('video') }}" class="form-control">
+                            <span class="input-group-btn">
+                                <a href="{{ REQUEST.r }}file/index/&call-from=setting&type={{ SETTING.s(REQUEST.vs(0) ~ '_url_file_type', 'video') }}&setting=banner_{{ data.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+                                    <i class="fa fa-file-video-o"></i>
+                                </a>
+                            </span>
+                        </div>
+                        <p class="help-block">
+                            {{ LANG.t(REQUEST.vs(0) ~ '_url_helper', 'Chọn file video từ danh sách hoặc nhập link url của video') }}
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_file_' ~ fileType ~  '_show_extension_allow', 1) %}
+                                <br/>{% lang file_data_extension_allow = 'Định dạng file cho phép:' %} <small class="label label-info">{{ SETTING.s('file_' ~ SETTING.s(REQUEST.vs(0) ~ '_url_file_type', 'video') ~ '_extension_allow') }}</small>
+                            {% endif %}
+                        </p>
+                        {% if data.getUrl and SETTING.s(REQUEST.vs(0) ~ '_show_video', 1) %}
+                            <video controls>
+                                <source src="{{ data.getData('video') }}" type="video/{{ STRING.getLast(data.getData('video'), '.') }}">
+                                {% lang banner_browser_not_support = 'Trình duyệt của bạn không hỗ trợ HTML video.' %}
+                            </video>
+                        {% endif %}
+                    </div>
+                {% endif %}
             </div>
         </div><!-- /.box-body -->
         {% if data.getId %}<input type="hidden" id="articles_id" name="articles_id" value="{{ data.getId }}" />{% endif %}
