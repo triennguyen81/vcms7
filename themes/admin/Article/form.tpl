@@ -7,7 +7,9 @@
     }
 </style>
 {% endblock %}
-{% block header %}{% lang article_header = 'Quản lý Bài viết' %}{% endblock %}
+{% block header %}
+    {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Bài viết') }}
+{% endblock %}
 {% block body %}
 <div class="col-md-12">
     <!-- Default box -->
@@ -133,13 +135,6 @@
                 {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 1) %}
                     {% taginput articles_tags = data.getId %}
                 {% endif %}
-                <div class="form-group">
-                    <label>{% lang article_status = 'Trạng thái' %}</label>
-                    <div class="checkbox">
-                        <input type="hidden" name="articles_status" value="0">
-                        <input type="checkbox" id="articles_status" name="articles_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
-                    </div>
-                </div>
                 {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                     {% include 'File/data.tpl' %}
                 {% endif %}
@@ -166,14 +161,25 @@
                                 <br/>{% lang file_data_extension_allow = 'Định dạng file cho phép:' %} <small class="label label-info">{{ SETTING.s('file_' ~ SETTING.s(REQUEST.vs(0) ~ '_url_file_type', 'video') ~ '_extension_allow') }}</small>
                             {% endif %}
                         </p>
-                        {% if data.getUrl and SETTING.s(REQUEST.vs(0) ~ '_show_video', 1) %}
-                            <video controls>
-                                <source src="{{ data.getData('video') }}" type="video/{{ STRING.getLast(data.getData('video'), '.') }}">
-                                {% lang banner_browser_not_support = 'Trình duyệt của bạn không hỗ trợ HTML video.' %}
-                            </video>
+                        {% if data.getData('video') and SETTING.s(REQUEST.vs(0) ~ '_show_video', 1) %}
+                            {% if 'youtube' in data.getData('video') %}
+                                <iframe src="https://www.youtube.com/embed/{{ STRING.getLast(data.getData('video'), '=') }}" frameborder="0" allowfullscreen></iframe>
+                            {% else %}
+                                <video controls>
+                                    <source src="{{ data.getData('video') }}" type="video/{{ STRING.getLast(data.getData('video'), '.') }}">
+                                    {% lang banner_browser_not_support = 'Trình duyệt của bạn không hỗ trợ HTML video.' %}
+                                </video>
+                            {% endif %}
                         {% endif %}
                     </div>
                 {% endif %}
+                <div class="form-group">
+                    <label>{% lang article_status = 'Trạng thái' %}</label>
+                    <div class="checkbox">
+                        <input type="hidden" name="articles_status" value="0">
+                        <input type="checkbox" id="articles_status" name="articles_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
+                    </div>
+                </div>
             </div>
         </div><!-- /.box-body -->
         {% if data.getId %}<input type="hidden" id="articles_id" name="articles_id" value="{{ data.getId }}" />{% endif %}

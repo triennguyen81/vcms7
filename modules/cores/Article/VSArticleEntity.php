@@ -8,6 +8,21 @@ class VSArticleEntity extends VSEntity
     private static $__instance = null;
     protected $_lang;
     private $__tagNames = array();
+    private $__data     = array();
+
+    public function addData($key, $value)
+    {
+        $this->__data[$key] = $value;
+    }
+
+    public function getData($key)
+    {
+        if (isset($this->__data[$key])) {
+            return $this->__data[$key];
+        }
+
+        return '';
+    }
 
     public function unixTime()
     {
@@ -78,4 +93,3 @@ class VSArticleEntity extends VSEntity
         return !empty($arr[0]) ? $arr[0] : '';
     }
 }
-

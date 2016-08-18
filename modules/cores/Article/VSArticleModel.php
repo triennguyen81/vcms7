@@ -377,6 +377,19 @@ class VSArticleModel extends VSModelBackend
             $this->items[$item->getId()] = $articles[$item->getId()] = $item;
         }
 
+        // Add data extension
+        if (!empty($articles)) {
+            $sql = 'SELECT * FROM `' . $this->_dataTableName . '` ' .
+            'WHERE ' . $this->_dataFieldPrefix . 'articles_id IN (' . implode(',', array_keys($articles)) . ')';
+            $result = $this->query($sql);
+
+            foreach ($result as $v) {
+                $item = $articles[$v[$this->_dataFieldPrefix . 'articles_id']];
+                $item->addData($v[$this->_dataFieldPrefix . 'key'], $v[$this->_dataFieldPrefix . 'value']);
+                $this->_items[$item->getId()] = $articles[$item->getId()] = $item;
+            }
+        }
+
         $categoryObjectModel->addCategoriesToItems($articles, $categories);
 
         return $articles;
@@ -400,18 +413,18 @@ class VSArticleModel extends VSModelBackend
         "WHERE co." . $this->_coPrefix . "categories_id=" . intval($id) . ' ' .
         'ORDER BY a.' . $this->_fieldPrefix . 'order DESC,a.' . $this->_fieldPrefix . 'published_at DESC';
 
-        $data = $this->getPagingByCustomSQL($sql);
-
+        $data     = $this->getPagingByCustomSQL($sql);
         $articles = array();
+
         foreach ($data as $k => $v) {
-            $item                     = clone $this->_entity->init($v);
-            $articles[$item->getId()] = $item;
+            $this->_items[$item->getId()] = $articles[$item->getId()] = clone $this->_entity->init($v);
         }
 
         $categoryObjectModel->addCategoriesToItems($articles, $categories);
 
         return $articles;
     }
+
     public function getItemByObject($requestModule = array(), $limit = 1)
     {
         $virtual = array();
@@ -434,10 +447,28 @@ class VSArticleModel extends VSModelBackend
         }
         return $articles;
     }
-    public function insertView($id)
-    {
 
-        $sql    = "UPDATE vcms_articles SET `articles_view`=`articles_view` + 1 where `articles_id`=" . $id;
-        $result = $this->query($sql);
+    /**
+     * GetItem
+     * @param  integer $itemId
+     * @param boolean $reload reload item (query db) or get it from cache
+     * @return object return Entity object
+     */
+    public function getItem($itemId = 0, $reload = false)
+    {
+        // Add data extension
+        if ($article = parent::getItem($itemId, $reload)) {
+            $result = $this->get(
+                array(),
+                array($this->_dataFieldPrefix . 'articles_id' => $article->getId()),
+                '', $this->_dataTableName
+            );
+
+            foreach ($result as $v) {
+                $article->addData($v[$this->_dataFieldPrefix . 'key'], $v[$this->_dataFieldPrefix . 'value']);
+            }
+        }
+
+        return $article;
     }
 }
