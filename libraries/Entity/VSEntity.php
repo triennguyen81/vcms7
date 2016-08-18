@@ -9,21 +9,48 @@
  * @category Library
  * @package Entity
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
- * @copyright 2004-2016 VCMS GroupGroup
- * @version 1.0
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.1
  */
 
 class VSEntity
 {
+    /**
+     * Entity id
+     * @var integer
+     */
     protected $_id               = null;
+    /**
+     * Module name that entity belong to, just for identify module
+     * @var string
+     */
     private $__moduleName        = "";
-    protected $_multipleCategory = false;
-    protected $_categoryIds      = array();
-    protected $_categories       = array();
+    /**
+     * Flag to indentify if entity belong to multiple or single parent
+     * @var boolean
+     */
+    protected $_multipleParents = false;
+    /**
+     * List of parent ids that entity belong to
+     * @var array
+     */
+    protected $_parentIds      = array();
+    /**
+     * List of parents that entity belong to, store instance of VSEntity
+     * @var array
+     */
+    protected $_parents       = array();
 
     private static $__instance = null;
+    /**
+     * Store value/data of entity's properties
+     * @var array
+     */
     private $__vars            = array();
-
+    /**
+     * Database field prefix
+     * @var string
+     */
     private $__fieldPrefix = "";
 
     /**
@@ -51,76 +78,109 @@ class VSEntity
     }
 
     /**
-     * Check if entity is in category.
-     * @param  integer $categoryId - Id of category to check.
+     * Check if entity is child of a parent.
+     * @param  integer $id - Id of parent to check.
      * @return boolean
      */
-    public function isInCategory($categoryId = 0)
+    public function childOf($id = 0)
     {
-        if (in_array($categoryId, $this->_categoryIds)) {
+        if (in_array($id, $this->_parentIds)) {
             return true;
         }
 
         return false;
     }
 
-    public function addCategory($category)
+    /**
+     * Add an object as parent of this entity.
+     * @param  VSEntity $parent - Object to add as parent.
+     */
+    public function addParent(VSEntity $parent)
     {
-        if (empty($category)) {
+        if (empty($parent)) {
             return;
         }
 
-        $this->_categories[$category->getId()] = $category;
-        $this->_categoryIds[]                  = $category->getId();
+        $this->_parents[$parent->getId()] = $parent;
+        $this->_parentIds[]                  = $parent->getId();
     }
 
-    public function addCategories($categories = array())
+    /**
+     * Add multiple objects as this entity's parents.
+     * @param  array $parents - List of VSEntity objects.
+     */
+    public function addParents($parents = array())
     {
-        if (!$this->_multipleCategory || !is_array($categories)) {
+        if (!$this->_multipleParents || !is_array($parents)) {
+            return false;
+        }
+
+        $this->_parents  = $parents + $this->_parents;
+        $this->_parentIds = array_keys($parents) + $this->_parentIds;
+        return true;
+    }
+
+    /**
+     * Get id of first parent.
+     * @return integer - Id of first parent.
+     */
+    public function firstParentId()
+    {
+        if (!$this->_multipleParents || empty($this->_parentIds)) {
             return;
         }
 
-        $this->_categories  = $categories + $this->_categories;
-        $this->_categoryIds = array_merge(array_keys($categories), $this->_categoryIds);
+        return reset($this->_parentIds);
     }
 
-    public function getFirstCategoryId()
+    /**
+     * Get id of last parent.
+     * @return integer - Id of last parent.
+     */
+    public function lastParentId()
     {
-        if (!$this->_multipleCategory || empty($this->_categoryIds)) {
+        if (!$this->_multipleParents || empty($this->_parentIds)) {
             return;
         }
 
-        return reset($this->_categoryIds);
+        return end($this->_parentIds);
     }
 
-    public function getLastCategoryId()
-    {
-        if (!$this->_multipleCategory || empty($this->_categoryIds)) {
-            return;
-        }
-
-        return end($this->_categoryIds);
-    }
-
+    /**
+     * Add ids of parents.
+     * @param  array $ids - List of parents' ids.
+     */
     public function addCategoryIds($ids = array())
     {
-        if (!$this->_multipleCategory || !is_array($ids)) {
+        if (!$this->_multipleParents || !is_array($ids)) {
             return;
         }
 
-        $this->_categoryIds = array_merge($ids, $this->_categoryIds);
+        $this->_parentIds = $ids + $this->_parentIds;
     }
 
-    public function hasMultipleCategories()
+    /**
+     * Check if entity has multiple parents.
+     * @return boolean
+     */
+    public function hasParents()
     {
-        return $this->_multipleCategory;
+        return $this->_multipleParents;
     }
 
-    public function setModuleName($name)
+    /**
+     * Set module name that this entity belong to.
+     * @param  string $name - Module name.
+     */
+    public function setModuleName($name = "")
     {
         $this->__moduleName = $name;
     }
 
+    /**
+     * Get name of module that this entity belong to.
+     * @return string - Name of module.
+     */
     public function getModuleName()
     {
         return $this->__moduleName;
@@ -142,9 +202,9 @@ class VSEntity
     }
 
     /**
-     * Get public real path of entity
-     * @return string - The public real path of entity.
-     * @author BabyWolf (Tony Nguyen)
+     * Get public real path of entity, format of path is usually
+     * modulename/detail/id
+     * @return string
      */
     public function getRealPath()
     {
@@ -153,14 +213,18 @@ class VSEntity
         // Identify module name
         $moduleName = "";
         if (defined('VS_ADMIN')) {
+            // In back-end application, module name is identified as
+            // virtual module if it's in virtual application
             if (VSVirtual::getInstance()->isInVirtualApp()) {
                 $moduleName = VSVirtual::getInstance()->getModuleName();
             }
         } elseif ($this->hasField('virtual')) {
+            // In front-end application, module name identify as virtual field
             $moduleName = $this->getVirtual();
         }
 
         if (empty($moduleName)) {
+            // Module name is empty? Then it should be real module
             $moduleName = $this->getModuleName();
         }
 
@@ -169,52 +233,93 @@ class VSEntity
         return $realPath;
     }
 
+    /**
+     * Get slug of this entity, it's path to view this entity presentation
+     * @param  boolean $returnModuleSlug - Wheter to return module slug if this
+     * entity doesn't have alias.
+     * @return mixed - If $returnModuleSlug is true, then always return string.
+     * Else, return slug string or false if entity has no alias.
+     * @see VSPath::getItemSlug()
+     */
     public function getItemSlug($returnModuleSlug = true)
     {
         return VSPath::getInstance()->getItemSlug($this, $returnModuleSlug);
     }
 
+    /**
+     * Set the module name.
+     * @param  string $moduleName
+     */
     private function __setModuleName($moduleName = "")
     {
         $this->__moduleName = $moduleName;
     }
 
+    /**
+     * Set field prefix of data schema.
+     * @param  string $fieldPrefix
+     */
     private function __setFieldPrefix($fieldPrefix = '')
     {
         $this->__fieldPrefix = $fieldPrefix;
     }
 
+    /**
+     * Set properties of this entity. Using for calling magic method of this entity.
+     * @param  array $properties
+     */
     private function __setProperties($properties = array())
     {
         $this->__properties = $properties;
     }
 
+    /**
+     * Set columns of this entity. Just for data mapping.
+     * @param  array $columns
+     */
     private function __setColumns($columns = array())
     {
         $this->__columns = $columns;
     }
 
+    /**
+     * Get id of this entity.
+     * @return integer
+     */
     public function getId()
     {
         return $this->_id;
     }
 
-    public function setId($value)
+    /**
+     * Set this entity id.
+     * @param  integer $value
+     */
+    public function setId($value = 0)
     {
         $this->_id = (int) $value;
     }
 
+    /**
+     * Just php magic method.
+     * @param  string $method - Name of called method.
+     * @param  array $args   - List of arguments.
+     * @return mixed
+     */
     public function __call($method, $args)
     {
-        return $this->processCall($method, $args);
+        return $this->__processCall($method, $args);
     }
 
-    public function processCall($method, $args)
+    private function __processCall($method, $args)
     {
         $property = substr($method, 3);
         // Identify the declared property in child class
         $propertyName = '_' . lcfirst($property);
 
+        /**
+         * Method to get value of entity's property.
+         */
         if (substr($method, 0, 3) == 'get') {
             // Priority setting to declared property in child class
             if (isset($this->$propertyName)) {
@@ -227,7 +332,11 @@ class VSEntity
 
             return $this->__vars[$property];
         }
+        /**
+         * Method to set value of entity's property.
+         */
         if (substr($method, 0, 3) == 'set') {
+            // Priority setting to declared property in child class
             if (isset($this->$propertyName)) {
                 if ($this->__properties[$property] == 'number') {
                     $this->$propertyName = intval($args[0]);
@@ -416,8 +525,8 @@ class VSEntity
         $moduleName = VSModule::parse($callerClass);
         $entity->__setModuleName($moduleName);
 
-        if ($object->hasMultipleCategories()) {
-            $entity->_multipleCategory = true;
+        if ($object->entityHasParents()) {
+            $entity->_multipleParents = true;
         }
 
         return $entity;

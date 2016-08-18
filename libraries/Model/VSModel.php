@@ -1,8 +1,13 @@
 <?php
 /**
  * Class VSModel
+ * This is model library class in MVC.
+ * @category Library
+ * @package Model
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSModel
 {
     private static $__instance = null;
@@ -24,7 +29,7 @@ class VSModel
      * Flag to auto process multiple categories.
      * @var boolean
      */
-    protected $_multipleCategory = false;
+    protected $_entityHasParents = false;
     /**
      * Flag to prevent commit of some inside process.
      * @var boolean
@@ -46,12 +51,12 @@ class VSModel
     }
 
     /**
-     * Check if model support multiple categories
+     * Check if entity of this model has multiple parents
      * @return boolean.
      */
-    public function hasMultipleCategories()
+    public function entityHasParents()
     {
-        return $this->_multipleCategory;
+        return $this->_entityHasParents;
     }
 
     public function getPagingElements()
@@ -118,11 +123,11 @@ class VSModel
 
         $item = clone $this->_entity->init(current($itemData));
 
-        if ($this->_multipleCategory) {
+        if ($this->_entityHasParents) {
             $categoryModel = VSModel::getInstance()->load('Category');
             $categories    = $categoryModel->getItemCategories($this, $item->getId());
 
-            $item->addCategories($categories);
+            $item->addParents($categories);
         }
 
         $this->_items[$item->getId()] = $item;
@@ -139,11 +144,11 @@ class VSModel
     {
         $item = clone $this->_entity->init($data);
 
-        if ($this->_multipleCategory) {
+        if ($this->_entityHasParents) {
             $categoryModel = VSModel::getInstance()->load('Category');
             $categories    = $categoryModel->getItemCategories($this, $item->getId());
 
-            $item->addCategories($categories);
+            $item->addParents($categories);
         }
 
         return $this->_items[$item->getId()] = $item;
@@ -303,7 +308,7 @@ class VSModel
         $this->_pagingElements = $paging->build($totalRow, $pageSize);
 
         $result = $this->get($columns, $where, $sql);
-        
+
         return $result;
     }
 

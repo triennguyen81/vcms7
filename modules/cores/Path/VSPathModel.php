@@ -141,8 +141,8 @@ class VSPathModel extends VSPath
      */
     private function __getCategorySlug($entity)
     {
-        if ($entity->hasMultipleCategories()) {
-            $categoryId = $entity->getLastCategoryId();
+        if ($entity->hasParents()) {
+            $categoryId = $entity->lastParentId();
         } else {
             if (!$entity->hasField('categories_id')) {
                 return;

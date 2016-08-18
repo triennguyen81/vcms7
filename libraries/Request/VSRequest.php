@@ -1084,6 +1084,15 @@ class VSRequest implements VSInterfaceLibrary
         return $var;
     }
 
+    public static function rest($api = "", $data = array()) {
+        // Build rest url
+        $url = VS_REST_URL.$api.DS;
+        $data['secure'] = VSSetting::s("rest_secure_code","");
+        $data['website'] = BASE_URL;
+        
+        return self::doPost($data,$url);
+    }
+
     public static function doPost($data, $url)
     {
         $response = Requests::post($url, array(), $data);

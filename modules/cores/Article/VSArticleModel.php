@@ -14,7 +14,7 @@ class VSArticleModel extends VSModelBackend
     protected $_coPrefix = "categories_objects_";
 
     private $__lang;
-    protected $_multipleCategory = true;
+    protected $_entityHasParents = true;
 
     /**
      * Overwite edit method of parent.
