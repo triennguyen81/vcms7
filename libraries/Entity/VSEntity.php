@@ -150,7 +150,7 @@ class VSEntity
      * Add ids of parents.
      * @param  array $ids - List of parents' ids.
      */
-    public function addCategoryIds($ids = array())
+    public function addParentIds($ids = array())
     {
         if (!$this->_multipleParents || !is_array($ids)) {
             return;
