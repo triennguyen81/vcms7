@@ -214,6 +214,28 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         return $data;
     }
 
+    public function getAllGroupByObject($objectType, $listItemIds)
+    {
+        if (empty($listItemIds)) {
+            return array();
+        }
+
+        $selectQuery = 'SELECT ' . $this->_tableName . '.*,' . $this->__getStringDataFields() . ' FROM ' . $this->_tableName
+        . ' LEFT JOIN ' . $this->_dataTableName . ' ON ' . $this->__getJoinOn()
+        . ' WHERE ' . $this->_dataFieldPrefix . 'object_type=\'' . $this->__filterObjectType($objectType) . '\''
+        . ' AND ' . $this->_dataFieldPrefix . 'item_id IN (' . implode(',', $listItemIds) . ')'
+        . ' ORDER BY ' . $this->_dataFieldPrefix . 'order DESC';
+
+        $list = $this->query($selectQuery);
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $data[$v[$this->_dataFieldPrefix . 'item_id']][] = clone $this->_entity->init($v, $this->_dataFieldPrefix);
+        }
+
+        return $data;
+    }
+
     public function getByExt($cateId, $listExts)
     {
         $orList = array();

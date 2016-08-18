@@ -6,6 +6,7 @@
 class VSEmailBackendController extends VSControllerBackend
 {
     private static $__instance = null;
+
     /**
      * getInstance
      * @return $instance
@@ -23,14 +24,16 @@ class VSEmailBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
+
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), $link);
     }
 
     public function index()
     {
-        // $listCategory = $this->modelCategory->getModuleCategories($this);
         $this->view->make(array(
-            'items' => $this->model->getAll(),
-            // 'listCategory' => $listCategory,
+            'items'  => $this->model->getAll(),
+            'paging' => $this->model->getPagingElements(),
         ));
     }
     public function create()
@@ -109,9 +112,10 @@ class VSEmailBackendController extends VSControllerBackend
 
         VSRedirect::to(VSRequest::vs(0));
     }
-    public function creatExcel()
+
+    public function export()
     {
-        $emails = $this->model->getAll();
+        $emails = $this->model->getAll(false);
         VSFile::downloadExcel($emails);
     }
 }

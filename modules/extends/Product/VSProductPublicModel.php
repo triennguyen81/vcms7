@@ -90,27 +90,34 @@ class VSProductPublicModel extends VSModelPublic
         'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ')';
     }
 
-    public function getProductByLabel($object, $key, $limit = 8)
+    /**
+     * get products by label
+     * @param  integer  $labelId label id
+     * @param  integer $limit   limit product will return
+     * @return array array of object product entity
+     */
+    public function getByLabel($labelId, $limit = 8)
     {
-        $listLabel = $this->__labelModel->getObjectIds($object, array($key));
+        $listLabel = $this->__labelModel->getObjectIds($this, array($labelId));
 
         if (empty($listLabel)) {
             return array();
         }
 
-        $sqlString = "SELECT * FROM " . $this->_tableName . " AS co " .
-        "WHERE co." . $this->_fieldPrefix . "id IN (" . implode(",", $listLabel) . ") " .
-            "ORDER BY {$this->_fieldPrefix}order,{$this->_primaryKey} DESC " .
-            "LIMIT 0, $limit ";
-        $results = $this->query($sqlString);
+        $sqlString = 'SELECT * FROM ' . $this->_tableName . ' AS co ' .
+        'WHERE co.' . $this->_fieldPrefix . 'id IN (' . implode(',', $listLabel) . ') ' .
+        'ORDER BY ' . $this->_fieldPrefix . 'order,' . $this->_primaryKey . ' DESC LIMIT 0, ' . $limit;
 
-        $products = array();
-        foreach ($results as $data) {
-            $data                     = clone $this->_entity->init($data);
-            $products[$data->getId()] = $data;
+        $list = $this->query($sqlString);
+        $data = array();
+
+        foreach ($list as $v) {
+            $item                         = clone $this->_entity->init($v);
+            $this->_items[$item->getId()] = $item;
+            $data[$item->getId()]         = $item;
         }
 
-        return $products;
+        return $data;
     }
 
     public function getByObject($object, $itemId)

@@ -43,12 +43,12 @@ class VSLabelInstall extends VSInstaller implements VSInstallerInterface
          */
         $this->_installerData->setVersion("1.0")
             ->addTable('labels')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của Danh mục')
-            ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Danh mục trái')
-            ->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('Danh mục phải')
-            ->addColumn('key')->setVarchar(32)->addComment('Khóa Danh mục')
-            ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên Danh mục')
-            ->addColumn('intro')->setVarchar(1024)->addComment('Intro Danh mục')
+            ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của Nhãn')
+            ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('Nhãn trái')
+            ->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('Nhãn phải')
+            ->addColumn('key')->setVarchar(32)->addComment('Khóa Nhãn')
+            ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tiêu đề Nhãn')
+            ->addColumn('intro')->setVarchar(1024)->addComment('Intro Nhãn')
             ->addStatus()
             ->addIndex(array('parent_id', 'left', 'right'))
             ->addIndex('title')->fullText()
@@ -64,7 +64,8 @@ class VSLabelInstall extends VSInstaller implements VSInstallerInterface
         parent::_init();
     }
 
-    public function createData() {
+    public function createData()
+    {
 
     }
 }

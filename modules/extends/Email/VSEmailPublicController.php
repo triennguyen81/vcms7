@@ -14,19 +14,30 @@ class VSEmailPublicController extends VSControllerPublic
 
     public function postIndex()
     {
-
         $postData = $this->validate->run($this->request->post(), array(
             'emails_email' => 'required|valid_email',
-        ), false);
-        $postData = $this->model->validate($postData['emails_email']);
-        if (empty($postData)) {
-            VSRedirect::to("/");
+        ));
+
+        $listErrors = $this->validate->getErrors($this);
+
+        if ($this->model->checkExistEmail($this->request->post('email'))) {
+            $listErrors[] = $this->lang->t('email_error_email_duplicated', 'Email này đã được sử dụng.');
         }
+
+        if (!empty($listErrors)) {
+            $this->setErrors($listErrors);
+            VSRedirect::to(VSRequest::referrer());
+        }
+
         try {
             $this->model->add($postData);
         } catch (VSException $e) {
+            VSDebug::logError($e->message());
+            $this->setErrors($this->lang->t('email_add_fail', 'Đăng ký email nhận tin thất bại.'));
             return;
         }
-        VSRedirect::to("/");
+
+        $this->setMessage($this->lang->t('email_add_success', 'Đăng ký email nhận tin thành công.'));
+        VSRedirect::to(VSRequest::referrer());
     }
 }

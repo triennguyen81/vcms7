@@ -7,7 +7,9 @@
     }
 </style>
 {% endblock %}
-{% block header %}{% lang article_header = 'Quản lý Bài viết' %}{% endblock %}
+{% block header %}
+    {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Bài viết') }}
+{% endblock %}
 {% block body %}
 <div class="col-md-12">
     <!-- Default box -->
@@ -74,12 +76,14 @@
                         </select>
                     </div>
                 {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_content', 1) %}
                 <div class="row">
                     <div class="col-md-12 form-group">
                         <label for="articles_content">{% lang article_content = 'Nội dung' %}</label>
                         <textarea rows="3" class="form-control vcms-rte" id="articles_content" name="articles_content" placeholder="">{{ data.getContent }}</textarea>
                     </div>
                 </div>
+                {% endif %}
             </div>
             <div class="col-md-3">
                 {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'published_at' %}
@@ -131,6 +135,44 @@
                 {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 1) %}
                     {% taginput articles_tags = data.getId %}
                 {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
+                    {% include 'File/data.tpl' %}
+                {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_docs', 0) %}
+                    {% set fileObjectType = 'article_docs' %}
+                    {% set fileSettingGroup = REQUEST.vs(0) ~ '_docs' %}
+                    {% set listFiles = listArticleDocs %}
+                    {% include 'File/data.tpl' %}
+                {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_url', 0) %}
+                    <div class="form-group">
+                        <label>{{ LANG.t(REQUEST.vs(0) ~ '_url', 'Link URL') }}</label>
+                        <div class="input-group">
+                            <input id="banner_{{ data.getId }}" type="text" name="articledata_video" value="{{ data.getData('video') }}" class="form-control">
+                            <span class="input-group-btn">
+                                <a href="{{ REQUEST.r }}file/index/&call-from=setting&type={{ SETTING.s(REQUEST.vs(0) ~ '_url_file_type', 'video') }}&setting=banner_{{ data.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+                                    <i class="fa fa-file-video-o"></i>
+                                </a>
+                            </span>
+                        </div>
+                        <p class="help-block">
+                            {{ LANG.t(REQUEST.vs(0) ~ '_url_helper', 'Chọn file video từ danh sách hoặc nhập link url của video') }}
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_file_' ~ fileType ~  '_show_extension_allow', 1) %}
+                                <br/>{% lang file_data_extension_allow = 'Định dạng file cho phép:' %} <small class="label label-info">{{ SETTING.s('file_' ~ SETTING.s(REQUEST.vs(0) ~ '_url_file_type', 'video') ~ '_extension_allow') }}</small>
+                            {% endif %}
+                        </p>
+                        {% if data.getData('video') and SETTING.s(REQUEST.vs(0) ~ '_show_video', 1) %}
+                            {% if 'youtube' in data.getData('video') %}
+                                <iframe src="https://www.youtube.com/embed/{{ STRING.getLast(data.getData('video'), '=') }}" frameborder="0" allowfullscreen></iframe>
+                            {% else %}
+                                <video controls>
+                                    <source src="{{ data.getData('video') }}" type="video/{{ STRING.getLast(data.getData('video'), '.') }}">
+                                    {% lang banner_browser_not_support = 'Trình duyệt của bạn không hỗ trợ HTML video.' %}
+                                </video>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                {% endif %}
                 <div class="form-group">
                     <label>{% lang article_status = 'Trạng thái' %}</label>
                     <div class="checkbox">
@@ -138,11 +180,6 @@
                         <input type="checkbox" id="articles_status" name="articles_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang article_active = 'Kích hoạt' %}
                     </div>
                 </div>
-                {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
-                    {% include 'File/data.tpl' %}
-                {% endif %}
-                {#<button type="submit" class="btn btn-primary">{% lang article_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang article_cancel = 'Bỏ qua' %}</button>#}
             </div>
         </div><!-- /.box-body -->
         {% if data.getId %}<input type="hidden" id="articles_id" name="articles_id" value="{{ data.getId }}" />{% endif %}

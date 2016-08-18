@@ -191,4 +191,65 @@ class VSLabelPublicModel extends VSBinaryTree
 
         return $labels;
     }
+
+    /**
+     * get descendants of label with key
+     * @param  string $key key of label
+     * @return array return array object label entity
+     */
+    public function getDescendantsByKey($key = '')
+    {
+        if (empty($key)) {
+            return array();
+        }
+
+        $result = $this->first(
+            array($this->_primaryKey),
+            array($this->_fieldPrefix . 'key' => $key)
+        );
+
+        if (isset($result[$this->_primaryKey]) && !empty($result[$this->_primaryKey])) {
+            $levels = $this->_getLevels($result[$this->_primaryKey]);
+            $labels = array();
+
+            foreach ($levels as $id => $level) {
+                $node = $this->_items[$id];
+
+                if (!$this->_items[$node->getParentId()]->getStatus() || !$node->getStatus()) {
+                    $node->setStatus(0);
+                    continue;
+                }
+
+                $node->setLevel($level - 1);
+                $labels[$id] = $this->_items[$id];
+            }
+
+            return $labels;
+        }
+
+        return array();
+    }
+
+    /**
+     * get label by key
+     * @param  string $key key of label
+     * @return object return object entity lable if key exist, otherwise false
+     */
+    public function getByKey($key)
+    {
+        if (empty($key)) {
+            return false;
+        }
+
+        $result = $this->first(
+            array($this->_primaryKey),
+            array($this->_fieldPrefix . 'key' => $key)
+        );
+
+        if (isset($result[$this->_primaryKey])) {
+            return $this->getItem($result[$this->_primaryKey]);
+        }
+
+        return false;
+    }
 }

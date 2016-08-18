@@ -1,25 +1,52 @@
 {% extends 'layout.tpl' %}
-{% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_index_header',"Quản lý Email Thông Báo") }} {% endblock %}
+{% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_index_header',"Quản lý Email nhận tin") }} {% endblock %}
+
+{% block custom_css %}
+
+{% endblock custom_css %}
+
 {% block body %}
 <div class="col-md-12">
-    <form action="{{ MODULE_URL }}MultiUpdate" method="post">
+    <form action="{{ MODULE_URL }}MultiUpdate" method="post" id="form_multi_update_emails">
     <div class="box box-info">
+        <div class="box-header">
+            <i class="fa fa-bars text-light-blue"></i>
+            <h3 class="box-title">{% lang email_list = 'Danh sách email nhận tin' %}</h3>
+
+            <div class="pull-right">
+                <a href="{{ MODULE_URL }}export" class="btn btn-primary" title="{% lang email_export = 'Xuất file excel' %}">
+                    <i class="fa fa-file-excel-o"></i> {% lang email_export = 'Xuất danh sách ra file excel' %}
+                </a>
+            </div>
+        </div>
         <div class="box-body table-responsive no-padding">
-            <table class="table table-responsive table-hover table-striped">
+            <table id="list-emails" class="table table-responsive table-hover table-striped">
                 <tr>
                     <th style="width: 20px">
-                        <input id="chkAllContact" name="chkAll" class="minimal" type="checkbox">
+                        <input id="chkAllEmails" name="chkAll" class="minimal" type="checkbox">
                     </th>
+                    <th>{% lang email_name = 'Tên khách hàng' %}</th>
                     <th>{% lang global_email = 'Email' %}</th>
-                    <th>{% lang contact_status = 'Trạng thái' %}</th>
+                    <th>{% lang email_phone = 'Điện thoại' %}</th>
+                    <th>{% lang global_status = 'Trạng thái' %}</th>
                     <th style="width: 40px">{% lang global_delete = "Xoá" %}</th>
                 </tr>
                 {% for row in items %}
                     <tr>
                         <td>
-                            <input name="chkId[]" class="minimal chk_contact" type="checkbox" value="{{ type.getId }}">
+                            <input name="chkId[]" class="minimal chkEmail" type="checkbox" value="{{ type.getId }}">
+                        </td>
+                        <td>
+                            <a id="emails_name" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                {{ row.getName }}
+                            </a>
                         </td>
                         <td>{{ row.getEmail }}</td>
+                        <td>
+                            <a id="emails_phone" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getPhone }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                {{ row.getPhone }}
+                            </a>
+                        </td>
                         <td id="td-{{ row.getId }}">
                             <hasperm>
                             {% if row.getStatus %}
@@ -47,19 +74,14 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/confirm.tpl' %}
 {% include 'partials/setStatus.tpl' %}
+{% include 'partials/confirm.tpl' %}
+{% include 'partials/editable.tpl' %}
 <script type="text/javascript">
-initCheckAll('#form_multi_update_file', '#chkAllContact', '.chk_contact');
-</script>
-{% if view %}
-<script type="text/javascript">
-$('#frm-project').modal('show');
-</script>
-{% endif %}
-<script type="text/javascript">
-    $( "#edit_info" ).click(function() {
-       $('#frm-contact').modal('show');
-    });
+initCheckAll('#form_multi_update_emails', '#chkAllEmails', '.chkEmail');
+
+$(document).ready(function(){
+
+});
 </script>
 {% endblock custom_js %}

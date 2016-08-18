@@ -50,27 +50,34 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData
             ->setVersion("1.0")->addTable('articles')
-                ->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
-                ->addColumn('slug')->setVarchar(128)->addComment('Slug Bài viết')
-                ->addColumn('intro')->setVarchar(512)->addComment('Intro Bài viết')
-                ->addColumn('content')->setText()->addComment('Nội dung Bài viết')
-                ->addColumn('title_tag')->setVarchar(128)->addComment('Tag tiêu đề Bài viết')
-                ->addColumn('keyword')->setVarchar(255)->addComment('Từ khóa Bài viết')
-                ->addColumn('description')->setVarchar(1024)->addComment('Mô tả Bài viết')
-                ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
-                ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex('title')->fullText()
-                ->addIndex('slug')->unique()
+            ->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
+            ->addColumn('slug')->setVarchar(128)->addComment('Slug Bài viết')
+            ->addColumn('intro')->setVarchar(512)->addComment('Intro Bài viết')
+            ->addColumn('content')->setText()->addComment('Nội dung Bài viết')
+            ->addColumn('title_tag')->setVarchar(128)->addComment('Tag tiêu đề Bài viết')
+            ->addColumn('keyword')->setVarchar(255)->addComment('Từ khóa Bài viết')
+            ->addColumn('description')->setVarchar(1024)->addComment('Mô tả Bài viết')
+            ->addColumn('lang')->setVarchar(2)->addComment('Mã Ngôn ngữ')
+            ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ->addIndex('title')->fullText()
+            ->addIndex('slug')->unique()
 
             ->setVersion("1.1")->addTable('articles')
-                ->addColumn('published_at')->setDateTime()->notNull()
-                    ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian hiển thị')
-            // ->dropColumn('order','articles')
-                ->addColumn('author_id')->setInt(11)->unsigned()->addComment("Id người post")
+            ->addColumn('published_at')->setDateTime()->notNull()
+            ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian hiển thị')
+        // ->dropColumn('order','articles')
+            ->addColumn('author_id')->setInt(11)->unsigned()->addComment("Id người post")
             ->setVersion("1.2")->addTable('articles')
-                ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Bài viết')
-            ;
+            ->addColumn('order')->setInt(10)->defaultValue(0)->addComment('Thứ tự Bài viết')
+
+            ->setVersion('1.3')->addTable('article_data')
+            ->addColumn('articles_id')->setInt(11)->unsigned()->notNull()
+            ->addColumn('key')->setVarchar('50')->notNull()->addComment('Key của dữ liệu mở rộng')
+            ->addColumn('value')->setText()->addComment('Giá trị của dữ liệu mở rộng')
+            ->addIndex(array('articles_id', 'key'))->unique()
+            ->addForeignKey('articles_id', 'id', 'articles')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ;
         parent::_init();
     }
 

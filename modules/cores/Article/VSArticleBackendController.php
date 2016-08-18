@@ -119,6 +119,9 @@ class VSArticleBackendController extends VSControllerBackend
                 if ($listFileIds = $this->request->post('hd_file_article_ids')) {
                     VSFile::getInstance()->addData($listFileIds, 'article', $articleId);
                 }
+                if ($listFileIds = $this->request->post('hd_file_article_docs_ids')) {
+                    VSFile::getInstance()->addData($listFileIds, 'article_docs', $articleId);
+                }
             }
 
             $msg = $this->lang->t('article_add_success', "Thêm Bài viết mới thành công!");
@@ -239,6 +242,9 @@ class VSArticleBackendController extends VSControllerBackend
             if ($id) {
                 if ($listFileIds = $this->request->post('hd_file_article_ids')) {
                     VSFile::getInstance()->addData($listFileIds, 'article', $id);
+                }
+                if ($listFileIds = $this->request->post('hd_file_article_docs_ids')) {
+                    VSFile::getInstance()->addData($listFileIds, 'article_docs', $id);
                 }
 
                 if (VSModule::checkInstall('product')) {
