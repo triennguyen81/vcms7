@@ -79,6 +79,37 @@ class VSAttributeItemModel extends VSModelBackend
         return $data;
     }
 
+    public function getValuesByObject($object = '', $objectId = 0)
+    {
+        if (empty($object) || empty($objectId)) {
+            VSDebug::logError('Get attribute item values by object error: object or objectId is empty.');
+            return;
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $objectId   = intval($objectId);
+
+        $joinSql = 'SELECT ' . $this->_fieldDataPrefix . 'item_id,' . $this->_fieldDataPrefix . 'value FROM `' . $this->_tableDataName . '` ' .
+        'WHERE ' . $this->_fieldDataPrefix . 'object_type = ? ' .
+        'AND ' . $this->_fieldDataPrefix . 'object_id = ? ';
+
+        $list = $this->query($joinSql, array($moduleName, $objectId));
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $data[$v[$this->_fieldDataPrefix . 'item_id']] = $v[$this->_fieldDataPrefix . 'value'];
+        }
+
+        return $data;
+    }
+
     public function getObjectIdByIds($object = '', $items = array())
     {
         if (empty($object) || empty($items)) {
@@ -150,7 +181,15 @@ class VSAttributeItemModel extends VSModelBackend
         return true;
     }
 
-    public function addDataObject($object = '', $objectId = 0, $listItems = array())
+    /**
+     * add data object link to attribute items
+     * @param string|object  $object         object link to attribute items
+     * @param integer $objectId       object id
+     * @param array   $listItems      array of attribute items id
+     * @param array   $listItemValues array of atrribute item values
+     * @return boolean|string return true if add success, otherwise empty string
+     */
+    public function addDataObject($object = '', $objectId = 0, $listItems = array(), $listItemValues = array())
     {
         if (empty($object) || empty($objectId)) {
             VSDebug::logError('Add attribute items object error: object or objectId is empty.');
@@ -190,9 +229,10 @@ class VSAttributeItemModel extends VSModelBackend
             $arrValues = $arrBind = array();
             foreach ($listItems as $itemId) {
                 $data[$this->_fieldDataPrefix . 'item_id'] = intval($itemId);
+                $data[$this->_fieldDataPrefix . 'value']   = isset($listItemValues[$itemId]) ? $listItemValues[$itemId] : '';
 
                 $arrValues = array_merge(array_values($data), $arrValues);
-                $arrBind[] = '(?,?,?)';
+                $arrBind[] = '(?,?,?,?)';
             }
 
             $insertSql = 'INSERT INTO `' . $this->_tableDataName . '` ' .

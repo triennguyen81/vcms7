@@ -97,7 +97,7 @@ $(document).ready(function() {
         var id= $(this).val();
         var html='<h4><a href="#" id="addItems" onclick="addItems()">{% lang attribute_add_value = 'Thêm giá trị' %}</a></h4><div id="list_items"><div class="form-group"><div class="input-group"><span class="input-group-btn"><a href="#" class="btn btn-danger remove_item"><i class="fa fa-close"></i></a></span><input type="text" class="form-control attribute_item" name="fieldlist_item[]" value="" /></div></div></div>';
 
-        if ($.inArray(id, ["4", "5", "6", "7"]) == -1) {
+        if ($.inArray(id, ["4", "5", "6", "7", "8", "9", "10"]) == -1) {
             $('#item-attribute').hide();
         } else {
             $('#item-attribute').show();

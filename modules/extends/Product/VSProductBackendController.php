@@ -140,6 +140,7 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
             $this->view->addGlobal('listAttributeValues', $attributeModel->getValuesByObject($this, $product->getId()));
             $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
+            $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
         }
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
@@ -174,9 +175,11 @@ class VSProductBackendController extends VSControllerBackend
             $listAttributes = $attributeModel->getByGroupId($groupSelected->getId());
             $listValues     = array();
             $listItems      = array();
+            $listItemValues = array();
 
             foreach ($listAttributes as $attr) {
                 $postAttr = VSRequest::post("attribute_{$attr->getId()}");
+
                 if (!empty($postAttr) && !is_array($postAttr)) {
                     $listValues[$attr->getId()] = VSValidate::filterHTML($postAttr);
                 }
@@ -184,13 +187,17 @@ class VSProductBackendController extends VSControllerBackend
                 if (!empty($postAttr) && is_array($postAttr)) {
                     $listItems = array_merge($listItems, $postAttr);
                 }
+
+                foreach ($attr->getListItems() as $item) {
+                    $listItemValues[$item->getId()] = VSRequest::post("attribute_item_{$item->getId()}");
+                }
             }
 
             if (!empty($listValues)) {
                 $attributeModel->addValuesObject($this, $productId, $listValues);
             }
 
-            $attributeItemModel->addDataObject($this, $productId, $listItems);
+            $attributeItemModel->addDataObject($this, $productId, $listItems, $listItemValues);
         }
     }
 

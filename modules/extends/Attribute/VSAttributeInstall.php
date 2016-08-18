@@ -89,7 +89,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến giá trị thuộc tính')
             ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến giá trị thuộc tính')
             ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
-            ->addColumn('value')->setText()->addComment('Nội dung thuộc tính liên kết với đối tượng')
+            ->addColumn('value')->setText()->addComment('Giá trị thuộc tính liên kết với đối tượng')
             ->addIndex(array('object_type', 'object_id', 'attribute_id'))->unique()
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
@@ -97,6 +97,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến item của thuộc tính')
             ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến item thuộc tính')
             ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('Id của item thuộc tính')
+            ->addColumn('value')->setText()->addComment('Giá trị của đối tượng liên kết đến item thuộc tính')
             ->addIndex(array('object_type', 'object_id', 'item_id'))->unique()
             ->addForeignKey('item_id', 'id', 'attribute_items')->fkDelete('CASCADE')->fkUpdate('CASCADE');
 
@@ -113,5 +114,8 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         $langModel->t('attribute_type_radio', 'Danh sách chọn một');
         $langModel->t('attribute_type_checkbox', 'Danh sách chọn nhiều');
         $langModel->t('attribute_type_color', 'Màu sắc');
+        $langModel->t('attribute_type_image', 'Hình ảnh');
+        $langModel->t('attribute_type_doc', 'Tài liệu');
+        $langModel->t('attribute_type_video', 'Video');
     }
 }

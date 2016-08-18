@@ -32,6 +32,9 @@ class VSAttributeModel extends VSModelBackend
     const TYPE_RADIO    = 5;
     const TYPE_CHECKBOX = 6;
     const TYPE_COLOR    = 7;
+    const TYPE_IMAGE    = 8;
+    const TYPE_DOC      = 9;
+    const TYPE_VIDEO    = 10;
 
     public function __construct()
     {
@@ -50,6 +53,9 @@ class VSAttributeModel extends VSModelBackend
             self::TYPE_RADIO    => 'radio',
             self::TYPE_CHECKBOX => 'checkbox',
             self::TYPE_COLOR    => 'color',
+            self::TYPE_IMAGE    => 'image',
+            self::TYPE_DOC      => 'doc',
+            self::TYPE_VIDEO    => 'video',
         );
     }
 
