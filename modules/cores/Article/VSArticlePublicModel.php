@@ -122,9 +122,9 @@ class VSArticlePublicModel extends VSModelPublic
             $sql .= ' AND ' . $this->_primaryKey . ' != ' . intval($ignoreId);
         }
 
-        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC LIMIT 0,' . $limit;
+        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
 
-        $data     = $this->query($sql);
+        $data     = $this->getPagingByCustomSQL($sql, $limit);
         $articles = array();
         foreach ($data as $k => $v) {
             $item                         = clone $this->_entity->init($v);
