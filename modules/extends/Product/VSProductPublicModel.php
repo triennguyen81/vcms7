@@ -255,7 +255,12 @@ class VSProductPublicModel extends VSModelPublic
             $item                         = clone $this->_entity->init($v);
             $this->_items[$item->getId()] = $item;
             $data[$item->getId()]         = $item;
+        }
 
+        $labels = $this->__labelModel->getByListObject($this, array_keys($data));
+
+        foreach ($data as $k => $v) {
+            $v->addLabels($labels[$k]);
         }
 
         return $data;
@@ -308,6 +313,12 @@ class VSProductPublicModel extends VSModelPublic
             $item                         = clone $this->_entity->init($v);
             $product[$item->getId()]      = $item;
             $this->_items[$item->getId()] = $item;
+        }
+
+        $labels = $this->__labelModel->getByListObject($this, array_keys($data));
+
+        foreach ($data as $k => $v) {
+            $v->addLabels($labels[$k]);
         }
 
         if (!empty($loadCategory)) {

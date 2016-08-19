@@ -97,71 +97,83 @@ class VSAttributeModel extends VSModelBackend
         return $data;
     }
 
-    /*public function getObjectIdByValues($object = '', $values = array())
+    /**
+     * Get object id link to attribute by values
+     * @param  string|object $object string name of object or instance of object
+     * @param  array         $values array of values
+     * @return array                 array of list object id
+     */
+    public function getObjectIdByValues($object = '', $values = array())
     {
-    if (empty($object) || empty($values)) {
-    return array();
+        if (empty($object) || empty($values)) {
+            return array();
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $arrBind    = array();
+        foreach ($values as $v) {
+            $arrBind[] = '?';
+        }
+        array_unshift($values, $moduleName);
+
+        $sql = 'SELECT `' . $this->_valueObjectFieldPrefix . 'object_id` ' .
+        'FROM `' . $this->_tableValueObject . '` ' .
+        'WHERE ' . $this->_valueObjectFieldPrefix . 'object_type = ? ' .
+        'AND ' . $this->_valueObjectFieldPrefix . 'value IN (' . implode(',', $arrBind) . ')';
+
+        $list = $this->query($sql, $values);
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $data[] = $v[$this->_valueObjectFieldPrefix . 'object_id'];
+        }
+
+        return $data;
     }
 
-    // Identify class name
-    if (is_object($object)) {
-    $className = get_class($object);
-    } else {
-    $className = $object;
-    }
-
-    $moduleName = VSModule::parse($className);
-    $arrBind    = array();
-    foreach ($values as $v) {
-    $arrBind[] = '?';
-    }
-    array_unshift($values, $moduleName);
-
-    $sql = 'SELECT `' . $this->_valueObjectFieldPrefix . 'object_id` ' .
-    'FROM `' . $this->_tableValueObject . '` ' .
-    'WHERE ' . $this->_valueObjectFieldPrefix . 'object_type = ? ' .
-    'AND ' . $this->_valueObjectFieldPrefix . 'value IN (' . implode(',', $arrBind) . ')';
-
-    $list = $this->query($sql, $values);
-    $data = array();
-
-    foreach ($list as $k => $v) {
-    $data[] = $v[$this->_valueObjectFieldPrefix . 'object_id'];
-    }
-
-    return $data;
-    }
-
+    /**
+     * get values of object link to attribute by object and object id
+     * @param  string|object  $object   string name of object or instance of object
+     * @param  integer        $objectId object id
+     * @return array                    return array of list values with keys are attribute id
+     */
     public function getValuesByObject($object = '', $objectId = 0)
     {
-    if (empty($object) || empty($objectId)) {
-    VSDebug::logError('Get attribute values by object error: object or objectId is empty.');
-    return;
+        if (empty($object) || empty($objectId)) {
+            VSDebug::logError('Get attribute values by object error: object or objectId is empty.');
+            return;
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $objectId   = intval($objectId);
+
+        $joinSql = 'SELECT `' . $this->_tableValueObject . '`.* FROM `' . $this->_tableValueObject . '` ' .
+        'WHERE ' . $this->_valueObjectFieldPrefix . 'object_type = ? ' .
+        'AND ' . $this->_valueObjectFieldPrefix . 'object_id = ? ';
+
+        $list = $this->query($joinSql, array($moduleName, $objectId));
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $data[$v[$this->_valueObjectFieldPrefix . 'attribute_id']] = $v[$this->_valueObjectFieldPrefix . 'value'];
+        }
+
+        return $data;
     }
-
-    // Identify class name
-    if (is_object($object)) {
-    $className = get_class($object);
-    } else {
-    $className = $object;
-    }
-
-    $moduleName = VSModule::parse($className);
-    $objectId   = intval($objectId);
-
-    $joinSql = 'SELECT `' . $this->_tableValueObject . '`.* FROM `' . $this->_tableValueObject . '` ' .
-    'WHERE ' . $this->_valueObjectFieldPrefix . 'object_type = ? ' .
-    'AND ' . $this->_valueObjectFieldPrefix . 'object_id = ? ';
-
-    $list = $this->query($joinSql, array($moduleName, $objectId));
-    $data = array();
-
-    foreach ($list as $k => $v) {
-    $data[$v[$this->_valueObjectFieldPrefix . 'attribute_id']] = $v[$this->_valueObjectFieldPrefix . 'value'];
-    }
-
-    return $data;
-    }*/
 
     public function addValuesObject($object = '', $objectId = 0, $listValues = array())
     {
