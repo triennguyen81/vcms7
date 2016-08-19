@@ -46,15 +46,6 @@ class VSProductEntity extends VSEntity
         $this->__labelIds = array_merge(array_keys($labels), $this->__labelIds);
     }
 
-    public function addLabelIds($ids = array())
-    {
-        if (!is_array($ids)) {
-            return;
-        }
-
-        $this->__labelIds = array_merge($ids, $this->__labelIds);
-    }
-
     public function getSalesPrice()
     {
         if ($this->getDiscountPrice() > 0) {

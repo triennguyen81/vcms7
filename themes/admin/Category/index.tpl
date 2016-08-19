@@ -25,7 +25,7 @@
 
             <div id="sticker" class="btn-group pull-right">
                 <button type="submit" class="btn btn-primary">{% lang categories_save = 'Lưu' %}</button>
-                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}'">{% lang categories_cancel = 'Bỏ qua' %}</button>
+                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL }}index/{{ REQUEST.vs(2) }}'">{% lang categories_cancel = 'Bỏ qua' %}</button>
             </div>
         </div><!-- .box-header -->
         <div class="box-body">

@@ -269,13 +269,28 @@ class VSLabelPublicModel extends VSBinaryTree
 
     /**
      * get label by key
-     * @param  string $key key of label
-     * @return object return object entity lable if key exist, otherwise false
+     * @param  string|array $key key of label
+     * @return object            return object entity lable if key exist, otherwise false
      */
     public function getByKey($key)
     {
         if (empty($key)) {
             return false;
+        }
+
+        if (is_array($key)) {
+            $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
+            'WHERE ' . $this->_fieldPrefix . 'key IN (' . implode(',', array_map(function () {return '?';}, $key)) . ')';
+
+            $list = $this->query($sql, $key);
+            $data = array();
+
+            foreach ($list as $v) {
+                $item                  = clone $this->_entity->init($v);
+                $data[$item->getKey()] = $this->_items[$item->getId()] = $item;
+            }
+
+            return $data;
         }
 
         $result = $this->first(
