@@ -200,8 +200,8 @@ class VSProductPublicModel extends VSModelPublic
     public function getAll()
     {
         $where = array(
-            $this->_fieldPrefix . 'lang' => VSLanguagePublic::getInstance()->getLanguage()->getCode()
-            $this->_fieldPrefix . 'status' => 1
+            $this->_fieldPrefix . 'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+            $this->_fieldPrefix . 'status' => 1,
         );
 
         $elements = array(
@@ -218,11 +218,11 @@ class VSProductPublicModel extends VSModelPublic
         $data = array();
 
         foreach ($list as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
+            $item                 = clone $this->_entity->init($v);
             $data[$item->getId()] = $this->_items[$item->getId()] = $item;
         }
 
-        $labels = $this->__labelModel->getByListObject($this, array_keys($data))
+        $labels = $this->__labelModel->getByListObject($this, array_keys($data));
 
         foreach ($data as $k => $v) {
             $v->addLabels($labels[$k]);
