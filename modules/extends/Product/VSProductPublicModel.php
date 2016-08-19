@@ -197,13 +197,12 @@ class VSProductPublicModel extends VSModelPublic
         return $data;
     }
 
-    public function getAll($active = false)
+    public function getAll()
     {
-        $where = array($this->_fieldPrefix . 'lang' => VSLanguagePublic::getInstance()->getLanguage()->getCode());
-
-        if ($active) {
-            $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-        }
+        $where = array(
+            $this->_fieldPrefix . 'lang' => VSLanguagePublic::getInstance()->getLanguage()->getCode()
+            $this->_fieldPrefix . 'status' => 1
+        );
 
         $elements = array(
             'where'    => $where,
@@ -215,14 +214,21 @@ class VSProductPublicModel extends VSModelPublic
          */
         $elements['order'] = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
-        $data = $this->getPaging($elements);
+        $list = $this->getPaging($elements);
+        $data = array();
 
-        foreach ($data as $k => $v) {
+        foreach ($list as $k => $v) {
             $item                         = clone $this->_entity->init($v);
-            $this->__data[$item->getId()] = $item;
+            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
         }
 
-        return $this->__data;
+        $labels = $this->__labelModel->getByListObject($this, array_keys($data))
+
+        foreach ($data as $k => $v) {
+            $v->addLabels($labels[$k]);
+        }
+
+        return $data;
     }
 
     public function getRecent($limit = '')

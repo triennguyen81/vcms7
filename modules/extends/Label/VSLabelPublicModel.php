@@ -130,8 +130,6 @@ class VSLabelPublicModel extends VSBinaryTree
 
         $moduleName = VSModule::parse($className);
 
-        $this->_loTable = TABLE_PREFIX . 'labels_objects';
-
         $sqlString = "SELECT c.* FROM " . $this->_loTable . " AS co " .
         "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_loPrefix . "labels_id=c." . $this->_fieldPrefix . "id " .
         "WHERE co." . $this->_loPrefix . "object_type=? AND co." . $this->_loPrefix . "item_id=? " .
@@ -148,6 +146,45 @@ class VSLabelPublicModel extends VSBinaryTree
         $this->_items = array_merge($labels, $this->_items);
 
         return $labels;
+    }
+
+    /**
+     * get labels by list object
+     * @param  string|object $object     string name of object or instance of object
+     * @param  array         $listItemId list object id
+     * @return array                     array of object lable entity
+     */
+    public function getByListObject($object = '', $listItemId = array())
+    {
+        if (empty($listItemId) || empty($object)) {
+            return array();
+        }
+
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+
+        $sqlString = 'SELECT l.*, lo.' . $this->_loPrefix . 'item_id ' .
+        'FROM ' . $this->_loTable . ' AS lo ' .
+        'LEFT JOIN ' . $this->_tableName . ' AS l ON lo.' . $this->_loPrefix . 'labels_id=l.' . $this->_fieldPrefix . 'id ' .
+        'WHERE lo.' . $this->_loPrefix . 'object_type=? ' .
+        'AND lo.' . $this->_loPrefix . 'item_id IN (' . implode(',', $listItemId) . ') ' .
+        'ORDER BY lo.' . $this->_loPrefix . 'labels_id';
+
+        $list = $this->query($sqlString, array($moduleName));
+        $data = array();
+
+        foreach ($list as $v) {
+            $item                                                   = $this->_entity->init($v);
+            $this->_items[$item->getId()]                           = $item;
+            $data[$v[$this->_loPrefix . 'item_id']][$item->getId()] = $item;
+        }
+
+        return $data;
     }
 
     public function getObjectIds($object, $listLabelIds = array())
