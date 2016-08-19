@@ -35,6 +35,13 @@
                         <label for="attribute_title">{% lang attribute_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                         <input type="text" class="form-control inputSlug" name="attributes_title" placeholder="" value="{{ attribute.getTitle }}">
                     </div>
+                    {% if ADMIN.isRoot %}
+                        <div class="form-group">
+                            <label for="attributes_key">{% lang attribute_key = 'Khoá' %}</label>
+                            <input type="text" class="form-control" id="attributes_key" name="attributes_key" value="{{ attribute.getKey }}">
+                            <p class="help-block">{% lang attribute_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
+                        </div>
+                    {% endif %}
                     <div class="form-group">
                         <label for="attribute_title">{% lang attribute_title_type = 'Kiểu thuộc tính' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                         <select class="form-control changetype" name="attributes_type"{{ attribute.getId ? ' disabled="true"' }}>

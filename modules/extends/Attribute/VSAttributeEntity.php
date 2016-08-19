@@ -12,7 +12,8 @@ class VSAttributeEntity extends VSEntity
 
     public function getListItems()
     {
-        return VSModel::getInstance()->load('VSAttributeModel', 'AttributeItem')
+        $attributeModel = VSModel::getInstance()->load('Attribute');
+        return VSModel::getInstance()->load($attributeModel, 'AttributeItem')
             ->getByAttributeId($this->getId());
     }
 }

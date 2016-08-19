@@ -19,7 +19,7 @@
 		<textarea name="attribute_{{ attr.getId }}" class="form-control">{{ listAttributeValues[attr.getId] }}</textarea>
 	{% endif %}
 
-	{% if listAttributeTypes[attr.getType] == 'wysiwyg' %}
+	{% if listAttributeTypes[attr.getType] == 'rte' %}
 		<textarea name="attribute_{{ attr.getId }}" class="form-control vcms-rte">{{ listAttributeValues[attr.getId] }}</textarea>
 	{% endif %}
 
