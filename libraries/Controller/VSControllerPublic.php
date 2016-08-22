@@ -1,9 +1,8 @@
-
 <?php
+
 /**
  * Class VSControllerPublic
  */
-
 class VSControllerPublic extends VSController
 {
     private static $__instance = null;
@@ -25,10 +24,10 @@ class VSControllerPublic extends VSController
     {
         parent::__construct();
 
-        $this->module    = VSModel::getInstance()->load('Module');
-        $this->lang      = VSLanguagePublic::getInstance();
+        $this->module = VSModel::getInstance()->load('Module');
+        $this->lang   = VSLanguagePublic::getInstance();
 
-        $publicTheme     = $this->setting->s('global_public_theme', 'public');
+        $publicTheme = $this->setting->s('global_public_theme', 'public');
         require_once VS_THEME_PATH . $publicTheme . DS . "VSThemeLoader" . PHP_EXT;
         $publicThemePath = VS_THEME_PATH . $publicTheme . '/';
         $publicThemeUrl  = BASE_URL . 'themes/' . $publicTheme . '/';
@@ -43,11 +42,12 @@ class VSControllerPublic extends VSController
         $this->view->addGlobal('SESSION', VSSession::getInstance());
         $this->view->addGlobal('STRING', VSString::getInstance());
 
-        $aliasPath       = VSPath::getInstance()->getAlias(VSRequest::vs());
+        $aliasPath = VSPath::getInstance()->getAlias(VSRequest::vs());
         $this->view->setCanonical(VSUrl::base() . $aliasPath);
     }
 
-    public function init() {
+    public function init()
+    {
         $this->menu = VSMenu::getInstance();
         $this->view->addGlobal('MENU', $this->menu);
         // Just for debuging

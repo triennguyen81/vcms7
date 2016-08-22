@@ -372,9 +372,9 @@ class VSArticleModel extends VSModelBackend
 
         $data     = $this->getPaging($elements);
         $articles = array();
-        foreach ($data as $k => $v) {
-            $item                        = clone $this->_entity->init($v);
-            $this->items[$item->getId()] = $articles[$item->getId()] = $item;
+        foreach ($data as $v) {
+            $item                         = clone $this->_entity->init($v);
+            $this->_items[$item->getId()] = $articles[$item->getId()] = $item;
         }
 
         // Add data extension
@@ -417,7 +417,8 @@ class VSArticleModel extends VSModelBackend
         $articles = array();
 
         foreach ($data as $k => $v) {
-            $this->_items[$item->getId()] = $articles[$item->getId()] = clone $this->_entity->init($v);
+            $item                         = clone $this->_entity->init($v);
+            $this->_items[$item->getId()] = $articles[$item->getId()] = $item;
         }
 
         $categoryObjectModel->addCategoriesToItems($articles, $categories);

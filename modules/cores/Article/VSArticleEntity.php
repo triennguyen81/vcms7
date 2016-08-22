@@ -1,14 +1,15 @@
 <?php
+
 /**
  * Class VSArticleEntity
  */
-
 class VSArticleEntity extends VSEntity
 {
     private static $__instance = null;
     protected $_lang;
-    private $__tagNames = array();
-    private $__data     = array();
+    protected $_multipleParents = true;
+    private $__tagNames         = array();
+    private $__data             = array();
 
     public function addData($key, $value)
     {
