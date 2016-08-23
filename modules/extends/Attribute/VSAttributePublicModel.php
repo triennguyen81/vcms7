@@ -125,4 +125,29 @@ class VSAttributePublicModel extends VSModelPublic
 
         return $data;
     }
+
+    /**
+     * get attribute by key
+     * @param  string $key attribute key
+     * @return boolean|object return object attribute entity if key exist, otherwise false
+     */
+    public function getByKey($key = '')
+    {
+        if (empty($key)) {
+            return false;
+        }
+
+        $result = $this->first(array(),
+            array(
+                $this->_fieldPrefix . 'key'    => $key,
+                $this->_fieldPrefix . 'status' => 1,
+            )
+        );
+
+        if ($result) {
+            return clone $this->_entity->init($result);
+        }
+
+        return false;
+    }
 }
