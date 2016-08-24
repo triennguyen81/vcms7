@@ -1,6 +1,12 @@
 <?php
 /**
  * Class VSDatabase
+ * This class use PDOWrapper vendor, a library that extends from PHP PDO class.
+ * @category Library
+ * @package Database
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 require_once VS_VENDOR_PATH . 'PDO_Class_Wrapper' . DS . 'class' . DS . 'class.pdowrapper' . PHP_EXT;
@@ -11,14 +17,24 @@ class VSDatabase
     private static $__db;
 
     /**
-     * GetInstance
-     * @return $__instance
+     * Get database instance.
+     * @param  object $object   - Object that call this method, just for verifying valid calling.
+     * @param  string $host     - Host name to connect.
+     * @param  string $database - Database name to select.
+     * @param  string $username - Username for authentication.
+     * @param  string $password - Password for authentication.
+     * @return $__instance      - PDOWrapper instance.
      */
-    public static function getInstance($host, $database, $username, $password)
+    public static function getInstance($object, $host, $database, $username, $password)
     {
         if (null === self::$__instance) {
+            // Just allow VSModel calling this instance
+            if(!$object instanceof VSModel) {
+                throw new VSException("Only VSModel can get database instance");
+            }
+
             self::$__instance = new self();
-            self::getConnection($host, $database, $username, $password);
+            self::__getConnection($host, $database, $username, $password);
         }
         return self::$__instance;
     }
@@ -41,12 +57,12 @@ class VSDatabase
     }
 
     /**
-     * getConnection
+     * Getting database connection.
      * @return PdoWrapper
      */
-    public static function getConnection($host, $database, $username, $password)
+    private static function __getConnection($host, $database, $username, $password)
     {
-        // database connection setings
+        // Database connection setings
         $dbConfig   = array("host" => $host, "dbname" => $database, "username" => $username, "password" => $password);
         self::$__db = new PdoWrapper($dbConfig);
         // Setting error logs
@@ -56,7 +72,7 @@ class VSDatabase
     }
 
     /**
-     * Start
+     * Start a transaction.
      * @return PDO transction
      */
     public static function start()
@@ -65,7 +81,7 @@ class VSDatabase
     }
 
     /**
-     * Back
+     * Rollback transaction.
      * @return PDO transction
      */
     public static function back()
@@ -74,7 +90,7 @@ class VSDatabase
     }
 
     /**
-     * End
+     * Commit transaction.
      * @return PDO transaction
      */
     public static function end()
@@ -86,7 +102,6 @@ class VSDatabase
      * Get columns of a table.
      * @param $tableName (string) - Name of table want to get columns.
      * @return array - columns with name and data type.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function getColumns($tableName = "")
     {
@@ -102,7 +117,6 @@ class VSDatabase
      * @param $tableName (string) - Table to add column
      * @param $properties (array) - Column properties: name, type, unsigned, zerofill, notnull, after, index, unique
      * @return boolean - false if error
-     * @author BabyWolf (Tony Nguyen)
      */
     public function addColumn($tableName = "", $properties = array())
     {
@@ -117,36 +131,38 @@ class VSDatabase
     }
 
     /**
-     * Query method
-     * @param  string $sql
-     * @param  array  $arrayBindWhere
-     * @return array
+     * Get data by an SQL Statement.
+     * @param  string $sql - SQL Statement.
+     * @param  array  $bindParams - List of parameters to bind.
+     * @return mixed
      */
-    public function query($sql, $arrayBindWhere = array())
+    public function query($sql, $bindParams = array())
     {
         $operation = strtoupper(VSString::getFirst($sql, ' '));
 
         switch ($operation) {
             case 'SELECT':
-                return self::$__db->pdoQuery($sql, $arrayBindWhere)->results();
+                return self::$__db->pdoQuery($sql, $bindParams)->results();
                 break;
             case 'INSERT':
-                return self::$__db->pdoQuery($sql, $arrayBindWhere)->getLastInsertId();
+                return self::$__db->pdoQuery($sql, $bindParams)->getLastInsertId();
             case 'UPDATE':
             case 'DELETE':
-                return self::$__db->pdoQuery($sql, $arrayBindWhere)->affectedRows();
+                return self::$__db->pdoQuery($sql, $bindParams)->affectedRows();
                 break;
         }
     }
 
     /**
-     * All method
+     * Get all record of database.
      * @param  string $table
      * @return array
      */
     public function all($table)
     {
-        return self::$__db->select($table)->results();
+        // Limit number of record to prevent big data table
+        $limit = 500;
+        return self::$__db->select($table,array(),array(),"LIMIT 0,".$limit)->results();
     }
 
     /**
@@ -344,7 +360,7 @@ class VSDatabase
     }
 
     /**
-     * Delete method
+     * Delete a record
      * @param  string $table
      * @param  integer $primaryKey
      * @param  integer $id
@@ -358,7 +374,7 @@ class VSDatabase
     }
 
     /**
-     * Delete by where method
+     * Mass deleting records by custom conditions.
      * @param  $table (string) - Table name
      * @param  $where (array) - Set of condition to delete
      * @return integer
@@ -369,16 +385,18 @@ class VSDatabase
     }
 
     /**
-     * Show Query method
+     * Display the previous query. Just work when SQL_DEBUG is on.
      * @return string
      */
     public function showQuery()
     {
+        // Just process this function when SQL_DEBUG is on
+        if(!SQL_DEBUG) return;
         return self::$__db->showQuery();
     }
 
     /**
-     * Quote
+     * Quote SQL safe string.
      * @param  string $string
      * @return string
      */

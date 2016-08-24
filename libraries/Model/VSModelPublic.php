@@ -28,7 +28,7 @@ class VSModelPublic extends VSModel
             $database   = VSConfig::getDatabase('database', 'public');
             $username   = VSConfig::getDatabase('username', 'public');
             $password   = VSConfig::getDatabase('password', 'public');
-            $this->__db = VSDatabase::getInstance($host, $database, $username, $password);
+            $this->__db = VSDatabase::getInstance($this, $host, $database, $username, $password);
         }
         parent::__construct($this->__db);
     }

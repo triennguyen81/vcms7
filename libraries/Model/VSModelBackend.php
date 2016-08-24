@@ -40,7 +40,7 @@ class VSModelBackend extends VSModel
             $database   = $config->getDatabase('database', 'backend');
             $username   = $config->getDatabase('username', 'backend');
             $password   = $config->getDatabase('password', 'backend');
-            $this->__db = VSDatabase::getInstance($host, $database, $username, $password);
+            $this->__db = VSDatabase::getInstance($this, $host, $database, $username, $password);
         }
 
         parent::__construct($this->__db);

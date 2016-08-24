@@ -1,41 +1,72 @@
 <?php
 /**
  * Class VSModel
- * This is model library class in MVC.
+ * This is model library class in MVC. By VCMS convention, Model interact with
+ * database and must return the instance of VSEntity, raw data does not allowed.
  * @category Library
  * @package Model
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.1
  */
 class VSModel
 {
     private static $__instance = null;
+    /**
+     * Database object instance
+     * @var object
+     */
     private $__db;
 
-    protected $_tableName;
-    protected $_primaryKey;
+    /**
+     * Name of table that this model connect data.
+     * @var string
+     */
+    protected $_tableName = "";
+
+    /**
+     * Primary key field of schema.
+     * @var string
+     */
+    protected $_primaryKey = "";
 
     protected $_variables;
     protected static $loadPath = '';
 
+    /**
+     * Entity object connected with database schema
+     * @var VSEntity
+     */
     protected $_entity;
 
+    /**
+     * List of VSEntity object
+     * @var array
+     */
     protected $_items = array();
 
+    /**
+     * Paging elements of data set
+     * @var array
+     */
     protected $_pagingElements = array();
 
     /**
-     * Flag to auto process multiple categories.
+     * Flag to auto process multiple parents.
      * @var boolean
      */
     protected $_entityHasParents = false;
+
     /**
-     * Flag to prevent commit of some inside process.
+     * Flag to prevent commitment of VSModel & its inheritance in their process.
      * @var boolean
      */
-    protected $_noCommit = false; // Prevent commit of VSModel & its inheritance in their process
+    protected $_noCommit = false;
 
+    /**
+     * Get primary key property
+     * @return string
+     */
     public function getPrimaryKey()
     {
         return $this->_primaryKey;
@@ -43,7 +74,6 @@ class VSModel
 
     /**
      * Setting no commit property to true.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function setNoCommit()
     {
@@ -59,6 +89,10 @@ class VSModel
         return $this->_entityHasParents;
     }
 
+    /**
+     * Get paging elements property
+     * @return array
+     */
     public function getPagingElements()
     {
         return $this->_pagingElements;
@@ -96,16 +130,17 @@ class VSModel
         foreach ($data as $row) {
             $item                         = $this->getEntity($row);
             $items[$item->getId()]        = $item;
-            $this->_items[$item->getId()] = $item;
         }
+
+        $this->_items += $items;
 
         return $items;
     }
 
     /**
-     * GetItem
+     * Get an item with its primary key.
      * @param  integer $itemId
-     * @param boolean $reload reload item (query db) or get it from cache
+     * @param boolean $reload reload item (updated from db) or get it from cache
      * @return object return Entity object
      */
     public function getItem($itemId = 0, $reload = false)
@@ -136,7 +171,7 @@ class VSModel
     }
 
     /**
-     * GetEntity
+     * Convert raw data to entity.
      * @param  array  $data
      * @return VSEntity
      */
@@ -155,7 +190,7 @@ class VSModel
     }
 
     /**
-     * GetColumns
+     * Getting columns information of a table.
      * @return string
      */
     public function getColumns()
@@ -164,7 +199,7 @@ class VSModel
     }
 
     /**
-     * GetTableName
+     * Get table name.
      * @return string
      */
     public function getTableName()
@@ -206,6 +241,12 @@ class VSModel
         return $this->__db->all($this->_tableName);
     }
 
+    /**
+     * Get dataset by cumstom SQL with specified page.
+     * @param  string $sql      - SQL statement to get data.
+     * @param  integer $pageSize - Number of records in each page.
+     * @return array           - List of records data.
+     */
     protected function getPagingByCustomSQL($sql = "", $pageSize = null)
     {
         if (empty($pageSize)) {
