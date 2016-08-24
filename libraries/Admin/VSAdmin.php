@@ -1,9 +1,5 @@
 <?php
 /**
- * Admin libraries
- */
-
-/**
  * Class VSAdmin
  * @category Library
  * @package Admin

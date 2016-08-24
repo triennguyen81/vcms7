@@ -286,7 +286,7 @@ class VSMenuBackendController extends VSControllerBackend
             else { // Check if chosen menu is appropriate with languages
                 $menu = $this->model->getItem($menuId);
                 $parentMenu = $this->model->getItem($menu->getParentId());
-                if($parentMenu->getKey() != VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) {
+                if($parentMenu->getKey() != '@'.VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) {
                     $menuReload = true;
                 }
             }
