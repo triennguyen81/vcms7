@@ -5,12 +5,18 @@
 }
 </style>
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datepicker/bootstrap-datepicker.js"></script>
+{% if LANG.getContentLanguage.getCode != 'en' %}
+<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datepicker/locales/bootstrap-datepicker.{{ LANG.getContentLanguage.getCode }}.js"></script>
+{% endif %}
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
         $("#datepicker").datepicker({
             inputs: $('.datepicker'),
-			format: '{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}'
+			format: '{{ SETTING.s('datetime_forminput_format',"dd/mm/yyyy") }}',
+			language: '{{ LANG.getContentLanguage.getCode }}',
+			todayBtn: 'linked',
+    		clearBtn: true
         });
     })
 });

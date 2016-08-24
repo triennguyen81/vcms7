@@ -69,7 +69,6 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
 
     public function createData()
     {
-        VSSetting::s('global_vcms_key', 'smtp');
         VSSetting::s('global_admin_lang', 'vi');
         VSSetting::s('global_public_lang', 'vi');
         VSSetting::s('global_public_email_driver', 'smtp');
@@ -80,9 +79,8 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
         VSSetting::s('global_public_email_encryption', 'tls');
         VSSetting::s('global_public_email_username', 'cms@vietsol.net');
         VSSetting::s('global_public_email_password', 'csm@kt2015');
-        VSSetting::s('global_public_email_sendmail', '/usr/sbin/sendmail -bs');
-        VSSetting::s('global_public_email_pretend', 'false');
-        VSSetting::s('global_width_image', '100');
-        VSSetting::s('global_width_height', '100');
+        VSSetting::s('global_google_site_verification', '');
+        VSSetting::s('global_google_analytics_code', '');
+        VSSetting::s('global_meta_author', 'Viet Solution');
     }
 }

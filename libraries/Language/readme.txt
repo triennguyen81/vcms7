@@ -9,8 +9,8 @@ In View, can call:
     LANG.t($key,$defaultValue)
 
 - Mã ngôn ngữ hiện tại:
-    - Admin: VSLanguageBackend::getLanguage()->getCode();
-    - Public: VSLanguagePublic::getInstance()->getContentLanguage()->getCode()
+    - Admin: VSLanguageBackend::getLanguage()->getContentLanguage()->getCode();
+    - Public: VSLanguagePublic::getInstance()->getLanguage()->getCode()
 - Replace chuỗi cũ:
     {{ LANG.t(' => {% lang
     ',' ', ' '," ', " => = '

@@ -13,7 +13,7 @@
         {% if SETTING.s('global_google_site_verification') is not empty %}
             <meta name="google-site-verification" content="{{ SETTING.s('global_google_site_verification') }}"/>
         {% endif %}
-        <meta http-equiv="Content-Language" content="{{ LANG.getContentLanguage.getCode }}" />
+        <meta http-equiv="Content-Language" content="{{ LANG.getLanguage.getCode }}" />
         <meta name="title" content="{{ TITLE }}">
         <meta name="description" content="{{ META_DESCRIPTION }}">
         <meta name="keyword" content="{{ META_KEYWORD }}">

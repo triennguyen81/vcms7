@@ -197,13 +197,12 @@ class VSProductPublicModel extends VSModelPublic
         return $data;
     }
 
-    public function getAll($active = false)
+    public function getAll()
     {
-        $where = array($this->_fieldPrefix . 'lang' => VSLanguagePublic::getInstance()->getLanguage()->getCode());
-
-        if ($active) {
-            $where = array_merge($where, array($this->_fieldPrefix . 'status' => 1));
-        }
+        $where = array(
+            $this->_fieldPrefix . 'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+            $this->_fieldPrefix . 'status' => 1,
+        );
 
         $elements = array(
             'where'    => $where,
@@ -215,14 +214,21 @@ class VSProductPublicModel extends VSModelPublic
          */
         $elements['order'] = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
-        $data = $this->getPaging($elements);
+        $list = $this->getPaging($elements);
+        $data = array();
 
-        foreach ($data as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->__data[$item->getId()] = $item;
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
         }
 
-        return $this->__data;
+        $labels = $this->__labelModel->getByListObject($this, array_keys($data));
+
+        foreach ($data as $k => $v) {
+            $v->addLabels($labels[$k]);
+        }
+
+        return $data;
     }
 
     public function getRecent($limit = '')
@@ -249,7 +255,12 @@ class VSProductPublicModel extends VSModelPublic
             $item                         = clone $this->_entity->init($v);
             $this->_items[$item->getId()] = $item;
             $data[$item->getId()]         = $item;
+        }
 
+        $labels = $this->__labelModel->getByListObject($this, array_keys($data));
+
+        foreach ($data as $k => $v) {
+            $v->addLabels($labels[$k]);
         }
 
         return $data;
@@ -276,6 +287,14 @@ class VSProductPublicModel extends VSModelPublic
         return $result[0]['total'];
     }
 
+    /**
+     * get list product by list category id
+     * @param  array   $ids          list category id
+     * @param  integer $limit        limit of number result return
+     * @param  integer $ignoreId     product id don't need return
+     * @param  boolean $loadCategory load categories in result return or not
+     * @return array                 return array of object product entity
+     */
     public function getByCategory($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
     {
         if (empty($ids)) {
@@ -295,24 +314,28 @@ class VSProductPublicModel extends VSModelPublic
 
         $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
-        $data    = $this->getPagingByCustomSQL($sql, $limit);
-        $product = array();
+        $list = $this->getPagingByCustomSQL($sql, $limit);
+        $data = array();
 
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
+        }
+
+        // Add labels in list product return
+        $labels = $this->__labelModel->getByListObject($this, array_keys($data));
         foreach ($data as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $product[$item->getId()]      = $item;
-            $this->_items[$item->getId()] = $item;
+            $v->addLabels($labels[$k]);
         }
 
-        if (!empty($loadCategory)) {
+        // Load categories in list product return
+        if ($loadCategory) {
             $categoryModel       = VSModel::getInstance()->load('Category');
-            $rootCategory        = current($categoryModel->getPath(array_shift($ids)));
-            $categories          = $categoryModel->getModuleCategories($rootCategory->getKey());
             $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
-            $categoryObjectModel->addCategoriesToItems($product, $categories);
+            $categoryObjectModel->addCategoriesToItems($data, $categoryModel->getModuleCategories($this));
         }
 
-        return $product;
+        return $data;
     }
 
     public function searchTitle($keyword = '')

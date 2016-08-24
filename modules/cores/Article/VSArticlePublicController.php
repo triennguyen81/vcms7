@@ -83,7 +83,11 @@ class VSArticlePublicController extends VSControllerPublic
             $data            = $this->model->getItem($id);
             $articleIds      = array($data->getId());
             $listCategories  = $data->getCategories();
-            $articleCategory = reset($listCategories);
+            $articleCategory = array();
+
+            if (!empty($listCategories)) {
+                $articleCategory = reset($listCategories);
+            }
 
             // Getting related article
             if (VSSetting::s(VSRequest::vs(0) . '_public_show_related', 1)) {

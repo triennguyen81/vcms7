@@ -70,11 +70,11 @@ class VSModelBackend extends VSModel
         $this->_entity->setId($itemId);
 
         // Processing categories
-        if ($this->_entity->hasMultipleCategories() && isset($data[$this->_fieldPrefix . 'categories'])) {
+        if ($this->_entity->hasParents() && isset($data[$this->_fieldPrefix . 'categories'])) {
             try {
                 $categoryModel = VSModel::getInstance()->load('Category');
                 $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
-                $this->_entity->addCategoryIds($categoryIds);
+                $this->_entity->addParentIds($categoryIds);
                 $categoryModel->addCategories($this, $itemId, $categoryIds);
             } catch (VSException $e) {
                 $this->back();
@@ -120,11 +120,12 @@ class VSModelBackend extends VSModel
         }
 
         // Processing categories
-        if ($this->_entity->hasMultipleCategories()) {
+        if ($this->_entity->hasParents()) {
             try {
                 $categoryModel = VSModel::getInstance()->load('Category');
                 $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
-                $this->_entity->addCategoryIds($categoryIds);
+
+                $this->_entity->addParentIds($categoryIds);
                 $categoryModel->addCategories($this, $itemId, $categoryIds);
             } catch (VSException $e) {
                 $this->back();

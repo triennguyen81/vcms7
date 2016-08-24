@@ -35,6 +35,13 @@
                         <label for="attribute_title">{% lang attribute_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                         <input type="text" class="form-control inputSlug" name="attributes_title" placeholder="" value="{{ attribute.getTitle }}">
                     </div>
+                    {% if ADMIN.isRoot %}
+                        <div class="form-group">
+                            <label for="attributes_key">{% lang attribute_key = 'Khoá' %}</label>
+                            <input type="text" class="form-control" id="attributes_key" name="attributes_key" value="{{ attribute.getKey }}">
+                            <p class="help-block">{% lang attribute_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
+                        </div>
+                    {% endif %}
                     <div class="form-group">
                         <label for="attribute_title">{% lang attribute_title_type = 'Kiểu thuộc tính' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                         <select class="form-control changetype" name="attributes_type"{{ attribute.getId ? ' disabled="true"' }}>
@@ -97,7 +104,7 @@ $(document).ready(function() {
         var id= $(this).val();
         var html='<h4><a href="#" id="addItems" onclick="addItems()">{% lang attribute_add_value = 'Thêm giá trị' %}</a></h4><div id="list_items"><div class="form-group"><div class="input-group"><span class="input-group-btn"><a href="#" class="btn btn-danger remove_item"><i class="fa fa-close"></i></a></span><input type="text" class="form-control attribute_item" name="fieldlist_item[]" value="" /></div></div></div>';
 
-        if ($.inArray(id, ["4", "5", "6", "7"]) == -1) {
+        if ($.inArray(id, ["4", "5", "6", "7", "8", "9", "10"]) == -1) {
             $('#item-attribute').hide();
         } else {
             $('#item-attribute').show();

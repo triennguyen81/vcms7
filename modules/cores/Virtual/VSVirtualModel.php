@@ -24,29 +24,30 @@ class VSVirtualModel extends VSVirtual
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->lang = VSLanguageBackend::getInstance();
+        $this->lang    = VSLanguageBackend::getInstance();
     }
 
-    public function add($data=array(), $createMenu = true) {
+    public function add($data = array(), $createMenu = true)
+    {
         // Init virtual module
         $virtual = $this->getEntity($data);
         // Getting parent model
-        $parentModel = VSModel::getInstance()->load($virtual->getParentClass());
+        $parentModel  = VSModel::getInstance()->load($virtual->getParentClass());
         $parentEntity = $parentModel->getEntity(array());
 
         // Begin transaction
         $this->start();
         // Checking if modules has virtual field
-        if(!$parentEntity->hasField('virtual')
-        && !$parentModel instanceof VSBinaryTree) {
+        if (!$parentEntity->hasField('virtual')
+            && !$parentModel instanceof VSBinaryTree) {
             // If not, adding it
             $result = $parentModel->addColumn(array(
-                'name' => "virtual",
-                'type' => "VARCHAR(32)",
+                'name'  => "virtual",
+                'type'  => "VARCHAR(32)",
                 'after' => "id",
-                'index' => "virtual"
+                'index' => "virtual",
             ));
-            if($result === false) {
+            if ($result === false) {
                 $this->back();
                 throw new VSException(
                     "Có lỗi xảy ra trong quá trình thêm cột virtual cho module cha %s",
@@ -55,47 +56,46 @@ class VSVirtualModel extends VSVirtual
             }
 
             // Updating old content with parent class for virtual field
-            $sql = "UPDATE ".$parentModel->getTableName()." SET ".
-                $parentModel->getFieldPrefix()."virtual = ?";
-            $this->query($sql,array($virtual->getParentClass()));
+            $sql = "UPDATE " . $parentModel->getTableName() . " SET " .
+            $parentModel->getFieldPrefix() . "virtual = ?";
+            $this->query($sql, array($virtual->getParentClass()));
         }
         // Creating menu
         try {
-            if($createMenu) {
+            if ($createMenu) {
                 $menuModel = VSModel::getInstance()->load('Adminmenu');
-                $menuData = array(
-                    'admin_menus_title' => $virtual->getName(),
-                    'admin_menus_path' => strtolower($virtual->getClass()),
-                    'admin_menus_icon' => 'fa-android',
-                    'admin_menus_status' => 'on'
+                $menuData  = array(
+                    'admin_menus_title'  => $virtual->getName(),
+                    'admin_menus_path'   => strtolower($virtual->getClass()),
+                    'admin_menus_icon'   => 'fa-android',
+                    'admin_menus_status' => 'on',
                 );
 
                 $menuParentId = $menuModel->add($menuData);
 
                 // Identify if module has category
-                if($parentModel->hasMultipleCategories() || $parentEntity->hasField('categories_id')) {
+                if ($parentModel->entityHasParents() || $parentEntity->hasField('categories_id')) {
                     // Category menu
                     $menuData = array(
-                        'admin_menus_title' => $this->lang->t('global_category',"Danh mục"),
-                        'admin_menus_path' => 'category/index/'.strtolower($virtual->getClass()),
-                        'admin_menus_icon' => 'fa-bars',
-                        'admin_menus_status' => 'on',
-                        'admin_menus_parent_id' => $menuParentId
+                        'admin_menus_title'     => $this->lang->t('global_category', "Danh mục"),
+                        'admin_menus_path'      => 'category/index/' . strtolower($virtual->getClass()),
+                        'admin_menus_icon'      => 'fa-bars',
+                        'admin_menus_status'    => 'on',
+                        'admin_menus_parent_id' => $menuParentId,
                     );
                     $menuModel->add($menuData);
                     // List menu
                     $menuData = array(
-                        'admin_menus_title' => $this->lang->t('global_list',"Danh sách"),
-                        'admin_menus_path' => strtolower($virtual->getClass()).'/index',
-                        'admin_menus_icon' => 'fa-list',
-                        'admin_menus_status' => 'on',
-                        'admin_menus_parent_id' => $menuParentId
+                        'admin_menus_title'     => $this->lang->t('global_list', "Danh sách"),
+                        'admin_menus_path'      => strtolower($virtual->getClass()) . '/index',
+                        'admin_menus_icon'      => 'fa-list',
+                        'admin_menus_status'    => 'on',
+                        'admin_menus_parent_id' => $menuParentId,
                     );
                     $menuModel->add($menuData);
                 }
             }
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->back();
             throw $e;
         }
@@ -108,8 +108,9 @@ class VSVirtualModel extends VSVirtual
      * @param  string $className - Class name of virtual module.
      * @return VSModuleEntity
      */
-    public function getModule($className = "") {
-        $data = $this->get(array(),array($this->_fieldPrefix.'class' => $className));
+    public function getModule($className = "")
+    {
+        $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
 
         $virtual = $this->getEntity(current($data));
 
@@ -122,18 +123,18 @@ class VSVirtualModel extends VSVirtual
     {
         $elms = array();
         if ($getActive) {
-            $elms['where'] = array($this->_fieldPrefix.'status' => 1);
+            $elms['where'] = array($this->_fieldPrefix . 'status' => 1);
         }
-        $elms['order'] = $this->_fieldPrefix.'class';
+        $elms['order'] = $this->_fieldPrefix . 'class';
 
-        $data = $this->getPaging($elms);
+        $data  = $this->getPaging($elms);
         $items = array();
         foreach ($data as $k => $v) {
-            $item = clone $this->_entity->init($v);
+            $item                  = clone $this->_entity->init($v);
             $items[$item->getId()] = $item;
         }
 
-        $this->_items = array_merge($items,$this->_items);
+        $this->_items = array_merge($items, $this->_items);
 
         return $items;
     }

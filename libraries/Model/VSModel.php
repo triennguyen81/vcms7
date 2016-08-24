@@ -302,22 +302,24 @@ class VSModel
         $where   = empty($elms['where']) ? array() : $elms['where'];
         $order   = empty($elms['order']) ? "" : "ORDER BY " . $elms['order'];
 
-        $whereSQL = "";
+        $whereSQL  = "";
         $customSQL = false;
-        $count    = 1;
+        $count     = 1;
         foreach ($where as $field => $value) {
             if (strstr(trim($field, " "), " ")) {
                 $f = explode(" ", $field);
-                if(count($f) < 3)
-                    $whereSQL .= "`" . $f[0] . "`".$f[1];
-                else $whereSQL .= " ".$f[0]." `".$f[1]."`".$f[2];
+                if (count($f) < 3) {
+                    $whereSQL .= "`" . $f[0] . "`" . $f[1];
+                } else {
+                    $whereSQL .= " " . $f[0] . " `" . $f[1] . "`" . $f[2];
+                }
+
                 $customSQL = true;
-            }
-            else {
+            } else {
                 if ($count > 1) {
                     $whereSQL .= " AND ";
                 }
-                $whereSQL .= "`" . $field. "`=";
+                $whereSQL .= "`" . $field . "`=";
             }
 
             $whereSQL .= is_numeric($value) ? $value : $this->doQuote($value);
@@ -325,12 +327,16 @@ class VSModel
         }
 
         // Virtual data filter
-        if($count > 1 && $this->_entity->hasField('virtual')) {
+        if ($count > 1 && $this->_entity->hasField('virtual')) {
             // Adding for conditions
-            if($customSQL) $where['AND '.$this->_fieldPrefix.'virtual ='] = VSRequest::vs(0);
-            else $where[$this->_fieldPrefix.'virtual'] = VSRequest::vs(0);
+            if ($customSQL) {
+                $where['AND ' . $this->_fieldPrefix . 'virtual ='] = VSRequest::vs(0);
+            } else {
+                $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
+            }
+
             // For counting
-            $whereSQL .= " AND `".$this->_fieldPrefix.'virtual`='.$this->doQuote(VSRequest::vs(0));
+            $whereSQL .= " AND `" . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
         }
 
         $totalRow = $this->count($whereSQL);
@@ -584,13 +590,15 @@ class VSModel
             unset($extra['order']);
         }
 
-        if($this->_entity->hasField('virtual')) {
+        if ($this->_entity->hasField('virtual')) {
             $extra['virtual'] = VSRequest::vs(0);
         }
 
         if (!empty($extra)) {
             foreach ($extra as $field => $value) {
-                if(empty($value)) continue;
+                if (empty($value)) {
+                    continue;
+                }
 
                 if (!is_numeric($value)) {
                     $value = $this->doQuote($value);
@@ -636,7 +644,7 @@ class VSModel
             $paging                = VSPaging::getInstance();
             $this->_pagingElements = $paging->build($totalRow, $pageSize);
         }
-
+        // ddd($searchSql);
         $results = $this->query($searchSql);
         $data    = array();
         foreach ($results as $k => $v) {

@@ -68,8 +68,10 @@ class VSTaginputNode extends \Twig_Node
         foreach ($tag->getAll(false) as $k => $v) {
             $html .= '<option value="' . $v->getName() . '"';
 
-            if (in_array($v->getName(), $tagsArray)) {
-                $html .= ' selected="selected"';
+            if (!empty($tagsArray)) {
+                if (in_array($v->getName(), $tagsArray)) {
+                    $html .= ' selected="selected"';
+                }
             }
 
             $html .= '>' . $v->getName() . '</option>';

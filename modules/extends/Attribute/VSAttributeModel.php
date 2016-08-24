@@ -1,37 +1,16 @@
 <?php
+require_once 'VSAttributeTrait.php';
+
 /**
  * Class VSAttributeModel
  */
-
 class VSAttributeModel extends VSModelBackend
 {
+    use VSAttributeTrait;
+
     protected $_tableName   = TABLE_PREFIX . 'attributes';
     protected $_primaryKey  = 'attributes_id';
     protected $_fieldPrefix = 'attributes_';
-
-    protected $_tableGroupData       = TABLE_PREFIX . 'attributes_groups_data';
-    protected $_groupDataFieldPrefix = 'attributes_groups_data_';
-
-    protected $_tableItem       = TABLE_PREFIX . 'attribute_items';
-    protected $_itemPrimaryKey  = 'attribute_items_id';
-    protected $_itemFieldPrefix = 'attribute_items_';
-
-    protected $_tableValueObject       = TABLE_PREFIX . 'attributes_values_objects';
-    protected $_valueObjectFieldPrefix = 'attributes_values_objects_';
-
-    protected $_tableItemObject       = TABLE_PREFIX . 'attributes_items_objects';
-    protected $_itemObjectFieldPrefix = 'attributes_items_objects_';
-
-    protected $_tableGroupObject       = TABLE_PREFIX . 'attributes_groups_objects';
-    protected $_groupObjectFieldPrefix = 'attributes_groups_objects_';
-
-    const TYPE_TEXT     = 1;
-    const TYPE_TEXTAREA = 2;
-    const TYPE_WYSIWYG  = 3;
-    const TYPE_LIST     = 4;
-    const TYPE_RADIO    = 5;
-    const TYPE_CHECKBOX = 6;
-    const TYPE_COLOR    = 7;
 
     public function __construct()
     {
@@ -40,33 +19,15 @@ class VSAttributeModel extends VSModelBackend
         $this->_modelItem = VSModel::getInstance()->load($this, "VSAttributeItemModel");
     }
 
-    public function getListTypes()
-    {
-        return array(
-            self::TYPE_TEXT     => 'text',
-            self::TYPE_TEXTAREA => 'textarea',
-            self::TYPE_WYSIWYG  => 'wysiwyg',
-            self::TYPE_LIST     => 'list',
-            self::TYPE_RADIO    => 'radio',
-            self::TYPE_CHECKBOX => 'checkbox',
-            self::TYPE_COLOR    => 'color',
-        );
-    }
-
-    public function getAll($getDisable = true)
+    public function getAll()
     {
         $elements             = array();
-        $arrWhere             = array();
+        $arrWhere             = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
         $elements['order']    = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         $elements['pagesize'] = VSSetting::s('attribute_admin_default_pagesize', 30);
-
-        if (!$getDisable) {
-            $arrWhere[$this->_fieldPrefix . 'status'] = 1;
-        }
-
-        $elements['where'] = $arrWhere;
-        $list              = $this->getPaging($elements);
-        $data              = array();
+        $elements['where']    = $arrWhere;
+        $list                 = $this->getPaging($elements);
+        $data                 = array();
 
         foreach ($list as $k => $v) {
             $item                         = clone $this->_entity->init($v);
@@ -84,7 +45,36 @@ class VSAttributeModel extends VSModelBackend
         ));
     }
 
-    public function getByGroupId($groupId, $getDisable = true)
+    /**
+     * get attribute by key
+     * @param  string $key attribute key
+     * @return boolean|object return object attribute entity if key exist, otherwise false
+     */
+    public function getByKey($key = '')
+    {
+        if (empty($key)) {
+            return false;
+        }
+
+        $result = $this->first(array(),
+            array(
+                $this->_fieldPrefix . 'key' => $key,
+            )
+        );
+
+        if ($result) {
+            return clone $this->_entity->init($result);
+        }
+
+        return false;
+    }
+
+    /**
+     * get attribute by group attribute id
+     * @param  integer $groupId group attribute id
+     * @return array             return array object attribute entity, empty array if group attribute id empty
+     */
+    public function getByGroupId($groupId = 0)
     {
         if (empty($groupId)) {
             VSDebug::logError('Get attributes by group id error: group id is empty');
@@ -94,10 +84,6 @@ class VSAttributeModel extends VSModelBackend
         $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
         'LEFT JOIN ' . $this->_tableGroupData . ' ON ' . $this->_tableName . '.' . $this->_primaryKey . "=" . $this->_tableGroupData . '.' . $this->_groupDataFieldPrefix . 'attribute_id ' .
         'WHERE ' . $this->_groupDataFieldPrefix . "group_id = " . intval($groupId);
-
-        if (!$getDisable) {
-            $joinSql .= ' AND `' . $this->_tableName . '`.`' . $this->_fieldPrefix . 'status`=1';
-        }
 
         $list = $this->query($joinSql);
         $data = array();
@@ -111,6 +97,12 @@ class VSAttributeModel extends VSModelBackend
         return $data;
     }
 
+    /**
+     * Get object id link to attribute by values
+     * @param  string|object $object string name of object or instance of object
+     * @param  array         $values array of values
+     * @return array                 array of list object id
+     */
     public function getObjectIdByValues($object = '', $values = array())
     {
         if (empty($object) || empty($values)) {
@@ -146,6 +138,12 @@ class VSAttributeModel extends VSModelBackend
         return $data;
     }
 
+    /**
+     * get values of object link to attribute by object and object id
+     * @param  string|object  $object   string name of object or instance of object
+     * @param  integer        $objectId object id
+     * @return array                    return array of list values with keys are attribute id
+     */
     public function getValuesByObject($object = '', $objectId = 0)
     {
         if (empty($object) || empty($objectId)) {

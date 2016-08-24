@@ -19,12 +19,12 @@ class VSEntity
      * Entity id
      * @var integer
      */
-    protected $_id               = null;
+    protected $_id = null;
     /**
      * Module name that entity belong to, just for identify module
      * @var string
      */
-    private $__moduleName        = "";
+    private $__moduleName = "";
     /**
      * Flag to indentify if entity belong to multiple or single parent
      * @var boolean
@@ -34,19 +34,19 @@ class VSEntity
      * List of parent ids that entity belong to
      * @var array
      */
-    protected $_parentIds      = array();
+    protected $_parentIds = array();
     /**
      * List of parents that entity belong to, store instance of VSEntity
      * @var array
      */
-    protected $_parents       = array();
+    protected $_parents = array();
 
     private static $__instance = null;
     /**
      * Store value/data of entity's properties
      * @var array
      */
-    private $__vars            = array();
+    private $__vars = array();
     /**
      * Database field prefix
      * @var string
@@ -71,9 +71,10 @@ class VSEntity
      * Bind properties and their values to XML document.
      * @param  SimpleXMLElement $xml - XML node want to bind data.
      */
-    public function bindXML(SimpleXMLElement $xml) {
-        foreach($this->__vars as $key => $value) {
-            $xml->addChild(lcfirst($key),$value);
+    public function bindXML(SimpleXMLElement $xml)
+    {
+        foreach ($this->__vars as $key => $value) {
+            $xml->addChild(lcfirst($key), $value);
         }
     }
 
@@ -102,7 +103,7 @@ class VSEntity
         }
 
         $this->_parents[$parent->getId()] = $parent;
-        $this->_parentIds[]                  = $parent->getId();
+        $this->_parentIds[]               = $parent->getId();
     }
 
     /**
@@ -115,7 +116,7 @@ class VSEntity
             return false;
         }
 
-        $this->_parents  = $parents + $this->_parents;
+        $this->_parents   = $parents + $this->_parents;
         $this->_parentIds = array_keys($parents) + $this->_parentIds;
         return true;
     }

@@ -137,7 +137,7 @@
                         </td>
                         <td><a href="#" id="products_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                         <td>
-                            {% for category in row.getCategories %}
+                            {% for category in row.getParents %}
                                 <a href="{{ MODULE_URL }}&category={{ category.getId }}">
                                     <span class="label label-{{ REQUEST.get('category') == category.getId ? 'primary' : 'default' }}">{{ category.getTitle }}</span>
                                 </a>

@@ -6,7 +6,6 @@
 {% endblock header %}
 {% block body %}
 <div class="col-md-12">
-    <form id="form_multi_update_articles" action="{{ MODULE_URL }}search" method="post">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
@@ -22,13 +21,15 @@
             <div id="datepicker" class="pull-right col-md-10">
                 {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
                 <div class="col-md-4">
-                    <input id="search_title" name="search_title" type="text" class="form-control" placeholder="{% lang noedit article_search_title_placeholder = 'Nhập vào tiêu đề' %}" />
+                    <input id="search_title" name="search_title" type="text" class="form-control" placeholder="{% lang noedit article_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
                 </div>
                 <div class="col-md-3">
                     <select id="search_author" class="select2 form-control">
-                        <option value="0">{% lang article_search_all_authors = "Tất cả người gửi" %}</option>
+                        <option value="">{% lang article_search_all_authors = "Tất cả người gửi" %}</option>
                         {% for author in users %}
-                        <option value="{{ author.getId }}">{{ author.getFirstName }}, {{ author.getLastName }}</option>
+                            <option value="{{ author.getId }}"{{ REQUEST.get('author') == author.getId ? ' selected="selected"' }}>
+                                {{ author.getFirstName }}, {{ author.getLastName }}
+                            </option>
                         {% endfor %}
                     </select>
                 </div>
@@ -37,7 +38,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input id="search_from" readonly name="search_from" type="text" class="form-control datepicker" />
+                        <input id="search_from" readonly name="search_from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
                     </div>
                 </div>
                 <div class="col-md-2">
@@ -45,7 +46,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input id="search_to" readonly name="search_to" type="text" class="form-control datepicker" />
+                        <input id="search_to" readonly name="search_to" type="text" class="form-control datepicker" value="{{ REQUEST.get('to') }}"/>
                     </div>
                 </div>
                 <div class="col-md-1">
@@ -55,12 +56,13 @@
                 </div>
                 {% endif %}
             </div>
+            <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate" method="post">
             <div class="col-md-2">
                 <div id="sticker">
                     {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                    <button name="action_multi_change_order" class="btn btn-info btn-multi" type="button" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
+                    <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
                     {% endif %}
-                    <button name="action_multi_delete" class="btn btn-danger btn-multi" type="button" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                    <button name="action_multi_delete" class="btn btn-danger btn-multi" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
                 </div>
             </div>
             <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
@@ -128,13 +130,13 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
                             <td>
                                 <a title="{% lang article_view_author = "Xem bài viết gửi bởi" %} {% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ row.getAuthorId }}">
-                                    {% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}
+                                    {{ row.getAuthorId ? authors[row.getAuthorId].getFirstName }}
                                 </a>
                             </td>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
                             <td>
-                                {% for category in row.getParents %}
+                                {% for category in row.getCategories %}
                                     <a title="{% lang article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
                                         <span class="label label-default">
                                             {{ category.getTitle }}
@@ -164,17 +166,12 @@
                     </tr>
                 {% endfor %}
             </table>
-        </div>
-        <!-- /.box-body -->
+            </form>
+        </div><!-- .box-body -->
         <div class="box-footer">
-            {#<div class="btn-group">
-                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i> {% lang global_button_delete = 'Xóa' %}</button>
-            </div>#}
             {% include 'partials/paging.tpl' %}
         </div>
-    </div>
-    <!-- /.box -->
-    </form>
+    </div><!-- .box -->
     </div>
 {% endblock %}
 {% block custom_js %}
@@ -190,28 +187,16 @@ jQuery(function ($) {
     $(document).ready(function() {
         initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
 
-        $("#frm").validate({
-            rules: {
-                articles_title: {
-                    required: true
-                },
-                articles_slug: {
-                    required: true
-                },
-                articles_categories_id: {
-                    required: true
-                }
-            }
-        });
-
         $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 
-        $('.btn-multi').click(function() {
+        /*$('.btn-multi').click(function(e) {
+            e.preventDefault();
+
             var frm = $('#form_multi_update_articles');
             var url = '{{ MODULE_URL }}MultiUpdate';
             frm.attr('action',url);
             frm.submit();
-        });
+        });*/
 
         $('.btn-search').click(function(){
             var sTitle = $('#search_title').val();

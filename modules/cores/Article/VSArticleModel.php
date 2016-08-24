@@ -244,10 +244,10 @@ class VSArticleModel extends VSModelBackend
 
         // If title is not empty, using fulltext search for title
         if (!empty($title)) {
-            $conditions[$this->_fieldPrefix . 'author_id']               = $extra['author'];
-            $conditions[$this->_fieldPrefix . 'lang']                    = $languageCode;
-            $conditions['AND ' . $this->_fieldPrefix . 'publised_at >='] = $from;
-            $conditions['AND ' . $this->_fieldPrefix . 'publised_at <='] = $to;
+            $conditions['author_id']       = $extra['author'];
+            $conditions['lang']            = $languageCode;
+            $conditions['published_at >='] = $from;
+            $conditions['published_at <='] = $to;
 
             $result = parent::search($title, $columns, $conditions);
         } else {
@@ -278,10 +278,15 @@ class VSArticleModel extends VSModelBackend
 
         $items = array();
         if (!empty($result)) {
-            foreach ($result as $data) {
-                $item                         = clone $this->_entity->init($data);
-                $this->_items[$item->getId()] = $items[$item->getId()] = $item;
+            if (empty($title)) {
+                foreach ($result as $data) {
+                    $item                         = clone $this->_entity->init($data);
+                    $this->_items[$item->getId()] = $items[$item->getId()] = $item;
+                }
+            } else {
+                $items = $result;
             }
+
             // Get categories
             $categoryModel       = VSModel::getInstance()->load('Category');
             $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
@@ -372,9 +377,9 @@ class VSArticleModel extends VSModelBackend
 
         $data     = $this->getPaging($elements);
         $articles = array();
-        foreach ($data as $k => $v) {
-            $item                        = clone $this->_entity->init($v);
-            $this->items[$item->getId()] = $articles[$item->getId()] = $item;
+        foreach ($data as $v) {
+            $item                         = clone $this->_entity->init($v);
+            $this->_items[$item->getId()] = $articles[$item->getId()] = $item;
         }
 
         // Add data extension
@@ -417,7 +422,8 @@ class VSArticleModel extends VSModelBackend
         $articles = array();
 
         foreach ($data as $k => $v) {
-            $this->_items[$item->getId()] = $articles[$item->getId()] = clone $this->_entity->init($v);
+            $item                         = clone $this->_entity->init($v);
+            $this->_items[$item->getId()] = $articles[$item->getId()] = $item;
         }
 
         $categoryObjectModel->addCategoriesToItems($articles, $categories);

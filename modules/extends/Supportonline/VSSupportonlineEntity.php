@@ -45,15 +45,6 @@ class VSSupportonlineEntity extends VSEntity
         $this->_labelIds = array_merge(array_keys($labels), $this->_labelIds);
     }
 
-    public function addLabelIds($ids = array())
-    {
-        if (!is_array($ids)) {
-            return;
-        }
-
-        $this->_labelIds = array_merge($ids, $this->_labelIds);
-    }
-
     public function __construct()
     {
     }

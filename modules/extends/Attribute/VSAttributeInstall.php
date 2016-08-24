@@ -46,12 +46,14 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         $this->_installerData->setVersion("1.0")
             ->addTable('attributes')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên thuộc tính')
+            ->addColumn('key')->setVarchar(128)->addComment('Khóa xác định thuộc tính')
             ->addColumn('intro')->setText()->addComment('Mô tả thuộc tính')
             ->addColumn('type')->setTinyInt(3)->defaultValue(1)->addComment('Kiểu thuộc tính')
             ->addColumn('lang')->setVarchar(8)->notNull()->addComment('Mã Ngôn ngữ')
             ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự thuộc tính, sắp xếp theo thứ tự giảm dần')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText()
+            ->addIndex('key')->unique()
             ->addIndex('lang')
             ->addForeignKey('lang', 'code', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
@@ -89,7 +91,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến giá trị thuộc tính')
             ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến giá trị thuộc tính')
             ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
-            ->addColumn('value')->setText()->addComment('Nội dung thuộc tính liên kết với đối tượng')
+            ->addColumn('value')->setText()->addComment('Giá trị thuộc tính liên kết với đối tượng')
             ->addIndex(array('object_type', 'object_id', 'attribute_id'))->unique()
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
@@ -97,6 +99,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến item của thuộc tính')
             ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến item thuộc tính')
             ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('Id của item thuộc tính')
+            ->addColumn('value')->setText()->addComment('Giá trị của đối tượng liên kết đến item thuộc tính')
             ->addIndex(array('object_type', 'object_id', 'item_id'))->unique()
             ->addForeignKey('item_id', 'id', 'attribute_items')->fkDelete('CASCADE')->fkUpdate('CASCADE');
 
@@ -108,10 +111,13 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         $langModel = VSLanguageBackend::getInstance();
         $langModel->t('attribute_type_text', 'Văn bản');
         $langModel->t('attribute_type_textarea', 'Đoạn văn bản');
-        $langModel->t('attribute_type_wysiwyg', 'Nội dung HTML');
+        $langModel->t('attribute_type_rte', 'Nội dung HTML');
         $langModel->t('attribute_type_list', 'Danh sách xổ xuống');
         $langModel->t('attribute_type_radio', 'Danh sách chọn một');
         $langModel->t('attribute_type_checkbox', 'Danh sách chọn nhiều');
         $langModel->t('attribute_type_color', 'Màu sắc');
+        $langModel->t('attribute_type_image', 'Hình ảnh');
+        $langModel->t('attribute_type_doc', 'Tài liệu');
+        $langModel->t('attribute_type_video', 'Video');
     }
 }

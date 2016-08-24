@@ -116,6 +116,6 @@ class VSEmailBackendController extends VSControllerBackend
     public function export()
     {
         $emails = $this->model->getAll(false);
-        VSFile::downloadExcel($emails);
+        VSFile::getInstance()->downloadExcel($emails);
     }
 }

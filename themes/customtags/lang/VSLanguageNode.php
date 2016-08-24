@@ -4,71 +4,79 @@ class VSLanguageNode extends \Twig_Node
 {
 
     public function __construct($name, $value, $line, $tag = null)
-      {
-          parent::__construct(array('value' => $value), array('name' => $name), $line, $tag);
-      }
+    {
+        parent::__construct(array('value' => $value), array('name' => $name), $line, $tag);
+    }
 
-      public function compile(Twig_Compiler $compiler)
-      {
-          $count = count($this->getAttribute('name'));
+    public function compile(Twig_Compiler $compiler)
+    {
+        $count = count($this->getAttribute('name'));
 
-          $compiler
-              ->addDebugInfo($this);
-          for($i=0;$i < $count; $i++) {
-              // Writing key value
-              $compiler
-                  ->write('$_mytag[] = "'.$this->getAttribute('name')->getNode($i).'"')
-                  ->raw(';')
-                  ->raw(PHP_EOL);
-          }
-          // Writing text value
-         $vcount = count($this->getNode('value'));
-         for($i=0;$i < $vcount; $i++) {
-             $compiler
-                  ->write('$_mytag[] = ')
-                  ->subcompile($this->getNode('value')->getNode($i))
-                  ->raw(';')
-                  ->raw(PHP_EOL);
-          }
-          // Calling display
-          $compiler
-             ->write('call_user_func_array(')
-             ->string('VSLanguageNode::display')
-             ->raw(', $_mytag);')
-             ->raw(PHP_EOL);
+        $compiler
+            ->addDebugInfo($this);
+        for ($i = 0; $i < $count; $i++) {
+            // Writing key value
+            $compiler
+                ->write('$_mytag[] = "' . $this->getAttribute('name')->getNode($i) . '"')
+                ->raw(';')
+                ->raw(PHP_EOL);
+        }
+        // Writing text value
+        $vcount = count($this->getNode('value'));
+        for ($i = 0; $i < $vcount; $i++) {
+            $compiler
+                ->write('$_mytag[] = ')
+                ->subcompile($this->getNode('value')->getNode($i))
+                ->raw(';')
+                ->raw(PHP_EOL);
+        }
+        // Calling display
+        $compiler
+            ->write('call_user_func_array(')
+            ->string('VSLanguageNode::display')
+            ->raw(', $_mytag);')
+            ->raw(PHP_EOL);
 
-          $compiler
-             ->write('unset($_mytag);')
-             ->raw(PHP_EOL);
-      }
+        $compiler
+            ->write('unset($_mytag);')
+            ->raw(PHP_EOL);
+    }
 
-      public static function display() {
-  		$params = func_get_args();
-
+    public static function display()
+    {
+        $params = func_get_args();
         $noEdit = false;
-        if($params[0] == 'noedit') {
+
+        if ($params[0] == 'noedit') {
             $noEdit = true;
             array_shift($params);
         }
-        $key = array_shift($params);
+
+        $key   = array_shift($params);
         $value = array_shift($params);
 
-        if(defined('VS_ADMIN')) $lang = VSLanguageBackend::getInstance();
-        else $lang = VSLanguagePublic::getInstance();
+        if (defined('VS_ADMIN')) {
+            $lang = VSLanguageBackend::getInstance();
+        } else {
+            $lang = VSLanguagePublic::getInstance();
+        }
 
-        $text = $lang->t($key,$value);
+        $text  = $lang->t($key, $value);
         $admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
 
-        if(!empty($admin)) {
-            if($admin->mode() == 'language' && !$noEdit) {
-                echo '<a href="#" id="lang_key" class="editableText" data-type="text" data-pk="'.
-                    $key.'" data-value="'.$text.'" data-url="'.BASE_URL.BASE_ADMIN.'?vs=language/quickedit">'.
-                    $text."</a>";
+        if (!empty($admin)) {
+            if ($admin->mode() == 'language' && !$noEdit) {
+                echo '<a href="#" id="lang_key" class="editableText" data-type="text" data-pk="' .
+                    $key . '" data-value="' . $text . '" data-url="' . BASE_URL . BASE_ADMIN . '?vs=language/quickedit">' .
+                    $text . "</a>";
                 return;
             }
         }
 
-        $text = vsprintf($text,$params);
+        if (!empty($params)) {
+            $text = vsprintf($text, $params);
+        }
+
         echo $text;
-  	}
+    }
 }
