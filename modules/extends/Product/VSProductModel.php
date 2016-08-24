@@ -413,101 +413,108 @@ class VSProductModel extends VSModelBackend
         // Get categories
         $categoryModel       = VSModel::getInstance()->load('Category');
         $categoryObjectModel = VSModel::getInstance()->load($categoryModel, 'Object');
+        $langCode            = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         $totalRow            = 0;
         $requestModule       = VSRequest::vs(0);
-        $arrayBind           = array(
-            VSLanguageBackend::getInstance()->getContentLanguage()->getCode(),
-            "%{$title}%",
-        );
+        $arrayBind           = array();
 
         if (empty($cate) && empty($property)) {
-            $arrBind[] = "%{$title}%";
-            $arrBind[] = "%{$title}%";
-            $arrBind[] = "%{$title}%";
-            $selectSql = 'SELECT * FROM ';
-            $countSql  = 'SELECT COUNT(' . $this->_primaryKey . ') as total FROM ';
-            $searchSql = '`' . $this->_tableName . '` ' .
+            $arrayBind[] = $langCode;
+            $arrayBind[] = "%{$title}%";
+            $arrayBind[] = "%{$title}%";
+            $arrayBind[] = "%{$title}%";
+            $arrayBind[] = "%{$title}%";
+            $selectSql   = 'SELECT * FROM ';
+            $countSql    = 'SELECT COUNT(' . $this->_primaryKey . ') as total FROM ';
+            $searchSql   = '`' . $this->_tableName . '` ' .
             'WHERE ' . $this->_fieldPrefix . 'lang = ? ' .
-            'AND (MATCH (' . $this->_fieldPrefix . 'title,' . $this->_fieldPrefix . 'code,' . $this->_fieldPrefix . 'intro) ' .
+            'AND (MATCH (' . $this->_fieldPrefix . 'title) ' .
             'AGAINST(? IN NATURAL LANGUAGE MODE) ' .
-            'OR p.' . $this->_fieldPrefix . 'title LIKE ? ' .
-            'OR p.' . $this->_fieldPrefix . 'code LIKE ? ' .
-            'OR p.' . $this->_fieldPrefix . 'intro LIKE ?) ';
+            'OR ' . $this->_fieldPrefix . 'title LIKE ? ' .
+            'OR ' . $this->_fieldPrefix . 'intro LIKE ? ' .
+            'OR ' . $this->_fieldPrefix . 'code LIKE ?) ';
 
             if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-                $arrBind[] = $requestModule;
+                $arrayBind[] = $requestModule;
                 $searchSql .= 'AND ' . $this->_fieldPrefix . 'virtual = ? ';
             }
 
             $searchSql .= 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         } elseif (empty($property)) {
-            $selectSql = 'SELECT p.* FROM ';
-            $countSql  = 'SELECT COUNT(p.' . $this->_primaryKey . ') as total FROM ';
-            $searchSql = $this->_tableName . ' p ' .
+            $arrayBind[] = 'Product';
+            $arrayBind[] = $langCode;
+            $selectSql   = 'SELECT p.* FROM ';
+            $countSql    = 'SELECT COUNT(p.' . $this->_primaryKey . ') as total FROM ';
+            $searchSql   = $this->_tableName . ' p ' .
             'LEFT JOIN ' . $this->__cateObjTable . ' co ' .
             'ON co.' . $this->__cateObjFieldPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
-            'AND co.' . $this->__cateObjFieldPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
-            'WHERE p.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) . ' ';
+            'AND co.' . $this->__cateObjFieldPrefix . 'object_type = ? ' .
+            'WHERE p.' . $this->_fieldPrefix . 'lang = ? ';
 
             if (empty($title)) {
-                $arrayBind = array(intval($cate));
-                $searchSql .= 'AND co.' . $this->__cateObjFieldPrefix . 'categories_id=? ';
-            } else {
-                $arrBind[]   = "%{$title}%";
-                $arrBind[]   = "%{$title}%";
-                $arrBind[]   = "%{$title}%";
                 $arrayBind[] = intval($cate);
-                $searchSql .= 'AND (MATCH (p.' . $this->_fieldPrefix . 'title,p.' . $this->_fieldPrefix . 'code,p.' . $this->_fieldPrefix . 'intro) ' .
+                $searchSql .= 'AND co.' . $this->__cateObjFieldPrefix . 'categories_id = ? ';
+            } else {
+                $arrayBind[] = "%{$title}%";
+                $arrayBind[] = "%{$title}%";
+                $arrayBind[] = "%{$title}%";
+                $arrayBind[] = "%{$title}%";
+                $arrayBind[] = intval($cate);
+                $searchSql .= 'AND (MATCH (p.' . $this->_fieldPrefix . 'title,p.' . $this->_fieldPrefix . 'code) ' .
                 'AGAINST(? IN NATURAL LANGUAGE MODE) ' .
                 'OR p.' . $this->_fieldPrefix . 'title LIKE ? ' .
                 'OR p.' . $this->_fieldPrefix . 'code LIKE ? ' .
                 'OR p.' . $this->_fieldPrefix . 'intro LIKE ?) ' .
-                'AND co.' . $this->__cateObjFieldPrefix . 'categories_id=? ';
+                'AND co.' . $this->__cateObjFieldPrefix . 'categories_id = ? ';
             }
 
             if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-                $arrBind[] = $requestModule;
+                $arrayBind[] = $requestModule;
                 $searchSql .= 'AND p.' . $this->_fieldPrefix . 'virtual = ? ';
             }
 
             $searchSql .= 'ORDER BY p.' . $this->_fieldPrefix . 'order DESC,p.' . $this->_primaryKey . ' DESC';
         } else {
-            $selectSql = 'SELECT p.* FROM ';
-            $countSql  = 'SELECT COUNT(p.' . $this->_primaryKey . ') as total FROM ';
-            $searchSql = $this->_tableName . ' p ' .
+            $arrayBind[] = 'Product';
+            $selectSql   = 'SELECT p.* FROM ';
+            $countSql    = 'SELECT COUNT(p.' . $this->_primaryKey . ') as total FROM ';
+            $searchSql   = $this->_tableName . ' p ' .
             'LEFT JOIN ' . $this->__labelObjTable . ' lo ' .
             'ON lo.' . $this->__labelObjFieldPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
-            'AND lo.' . $this->__labelObjFieldPrefix . 'object_type=' . $this->doQuote('Product') . ' ';
+            'AND lo.' . $this->__labelObjFieldPrefix . 'object_type = ? ';
 
             if (!empty($cate)) {
+                $arrayBind[] = 'Product';
                 $searchSql .= 'LEFT JOIN ' . $this->__cateObjTable . ' co ' .
                 'ON co.' . $this->__cateObjFieldPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
-                'AND co.' . $this->__cateObjFieldPrefix . 'object_type=' . $this->doQuote('Product') . ' ';
+                'AND co.' . $this->__cateObjFieldPrefix . 'object_type = ? ';
             }
 
+            $arrayBind[] = $langCode;
             $searchSql .= 'WHERE p.' . $this->_fieldPrefix . 'lang = ? ';
 
             if (!empty($title)) {
-                $arrBind[] = "%{$title}%";
-                $arrBind[] = "%{$title}%";
-                $arrBind[] = "%{$title}%";
-                $searchSql .= 'AND (MATCH (p.' . $this->_fieldPrefix . 'title,p.' . $this->_fieldPrefix . 'code,p.' . $this->_fieldPrefix . 'intro) ' .
+                $arrayBind[] = "%{$title}%";
+                $arrayBind[] = "%{$title}%";
+                $arrayBind[] = "%{$title}%";
+                $arrayBind[] = "%{$title}%";
+                $searchSql .= 'AND (MATCH (p.' . $this->_fieldPrefix . 'title) ' .
                 'AGAINST(? IN NATURAL LANGUAGE MODE) ' .
                 'OR p.' . $this->_fieldPrefix . 'title LIKE ? ' .
                 'OR p.' . $this->_fieldPrefix . 'code LIKE ? ' .
                 'OR p.' . $this->_fieldPrefix . 'intro LIKE ?) ';
             }
 
-            $arrayBind = array(intval($property));
-            $searchSql .= 'AND lo.' . $this->__labelObjFieldPrefix . 'labels_id=? ';
+            $arrayBind[] = intval($property);
+            $searchSql .= 'AND lo.' . $this->__labelObjFieldPrefix . 'labels_id = ? ';
 
             if (!empty($cate)) {
                 $arrayBind[] = intval($cate);
-                $searchSql .= 'AND co.' . $this->__cateObjFieldPrefix . 'categories_id=? ';
+                $searchSql .= 'AND co.' . $this->__cateObjFieldPrefix . 'categories_id = ? ';
             }
 
             if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-                $arrBind[] = $requestModule;
+                $arrayBind[] = $requestModule;
                 $searchSql .= 'AND p.' . $this->_fieldPrefix . 'virtual = ? ';
             }
 
