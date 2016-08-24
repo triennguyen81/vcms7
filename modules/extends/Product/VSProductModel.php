@@ -412,21 +412,31 @@ class VSProductModel extends VSModelBackend
 
         // Get categories
         $categoryModel       = VSModel::getInstance()->load('Category');
-        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, 'Object');
         $totalRow            = 0;
-        $arrayBind           = array("%{$title}%");
         $requestModule       = VSRequest::vs(0);
-        $where               = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $arrayBind           = array(
+            VSLanguageBackend::getInstance()->getContentLanguage()->getCode(),
+            "%{$title}%",
+        );
 
         if (empty($cate) && empty($property)) {
+            $arrBind[] = "%{$title}%";
+            $arrBind[] = "%{$title}%";
+            $arrBind[] = "%{$title}%";
             $selectSql = 'SELECT * FROM ';
             $countSql  = 'SELECT COUNT(' . $this->_primaryKey . ') as total FROM ';
             $searchSql = '`' . $this->_tableName . '` ' .
-            'WHERE ' . $this->_fieldPrefix . 'lang="' . VSLanguageBackend::getInstance()->getContentLanguage()->getCode() . '" ' .
-            'AND MATCH (' . $this->_fieldPrefix . 'title) AGAINST(? IN NATURAL LANGUAGE MODE) ';
+            'WHERE ' . $this->_fieldPrefix . 'lang = ? ' .
+            'AND (MATCH (' . $this->_fieldPrefix . 'title,' . $this->_fieldPrefix . 'code,' . $this->_fieldPrefix . 'intro) ' .
+            'AGAINST(? IN NATURAL LANGUAGE MODE) ' .
+            'OR p.' . $this->_fieldPrefix . 'title LIKE ? ' .
+            'OR p.' . $this->_fieldPrefix . 'code LIKE ? ' .
+            'OR p.' . $this->_fieldPrefix . 'intro LIKE ?) ';
 
             if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-                $searchSql .= 'AND ' . $this->_fieldPrefix . 'virtual="' . $requestModule . '" ';
+                $arrBind[] = $requestModule;
+                $searchSql .= 'AND ' . $this->_fieldPrefix . 'virtual = ? ';
             }
 
             $searchSql .= 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
@@ -443,13 +453,21 @@ class VSProductModel extends VSModelBackend
                 $arrayBind = array(intval($cate));
                 $searchSql .= 'AND co.' . $this->__cateObjFieldPrefix . 'categories_id=? ';
             } else {
+                $arrBind[]   = "%{$title}%";
+                $arrBind[]   = "%{$title}%";
+                $arrBind[]   = "%{$title}%";
                 $arrayBind[] = intval($cate);
-                $searchSql .= 'AND MATCH (p.' . $this->_fieldPrefix . 'title) AGAINST(? IN NATURAL LANGUAGE MODE) ' .
+                $searchSql .= 'AND (MATCH (p.' . $this->_fieldPrefix . 'title,p.' . $this->_fieldPrefix . 'code,p.' . $this->_fieldPrefix . 'intro) ' .
+                'AGAINST(? IN NATURAL LANGUAGE MODE) ' .
+                'OR p.' . $this->_fieldPrefix . 'title LIKE ? ' .
+                'OR p.' . $this->_fieldPrefix . 'code LIKE ? ' .
+                'OR p.' . $this->_fieldPrefix . 'intro LIKE ?) ' .
                 'AND co.' . $this->__cateObjFieldPrefix . 'categories_id=? ';
             }
 
             if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-                $searchSql .= 'AND p.' . $this->_fieldPrefix . 'virtual="' . $requestModule . '" ';
+                $arrBind[] = $requestModule;
+                $searchSql .= 'AND p.' . $this->_fieldPrefix . 'virtual = ? ';
             }
 
             $searchSql .= 'ORDER BY p.' . $this->_fieldPrefix . 'order DESC,p.' . $this->_primaryKey . ' DESC';
@@ -467,10 +485,17 @@ class VSProductModel extends VSModelBackend
                 'AND co.' . $this->__cateObjFieldPrefix . 'object_type=' . $this->doQuote('Product') . ' ';
             }
 
-            $searchSql .= 'WHERE p.' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) . ' ';
+            $searchSql .= 'WHERE p.' . $this->_fieldPrefix . 'lang = ? ';
 
             if (!empty($title)) {
-                $searchSql .= 'AND MATCH (p.' . $this->_fieldPrefix . 'title,p.' . $this->_fieldPrefix . 'code) AGAINST(? IN NATURAL LANGUAGE MODE) ';
+                $arrBind[] = "%{$title}%";
+                $arrBind[] = "%{$title}%";
+                $arrBind[] = "%{$title}%";
+                $searchSql .= 'AND (MATCH (p.' . $this->_fieldPrefix . 'title,p.' . $this->_fieldPrefix . 'code,p.' . $this->_fieldPrefix . 'intro) ' .
+                'AGAINST(? IN NATURAL LANGUAGE MODE) ' .
+                'OR p.' . $this->_fieldPrefix . 'title LIKE ? ' .
+                'OR p.' . $this->_fieldPrefix . 'code LIKE ? ' .
+                'OR p.' . $this->_fieldPrefix . 'intro LIKE ?) ';
             }
 
             $arrayBind = array(intval($property));
@@ -482,7 +507,8 @@ class VSProductModel extends VSModelBackend
             }
 
             if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-                $searchSql .= 'AND p.' . $this->_fieldPrefix . 'virtual="' . $requestModule . '" ';
+                $arrBind[] = $requestModule;
+                $searchSql .= 'AND p.' . $this->_fieldPrefix . 'virtual = ? ';
             }
 
             $searchSql .= 'ORDER BY p.' . $this->_fieldPrefix . 'order DESC,p.' . $this->_primaryKey . ' DESC';
