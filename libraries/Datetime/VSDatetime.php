@@ -26,8 +26,9 @@ class VSDatetime
     public static function getHumanDiff($strTime = "") {
         $dt1 = new DateTime();
         $dt2 = new DateTime($strTime);
+
         // If time is not set
-        if($dt2->getTimeStamp() === false) return false;
+        if($dt2->format('U') == '-62170009600') return false;
 
         $interval = $dt1->diff($dt2);
 
