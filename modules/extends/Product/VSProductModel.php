@@ -371,36 +371,6 @@ class VSProductModel extends VSModelBackend
         return $productIds;
     }
 
-    public function getRecent($categoryId = 0, $limit = 15)
-    {
-        if (empty($limit)) {
-            $limit = VSSetting::s('article_recent_limit', 15);
-        }
-
-        $limit = intval($limit);
-
-        $where = array(
-            $this->_fieldPrefix . 'lang'   => VSLanguageBackend::getInstance()->getLanguage()->getCode(),
-            $this->_fieldPrefix . 'status' => 1,
-        );
-
-        // $categoryId = intval($categoryId);
-        // if(!empty($categoryId)) {
-        //     $where[$this->_fieldPrefix.'categories_id'] = $categoryId;
-        // }
-
-        $data     = $this->get(array(), $where, "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,' . $limit);
-        $products = array();
-        foreach ($data as $k => $v) {
-            $item                     = clone $this->_entity->init($v);
-            $products[$item->getId()] = $item;
-        }
-
-        $this->_items = array_merge($products, $this->_items);
-
-        return $products;
-    }
-
     public function searchAdvanced($title, $cate, $property, $noLimit = false)
     {
         if (strlen($title) < 3 && empty($cate) && empty($property)) {
