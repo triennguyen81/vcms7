@@ -191,14 +191,6 @@ class VSProductModel extends VSModelBackend
         return true;
     }
 
-    public function getAllOld()
-    {
-        $selectQuery = 'SELECT * FROM `vnr_products`'
-            . ' LEFT JOIN `vnr_product_langs` ON `vnr_products`.id = `vnr_product_langs`.product_id';
-
-        return $this->query($selectQuery);
-    }
-
     public function getByObject($object, $itemId)
     {
         if (empty($object) || empty($itemId)) {
@@ -356,21 +348,6 @@ class VSProductModel extends VSModelBackend
         return $data;
     }
 
-    public function getIdProduct($categoryId = '', $limit = '')
-    {
-        $orderlimit = "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,' . $limit;
-        if (empty($limit)) {
-            $orderlimit = "ORDER BY " . $this->_fieldPrefix . 'created_at DESC';
-        }
-        $productIds    = array();
-        $listProductId = $this->get(array($this->_fieldPrefix . 'id'), array(), $orderlimit);
-        foreach ($listProductId as $k => $v) {
-            $item         = clone $this->_entity->init($v);
-            $productIds[] = $item->getId();
-        }
-        return $productIds;
-    }
-
     public function searchAdvanced($title, $cate, $property, $noLimit = false)
     {
         if (strlen($title) < 3 && empty($cate) && empty($property)) {
@@ -403,13 +380,6 @@ class VSProductModel extends VSModelBackend
             'OR ' . $this->_fieldPrefix . 'title LIKE ? ' .
             'OR ' . $this->_fieldPrefix . 'intro LIKE ? ' .
             'OR ' . $this->_fieldPrefix . 'code LIKE ?) ';
-
-            if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-                $arrayBind[] = $requestModule;
-                $searchSql .= 'AND ' . $this->_fieldPrefix . 'virtual = ? ';
-            }
-
-            $searchSql .= 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         } elseif (empty($property)) {
             $arrayBind[] = 'Product';
             $arrayBind[] = $langCode;
@@ -437,13 +407,6 @@ class VSProductModel extends VSModelBackend
                 'OR p.' . $this->_fieldPrefix . 'intro LIKE ?) ' .
                 'AND co.' . $this->__cateObjFieldPrefix . 'categories_id = ? ';
             }
-
-            if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-                $arrayBind[] = $requestModule;
-                $searchSql .= 'AND p.' . $this->_fieldPrefix . 'virtual = ? ';
-            }
-
-            $searchSql .= 'ORDER BY p.' . $this->_fieldPrefix . 'order DESC,p.' . $this->_primaryKey . ' DESC';
         } else {
             $arrayBind[] = 'Product';
             $selectSql   = 'SELECT p.* FROM ';
@@ -482,14 +445,14 @@ class VSProductModel extends VSModelBackend
                 $arrayBind[] = intval($cate);
                 $searchSql .= 'AND co.' . $this->__cateObjFieldPrefix . 'categories_id = ? ';
             }
-
-            if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-                $arrayBind[] = $requestModule;
-                $searchSql .= 'AND p.' . $this->_fieldPrefix . 'virtual = ? ';
-            }
-
-            $searchSql .= 'ORDER BY p.' . $this->_fieldPrefix . 'order DESC,p.' . $this->_primaryKey . ' DESC';
         }
+
+        if ($this->_entity->hasField('virtual')) {
+            $arrayBind[] = VSRequest::vs(0);
+            $searchSql .= 'AND ' . $this->_fieldPrefix . 'virtual = ? ';
+        }
+
+        $searchSql .= 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
         if (!$noLimit) {
             // Identify start row
