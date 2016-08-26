@@ -97,7 +97,11 @@ $(document).ready(function() {
     }).on('changeColor', function(e) {
         var rgba = e.color.toRGB();
         var value = 'rgba(' + rgba.r + ',' + rgba.g + ',' + rgba.b + ',' + rgba.a + ')';
-        changeAttributeColor($(e.target).find('.attribute_color'), value);
+        changeAttributeItemValue($(e.target).find('.attribute_color'), value);
+    });
+
+    $('.attribute-img-item').on('change', function(){
+        changeAttributeItemValue($(this), $(this).val());
     });
 
     $(".changetype").change(function(){
@@ -185,7 +189,7 @@ $(document).ready(function() {
     });
 });
 
-function changeAttributeColor(obj, value){
+function changeAttributeItemValue(obj, value){
     var itemId = obj.data('itemId');
 
     if (itemId != undefined) {

@@ -203,7 +203,7 @@ function showSettingFiles(setting, img_url)
 {
     if (img_url != '' && img_url != undefined) {
         if ($('#' + setting).length) {
-            $('#' + setting).val(img_url);
+            $('#' + setting).val(img_url).trigger('change');
             var imgThumb = $('#frm_' + setting).find('.thumbnail img');
 
             if (imgThumb.length) {

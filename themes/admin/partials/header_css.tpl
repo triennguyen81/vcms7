@@ -65,4 +65,7 @@
     .remove_data{
         right: -10px
     }
+    #sidebar-menu .treeview-menu > li > a{
+        white-space: normal
+    }
 </style>

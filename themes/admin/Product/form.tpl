@@ -75,16 +75,19 @@
                         {% endif %}
                         </div><!-- .row -->
                         <div class="row">
-                            <div class="form-group col-md-6">
-                                <label>{% lang products_categories_id = 'Danh mục' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                                {% set catprefix = 'products_' %}
-                                {% set data = product %}
-                                {% include 'Category/checklist.tpl' %}
-                            </div>
-                            {% if SETTING.s('product_show_properties', 0) %}
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
+                                <div class="form-group col-md-6">
+                                    <label>{% lang products_categories_id = 'Danh mục' %}</label>
+                                    {% set catprefix = 'products_' %}
+                                    {% set data = product %}
+                                    {% include 'Category/checklist.tpl' %}
+                                </div>
+                            {% endif %}
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_show_properties', 0) %}
                                 <div class="form-group col-md-6">
                                     <label for="products_labels">{% lang product_simple_properties = "Các thuộc tính đơn giản" %}</label>
                                     {% set fieldName = 'products_labels' %}
+                                    {% set data = product %}
                                     {% include 'Label/checklist.tpl' %}
                                 </div>
                             {% endif %}
@@ -93,12 +96,12 @@
                             <label>{% lang adminmenu_status = "Trạng thái" %}</label>
                             <div class="radio">
                                 <label class="no-padding">
-                                    <input type="radio" name="products_status" value="1"{{ product.getStatus or data.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                                    <input type="radio" name="products_status" value="1"{{ product.getStatus or product.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
                                 </label>
                             </div>
                             <div class="radio">
                                 <label class="no-padding">
-                                    <input type="radio" name="products_status" value="0"{{ product.getStatus is defined and data.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                                    <input type="radio" name="products_status" value="0"{{ product.getStatus is defined and product.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
                                 </label>
                             </div>
                         </div>

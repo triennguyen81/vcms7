@@ -30,7 +30,8 @@ class VSProductBackendController extends VSControllerBackend
         $this->modelFile     = VSFile::getInstance();
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
-        $this->view->addNav($this->lang->t('product_header', 'Quản lý Sản phẩm'), $link);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
+        $this->__labelKey = VSRequest::vs(0) . 'properties';
     }
 
     /**
@@ -91,10 +92,10 @@ class VSProductBackendController extends VSControllerBackend
         if (VSModule::checkInstall('Attribute')) {
             $attributeModel      = VSModel::getInstance()->load('Attribute');
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-            $groupSelected       = VSSessionFlash::get('product_attribute_group_selected');
+            $groupSelected       = VSSessionFlash::get(VSRequest::vs(0) . '_attribute_group_selected');
 
-            if (VSSetting::s('product_allow_select_attribute', 1) && is_null($groupSelected)) {
-                VSRedirect::to('attribute/selectGroup/product/add');
+            if (VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1) && is_null($groupSelected)) {
+                VSRedirect::to('attribute/selectGroup/' . VSRequest::vs(0) . '/add');
             } elseif (is_null($groupSelected)) {
                 $groupSelected = $attributeGroupModel->getDefault();
             } else {
@@ -246,23 +247,7 @@ class VSProductBackendController extends VSControllerBackend
             return;
         }
 
-        $categoryIds = $this->request->post('products_categories');
-        if (empty($categoryIds)) {
-            $msg = $this->lang->t('products_add_no_category', "Bạn chưa chọn danh mục nào");
-            $this->setErrors($msg);
-            $this->view->render('Product/form', array(
-                'product'    => $this->model->getEntity($this->request->post()),
-                'categories' => $categories,
-                'labels'     => $listLabel,
-                'listFiles'  => $listFiles,
-            ));
-            return;
-        }
-
         try {
-            $data['products_categories'] = $categoryIds;
-            $data['products_labels']     = $this->request->post('products_labels');
-
             if ($product) {
                 $this->model->edit($product->getId(), $data);
                 $this->__saveAttribute($product->getId());

@@ -1,3 +1,8 @@
+<style type="text/css">
+.item-image .thumbnail {
+    margin-bottom: 5px;
+}
+</style>
 <div id="item-attribute">
 {% if item is defined %}
     <h4>
@@ -21,6 +26,23 @@
                     <span class="input-group-addon"><i></i></span>
                     <input type="text" class="form-control attribute_color" value="{{ row.getValue }}" data-item-id="{{ row.getId }}">
                 </p><!-- .input-group -->
+            {% endif %}
+            {% if listType[attribute.getType] == 'image' %}
+                <div id="frm_attr_item_{{ row.getId }}" class="item-image">
+                    {% if row.getValue %}
+                        <div class="thumbnail">
+                            <img src="{{ row.getValue }}" class="img-responsive">
+                        </div>
+                    {% endif %}
+                    <div class="input-group">
+                        <span class="input-group-btn">
+                            <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting=attr_item_{{ row.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+                                <i class="fa fa-file"></i>
+                            </a>
+                        </span>
+                        <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" data-item-id="{{ row.getId }}" class="form-control attribute-img-item">
+                    </div>
+                </div>
             {% endif %}
 			</div>
         {% endfor %}

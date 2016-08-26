@@ -69,23 +69,32 @@
 
 	{% if listAttributeTypes[attr.getType] == 'image' %}
 		{% for item in attr.getListItems %}
-			<div class="item-image">
-				{% if listAttributeItemValues[item.getId] %}
-	                <div class="thumbnail">
-	                    <img src="{{ listAttributeItemValues[item.getId] }}" class="img-responsive">
-	                </div>
-	            {% endif %}
-		        <div class="input-group">
-		        	<span class="input-group-addon">{{ item.getTitle }}</span>
-	                <input id="attr_item_{{ item.getId }}" type="text" name="attribute_item_{{ item.getId }}" value="{{ listAttributeItemValues[item.getId] }}" class="form-control">
-	                <span class="input-group-btn">
-	                    <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting=attr_item_{{ item.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
-	                        <i class="fa fa-file"></i>
-	                    </a>
-	                </span>
-	            </div>
-	        </div>
-	        <input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
+			{% if item.getValue is empty %}
+				<div class="item-image">
+					{% if listAttributeItemValues[item.getId] %}
+		                <div class="thumbnail">
+		                    <img src="{{ listAttributeItemValues[item.getId] }}" class="img-responsive">
+		                </div>
+		            {% endif %}
+			        <div class="input-group">
+			        	<span class="input-group-addon">{{ item.getTitle }}</span>
+		                <input id="attr_item_{{ item.getId }}" type="text" name="attribute_item_{{ item.getId }}" value="{{ listAttributeItemValues[item.getId] }}" class="form-control">
+		                <span class="input-group-btn">
+		                    <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting=attr_item_{{ item.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+		                        <i class="fa fa-file"></i>
+		                    </a>
+		                </span>
+		            </div>
+		        </div>
+		        <input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
+			{% else %}
+				<div class="checkbox"{{ loop.first ? ' style="margin-top:0"' }}>
+		            <label class="no-padding">
+		                <input type="checkbox" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in listAttributeItems ? ' checked="checked"' }} />
+		                {{ item.getTitle }}
+		            </label>
+		        </div>
+			{% endif %}
         {% endfor %}
 	{% endif %}
 

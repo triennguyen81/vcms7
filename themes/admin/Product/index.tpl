@@ -12,9 +12,9 @@
 {% endblock custom_css %}
 {% block header %}
     {% if REQUEST.vs(1) == 'searching' %}
-        {% lang product_searching_header = 'Tìm Sản phẩm' %}
+        {{ LANG.t(REQUEST.vs(0) ~ '_searching_header', 'Tìm Sản phẩm') }}
     {% else %}
-        {% lang product_header = 'Quản lý Sản phẩm' %}
+        {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Sản phẩm') }}
     {% endif %}
 {% endblock %}
 {% block body %}
@@ -23,16 +23,18 @@
         <div class="box-body">
             <form action="{{ MODULE_URL }}search" method="post" class="pull-left form-inline">
                 <input id="search_title" name="kw" type="text" class="form-control" placeholder="{% lang noedit products_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ searchKeyword }}" />
-                <select name="cate" class="form-control">
-                    <option value="">--- {% lang global_search_not_cate = 'Không tìm theo danh mục' %} ---</option>
-                {% for row in categories %}
-                    {% set listyle = row.getLevel > 0 ? ' style="padding-left: ' ~ (row.getLevel*20) ~ 'px;"' %}
-                    <option value="{{ row.getId }}"{{ listyle | raw }}{{ searchCate ==  row.getId ? ' selected="selected"' }}>
-                        {{ row.getCategoryTitle(0, '') }}
-                    </option>
-                {% endfor %}
-                </select>
-                {% if SETTING.s('product_show_properties', 0) %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
+                    <select name="cate" class="form-control">
+                        <option value="">--- {% lang global_search_not_cate = 'Không tìm theo danh mục' %} ---</option>
+                    {% for row in categories %}
+                        {% set listyle = row.getLevel > 0 ? ' style="padding-left: ' ~ (row.getLevel*20) ~ 'px;"' %}
+                        <option value="{{ row.getId }}"{{ listyle | raw }}{{ searchCate ==  row.getId ? ' selected="selected"' }}>
+                            {{ row.getCategoryTitle(0, '') }}
+                        </option>
+                    {% endfor %}
+                    </select>
+                {% endif %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_properties', 0) %}
                     <select name="property" class="form-control">
                         <option value="">--- {% lang global_search_not_property = 'Không tìm theo thuộc tính đơn giản' %} ---</option>
                     {% for label in labels %}
@@ -62,7 +64,7 @@
                 </span>
                 {% hasperm 'product/edit' %}
                 <span class="input-group-btn">
-                {% if SETTING.s('product_show_properties', 0) %}
+                {% if SETTING.s(REQUEST.vs(0) ~ '_show_properties', 0) %}
                     <select id="list-labels" class="form-control">
                     {% for label in labels %}
                         {% set listyle = label.getLevel > 0 ? ' style="padding-left: ' ~ (label.getLevel*20) ~ 'px;"' %}
@@ -107,17 +109,17 @@
                     {% endperm %}
                     <th>ID</th>
                     <th>{% lang global_image = 'Hình ảnh' %}</th>
-                    <th>
-                        {% lang product_title = 'Tiêu đề' %}
-                    </th>
-                    <th>{% lang global_category = 'Danh mục' %}</th>
+                    <th>{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</th>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
+                        <th>{% lang global_category = 'Danh mục' %}</th>
+                    {% endif %}
                     {% hasperm 'product/edit' %}
                     <th style="width: 100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
-                    <th style="width: 80px"><hasperm>{% lang product_status = 'Trạng thái' %}</hasperm></th>
-                    <th style="width: 40px"><hasperm>{% lang product_edit = 'Sửa' %}</hasperm></th>
+                    <th style="width: 80px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_status', 'Trạng thái') }}</hasperm}></th>
+                    <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_edit', 'Sửa') }}</hasperm}></th>
                     {% endperm %}
                     {% hasperm 'product/delete' %}
-                    <th style="width: 40px"><hasperm>{% lang product_delete = 'Xoá' %}</hasperm></th>
+                    <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_delete', 'Xoá') }}</hasperm}></th>
                     {% endperm %}
                 </tr>
                 {% for key, row in list %}
@@ -136,13 +138,15 @@
                             {% endif %}
                         </td>
                         <td><a href="#" id="products_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
-                        <td>
-                            {% for category in row.getParents %}
-                                <a href="{{ MODULE_URL }}&category={{ category.getId }}">
-                                    <span class="label label-{{ REQUEST.get('category') == category.getId ? 'primary' : 'default' }}">{{ category.getTitle }}</span>
-                                </a>
-                            {% endfor %}
-                        </td>
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
+                            <td>
+                                {% for category in row.getParents %}
+                                    <a href="{{ MODULE_URL }}&category={{ category.getId }}">
+                                        <span class="label label-{{ REQUEST.get('category') == category.getId ? 'primary' : 'default' }}">{{ category.getTitle }}</span>
+                                    </a>
+                                {% endfor %}
+                            </td>
+                        {% endif %}
                         {% hasperm 'nolock' 'product/edit' %}
                             <td>
                                 <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
