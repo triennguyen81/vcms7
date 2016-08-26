@@ -204,6 +204,10 @@ class VSProductPublicModel extends VSModelPublic
             $this->_fieldPrefix . 'status' => 1,
         );
 
+        if ($this->_entity->hasField('virtual')) {
+            $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
+        }
+
         $elements = array(
             'where'    => $where,
             'pagesize' => VSSetting::s('product_public_pagesize', 12),
@@ -243,6 +247,10 @@ class VSProductPublicModel extends VSModelPublic
             $this->_fieldPrefix . 'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
             $this->_fieldPrefix . 'status' => 1,
         );
+
+        if ($this->_entity->hasField('virtual')) {
+            $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
+        }
 
         $list = $this->get(array(), $where,
             "ORDER BY " . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC ' .

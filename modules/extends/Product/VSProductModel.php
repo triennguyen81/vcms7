@@ -309,7 +309,6 @@ class VSProductModel extends VSModelBackend
         $where         = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
         if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
             $where[$this->_fieldPrefix . 'virtual'] = $requestModule;
-
         }
         $elements['where'] = $where;
 
