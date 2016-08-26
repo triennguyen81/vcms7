@@ -64,6 +64,15 @@ class VSProductEntity extends VSEntity
         return '';
     }
 
+    public function getPercentSaleoff()
+    {
+        if ($this->getDiscountPrice() > 0 && $this->getPrice() > $this->getDiscountPrice()) {
+            return round((($this->getPrice() - $this->getDiscountPrice()) / $this->getPrice()) * 100) . '%';
+        }
+
+        return '';
+    }
+
     public function getDate()
     {
         $arr = explode(" ", $this->getCreatedAt());
