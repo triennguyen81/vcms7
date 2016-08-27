@@ -205,7 +205,7 @@ class VSProductPublicModel extends VSModelPublic
         );
 
         if ($this->_entity->hasField('virtual')) {
-            $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
+            $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0) ? VSRequest::vs(0) : VSModule::parse(get_class($this));
         }
 
         $elements = array(
@@ -249,7 +249,7 @@ class VSProductPublicModel extends VSModelPublic
         );
 
         if ($this->_entity->hasField('virtual')) {
-            $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
+            $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0) ? VSRequest::vs(0) : VSModule::parse(get_class($this));
         }
 
         $list = $this->get(array(), $where,

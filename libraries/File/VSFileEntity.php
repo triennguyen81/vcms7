@@ -63,6 +63,15 @@ class VSFileEntity extends VSEntity
         return null;
     }
 
+    public function isRepresentative()
+    {
+        if ($this->getData('representative') == 2) {
+            return true;
+        }
+
+        return false;
+    }
+
     public function getSizeFormatBytes($precision = 2)
     {
         return VSFile::formatSize($this->getSize(), $precision);
