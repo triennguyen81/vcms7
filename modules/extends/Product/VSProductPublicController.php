@@ -76,7 +76,7 @@ class VSProductPublicController extends VSControllerPublic
         try {
             $category = $this->categoryModel->getItem($id);
         } catch (VSException $e) {
-            $controller->error404();
+            $this->error404();
         }
 
         if (VSModule::checkInstall('Attribute')) {
@@ -169,6 +169,22 @@ class VSProductPublicController extends VSControllerPublic
             VSDebug::logError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
+    }
+
+    public function view()
+    {
+        $id = intval($this->request->vs(2));
+
+        try {
+            $product = $this->model->getItem($id);
+        } catch (VSException $e) {
+            $this->error404();
+        }
+
+        $this->view->make(array(
+            'product'     => $product,
+            'productImgs' => VSFile::getInstance()->getDataByListIds('Product', $id),
+        ));
     }
 
     public function addObject()
