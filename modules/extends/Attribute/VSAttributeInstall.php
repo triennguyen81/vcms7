@@ -26,7 +26,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Quản trị Thuộc tính");
         $this->_setDescription("Module quản lý Thuộc tính dành cho quản trị viên VCMS");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         $this->_setDependencies('Language');
         // ->_setParentClass('SampleClass');
@@ -101,7 +101,17 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('Id của item thuộc tính')
             ->addColumn('value')->setText()->addComment('Giá trị của đối tượng liên kết đến item thuộc tính')
             ->addIndex(array('object_type', 'object_id', 'item_id'))->unique()
-            ->addForeignKey('item_id', 'id', 'attribute_items')->fkDelete('CASCADE')->fkUpdate('CASCADE');
+            ->addForeignKey('item_id', 'id', 'attribute_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
+            ->setVersion('1.1')
+            ->addTable('attributes_objects')
+            ->addColumn('attribute_id')->setInt(11)->notNull()->unsigned()
+            ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến thuộc tính')
+            ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến thuộc tính')
+            ->addColumn('required')->setTinyInt(1)->defaultValue(1)->addComment('1: bắt buộc phải có dữ liệu liên kết | 0: không bắt buộc')
+            ->addIndex(array('products_id', 'object_type', 'item_id'))->unique()
+            ->addForeignKey('products_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ;
 
         parent::_init();
     }
