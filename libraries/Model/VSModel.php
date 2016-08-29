@@ -128,8 +128,8 @@ class VSModel
         $data  = $this->query($sql);
         $items = array();
         foreach ($data as $row) {
-            $item                         = $this->getEntity($row);
-            $items[$item->getId()]        = $item;
+            $item                  = $this->getEntity($row);
+            $items[$item->getId()] = $item;
         }
 
         $this->_items += $items;
@@ -578,10 +578,10 @@ class VSModel
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ';
         $whereSql  = '(MATCH(' . $columnString . ') AGAINST(\'' . $cleanKeyword . '\' IN NATURAL LANGUAGE MODE)';
 
-        foreach ($columns as $col) {
-            $colStr = VSDatabase::getColumnString($this->_fieldPrefix, array($col));
-            $whereSql .= " OR $colStr LIKE '%{$cleanKeyword}%'";
-        }
+        /*foreach ($columns as $col) {
+        $colStr = VSDatabase::getColumnString($this->_fieldPrefix, array($col));
+        $whereSql .= " OR $colStr LIKE '%{$cleanKeyword}%'";
+        }*/
 
         $whereSql .= ')';
 
