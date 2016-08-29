@@ -147,7 +147,7 @@ class VSPathModel extends VSPath
             if (!$entity->hasField('categories_id')) {
                 return;
             }
-            $categoryId = $entity->getCategoriesId();
+            $categoryId = $entity->getParentIds();
         }
 
         if (empty($categoryId)) {
@@ -480,8 +480,8 @@ class VSPathModel extends VSPath
         }
 
         $result = $this->count(
-            $this->_fieldPrefix . "alias=" . $this->doQuote($path) . $extraSql.
-            " AND ".$this->_fieldPrefix."languages_id=".$this->_language->getId()
+            $this->_fieldPrefix . "alias=" . $this->doQuote($path) . $extraSql .
+            " AND " . $this->_fieldPrefix . "languages_id=" . $this->_language->getId()
         );
         if ($result > 0) {
             return true;
@@ -793,8 +793,8 @@ class VSPathModel extends VSPath
             $result = $this->update(
                 array($this->_fieldPrefix . 'redirect' => self::NON_REDIRECT),
                 array(
-                    $this->_fieldPrefix . 'alias' => $alias,
-                    $this->_fieldPrefix.'languages_id' => $this->_language->getId()
+                    $this->_fieldPrefix . 'alias'        => $alias,
+                    $this->_fieldPrefix . 'languages_id' => $this->_language->getId(),
                 )
             );
             if ($result === false) {

@@ -136,7 +136,7 @@
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
                             <td>
-                                {% for category in row.getCategories %}
+                                {% for category in row.getParents %}
                                     <a title="{% lang article_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
                                         <span class="label label-default">
                                             {{ category.getTitle }}

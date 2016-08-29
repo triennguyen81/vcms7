@@ -82,7 +82,7 @@ class VSArticlePublicController extends VSControllerPublic
             // Getting item to view detail
             $data            = $this->model->getItem($id);
             $articleIds      = array($data->getId());
-            $listCategories  = $data->getCategories();
+            $listCategories  = $data->getParents();
             $articleCategory = array();
 
             if (!empty($listCategories)) {

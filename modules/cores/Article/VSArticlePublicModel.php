@@ -62,7 +62,7 @@ class VSArticlePublicModel extends VSModelPublic
     {
         if (isset($this->_items[$id])) {
             $item = $this->_items[$id];
-            if (empty($item->getCategories())) {
+            if (empty($item->getParents())) {
                 $this->__addCategories($item);
             }
 
@@ -139,7 +139,7 @@ class VSArticlePublicModel extends VSModelPublic
     {
         $item = $this->getItem($id);
 
-        return $this->getByCategory(array_keys($item->getCategories()), $limit, $item->getId(), $loadCategory);
+        return $this->getByCategory(array_keys($item->getParents()), $limit, $item->getId(), $loadCategory);
     }
 
     public function getByCategory($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
