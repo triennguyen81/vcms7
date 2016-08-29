@@ -1,8 +1,11 @@
 <?php
 /**
- * Class VSCMSInstallController
- * @version: 1.0
+ * Class VCMSInstallController
+ * @category VCMS Installer
+ * @package Install
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  * Start: December 2015
  */
 
