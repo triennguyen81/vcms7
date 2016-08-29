@@ -40,7 +40,7 @@ class VSAttributeGroupModel extends VSModelBackend
 
     public function getByObject($object = '', $objectId = 0)
     {
-        if (empty($object) || empty($objectId)) {
+        if (empty($object)) {
             return false;
         }
 
@@ -69,6 +69,26 @@ class VSAttributeGroupModel extends VSModelBackend
         }
 
         return false;
+    }
+
+    public function getObjectClassById($groupId = 0)
+    {
+        $list = $this->get(
+            array($this->_objectsFieldPrefix . 'object_type'),
+            array(
+                $this->_objectsFieldPrefix . 'object_id' => 0,
+                $this->_objectsFieldPrefix . 'group_id'  => intval($groupId),
+            ),
+            '',
+            $this->_tableObjectsName
+        );
+        $data = array();
+
+        foreach ($list as $v) {
+            $data[] = $v[$this->_objectsFieldPrefix . 'object_type'];
+        }
+
+        return $data;
     }
 
     /**
@@ -150,7 +170,7 @@ class VSAttributeGroupModel extends VSModelBackend
 
     public function addObject($object = '', $objectId = 0, $groupId = 0)
     {
-        if (empty($groupId) || empty(($object) || empty($objectId))) {
+        if (empty($groupId) || empty(($object))) {
             VSDebug::logError('Add attribute group object error: some parameter is empty');
             return false;
         }

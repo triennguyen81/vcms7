@@ -94,7 +94,9 @@ class VSProductBackendController extends VSControllerBackend
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
             $groupSelected       = VSSessionFlash::get(VSRequest::vs(0) . '_attribute_group_selected');
 
-            if (VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1) && is_null($groupSelected)) {
+            if ($attributeGroupProduct = $attributeGroupModel->getByObject(VSRequest::vs(0))) {
+                $groupSelected = $attributeGroupProduct;
+            } elseif (VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1) && is_null($groupSelected)) {
                 VSRedirect::to('attribute/selectGroup/' . VSRequest::vs(0) . '/add');
             } elseif (is_null($groupSelected)) {
                 $groupSelected = $attributeGroupModel->getDefault();

@@ -22,8 +22,23 @@
                 <label>{% lang attribute_group_select_attribute = 'Chọn thuộc tính' %}</label>
                 <select name="attribute_ids[]" class="form-control select2" multiple="multiple">
                 {% for attr in listAttributes %}
-                    <option value="{{ attr.getId }}"{{ listData[attr.getId] ? ' selected="selected"' }}>
+                    <option value="{{ attr.getId }}"{{ mod.getClass in attributeGroupModules ? ' selected="selected"' }}>
                         {{ attr.getTitle }}
+                    </option>
+                {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>{% lang attribute_group_select_module = 'Chọn module' %}</label>
+                <select name="attribute_group_modules[]" class="form-control select2" multiple="multiple">
+                {% for mod in listModules %}
+                    <option value="{{ mod.getClass }}"{{ mod.getClass in attributeGroupModules ? ' selected="selected"' }}>
+                        {{ mod.getTitle }}
+                    </option>
+                {% endfor %}
+                {% for mod in listVirtuals %}
+                    <option value="{{ mod.getClass }}"{{ listData[attr.getId] ? ' selected="selected"' }}>
+                        {{ mod.getName }}
                     </option>
                 {% endfor %}
                 </select>

@@ -138,4 +138,17 @@ class VSVirtualModel extends VSVirtual
 
         return $items;
     }
+
+    public function all()
+    {
+        $list = parent::all();
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
+        }
+
+        return $data;
+    }
 }

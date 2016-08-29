@@ -226,24 +226,34 @@ class VSAttributeBackendController extends VSControllerBackend
 
     public function group()
     {
+        $modelModule  = VSModel::getInstance()->load('Module');
+        $modelVirtual = VSModel::getInstance()->load('Virtual');
+
         $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'));
         $this->view->make(array(
             'list'           => $this->modelGroup->getAll(),
             'listAttributes' => $this->model->getAll(),
+            'listModules'    => $modelModule->getAll(),
+            'listVirtuals'   => $modelVirtual->all(),
         ));
     }
 
     public function editGroup()
     {
-        $group = $this->__checkGroupId();
+        $group        = $this->__checkGroupId();
+        $modelModule  = VSModel::getInstance()->load('Module');
+        $modelVirtual = VSModel::getInstance()->load('Virtual');
 
         $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'), 'attribute/group');
         $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa nhóm thuộc tính') . ' ' . $group->getTitle());
         $this->view->render('Attribute/group', array(
-            'group'          => $group,
-            'list'           => $this->modelGroup->getAll(),
-            'listAttributes' => $this->model->getAll(),
-            'listData'       => $this->model->getByGroupId($group->getId()),
+            'group'                 => $group,
+            'list'                  => $this->modelGroup->getAll(),
+            'listAttributes'        => $this->model->getAll(),
+            'listData'              => $this->model->getByGroupId($group->getId()),
+            'listModules'           => $modelModule->getAll(),
+            'listVirtuals'          => $modelVirtual->all(),
+            'attributeGroupModules' => $this->modelGroup->getObjectClassById($group->getId()),
         ));
     }
 
@@ -279,7 +289,8 @@ class VSAttributeBackendController extends VSControllerBackend
     {
         $group = $this->__checkGroupId();
 
-        $listAttributeIds = $this->request->post('attribute_ids');
+        $listAttributeIds = VSRequest::post('attribute_ids');
+        $listModules      = VSRequest::post('attribute_group_modules');
 
         $data = $this->validate->run($this->request->post(), array(
             $this->modelGroup->getFieldPrefix() . 'title' => 'required',
@@ -294,9 +305,17 @@ class VSAttributeBackendController extends VSControllerBackend
                 if ($group) {
                     $this->modelGroup->edit($group->getId(), $data);
                     $this->modelGroup->addData($listAttributeIds, $group->getId());
+
+                    foreach ($listModules as $mod) {
+                        $this->modelGroup->addObject($mod, 0, $group->getId());
+                    }
                 } else {
                     $attributeGroupId = $this->modelGroup->add($data);
                     $this->modelGroup->addData($listAttributeIds, $attributeGroupId);
+
+                    foreach ($listModules as $mod) {
+                        $this->modelGroup->addObject($mod, 0, $attributeGroupId);
+                    }
                 }
             } catch (VSException $e) {
                 $listErrors[] = $e->message();
