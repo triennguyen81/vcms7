@@ -109,8 +109,8 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến thuộc tính')
             ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến thuộc tính')
             ->addColumn('required')->setTinyInt(1)->defaultValue(1)->addComment('1: bắt buộc phải có dữ liệu liên kết | 0: không bắt buộc')
-            ->addIndex(array('products_id', 'object_type', 'item_id'))->unique()
-            ->addForeignKey('products_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addIndex(array('attribute_id', 'object_type', 'item_id'))->unique()
+            ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
 
         parent::_init();
