@@ -25,12 +25,14 @@ class VSVirtualPublicController extends VSControllerPublic
         return self::$__instance;
     }
 
+    /**
+     * PHP class constructor.
+     */
     public function __construct()
     {
 
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        // $this->view->addNav($this->lang->t('virtual_nav',"Module ảo"),'virtual');
 
         $requestModule = $this->request->vs(0);
 
@@ -43,11 +45,19 @@ class VSVirtualPublicController extends VSControllerPublic
         $this->error404();
     }
 
+    /**
+     * Get controller name by module name.
+     * @param  string $moduleName - Module name to get its controller.
+     * @return string - Controller name.
+     */
     private function __getController($moduleName = "")
     {
         return VS . ucfirst($moduleName) . "PublicController";
     }
 
+    /**
+     * Run virtual module based on real module (its parent).
+     */
     private function __loadModule()
     {
         // Getting real module

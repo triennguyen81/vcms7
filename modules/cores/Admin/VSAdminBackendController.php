@@ -32,6 +32,9 @@ class VSAdminBackendController extends VSControllerBackend
         $this->modelPasswordResets = VSModel::getInstance()->load($this->model, 'VSPasswordResetModel');
     }
 
+    /**
+     * Switch admin mode function: language, permission,etc.
+     */
     public function switchMode()
     {
         $mode = $this->request->get('mode');

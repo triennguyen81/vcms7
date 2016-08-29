@@ -1,4 +1,4 @@
-VCMS INSTALLER
+VCMS Installer
 ==============
 
 This folder contain Installer for whole VCMS. Just download this package and run the following URL:

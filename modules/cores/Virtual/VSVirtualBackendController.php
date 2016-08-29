@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSVirtualBackendController
+ * @category Module
+ * @package Virtual
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSVirtualBackendController extends VSControllerBackend
@@ -19,17 +24,86 @@ class VSVirtualBackendController extends VSControllerBackend
         return self::$__instance;
     }
 
+    /**
+     * PHP class constructor
+     */
     public function __construct()
     {
+        // Calling construct processing of parent
         parent::__construct();
-
+        // Loading module's model
         $this->model   = VSModel::getInstance()->load($this);
+        // Get request module, in VCMS request module is first path of vs path
         $requestModule = $this->request->vs(0);
 
         if ($requestModule != 'virtual') {
             $this->__loadModule();
         } else {
             $this->view->addNav($this->lang->t('virtual_nav', "Module ảo"), 'virtual');
+        }
+    }
+
+    /**
+     * Process the virtual module importing.
+     */
+    public function postImport()
+    {
+        // Getting submit data
+        $file         = $this->request->files('import_file');
+
+        try {
+            $xml         = VSXML::read($file['tmp_name']);
+            $modules  = $xml->data->virtual;
+
+            foreach($modules as $module) {
+                $class = $module->class->__toString();
+                // Ignore importing if virtual module is already existed
+                if($this->model->hasModule($class)) {
+                    continue;
+                }
+                // Importing data
+                $data = array(
+                    'virtuals_name' => $module->name->__toString(),
+                    'virtuals_class' => $class,
+                    'virtuals_intro' => $module->intro->__toString(),
+                    'virtuals_parent_class' => $module->parentClass->__toString(),
+                    'virtuals_status' => $module->status->__toString()
+                );
+                $this->model->add($data);
+            }
+
+            $msg = $this->lang->t('virtual_import_success', "Dữ liệu module ảo được cập nhật thành công!");
+            $this->setMessage($msg);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to('virtual');
+    }
+
+    /**
+     * Export all virtual module data to xml file.
+     */
+    public function export() {
+        try {
+            // Initialize xml document
+            $xml = VSXML::create();
+            $xml->addDocumment("Virtual module data");
+            $xml->addImportAction("virtual/import", "Import Virtual module");
+            $xml->addModule($this);
+
+            // Getting list of modules
+            $modules = $this->model->getAll(true);
+            foreach ($modules as $key => $item) {
+                $xml->addVSEntity($item);
+            }
+            // Just for testing xml document structure & data
+            // $xml->output();
+            $filename = "virtuals".date(".Y-m-d.His", time());
+            $xml->download($filename);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('virtual');
         }
     }
 
@@ -164,6 +238,9 @@ class VSVirtualBackendController extends VSControllerBackend
         return VS . ucfirst($moduleName) . "BackendController";
     }
 
+    /**
+     * Load real module running as virtual
+     */
     private function __loadModule()
     {
         // Getting real module
@@ -179,15 +256,5 @@ class VSVirtualBackendController extends VSControllerBackend
         $actionName = VSRequest::getInstance()->getActionName();
         $actionName = $actionName ? $actionName : 'index';
         $virtual->$actionName();
-    }
-
-    public function __call($method, $args)
-    {
-        return $this->processCall($method, $args);
-    }
-
-    public function processCall($method, $args)
-    {
-
     }
 }

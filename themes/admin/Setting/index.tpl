@@ -12,10 +12,11 @@
     <div class="box box-info">
         <div class="box-header width-border">
             <h3 class="box-title">
-                {{ LANG.t('setting_group_root_title',"Nhóm cấu hình gốc") }}
+                {{ LANG.t('setting_group_root_title',"Nhóm cấu hình") }}
             </h3>
             <div class="btn-group btn-group-xs pull-right">
-                <a href="{{ MODULE_URL }}add" class="btn btn-info" title="{{ LANG.t(REQUEST.vs(0) ~ '_create', "Thêm mới cấu hình") }}"><i class="fa fa-cog"></i> {{ LANG.t(REQUEST.vs(0) ~ '_create', "Thêm mới cấu hình") }}</a>
+                <a href="{{ MODULE_URL }}add" class="btn btn-info" title="{{ LANG.t(REQUEST.vs(0) ~ '_create', "Thêm mới cấu hình") }}"><i class="fa fa-plus"></i></a>
+                <a href="{{ MODULE_URL }}export" class="btn btn-info" title="{% lang noedit setting_export_all = "Xuất dữ liệu toàn bộ cấu hình" %}"><i class="fa fa-upload"></i></a>
                 <button class="btn btn-default" data-widget="collapse"><i class="fa fa-minus"></i></button>
             </div><!-- .box-tools -->
         </div>
