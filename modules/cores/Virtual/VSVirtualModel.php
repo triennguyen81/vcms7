@@ -10,8 +10,6 @@
 
 class VSVirtualModel extends VSVirtual
 {
-    public $lang;
-
     /**
      * GetInstance
      * @return $__instance
@@ -29,7 +27,6 @@ class VSVirtualModel extends VSVirtual
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->lang    = VSLanguageBackend::getInstance();
     }
 
     /**
@@ -42,6 +39,11 @@ class VSVirtualModel extends VSVirtual
     {
         // Init virtual module
         $virtual = $this->getEntity($data);
+
+        if($this->hasModule($virtual->getClass())) {
+            throw new VSException("Tên lớp module mà bạn muốn tạo đã tồn tại",'virtual_class_existed');
+        }
+
         // Getting parent model
         $parentModel  = VSModel::getInstance()->load($virtual->getParentClass());
         $parentEntity = $parentModel->getEntity(array());
@@ -86,9 +88,10 @@ class VSVirtualModel extends VSVirtual
 
                 // Identify if module has category
                 if ($parentModel->entityHasParents() || $parentEntity->hasField('categories_id')) {
+                    $language = VSLanguageBackend::getInstance();
                     // Category menu
                     $menuData = array(
-                        'admin_menus_title'     => $this->lang->t('global_category', "Danh mục"),
+                        'admin_menus_title'     => $language->t('global_category', "Danh mục"),
                         'admin_menus_path'      => 'category/index/' . strtolower($virtual->getClass()),
                         'admin_menus_icon'      => 'fa-bars',
                         'admin_menus_status'    => 'on',
@@ -97,7 +100,7 @@ class VSVirtualModel extends VSVirtual
                     $menuModel->add($menuData);
                     // List menu
                     $menuData = array(
-                        'admin_menus_title'     => $this->lang->t('global_list', "Danh sách"),
+                        'admin_menus_title'     => $language->t('global_list', "Danh sách"),
                         'admin_menus_path'      => strtolower($virtual->getClass()) . '/index',
                         'admin_menus_icon'      => 'fa-list',
                         'admin_menus_status'    => 'on',
@@ -135,7 +138,7 @@ class VSVirtualModel extends VSVirtual
      * @param  boolean $getActive - Just get active module or all.
      * @return array of VSVirtualEntity - List of virtual modules.
      */
-    public function getAll($getActive = false)
+    public function getAll($all = false, $getActive = false)
     {
         $elms = array();
         if ($getActive) {
@@ -143,14 +146,16 @@ class VSVirtualModel extends VSVirtual
         }
         $elms['order'] = $this->_fieldPrefix . 'class';
 
-        $data  = $this->getPaging($elms);
+        if($all) $data = $this->get(array(),$where, $elms['order']);
+        else $data  = $this->getPaging($elms);
+
         $items = array();
         foreach ($data as $k => $v) {
             $item                  = clone $this->_entity->init($v);
             $items[$item->getId()] = $item;
         }
 
-        $this->_items = array_merge($items, $this->_items);
+        $this->_items += $items;
 
         return $items;
     }

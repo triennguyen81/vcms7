@@ -43,6 +43,70 @@ class VSVirtualBackendController extends VSControllerBackend
         }
     }
 
+    /**
+     * Process the virtual module importing.
+     */
+    public function postImport()
+    {
+        // Getting submit data
+        $file         = $this->request->files('import_file');
+
+        try {
+            $xml         = VSXML::read($file['tmp_name']);
+            $modules  = $xml->data->virtual;
+
+            foreach($modules as $module) {
+                $class = $module->class->__toString();
+                // Ignore importing if virtual module is already existed
+                if($this->model->hasModule($class)) {
+                    continue;
+                }
+                // Importing data
+                $data = array(
+                    'virtuals_name' => $module->name->__toString(),
+                    'virtuals_class' => $class,
+                    'virtuals_intro' => $module->intro->__toString(),
+                    'virtuals_parent_class' => $module->parentClass->__toString(),
+                    'virtuals_status' => $module->status->__toString()
+                );
+                $this->model->add($data);
+            }
+
+            $msg = $this->lang->t('virtual_import_success', "Dữ liệu module ảo được cập nhật thành công!");
+            $this->setMessage($msg);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to('virtual');
+    }
+
+    /**
+     * Export all virtual module data to xml file.
+     */
+    public function export() {
+        try {
+            // Initialize xml document
+            $xml = VSXML::create();
+            $xml->addDocumment("Virtual module data");
+            $xml->addImportAction("virtual/import", "Import Virtual module");
+            $xml->addModule($this);
+
+            // Getting list of modules
+            $modules = $this->model->getAll(true);
+            foreach ($modules as $key => $item) {
+                $xml->addVSEntity($item);
+            }
+            // Just for testing xml document structure & data
+            // $xml->output();
+            $filename = "virtuals".date(".Y-m-d.His", time());
+            $xml->download($filename);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('virtual');
+        }
+    }
+
     public function postEdit()
     {
         if ($this->request->post('cancel')) {

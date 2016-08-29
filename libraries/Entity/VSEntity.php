@@ -73,8 +73,8 @@ class VSEntity
      */
     public function bindXML(SimpleXMLElement $xml)
     {
-        foreach ($this->__vars as $key => $value) {
-            $xml->addChild(lcfirst($key), $value);
+        foreach ($this->__properties as $key => $value) {
+            $xml->addChild(lcfirst($key), $this->{'get' . $key}());
         }
     }
 
