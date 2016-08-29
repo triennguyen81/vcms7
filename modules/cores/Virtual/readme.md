@@ -34,4 +34,11 @@ If you want to custom the layout, just do the following steps:
 `./themes/[using themes name]`.
  2. Creat new file name same as template file you want to custom from main module. E.g. If you want to custom the `detail.tpl`. Create the file name `detail.tpl` in folder created in step 1.
 
+### Import/Export
+
+These function is for supporting developers synchronize virtual modules when developing same projects/websites.
+
+1. Export all virtual modules to XML file.
+2. Import all virtual modules from XML file. Duplicated class will be ignored.
+
 Enjoy your work! ;)
