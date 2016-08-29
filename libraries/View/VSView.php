@@ -176,28 +176,14 @@ class VSView
 
         // self::addGlobal('BASE_ACTION', $functionName);
 
-        $result = $this->__doOutput($moduleName, $functionName, $viewData, $output);
-
-        if ($output) {
-            echo $result;
-            return;
-        }
-
-        return $result;
+        return $this->__doOutput($moduleName, $functionName, $viewData, $output);
     }
 
     public function render($viewFile, $viewData = array(), $output = true)
     {
         $views = explode("/", $viewFile);
 
-        $result = $this->__doOutput($views[0], $views[1], $viewData, $output);
-
-        if ($output) {
-            echo $result;
-            return;
-        }
-
-        return $result;
+        return $this->__doOutput($views[0], $views[1], $viewData, $output);
     }
 
     /**
@@ -228,16 +214,10 @@ class VSView
         $viewData['fileSettingGroup'] = $settingGroup;
         $viewData['listFileTypes']    = VSFileType::getInstance()->getAllIcon();
 
-        $result = $this->render($viewFile, $viewData, $echo);
-
-        if ($echo) {
-            echo $result;
-        } else {
-            return $result;
-        }
+        return $this->render($viewFile, $viewData, $echo);
     }
 
-    private function __doOutput($moduleName, $functionName, $viewData)
+    private function __doOutput($moduleName, $functionName, $viewData, $output)
     {
         $baseModule = VSModule::getURI(VSRequest::vs(0));
         if (defined('VS_ADMIN')) {
@@ -287,7 +267,14 @@ class VSView
         // load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . $functionName . VIEW_EXT);
         // render template
-        return $template->render($viewData);
+        $result = $template->render($viewData);
+
+        if ($output) {
+            echo $result;
+            return;
+        }
+
+        return $result;
     }
 
 }

@@ -1,17 +1,30 @@
 <?php
 /**
  * Class VSModule
+ * @category Library
+ * @package Module
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSModule extends VSModelBackend
 {
     protected $_tableName   = TABLE_PREFIX . 'modules';
     protected $_primaryKey  = 'modules_id';
     protected $_fieldPrefix = 'modules_';
 
+    /**
+     * Json file name contain list of modules.
+     * @var string
+     */
     protected static $_jsonName = 'modules';
+
+    /**
+     * Decoded json cache.
+     * @var array
+     */
     private static $__decodedJson;
+
     private static $__instance = null;
 
     /**
@@ -50,7 +63,6 @@ class VSModule extends VSModelBackend
             } else {
                 return false;
             }
-
         }
 
         $path = VS_EXTEND_PATH . $moduleName . DS;

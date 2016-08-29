@@ -13,7 +13,7 @@ require 'main.php';
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
 // If null, set them to default controller & action
-$controllerName = $controllerName ? $controllerName : 'VSFrontpageBackendController';
+$controllerName = $controllerName ? $controllerName : 'Frontpage';
 $actionName     = $actionName ? $actionName : 'index';
 
 // Check admin login
@@ -47,12 +47,12 @@ if ($adminLoginStatus === true) {
     // Check if module is installed
     $moduleName = VSRequest::vs(0);
     if (!VSModule::getInstance()->checkInstall($moduleName)
-        && $controllerName != 'VSFrontpageBackendController'
-        && $controllerName != 'VSModuleBackendController') {
+        && $controllerName != 'Frontpage'
+        && $controllerName != 'Module') {
         // If requested module is not installed
         // Check if module is virtual
         if (VSVirtual::getInstance()->hasModule($moduleName)) {
-            $controllerName = "VSVirtualBackendController";
+            $controllerName = "Virtual";
             $actionName     = $moduleName;
         } else {
             VSController::getInstance()->setErrors(sprintf(VSLanguageBackend::getInstance()->t('global_module_not_installed', "Module %s mà bạn gọi chưa được cài đặt, vui lòng tìm trong danh sách và cài đặt module này"), $moduleName));
@@ -66,7 +66,7 @@ if ($adminLoginStatus === true) {
 
     $requestPath = VSRequest::getInstance()->vs();
     if (!$loggedAdmin->hasPermission($requestPath)) {
-        $controllerName = "VSPermissionBackendController";
+        $controllerName = "Permission";
         $actionName     = "denied";
     }
 }

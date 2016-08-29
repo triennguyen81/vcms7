@@ -75,7 +75,7 @@ class VSController
         return get_called_class();
     }
 
-    public static function parse($className = "")
+    private static function __parse($className = "")
     {
         $moduleName = VSModule::parse($className);
 
@@ -86,14 +86,14 @@ class VSController
         return VS . $moduleName . FRONTEND . CONTROLLER;
     }
 
-    public static function getPath($className = "")
+    private static function __getPath($className = "")
     {
         $modulePath = VSModule::getPath($className);
         if ($modulePath === false) {
             return false;
         }
 
-        return $modulePath . self::parse($className) . PHP_EXT;
+        return $modulePath . self::__parse($className) . PHP_EXT;
     }
 
     /**
@@ -108,12 +108,12 @@ class VSController
             throw new VSException(__METHOD__ . " - Class name cannot be empty to load controller");
         }
 
-        $path = self::getPath($className);
+        $path = self::__getPath($className);
         if ($path === false) {
             throw new VSException(__METHOD__ . " - Could not locate module path");
         }
 
-        $controllerName = self::parse($className);
+        $controllerName = self::__parse($className);
         $controller     = VSLoad::getInstance()->load($controllerName, $path);
 
         $controller->init();

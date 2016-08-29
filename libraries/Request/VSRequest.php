@@ -187,11 +187,7 @@ class VSRequest implements VSInterfaceLibrary
     {
         if (!empty(self::$__vs)) {
             $moduleName = self::vs(0) ? self::vs(0) : '';
-            if (defined('VS_ADMIN')) {
-                $controllerName = VS . ucfirst($moduleName) . BACKEND . CONTROLLER;
-            } else {
-                $controllerName = VS . ucfirst($moduleName) . FRONTEND . CONTROLLER;
-            }
+            $controllerName = ucfirst($moduleName);
             //echo $controllerName;exit;
             return $controllerName;
         }
@@ -1089,7 +1085,7 @@ class VSRequest implements VSInterfaceLibrary
         $url = VS_REST_URL.$api.DS;
         $data['secure'] = VSSetting::s("rest_secure_code","");
         $data['website'] = BASE_URL;
-        
+
         return self::doPost($data,$url);
     }
 

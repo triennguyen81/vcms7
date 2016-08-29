@@ -256,5 +256,6 @@ class VSVirtualBackendController extends VSControllerBackend
         $actionName = VSRequest::getInstance()->getActionName();
         $actionName = $actionName ? $actionName : 'index';
         $virtual->$actionName();
+        exit();
     }
 }

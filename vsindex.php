@@ -28,7 +28,7 @@ if (VSModule::checkInstall('Log')) {
 $controllerName = VSRequest::getInstance()->getControllerName();
 $actionName     = VSRequest::getInstance()->getActionName();
 // If null, set them to default controller & action
-$controllerName = $controllerName ? $controllerName : 'VSFrontpagePublicController';
+$controllerName = $controllerName ? $controllerName : 'Frontpage';
 $actionName     = $actionName ? $actionName : 'home';
 
 // Check admin login
@@ -43,7 +43,7 @@ if(!empty($moduleName)) {
         // If requested module is not valid for public
         // Check if module is virtual
         if (VSVirtual::getInstance()->publicCheck($moduleName)) {
-            $controllerName = "VSVirtualPublicController";
+            $controllerName = "Virtual";
             $actionName     = $moduleName;
         } else {
             // Should be page not found
