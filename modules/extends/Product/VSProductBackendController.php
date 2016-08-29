@@ -31,7 +31,7 @@ class VSProductBackendController extends VSControllerBackend
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
-        $this->__labelKey = VSRequest::vs(0) . 'properties';
+        // $this->__labelKey = VSRequest::vs(0) . 'properties';
     }
 
     /**

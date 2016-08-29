@@ -205,7 +205,7 @@ class VSProductPublicModel extends VSModelPublic
         );
 
         if ($this->_entity->hasField('virtual')) {
-            $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
+            $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0) ? VSRequest::vs(0) : VSModule::parse(get_class($this));
         }
 
         $elements = array(
@@ -249,7 +249,7 @@ class VSProductPublicModel extends VSModelPublic
         );
 
         if ($this->_entity->hasField('virtual')) {
-            $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
+            $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0) ? VSRequest::vs(0) : VSModule::parse(get_class($this));
         }
 
         $list = $this->get(array(), $where,
@@ -274,25 +274,45 @@ class VSProductPublicModel extends VSModelPublic
         return $data;
     }
 
-    public function countByCategory($categoryId = 0)
+    /**
+     * count product by category
+     * @param  int|array $categoryId category id or array of categories id
+     * @return int|array             total product of category or list total product of categories id
+     */
+    public function countByCategory($categoryId)
     {
         if (empty($categoryId)) {
             VSDebug::logError('Count product by cateogry in public error: category id is empty.');
             return array();
         }
 
-        $categoryModel       = VSModel::getInstance()->load('Category');
-        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+        $sql = 'SELECT ' . $this->_coPrefix . 'categories_id,' . $this->_coPrefix . 'item_id ' .
+        'FROM ' . $this->_coTable . ' ' .
+        'WHERE ' . $this->_coPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
+        'AND ' . $this->_coPrefix;
 
-        $sql = 'SELECT count(p.' . $this->_primaryKey . ') as total FROM ' . $this->_tableName . ' p ' .
-        'LEFT JOIN ' . $this->_coTable . ' co ' .
-        'ON co.' . $this->_coPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
-        'AND co.' . $this->_coPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
-        'WHERE co.' . $this->_coPrefix . 'categories_id=' . intval($categoryId);
+        if (is_array($categoryId)) {
+            $sql .= 'categories_id IN (' . implode(',', $categoryId) . ')';
+        } else {
+            $sql .= 'categories_id=' . intval($categoryId);
+        }
 
-        $result = $this->query($sql);
+        $list = $this->query($sql);
+        $data = array();
 
-        return $result[0]['total'];
+        foreach ($list as $v) {
+            $data[$v[$this->_coPrefix . 'categories_id']][] = $v[$this->_coPrefix . 'item_id'];
+        }
+
+        if (is_array($categoryId)) {
+            foreach ($data as $k => $v) {
+                $data[$k] = count($v);
+            }
+
+            return $data;
+        }
+
+        return count($data[$categoryId]);
     }
 
     /**
