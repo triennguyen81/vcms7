@@ -1,6 +1,11 @@
 <?php
 /**
- * Class VSModuleInstall
+ * Class VSSettingInstall
+ * @category Module
+ * @package Setting
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.2
  */
 
 class VSSettingInstall extends VSInstaller implements VSInstallerInterface
@@ -42,23 +47,23 @@ class VSSettingInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData->setVersion("1.0")
             ->addTable('setting_groups')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('parent_id')->setInt(11)->unsigned()->defaultValue(0)->notNull()->addComment('ID cha')
-            ->addColumn('key')->setVarchar(64)->addComment('Mã khóa của nhóm, không có 2 khóa trùng nhau')->notNull()
-            ->addColumn('name')->setVarchar(255)->addComment('Tên setting_groups')
-            ->addCreatedAt()->addUpdatedAt()
-            ->addIndex('key')->unique()
-            ->addIndex('parent_id')
+                ->addColumn('parent_id')->setInt(11)->unsigned()->defaultValue(0)->notNull()->addComment('ID cha')
+                ->addColumn('key')->setVarchar(64)->addComment('Mã khóa của nhóm, không có 2 khóa trùng nhau')->notNull()
+                ->addColumn('name')->setVarchar(255)->addComment('Tên setting_groups')
+                ->addCreatedAt()->addUpdatedAt()
+                ->addIndex('key')->unique()
+                ->addIndex('parent_id')
             ->addTable('settings')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('setting_groups_id')->setInt(11)->unsigned()->addComment('ID của nhóm, là khóa phụ liên kết đến bảng setting_groups')->notNull()
+                ->addColumn('setting_groups_id')->setInt(11)->unsigned()->addComment('ID của nhóm, là khóa phụ liên kết đến bảng setting_groups')->notNull()
         // ->addColumn('module_class')->setVarchar(255)->addComment('Tên module')->notNull()
-            ->addColumn('field_type')->setText()->addComment('Loại field (number | text | textarea | rte | boolean | image)')
-            ->addColumn('key')->setVarchar(64)->addComment('Mã khóa của cấu hình, không có 2 khóa trùng nhau')->notNull()
-            ->addColumn('value')->setText()->addComment('Giá trị của cấu hình')
-            ->addColumn('created_at')->setDateTime()->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')->notNull()
-            ->addColumn('updated_at')->setDateTime()->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')->notNull()
-            ->addIndex('key')->unique()
-            ->addIndex('setting_groups_id')
-            ->addForeignKey('setting_groups_id', 'id', 'setting_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addColumn('field_type')->setText()->addComment('Loại field (number | text | textarea | rte | boolean | image)')
+                ->addColumn('key')->setVarchar(64)->addComment('Mã khóa của cấu hình, không có 2 khóa trùng nhau')->notNull()
+                ->addColumn('value')->setText()->addComment('Giá trị của cấu hình')
+                ->addColumn('created_at')->setDateTime()->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')->notNull()
+                ->addColumn('updated_at')->setDateTime()->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')->notNull()
+                ->addIndex('key')->unique()
+                ->addIndex('setting_groups_id')
+                ->addForeignKey('setting_groups_id', 'id', 'setting_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
             ->setVersion("1.1")->addTable('settings')
             ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của cấu hình')

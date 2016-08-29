@@ -14,16 +14,19 @@
             <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit{% endif %}" method="post">
             {% if data.getId %}<input type="hidden" name="virtuals_id" value="{{ data.getId }}" />{% endif %}
             <div class="form-group">
-                <label>{% lang virtual_name = "Tên module" %}</label>
+                <label>{% lang virtual_name = "Tên module" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                 <input type="text" class="form-control" name="virtuals_name" value="{{ data.getName }}" />
+                <p class="help-block">{% lang virtual_name_help = "Tên module ảo. Ví dụ: Tin tức, Tuyển dụng,..." %}</p>
             </div>
             <div class="form-group">
-                <label>{% lang virtual_class = "Tên lớp" %}</label>
+                <label>{% lang virtual_class = "Tên lớp" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                 <input type="text" class="form-control" name="virtuals_class" value="{{ data.getClass }}" />
+                <p class="help-block">{% lang virtual_class_help = "Tên class module ảo, dùng để vận hành theo đường dẫn. Chỉ chấp nhận kiểu alphabetical. Ví dụ: news, about,..." %}</p>
             </div>
             <div class="form-group">
                 <label>{% lang virtual_description = "Mô tả" %}</label>
                 <textarea class="form-control" name="virtuals_description">{{ data.getDescription }}</textarea>
+                <p class="help-block">{% lang virtual_description_help = "Mô tả ngắn gọn để gợi nhớ." %}</p>
             </div>
             <div class="form-group">
                 <label>{% lang virtual_parent_class = "Module vận hành" %}</label>
@@ -32,7 +35,7 @@
                     <option value="{{ module }}"{% if data.getClass == module %} selected{% endif %}>{{ module }}</option>
                 {% endfor %}
                 </select>
-                <p class="help-block">{% lang virtual_class_help = "Module có tính năng tương tự được chọn để vận hành module ảo" %}</p>
+                <p class="help-block">{% lang virtual_parent_class_help = "Module có tính năng tương tự được chọn để vận hành module ảo." %}</p>
             </div>
             <div class="form-group">
                 <label>{% lang virtual_status = "Trạng thái" %}</label>
@@ -81,8 +84,8 @@
                 <td>{{ item.getParentClass }}</td>
                 <td id="td-{{ item.getId }}">{% if item.getStatus %}<a href="javascript:setStatus({{ item.getId }},'disable')" title="{% lang noedit global_btn_active = "Trạng thái đang bật, bấm vào đây để TẮT" %}"><i class="fa fa-2x fa-toggle-on">
                     {% else %}<a href="javascript:setStatus({{ item.getId }},'enable')" title="{% lang noedit global_btn_disable = "Trạng thái đang tắt, bấm vào đây để BẬT" %}"><i class="fa fa-2x fa-toggle-off">{% endif %}</i></a></td>
-                <td><a href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                <td><a href="{{ MODULE_URL }}delete/{{ item.getId }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                <td><a title="{% lang noedit virtual_edit_item = "Chỉnh sửa module này" %}" href="{{ MODULE_URL }}edit/{{ item.getId }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                <td><a title="{% lang noedit virtual_delete_item = "Xoá module này" %}" href="{{ MODULE_URL }}delete/{{ item.getId }}"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                 </tr>
             {% endfor %}
             </table>

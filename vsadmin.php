@@ -21,7 +21,7 @@ $admin            = VSAdmin::getInstance();
 $adminLoginStatus = $admin->authenticate();
 // If admin does not logged in or session is invalid, redirect to the login page
 $noLoginRequired = array('login', 'postLogin', 'forgotpass', 'postExisted', 'postForgotpass', 'resetpass', 'postResetpass');
-if ($adminLoginStatus === false && (!in_array($actionName, $noLoginRequired))) {
+if ($adminLoginStatus === false && !in_array($actionName, $noLoginRequired)) {
     VSSession::set('current_url', VSRequest::vs());
     VSRedirect::to('admin/login');
 }

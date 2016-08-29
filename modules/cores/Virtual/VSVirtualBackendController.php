@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSVirtualBackendController
+ * @category Module
+ * @package Virtual
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSVirtualBackendController extends VSControllerBackend
@@ -19,11 +24,16 @@ class VSVirtualBackendController extends VSControllerBackend
         return self::$__instance;
     }
 
+    /**
+     * PHP class constructor
+     */
     public function __construct()
     {
+        // Calling construct processing of parent
         parent::__construct();
-
+        // Loading module's model
         $this->model   = VSModel::getInstance()->load($this);
+        // Get request module, in VCMS request module is first path of vs path
         $requestModule = $this->request->vs(0);
 
         if ($requestModule != 'virtual') {
@@ -164,6 +174,9 @@ class VSVirtualBackendController extends VSControllerBackend
         return VS . ucfirst($moduleName) . "BackendController";
     }
 
+    /**
+     * Load real module running as virtual
+     */
     private function __loadModule()
     {
         // Getting real module
@@ -179,15 +192,5 @@ class VSVirtualBackendController extends VSControllerBackend
         $actionName = VSRequest::getInstance()->getActionName();
         $actionName = $actionName ? $actionName : 'index';
         $virtual->$actionName();
-    }
-
-    public function __call($method, $args)
-    {
-        return $this->processCall($method, $args);
-    }
-
-    public function processCall($method, $args)
-    {
-
     }
 }

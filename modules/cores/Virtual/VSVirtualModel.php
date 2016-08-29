@@ -1,6 +1,11 @@
 <?php
 /**
- * Class VSHelperModel
+ * Class VSVirtualModel
+ * @category Module
+ * @package Virtual
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSVirtualModel extends VSVirtual
@@ -27,6 +32,12 @@ class VSVirtualModel extends VSVirtual
         $this->lang    = VSLanguageBackend::getInstance();
     }
 
+    /**
+     * Overwrite add method of VSModel (parent).
+     * @param array $data - Data to add.
+     * @param boolean $createMenu - Create menu or not.
+     * @return Return of parent::add() method.
+     */
     public function add($data = array(), $createMenu = true)
     {
         // Init virtual module
@@ -119,6 +130,11 @@ class VSVirtualModel extends VSVirtual
         return $moduleModel->getModuleByClass($virtual->getParentClass());
     }
 
+    /**
+     * Get list of virtual modules.
+     * @param  boolean $getActive - Just get active module or all.
+     * @return array of VSVirtualEntity - List of virtual modules.
+     */
     public function getAll($getActive = false)
     {
         $elms = array();

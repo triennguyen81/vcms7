@@ -39,24 +39,4 @@ class VSVirtualPublicModel extends VSVirtual
 
         return $moduleModel->getModuleByClass($virtual->getParentClass());
     }
-
-    public function getAll($getActive = false)
-    {
-        $elms = array();
-        if ($getActive) {
-            $elms['where'] = array($this->_fieldPrefix.'status' => 1);
-        }
-        $elms['order'] = $this->_fieldPrefix.'class';
-
-        $data = $this->getPaging($elms);
-        $items = array();
-        foreach ($data as $k => $v) {
-            $item = clone $this->_entity->init($v);
-            $items[$item->getId()] = $item;
-        }
-
-        $this->_items = array_merge($items,$this->_items);
-
-        return $items;
-    }
 }
