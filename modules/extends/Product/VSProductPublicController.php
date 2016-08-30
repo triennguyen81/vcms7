@@ -135,6 +135,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->addGlobal('productDetailAttributes', $this->attributeModel->getByGroupId($groupSelected->getId(), false));
             $this->view->addGlobal('productAttributeValues', $this->attributeModel->getValuesByObject($this, $product->getId()));
             $this->view->addGlobal('productAttributeItems', $attributeItemModel->getByIds($productAttributeItemIds));
+            $this->view->addGlobal('productAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
         }
 
         try {

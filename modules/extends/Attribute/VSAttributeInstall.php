@@ -129,5 +129,6 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         $langModel->t('attribute_type_image', 'Hình ảnh');
         $langModel->t('attribute_type_doc', 'Tài liệu');
         $langModel->t('attribute_type_video', 'Video');
+        $langModel->t('attribute_type_boolean', 'Có|Không?');
     }
 }
