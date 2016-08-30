@@ -26,13 +26,13 @@
 	{% if listAttributeTypes[attr.getType] == 'boolean' %}
 		<div class="radio" style="margin-top:0">
             <label class="no-padding">
-                <input type="radio" name="attribute_{{ attr.getId }}" value="1" class="minimal"{{ listAttributeValues[attr.getId] ? ' checked="checked"' }} />
+                <input type="radio" name="attribute_{{ attr.getId }}" value="1" class="minimal"{{ listAttributeValues[attr.getId] is defined and listAttributeValues[attr.getId] ? ' checked="checked"' }} />
                 {% lang global_yes = 'Có' %}
             </label>
         </div>
         <div class="radio">
             <label class="no-padding">
-                <input type="radio" name="attribute_{{ attr.getId }}" value="0" class="minimal"{{ listAttributeValues[attr.getId] == 0 ? ' checked="checked"' }} />
+                <input type="radio" name="attribute_{{ attr.getId }}" value="0" class="minimal"{{ listAttributeValues[attr.getId] is defined and not listAttributeValues[attr.getId] ? ' checked="checked"' }} />
                 {% lang global_no = 'Không' %}
             </label>
         </div>
