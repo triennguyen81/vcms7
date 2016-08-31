@@ -79,6 +79,9 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex(array('orders_id', 'object_type', 'item_id'))->unique()
             ->addForeignKey('orders_id', 'id', 'orders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
+            ->setVersion('1.2')
+            ->addTable('orders')
+            ->addColumn('total_price')->setInt(11)->unsigned()->notNull()
         ;
         parent::_init();
     }
