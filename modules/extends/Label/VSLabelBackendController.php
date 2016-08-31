@@ -146,6 +146,11 @@ class VSLabelBackendController extends VSControllerBackend
         $listErrors = $this->validate->getErrors($this);
 
         if (empty($listErrors)) {
+            if (!VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
+                $labelRoot                = reset($list);
+                $data['labels_parent_id'] = $labelRoot->getId();
+            }
+
             try {
                 $label = $this->model->getItem($data['labels_id']);
             } catch (VSException $e) {

@@ -77,6 +77,7 @@ class VSBannerModel extends VSModelBackend
 
         try {
             $newBannerId = $this->add(array(
+                $this->_fieldPrefix . 'key'   => $key,
                 $this->_fieldPrefix . 'lang'  => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
                 $this->_fieldPrefix . 'title' => VSString::convertDataKey2Humanize($key),
             ));

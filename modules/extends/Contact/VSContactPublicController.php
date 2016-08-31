@@ -79,7 +79,7 @@ class VSContactPublicController extends VSControllerPublic
                 $mail->setMessage($this->view->render('Contact/email', $postData, false));
                 $mail->send();
 
-                $this->setMessage($this->lang->t('contact_success_content', 'Chúc mừng bạn đã gửi thông tin liên hệ thành công!<p> Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất</p><h3>Xin cảm ơn bạn đã gửi liên hệ!</h3>'), $this->lang->t('contact_success_title', 'Gửi thông tin thành công'));
+                $this->setMessage($this->lang->t('contact_success_content', 'Chúc mừng bạn đã gửi thông tin liên hệ thành công! Chúng tôi sẽ liên lạc với bạn trong thời gian sớm nhất, xin chân thành cảm ơn!'), $this->lang->t('contact_success_title', 'Gửi thông tin thành công'));
             } catch (VSException $e) {
                 $this->setErrors($e->message());
 
