@@ -41,7 +41,10 @@
                     <p class="help-block">{% lang banner_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
                 </div>
             {% endif %}
+
+            {% set fileSettingDimension = data.getKey|lower %}
             {% include "File/data.tpl" %}
+
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_url', 0) %}
                 <div class="form-group">
                     <label>{{ LANG.t(REQUEST.vs(0) ~ '_url', 'Link URL') }}</label>

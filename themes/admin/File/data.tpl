@@ -17,7 +17,7 @@
 	{% endif %}
 	{% if SETTING.s(fileSettingGroup ~ '_file_' ~ fileType ~  '_show_dimension', 1) %}
 		<p class="help-block">
-			{% lang file_data_dimension = 'Kích thước tiêu biểu:' %} <small class="label label-info">{{ LANG.t(fileSettingGroup ~ '_file_' ~ fileType ~ '_dimension', '100x100') }}</small>
+			{% lang file_data_dimension = 'Kích thước tiêu biểu:' %} <small class="label label-info">{{ SETTING.s(fileSettingGroup ~ '_' ~ (fileSettingDimension ?: 'default') ~ '_file_' ~ fileType ~ '_dimension', '100x100') }}</small>
 		</p>
 	{% endif %}
 </div>

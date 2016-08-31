@@ -32,17 +32,25 @@ class VSAttributeItemModel extends VSModelBackend
         return $data;
     }
 
-    public function getByAttributeId($attributeId)
+    /**
+     * get list item by attribute id
+     * @param  integer $attributeId attribute id
+     * @return array                return array of item entity
+     */
+    public function getByAttributeId($attributeId = 0)
     {
+        if (empty($attributeId)) {
+            return array();
+        }
+
         $list = $this->get(array(), array(
             $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
         ));
         $data = array();
 
         foreach ($list as $v) {
-            $item                                 = clone $this->_entity->init($v);
-            $this->_items[$v[$this->_primaryKey]] = $item;
-            $data[$v[$this->_primaryKey]]         = $item;
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
         }
 
         return $data;
