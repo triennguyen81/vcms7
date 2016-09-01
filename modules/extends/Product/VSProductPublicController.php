@@ -42,6 +42,7 @@ class VSProductPublicController extends VSControllerPublic
 
         if (VSModule::checkInstall('Attribute')) {
             $this->attributeModel        = VSModel::getInstance()->load('Attribute');
+            $this->attributeItemModel    = VSModel::getInstance()->load($this->attributeModel, 'AttributeItem');
             $this->attributeGroupModel   = VSModel::getInstance()->load($this->attributeModel, 'AttributeGroup');
             $this->attributeGroupDefault = $this->attributeGroupModel->getDefault();
             $this->attributeTypes        = $this->attributeModel->getListTypes();
@@ -128,14 +129,13 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         if (VSModule::checkInstall('Attribute')) {
-            $attributeItemModel      = VSModel::getInstance()->load($this->attributeModel, 'AttributeItem');
-            $productAttributeItemIds = $attributeItemModel->getIdsByObject($this, $product->getId());
+            $productAttributeItemIds = $this->attributeItemModel->getIdsByObject($this, $product->getId());
             $groupSelected           = $this->attributeGroupModel->getByObject($this, $product->getId());
 
             $this->view->addGlobal('productDetailAttributes', $this->attributeModel->getByGroupId($groupSelected->getId(), false));
             $this->view->addGlobal('productAttributeValues', $this->attributeModel->getValuesByObject($this, $product->getId()));
-            $this->view->addGlobal('productAttributeItems', $attributeItemModel->getByIds($productAttributeItemIds));
-            $this->view->addGlobal('productAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
+            $this->view->addGlobal('productAttributeItems', $this->attributeItemModel->getByIds($productAttributeItemIds));
+            $this->view->addGlobal('productAttributeItemValues', $this->attributeItemModel->getValuesByObject($this, $product->getId()));
         }
 
         try {
@@ -273,6 +273,47 @@ class VSProductPublicController extends VSControllerPublic
         VSRedirect::to('product/filtering');
     }
 
+    public function filter()
+    {
+        if (!VSModule::checkInstall('Attribute')) {
+            VSRedirect::to('product');
+        }
+
+        $values        = array();
+        $items         = array();
+        $attrGroup     = $this->attributeGroupModel->getByObject(VSRequest::vs(0));
+        $listAttribute = $this->attributeModel->getByGroupId($attrGroup->getId());
+
+        foreach ($listAttribute as $attr) {
+            $attrGet = VSRequest::get('attribute_' . $attr->getId());
+
+            if (empty($attrGet)) {
+                $attrGet = VSRequest::get($attr->getKey());
+            }
+
+            if (!empty($attrGet) && !is_array($attrGet)) {
+                $values[] = $attrGet;
+            }
+
+            if (!empty($attrGet) && is_array($attrGet)) {
+                foreach ($attrGet as $k => $v) {
+                    if (empty($v)) {
+                        unset($attrGet[$k]);
+                    }
+                }
+
+                if (!empty($attrGet)) {
+                    $items = array_merge($items, $attrGet);
+                }
+            }
+        }
+
+        VSSession::set('product_filter_attribute_values', $values);
+        VSSession::set('product_filter_attribute_items', $items);
+
+        $this->filtering();
+    }
+
     public function filtering()
     {
         if (!VSModule::checkInstall('Attribute')) {
@@ -282,10 +323,9 @@ class VSProductPublicController extends VSControllerPublic
         $values = VSSession::get('product_filter_attribute_values');
         $items  = VSSession::get('product_filter_attribute_items');
 
-        $attributeItemModel = VSModel::getInstance()->load($this->attributeModel, 'AttributeItem');
-        $productIdsValues   = $this->attributeModel->getObjectIdByValues($this, $values);
-        $productIdsItems    = $attributeItemModel->getObjectIdByIds($this, $items);
-        $productIds         = $productIdsValues;
+        $productIdsValues = $this->attributeModel->getObjectIdByValues($this, $values);
+        $productIdsItems  = $this->attributeItemModel->getObjectIdByIds($this, $items);
+        $productIds       = $productIdsValues;
 
         foreach ($productIdsItems as $v) {
             if (!in_array($v, $productIdsValues)) {
@@ -304,6 +344,37 @@ class VSProductPublicController extends VSControllerPublic
             'listProduct'      => $listProduct,
             'listProductImgs'  => $listProductImgs,
             'successFilterMsg' => sprintf($this->lang->t('product_filter_success_msg', 'Có %s sản phẩm phù hợp với điều kiện lọc.'), count($listProduct)),
+        ));
+    }
+
+    public function attribute()
+    {
+        if (!VSModule::checkInstall('Attribute')) {
+            VSRedirect::to('product');
+        }
+
+        $attribute = VSRequest::vs(2);
+
+        if (is_numeric($attribute)) {
+            $productAttribute = $this->attributeModel->getItem(intval($attribute));
+        } elseif (!($productAttribute = $this->attributeModel->getByKey($attribute))) {
+            VSDebug::logError('attribute key not exist');
+            VSRedirect::to('product');
+        }
+
+        if (!($attributeItem = $this->attributeItemModel->getItem(intval(VSRequest::vs(3))))) {
+            VSDebug::logError('attribute item id not exist');
+            VSRedirect::to('product');
+        }
+
+        $productIds      = $this->attributeItemModel->getObjectIdByIds($this, array($attributeItem->getId()));
+        $listProduct     = $this->model->getByIds($productIds, VSSetting::s(VSRequest::vs(0) . '_attribute_pagesize', 16));
+        $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
+
+        $this->view->make(array(
+            'listProduct'     => $listProduct,
+            'listProductImgs' => $listProductImgs,
+            'paging'          => $this->model->getPagingElements(),
         ));
     }
 }

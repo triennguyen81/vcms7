@@ -202,12 +202,12 @@ class VSLabelPublicModel extends VSBinaryTree
         $moduleName     = VSModule::parse($className);
         $this->_loTable = TABLE_PREFIX . 'labels_objects';
 
-        $sqlString = 'SELECT ' . $this->_loTable . '.' . $this->_loPrefix . 'item_id' .
-        ' FROM ' . $this->_loTable .
-        ' WHERE ' . $this->_loPrefix . "object_type='$moduleName'" .
-        ' AND ' . $this->_loPrefix . 'labels_id IN (' . implode(',', $listLabelIds) . ')';
+        $sqlString = 'SELECT ' . $this->_loTable . '.' . $this->_loPrefix . 'item_id ' .
+        'FROM ' . $this->_loTable . ' ' .
+        'WHERE ' . $this->_loPrefix . 'object_type = ? ' .
+        'AND ' . $this->_loPrefix . 'labels_id IN (' . implode(',', $listLabelIds) . ')';
 
-        $results = $this->query($sqlString);
+        $results = $this->query($sqlString, array($moduleName));
         $data    = array();
 
         foreach ($results as $v) {

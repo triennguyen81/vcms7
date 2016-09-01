@@ -164,7 +164,7 @@ class VSProductPublicModel extends VSModelPublic
         return $item;
     }
 
-    public function getByIds($listProductIds = array())
+    public function getByIds($listProductIds = array(), $pageSize = 0)
     {
         if (empty($listProductIds)) {
             return array();
@@ -181,17 +181,21 @@ class VSProductPublicModel extends VSModelPublic
 
         $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
         'WHERE ' . $this->_fieldPrefix . 'status=1 ' .
-        'AND ' . $this->_fieldPrefix . 'lang' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . ' ' .
+        'AND ' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . ' ' .
         'AND ' . $this->_primaryKey . ' IN (' . implode(',', $listProductIds) . ') ' .
         'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
-        $list = $this->query($sql);
+        if (empty($pageSize)) {
+            $list = $this->query($sql);
+        } else {
+            $list = $this->getPagingByCustomSQL($sql, $pageSize);
+        }
+
         $data = array();
 
         foreach ($list as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $data[$v[$this->_primaryKey]] = $item;
-            $this->_items[$item->getId()] = $item;
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
         }
 
         return $data;
@@ -229,7 +233,9 @@ class VSProductPublicModel extends VSModelPublic
         $labels = $this->__labelModel->getByListObject($this, array_keys($data));
 
         foreach ($data as $k => $v) {
-            $v->addLabels($labels[$k]);
+            if (isset($labels[$k])) {
+                $v->addLabels($labels[$k]);
+            }
         }
 
         return $data;

@@ -116,16 +116,27 @@ class VSModel
         $this->__db = $db;
     }
 
-    public function getByIds($ids = array())
+    /**
+     * get items by lits id
+     * @param  array   $ids      array of item id
+     * @param  integer $pageSize number of records in each page, if this value equal zero then return all item (not paging)
+     * @return array             array of item entity
+     */
+    public function getByIds($ids = array(), $pageSize = 0)
     {
         if (empty($ids)) {
             return array();
         }
 
-        $sql = "SELECT * FROM " . $this->_tableName .
-        " WHERE " . $this->_primaryKey . " IN (" . implode(",", $ids) . ")";
+        $sql = 'SELECT * FROM ' . $this->_tableName .
+        ' WHERE ' . $this->_primaryKey . ' IN (' . implode(',', $ids) . ')';
 
-        $data  = $this->query($sql);
+        if (empty($pageSize)) {
+            $data = $this->query($sql);
+        } else {
+            $data = $this->getPagingByCustomSQL($sql, $pageSize);
+        }
+
         $items = array();
         foreach ($data as $row) {
             $item                  = $this->getEntity($row);
