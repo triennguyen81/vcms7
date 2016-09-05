@@ -9,13 +9,14 @@ class VSProductPublicModel extends VSModelPublic
     protected $_tableName         = TABLE_PREFIX . 'products';
     protected $_primaryKey        = 'products_id';
     protected $_fieldPrefix       = 'products_';
-    protected $_multipleCategory  = true;
+    protected $_entityHasParents  = true;
+    protected $_coTable           = TABLE_PREFIX . 'categories_objects';
+    protected $_coPrefix          = "categories_objects_";
     private $__objectsTableName   = TABLE_PREFIX . 'products_objects';
     private $__objectsFieldPrefix = 'products_objects_';
     private $__data               = array();
+    private $__virtualFilters     = array();
     private $__labelModel;
-    protected $_coTable  = TABLE_PREFIX . 'categories_objects';
-    protected $_coPrefix = "categories_objects_";
 
     /**
      * GetInstance
@@ -164,7 +165,7 @@ class VSProductPublicModel extends VSModelPublic
         return $item;
     }
 
-    public function getByIds($listProductIds = array(), $pageSize = 0)
+    public function getByIds($listProductIds = array(), $dataFilter = array())
     {
         if (empty($listProductIds)) {
             return array();
@@ -182,13 +183,25 @@ class VSProductPublicModel extends VSModelPublic
         $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
         'WHERE ' . $this->_fieldPrefix . 'status=1 ' .
         'AND ' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . ' ' .
-        'AND ' . $this->_primaryKey . ' IN (' . implode(',', $listProductIds) . ') ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        'AND ' . $this->_primaryKey . ' IN (' . implode(',', $listProductIds) . ') ';
 
-        if (empty($pageSize)) {
+        /**
+         * For sorting
+         */
+        if ($this->_entity->hasField($dataFilter['sort'])) {
+            $sql .= 'ORDER BY ' . $this->_fieldPrefix . $dataFilter['sort'];
+
+            if (!empty($dataFilter['order'])) {
+                $sql .= ' ' . $dataFilter['order'];
+            }
+        } else {
+            $sql .= 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        }
+
+        if (empty($dataFilter['pagesize'])) {
             $list = $this->query($sql);
         } else {
-            $list = $this->getPagingByCustomSQL($sql, $pageSize);
+            $list = $this->getPagingByCustomSQL($sql, $dataFilter['pagesize']);
         }
 
         $data = array();
@@ -201,28 +214,39 @@ class VSProductPublicModel extends VSModelPublic
         return $data;
     }
 
-    public function getAll()
+    public function getAll($dataFilter = array())
     {
-        $where = array(
-            $this->_fieldPrefix . 'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
-            $this->_fieldPrefix . 'status' => 1,
-        );
+        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
 
-        if ($this->_entity->hasField('virtual')) {
-            $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0) ? VSRequest::vs(0) : VSModule::parse(get_class($this));
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' .
+        $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) .
+        ' AND ' . $this->_fieldPrefix . 'status = 1 ';
+
+        if (!empty($this->__virtualFilters)) {
+            $sql .= 'AND ' . $this->_fieldPrefix . 'virtual IN (' . VSString::implode(',', $this->__virtualFilters, "'%s'") . ')';
+            $this->__virtualFilters = array();
+        } elseif ($this->_entity->hasField('virtual')) {
+            $sql .= 'AND ' . $this->_fieldPrefix . 'virtual = ' . $this->doQuote(VSRequest::vs(0) ? VSRequest::vs(0) : VSModule::parse(get_class($this)));
         }
-
-        $elements = array(
-            'where'    => $where,
-            'pagesize' => VSSetting::s('product_public_pagesize', 12),
-        );
 
         /**
          * For sorting
          */
-        $elements['order'] = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        if ($this->_entity->hasField($dataFilter['sort'])) {
+            $sql .= $this->_fieldPrefix . $dataFilter['sort'];
 
-        $list = $this->getPaging($elements);
+            if (!empty($dataFilter['order'])) {
+                $sql .= ' ' . $dataFilter['order'];
+            }
+        } else {
+            $sql .= $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        }
+
+        if (empty($dataFilter['pagesize'])) {
+            $dataFilter['pagesize'] = VSSetting::s(VSRequest::vs(0) . '_public_pagesize', 12);
+        }
+
+        $list = $this->getPagingByCustomSQL($sql, $dataFilter['pagesize']);
         $data = array();
 
         foreach ($list as $k => $v) {
@@ -241,34 +265,52 @@ class VSProductPublicModel extends VSModelPublic
         return $data;
     }
 
-    public function getRecent($limit = '')
+    public function virtualFilters($values = array())
+    {
+        $vValues = array();
+        if (!is_array($values)) {
+            $vValues[] = $values;
+        } else {
+            $vValues = $values;
+        }
+
+        $this->__virtualFilters = array_unique(array_merge($vValues, $this->__virtualFilters));
+
+        return $this;
+    }
+
+    public function getRecent($limit = 0, $ignoreId = 0)
     {
         if (empty($limit)) {
             $limit = VSSetting::s('product_public_recent_limit', 16);
         }
 
-        $limit = intval($limit);
+        $limit    = intval($limit);
+        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
 
-        $where = array(
-            $this->_fieldPrefix . 'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
-            $this->_fieldPrefix . 'status' => 1,
-        );
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' .
+        $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) .
+        ' AND ' . $this->_fieldPrefix . 'status = 1 ';
 
-        if ($this->_entity->hasField('virtual')) {
-            $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0) ? VSRequest::vs(0) : VSModule::parse(get_class($this));
+        if (!empty($this->__virtualFilters)) {
+            $sql .= 'AND ' . $this->_fieldPrefix . 'virtual IN (' . VSString::implode(',', $this->__virtualFilters, "'%s'") . ')';
+            $this->__virtualFilters = array();
+        } elseif ($this->_entity->hasField('virtual')) {
+            $sql .= 'AND ' . $this->_fieldPrefix . 'virtual = ' . $this->doQuote(VSRequest::vs(0) ? VSRequest::vs(0) : VSModule::parse(get_class($this)));
         }
 
-        $list = $this->get(array(), $where,
-            "ORDER BY " . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC ' .
-            'LIMIT 0,' . $limit
-        );
+        if (!empty($ignoreId)) {
+            $sql .= ' AND ' . $this->_primaryKey . ' != ' . intval($ignoreId);
+        }
 
+        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+
+        $list = $this->getPagingByCustomSQL($sql, $limit);
         $data = array();
 
-        foreach ($list as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->_items[$item->getId()] = $item;
-            $data[$item->getId()]         = $item;
+        foreach ($list as $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
         }
 
         $labels = $this->__labelModel->getByListObject($this, array_keys($data));

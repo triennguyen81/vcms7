@@ -33,7 +33,6 @@ trait VSAttributeTrait
     public $typeImage    = 8;
     public $typeDoc      = 9;
     public $typeVideo    = 10;
-    public $typeBoolean  = 11;
 
     public function getListTypes()
     {
@@ -48,7 +47,6 @@ trait VSAttributeTrait
             $this->typeImage    => 'image',
             $this->typeDoc      => 'doc',
             $this->typeVideo    => 'video',
-            $this->typeBoolean  => 'boolean',
         );
     }
 }

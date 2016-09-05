@@ -104,11 +104,10 @@ class VSArticlePublicModel extends VSModelPublic
             $limit = VSSetting::s('article_recent_limit', 15);
         }
 
-        $where = array();
-        $limit = intval($limit);
-
+        $limit    = intval($limit);
         $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
-        $sql      = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' .
+
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' .
         $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) .
         ' AND ' . $this->_fieldPrefix . 'status = 1' .
         ' AND ' . $this->_fieldPrefix . 'published_at < ' . $this->doQuote(date('Y-m-d H:i:s'));

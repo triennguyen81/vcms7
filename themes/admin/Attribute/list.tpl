@@ -23,25 +23,10 @@
 		<textarea name="attribute_{{ attr.getId }}" class="form-control vcms-rte">{{ listAttributeValues[attr.getId] }}</textarea>
 	{% endif %}
 
-	{% if listAttributeTypes[attr.getType] == 'boolean' %}
-		<div class="radio" style="margin-top:0">
-            <label class="no-padding">
-                <input type="radio" name="attribute_{{ attr.getId }}" value="1" class="minimal"{{ listAttributeValues[attr.getId] is defined and listAttributeValues[attr.getId] ? ' checked="checked"' }} />
-                {% lang global_yes = 'Có' %}
-            </label>
-        </div>
-        <div class="radio">
-            <label class="no-padding">
-                <input type="radio" name="attribute_{{ attr.getId }}" value="0" class="minimal"{{ listAttributeValues[attr.getId] is defined and not listAttributeValues[attr.getId] ? ' checked="checked"' }} />
-                {% lang global_no = 'Không' %}
-            </label>
-        </div>
-	{% endif %}
-
 	{% if listAttributeTypes[attr.getType] == 'list' %}
-		<select name="attribute_{{ attr.getId }}" class="form-control">
+		<select name="attribute_{{ attr.getId }}[]" class="form-control">
 		{% for item in attr.getListItems %}
-			<option value="{{ item.getTitle }}"{{ listAttributeValues[attr.getId] == item.getTitle ? ' selected="selected"' }}>
+			<option value="{{ item.getId }}"{{ item.getId in listAttributeItems ? ' selected="selected"' }}>
 				{{ item.getTitle }}
 			</option>
 		{% endfor %}
@@ -52,7 +37,7 @@
 		{% for item in attr.getListItems %}
 			<div class="radio"{{ loop.first ? ' style="margin-top:0"' }}>
 	            <label class="no-padding">
-	                <input type="radio" name="attribute_{{ attr.getId }}" value="{{ item.getTitle }}" class="minimal"{{ listAttributeValues[attr.getId] == item.getTitle ? ' checked="checked"' }} />
+	                <input type="radio" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in listAttributeItems ? ' checked="checked"' }} />
 	                {{ item.getTitle }}
 	            </label>
 	        </div>

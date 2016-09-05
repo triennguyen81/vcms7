@@ -317,20 +317,20 @@ class VSModel
         $customSQL = false;
         $count     = 1;
         foreach ($where as $field => $value) {
-            if (strstr(trim($field, " "), " ")) {
-                $f = explode(" ", $field);
+            if (strstr(trim($field, ' '), ' ')) {
+                $f = explode(' ', $field);
                 if (count($f) < 3) {
-                    $whereSQL .= "`" . $f[0] . "`" . $f[1];
+                    $whereSQL .= '`' . $f[0] . '`' . $f[1];
                 } else {
-                    $whereSQL .= " " . $f[0] . " `" . $f[1] . "`" . $f[2];
+                    $whereSQL .= ' ' . $f[0] . ' `' . $f[1] . '`' . $f[2];
                 }
 
                 $customSQL = true;
             } else {
                 if ($count > 1) {
-                    $whereSQL .= " AND ";
+                    $whereSQL .= ' AND ';
                 }
-                $whereSQL .= "`" . $field . "`=";
+                $whereSQL .= '`' . $field . '`=';
             }
 
             $whereSQL .= is_numeric($value) ? $value : $this->doQuote($value);
@@ -347,7 +347,7 @@ class VSModel
             }
 
             // For counting
-            $whereSQL .= " AND `" . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+            $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
         }
 
         $totalRow = $this->count($whereSQL);
@@ -360,7 +360,7 @@ class VSModel
             $startRow = 0;
         }
 
-        $sql = $order . " LIMIT " . $startRow . "," . $pageSize;
+        $sql = $order . ' LIMIT ' . $startRow . ',' . $pageSize;
 
         $paging                = VSPaging::getInstance();
         $this->_pagingElements = $paging->build($totalRow, $pageSize);
