@@ -14,7 +14,7 @@ Module information
 
 Instruction
 ---------------
-#### Creat a virtual module
+### Create a virtual module
 Creating a virtual module by go to virtual module screen with following URL:
 http://yourdomain.com/path/to/vsadmin.php?vs=virtual
 

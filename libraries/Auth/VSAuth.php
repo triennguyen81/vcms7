@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSAuth
+ * @category Library
+ * @package Auth
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSAuth
@@ -23,7 +28,7 @@ class VSAuth
     public function __construct()
     {
     }
-
+    
     /**
      * CheckRootAuth
      * @param  string $email

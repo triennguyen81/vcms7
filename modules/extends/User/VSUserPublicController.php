@@ -167,6 +167,12 @@ class VSUserPublicController extends VSControllerPublic
         VSRedirect::to(VSRequest::referrer());
     }
 
+    public function fbLogin() {
+        $fb = VSFacebook::getInstance()->loginCallback();
+        $userName = $fb->getProfile('name');
+        ddd($userName);
+    }
+
     public function loginFacebook()
     {
 
