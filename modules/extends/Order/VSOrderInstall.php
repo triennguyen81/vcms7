@@ -26,7 +26,7 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Đơn hàng");
         $this->_setDescription("Module quản lý Đơn đặt hàng");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // $this->_setDependencies('', 'Article', 'Label');
         // ->_setParentClass('SampleClass');
@@ -56,6 +56,7 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('payments')->setVarchar(255)->addComment('Hình thức thanh toán')
             ->addColumn('status')->setTinyInt(2)->defaultValue(1)->addComment('Tình trạng đơn hàng: 1-Mới đặt chưa xử lý | 2-Đã xử lý | 3-Giao dịch thành công | 4-Hủy')
             ->addCreatedAt()->addUpdatedAt()
+
             ->addTable('orders_objects')
             ->addColumn('orders_id')->setInt(11)->unsigned()
             ->addColumn('object_type')->setVarchar(50)->addComment('Loại đối tượng')
@@ -67,7 +68,21 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('currency')->setVarchar(12)->addComment('Tiền tệ, vd: USD, VND, ...')
             ->addColumn('amount')->setTinyInt(1)->unsigned()->addComment('Số lượng đối tượng đặt hàng')
             ->addIndex(array('orders_id', 'object_type', 'item_id'))->unique()
-            ->addForeignKey('orders_id', 'id', 'orders')->fkDelete('CASCADE')->fkUpdate('CASCADE');
+            ->addForeignKey('orders_id', 'id', 'orders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
+            ->setVersion("1.1")
+            ->addTable('orders_objects_data')
+            ->addColumn('orders_id')->setInt(11)->unsigned()
+            ->addColumn('object_type')->setVarchar(50)->addComment('Loại đối tượng')
+            ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết với đơn hàng')
+            ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của đối tượng đặt hàng')
+            ->addIndex(array('orders_id', 'object_type', 'item_id'))->unique()
+            ->addForeignKey('orders_id', 'id', 'orders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
+            ->setVersion('1.2')
+            ->addTable('orders')
+            ->addColumn('total_price')->setInt(11)->unsigned()->notNull()
+        ;
         parent::_init();
     }
 

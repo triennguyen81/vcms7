@@ -24,9 +24,9 @@
 	{% endif %}
 
 	{% if listAttributeTypes[attr.getType] == 'list' %}
-		<select name="attribute_{{ attr.getId }}" class="form-control">
+		<select name="attribute_{{ attr.getId }}[]" class="form-control">
 		{% for item in attr.getListItems %}
-			<option value="{{ item.getTitle }}"{{ listAttributeValues[attr.getId] == item.getTitle ? ' selected="selected"' }}>
+			<option value="{{ item.getId }}"{{ item.getId in listAttributeItems ? ' selected="selected"' }}>
 				{{ item.getTitle }}
 			</option>
 		{% endfor %}
@@ -37,7 +37,7 @@
 		{% for item in attr.getListItems %}
 			<div class="radio"{{ loop.first ? ' style="margin-top:0"' }}>
 	            <label class="no-padding">
-	                <input type="radio" name="attribute_{{ attr.getId }}" value="{{ item.getTitle }}" class="minimal"{{ listAttributeValues[attr.getId] == item.getTitle ? ' checked="checked"' }} />
+	                <input type="radio" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in listAttributeItems ? ' checked="checked"' }} />
 	                {{ item.getTitle }}
 	            </label>
 	        </div>

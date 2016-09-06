@@ -116,16 +116,27 @@ class VSModel
         $this->__db = $db;
     }
 
-    public function getByIds($ids = array())
+    /**
+     * get items by lits id
+     * @param  array   $ids      array of item id
+     * @param  integer $pageSize number of records in each page, if this value equal zero then return all item (not paging)
+     * @return array             array of item entity
+     */
+    public function getByIds($ids = array(), $pageSize = 0)
     {
         if (empty($ids)) {
             return array();
         }
 
-        $sql = "SELECT * FROM " . $this->_tableName .
-        " WHERE " . $this->_primaryKey . " IN (" . implode(",", $ids) . ")";
+        $sql = 'SELECT * FROM ' . $this->_tableName .
+        ' WHERE ' . $this->_primaryKey . ' IN (' . implode(',', $ids) . ')';
 
-        $data  = $this->query($sql);
+        if (empty($pageSize)) {
+            $data = $this->query($sql);
+        } else {
+            $data = $this->getPagingByCustomSQL($sql, $pageSize);
+        }
+
         $items = array();
         foreach ($data as $row) {
             $item                  = $this->getEntity($row);
@@ -306,20 +317,20 @@ class VSModel
         $customSQL = false;
         $count     = 1;
         foreach ($where as $field => $value) {
-            if (strstr(trim($field, " "), " ")) {
-                $f = explode(" ", $field);
+            if (strstr(trim($field, ' '), ' ')) {
+                $f = explode(' ', $field);
                 if (count($f) < 3) {
-                    $whereSQL .= "`" . $f[0] . "`" . $f[1];
+                    $whereSQL .= '`' . $f[0] . '`' . $f[1];
                 } else {
-                    $whereSQL .= " " . $f[0] . " `" . $f[1] . "`" . $f[2];
+                    $whereSQL .= ' ' . $f[0] . ' `' . $f[1] . '`' . $f[2];
                 }
 
                 $customSQL = true;
             } else {
                 if ($count > 1) {
-                    $whereSQL .= " AND ";
+                    $whereSQL .= ' AND ';
                 }
-                $whereSQL .= "`" . $field . "`=";
+                $whereSQL .= '`' . $field . '`=';
             }
 
             $whereSQL .= is_numeric($value) ? $value : $this->doQuote($value);
@@ -336,7 +347,7 @@ class VSModel
             }
 
             // For counting
-            $whereSQL .= " AND `" . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+            $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
         }
 
         $totalRow = $this->count($whereSQL);
@@ -349,7 +360,7 @@ class VSModel
             $startRow = 0;
         }
 
-        $sql = $order . " LIMIT " . $startRow . "," . $pageSize;
+        $sql = $order . ' LIMIT ' . $startRow . ',' . $pageSize;
 
         $paging                = VSPaging::getInstance();
         $this->_pagingElements = $paging->build($totalRow, $pageSize);

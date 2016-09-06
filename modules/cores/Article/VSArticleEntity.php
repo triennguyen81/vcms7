@@ -93,4 +93,14 @@ class VSArticleEntity extends VSEntity
         $arr = explode(" ", $this->getPublishedAt());
         return !empty($arr[0]) ? $arr[0] : '';
     }
+
+    public function getMetaDescription()
+    {
+        return $this->getDescription();
+    }
+
+    public function getMetaKeyword()
+    {
+        return $this->getKeyword();
+    }
 }

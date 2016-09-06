@@ -28,38 +28,38 @@ class VSAdminmenuModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function move($id = 0, $parentId = 0, $order = 0) {
-        if(empty($id)) {
-            throw new VSException(__METHOD__." - Menu id cannot be empty");
+    public function move($id = 0, $parentId = 0, $order = 0)
+    {
+        if (empty($id)) {
+            throw new VSException(__METHOD__ . " - Menu id cannot be empty");
         }
         $order = intval($order);
-        $item = $this->getItem($id);
+        $item  = $this->getItem($id);
         $item->setParentId($parentId);
 
-        $data = $this->get(array(),array(
-            $this->_fieldPrefix.'parent_id' => $item->getParentId(),
-            $this->_fieldPrefix.'status' => 1,
-        ),"ORDER BY ".$this->_fieldPrefix."order LIMIT ".intval($order).",1");
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . 'parent_id' => $item->getParentId(),
+            $this->_fieldPrefix . 'status'    => 1,
+        ), "ORDER BY " . $this->_fieldPrefix . "order LIMIT " . intval($order) . ",1");
 
-        if(empty($data) || $order == 0) {
-            $maxId = $this->max($this->_fieldPrefix.'id');
+        if (empty($data) || $order == 0) {
+            $maxId = $this->max($this->_fieldPrefix . 'id');
             $after = $this->getItem($maxId);
-            $item->setOrder($after->getOrder()-1);
-        }
-        else {
+            $item->setOrder($after->getOrder() - 1);
+        } else {
             $before = clone $this->_entity->init(current($data));
-            $item->setOrder($before->getOrder()+1);
+            $item->setOrder($before->getOrder() + 1);
         }
 
         $result = $this->update(
             array(
-                $this->_fieldPrefix.'order' => $item->getOrder(),
-                $this->_fieldPrefix.'parent_id' => $item->getParentId(),
+                $this->_fieldPrefix . 'order'     => $item->getOrder(),
+                $this->_fieldPrefix . 'parent_id' => $item->getParentId(),
             ),
             array($this->_primaryKey => $item->getId())
         );
 
-        if($result == false) {
+        if ($result == false) {
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình cập nhật vị trí menu",
                 'adminmenu_move_error'
@@ -69,18 +69,20 @@ class VSAdminmenuModel extends VSModelBackend
         return true;
     }
 
-    public function getLastId() {
+    public function getLastId()
+    {
         return $this->getLastRowId();
     }
 
-    private function __countChildren($menuId=0) {
+    private function __countChildren($menuId = 0)
+    {
         $menuId = intval($menuId);
-        return $this->count($this->_fieldPrefix.'parent_id='.$menuId);
+        return $this->count($this->_fieldPrefix . 'parent_id=' . $menuId);
     }
 
     public function edit($menuId = 0, $data = array())
     {
-        $menuId = intval($menuId);
+        $menuId   = intval($menuId);
         $menuItem = $this->_entity->init($data);
 
         if ($menuItem->getParentId() == $menuId) {
@@ -91,29 +93,30 @@ class VSAdminmenuModel extends VSModelBackend
         }
 
         // Check if this menu has children
-        if($this->__countChildren($menuId) > 0 && $menuItem->getParentId()!=0) {
+        if ($this->__countChildren($menuId) > 0 && $menuItem->getParentId() != 0) {
             throw new VSException(
                 "Hệ thống menu hai cấp, chỉ menu không có con mới có thể làm con của menu khác",
                 'adminmenu_child_error'
             );
         }
 
-        parent::edit($menuId,$data);
-        $menuItem->setTitle($data[$this->_fieldPrefix.'title']);
+        parent::edit($menuId, $data);
+        $menuItem->setTitle($data[$this->_fieldPrefix . 'title']);
 
         return true;
     }
 
-    private function __deleteChildren($parentId=0) {
+    private function __deleteChildren($parentId = 0)
+    {
         $parentId = intval($parentId);
         // First getting all children
-        $childrenData = $this->get(array(),array($this->_fieldPrefix."parent_id" => $parentId));
-        foreach($childrenData as $data) {
+        $childrenData = $this->get(array(), array($this->_fieldPrefix . "parent_id" => $parentId));
+        foreach ($childrenData as $data) {
             $menu = $this->_entity->init($data);
             $menu->removeTitle();
         }
 
-        $this->massDelete(array($this->_fieldPrefix."parent_id" => $parentId));
+        $this->massDelete(array($this->_fieldPrefix . "parent_id" => $parentId));
     }
 
     public function remove($menuId = 0)
@@ -134,7 +137,7 @@ class VSAdminmenuModel extends VSModelBackend
             );
         }
 
-        if($menuItem->getParentId() == 0) {
+        if ($menuItem->getParentId() == 0) {
             $this->__deleteChildren($menuItem->getId());
         }
         unset($this->_items[$menuItem->getId()]);
@@ -144,13 +147,13 @@ class VSAdminmenuModel extends VSModelBackend
 
     public function getMenuByPath($path = "")
     {
-        $menuData = $this->get(array(), array($this->_fieldPrefix.'path' => $path));
+        $menuData = $this->get(array(), array($this->_fieldPrefix . 'path' => $path));
 
         if (empty($menuData)) {
             return false;
         }
 
-        $menuItem                        = clone $this->_entity->init(current($menuData));
+        $menuItem                         = clone $this->_entity->init(current($menuData));
         $this->_items[$menuItem->getId()] = $menuItem;
 
         return $menuItem;
@@ -165,7 +168,7 @@ class VSAdminmenuModel extends VSModelBackend
         try {
             $menuId = parent::add($data);
             $menuItem->setId($menuId);
-            $menuItem->setTitle($data[$this->_fieldPrefix.'title']);
+            $menuItem->setTitle($data[$this->_fieldPrefix . 'title']);
         } catch (VSException $e) {
             $this->back(); // Transaction rollback
             throw $e;
@@ -180,7 +183,7 @@ class VSAdminmenuModel extends VSModelBackend
 
         $condition = array();
         if ($getActive) {
-            $condition = array($this->_fieldPrefix.'status' => 1);
+            $condition = array($this->_fieldPrefix . 'status' => 1);
         }
 
         $requestPath = null;
@@ -189,7 +192,7 @@ class VSAdminmenuModel extends VSModelBackend
         }
 
         $menuData = $this->get(array(), $condition,
-            "ORDER BY ".$this->_fieldPrefix."parent_id,".$this->_fieldPrefix."order");
+            'ORDER BY ' . $this->_fieldPrefix . 'order DESC');
 
         $menus = array();
         foreach ($menuData as $k => $v) {
