@@ -119,8 +119,16 @@ class VSArticleBackendController extends VSControllerBackend
                 if ($listFileIds = $this->request->post('hd_file_article_ids')) {
                     VSFile::getInstance()->addData($listFileIds, 'article', $articleId);
                 }
+
                 if ($listFileIds = $this->request->post('hd_file_article_docs_ids')) {
                     VSFile::getInstance()->addData($listFileIds, 'article_docs', $articleId);
+                }
+
+                if (VSModule::checkInstall('product') && VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
+                    $listProductIds = VSRequest::post('list_products');
+                    $productModel   = VSModel::getInstance()->load('Product');
+
+                    $productModel->addObjects($this, $articleId, $listProductIds);
                 }
             }
 
@@ -243,15 +251,16 @@ class VSArticleBackendController extends VSControllerBackend
                 if ($listFileIds = $this->request->post('hd_file_article_ids')) {
                     VSFile::getInstance()->addData($listFileIds, 'article', $id);
                 }
+
                 if ($listFileIds = $this->request->post('hd_file_article_docs_ids')) {
                     VSFile::getInstance()->addData($listFileIds, 'article_docs', $id);
                 }
 
-                if (VSModule::checkInstall('product')) {
-                    $listProductIds = $this->request->post('list_products');
+                if (VSModule::checkInstall('product') && VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
+                    $listProductIds = VSRequest::post('list_products');
                     $productModel   = VSModel::getInstance()->load('Product');
 
-                    $productModel->addObjects($this, $id, $listProductIds);
+                    $productModel->addObjects($this, $articleId, $listProductIds);
                 }
             }
 

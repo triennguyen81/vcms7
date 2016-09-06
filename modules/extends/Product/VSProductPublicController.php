@@ -207,43 +207,31 @@ class VSProductPublicController extends VSControllerPublic
 
     public function search()
     {
-        $kw = VSRequest::get('kw');
-
-        try {
-            $listProduct     = $this->model->searchTitle($kw);
-            $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-        }
-
-        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_search_page_title_tag", 'Tìm sản phẩm'));
-        $this->view->addGlobal('productSearchKeyword', $kw);
-        $this->view->addNav($this->lang->t('product_search_page_title_tag', 'Tìm sản phẩm'));
-        $this->view->addNav($kw);
-        $this->view->render('Product/search', array(
-            'listProduct'     => $listProduct,
-            'listProductImgs' => $listProductImgs,
-        ));
+        $this->searching(VSRequest::get('kw'));
     }
 
     public function postSearch()
     {
-        $kw = $this->request->post('kw');
+        $this->searching(VSRequest::post('kw'));
+    }
 
+    public function searching($title)
+    {
         try {
-            $listProduct     = $this->model->searchTitle($kw);
+            $listProduct     = $this->model->searchTitle($title);
             $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . "_search_page_title_tag", 'Tìm sản phẩm'));
-        $this->view->addGlobal('productSearchKeyword', $kw);
+        $this->view->addGlobal('productSearchKeyword', $title);
         $this->view->addNav($this->lang->t('product_search_page_title_tag', 'Tìm sản phẩm'));
-        $this->view->addNav($kw);
+        $this->view->addNav($title);
         $this->view->render('Product/search', array(
-            'listProduct'     => $listProduct,
-            'listProductImgs' => $listProductImgs,
+            'listProduct'      => $listProduct,
+            'listProductImgs'  => $listProductImgs,
+            'successFilterMsg' => sprintf($this->lang->t('product_filter_success_msg', 'Có %d sản phẩm phù hợp với từ khóa [%s]'), count($listProduct), $title),
         ));
     }
 

@@ -208,7 +208,7 @@ $(document).ready(function(){
 
     $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 
-    {% if hasProduct %}
+    {% if hasProduct and SETTING.s(REQUEST.vs(0) ~ '_link_to_product', 0) %}
         $('#list_products').select2({
             language: 'vi',
             ajax: {

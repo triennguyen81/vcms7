@@ -204,6 +204,15 @@ class VSProductBackendController extends VSControllerBackend
         }
     }
 
+    private function __saveProductLink($productId)
+    {
+        if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
+            $listProductIds = VSRequest::post('list_products');
+
+            $this->model->addObjects($this, $productId, $listProductIds);
+        }
+    }
+
     public function postSave()
     {
         $product     = $this->__checkEditId();
@@ -253,9 +262,11 @@ class VSProductBackendController extends VSControllerBackend
             if ($product) {
                 $this->model->edit($product->getId(), $data);
                 $this->__saveAttribute($product->getId());
+                $this->__saveProductLink($product->getId());
             } else {
                 $productId = $this->model->add($data);
                 $this->__saveAttribute($productId);
+                $this->__saveProductLink($productId);
             }
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -432,5 +443,42 @@ class VSProductBackendController extends VSControllerBackend
         }
 
         VSJson::response($result);
+    }
+
+    /**
+     * apply for ajax call
+     * @return json array of products include id, title and image
+     */
+    public function searchByTitle()
+    {
+        $kw   = $this->request->get('kw');
+        $data = array();
+
+        try {
+            $listProducts = $this->model->searchAdvanced($kw, '', '', true);
+        } catch (VSException $e) {
+            $data['error'] = $e->message();
+        }
+
+        if (isset($listProducts['list']) && !empty($listProducts['list'])) {
+            $listFiles = VSFile::getInstance()->getRepresentative('product', array_keys($listProducts['list']));
+
+            foreach ($listProducts['list'] as $k => $v) {
+                $tmp = array(
+                    'id'    => $v->getId(),
+                    'title' => $v->getTitle(),
+                );
+
+                if (isset($listFiles[$k])) {
+                    if ($listFiles[$k]->getImageUrl()) {
+                        $tmp['image'] = $listFiles[$k]->getImageThumbUrl(60, 60);
+                    }
+                }
+
+                $data[] = $tmp;
+            }
+        }
+
+        VSJson::response($data);
     }
 }
