@@ -74,7 +74,7 @@ class VSArticleInstall extends VSInstaller implements VSInstallerInterface
 
             ->setVersion('1.3')->addTable('article_data')
                 ->addColumn('articles_id')->setInt(11)->unsigned()->notNull()
-                ->addColumn('key')->setVarchar('50')->notNull()->addComment('Key của dữ liệu mở rộng')
+                ->addColumn('key')->setVarchar(50)->notNull()->addComment('Key của dữ liệu mở rộng')
                 ->addColumn('value')->setText()->addComment('Giá trị của dữ liệu mở rộng')
                 ->addIndex(array('articles_id', 'key'))->unique()
                 ->addForeignKey('articles_id', 'id', 'articles')->fkDelete('CASCADE')->fkUpdate('CASCADE')

@@ -665,13 +665,17 @@ class VSInstallerData
         $fullTables = array(); // List of full tables
         foreach ($this->__tables as $vKey => $tbls) {
             if (in_array($vKey, $versionKeys)) {
-                $tables += $tbls;
+                $tables = array_merge($tables,$tbls);
             } else {
-                $oldTables += $tbls;
+                $oldTables = array_merge($oldTables,$tbls);
             }
 
-            $fullTables += $tbls;
+            $fullTables = array_merge($fullTables,$tbls);
         }
+        $tables = array_unique($tables);
+        $oldTables = array_unique($oldTables);
+        $fullTables = array_unique($fullTables);
+
         // Determine new tables that need to create
         $newTables = array_diff($tables, $oldTables);
 
@@ -965,8 +969,9 @@ class VSInstallerData
         // Getting tables
         $tables = array();
         foreach ($this->__tables as $version) {
-            $tables += $version;
+            $tables = array_merge($tables,$version);
         }
+        $tables = array_unique($tables);
 
         // There is no tables? No need to do anything
         if (count($tables) < 1) {
