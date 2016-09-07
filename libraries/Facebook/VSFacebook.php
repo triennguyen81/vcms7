@@ -93,7 +93,7 @@ class VSFacebook {
         return $loginUrl;
     }
 
-    public function getProfile($field = "") {
+    public function getProfile($field = "", $fieldString = "") {
         if(!empty($this->__user)) {
             if(!empty($field))
                 return $this->__user[$field];
@@ -107,7 +107,8 @@ class VSFacebook {
 
         try {
             // Returns a `Facebook\FacebookResponse` object
-            $response = $this->__fb->get('/me', $this->__accessToken);
+            $path = '?fields='.$fieldString;
+            $response = $this->__fb->get('/me'.$path, $this->__accessToken);
         } catch(Facebook\Exceptions\FacebookResponseException $e) {
             throw new VSException('Graph returned an error: ' . $e->getMessage());
         } catch(Facebook\Exceptions\FacebookSDKException $e) {
