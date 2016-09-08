@@ -31,7 +31,7 @@ class VSCommentInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Bình luận");
         $this->_setDescription("Quản lý và cho phép người dùng gửi bình luận cho bất kỳ đối tượng nào ứng dụng chức năng này.");
         $this->_setClass($this);
-        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // $this->_setDependencies(array('Category','Admin'));
         // ->_setParentClass('SampleClass');
@@ -42,26 +42,31 @@ class VSCommentInstall extends VSInstaller implements VSInstallerInterface
     {
         // Adding menu
         $this->addMenu('Bình luận', 'comment')->setIcon('wechat')
-            ;
+        ;
         // Adding settings
 
         // Table schema
-        $this->_installerData->setVersion("1.0")
+        $this->_installerData->setVersion('1.0')
             ->addTable('comments')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('reply_id')->setInt(11)->unsigned()->addComment('Trả lời cho id bình luận')
-                ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề bình luận')
-                ->addColumn('content')->setText()->addComment('Nội dung bình luận')
-                ->addColumn('author_id')->setInt(11)->unsigned()->addComment("Id người post")
-                ->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
-                ->addColumn('item_id')->setInt(11)->unsigned()->addComment('Id đối tượng')
-                ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex('title')->fullText()
-                ->addIndex(array('object_type','item_id'))
+            ->addColumn('reply_id')->setInt(11)->unsigned()->addComment('Trả lời cho id bình luận')
+            ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề bình luận')
+            ->addColumn('content')->setText()->addComment('Nội dung bình luận')
+            ->addColumn('author_id')->setInt(11)->unsigned()->addComment('Id người post')
+            ->addColumn('object_type')->setVarchar(32)->addComment('Loại đối tượng')
+            ->addColumn('item_id')->setInt(11)->unsigned()->addComment('Id đối tượng')
+            ->addStatus()->addCreatedAt()->addUpdatedAt()
+            ->addIndex('title')->fullText()
+            ->addIndex(array('object_type', 'item_id'))
+            ->setVersion('1.1')
+            ->addTable('comments')
+            ->addColumn('rate')->setTinyInt(2)->notNull()->addComment('Chỉ số đánh giá bình luận')
+            ->addColumn('by')->setVarchar(128)->addComment('Tên người gửi đánh giá')
         ;
         parent::_init();
     }
 
-    public function createData() {
+    public function createData()
+    {
 
     }
 }

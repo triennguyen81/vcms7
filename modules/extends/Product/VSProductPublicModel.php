@@ -18,6 +18,8 @@ class VSProductPublicModel extends VSModelPublic
     private $__virtualFilters     = array();
     private $__labelModel;
 
+    const VIEWED = 'list_products_viewed';
+
     /**
      * GetInstance
      * @return $__instance
@@ -266,13 +268,13 @@ class VSProductPublicModel extends VSModelPublic
          * For sorting
          */
         if ($this->_entity->hasField($dataFilter['sort'])) {
-            $sql .= $this->_fieldPrefix . $dataFilter['sort'];
+            $sql .= ' ORDER BY ' . $this->_fieldPrefix . $dataFilter['sort'];
 
             if (!empty($dataFilter['order'])) {
                 $sql .= ' ' . $dataFilter['order'];
             }
         } else {
-            $sql .= $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         }
 
         if (empty($dataFilter['pagesize'])) {
@@ -349,7 +351,9 @@ class VSProductPublicModel extends VSModelPublic
         $labels = $this->__labelModel->getByListObject($this, array_keys($data));
 
         foreach ($data as $k => $v) {
-            $v->addLabels($labels[$k]);
+            if (isset($labels[$k])) {
+                $v->addLabels($labels[$k]);
+            }
         }
 
         return $data;
@@ -434,7 +438,9 @@ class VSProductPublicModel extends VSModelPublic
         // Add labels in list product return
         $labels = $this->__labelModel->getByListObject($this, array_keys($data));
         foreach ($data as $k => $v) {
-            $v->addLabels($labels[$k]);
+            if (isset($labels[$k])) {
+                $v->addLabels($labels[$k]);
+            }
         }
 
         // Load categories in list product return
@@ -457,5 +463,25 @@ class VSProductPublicModel extends VSModelPublic
                 'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
             )
         );
+    }
+
+    public function getListViewed()
+    {
+        return $this->getByIds(VSSession::get(self::VIEWED));
+    }
+
+    public function setViewed($productId = 0)
+    {
+        $listViewed = VSSession::get(self::VIEWED);
+
+        if (!is_array($listViewed)) {
+            $listViewed = array();
+        }
+
+        if (!in_array($productId, $listViewed)) {
+            $listViewed[] = $productId;
+        }
+
+        VSSession::set(self::VIEWED, $listViewed);
     }
 }
