@@ -4,7 +4,6 @@
  * Class VSProductPublicController
  * @author Nam Nguyen (nam.nv@vietsol.net)
  */
-
 class VSProductPublicController extends VSControllerPublic
 {
     private static $__instance = null;
@@ -138,13 +137,19 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->addGlobal('productAttributeItemValues', $this->attributeItemModel->getValuesByObject($this, $product->getId()));
         }
 
+        $listProductsLink = array();
+        if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
+            $listProductsLink = $this->model->getProductsLink($product->getId());
+            $this->view->addGlobal('listProductsLink', $listProductsLink);
+        }
+
         try {
             $listCate        = $this->categoryModel->getItemCategories($this, $id);
             $cate            = end($listCate);
             $catePath        = $this->categoryModel->getPath($cate->getId());
             $relatedProducts = $this->model->getByCategory(array($cate->getId()), VSSetting::s('product_related_limit', 24), $id);
             $modelFile       = VSFile::getInstance();
-            $listFiles       = $modelFile->getRepresentative('Product', array_merge(array_keys($relatedProducts), array($id)));
+            $listFiles       = $modelFile->getRepresentative('Product', array_merge(array_keys($relatedProducts), array($id), array_keys($listProductsLink)));
 
             if (count($catePath) > 1) {
                 array_shift($catePath);

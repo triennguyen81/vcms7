@@ -191,6 +191,39 @@ class VSProductModel extends VSModelBackend
         return true;
     }
 
+    /**
+     * get list product link together
+     * @param  integer $productId product id has link to others
+     * @return array              array of product entity has link to $productId
+     */
+    public function getProductsLink($productId = 0)
+    {
+        $list = $this->getByObject($this, $productId);
+
+        if (!empty($list)) {
+            return $list;
+        }
+
+        $moduleName = VSModule::parse(__CLASS__);
+        $productId  = intval($productId);
+
+        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
+        'LEFT JOIN ' . $this->__objectsTableName . ' ON ' .
+        $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . 'item_id ' .
+        'WHERE ' . $this->__objectsFieldPrefix . 'object_type = ? ' .
+        'AND ' . $this->__objectsFieldPrefix . $this->_primaryKey . ' = ? ' .
+        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+
+        $list = $this->query($joinSql, array($moduleName, $productId));
+        $data = array();
+
+        foreach ($list as $v) {
+            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
+        }
+
+        return $data;
+    }
+
     public function getByObject($object, $itemId)
     {
         if (empty($object) || empty($itemId)) {
@@ -212,7 +245,7 @@ class VSProductModel extends VSModelBackend
         'LEFT JOIN ' . $this->__objectsTableName . ' ON ' . $this->__getJoinOnObjects() . ' ' .
         'WHERE ' . $this->__objectsFieldPrefix . 'object_type = ? ' .
         'AND ' . $this->__objectsFieldPrefix . 'item_id = ? ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
+        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
         $list = $this->query($joinSql, array($moduleName, $itemId));
         $data = array();

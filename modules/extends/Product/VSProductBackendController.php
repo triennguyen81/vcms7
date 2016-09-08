@@ -146,6 +146,10 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
         }
 
+        if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
+            $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
+        }
+
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
         // $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
