@@ -30,7 +30,7 @@ class VSUserPublicController extends VSControllerPublic
 
     private function __checkLogin()
     {
-        if (!$user = $this->model->getUserLoggedIn()) {
+        if (!$user = $this->model->getLoggedIn()) {
             VSRedirect::to('/');
         }
 
@@ -78,6 +78,9 @@ class VSUserPublicController extends VSControllerPublic
             $postData['birthday'] = "{$postData['year']}-{$postData['month']}-{$postData['day']}";
         }
 
+        // Set to female
+        if($postData['gender'] != 1) $postData['gender'] = 2;
+
         $this->validate->filterRules(array(
             'gender' => 'sanitize_numbers',
         ));
@@ -105,9 +108,16 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         if (!empty($listErrors)) {
-            VSSession::set('error_register_messages', $listErrors);
-            VSSession::set('post_data', $this->request->post());
+            $this->setErrors($listErrors);
+            VSSession::set('user_register_data', $this->request->post());
+            VSSession::set('user_register_error', true);
             VSRedirect::to(VSRequest::referrer());
+        }
+
+        // For version 1.1
+        if(!isset($postData['first_name']) && !isset($postData['last_name'])) {
+            $postData['first_name'] = VSString::getLast($postData['name']," ");
+            $postData['last_name'] = VSString::getLast($postData['name']," ");
         }
 
         foreach ($postData as $k => $v) {
@@ -117,8 +127,9 @@ class VSUserPublicController extends VSControllerPublic
         try {
             $userId = $this->model->add($data);
         } catch (VSException $e) {
-            VSSession::set('error_register_messages', $e->message());
-            VSSession::set('post_data', $this->request->post());
+            $this->setErrors($e->message());
+            VSSession::set('user_register_data', $this->request->post());
+            VSSession::set('user_register_error', true);
             VSRedirect::to(VSRequest::referrer());
         }
 
@@ -126,7 +137,9 @@ class VSUserPublicController extends VSControllerPublic
             $user = $this->model->getItem($userId);
             $this->model->createLoggedInSession($user->getId());
         } catch (VSException $e) {
-            VSDebug::logError('Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ' . $this->request->post('email'));
+            $this->setErrors('Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ' . $this->request->post('email'));
+            VSSession::set('user_register_error', true);
+            VSRedirect::to(VSRequest::referrer());
         }
 
         $this->setMessage($this->lang->t('user_register_success', 'Đăng ký tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
@@ -319,7 +332,7 @@ class VSUserPublicController extends VSControllerPublic
         $this->__checkLogin();
 
         $postData    = $this->request->post();
-        $userLoggedIn = $this->model->getUserLoggedIn();
+        $userLoggedIn = $this->model->getLoggedIn();
 
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
             if ($postData['day'] < 10) {
