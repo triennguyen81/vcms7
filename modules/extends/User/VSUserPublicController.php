@@ -30,7 +30,7 @@ class VSUserPublicController extends VSControllerPublic
 
     private function __checkLogin()
     {
-        if (!$user = $this->model->getUserLogined()) {
+        if (!$user = $this->model->getUserLoggedIn()) {
             VSRedirect::to('/');
         }
 
@@ -39,12 +39,12 @@ class VSUserPublicController extends VSControllerPublic
 
     public function index()
     {
-        $userLogined   = $this->__checkLogin();
+        $userLoggedIn   = $this->__checkLogin();
         $orderModel    = VSModel::getInstance()->load('Order');
         $listOrdersNew = array();
 
         if (VSModule::checkInstall('product')) {
-            $listOrdersNew = $orderModel->getByUser('Product', $userLogined->getId(), VSOrderModel::STATUS_NEW);
+            $listOrdersNew = $orderModel->getByUser('Product', $userLoggedIn->getId(), VSOrderModel::STATUS_NEW);
         }
 
         $this->view->make(array(
@@ -124,7 +124,7 @@ class VSUserPublicController extends VSControllerPublic
 
         try {
             $user = $this->model->getItem($userId);
-            $this->model->createLoginedSession($user->getId());
+            $this->model->createLoggedInSession($user->getId());
         } catch (VSException $e) {
             VSDebug::logError('Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ' . $this->request->post('email'));
         }
@@ -162,69 +162,84 @@ class VSUserPublicController extends VSControllerPublic
             VSRedirect::to(VSRequest::referrer());
         }
 
-        $this->model->createLoginedSession($user->getId());
+        $this->model->createLoggedInSession($user->getId());
         $this->setMessage($this->lang->t('user_login_success', 'Đăng nhập thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
         VSRedirect::to(VSRequest::referrer());
     }
 
-    public function fbLogin() {
-        $fb = VSFacebook::getInstance()->loginCallback();
-        $userName = $fb->getProfile('name');
-        ddd($userName);
+    /**
+     * Google login callbck action.
+     */
+    public function gLogin() {
+        $google = VSGoogle::getInstance();
+
+        try {
+            $profile = $google->loginCallback()->getProfile();
+
+            // Check if user's email already existed
+            if(empty($this->model->checkExistEmail($profile['email']))) {
+                // Unidentified gender
+                $gender = 3;
+
+                $data = array(
+                    'users_email'         => $profile['email'],
+                    'users_first_name'    => $profile['given_name'],
+                    'users_last_name'     => $profile['family_name'],
+                    'users_gender'        => $gender
+                );
+                $userId = $this->model->add($data);
+            }
+            else {
+                $user = $this->model->getByEmail($profile['email']);
+                $userId = $user->getId();
+            }
+
+            $this->model->createLoggedInSession($userId);
+            VSRedirect::to($google->getCalledPath());
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to($fb->getCalledPath());
+        }
     }
 
-    public function loginFacebook()
-    {
+    /**
+     * Facebook login callback action.
+     */
+    public function fbLogin() {
+        $fb = VSFacebook::getInstance();
 
-        $Url      = $_SERVER['REQUEST_URI'];
-        $position = strpos($_SERVER['REQUEST_URI'], '?code=');
+        try {
+            // Check login callback & get facebook public profile
+            $profile = $fb->loginCallback()->getProfile('email,first_name,last_name,gender');
 
-        if ($position) {
-            $app_id       = '135518853531864';
-            $app_secret   = 'b736308ccae490b55f661698190198f5';
-            $redirect_uri = urlencode(VSUrl::base() . "user/loginFacebook");
-            $code         = substr($_SERVER['REQUEST_URI'], $position + 6);
-            // Get access token info
-            $facebook_access_token_uri = "https://graph.facebook.com/oauth/access_token?client_id=$app_id&redirect_uri=$redirect_uri&client_secret=$app_secret&code=$code";
-            $ch                        = curl_init();
-            curl_setopt($ch, CURLOPT_URL, $facebook_access_token_uri);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            $response = curl_exec($ch);
-            curl_close($ch);
-            // Get access token
-            $aResponse    = explode("&", $response);
-            $access_token = str_replace('access_token=', '', $aResponse[0]);
-            // Get user infomation
-            $ch = curl_init();
-            curl_setopt($ch, CURLOPT_URL, "https://graph.facebook.com/me?fields=id,name,email,birthday&access_token=$access_token");
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            $response = curl_exec($ch);
+            // Checking if user's email already existed
+            if(empty($this->model->checkExistEmail($profile['email']))) {
+                // Creating new user
+                $gender = 1;
+                if($profile['gender'] == 'female') $gender = 2;
+                else $gender = 3;
 
-            curl_close($ch, true);
-            $user     = json_decode($response);
-            $name     = $user->name;
-            $username = $user->email;
-            $postData =
-            array(
-                'name'             => $name,
-                'email'            => $username,
-                'password'         => VSPassword::hash($user->id),
-                'confirm_password' => VSPassword::hash($user->id),
-            );
-            foreach ($postData as $k => $v) {
-                $data[$this->model->getFieldPrefix() . $k] = $v;
+                $data = array(
+                    'users_email'         => $profile['email'],
+                    'users_first_name'    => $profile['first_name'],
+                    'users_last_name'     => $profile['last_name'],
+                    'users_gender'        => $gender
+                );
+
+                $userId = $this->model->add($data);
             }
-            $user = $this->model->getByEmail($username);
-            if ($user) {
-                $this->model->createLoginedSession($user->getId());
-                VSRedirect::to();
+            else {
+                $user = $this->model->getByEmail($profile['email']);
+                $userId = $user->getId();
             }
-            $userId = $this->model->add($data);
-            $user   = $this->model->getItem($userId);
-            $this->model->createLoginedSession($user->getId());
-            VSRedirect::to();
+
+            $this->model->createLoggedInSession($userId);
+            VSRedirect::to($fb->getCalledPath());
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to($fb->getCalledPath());
         }
     }
 
@@ -289,12 +304,12 @@ class VSUserPublicController extends VSControllerPublic
 
         $user = $this->model->getByEmail($username);
         if ($user) {
-            $this->model->createLoginedSession($user->getId());
+            $this->model->createLoggedInSession($user->getId());
             VSRedirect::to();
         }
         $userId = $this->model->add($data);
         $user   = $this->model->getItem($userId);
-        $this->model->createLoginedSession($user->getId());
+        $this->model->createLoggedInSession($user->getId());
         VSRedirect::to();
 
     }
@@ -304,7 +319,7 @@ class VSUserPublicController extends VSControllerPublic
         $this->__checkLogin();
 
         $postData    = $this->request->post();
-        $userLogined = $this->model->getUserLogined();
+        $userLoggedIn = $this->model->getUserLoggedIn();
 
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
             if ($postData['day'] < 10) {
@@ -342,7 +357,7 @@ class VSUserPublicController extends VSControllerPublic
             $postData['password'] = VSPassword::hash($postData['password']);
         }
 
-        if ($userLogined->getEmail() != VSRequest::post('email') && $this->model->checkExistEmail(VSRequest::post('email'), $userLogined->getEmail())) {
+        if ($userLoggedIn->getEmail() != VSRequest::post('email') && $this->model->checkExistEmail(VSRequest::post('email'), $userLoggedIn->getEmail())) {
             $listErrors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
         }
 
@@ -361,7 +376,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         try {
-            $userId = $this->model->edit($userLogined->getId(), $data);
+            $userId = $this->model->edit($userLoggedIn->getId(), $data);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('User/account');
@@ -381,13 +396,13 @@ class VSUserPublicController extends VSControllerPublic
 
     private function __orderDetail($orderId)
     {
-        $userLogined = $this->__checkLogin();
+        $userLoggedIn = $this->__checkLogin();
         $orderModel  = VSModel::getInstance()->load('Order');
 
         try {
             $order = $orderModel->getItem($orderId);
         } catch (VSException $e) {
-            VSDebug::logError("Xem đơn hàng chi tiết #$orderId của thành viên {$userLogined->getName()} lỗi: " . $e->message());
+            VSDebug::logError("Xem đơn hàng chi tiết #$orderId của thành viên {$userLoggedIn->getName()} lỗi: " . $e->message());
             VSRedirect::to(VSRequest::vs(0) . '/order');
         }
 
@@ -405,12 +420,12 @@ class VSUserPublicController extends VSControllerPublic
             return;
         }
 
-        $userLogined = $this->__checkLogin();
+        $userLoggedIn = $this->__checkLogin();
         $orderModel  = VSModel::getInstance()->load('Order');
         $listOrders  = array();
 
         if (VSModule::checkInstall('product')) {
-            $listOrders = $orderModel->getByUser('Product', $userLogined->getId());
+            $listOrders = $orderModel->getByUser('Product', $userLoggedIn->getId());
         }
 
         $this->view->addNav($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'), VSRequest::vs(0));
@@ -421,14 +436,14 @@ class VSUserPublicController extends VSControllerPublic
 
     public function object()
     {
-        $userLogined = $this->__checkLogin();
+        $userLoggedIn = $this->__checkLogin();
         $object      = VSRequest::vs(2);
         $moduleName  = VSModule::parse($object);
         $listObjects = $listObjectFiles = array();
 
         if (VSModule::checkInstall('product')) {
             $productModel    = VSModel::getInstance()->load('Product');
-            $listObjects     = $productModel->getByObject($this, $userLogined->getId());
+            $listObjects     = $productModel->getByObject($this, $userLoggedIn->getId());
             $listObjectFiles = VSFile::getInstance()->getRepresentative('Product', array_keys($listObjects));
         }
 
@@ -441,7 +456,7 @@ class VSUserPublicController extends VSControllerPublic
 
     public function objectDelete()
     {
-        $userLogined = $this->__checkLogin();
+        $userLoggedIn = $this->__checkLogin();
         $objectId    = intval(VSRequest::vs(2));
         $object      = array();
 
@@ -455,7 +470,7 @@ class VSUserPublicController extends VSControllerPublic
                 VSRedirect::to(VSRequest::vs(0) . '/object');
             }
 
-            if ($productModel->deleteObject($this, $userLogined->getId(), array($objectId))) {
+            if ($productModel->deleteObject($this, $userLoggedIn->getId(), array($objectId))) {
                 $this->setMessage($this->lang->t('product_delete_like_success', 'Xóa sản phẩm yêu thích thành công.'));
             } else {
                 $this->setErrors($this->lang->t('product_delete_like_fail', 'Xóa sản phẩm yêu thích thất bại.'));
@@ -467,7 +482,7 @@ class VSUserPublicController extends VSControllerPublic
 
     public function orderCancel()
     {
-        $userLogined = $this->__checkLogin();
+        $userLoggedIn = $this->__checkLogin();
         $orderId     = intval(VSRequest::vs(2));
         $orderModel  = VSModel::getInstance()->load('Order');
 
@@ -482,7 +497,7 @@ class VSUserPublicController extends VSControllerPublic
 
     public function logout()
     {
-        $this->model->removeLogined();
+        $this->model->removeLoggedIn();
         VSRedirect::to(VSRequest::referrer());
     }
 }

@@ -1,0 +1,129 @@
+<?php
+/**
+ * Class VSGoogle
+ * This class is using for handle and process all Google API.
+ * @category Library
+ * @package Google
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+require_once VS_VENDOR_PATH . 'Google/vendor/autoload.php';
+
+class VSGoogle {
+    private static $__instance = null;
+
+    /**
+     * Google client id.
+     * @var string
+     */
+    private $__clientId = "";
+    /**
+     * Google API secret.
+     * @var string
+     */
+    private $__secret = "";
+    /**
+     * Google client object.
+     * @var Google_Client
+     */
+    private $__google = null;
+    /**
+     * Google API access token.
+     * @var string
+     */
+    private $__accessToken = "";
+
+    public function getCalledPath() {
+        return VSSession::get('gl_called_path');
+    }
+
+    public function setCalledPath($path = "") {
+        if(empty($path)) {
+            $path = VSRequest::vs();
+        }
+
+        VSSession::set('gl_called_path',$path);
+    }
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        $this->__initAPI();
+    }
+
+    private function __getOAuthCredentialsFile()
+    {
+      // oauth2 creds
+      $oauth_creds = VS_VENDOR_PATH . 'Google/oauth-credentials.json';
+
+      if (file_exists($oauth_creds)) {
+        return $oauth_creds;
+      }
+
+      return false;
+    }
+
+    private function __initAPI()
+    {
+        // $this->__clientId   = VSSetting::s('google_client_id', '');
+        // $this->__secret  = VSSetting::s('google_api_secret', '');
+        //
+        // if(empty($this->__clientId) || empty($this->__secret)) {
+        //     throw new VSException(__METHOD__." - Google client id, secret are empty");
+        // }
+
+        $client = new Google_Client();
+        $client->setAuthConfig($this->__getOAuthCredentialsFile());
+        // $client->setClientId($this->__clientId);
+        // $client->setClientSecret($this->__secret);
+
+        $this->__google = $client;
+
+        return $this;
+    }
+
+    public function loginURL($callback="user") {
+        // Make sure to ignore this process if the requested page isn't fblogin
+        if (VSString::getLast(VSRequest::vs()) == 'glogin') {
+            return;
+        }
+
+        $redirectURI = VSUrl::base() . $callback . "/glogin";
+        $this->__google->setRedirectUri($redirectURI);
+        $this->__google->setScopes(array('email','profile'));
+
+        $loginURL = $this->__google->createAuthUrl();
+
+        // Set called path to redirect later
+        $this->setCalledPath();
+
+        return $loginURL;
+    }
+
+    public function loginCallback() {
+        $this->__accessToken = $this->__google->fetchAccessTokenWithAuthCode(VSRequest::get('code'));
+        $this->__google->setAccessToken($this->__accessToken);
+
+        return $this;
+    }
+
+    public function getProfile() {
+        $data = $this->__google->verifyIdToken();
+
+        return $data;
+    }
+}

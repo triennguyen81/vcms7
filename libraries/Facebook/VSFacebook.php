@@ -9,9 +9,10 @@
  * @version 1.0
  */
 
-require_once VS_VENDOR_PATH.'Facebook/autoload.php';
+require_once VS_VENDOR_PATH . 'Facebook/autoload.php';
 
-class VSFacebook {
+class VSFacebook
+{
     private static $__instance = null;
     /**
      * Facebook app id
@@ -49,6 +50,18 @@ class VSFacebook {
      */
     private $__user = null;
 
+    public function getCalledPath() {
+        return VSSession::get('fb_called_path');
+    }
+
+    public function setCalledPath($path = "") {
+        if(empty($path)) {
+            $path = VSRequest::vs();
+        }
+
+        VSSession::set('fb_called_path',$path);
+    }
+
     /**
      * GetInstance
      * @return $__instance
@@ -67,87 +80,93 @@ class VSFacebook {
         $this->__initAPI();
     }
 
-    private function __initAPI() {
-        $this->__appId = VSSetting::s('facebook_app_id','');
-        $this->__secret = VSSetting::s('facebook_app_secret','');
-        $this->__version = VSSetting::s('facebook_graph_version','');
+    private function __initAPI()
+    {
+        $this->__appId   = VSSetting::s('facebook_app_id', '');
+        $this->__secret  = VSSetting::s('facebook_app_secret', '');
+        $this->__version = VSSetting::s('facebook_graph_version', '');
+
+        if(empty($this->__appId) || empty($this->__secret) || empty($this->__version)) {
+            throw new VSException(__METHOD__." - Facebook app id, secret and version are empty");
+        }
 
         $this->__fb = new Facebook\Facebook([
-          'app_id' => $this->__appId, // Replace {app-id} with your app id
-          'app_secret' => $this->__secret,
-          'default_graph_version' => $this->__version
-          ]);
+            'app_id'                => $this->__appId, // Replace {app-id} with your app id
+            'app_secret'            => $this->__secret,
+            'default_graph_version' => $this->__version,
+        ]);
 
-        return self;
+        return $this;
     }
 
-    public function loginURL($callback="user") {
+    public function loginURL($callback = "user")
+    {
         // Make sure to ignore this process if the requested page isn't fblogin
-        if(VSString::getLast(VSRequest::vs()) == 'fblogin') return;
+        if (VSString::getLast(VSRequest::vs()) == 'fblogin') {
+            return;
+        }
 
         $helper = $this->__fb->getRedirectLoginHelper();
 
         $permissions = ['email']; // Optional permissions
-        $loginUrl = $helper->getLoginUrl(VSUrl::base().$callback."/fblogin", $permissions);
+        $loginUrl    = $helper->getLoginUrl(VSUrl::base() . $callback . "/fblogin", $permissions);
+
+        // Set called path to redirect later
+        $this->setCalledPath();
 
         return $loginUrl;
     }
 
-    public function getProfile($field = "", $fieldString = "") {
-        if(!empty($this->__user)) {
-            if(!empty($field))
-                return $this->__user[$field];
-
+    public function getProfile($fieldString = "")
+    {
+        if (!empty($this->__user)) {
             return $this->__user;
         }
 
-        if(empty($this->__accessToken)) {
+        if (empty($this->__accessToken)) {
             throw new VSException("Facebook user unauthorized. User need to authorzed with Facebook to get their profile.");
         }
 
         try {
             // Returns a `Facebook\FacebookResponse` object
-            $path = '?fields='.$fieldString;
-            $response = $this->__fb->get('/me'.$path, $this->__accessToken);
-        } catch(Facebook\Exceptions\FacebookResponseException $e) {
+            $path     = '?fields=' . $fieldString;
+            $response = $this->__fb->get('/me' . $path, $this->__accessToken);
+        } catch (Facebook\Exceptions\FacebookResponseException $e) {
             throw new VSException('Graph returned an error: ' . $e->getMessage());
-        } catch(Facebook\Exceptions\FacebookSDKException $e) {
+        } catch (Facebook\Exceptions\FacebookSDKException $e) {
             throw new VSException('Facebook SDK returned an error: ' . $e->getMessage());
         }
 
-        $user = $response->getGraphUser();
+        $user         = $response->getGraphUser();
         $this->__user = $user;
 
-        if(empty($field)) return $user;
-
-        return $user[$field];
+        return $user;
     }
 
-    public function loginCallback() {
+    public function loginCallback()
+    {
         $helper = $this->__fb->getRedirectLoginHelper();
 
         try {
             $accessToken = $helper->getAccessToken();
-        } catch(Facebook\Exceptions\FacebookResponseException $e) {
-              // When Graph returns an error
-              throw new VSException('Graph returned an error: ' . $e->getMessage());
-        } catch(Facebook\Exceptions\FacebookSDKException $e) {
-              // When validation fails or other local issues
-              throw new VSException('Facebook SDK returned an error: ' . $e->getMessage());
+        } catch (Facebook\Exceptions\FacebookResponseException $e) {
+            // When Graph returns an error
+            throw new VSException('Graph returned an error: ' . $e->getMessage());
+        } catch (Facebook\Exceptions\FacebookSDKException $e) {
+            // When validation fails or other local issues
+            throw new VSException('Facebook SDK returned an error: ' . $e->getMessage());
         }
 
-        if (! isset($accessToken)) {
-          if ($helper->getError()) {
-            header('HTTP/1.0 401 Unauthorized');
-            echo "Error: " . $helper->getError() . "\n";
-            echo "Error Code: " . $helper->getErrorCode() . "\n";
-            echo "Error Reason: " . $helper->getErrorReason() . "\n";
-            echo "Error Description: " . $helper->getErrorDescription() . "\n";
-          } else {
-            header('HTTP/1.0 400 Bad Request');
-            echo 'Bad request';
-          }
-          exit;
+        if (!isset($accessToken)) {
+            if ($helper->getError()) {
+                throw new VSException("Unauthorized. Error: " . $helper->getError() . " - " .
+                    "Error Code: " . $helper->getErrorCode() . " - " .
+                    "Error Reason: " . $helper->getErrorReason() . " - " .
+                    "Error Description: " . $helper->getErrorDescription()
+                );
+            } else {
+                throw new VSException("Bad Request");
+            }
         }
 
         $this->__accessToken = $accessToken;

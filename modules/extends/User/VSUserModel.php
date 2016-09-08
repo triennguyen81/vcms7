@@ -40,25 +40,27 @@ class VSUserModel extends VSModelBackend
             return 0;
         }
 
-        $where = $this->_fieldPrefix . "email='$email'";
+        $where = $this->_fieldPrefix . "email = ".$this->doQuote($email);
 
         if (!empty($except)) {
-            $where .= 'AND ' . $this->_fieldPrefix . "email!='$except'";
+            $where .= ' AND ' . $this->_fieldPrefix . "email <> ".$this->doQuote($except);
         }
 
         return $this->count($where);
     }
 
-    public function getByEmail($email, $status = '')
+    public function getByEmail($email, $isActive = false)
     {
         $where = array($this->_fieldPrefix . 'email' => $email);
-        if ($status != '') {
-            $where = array_merge($where, array($this->_status => $status));
+
+        if ($isActive) {
+            $where = array_merge($where, array($this->_fieldPrefix.'status' => 1));
         }
+
         $data = $this->get(array(), $where);
 
         if (empty($data)) {
-            return false;
+            throw new VSException("There is no user or user with specified email is inactive");
         }
 
         $user                         = $this->getEntity(current($data));
@@ -67,17 +69,16 @@ class VSUserModel extends VSModelBackend
         return $user;
     }
 
-    public function createLoginedSession($userId = 0)
+    public function createLoggedInSession($userId = 0)
     {
         if (empty($userId)) {
-            VSDebug::logError('Tạo session cho thành viên đăng nhập thất bại do user id rỗng.');
-            return false;
+            throw new VSException('User id for logging in is empty');
         }
 
         VSSession::set($this->_primaryKey, $userId);
     }
 
-    public function getUserLogined()
+    public function getLoggedIn()
     {
         $userId = VSSession::get($this->_primaryKey);
 
@@ -94,7 +95,7 @@ class VSUserModel extends VSModelBackend
         }
     }
 
-    public function removeLogined()
+    public function removeLoggedIn()
     {
         if (VSSession::get($this->_primaryKey)) {
             VSSession::forget($this->_primaryKey);
