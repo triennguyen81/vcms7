@@ -25,7 +25,7 @@ class VSUserPublicController extends VSControllerPublic
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
 
-        $this->view->setTitleTag($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'));
+        $this->view->setTitleTag($this->lang->t('user_page_title', 'Tài khoản của tôi'));
     }
 
     private function __checkLogin()
@@ -46,6 +46,8 @@ class VSUserPublicController extends VSControllerPublic
         if (VSModule::checkInstall('product')) {
             $listOrdersNew = $orderModel->getByUser('Product', $userLoggedIn->getId(), VSOrderModel::STATUS_NEW);
         }
+
+        $this->view->addNav($this->lang->t('user_index_nav',"Tài khoản của tôi"));
 
         $this->view->make(array(
             'listOrdersNew' => $listOrdersNew,
@@ -117,7 +119,7 @@ class VSUserPublicController extends VSControllerPublic
         // For version 1.1
         if(!isset($postData['first_name']) && !isset($postData['last_name'])) {
             $postData['first_name'] = VSString::getLast($postData['name']," ");
-            $postData['last_name'] = VSString::getLast($postData['name']," ");
+            $postData['last_name'] = VSString::getFirst($postData['name']," ");
         }
 
         foreach ($postData as $k => $v) {
@@ -212,7 +214,7 @@ class VSUserPublicController extends VSControllerPublic
         }
         catch(VSException $e) {
             $this->setErrors($e->message());
-            VSRedirect::to($fb->getCalledPath());
+            VSRedirect::to($google->getCalledPath());
         }
     }
 
@@ -254,77 +256,6 @@ class VSUserPublicController extends VSControllerPublic
             $this->setErrors($e->message());
             VSRedirect::to($fb->getCalledPath());
         }
-    }
-
-    public function loginGoogle()
-    {
-
-        $url = "https://accounts.google.com/o/oauth2/auth";
-
-        $params = array(
-            "response_type" => "code",
-            "client_id"     => "796179241712-s92vvghkqcoprsfuj2u45846v1v7ooil.apps.googleusercontent.com",
-            "redirect_uri"  => VSUrl::base() . "user/loginGoogleaccess", //link redirect in google app
-            "scope"         => "https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email",
-        );
-
-        $request_to = $url . '?' . http_build_query($params);
-        header("Location: " . $request_to);
-
-    }
-
-    public function loginGoogleaccess()
-    {
-        $code          = $_GET['code'];
-        $client_id     = '796179241712-s92vvghkqcoprsfuj2u45846v1v7ooil.apps.googleusercontent.com';
-        $client_secret = urlencode('DDyuS0irJsh1nB6xAfk5TvbV');
-        $redirect_uri  = urlencode(VSUrl::base() . "user/loginGoogleaccess");
-        $grant_type    = 'authorization_code';
-
-        $post_string = "code=$code&client_id={$client_id}&client_secret={$client_secret}&redirect_uri={$redirect_uri}&grant_type={$grant_type}";
-
-        $ch = curl_init();
-        // Get access token
-        curl_setopt($ch, CURLOPT_URL, 'https://accounts.google.com/o/oauth2/token');
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $post_string);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-        $result       = curl_exec($ch);
-        $errmsg       = curl_error($ch);
-        $aResponse    = json_decode($result, true);
-        $access_token = $aResponse['access_token'];
-        // Get userinfo
-        $userinfo = "https://www.googleapis.com/oauth2/v1/userinfo?access_token=$access_token";
-        $ch       = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $userinfo);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        $response = curl_exec($ch);
-        curl_close($ch);
-        $user     = json_decode($response);
-        $name     = $user->name;
-        $username = $user->email;
-        $postData =
-        array(
-            'name'             => $name,
-            'email'            => $username,
-            'password'         => VSPassword::hash($user->id),
-            'confirm_password' => VSPassword::hash($user->id),
-        );
-        foreach ($postData as $k => $v) {
-            $data[$this->model->getFieldPrefix() . $k] = $v;
-        }
-
-        $user = $this->model->getByEmail($username);
-        if ($user) {
-            $this->model->createLoggedInSession($user->getId());
-            VSRedirect::to();
-        }
-        $userId = $this->model->add($data);
-        $user   = $this->model->getItem($userId);
-        $this->model->createLoggedInSession($user->getId());
-        VSRedirect::to();
-
     }
 
     public function postAccount()
@@ -403,7 +334,8 @@ class VSUserPublicController extends VSControllerPublic
     public function account()
     {
         $this->__checkLogin();
-        $this->view->addNav($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'), VSRequest::vs(0));
+        $this->view->addNav($this->lang->t('user_index_nav', 'Tài khoản của tôi'), VSRequest::vs(0));
+        $this->view->addNav($this->lang->t('user_account_nav', 'Thông tin tài khoản'));
         $this->view->make();
     }
 

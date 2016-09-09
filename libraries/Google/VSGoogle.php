@@ -35,11 +35,22 @@ class VSGoogle {
      */
     private $__accessToken = "";
 
+    private function __getRedirectURI() {
+        return VSSession::get('gl_redirect_uri');
+    }
+
+    private function __setRedirectURI($redirectURI = "") {
+        if(empty($redirectURI)) return;
+
+        VSSession::set('gl_redirect_uri',$redirectURI);
+        $this->__google->setRedirectUri($redirectURI);
+    }
+
     public function getCalledPath() {
         return VSSession::get('gl_called_path');
     }
 
-    public function setCalledPath($path = "") {
+    private function __setCalledPath($path = "") {
         if(empty($path)) {
             $path = VSRequest::vs();
         }
@@ -103,18 +114,22 @@ class VSGoogle {
         }
 
         $redirectURI = VSUrl::base() . $callback . "/glogin";
-        $this->__google->setRedirectUri($redirectURI);
+        $this->__setRedirectUri($redirectURI);
         $this->__google->setScopes(array('email','profile'));
 
         $loginURL = $this->__google->createAuthUrl();
 
         // Set called path to redirect later
-        $this->setCalledPath();
+        $this->__setCalledPath();
 
         return $loginURL;
     }
 
     public function loginCallback() {
+        $redirectURI = VSUrl::base() . 'user' . "/glogin";
+        $this->__google->setRedirectUri($this->__getRedirectURI());
+        $this->__google->setScopes(array('email','profile'));
+
         $this->__accessToken = $this->__google->fetchAccessTokenWithAuthCode(VSRequest::get('code'));
         $this->__google->setAccessToken($this->__accessToken);
 
