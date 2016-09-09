@@ -413,20 +413,4 @@ class VSProductPublicController extends VSControllerPublic
             'paging'          => $this->model->getPagingElements(),
         ));
     }
-
-    public function postComment()
-    {
-        if (!VSModule::checkInstall('Comment')) {
-            $this->setErrors($this->lang->t('comment_module_not_installed', 'Module bình luận chưa được cài đặt.'));
-            VSRedirect::to(VSRequest::vs(0));
-        }
-
-        $commentModel = VSModel::getInstance()->load('Comment');
-
-        $data = $this->validate->run($this->request->post(), array(
-            'comments_title'   => 'required',
-            'comments_content' => 'required',
-            'comments_rate'    => 'required',
-        ));
-    }
 }
