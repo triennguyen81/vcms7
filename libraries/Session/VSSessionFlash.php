@@ -1,9 +1,17 @@
 <?php
 /**
- * VSSessionFlash class
+ * Class VSSessionFlash
+ * Same as VSSession but just one time retrieve.
+ * @see VSSession
+ * @category Library
+ * @package Session
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @author Nam Nguyen Viet
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
-class VSSessionFlash
+class VSSessionFlash extends VSSession
 {
     private static $__instance = null;
 
@@ -21,45 +29,26 @@ class VSSessionFlash
     }
 
     /**
-     * Set
-     * @param string $name
-     * @param string $value
+     * Get value of session and destroy it in session.
+     * @param  string $name - Name of session.
+     * @return mixed       - Value stored in session.
      */
-    public static function set($name, $value)
+    public static function get($name)
     {
-        $msg                              = serialize($value);
-        $_SESSION['flash_message'][$name] = $msg;
+        $value = parent::get($name);
+        self::forget($name);
+
+        return $value;
     }
 
     /**
-     * Get
-     * @param  string $name
-     * @param  string $default
-     * @return string
-     */
-    public static function get($name, $default = null)
-    {
-        if (!isset($_SESSION['flash_message'][$name])) {
-            return null;
-        }
-
-        $msg = unserialize($_SESSION['flash_message'][$name]);
-        if ($msg == "") {
-            return null;
-        }
-
-        unset($_SESSION['flash_message'][$name]); // remove the session after being retrieve
-        return $msg;
-    }
-
-    /**
-     * has
-     * @param  string  $name
-     * @return boolean
+     * Check if session key existed.
+     * @param  string  $name - Name of session to check.
+     * @return boolean       - Checking result.
      */
     public static function has($name)
     {
-        if (!$_SESSION['flash_message'][$name]) {
+        if (!parent::get($name)) {
             return false;
         }
         return true;

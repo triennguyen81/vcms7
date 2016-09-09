@@ -5,9 +5,11 @@
 
 class VSProductEntity extends VSEntity
 {
-    private static $__instance = null;
-    private $__labelIds        = array();
-    private $__labels          = array();
+    private static $__instance  = null;
+    private $__labelIds         = array();
+    private $__labels           = array();
+    private $__attributeItemIds = null;
+    private $__attributeValues  = null;
 
     /**
      * GetInstance
@@ -77,5 +79,28 @@ class VSProductEntity extends VSEntity
     {
         $arr = explode(" ", $this->getCreatedAt());
         return !empty($arr[0]) ? $arr[0] : '';
+    }
+
+    public function getAttributeItemIds()
+    {
+        if (!is_null($this->__attributeItemIds)) {
+            return $this->__attributeItemIds;
+        }
+
+        $attributeModel     = VSModel::getInstance()->load('Attribute');
+        $attributeItemModel = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+
+        return $this->__attributeItemIds = $attributeItemModel->getIdsByObject($this, $this->getId());
+    }
+
+    public function getAttributeValues()
+    {
+        if (!is_null($this->__attributeValues)) {
+            return $this->__attributeValues;
+        }
+
+        $attributeModel = VSModel::getInstance()->load('Attribute');
+
+        return $this->__attributeValues = $attributeModel->getValuesByObject($this, $this->getId());
     }
 }

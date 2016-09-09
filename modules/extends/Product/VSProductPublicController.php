@@ -4,7 +4,6 @@
  * Class VSProductPublicController
  * @author Nam Nguyen (nam.nv@vietsol.net)
  */
-
 class VSProductPublicController extends VSControllerPublic
 {
     private static $__instance = null;
@@ -51,6 +50,10 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->addGlobal('listAttributeTypes', $this->attributeTypes);
             $this->view->addGlobal('productAttributes', $this->attributes);
         }
+
+        $listProductsViewed = $this->model->getListViewed();
+        $this->view->addGlobal('listProductsViewed', $listProductsViewed);
+        $this->view->addGlobal('productsViewedImgs', $this->modelFile->getRepresentative('Product', array_keys($listProductsViewed)));
     }
 
     public function index()
@@ -138,21 +141,33 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->addGlobal('productAttributeItemValues', $this->attributeItemModel->getValuesByObject($this, $product->getId()));
         }
 
+        $listProductsLink = array();
+        if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
+            $listProductsLink = $this->model->getProductsLink($product->getId());
+            $this->view->addGlobal('listProductsLink', $listProductsLink);
+        }
+
         try {
-            $listCate        = $this->categoryModel->getItemCategories($this, $id);
-            $cate            = end($listCate);
-            $catePath        = $this->categoryModel->getPath($cate->getId());
-            $relatedProducts = $this->model->getByCategory(array($cate->getId()), VSSetting::s('product_related_limit', 24), $id);
-            $modelFile       = VSFile::getInstance();
-            $listFiles       = $modelFile->getRepresentative('Product', array_merge(array_keys($relatedProducts), array($id)));
+            $modelFile = VSFile::getInstance();
+            $listCate  = $this->categoryModel->getItemCategories($this, $id);
+            $cate      = end($listCate);
 
-            if (count($catePath) > 1) {
-                array_shift($catePath);
+            if ($cate) {
+                $catePath        = $this->categoryModel->getPath($cate->getId());
+                $relatedProducts = $this->model->getByCategory(array($cate->getId()), VSSetting::s('product_related_limit', 24), $id);
+
+                if (count($catePath) > 1) {
+                    array_shift($catePath);
+                }
+
+                foreach ($catePath as $c) {
+                    $this->view->addNav($c->getTitle(), $c->getPath());
+                }
+            } else {
+                $relatedProducts = $this->model->virtualFilters(array(VSRequest::vs(0)))->getRecent(VSSetting::s('product_related_limit', 24), $id);
             }
 
-            foreach ($catePath as $c) {
-                $this->view->addNav($c->getTitle(), $c->getPath());
-            }
+            $listFiles = $modelFile->getRepresentative('Product', array_merge(array_keys($relatedProducts), array($id), array_keys($listProductsLink)));
 
             $this->view->setTitle($product->getTitle());
             $this->view->setTitleTag($product->getTitleTag() ? $product->getTitleTag() : $product->getTitle());
@@ -396,6 +411,22 @@ class VSProductPublicController extends VSControllerPublic
             'listProduct'     => $listProduct,
             'listProductImgs' => $listProductImgs,
             'paging'          => $this->model->getPagingElements(),
+        ));
+    }
+
+    public function postComment()
+    {
+        if (!VSModule::checkInstall('Comment')) {
+            $this->setErrors($this->lang->t('comment_module_not_installed', 'Module bình luận chưa được cài đặt.'));
+            VSRedirect::to(VSRequest::vs(0));
+        }
+
+        $commentModel = VSModel::getInstance()->load('Comment');
+
+        $data = $this->validate->run($this->request->post(), array(
+            'comments_title'   => 'required',
+            'comments_content' => 'required',
+            'comments_rate'    => 'required',
         ));
     }
 }
