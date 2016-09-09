@@ -141,6 +141,12 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->addGlobal('productAttributeItemValues', $this->attributeItemModel->getValuesByObject($this, $product->getId()));
         }
 
+        if (VSModule::checkInstall('Comment')) {
+            $commentModel = VSModel::getInstance()->load('Comment');
+
+            $this->view->addGlobal('productComments', $commentModel->getByObject($this, $product->getId()));
+        }
+
         $listProductsLink = array();
         if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
             $listProductsLink = $this->model->getProductsLink($product->getId());

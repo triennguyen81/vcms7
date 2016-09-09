@@ -46,7 +46,7 @@ class VSCommentPublicController extends VSControllerPublic
     {
         $commentModel = VSModel::getInstance()->load('Comment');
         $result       = array(
-            'error_msg'   => '',
+            'error_msg'   => array(),
             'success_msg' => '',
         );
         $data = $this->validate->run($this->request->post(), array(
@@ -63,14 +63,14 @@ class VSCommentPublicController extends VSControllerPublic
 
         $captcha = VSSession::get(self::CAPTCHA);
         if ($captcha['code'] != $data['captcha_code']) {
-            $result['error_msg'] = $this->lang->t('comment_captcha_invalid', 'Mã chống spam không đúng.');
+            $result['error_msg'][] = $this->lang->t('comment_captcha_invalid', 'Mã chống spam không đúng.');
             VSJson::response($result);
             return;
         }
 
         $moduleName = VSString::unicodeAlphaNumeric(VSRequest::vs(2));
         if (!VSModule::checkInstall($moduleName)) {
-            $result['error_msg'] = $this->lang->t('comment_module_not_installed', 'Module sử dụng chức năng bình luận chưa được cài đặt.');
+            $result['error_msg'][] = $this->lang->t('comment_module_not_installed', 'Module sử dụng chức năng bình luận chưa được cài đặt.');
             VSJson::response($result);
             return;
         }
@@ -81,7 +81,7 @@ class VSCommentPublicController extends VSControllerPublic
         try {
             $this->model->add($data);
         } catch (VSException $e) {
-            $result['error_msg'] = $e->message();
+            $result['error_msg'][] = $e->message();
             VSJson::response($result);
             return;
         }
