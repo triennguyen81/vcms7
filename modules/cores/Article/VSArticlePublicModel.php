@@ -86,6 +86,11 @@ class VSArticlePublicModel extends VSModelPublic
 
     public function virtualFilters($values = array())
     {
+        // No filter if no virtual module using this module
+        if(!$this->_entity->hasField('virtual')) {
+            return $this;
+        }
+
         $vValues = array();
         if (!is_array($values)) {
             $vValues[] = $values;
