@@ -210,6 +210,7 @@ class VSUserPublicController extends VSControllerPublic
             }
 
             $this->model->createLoggedInSession($userId);
+            $this->setMessage($this->lang->t('user_login_gl_success',"Bạn đã đăng nhập thành công thông qua Google"));
             VSRedirect::to($google->getCalledPath());
         }
         catch(VSException $e) {
@@ -250,6 +251,7 @@ class VSUserPublicController extends VSControllerPublic
             }
 
             $this->model->createLoggedInSession($userId);
+            $this->setMessage($this->lang->t('user_login_fb_success',"Bạn đã đăng nhập thành công thông qua Facebook"));
             VSRedirect::to($fb->getCalledPath());
         }
         catch(VSException $e) {
@@ -277,6 +279,9 @@ class VSUserPublicController extends VSControllerPublic
             $postData['birthday'] = "{$postData['year']}-{$postData['month']}-{$postData['day']}";
         }
 
+        // Set to female
+        if($postData['gender'] != 1) $postData['gender'] = 2;
+
         $this->validate->filterRules(array(
             'gender' => 'sanitize_numbers',
         ));
@@ -284,21 +289,37 @@ class VSUserPublicController extends VSControllerPublic
         $condValid = array(
             'name'     => 'required',
             'email'    => 'required|valid_email',
-            'birthday' => 'date',
         );
 
-        if (!empty($postData['password'])) {
-            $condValid['password']         = 'min_len,6';
-            $condValid['confirm_password'] = 'min_len,6';
+        // Just validate when birthday is set
+        if(isset($postData['birthday'])) {
+            $conValid['birthday'] = 'date';
+        }
+
+        // Ignore if change password is not set
+        if(isset($postData['change_password'])) {
+            if (!empty($postData['password'])) {
+                $condValid['password']         = 'min_len,6';
+                $condValid['confirm_password'] = 'min_len,6';
+            }
         }
 
         $postData   = $this->validate->run($postData, $condValid);
         $listErrors = $this->validate->getErrors($this);
 
-        if (VSRequest::post('password') != VSRequest::post('confirm_password')) {
-            $listErrors[] = $this->lang->t('user_register_error_confirm_password', 'Mật khẩu nhập lại không khớp.');
-        } elseif (!empty(VSRequest::post('password'))) {
-            $postData['password'] = VSPassword::hash($postData['password']);
+        // Ignore if change password is not set
+        if(isset($postData['change_password'])) {
+            if (VSRequest::post('password') != VSRequest::post('confirm_password')) {
+                $listErrors[] = $this->lang->t('user_register_error_confirm_password', 'Mật khẩu nhập lại không khớp.');
+            } elseif (!empty(VSRequest::post('password'))) {
+                $postData['password'] = VSPassword::hash($postData['password']);
+            }
+
+            if($userLoggedIn->getPassword() !== null) {
+                if(!VSPassword::verify($postData['old_password'],$userLoggedIn->getPassword())) {
+                    $listErrors[] = $this->lang->t('user_wrong_current_password',"Mật khẩu hiện tại không đúng.");
+                }
+            }
         }
 
         if ($userLoggedIn->getEmail() != VSRequest::post('email') && $this->model->checkExistEmail(VSRequest::post('email'), $userLoggedIn->getEmail())) {
@@ -311,8 +332,14 @@ class VSUserPublicController extends VSControllerPublic
             return;
         }
 
-        if (empty($postData['password'])) {
+        if (empty($postData['password']) || !isset($postData['change_password'])) {
             unset($postData['password']);
+        }
+
+        // For version 1.1
+        if(!isset($postData['first_name']) && !isset($postData['last_name'])) {
+            $postData['first_name'] = VSString::getLast($postData['name']," ");
+            $postData['last_name'] = VSString::getFirst($postData['name']," ");
         }
 
         foreach ($postData as $k => $v) {
