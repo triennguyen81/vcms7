@@ -1,0 +1,60 @@
+<?php
+/**
+ * Class VSSupportonlineInstall
+ */
+
+class VSEventInstall extends VSInstaller implements VSInstallerInterface
+{
+    private static $__instance = null;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        // These must be declared, the latest info of module
+        $this->_setTitle("Quản trị sự kiện");
+        $this->_setDescription("Module quản lý sự kiện khuyến mãi, giảm giá sản phẩm...");
+        $this->_setClass($this);
+        $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
+        $this->_setCMSVersion("7.0"); // Compatible version of CMS
+        // $this->_setParentClass('SampleClass');
+        // $this->_setDependencies('Category');
+        parent::__construct();
+    }
+
+    public function init()
+    {
+        $this->addMenu('Email nhận tin', 'email')->setIcon('fa-arrow-circle-down');
+
+        // Table schema
+        $this->_installerData->setVersion("1.0")
+            ->addTable('events')
+            ->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('title')->setVarchar(255)->addComment('Tên sự kiện')
+            ->addColumn('intro')->setText()->addComment('Mô tả, ghi chú')
+            ->addColumn('start_day')->setDateTime()->notNull()
+                ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian bắt đầu')
+            ->addColumn('end_day')->setDateTime()->notNull()
+                ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian kết thúc')
+            ->addColumn('type')->setInt(2)->addComment('Loại khuyến mãi')            
+            ->addColumn('value')->setText()->addComment('Giá trị khuyến mãi')            
+            ->addStatus()->addCreatedAt()->addUpdatedAt();
+        parent::_init();
+      
+    }
+    public function createData()
+    {
+
+    }
+}
