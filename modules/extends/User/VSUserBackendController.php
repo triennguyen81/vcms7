@@ -79,7 +79,7 @@ class VSUserBackendController extends VSControllerBackend
         ));
 
         $condValid = array(
-            'users_name'     => 'required',
+            'users_first_name'     => 'required',
             'users_email'    => 'required|valid_email',
             'users_birthday' => 'date',
         );
@@ -112,7 +112,7 @@ class VSUserBackendController extends VSControllerBackend
         }
 
         if (!empty($listErrors)) {
-            $this->setErrors($this->validate->getErrors($listErrors));
+            $this->setErrors($listErrors);
             $this->view->render('User/form', array(
                 'data' => $this->model->getEntity(VSRequest::post()),
             ));
