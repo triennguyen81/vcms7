@@ -19,11 +19,20 @@
 	        </div><!-- .box-header -->
 	        <div class="box-body">
 	            <div class="col-md-6">
-	                <div class="form-group">
-	                    <label>{% lang global_name = "Tên" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
-	                    <input tabindex=1 class="form-control" type="text" name="users_name" value="{{ data.getName }}" />
-	                </div>
-
+	                <div class="row">
+                        <div class="col-md-7">
+                            <div class="form-group">
+        	                    <label>{% lang user_lastname = "Họ" %}</label>
+        	                    <input tabindex=1 class="form-control" type="text" name="users_first_name" value="{{ data.getLastName }}" />
+        	                </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group">
+        	                    <label>{% lang user_firstname = "Tên" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
+        	                    <input tabindex=1 class="form-control" type="text" name="users_first_name" value="{{ data.getFirstName }}" />
+        	                </div>
+                        </div>
+                    </div>
 	                <div class="form-group">
 	                    <label>{% lang users_email = "Email" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
 	                    <input tabindex=2 class="form-control" type="email" name="users_email" value="{{ data.getEmail }}" />

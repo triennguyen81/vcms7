@@ -76,10 +76,6 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('users')
                 ->renameColumn('name','first_name')->setVarchar(20)
                 ->addColumn('last_name')->setVarchar(40)->notNull()->addComment('Họ')
-                ->addColumn('company')->setVarchar(64)->addComment('Tên công ty')
-                ->addColumn('ward')->setVarchar(20)->addComment('Phường')
-                ->addColumn('district')->setVarchar(20)->addComment('Quận/Huyện')
-                ->addColumn('province')->setVarchar(40)->addComment('Tỉnh/Thành')
             ->addTable('usergroups')
                 ->addColumn('description')->setVarchar(255)->addComment("Mô tả nhóm")
         ;

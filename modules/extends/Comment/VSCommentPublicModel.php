@@ -35,4 +35,34 @@ class VSCommentPublicModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
     }
+
+    public function getByObject($object = '', $itemId = 0)
+    {
+        if (empty($object) || empty($itemId)) {
+            return array();
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+        $itemId     = intval($itemId);
+
+        $list = $this->get(array(), array(
+            $this->_fieldPrefix . 'object_type' => $moduleName,
+            $this->_fieldPrefix . 'item_id'     => $itemId,
+        ));
+        $data = array();
+
+        foreach ($list as $v) {
+            $item                 = $this->_entity->init($v);
+            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
+        }
+
+        return $data;
+    }
 }

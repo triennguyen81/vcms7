@@ -64,4 +64,8 @@ class VSUserEntity extends VSEntity
                 return $langModel->t('user_gender_other', 'Khác');
         }
     }
+
+    public function getName() {
+        return $this->getLastName()." ".$this->getFirstName();
+    }
 }

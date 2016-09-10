@@ -141,6 +141,12 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->addGlobal('productAttributeItemValues', $this->attributeItemModel->getValuesByObject($this, $product->getId()));
         }
 
+        if (VSModule::checkInstall('Comment')) {
+            $commentModel = VSModel::getInstance()->load('Comment');
+
+            $this->view->addGlobal('productComments', $commentModel->getByObject($this, $product->getId()));
+        }
+
         $listProductsLink = array();
         if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
             $listProductsLink = $this->model->getProductsLink($product->getId());
@@ -411,22 +417,6 @@ class VSProductPublicController extends VSControllerPublic
             'listProduct'     => $listProduct,
             'listProductImgs' => $listProductImgs,
             'paging'          => $this->model->getPagingElements(),
-        ));
-    }
-
-    public function postComment()
-    {
-        if (!VSModule::checkInstall('Comment')) {
-            $this->setErrors($this->lang->t('comment_module_not_installed', 'Module bình luận chưa được cài đặt.'));
-            VSRedirect::to(VSRequest::vs(0));
-        }
-
-        $commentModel = VSModel::getInstance()->load('Comment');
-
-        $data = $this->validate->run($this->request->post(), array(
-            'comments_title'   => 'required',
-            'comments_content' => 'required',
-            'comments_rate'    => 'required',
         ));
     }
 }
