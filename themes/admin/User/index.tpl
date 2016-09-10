@@ -15,25 +15,21 @@
             </div>
             <div class="box-body">
                 <div class="table-responsive">
+                    <div class="col-md-2">
+                        <div id="sticker">
+                            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = "Xóa hết các mục đã chọn" %}">
+                                <i class="fa fa-remove"></i> {% lang global_delete = "Xóa" %}
+                            </button>
+                        </div>
+                    </div>
                     <table class="table">
                         <tr>
-                            <th style="width: 120px">
-                                <div id="sticker" class="input-group">
-                                    <span class="input-group-addon">
-                                        <input id="chkAllUsers" class="minimal" type="checkbox">
-                                    </span>
-                                    <span class="input-group-btn">
-                                        <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = "Xóa hết các mục đã chọn" %}">
-                                            <i class="fa fa-remove"></i> {% lang global_delete = "Xóa" %}
-                                        </button>
-                                    </span>
-                                </div>
-                            </th>
+                            <th><input id="chkAllUsers" class="minimal" type="checkbox"></th>
                             <th>#</th>
-                            <th>{{ LANG.t('user_fullname',"Họ Tên") }}</th>
+                            <th>{{ LANG.t('user_lastname',"Họ") }}</th>
+                            <th>{{ LANG.t('user_firstname',"Tên") }}</th>
                             <th>{{ LANG.t('user_email',"Email") }}</th>
                             <th>{{ LANG.t('user_phone',"Số điện thoại") }}</th>
-                            <th>{{ LANG.t('user_address',"Địa chỉ") }}</th>
                             <th>{{ LANG.t('user_birthday',"Sinh nhật") }}</th>
                             <th>{{ LANG.t('user_gender',"Giới tính") }}</th>
                             <th>{{ LANG.t('user_register_date',"Ngày đăng ký") }}</th>
@@ -48,19 +44,19 @@
                             </td>
                             <td>{{ item.getId }}</td>
                             <td>
-                                <a id="users_name" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
-                                    {{ item.getName }}
+                                <a id="users_lastname" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getLastName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                    {{ item.getLastName }}
+                                </a>
+                            </td>
+                            <td>
+                                <a id="users_firstname" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getFirstName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                    {{ item.getFirstName }}
                                 </a>
                             </td>
                             <td>{{ item.getEmail }}</td>
                             <td>
                                 <a id="users_phone" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getPhone }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                     {{ item.getPhone }}
-                                </a>
-                            </td>
-                            <td>
-                                <a id="users_address" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getAddress }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
-                                    {{ item.getAddress }}
                                 </a>
                             </td>
                             <td>{{ item.getBirthdayDate }}</td>

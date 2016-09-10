@@ -280,7 +280,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         // Set to female
-        if($postData['gender'] != 1) $postData['gender'] = 2;
+        if(!isset($postData['gender']) || $postData['gender'] != 1) $postData['gender'] = 2;
 
         $this->validate->filterRules(array(
             'gender' => 'sanitize_numbers',

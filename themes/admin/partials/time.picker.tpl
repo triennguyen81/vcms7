@@ -8,4 +8,7 @@
 $("#timepicker").timepicker({
 	showMeridian: false
 });
+$("#timepicker2").timepicker({
+	showMeridian: false
+});
 </script>

@@ -35,7 +35,7 @@ class VSEventInstall extends VSInstaller implements VSInstallerInterface
 
     public function init()
     {
-        $this->addMenu('Email nhận tin', 'email')->setIcon('fa-arrow-circle-down');
+        $this->addMenu('Quản lý sự kiện', 'event')->setIcon('cart-arrow-down');
 
         // Table schema
         $this->_installerData->setVersion("1.0")
