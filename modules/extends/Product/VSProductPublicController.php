@@ -131,6 +131,8 @@ class VSProductPublicController extends VSControllerPublic
             $this->error404();
         }
 
+        $this->model->setViewed($product->getId());
+
         if (VSModule::checkInstall('Attribute')) {
             $productAttributeItemIds = $this->attributeItemModel->getIdsByObject($this, $product->getId());
             $groupSelected           = $this->attributeGroupModel->getByObject($this, $product->getId());
