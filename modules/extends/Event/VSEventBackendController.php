@@ -22,14 +22,57 @@ class VSEventBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this, 'VSEventModel');
+        $this->model = VSModel::getInstance()->load('Event');
     }
 
     public function index() {
-        $outputData = array(
-            'firstname' => 'Foo',
-            'lastname'  => 'Bar'
-        );
-        $this->view->make($outputData);
+        $this->view->make(array(
+            'list'  => $this->model->getAll(),
+            'paging' => $this->model->getPagingElements(),
+        ));
+    }
+
+    public function create()
+    {
+        $this->view->renderWithFile('Event/form', array(
+        ));
+    }
+    public function postNew()
+    {
+        
+        $data = $this->validate->run($this->request->post(), array(
+            'events_title' => 'required',
+        ), false);
+
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->renderWithFile('Event/form', array(
+                'data'       => $this->model->getEntity($this->request->post()),
+            ));
+            return;
+        }
+        try {
+            $eventId = $this->model->add($data);
+
+            if ($eventId) {                
+
+                // if (VSModule::checkInstall('product') && VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
+                //     $listProductIds = VSRequest::post('list_products');
+                //     $productModel   = VSModel::getInstance()->load('Product');
+
+                //     $productModel->addObjects($this, $articleId, $listProductIds);
+                // }
+            }
+
+            $msg = $this->lang->t('event_add_success', "Thêm sự kiện mới thành công!");
+            $this->setMessage($msg);
+            VSRedirect::to('event' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('Event/form', array(
+                'data'       => $this->model->getEntity($data),
+            ));
+        }
     }
 }
