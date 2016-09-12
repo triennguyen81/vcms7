@@ -601,7 +601,7 @@ class VSModel
             unset($extra['order']);
         }
 
-        if ($this->_entity->hasField('virtual')) {
+        if ($this->_entity->hasField('virtual') && !isset($extra['virtual'])) {
             $extra['virtual'] = VSRequest::vs(0);
         }
 

@@ -235,3 +235,41 @@
     </div><!-- .box -->
     </div>
 {% endblock %}
+{% block custom_js %}
+{% include 'partials/daterange.picker.tpl' %}
+{% include 'Tag/taginput_js.tpl' %}
+{% include 'partials/filer.tpl' %}
+{% include 'partials/setStatus.tpl' %}
+{% include 'partials/editable.tpl' %}
+{% include 'partials/confirm.tpl' %}
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
+<script type="text/javascript">
+jQuery(function ($) {
+    $(document).ready(function() {
+        initCheckAll('#form_multi_update_articles', '#chkAllArticles', '.chkArticle');
+
+        $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+
+        /*$('.btn-multi').click(function(e) {
+            e.preventDefault();
+
+            var frm = $('#form_multi_update_articles');
+            var url = '{{ MODULE_URL }}MultiUpdate';
+            frm.attr('action',url);
+            frm.submit();
+        });*/
+
+        $('.btn-search').click(function(){
+            var sTitle = $('#search_title').val();
+            var sAuthor = $('#search_author').val();
+            var sFrom = $('#search_from').val();
+            var sTo = $('#search_to').val();
+
+            var url = '{{ MODULE_URL }}search&title='+sTitle+'&author='+sAuthor+'&from='+sFrom+'&to='+sTo;
+            $(location).attr('href',url);
+        });
+    });
+});
+
+</script>
+{% endblock custom_js %}

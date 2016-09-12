@@ -42,6 +42,8 @@ class VSEventBackendController extends VSControllerBackend
         
         $data = $this->validate->run($this->request->post(), array(
             'events_title' => 'required',
+            'events_start_date' => 'required',
+            'events_end_date' => 'required',
         ), false);
 
 
@@ -52,17 +54,28 @@ class VSEventBackendController extends VSControllerBackend
             ));
             return;
         }
+        $dateStart = DateTime::createFromFormat('d/m/Y', VSRequest::post('events_start_date'));
+        $dateStart=strtotime($dateStart->format('Y-m-d'));
+        $dateEnd = DateTime::createFromFormat('d/m/Y', VSRequest::post('events_end_date'));
+        $dateEnd =strtotime($dateEnd->format('Y-m-d'));
+        
+        if( $dateStart > $dateEnd){ 
+            $msg = $this->lang->t('event_add_day_error', "Ngày kết thúc không được nhỏ hơn ngày bắt đầu");
+            $this->setErrors($msg);
+            $this->view->renderWithFile('Event/form', array(
+                'data'       => $this->model->getEntity($this->request->post()),
+            ));
+            return;
+        }
         try {
             $eventId = $this->model->add($data);
 
             if ($eventId) {                
 
-                // if (VSModule::checkInstall('product') && VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
-                //     $listProductIds = VSRequest::post('list_products');
-                //     $productModel   = VSModel::getInstance()->load('Product');
-
-                //     $productModel->addObjects($this, $articleId, $listProductIds);
-                // }
+                if (VSModule::checkInstall('product') && VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
+                    $listProductIds = VSRequest::post('list_products');
+                    $this->model->addObjects('product', $eventId, $listProductIds);
+                }
             }
 
             $msg = $this->lang->t('event_add_success', "Thêm sự kiện mới thành công!");
