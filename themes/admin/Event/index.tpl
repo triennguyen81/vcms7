@@ -16,41 +16,41 @@
         <div class="box-body table-responsive no-padding">
             <div id="datepicker" class="pull-right col-md-10">
                 {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
-                <div class="col-md-4">
-                    <input id="search_title" name="search_title" type="text" class="form-control" 
-                    placeholder="{% lang noedit events_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
-                </div>
-                <div class="col-md-3">
-                    <select id="search_author" class="select2 form-control">
-                        <option value="">{% lang events_search_all_authors = "Tất cả người gửi" %}</option>
-                        {% for author in users %}
-                            <option value="{{ author.getId }}"{{ REQUEST.get('author') == author.getId ? ' selected="selected"' }}>
-                                {{ author.getFirstName }}, {{ author.getLastName }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <div class="input-group">
-                        <div class="input-group-addon">
-                            <i class="fa fa-calendar"></i>
-                        </div>
-                        <input id="search_from" readonly name="search_from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
+                    <div class="col-md-4">
+                        <input id="search_title" name="search_title" type="text" class="form-control" 
+                        placeholder="{% lang noedit events_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
                     </div>
-                </div>
-                <div class="col-md-2">
-                    <div class="input-group">
-                        <div class="input-group-addon">
-                            <i class="fa fa-calendar"></i>
-                        </div>
-                        <input id="search_to" readonly name="search_to" type="text" class="form-control datepicker" value="{{ REQUEST.get('to') }}"/>
+                    <div class="col-md-3">
+                        <select id="search_author" class="select2 form-control">
+                            <option value="">{% lang events_search_all_authors = "Tất cả người gửi" %}</option>
+                            {% for author in users %}
+                                <option value="{{ author.getId }}"{{ REQUEST.get('author') == author.getId ? ' selected="selected"' }}>
+                                    {{ author.getFirstName }}, {{ author.getLastName }}
+                                </option>
+                            {% endfor %}
+                        </select>
                     </div>
-                </div>
-                <div class="col-md-1">
-                    <button type="button" class="btn btn-primary btn-search">
-                    {% lang events_search = 'Lọc' %}
-                    </button>
-                </div>
+                    <div class="col-md-2">
+                        <div class="input-group">
+                            <div class="input-group-addon">
+                                <i class="fa fa-calendar"></i>
+                            </div>
+                            <input id="search_from" readonly name="search_from" type="text" class="form-control datepicker" value="{{ REQUEST.get('from') }}"/>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="input-group">
+                            <div class="input-group-addon">
+                                <i class="fa fa-calendar"></i>
+                            </div>
+                            <input id="search_to" readonly name="search_to" type="text" class="form-control datepicker" value="{{ REQUEST.get('to') }}"/>
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <button type="button" class="btn btn-primary btn-search">
+                        {% lang events_search = 'Lọc' %}
+                        </button>
+                    </div>
                 {% endif %}
             </div>
             <form id="form_multi_update_articles" action="{{ MODULE_URL }}MultiUpdate" method="post">
@@ -195,18 +195,18 @@
 
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_start_datetime', 1) %}
                             <td>
-                                {{ row.getStartDay }}
+                                {{ row.startDay }}
                             </td>
                         {% endif %}
 
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_end_datetime', 1) %}
                             <td>
-                               {{row.getEndDay}}
+                               {{row.endDay}}
                             </td>
                         {% endif %}
 
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
-                            <td>{{ row.getCreatedAt | slice(0, 10) }}</td>
+                            <td>{{ row.createdAt | slice(0, 10) }}</td>
                         {% endif %}
 
                         {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}

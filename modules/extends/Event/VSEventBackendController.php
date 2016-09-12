@@ -75,4 +75,63 @@ class VSEventBackendController extends VSControllerBackend
             ));
         }
     }
+    public function edit()
+    {
+        $id = intval($this->request->vs(2));
+
+        try {
+            $data       = $this->model->getItem($id);
+            $arrData    = array(
+                'data'       => $data,
+                'edit'       => true,
+            );
+            $this->view->renderWithFile('Event/form', $arrData, $id);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+    }
+    public function postEdit()
+    {
+        $paging     = $this->model->getPagingElements();
+
+        $data = $this->validate->run($this->request->post(), array(
+            'events_title' => 'required',
+        ), false);
+
+        if ($data === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->render('Event/form', array(
+                'data'       => $this->model->getEntity($this->request->post()),
+                'edit'       => true,
+            ));
+            return;
+        }
+
+        $id    = $this->request->post('events_id');
+        $title = $this->request->post('events_title');
+
+        try {
+            $this->model->edit($id, $data);
+
+            if ($id) {
+                // if (VSModule::checkInstall('product') && VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
+                //     $listProductIds = VSRequest::post('list_products');
+                //     $productModel   = VSModel::getInstance()->load('Product');
+
+                //     $productModel->addObjects($this, $articleId, $listProductIds);
+                // }
+            }
+
+            $msg = sprintf($this->lang->t('event_edit_success', "Sự kiện %s (#%d) được cập nhật thành công!"), $title, $id);
+            $this->setMessage($msg);
+            VSRedirect::to('event' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->renderWithFile('Article/form', array(
+                'data'       => $data,
+                'edit'       => true,
+            ), $id);
+        }
+    }
 }

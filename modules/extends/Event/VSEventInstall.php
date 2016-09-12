@@ -50,6 +50,9 @@ class VSEventInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('type')->setInt(2)->addComment('Loại khuyến mãi')            
             ->addColumn('value')->setText()->addComment('Giá trị khuyến mãi')            
             ->addStatus()->addCreatedAt()->addUpdatedAt();
+            // //table obj-event
+            // ->addTable('objs_events')
+            // ->
         parent::_init();
       
     }

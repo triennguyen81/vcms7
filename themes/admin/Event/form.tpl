@@ -56,13 +56,13 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input id="datepicker" value="" type="text" name="events_start_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
+                        <input id="datepicker" value="{{data.startDay | slice(0,10)}}" type="text" name="events_start_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
                     </div>
                     <div class="input-group bootstrap-timepicker timepicker">
                         <div class="input-group-addon">
                             <i class="fa fa-clock-o"></i>
                         </div>
-                        <input id="timepicker" value="" type="text" name="events_start_time" class="form-control" />
+                        <input id="timepicker" value="{{data.startDay | slice(11,8)}}" type="text" name="events_start_time" class="form-control" />
                     </div>
                 </div>
                 <div class="form-group">
@@ -72,6 +72,10 @@
                         <option value="2">Giảm phần trăm</option>
                         <option value="3">Giảm giá trực tiếp</option>
                     </select>
+                </div>
+                <div class="form-group">
+                    <label>{% lang events_value='Giá trị khuyến mãi' %}</label>
+                    <input type="text" value="{{data.getValue}}" name="events_value" class="form-control">
                 </div>                
             </div>
             <div class="col-md-3"><!--end day-->
@@ -81,13 +85,13 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input value="" type="text" name="events_end_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
+                        <input value="{{data.endDay | slice(0,10)}}" type="text" name="events_end_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
                     </div>
                     <div class="input-group bootstrap-timepicker timepicker">
                         <div class="input-group-addon">
                             <i class="fa fa-clock-o"></i>
                         </div>
-                        <input id="timepicker2" value="" type="text" name="events_end_time" class="form-control" />
+                        <input id="timepicker2" value="{{data.endDay | slice(11,8)}}" type="text" name="events_end_time" class="form-control" />
                     </div>                    
                 </div>
                 <div class="form-group">
@@ -97,7 +101,7 @@
                         <input type="checkbox" id="articles_status" name="events_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang event_active = 'Kích hoạt' %}
                     </div>
                 </div>
-            </div>           
+            </div>            
         </div><!-- /.box-body -->
         {% if data.getId %}<input type="hidden" id="articles_id" name="events_id" value="{{ data.getId }}" />{% endif %}
     </div><!-- /.box -->
