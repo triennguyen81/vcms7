@@ -69,17 +69,16 @@ class VSArticlePublicModel extends VSModelPublic
             return $this->_items[$id];
         }
 
-        try {
-            $item = parent::getItem($id, $reload);
+        $item = parent::getItem($id, $reload);
 
-            if (time() < $item->unixTime()) {
-                throw new VSException(__METHOD__ . " - Article not found");
-            }
-
-            $this->__addCategories($item);
-        } catch (VSExeption $e) {
+        if (time() < $item->unixTime()) {
             throw new VSException('Nội dung này không tồn tại', 'article_not_found');
         }
+
+        if($item->getStatus() == 0)
+            throw new VSException('Nội dung này không tồn tại', 'article_not_found');
+
+        $this->__addCategories($item);
 
         return $item;
     }
