@@ -25,6 +25,23 @@ class VSArticleEntity extends VSEntity
         return '';
     }
 
+    /**
+     * Check if this entity is new
+     * @return boolean
+     */
+    public function isNew() {
+        $module = VSRequest::vs(0);
+        if(empty($module)) $module = 'article';
+
+        $newDuration = VSSetting::s($module."_new_duration",7);
+        $duration = time()-$this->unixTime();
+        if($duration < $newDuration*86400) {
+            return true;
+        }
+
+        return false;
+    }
+
     public function unixTime()
     {
         return strtotime($this->getPublishedAt());
@@ -82,7 +99,7 @@ class VSArticleEntity extends VSEntity
     {
     }
 
-    public function getDate()
+    public function getCreatedDate()
     {
         $arr = explode(" ", $this->getCreatedAt());
         return !empty($arr[0]) ? $arr[0] : '';

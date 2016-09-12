@@ -37,11 +37,18 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function index()
     {
-        $item       = $this->model->getFirst(VSRequest::vs(0));
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        if(VSSetting::s(VSRequest::vs(0).'_public_view_index_by','category') == 'category') {
+            $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
-        $rootCate     = reset($categories);
-        $listArticles = $this->model->getByCategory(array($rootCate->getId()), VSSetting::s(VSRequest::vs(0) . '_public_index_limit', 8));
+            $rootCate     = reset($categories);
+            $listArticles = $this->model->getByCategory(array($rootCate->getId()), VSSetting::s(VSRequest::vs(0) . '_public_index_limit', 10));
+        }
+        else {
+            // Getting recent articles
+            $listArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))
+                ->getRecent(VSSetting::s(VSRequest::vs(0) . '_public_index_limit', 10));
+        }
+
         $listFiles    = VSFile::getInstance()->getRepresentative('article', array_keys($listArticles));
 
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Bài viết'));
@@ -128,6 +135,8 @@ class VSArticlePublicController extends VSControllerPublic
                     $this->view->addNav($articleCategory->getTitle(), $articleCategory->getItemSlug());
                 }
             }
+
+            $this->view->addNav($data->getTitle(), $data->getItemSlug());
 
             $this->view->make($arrData);
         } catch (VSException $e) {
