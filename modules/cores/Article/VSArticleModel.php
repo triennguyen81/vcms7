@@ -237,17 +237,34 @@ class VSArticleModel extends VSModelBackend
         // Adding language filter to extra conditions
         $languageCode = $this->__lang->getContentLanguage()->getCode();
         // Converting datetime input value
-        $from = VSDatetime::getDateTimeString(
-            VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['from'] . ' 00:00:00');
-        $to = VSDatetime::getDateTimeString(
-            VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['to'] . ' 24:00:00');
+        if (isset($extra['from'])) {
+            $from = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['from'] . ' 00:00:00');
+        }
+
+        if (isset($extra['to'])) {
+            $to = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['to'] . ' 24:00:00');
+        }
 
         // If title is not empty, using fulltext search for title
         if (!empty($title)) {
-            $conditions['author_id']       = $extra['author'];
-            $conditions['lang']            = $languageCode;
-            $conditions['published_at >='] = $from;
-            $conditions['published_at <='] = $to;
+            $conditions['lang'] = $languageCode;
+
+            if (isset($extra['author'])) {
+                $conditions['author_id'] = $extra['author'];
+            }
+
+            if (isset($extra['from'])) {
+                $conditions['published_at >='] = $from;
+            }
+
+            if (isset($extra['to'])) {
+                $conditions['published_at <='] = $to;
+            }
+
+            // Just for expanding search and ignore virtual module filter
+            if(isset($extra['virtual'])) $conditions['virtual'] = $extra['virtual'];
 
             $result = parent::search($title, $columns, $conditions);
         } else {

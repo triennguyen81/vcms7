@@ -1,7 +1,12 @@
-
 <?php
 /**
  * Class VSModelBackend
+ * Extended VSModel for backend functions.
+ * @category Library
+ * @package Model
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSModelBackend extends VSModel

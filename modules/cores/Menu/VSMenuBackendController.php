@@ -169,7 +169,7 @@ class VSMenuBackendController extends VSControllerBackend
         $title = $this->request->post('keywords');
         try {
             $articleModel = VSModel::getInstance()->load('Article');
-            $list         = $articleModel->search($title);
+            $list         = $articleModel->search($title,array(),array('virtual' => ''));
             $this->view->render("Menu/searchArticle", array(
                 'articleSearchResults' => $list,
             ));
