@@ -74,7 +74,7 @@ class VSContactPublicController extends VSControllerPublic
 
                 $mail = VSMail::getInstance();
                 $mail->setTo($postData['contacts_email'], $postData['contacts_name']);
-                $mail->setTo(VSSetting::s('contact_admin_email', 'nguyen.nd@vietsol.net'), VSSetting::s('contact_admin_name', 'BQT Website'));
+                $mail->setTo(VSSetting::s('contact_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('contact_admin_name', 'BQT Website'));
                 $mail->setSubject($postData['contacts_title']);
                 $mail->setMessage($this->view->render('Contact/email', $postData, false));
                 $mail->send();
