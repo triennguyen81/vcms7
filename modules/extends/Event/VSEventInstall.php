@@ -49,10 +49,14 @@ class VSEventInstall extends VSInstaller implements VSInstallerInterface
                 ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian kết thúc')
             ->addColumn('type')->setInt(2)->addComment('Loại khuyến mãi')            
             ->addColumn('value')->setText()->addComment('Giá trị khuyến mãi')            
-            ->addStatus()->addCreatedAt()->addUpdatedAt();
-            // //table obj-event
-            // ->addTable('objs_events')
-            // ->
+            ->addStatus()->addCreatedAt()->addUpdatedAt()
+            //table obj-event
+            ->addTable('events_objects')
+            ->addColumn('event_id')->setInt(11)->notNull()->unsigned()
+            ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến event')
+            ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến event')
+            ->addIndex(array('event_id', 'object_type', 'object_id'))->unique()
+            ->addForeignKey('event_id', 'id', 'events')->fkDelete('CASCADE')->fkUpdate('CASCADE');  
         parent::_init();
       
     }
