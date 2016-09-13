@@ -68,9 +68,9 @@
                 <div class="form-group">
                     <label>{% lang events_type='Loại Event' %}</label>
                     <select class="form-control" name="events_type">
-                        <option value="1">Cộng điểm</option>
-                        <option value="2">Giảm phần trăm</option>
-                        <option value="3">Giảm giá trực tiếp</option>
+                        {% for key,typ in type %}
+                            <option {%if edit and data.getType==key %} selected {%endif%} value="{{key}}">{{typ}}</option>
+                        {% endfor %}
                     </select>
                 </div>
                 <div class="form-group">

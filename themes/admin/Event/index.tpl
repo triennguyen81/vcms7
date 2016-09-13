@@ -189,7 +189,7 @@
 
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_type_event', 1) %}
                             <td>
-                                    {{ row.getType }}
+                                    {{ type[row.getType] }}
                             </td>
                         {% endif %}
 

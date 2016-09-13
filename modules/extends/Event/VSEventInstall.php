@@ -56,7 +56,19 @@ class VSEventInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến event')
             ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến event')
             ->addIndex(array('event_id', 'object_type', 'object_id'))->unique()
-            ->addForeignKey('event_id', 'id', 'events')->fkDelete('CASCADE')->fkUpdate('CASCADE');  
+            ->addForeignKey('event_id', 'id', 'events')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            //table code 
+            ->addTable('codes')
+            ->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addColumn('title')->setVarchar(128)->addComment('Mã khuyến mãi')
+            //codes_objects
+            ->addTable('codes_objects')
+            ->addColumn('code_id')->setInt(11)->notNull()->unsigned()->addComment('id code')
+            ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến code')
+            ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến code')
+            ->addIndex(array('code_id', 'object_type', 'object_id'))->unique()
+            ->addForeignKey('code_id', 'id', 'codes')->fkDelete('CASCADE')->fkUpdate('CASCADE');
+
         parent::_init();
       
     }
