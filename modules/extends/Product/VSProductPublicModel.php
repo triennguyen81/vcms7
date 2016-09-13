@@ -453,15 +453,21 @@ class VSProductPublicModel extends VSModelPublic
         return $data;
     }
 
-    public function searchTitle($keyword = '')
+    public function searchTitle($keyword = '', $virtual = true)
     {
+        $filter = array(
+            'order'  => $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC',
+            'status' => 1,
+            'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+        );
+
+        if (!$virtual) {
+            $filter['virtual'] = '';
+        }
+
         return $this->search($keyword,
             array('title', 'code'),
-            array(
-                'order'  => $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC',
-                'status' => 1,
-                'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
-            )
+            $filter
         );
     }
 
