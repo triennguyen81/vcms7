@@ -240,8 +240,14 @@ class VSProductPublicController extends VSControllerPublic
 
     public function searching($title)
     {
+        $virtual = true;
+
+        if (VSRequest::vs(0) == 'product') {
+            $virtual = false;
+        }
+
         try {
-            $listProduct     = $this->model->searchTitle($title);
+            $listProduct     = $this->model->searchTitle($title, $virtual);
             $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -301,6 +307,11 @@ class VSProductPublicController extends VSControllerPublic
             'sort'     => '',
         );
 
+        if (!empty(VSRequest::get('property'))) {
+            $productLabel     = $this->modelLabel->getByKey(VSRequest::get('property'));
+            $productFilterIds = $productPropertyIds = $this->modelLabel->getObjectIds($this, array($productLabel->getId()));
+        }
+
         if (!empty(VSRequest::get('sort'))) {
             switch (VSRequest::get('sort')) {
                 case 'price_lowest':
@@ -319,7 +330,8 @@ class VSProductPublicController extends VSControllerPublic
                     break;
                 default:
                     $productLabel     = $this->modelLabel->getByKey(VSRequest::get('sort'));
-                    $productFilterIds = $this->modelLabel->getObjectIds($this, array($productLabel->getId()));
+                    $productSortIds   = $this->modelLabel->getObjectIds($this, array($productLabel->getId()));
+                    $productFilterIds = array_intersect($productFilterIds, $productSortIds);
             }
         }
 
@@ -359,6 +371,7 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             if (empty($productIds)) {
+                $productFilterIds = array();
                 break;
             } elseif (empty($productFilterIds)) {
                 $productFilterIds = $productIds;
@@ -368,6 +381,18 @@ class VSProductPublicController extends VSControllerPublic
                 if (empty($productFilterIds)) {
                     break;
                 }
+            }
+        }
+
+        if (!empty(VSRequest::get('property')) && empty($productPropertyIds)) {
+            $productFilterIds = array();
+            $flagGetAll       = false;
+        }
+
+        if (!empty(VSRequest::get('sort')) && isset($productSortIds)) {
+            if (!empty($productSortIds)) {
+                $productFilterIds = array();
+                $flagGetAll       = false;
             }
         }
 

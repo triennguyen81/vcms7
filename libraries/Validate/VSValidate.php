@@ -1,6 +1,12 @@
 <?php
 /**
  * Class VSValidate
+ * VCMS Validator using GUMP vendor.
+ * @category Library
+ * @package Validate
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.1
  */
 
 require_once VS_VENDOR_PATH . 'GUMP' . DS . 'gump.class' . PHP_EXT;
@@ -87,6 +93,11 @@ class VSValidate
         return $validated;
     }
 
+    /**
+     * Get error result.
+     * @param  VCMS Object $object - Object to identify module.
+     * @return array         - Error message (can be translated).
+     */
     public static function getErrors($object = null)
     {
         if (empty($object)) {
@@ -98,15 +109,18 @@ class VSValidate
         $langGroup  = strtolower($moduleName);
 
         // Added by Tony Nguyen so that error message can use multilingal
-        $errors       = self::$__validator->get_errors_array();
-        $errorsResult = array();
+        $errors    = self::$__validator->errors();
+        $errorMsgs = self::$__validator->get_errors_array();
 
-        foreach ($errors as $k => $v) {
-            // $key            = $langGroup . "_" . str_replace($langGroup . 's', '', strtolower(str_replace(' ', '', $k))) . '_error';
-            $key            = $langGroup . "_" . strtolower(str_replace(' ', '_', $v));
-            $errorsResult[] = self::$__lang->t($key, $v);
+        $errorsResult = array();
+        $count        = 0;
+        foreach ($errorMsgs as $message) {
+            $field    = VSString::removeFirst($errors[$count]['field'], "_");
+            $key = $langGroup . "_" . $field . "_" . $errors[$count]['rule'];
+            $errorsResult[] = self::$__lang->t($key, $message);
+            $count++;
         }
-        // ddd($errorsResult);
+
         return $errorsResult;
     }
 
