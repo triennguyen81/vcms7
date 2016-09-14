@@ -441,7 +441,7 @@ class VSString implements VSInterfaceLibrary
 
     public static function randomText($len = 10)
     {
-        $str = 'abcdefghijkl0123456789mnopqrstuvwxyzhijklmnopqrs0123456789tuvwxyzABCDEFGHIJKLM0123456789NOPQRSTUVWXYZ01234567ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        $str = 'abcdefghijkl123456789mnpqrstuvwxyzhijklmnpqrs123456789tuvwxyzABCDEFGHIJKLM123456789NPQRSTUVWXYZ1234567ABCDEFGHIJKLMNPQRSTUVWXYZ123456789';
 
         $str = substr(str_shuffle($str), 0, $len);
 

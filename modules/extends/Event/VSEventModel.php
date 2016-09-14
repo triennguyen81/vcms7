@@ -33,6 +33,42 @@ class VSEventModel extends VSModelBackend
         }
         return $events;
     }
+    //get all object link to event by eventId
+    public function getObjectById($obj,$id)
+    {
+        
+        if (empty($obj) || empty($id)) {
+            VSDebug::logError('Get Object Error: object or itemId is empty.');
+            return array();
+        }
+
+        // Identify class name
+        if (is_object($obj)) {
+            $className = get_class($obj);
+        } else {
+            $className = $obj;
+        }        
+
+        $moduleName = VSModule::parse($className);
+        $itemId     = intval($id);
+
+        
+
+        $list = $this->get(
+                    array($this->__objectsFieldPrefix.'object_id'),
+                    array(
+                        $this->__objectsFieldPrefix.'event_id'=>$itemId,
+                        $this->__objectsFieldPrefix.'object_type'=>$moduleName,
+                    ),'',$this->__objectsTableName
+                );
+        $data = array();
+
+        foreach ($list as $v) {
+            $data[] = $v[$this->__objectsFieldPrefix.'object_id'];
+        }
+
+        return $data;
+    }
 
     /**
      * Overwrite add method of parent.
@@ -92,7 +128,7 @@ class VSEventModel extends VSModelBackend
 
         return $itemId;
     }
-    
+    //###########  Add  event_object
     public function addObjects($object, $itemId, $listObject = array())
     {
         if (empty($object) || empty($itemId)) {
