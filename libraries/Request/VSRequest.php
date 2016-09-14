@@ -153,6 +153,27 @@ class VSRequest implements VSInterfaceLibrary
         return VSSession::get('vs_back');
     }
 
+    public static function getQueryUri()
+    {
+        $params = func_get_args();
+
+        $queryString = self::server('QUERY_STRING');
+        $queryArray  = explode('&', $queryString);
+
+        foreach ($queryArray as $k => $v) {
+            $keyValue = explode('=', $v);
+
+            if (count($keyValue) > 1) {
+                if (in_array($keyValue[0], $params) || empty($keyValue[1])) {
+                    // remove param key in query uri string
+                    unset($queryArray[$k]);
+                }
+            }
+        }
+
+        return implode('&', $queryArray);
+    }
+
     /**
      * set query string URI (ex: ?sort=title)
      * @param string $key   $key = sort
@@ -186,7 +207,7 @@ class VSRequest implements VSInterfaceLibrary
     public function getControllerName()
     {
         if (!empty(self::$__vs)) {
-            $moduleName = self::vs(0) ? self::vs(0) : '';
+            $moduleName     = self::vs(0) ? self::vs(0) : '';
             $controllerName = ucfirst($moduleName);
             //echo $controllerName;exit;
             return $controllerName;
@@ -1080,13 +1101,14 @@ class VSRequest implements VSInterfaceLibrary
         return $var;
     }
 
-    public static function rest($api = "", $data = array()) {
+    public static function rest($api = "", $data = array())
+    {
         // Build rest url
-        $url = VS_REST_URL.$api.DS;
-        $data['secure'] = VSSetting::s("rest_secure_code","");
+        $url             = VS_REST_URL . $api . DS;
+        $data['secure']  = VSSetting::s("rest_secure_code", "");
         $data['website'] = BASE_URL;
 
-        return self::doPost($data,$url);
+        return self::doPost($data, $url);
     }
 
     public static function doPost($data, $url)

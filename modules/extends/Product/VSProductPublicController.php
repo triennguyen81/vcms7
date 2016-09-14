@@ -329,9 +329,16 @@ class VSProductPublicController extends VSControllerPublic
                     $dataFilter['order'] = 'DESC';
                     break;
                 default:
-                    $productLabel     = $this->modelLabel->getByKey(VSRequest::get('sort'));
-                    $productSortIds   = $this->modelLabel->getObjectIds($this, array($productLabel->getId()));
-                    $productFilterIds = array_intersect($productFilterIds, $productSortIds);
+                    $productLabel   = $this->modelLabel->getByKey(VSRequest::get('sort'));
+                    $productSortIds = $this->modelLabel->getObjectIds($this, array($productLabel->getId()));
+
+                    if (!empty(VSRequest::get('property')) && !empty($productPropertyIds)) {
+                        $productFilterIds = array_intersect($productFilterIds, $productSortIds);
+                    } elseif (!empty(VSRequest::get('property')) && empty($productPropertyIds)) {
+                        $productFilterIds = array();
+                    } else {
+                        $productFilterIds = $productSortIds;
+                    }
             }
         }
 
@@ -390,7 +397,7 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         if (!empty(VSRequest::get('sort')) && isset($productSortIds)) {
-            if (!empty($productSortIds)) {
+            if (empty($productSortIds)) {
                 $productFilterIds = array();
                 $flagGetAll       = false;
             }
