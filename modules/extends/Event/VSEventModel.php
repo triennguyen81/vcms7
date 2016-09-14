@@ -20,7 +20,6 @@ class VSEventModel extends VSModelBackend
     
     public function getAll()
     {
-        
         $elements = array();
        
         $elements['order'] = $this->_fieldPrefix . 'created_at DESC';
