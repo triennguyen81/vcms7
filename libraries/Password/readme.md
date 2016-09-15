@@ -1,7 +1,9 @@
 VSPassword
 =====
 Password handle, make password hash and verify.
+
 ---------
+
 Usage
 ----------------------------
 #### Creating hash password
