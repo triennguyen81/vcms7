@@ -23,14 +23,21 @@ class VSEventBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load('event');
-        // $this->modelCode = VSModel::getInstance()->load($this->model,'code');
+        $this->model = VSModel::getInstance()->load($this);
+        $this->modelProduct = VSModel::getInstance()->load('Product');
+        $this->modelCode = VSModel::getInstance()->load($this->model,'Code');
     }
     public function getType(){
         return array(
             1 => $this->lang->t('event_type_1', "Cộng điểm"),
             2 => $this->lang->t('event_type_2', "Giảm phần trăm"),
             3 => $this->lang->t('event_type_3', "Giảm giá trực tiếp"),
+        );
+    }
+   public function getTypeCode(){
+        return array(
+            1 => $this->lang->t('event_type_code_1', "Mã 1 lần"),
+            2 => $this->lang->t('event_type_code_2', "Mã nhiều lần"),            
         );
     }
     public function index() {
@@ -44,7 +51,8 @@ class VSEventBackendController extends VSControllerBackend
     public function create()
     {
         $this->view->renderWithFile('Event/form', array(
-            'type' => $this->getType()
+            'type' => $this->getType(),
+            'typeCode' => $this->getTypeCode(),
         ));
     }
     public function postNew()
@@ -89,11 +97,18 @@ class VSEventBackendController extends VSControllerBackend
         try {
             $eventId = $this->model->add($data);
 
-            if ($eventId) {                
-
+            if ($eventId) {
                 if (VSModule::checkInstall('product') && VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
                     $listProductIds = VSRequest::post('list_products');
                     $this->model->addObjects('product', $eventId, $listProductIds);
+                }
+                if(VSSession::get('codesEvent')){
+                    $codeIds=array();
+                    foreach (VSSession::get('codesEvent') as $key => $value) {
+                        $dataCode['codes_title']=$value;
+                        $codeIds[]=$this->modelCode->add($dataCode);                        
+                    }
+                    $this->model->addObjects('code', $eventId, $codeIds);
                 }
             }
 
@@ -111,12 +126,20 @@ class VSEventBackendController extends VSControllerBackend
     {
         $id = intval($this->request->vs(2));
 
+        $idsProduct=$this->model->getObjectById('product',$id);
+        $listProduct=$this->modelProduct->getByIds($idsProduct);
+        $idsCode=$this->model->getObjectById('code',$id);
+        $listCode=$this->modelCode->getByIds($idsCode);
+
         try {
             $data       = $this->model->getItem($id);
             $arrData    = array(
                 'data'       => $data,
                 'edit'       => true,
-                'type' => $this->getType()
+                'type' => $this->getType(),
+                'typeCode' => $this->getTypeCode(),
+                'products' => $listProduct,
+                'listCode' => $listCode,
             );
             $this->view->renderWithFile('Event/form', $arrData, $id);
         } catch (VSException $e) {
@@ -171,7 +194,7 @@ class VSEventBackendController extends VSControllerBackend
             if ($id) {
                  if (VSModule::checkInstall('product') && VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
                     $listProductIds = VSRequest::post('list_products');
-                    $this->model->addObjects('product', $eventId, $listProductIds);
+                    $this->model->addObjects('product', $id, $listProductIds);
                 }
             }
 
@@ -180,10 +203,23 @@ class VSEventBackendController extends VSControllerBackend
             VSRedirect::to('event' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->renderWithFile('Article/form', array(
+            $this->view->renderWithFile('Event/form', array(
                 'data'       => $data,
                 'edit'       => true,
             ), $id);
         }
+    }
+    public function creatCode(){
+        $quantity = VSRequest::vs(2);
+        $codes=array();
+        for($i=0;$i<$quantity;$i++){
+             $codes[]=VSString::randomText(6);
+        }
+        VSSession::set('codesEvent',$codes);
+        $html=$this->view->render('Event/code',array(
+                'codes'       => $codes,
+            ), false);
+
+        echo $html;exit;
     }
 }

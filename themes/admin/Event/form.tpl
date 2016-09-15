@@ -5,6 +5,9 @@
     .sticky-wrapper{
         width: 113px
     }
+    #events_number_codes{
+        width:100px;display: inline-block;float: left;margin-right: 10px
+    }
 </style>
 {% endblock %}
 {% block header %}
@@ -46,6 +49,15 @@
                             <option value="{{ product.getId }}" selected="selected" title="{{ product.getTitle }}">{{ product.getTitle }}</option>
                         {% endfor %}
                         </select>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label>{% lang event_quantity_code_label ='Nhập số lượng mã khuyến mãi cần tạo'%}</label>
+                        <input type="number"  class="form-control inputSlug" name="events_number_codes" id="events_number_codes" min="1">
+                        <a id="create-code" class="btn btn-primary">{% lang event_create_code ='Tạo Mã' %}</a>
+                    </div>
+                    <div class="col-md-12" id="codes-show"></div>
+                    <div class="col-md-12" id="codes-show-edit">
+                        {%if edit%}{% include 'Event/code.tpl' %}{%endif%}
                     </div>
                 </div>
             </div>
@@ -93,6 +105,14 @@
                         </div>
                         <input id="timepicker2" {% if edit %} value="{{data.endDay | slice(11,8)}}" {%endif%} type="text" name="events_end_time" class="form-control" />
                     </div>                    
+                </div>
+                <div class="form-group">
+                    <label>{% lang events_type_code='Loại Mã khuyến mãi' %}</label>
+                    <select class="form-control" name="events_type">
+                        {% for key,typ in typeCode %}
+                            <option {%if edit and data.getType==key %} selected {%endif%} value="{{key}}">{{typ}}</option>
+                        {% endfor %}
+                    </select>
                 </div>
                 <div class="form-group">
                     <label>{% lang event_status = 'Trạng thái' %}</label>
@@ -183,6 +203,23 @@ function formatProduct (product) {
 function formatProductSelection (product) {
     return product['title'];
 }
+</script>
+<!--Creat code-->
+<script type="text/javascript">
+    $("#create-code").click(function(){
+        var num=$('#events_number_codes').val();
+        if(num==''){
+            alert('{% lang event_no_quatity="Bạn chưa nhập số lượng mã"%}');
+            return false;
+        }
+        if(parseInt(num)<1){
+            alert('{% lang event_quatity_code_less_1="Số lượng mã không được nhỏ hơn 1"%}');
+            return false;
+        }
+        $.ajax({url: "{{ REQUEST.r }}/event/creatcode/"+ num, success: function(result){
+            $("#codes-show").html(result);
+        }});
+    });
 </script>
 {% include 'partials/date.picker.tpl' %}
 {% include 'partials/time.picker.tpl' %}

@@ -3,7 +3,7 @@
  * Class VSCodeModel
  */
 
-class VSCodeModel extends VSModelBackend
+class VSEventCodeModel extends VSModelBackend
 {
     protected $_tableName  = TABLE_PREFIX . 'codes';
     protected $_primaryKey = 'codes_id';
@@ -12,14 +12,14 @@ class VSCodeModel extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSEventEntity');
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
     
     public function getAll()
     {
         $elements = array();
        
-        $elements['order'] = $this->_fieldPrefix . 'created_at DESC';
+        $elements['order'] = $this->_fieldPrefix . 'id DESC';
         
         $data     = $this->getPaging($elements);
 
