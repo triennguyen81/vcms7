@@ -130,6 +130,24 @@ class VSGoogle {
         $this->__google->setRedirectUri($this->__getRedirectURI());
         $this->__google->setScopes(array('email','profile'));
 
+        // Checking if there is error
+        $errorCode = VSRequest::get('error');
+        if(!empty($errorCode)) {
+            if($errorCode == 'access_denied') {
+                throw new VSException(
+                    "Bạn không có quyền đăng nhập hoặc đã không xác thực cho phép đăng nhập bằng Google. Vui lòng thử lại!",
+                    'google_login_access_denied'
+                );
+            }
+        }
+
+        if(empty(VSRequest::get('code'))) {
+            throw new VSException(
+                "Không có mã Authentication code để xác thực",
+                'google_login_empty_authcode'
+            );
+        }
+
         $this->__accessToken = $this->__google->fetchAccessTokenWithAuthCode(VSRequest::get('code'));
         $this->__google->setAccessToken($this->__accessToken);
 
