@@ -88,11 +88,11 @@ class VSUserBackendController extends VSControllerBackend
             // Just check when user input password
             if (!empty(VSRequest::post('users_password'))) {
                 $condValid['users_password']         = 'min_len,6';
-                $condValid['users_confirm_password'] = 'equalsfield,password';
+                $condValid['users_confirm_password'] = 'equalsfield,users_password';
             }
         } else { // Creating new account
             $condValid['users_password']         = 'required|min_len,6';
-            $condValid['users_confirm_password'] = 'equalsfield,password';
+            $condValid['users_confirm_password'] = 'equalsfield,users_password';
         }
 
         // Phone number checking

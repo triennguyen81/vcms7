@@ -300,7 +300,7 @@ class VSUserPublicController extends VSControllerPublic
         if(isset($postData['change_password'])) {
             if (!empty($postData['password'])) {
                 $condValid['password']         = 'min_len,6';
-                $condValid['confirm_password'] = 'min_len,6';
+                $condValid['confirm_password'] = 'equalsfield,password';
             }
         }
 
@@ -309,14 +309,13 @@ class VSUserPublicController extends VSControllerPublic
 
         // Ignore if change password is not set
         if(isset($postData['change_password'])) {
-            if (VSRequest::post('password') != VSRequest::post('confirm_password')) {
-                $listErrors[] = $this->lang->t('user_register_error_confirm_password', 'Mật khẩu nhập lại không khớp.');
-            } elseif (!empty(VSRequest::post('password'))) {
+            // Check if password is input
+            if (!empty(VSRequest::post('password'))) {
                 $postData['password'] = VSPassword::hash($postData['password']);
             }
-
+            // Just check when old password is not null (register by 3rd-party)
             if($userLoggedIn->getPassword() !== null) {
-                if(!VSPassword::verify($postData['old_password'],$userLoggedIn->getPassword())) {
+                if(!VSPassword::verify($postData['current_password'],$userLoggedIn->getPassword())) {
                     $listErrors[] = $this->lang->t('user_wrong_current_password',"Mật khẩu hiện tại không đúng.");
                 }
             }
