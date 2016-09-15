@@ -84,22 +84,24 @@ class VSUserBackendController extends VSControllerBackend
             'users_birthday' => 'date',
         );
 
-        if ($user) {
-            if (!empty(VSRequest::post('password'))) {
+        if ($user) {// Editing account
+            // Just check when user input password
+            if (!empty(VSRequest::post('users_password'))) {
                 $condValid['users_password']         = 'min_len,6';
-                $condValid['users_confirm_password'] = 'min_len,6';
+                $condValid['users_confirm_password'] = 'equalsfield,password';
             }
-        } else {
+        } else { // Creating new account
             $condValid['users_password']         = 'required|min_len,6';
-            $condValid['users_confirm_password'] = 'required';
+            $condValid['users_confirm_password'] = 'equalsfield,password';
+        }
+
+        // Phone number checking
+        if(!empty(VSRequest::post('users_phone'))) {
+            $condValid['users_phone'] = 'phone_number';
         }
 
         $postData   = $this->validate->run($postData, $condValid);
         $listErrors = $this->validate->getErrors($this);
-
-        if (VSRequest::post('users_password') != VSRequest::post('users_confirm_password')) {
-            $listErrors[] = $this->lang->t('user_register_error_confirm_password', 'Mật khẩu nhập lại không khớp.');
-        }
 
         if ($user) {
             if ($user->getEmail() != VSRequest::post('users_email') && $this->model->checkExistEmail(VSRequest::post('users_email'), $user->getEmail())) {
