@@ -23,7 +23,7 @@
                         <div class="col-md-7">
                             <div class="form-group">
         	                    <label>{% lang user_lastname = "Họ" %}</label>
-        	                    <input tabindex=1 class="form-control" type="text" name="users_first_name" value="{{ data.getLastName }}" />
+        	                    <input tabindex=1 class="form-control" type="text" name="users_last_name" value="{{ data.getLastName }}" />
         	                </div>
                         </div>
                         <div class="col-md-5">

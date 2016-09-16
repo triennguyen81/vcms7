@@ -1,8 +1,12 @@
 <?php
-
 /**
  * Class VSView
- * The part that handles all the output
+ * Handle VCMS presentation.
+ * @category Library
+ * @package View
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 require_once VS_VENDOR_PATH . 'Twig' . DS . 'lib' . DS . 'Twig' . DS . 'Autoloader' . PHP_EXT;

@@ -9,9 +9,7 @@
  * @version 1.1
  */
 
-require_once VS_VENDOR_PATH . 'GUMP' . DS . 'gump.class' . PHP_EXT;
-
-class VSValidate
+class VSValidate implements VSInterfaceLibrary
 {
     private static $__instance = null;
     private static $__validator;
@@ -30,8 +28,22 @@ class VSValidate
         return self::$__instance;
     }
 
+    public function autoLoader() {
+        $vendors = array(
+            'GUMP' => VS_VENDOR_PATH . 'GUMP' . DS . 'gump.class' . PHP_EXT,
+        );
+
+        spl_autoload_register(function ($name) use ($vendors) {
+            if (isset($vendors[$name])) {
+                require_once $vendors[$name];
+            }
+        });
+    }
+
     public function __construct()
     {
+        $this->autoLoader();
+
         self::$__validator = new GUMP();
 
         GUMP::add_filter("html_purifier", function ($value, $params = null) {

@@ -1,10 +1,14 @@
 <?php
-
 /**
  * Class VSRedirect
- *
- * Simple abstraction for redirecting the user to a certain page
+ * Simple abstraction for redirecting the user to a certain page.
+ * @category Library
+ * @package Redirect
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
+
 class VSRedirect
 {
     /**

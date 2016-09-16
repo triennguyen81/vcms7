@@ -75,7 +75,8 @@ class VSUserBackendController extends VSControllerBackend
 
         $this->validate->filterRules(array(
             'users_gender'   => 'sanitize_numbers',
-            'users_password' => 'password_encode',
+            // 'users_password' => 'password_encode',
+            // 'users_confirm_password' => 'password_encode'
         ));
 
         $condValid = array(
@@ -102,7 +103,7 @@ class VSUserBackendController extends VSControllerBackend
 
         $postData   = $this->validate->run($postData, $condValid);
         $listErrors = $this->validate->getErrors($this);
-
+ddd($listErrors,$postData);
         if ($user) {
             if ($user->getEmail() != VSRequest::post('users_email') && $this->model->checkExistEmail(VSRequest::post('users_email'), $user->getEmail())) {
                 $listErrors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
