@@ -196,6 +196,14 @@ class VSEventBackendController extends VSControllerBackend
                     $listProductIds = VSRequest::post('list_products');
                     $this->model->addObjects('product', $id, $listProductIds);
                 }
+                if(VSSession::get('codesEvent')){
+                    $codeIds=array();
+                    foreach (VSSession::get('codesEvent') as $key => $value) {
+                        $dataCode['codes_title']=$value;
+                        $codeIds[]=$this->modelCode->add($dataCode);                        
+                    }
+                    $this->model->addObjects('code', $id, $codeIds);
+                }
             }
 
             $msg = sprintf($this->lang->t('event_edit_success', "Sự kiện %s (#%d) được cập nhật thành công!"), $title, $id);
@@ -221,5 +229,11 @@ class VSEventBackendController extends VSControllerBackend
             ), false);
 
         echo $html;exit;
+    }
+    public function creatCodeN(){
+        echo "<pre>";
+        print_r($this->request->post());
+        echo "</pre>";
+        exit;
     }
 }

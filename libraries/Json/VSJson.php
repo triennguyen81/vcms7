@@ -194,8 +194,8 @@ class VSJson
 
     /**
      * Encode data to jason file.
-     * @param  [type] $data    - Data to encode file.
-     * @param  [type] $path    - Path to file.
+     * @param  mixed $data    - Data to encode file.
+     * @param  string $path    - Path to file.
      * @param  integer $options - Bitmask of JSON decode options. @see http://php.net/manual/en/function.json-encode.php
      * @param  integer $depth   - Depth to decode of recursive limit.
      * @return boolean          - return true if success, false ortherwise

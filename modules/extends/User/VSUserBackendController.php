@@ -75,7 +75,8 @@ class VSUserBackendController extends VSControllerBackend
 
         $this->validate->filterRules(array(
             'users_gender'   => 'sanitize_numbers',
-            'users_password' => 'password_encode',
+            // 'users_password' => 'password_encode',
+            // 'users_confirm_password' => 'password_encode'
         ));
 
         $condValid = array(

@@ -8,6 +8,12 @@
     #events_number_codes{
         width:100px;display: inline-block;float: left;margin-right: 10px
     }
+    #code-one{
+        display: none;
+    }
+    #creatcode-n{
+        display: none;
+    }
 </style>
 {% endblock %}
 {% block header %}
@@ -44,20 +50,26 @@
                     </div>
                     <div class="form-group col-md-12">
                         <label for="list_products">{% lang event_select_product = 'Chọn sản phẩm' %}</label>
-                        <select id="list_products" name="list_products[]" class="form-control" multiple="multiple">
-                        {% for key, product in listProducts %}
+                        <select disabled id="list_products" name="list_products[]" class="form-control" multiple="multiple">
+                        {% for key, product in products %}
                             <option value="{{ product.getId }}" selected="selected" title="{{ product.getTitle }}">{{ product.getTitle }}</option>
                         {% endfor %}
                         </select>
                     </div>
+                    <div id="code-one"><!--code-one-->
+                       <div class="form-group col-md-6">
+                            <label>{% lang event_quantity_code_label ='Nhập số lượng mã khuyến mãi cần tạo'%}</label>
+                            <input type="number"  class="form-control inputSlug" name="events_number_codes" id="events_number_codes" min="1">
+                            <a id="create-code-one" class="btn btn-primary">{% lang event_create_code ='Tạo Mã' %}</a>
+                        </div>
+                        <div class="col-md-12" id="codes-show"></div>
+                        <div class="col-md-12" id="codes-show-edit">
+                            {%if edit%}{% include 'Event/code.tpl' %}{%endif%}
+                        </div>
+                    </div><!--code-one-->
                     <div class="form-group col-md-6">
-                        <label>{% lang event_quantity_code_label ='Nhập số lượng mã khuyến mãi cần tạo'%}</label>
-                        <input type="number"  class="form-control inputSlug" name="events_number_codes" id="events_number_codes" min="1">
-                        <a id="create-code" class="btn btn-primary">{% lang event_create_code ='Tạo Mã' %}</a>
-                    </div>
-                    <div class="col-md-12" id="codes-show"></div>
-                    <div class="col-md-12" id="codes-show-edit">
-                        {%if edit%}{% include 'Event/code.tpl' %}{%endif%}
+                        <a id="creatcode-n" class="btn btn-primary">{% lang event_create_code ='Tạo Mã' %}</a>
+                        <div id="showcoden"></div>
                     </div>
                 </div>
             </div>
@@ -108,7 +120,8 @@
                 </div>
                 <div class="form-group">
                     <label>{% lang events_type_code='Loại Mã khuyến mãi' %}</label>
-                    <select class="form-control" name="events_type">
+                    <select id="type-code" class="form-control" name="events_type">
+                        <option>{% lang events_type_code_chose='----Chọn loại mã khuyến mãi----'%}</option>
                         {% for key,typ in typeCode %}
                             <option {%if edit and data.getType==key %} selected {%endif%} value="{{key}}">{{typ}}</option>
                         {% endfor %}
@@ -204,9 +217,29 @@ function formatProductSelection (product) {
     return product['title'];
 }
 </script>
+<!--selsect type code-->
+<script type="text/javascript">
+    $("#type-code").change(function(){
+        if($(this).val()=='2')
+        {
+            $('#code-one').css('display','none');
+            $('#list_products').removeAttr('disabled');
+
+            $('#creatcode-n').css('display','block');
+        }
+        if($(this).val()=='1')
+        {
+            $('#code-one').css('display','block');            
+            $('#list_products').attr('disabled','disabled');
+
+            $('#creatcode-n').css('display','none');
+        }
+        $(this).attr('disabled','disabled');
+    });
+</script>
 <!--Creat code-->
 <script type="text/javascript">
-    $("#create-code").click(function(){
+    $("#create-code-one").click(function(){
         var num=$('#events_number_codes').val();
         if(num==''){
             alert('{% lang event_no_quatity="Bạn chưa nhập số lượng mã"%}');
@@ -219,6 +252,24 @@ function formatProductSelection (product) {
         $.ajax({url: "{{ REQUEST.r }}/event/creatcode/"+ num, success: function(result){
             $("#codes-show").html(result);
         }});
+    });
+
+    $("#creatcode-n").click(function(){
+        var flag=0;
+        $('#list_products option').each(function() {
+            flag=1;
+        });
+        if(flag==0){
+            alert("{% lang event_not_chose_product='Bạn chưa chọn sản phẩm'%}");
+            return false;
+        }
+        var string='';
+        $('#list_products option').each(function() {
+            string=string+'&?product[]='+$(this).val();
+        });
+        $.post("{{ REQUEST.r }}event/creatCodeN?"+string, function(data, status){
+            $("#showcoden").html(data);
+        });
     });
 </script>
 {% include 'partials/date.picker.tpl' %}
