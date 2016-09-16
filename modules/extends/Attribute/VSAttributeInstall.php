@@ -104,6 +104,8 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addForeignKey('item_id', 'id', 'attribute_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
             ->setVersion('1.1')
+            ->addTable('attribute_groups')
+            ->addColumn('parent_id')->setInt(11)->unsigned()->defaultValue(0)
             ->addTable('attributes_objects')
             ->addColumn('attribute_id')->setInt(11)->notNull()->unsigned()
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến thuộc tính')
