@@ -30,9 +30,25 @@ class VSAttributeGroupModel extends VSModelBackend
         $data = array();
 
         foreach ($list as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $data[$item->getId()]         = $item;
-            $this->_items[$item->getId()] = $item;
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
+        }
+
+        return $data;
+    }
+
+    public function getAllSet()
+    {
+        $list = $this->get(array(),
+            array($this->_fieldPrefix . 'parent_id' => 0),
+            'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
+            $this->_primaryKey . ' DESC'
+        );
+        $data = array();
+
+        foreach ($list as $k => $v) {
+            $item                 = clone $this->_entity->init($v);
+            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
         }
 
         return $data;
@@ -99,7 +115,7 @@ class VSAttributeGroupModel extends VSModelBackend
     {
         $result = $this->get(
             array($this->_primaryKey),
-            array(),
+            array($this->_fieldPrefix . 'parent_id' => 0),
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
             $this->_primaryKey . ' DESC LIMIT 0,1'
         );

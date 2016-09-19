@@ -73,6 +73,22 @@
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
+        $('#product_attributes').change(function() {
+            blockPage();
+
+            var url = '{{ MODULE_URL }}changeAttributeSet';
+            var group = $(this).val();
+
+            $.get(url,{ group: group })
+            .done(function(data) {
+                $("#list-product-attributes").html(data);
+            })
+            .fail(function( jqXHR, textStatus ) {
+                notie.alert(3, "Request failed: " + textStatus,3 );
+            });
+            unBlockPage();
+        });
+
         $('#has-weight').change(function(){
             if($(this).val()==0) {
                 $('#weight').prop('disabled',true);

@@ -3,7 +3,7 @@
  * Class VSProductBackendController
  */
 
-require_once __DIR__.DS."VSProductType".PHP_EXT;
+require_once __DIR__ . DS . "VSProductType" . PHP_EXT;
 
 class VSProductBackendController extends VSControllerBackend
 {
@@ -82,17 +82,15 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
-    public function add()
+    public function changeAttributeSet()
     {
-        // Identify product type
-        $productType = VSRequest::vs(2);
-        if(empty($productType)) $productType = 'simple';
-        $productTypeValue = constant('VSProductType::'.VSString::toUpper($productType));
+        $this->__addInitAttribute();
 
-        $hasWeight = 0;
-        if($productType == 'simple' || $productType == 'configurable')
-            $hasWeight = 1;
+        $this->view->render('Attribute/list');
+    }
 
+    private function __addInitAttribute()
+    {
         if (VSModule::checkInstall('Attribute')) {
             $attributeModel      = VSModel::getInstance()->load('Attribute');
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
@@ -108,27 +106,43 @@ class VSProductBackendController extends VSControllerBackend
                 $groupSelected = $attributeGroupModel->getItem($groupSelected);
             }
 
+            $this->view->addGlobal('attributeSets', $attributeGroupModel->getAllSet());
             $this->view->addGlobal('attributeGroupSelected', $groupSelected->getId());
             $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
             $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
         }
+    }
+
+    public function add()
+    {
+        // Identify product type
+        $productType = VSRequest::vs(2);
+        if (empty($productType)) {
+            $productType = 'simple';
+        }
+
+        $productTypeValue = constant('VSProductType::' . VSString::toUpper($productType));
+
+        $hasWeight = 0;
+        if ($productType == 'simple' || $productType == 'configurable') {
+            $hasWeight = 1;
+        }
+
+        $this->__addInitAttribute();
 
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
         // $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
-            'categories' => $categories,
+            'categories'  => $categories,
             'productType' => $productTypeValue,
-            'hasWeight' => $hasWeight
+            'hasWeight'   => $hasWeight,
         ));
     }
 
-    public function edit()
+    private function __editInitAttribute()
     {
-        $product    = $this->__checkEditId();
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-
         if (VSModule::checkInstall('Attribute')) {
             $attributeModel      = VSModel::getInstance()->load('Attribute');
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
@@ -144,6 +158,14 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
             $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
         }
+    }
+
+    public function edit()
+    {
+        $product    = $this->__checkEditId();
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+
+        $this->__editInitAttribute();
 
         if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
             $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
@@ -224,7 +246,7 @@ class VSProductBackendController extends VSControllerBackend
 
         $this->validate->filterRules(array(
             'products_title'            => 'sanitize_string',
-            'products_sku'             => 'sanitize_string',
+            'products_sku'              => 'sanitize_string',
             'products_intro'            => 'sanitize_string',
             'products_slug'             => 'sanitize_string',
             'products_title_tag'        => 'sanitize_string',
