@@ -788,7 +788,7 @@ class VSInstallerData
         return $keys;
     }
 
-    private function __buildAlterTableQueries($versionKeys, $tables, $fullTables)//, $dropColumns, $renameColumns)
+    private function __buildAlterTableQueries($versionKeys, $tables, $fullTables)
     {
         $result = true;
 
@@ -798,7 +798,6 @@ class VSInstallerData
             $result = $dropResult['type'];
         }
         $dropColumns = $dropResult['data'];
-        // ddd($dropColumns);
         // Get rename columns
         $renameResult = $this->__getRenameColumnsFromVersions($fullTables,$versionKeys);
         if($renameResult['type'] === false) {
@@ -817,31 +816,14 @@ class VSInstallerData
         // Connecting database to get table schema
         $this->__connectDB();
 
-        // Declare diff drop columns for later use
-        // $diffDropColumns = $dropColumns;
-        // Declare diff rename columns for later use
-        // $diffRenameColumns = array();
-        // if (!empty($renameColumns)) {
-        //     $diffRenameColumns = $renameColumns['old'];
-        // } else {
-        //     $renameColumns['old'] = array();
-        //     $renameColumns['new'] = array();
-        // }
-
         foreach ($tables as $table) {
             // Getting current columns
             $currentColumns = $this->__getCurrentColumns($table);
             // Getting new columns
             $newColumns        = array_diff($this->__columns[$table], $currentColumns);
-            // $diffDropColumns   = array_diff($dropColumns, $newColumns);
-            // $diffRenameColumns = array_diff($diffRenameColumns, $newColumns);
             // Start alter table
             $columnStrings = array();
             foreach ($newColumns as $column) {
-                // Ignore if this column will be drop on later version
-                // if (in_array($column, $dropColumns)) {
-                //     continue;
-                // }
                 // Ignore if this column will be reanem on later versions
                 if(isset($renameColumns[$table])) {
                     if(in_array($column, $renameColumns[$table])) continue;
@@ -855,11 +837,6 @@ class VSInstallerData
 
                 // Build add column query
                 $sqlCol = $this->__buildAddColumn($column, $table);
-
-                // If this column will be change name later, replace it
-                // if (in_array($column, $renameColumns['old'])) {
-                //     $sqlCol = str_replace($column, $renameColumns['new'][$column], $sqlCol);
-                // }
 
                 if (!empty($sqlCol)) {
                     $columnStrings[] = "ADD COLUMN " . $sqlCol;
@@ -889,18 +866,13 @@ class VSInstallerData
             if(isset($this->__indexs[$table])) {
                 // Getting current columns
                 $resultIndex = $this->__getCurrentIndex($table);
-                // ddd($this->__indexs,$resultIndex);
                 // Getting new columns
                 $newIndex = array_diff($this->__indexs[$table]['name'], $resultIndex);
-                // ddd($newIndex);
                 // Adding index
                 foreach ($newIndex as $indexKey => $index) {
                     if(in_array($table."_".$index, $renameColumns[$table])) continue;
 
                     $iColumns = $this->__indexs[$table]['index'][$indexKey];
-                    // if (count(array_intersect($dropColumns, $iColumns)) > 0) {
-                    //     continue;
-                    // }
 
                     $sqlIndex = $this->__buildAddIndex($table, $indexKey, $iColumns);
                     if ($sqlIndex === false) {
@@ -908,25 +880,15 @@ class VSInstallerData
                         continue;
                     }
 
-                    // If this column will be change name later, replace it
-                    // $intersectColumnsIndex = array_intersect($iColumns, $renameColumns['old']);
-                    // if (count($intersectColumnsIndex) > 0) {
-                    //     foreach ($intersectColumnsIndex as $interColumn) {
-                    //         $sqlIndex = str_replace($interColumn, $renameColumns['new'][$interColumn], $sqlIndex);
-                    //     }
-                    // }
-
                     $columnStrings[] = "ADD " . $sqlIndex;
                 }
             }
-            // ddd($this->__foreignKeys);
             // Adding foreign keys
             if (isset($this->__foreignKeys[$table])) {
                 // Getting current foreign keys
                 $resultKeys = $this->__getForeignKeys($table);
                 // Getting new foreign key
                 $intersectFK = array_intersect($this->__foreignKeys[$table]['key'], $resultKeys);
-                // ddd($this->__foreignKeys[$table]['key'], $resultKeys);
                 foreach ($intersectFK as $keyFK => $v) {
                     unset($this->__foreignKeys[$table]['key'][$keyFK]);
                     unset($this->__foreignKeys[$table]['table'][$keyFK]);
@@ -935,7 +897,7 @@ class VSInstallerData
                     unset($this->__foreignKeys[$table]['update'][$keyFK]);
                 }
                 if (count($this->__foreignKeys[$table]['key'])) {
-                    $fkResult = $this->__buildForeignKey($table);//, $dropColumns, $renameColumns);
+                    $fkResult = $this->__buildForeignKey($table);
                     if ($fkResult !== false) {
                         $fkStrings     = "ADD " . implode(", ADD ", $fkResult);
                         $columnStrings = array_merge($columnStrings, explode(",", $fkStrings));
@@ -978,50 +940,20 @@ class VSInstallerData
             return true;
         }
 
-        // Getting columns will be drop in all versions
-        // $dropColumns       = array();
-        // $dropColumnsResult = $this->__getDropColumns($tables, $this->__dropColumns);
-        // if ($dropColumnsResult['type'] === false) {
-        //     $result = false;
-        // }
-
-        // $dropColumns = $dropColumnsResult['data'];
-        //
-        // // Getting column will be rename in all versions
-        // $renameColumns       = array();
-        // $renameColumnsResult = $this->__getRenameColumns($tables, $this->__renameColumns);
-        // if ($renameColumnsResult['type'] === false) {
-        //     $result = false;
-        // }
-        //
-        // $renameColumns = $renameColumnsResult['data'];
-
         // Build table queries
-        $tblResult = $this->__buildCreateTableQueries($tables);//, $dropColumns, $renameColumns);
+        $tblResult = $this->__buildCreateTableQueries($tables);
         if ($tblResult === false) {
             $result = $tblResult;
         }
 
-        // Build queries for modify columns
-        // $modifyResult = $this->__buildModifyColumnQueries();
-        // if($modifyResult === false) {
-        //     $result = $modifyResult;
-        // }
-
         return $result;
     }
 
-    private function __buildCreateTableQueries($tables)//, $dropColumns, $renameColumns)
+    private function __buildCreateTableQueries($tables)
     {
         $result = true;
 
         foreach ($tables as $table) {
-            // // Table must have primary
-            // if (!isset($this->__primaries[$table])) {
-            //     $this->__errorMsgs[] = $this->__buildMessage('install_table_no_primary', "Bảng (Table) %s không có khoá chính (Primary Key)", $table);
-            //     $result              = false;
-            //     continue;
-            // }
 
             $columnStrings = array();
             foreach ($this->__columns[$table] as $column) {
@@ -1031,20 +963,8 @@ class VSInstallerData
                     continue;
                 }
 
-                // // Ignore if this column will be drop on later version
-                // if (in_array($column, $dropColumns)) {
-                //     continue;
-                // }
-
                 // Build add column query
                 $sqlCol = $this->__buildAddColumn($column, $table);
-
-                // If this column will be change name later, replace it
-                // if (isset($renameColumns['old'])) {
-                //     if (in_array($column, $renameColumns['old'])) {
-                //         $sqlCol = str_replace($column, $renameColumns['new'][$column], $sqlCol);
-                //     }
-                // }
 
                 if (!empty($sqlCol)) {
                     $columnStrings[] = $sqlCol;
@@ -1059,25 +979,11 @@ class VSInstallerData
             // Adding index
             if (isset($this->__indexs[$table])) {
                 foreach ($this->__indexs[$table]['index'] as $indexKey => $iColumns) {
-                    // if (count(array_intersect($dropColumns, $iColumns)) > 0) {
-                    //     continue;
-                    // }
-
                     $sqlIndex = $this->__buildAddIndex($table, $indexKey, $iColumns);
                     if ($sqlIndex === false) {
                         $result = false;
                         continue;
                     }
-
-                    // If this column will be change name later, replace it
-                    // if (isset($renameColumns['old'])) {
-                    //     $intersectColumnsIndex = array_intersect($iColumns, $renameColumns['old']);
-                    //     if (count($intersectColumnsIndex) > 0) {
-                    //         foreach ($intersectColumnsIndex as $interColumn) {
-                    //             $sqlIndex = str_replace($interColumn, $renameColumns['new'][$interColumn], $sqlIndex);
-                    //         }
-                    //     }
-                    // }
 
                     $columnStrings[] = $sqlIndex;
                 }
@@ -1085,7 +991,7 @@ class VSInstallerData
 
             // Adding foreign keys
             if (isset($this->__foreignKeys[$table])) {
-                $fkResult = $this->__buildForeignKey($table);//, $dropColumns, $renameColumns);
+                $fkResult = $this->__buildForeignKey($table);
                 if ($fkResult !== false) {
                     $columnStrings = array_merge($columnStrings, $fkResult);
                 } else {
@@ -1101,7 +1007,7 @@ class VSInstallerData
         return $result;
     }
 
-    private function __buildForeignKey($table)//, $dropColumns, $renameColumns)
+    private function __buildForeignKey($table)
     {
         $refTables = array();
         $fkStrings = array();
@@ -1180,16 +1086,6 @@ class VSInstallerData
             }
 
             $sqlForeignKey = $this->__getForeignKeySQLString($table, $kFK);
-            // Replace if there are columns renamed in later version
-            // if (isset($renameColumns['old'])) {
-            //     if (in_array($foreignKey, $renameColumns['old'])) {
-            //         $sqlForeignKey = str_replace($foreignKey, $renameColumns['new'][$foreignKey], $sqlForeignKey);
-            //     }
-            //
-            //     if (in_array($refCol, $renameColumns['old'])) {
-            //         $sqlForeignKey = str_replace($refCol, $renameColumns['new'][$refCol], $sqlForeignKey);
-            //     }
-            // }
 
             $fkStrings[] = $sqlForeignKey;
         }
@@ -1760,6 +1656,15 @@ class VSInstallerData
     }
 
     /**
+     * Shortcut to set DECIMAL date type.
+     * @param  string $limit - Data type lenght.
+     */
+    public function setDecimal($limit = "20,5") {
+        $this->setType($limit, 'DECIMAL');
+        return $this;
+    }
+
+    /**
      * Shortcut to set DOUBLE data type.
      * @param  integer $limit - Data type lenght.
      */
@@ -2018,12 +1923,12 @@ class VSInstallerData
 
         // If this is in modifying process return the column that are modifying
         if($this->__isModifying) {
-            return current(current($this->__modifyColumns)[$tableKey]);
+            return end(end($this->__modifyColumns)[$tableKey]);
         }
 
         // If this is in renaming process return the column that are renaming
         if($this->__isRenaming) {
-            return current(current($this->__renameColumns)[$tableKey]);
+            return end(end($this->__renameColumns)[$tableKey]);
         }
 
         return current($this->__columns[$tableKey]);

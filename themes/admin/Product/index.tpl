@@ -82,10 +82,16 @@
                 {% endperm %}
             </div>
 
-            <div class="pull-right">
+            <div class="btn-group pull-right">
                 <a href="{{ MODULE_URL }}add{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-primary" title="{% lang product_add = 'Thêm sản phẩm' %}">
                     <i class="fa fa-plus"></i> {% lang product_add = 'Thêm sản phẩm' %}
                 </a>
+                <a href="#" data-toggle="dropdown" class="btn btn-primary"><i class="fa fa-caret-down"></i></a>
+                <ul class="dropdown-menu">
+                    <li><a href="{{ MODULE_URL }}add">Simple Product</a></li>
+                    <li><a href="{{ MODULE_URL }}add/virtual">Virtual Product</a></li>
+                    <li><a href="{{ MODULE_URL }}add/bundle">Bundle Product</a></li>
+                </ul>
             </div>
 
             <div class="clearfix"></div>
@@ -94,19 +100,6 @@
         <div class="box-body table-responsive no-padding">
             <table id="treetable" class="table table-hover">
                 <tr>
-                    {% hasperm 'product/edit' %}
-                    <th>
-                        {#<div id="sticker" class="input-group">
-                            <span class="input-group-addon">
-                                <input id="chkAllProducts" name="chkAll" class="minimal" type="checkbox">
-                            </span>
-                            <span class="input-group-btn">
-                                <button name="action_multi_change_order" class="btn btn-info" type="submit" value="1" title="{% lang noedit global_button_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
-                                <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
-                            </span>
-                        </div>#}
-                    </th>
-                    {% endperm %}
                     <th>ID</th>
                     <th>{% lang global_image = 'Hình ảnh' %}</th>
                     <th>{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</th>

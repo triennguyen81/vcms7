@@ -341,14 +341,16 @@ class VSEntity
             if (isset($this->$propertyName)) {
                 if ($this->__properties[$property] == 'number') {
                     $this->$propertyName = intval($args[0]);
-                } elseif ($this->__properties[$property] == 'bool') {
-                    $setVal = 0;
-                    if (!empty($args[0])) {
-                        $setVal = 1;
-                    }
-
-                    $this->$propertyName = $setVal;
-                } else {
+                }
+                //  elseif ($this->__properties[$property] == 'bool') {
+                //     $setVal = 0;
+                //     if (!empty($args[0])) {
+                //         $setVal = 1;
+                //     }
+                 //
+                //     $this->$propertyName = $setVal;
+                // } 
+                else {
                     $this->$propertyName = strval($args[0]);
                 }
 
@@ -357,14 +359,16 @@ class VSEntity
 
             if ($this->__properties[$property] == 'number') {
                 $this->__vars[$property] = intval($args[0]);
-            } elseif ($this->__properties[$property] == 'bool') {
-                $setVal = 0;
-                if (!empty($args[0])) {
-                    $setVal = 1;
-                }
-
-                $this->__vars[$property] = $setVal;
-            } else {
+            }
+            // elseif ($this->__properties[$property] == 'bool') {
+            //     $setVal = 0;
+            //     if (!empty($args[0])) {
+            //         $setVal = 1;
+            //     }
+            //
+            //     $this->__vars[$property] = $setVal;
+            // }
+            else {
                 $this->__vars[$property] = strval($args[0]);
             }
         }
@@ -509,9 +513,10 @@ class VSEntity
         $properties  = array();
         foreach ($fieldMeta as $field => $dataType) {
             $type = "string";
-            if ($dataType == 'tinyint(1)') {
-                $type = "bool";
-            } elseif (strpos($dataType, 'int') !== false) {
+            // if ($dataType == 'tinyint(1)') {
+            //     $type = "bool";
+            // } else
+            if (strpos($dataType, 'int') !== false) {
                 $type = "number";
             }
 

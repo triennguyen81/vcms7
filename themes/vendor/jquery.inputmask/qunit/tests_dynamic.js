@@ -110,9 +110,7 @@ define([
 		testmask.focus();
 		$("#testmask").Type("some.");
 		testmask.blur();
-		assert.equal(testmask.value, "some.@_", "Result " + testmask.value);
-
-
+		assert.equal(testmask.value, "some.@_._", "Result " + testmask.value);
 	});
 
 	qunit.test("email mask - partial input 2", function(assert) {
@@ -325,10 +323,23 @@ define([
 				}
 			}
 		}).mask(testmask);
-		$("#testmask").blur();
+		testmask.blur();
 		setTimeout(function() {
 			assert.equal(document.getElementById("testmask").inputmask._valueGet(), "V-AA", "Result " + document.getElementById("testmask").inputmask._valueGet());
 			done();
 		}, 0);
+	});
+
+	qunit.test("email mask - some.body@mail.com - delete before @", function(assert) {
+		var $fixture = $("#qunit-fixture");
+		$fixture.append('<input type="text" id="testmask" />');
+		var testmask = document.getElementById("testmask");
+		Inputmask("email").mask(testmask);
+
+		testmask.focus();
+		$("#testmask").Type("some.body@mail.com");
+		$.caret(testmask, 9);
+		$("#testmask").SendKey(Inputmask.keyCode.DELETE);
+		assert.equal(testmask.value, "some.body@ail.com", "Result " + testmask.value);
 	});
 });

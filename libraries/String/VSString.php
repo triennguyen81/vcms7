@@ -50,6 +50,19 @@ class VSString implements VSInterfaceLibrary
         $this->autoLoader();
     }
 
+    public static function toLower($string = "") {
+        return strtolower($string);
+    }
+
+    public static function toUpper($string = "") {
+        return strtoupper($string);
+    }
+
+    public static function currencyInput($string = "") {
+        $string = self::getLast($string," ");
+        return str_replace(",","",$string);
+    }
+
     /**
      * Removing last element of a string separated by a character.
      * @param  string $string - String to remove.
@@ -413,7 +426,7 @@ class VSString implements VSInterfaceLibrary
         $inputData = mb_convert_case(trim($inputData), MB_CASE_TITLE, "UTF-8");
     }
 
-    public static function Split($Char = '', $Str = '')
+    public static function split($Char = '', $Str = '')
     {
         $strResult = explode($Char, $Str);
 

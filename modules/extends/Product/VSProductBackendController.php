@@ -3,10 +3,11 @@
  * Class VSProductBackendController
  */
 
+require_once __DIR__.DS."VSProductType".PHP_EXT;
+
 class VSProductBackendController extends VSControllerBackend
 {
     private static $__instance = null;
-    private $__labelKey        = 'productproperties';
 
     /**
      * GetInstance
@@ -26,12 +27,10 @@ class VSProductBackendController extends VSControllerBackend
         parent::__construct();
         $this->model         = VSModel::getInstance()->load($this);
         $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
-        $this->modelLabel    = VSModel::getInstance()->load('Label');
         $this->modelFile     = VSFile::getInstance();
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
-        // $this->__labelKey = VSRequest::vs(0) . 'properties';
     }
 
     /**
@@ -61,15 +60,12 @@ class VSProductBackendController extends VSControllerBackend
 
     public function index()
     {
-        $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $dataFilter = array(
             'sort'     => $this->request->get('sort'),
             'order'    => $this->request->get('order'),
             'category' => $this->request->get('category'),
         );
-
-        array_shift($listLabel); // remove root label
 
         try {
             $list = $this->model->getAll($dataFilter);
@@ -82,13 +78,21 @@ class VSProductBackendController extends VSControllerBackend
             'list'       => $list,
             'categories' => $categories,
             'paging'     => $this->model->getPagingElements(),
-            'labels'     => $listLabel,
             'listFiles'  => $this->modelFile->getRepresentative('product', array_keys($list)),
         ));
     }
 
     public function add()
     {
+        // Identify product type
+        $productType = VSRequest::vs(2);
+        if(empty($productType)) $productType = 'simple';
+        $productTypeValue = constant('VSProductType::'.VSString::toUpper($productType));
+
+        $hasWeight = 0;
+        if($productType == 'simple' || $productType == 'configurable')
+            $hasWeight = 1;
+
         if (VSModule::checkInstall('Attribute')) {
             $attributeModel      = VSModel::getInstance()->load('Attribute');
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
@@ -110,15 +114,13 @@ class VSProductBackendController extends VSControllerBackend
         }
 
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-        $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
-
-        array_shift($listLabel); // remove root label
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
         // $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
             'categories' => $categories,
-            'labels'     => $listLabel,
+            'productType' => $productTypeValue,
+            'hasWeight' => $hasWeight
         ));
     }
 
@@ -126,9 +128,6 @@ class VSProductBackendController extends VSControllerBackend
     {
         $product    = $this->__checkEditId();
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-        $listLabel  = $this->modelLabel->getModuleLabels($this->__labelKey);
-
-        array_shift($listLabel); // remove root label
 
         if (VSModule::checkInstall('Attribute')) {
             $attributeModel      = VSModel::getInstance()->load('Attribute');
@@ -154,7 +153,6 @@ class VSProductBackendController extends VSControllerBackend
         // $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
             'categories' => $categories,
-            'labels'     => $listLabel,
             'product'    => $product,
             'listFiles'  => $this->modelFile->getDataByListIds('product', $product->getId()),
         ), $product->getId());
@@ -222,21 +220,16 @@ class VSProductBackendController extends VSControllerBackend
         $product     = $this->__checkEditId();
         $listFileIds = $this->request->post('hd_file_product_ids');
         $listFiles   = $this->modelFile->getByListIds($listFileIds);
-        $listLabel   = $this->modelLabel->getModuleLabels($this->__labelKey);
         $categories  = $this->categoryModel->getModuleCategories($this->request->vs(0));
-
-        array_shift($listLabel); // remove root label
 
         $this->validate->filterRules(array(
             'products_title'            => 'sanitize_string',
-            'products_code'             => 'sanitize_string',
+            'products_sku'             => 'sanitize_string',
             'products_intro'            => 'sanitize_string',
             'products_slug'             => 'sanitize_string',
             'products_title_tag'        => 'sanitize_string',
             'products_meta_keyword'     => 'sanitize_string',
             'products_meta_description' => 'sanitize_string',
-            'products_price'            => 'sanitize_numbers',
-            'products_discount_price'   => 'sanitize_numbers',
             'products_status'           => 'sanitize_numbers',
         ));
 
@@ -246,9 +239,9 @@ class VSProductBackendController extends VSControllerBackend
         ), false);
 
         if ($product) {
-            $this->view->addNav($this->lang->t('products_create_title', $product->getTitle()));
+            $this->view->addNav($this->lang->t('product_edit_title', 'Cập nhật sản phẩm'));
         } else {
-            $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
+            $this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
         }
 
         if ($data === false) {
@@ -256,13 +249,14 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->render('Product/form', array(
                 'product'    => $this->model->getEntity($this->request->post()),
                 'categories' => $categories,
-                'labels'     => $listLabel,
                 'listFiles'  => $listFiles,
             ));
             return;
         }
 
         try {
+            $data['products_price'] = VSString::currencyInput($data['products_price']);
+
             if ($product) {
                 $this->model->edit($product->getId(), $data);
                 $this->__saveAttribute($product->getId());
@@ -277,7 +271,6 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->make(array(
                 'product'    => $this->model->getEntity($this->request->post()),
                 'categories' => $categories,
-                'labels'     => $listLabel,
                 'listFiles'  => $listFiles,
             ));
             return;
@@ -370,14 +363,11 @@ class VSProductBackendController extends VSControllerBackend
 
     public function searching()
     {
-        $listLabel      = $this->modelLabel->getModuleLabels($this->__labelKey);
         $categories     = $this->categoryModel->getModuleCategories($this->request->vs(0));
         $searchKw       = VSSession::get('product_search_keyword');
         $searchCate     = VSSession::get('product_search_cate');
         $searchProperty = VSSession::get('product_search_property');
         $data           = array('total' => 0, 'list' => array());
-
-        array_shift($listLabel); // remove root label
 
         try {
             $data = $this->model->searchAdvanced($searchKw, $searchCate, $searchProperty);
@@ -397,7 +387,6 @@ class VSProductBackendController extends VSControllerBackend
             'list'           => $data['list'],
             'categories'     => $categories,
             'paging'         => $paging,
-            'labels'         => $listLabel,
             'searchKeyword'  => $searchKw,
             'searchCate'     => $searchCate,
             'searchProperty' => $searchProperty,
@@ -414,7 +403,7 @@ class VSProductBackendController extends VSControllerBackend
         );
 
         try {
-            $this->modelLabel->addObjects($postData['labelId'], $this, $postData['productIds']);
+            // Removed labels
         } catch (VSException $e) {
             VSDebug::logError($e->message());
             $result['error_msg'] = $this->lang->t('product_update_property_error', 'Cập nhật thuộc tính đơn giản cho sản phẩm thất bại.');
@@ -436,7 +425,7 @@ class VSProductBackendController extends VSControllerBackend
         );
 
         try {
-            $this->modelLabel->removeObjects($postData['labelId'], $this, $postData['productIds']);
+            // Removed labels
         } catch (VSException $e) {
             VSDebug::logError($e->message());
             $result['error_msg'] = $this->lang->t('product_remove_property_error', 'Xóa thuộc tính đơn giản cho sản phẩm thất bại.');

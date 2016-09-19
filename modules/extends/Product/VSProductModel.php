@@ -65,10 +65,6 @@ class VSProductModel extends VSModelBackend
 
         $itemId = parent::add($data);
 
-        $labelIds = $data[$this->_fieldPrefix . 'labels'];
-        if (!empty($labelIds)) {
-            $this->__addLabels($itemId, $labelIds);
-        }
         $this->end();
 
         return $itemId;

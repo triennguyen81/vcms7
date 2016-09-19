@@ -1,12 +1,128 @@
 # Change Log
 All notable changes to this project will be documented in this file.
 
-## [3.2.7] - 2016-01-28 
+## [UNRELEASED]
+### Added
+- jquery.loader.js => main in package.json
+
+### Updates
+- rename js/inputmask.dependencyLib.jquery.js to js/inputmask.dependencyLib.js
+- rename dist/inputmask.dependencyLib.jquery.js to dist/inputmask.dependencyLib.js
+- commonjs dep to inputmask.dependencyLib instead to inputmask.dependencyLib.jquery => can be symlinked to another dependencyLib
+- improve inputfallback (Android support)
+
+### Fixed
+- Numerica mask not run in Galaxy S5 + Chrome + Android #1357
+
+## [3.3.3 - 2016-09-09] - hotfix
+
+### Updates
+- revert moving jquery dependencyLib
+- correct caret positioning - radixFocus & placeholder: ""
+
+### Fixed
+- Build failure in heroku after release of 3.3.2 #1384
+- Error with inputMask any case (v3.3.2) #1383
+
+
+## [3.3.2 - 2016-09-09]
+
+### Added
+- mask-level casing => #1352
+- 'casing': 'title' #1277
+- add quantifier syntax for digits option in numeric alias. #1374
+
+### Updates
+- add bundle in nuget package
+- change default of positionCaretOnTab to true
+- include min files in nuspecs
+- better filter for input targets in inputmask.binder.js
+- improve alternation selection
+- removed nojumps option
+- update phone alias implementation
+	- add unit tests for phonecodes
+- replaced radixFocus option by positionCaretOnClick.  Allows choice for behavior of the caret on click. (none, lvp (default), radixFocus)
+- performance updates
+	- getmasklength
+	- use selective caching in getTests
+
+### Fixed
+- Problems with greedy dynamic masks in current version 3.x #1375
+- Croatian phone mask only supports city of Zagreb #1359
+- Pasting to masked input not working on Android #1061
+- Unable to get property 'forwardPosition' of undefined or null reference IE11 #1342
+- Input event doesn't fire in IE #1287
+- Dynamically changing mask based on number of entered characters #1336
+- change addEventListener not fired in IE11 #1310 - inputmask.dependencyLib.js
+- Hide mask's items that have multiple options #678
+- Bug when typing after a fixed character #1299
+- onUnMask is not being called #1291
+- How Can I have caret position on decimal digit(after decimal point) for currency inputmask ? #1282
+- How to implement mask for these numbers? #840 (alternator)
+- 'setvalue' on mask with a suffix results in suffix being doubled, while `$.fn.val` works fine #1267
+
+## [3.3.1] - 2016-04-20
+
+### Updates
+- better handle alternator logic by merging the locators
+- patchValueProperty - enable native value property patch on IE8/IE9
+- speedup insert and delete from characters
+- adding extra options through option method => auto apply the mask + add noremask option
+
+### Fixed
+- Safari date mask - Context switch when jquery.valhook fallback is used #1255
+- Email alias _@_ => _@_._ #1245
+- Safari Error: RangeError: Maximum call stack size exceeded #1241
+- Safari Maximum call stack size exceeded when inputmask bound twice #1226
+
+## [3.3.0] - 2016-04-05
+
+### Added
+- nullable option => switch to return the placeholder or null when nothing is entered
+- VIN mask #1199
+
+### Updates
+- also escape []{}() in the prefix and suffix for decimals
+- Can not change integer part when it is "0" #1192
+- change funtionality of postValidation => result may be true|false
+- improve getmetadata
+- patchValueProperty - enable native value property patch on IE10/IE11
+
+### Fixed
+- PostValidation function fails when using placeholder and digitsOptional is false #1240
+- min value issue #1177
+- min value for decimal isn't working #1178
+- InputMask remove a 0 in left side. (numericInput: true) #1238
+- validate regular expression for indian vehicle registration number #1223
+- Distinguish empty value and '$ 0.00' value for currency alias #1053
+- 'alias': 'numeric', zero value #1221
+- Clicking on a highlighted masked field does not set the caret to the first valid position (Chrome) #1218
+- Caret Positioned After Last Decimal Digit Disallows Sign Input When digits Option Set #1139
+- numeric alias produces "0.00" instead of null when cleared out. #902
+- IE8 error: Object doesn't support this property or method #1217
+- update negation handling for numeric alias
+- NumericInput option can't handle 100.00 #1162
+- "0.00" not displayed if "clearMaskOnLostFocus: true" #1171
+- Lost zero while replacing a digit in group #1202
+- RadixFocus problem #686
+- Can not change integer part when it is "0" #1192
+- "[object Object]" value after `$element.inputmask('setvalue', '')` call #1208
+- Paste does not work properly when using numericInput #1195
+- error occurs in safari 9.0.3 (11601.4.4) #1191
+- Can not clear value when select all and press BACKSPACE in some circumstance #1179
+- Email mask incorrectly including underscore #868 => allowed as not typed => result invalid
+- AutoUnmask not working on IE11 #1187
+- Email mask not accepting valid emails #971
+- Deleting character from input with 'email' alias shifts all data #1052
+- Fix some events like paste & cut for Vanilla dependencyLib #1072
+
+## [3.2.7] - 2016-01-28
 ### Updates
 - favor inputfallback for android
 - enable IEMobile
 
 ### Fixed
+- Firefox, Android - cursor jumps to the left in numeric mask #1138
 - Issue in Android (Samsung GALAXY S5) #825
 - time mask, backspace behavior on android chrome #817
 - Android Chrome Browser #867

@@ -9,11 +9,11 @@ define([
 	"../dist/inputmask/inputmask.regex.extensions",
 	"prototypeExtensions",
 	"simulator"
-], function(qunit, $, Inputmask) {
+], function (qunit, $, Inputmask) {
 
 	qunit.module("Numeric.Extensions");
 
-	qunit.test("€ Currency precision 2", function(assert) {
+	qunit.test("€ Currency precision 2", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -29,7 +29,7 @@ define([
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type("1234");
 			assert.equal(testmask.value, "€ 1,234.00", "Result " + testmask.value);
 			done();
@@ -37,7 +37,7 @@ define([
 	});
 
 
-	qunit.test("integer  type 124 correct to 1234", function(assert) {
+	qunit.test("integer  type 124 correct to 1234", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -54,7 +54,7 @@ define([
 
 	});
 
-	qunit.test("numeric  type 00000 - Webunity", function(assert) {
+	qunit.test("numeric  type 00000 - Webunity", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -66,12 +66,13 @@ define([
 
 		testmask.focus();
 		$("#testmask").Type("00000");
+		$(testmask).trigger("blur");
 
 		assert.equal(testmask.value, "0", "Result " + testmask.value);
 
 	});
 
-	qunit.test("numeric -placeholder 0 type 00000 - Webunity", function(assert) {
+	qunit.test("numeric -placeholder 0 type 00000 - Webunity", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -79,16 +80,15 @@ define([
 			groupSeparator: ",",
 			autoGroup: true,
 			placeholder: "0"
-		}).mask(testmask)
+		}).mask(testmask);
 
 		testmask.focus();
 		$("#testmask").Type("00000");
-
 		assert.equal($("#testmask")[0].inputmask._valueGet(), "0", "Result " + testmask.value);
 
 	});
 
-	qunit.test("numeric placeholder 0 prefix € type 0.123 - Webunity", function(assert) {
+	qunit.test("numeric placeholder 0 prefix € type 0.123 - Webunity", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -106,7 +106,7 @@ define([
 
 	});
 
-	qunit.test("numeric placeholder 0 prefix € type 0.123 - backspace - Webunity", function(assert) {
+	qunit.test("numeric placeholder 0 prefix € type 0.123 - backspace - Webunity", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -125,7 +125,7 @@ define([
 
 	});
 
-	qunit.test("numeric placeholder 0 prefix € type 0.123 + add 1 in front - Webunity", function(assert) {
+	qunit.test("numeric placeholder 0 prefix € type 0.123 + add 1 in front - Webunity", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -145,7 +145,7 @@ define([
 
 	});
 
-	qunit.test("numeric placeholder 0 autoGroup: false prefix € type 0.123 + add 123 in front - Webunity", function(assert) {
+	qunit.test("numeric placeholder 0 autoGroup: false prefix € type 0.123 + add 123 in front - Webunity", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -165,7 +165,7 @@ define([
 
 	});
 
-	qunit.test("numeric placeholder 0 autoGroup: true prefix € type 0.123 + add 123 in front - Webunity", function(assert) {
+	qunit.test("numeric placeholder 0 autoGroup: true prefix € type 0.123 + add 123 in front - Webunity", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -185,7 +185,7 @@ define([
 
 	});
 
-	qunit.test("integer alias with integerDigits 9 & autogroup - type 123456789 - gigermocas", function(assert) {
+	qunit.test("integer alias with integerDigits 9 & autogroup - type 123456789 - gigermocas", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -202,7 +202,7 @@ define([
 
 	});
 
-	qunit.test("integer alias with integerDigits 9 & autogroup - type 1234567890123456789 - gigermocas", function(assert) {
+	qunit.test("integer alias with integerDigits 9 & autogroup - type 1234567890123456789 - gigermocas", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -219,7 +219,7 @@ define([
 
 	});
 
-	qunit.test("integer alias with integerDigits 4 & autogroup - type 1234567890123456789 - gigermocas", function(assert) {
+	qunit.test("integer alias with integerDigits 4 & autogroup - type 1234567890123456789 - gigermocas", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -236,7 +236,7 @@ define([
 
 	});
 
-	qunit.test("decimal alias with integerDigits 9 & autogroup - type 123456789 - gigermocas", function(assert) {
+	qunit.test("decimal alias with integerDigits 9 & autogroup - type 123456789 - gigermocas", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -253,7 +253,7 @@ define([
 
 	});
 
-	qunit.test("decimal alias with integerDigits 4 & autogroup - type 1234 - gigermocas", function(assert) {
+	qunit.test("decimal alias with integerDigits 4 & autogroup - type 1234 - gigermocas", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -270,7 +270,7 @@ define([
 
 	});
 
-	qunit.test("numeric alias with allowMinus:false type=text - vijjj", function(assert) {
+	qunit.test("numeric alias with allowMinus:false type=text - vijjj", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -289,9 +289,10 @@ define([
 
 	});
 
-	qunit.test("numeric alias with allowMinus:false type=number - mask not applied - MartinVerges", function(assert) {
+	qunit.test("numeric alias with allowMinus:false type=number - mask not applied - MartinVerges", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="number" id="testmask" />');
+		var testmask = document.getElementById("testmask");
 		Inputmask("numeric", {
 			radixPoint: ".",
 			integerDigits: 6,
@@ -303,11 +304,12 @@ define([
 		$("#testmask").SendKey("-");
 
 		//IE7 does not know type=number and treats as type=text
-		ok(testmask.value == "" || testmask.value == "123456", "Result " + testmask.value);
+		//noinspection JSUnresolvedFunction
+		assert.ok(testmask.value === "" || testmask.value === "123456", "Result " + testmask.value);
 
 	});
 
-	qunit.test("inputmask(\"numeric\", { prefix: \"€ \" }\") - input 12345.12", function(assert) {
+	qunit.test("inputmask(\"numeric\", { prefix: \"€ \" }\") - input 12345.12", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -322,7 +324,7 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\", { autoGroup: true, groupSeparator: \",\" }\") - input 12345.123", function(assert) {
+	qunit.test("inputmask(\"decimal\", { autoGroup: true, groupSeparator: \",\" }\") - input 12345.123", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -347,7 +349,7 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\", { autoGroup: true, groupSeparator: \",\", decimalProtect: true }\") - input 12345.123 + remove .123", function(assert) {
+	qunit.test("inputmask(\"decimal\", { autoGroup: true, groupSeparator: \",\", decimalProtect: true }\") - input 12345.123 + remove .123", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -364,13 +366,13 @@ define([
 		$("#testmask").SendKey(Inputmask.keyCode.BACKSPACE);
 		$("#testmask").SendKey(Inputmask.keyCode.BACKSPACE);
 		$("#testmask").SendKey(Inputmask.keyCode.BACKSPACE);
-		testmask.blur();
-		setTimeout(function() {
+		$(testmask).trigger("blur");
+		setTimeout(function () {
 			assert.equal(testmask.value, "12,345", "Result " + testmask.value);
 			done();
 		}, 0);
 	});
-	qunit.test("inputmask(\"decimal\", { autoGroup: true, groupSeparator: \",\" }\") - input 12345.123 + replace .123 => .789", function(assert) {
+	qunit.test("inputmask(\"decimal\", { autoGroup: true, groupSeparator: \",\" }\") - input 12345.123 + replace .123 => .789", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -393,7 +395,7 @@ define([
 		assert.equal(testmask.value, "12,345.789", "Result " + testmask.value);
 
 	});
-	qunit.test("inputmask(\"decimal\", { autoGroup: true, groupSeparator: \",\" }\") - input 12345.123 + replace .123 => .789", function(assert) {
+	qunit.test("inputmask(\"decimal\", { autoGroup: true, groupSeparator: \",\" }\") - input 12345.123 + select replace .123 => .789", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -412,7 +414,7 @@ define([
 		assert.equal(testmask.value, "12,345.789", "Result " + testmask.value);
 
 	});
-	qunit.test("inputmask(\"decimal\", { autoGroup: false, groupSeparator: \",\", decimalProtect: true  }\") - input 12345.123 + remove .123", function(assert) {
+	qunit.test("inputmask(\"decimal\", { autoGroup: false, groupSeparator: \",\", decimalProtect: true  }\") - input 12345.123 + remove .123", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -438,7 +440,7 @@ define([
 		assert.equal(testmask.value, "12345", "Result " + testmask.value);
 
 	});
-	qunit.test("inputmask(\"decimal\", { autoGroup: false, groupSeparator: \",\", decimalProtect: false  }\") - input 12345.123 + remove .123", function(assert) {
+	qunit.test("inputmask(\"decimal\", { autoGroup: false, groupSeparator: \",\", decimalProtect: false  }\") - input 12345.123 + remove .123", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -464,7 +466,7 @@ define([
 		assert.equal(testmask.value, "12345", "Result " + testmask.value);
 
 	});
-	qunit.test("inputmask(\"decimal\", { autoGroup: false, groupSeparator: \",\", decimalProtect: true  }\") - input 12345.123 + replace .123 => .789", function(assert) {
+	qunit.test("inputmask(\"decimal\", { autoGroup: false, groupSeparator: \",\", decimalProtect: true  }\") - input 12345.123 + replace .123 => .789", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -491,9 +493,10 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\") - maxlength 10", function(assert) {
+	qunit.test("inputmask(\"decimal\") - maxlength 10", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" maxlength="10" />');
+		var testmask = document.getElementById("testmask");
 		Inputmask("decimal").mask(testmask);
 
 		testmask.focus();
@@ -504,9 +507,10 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal, { repeat: 15 }\") - maxlength 10", function(assert) {
+	qunit.test("inputmask(\"decimal, { repeat: 15 }\") - maxlength 10", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" maxlength="10" />');
+		var testmask = document.getElementById("testmask");
 		Inputmask("decimal", {
 			repeat: 15
 		}).mask(testmask);
@@ -519,9 +523,10 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal, { repeat: 5, decimalProtect: true }\") - maxlength 10", function(assert) {
+	qunit.test("inputmask(\"decimal, { repeat: 5, decimalProtect: true }\") - maxlength 10", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" maxlength="10" />');
+		var testmask = document.getElementById("testmask");
 		Inputmask("decimal", {
 			repeat: 5,
 			decimalProtect: true
@@ -535,9 +540,10 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal, { repeat: 5, decimalProtect: false }\") - maxlength 10", function(assert) {
+	qunit.test("inputmask(\"decimal, { repeat: 5, decimalProtect: false }\") - maxlength 10", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" maxlength="10" />');
+		var testmask = document.getElementById("testmask");
 		Inputmask("decimal", {
 			repeat: 5,
 			decimalProtect: false
@@ -551,7 +557,7 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\")", function(assert) {
+	qunit.test("inputmask(\"decimal\")", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -567,9 +573,10 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\") - value=\"1234567890\"", function(assert) {
+	qunit.test("inputmask(\"decimal\") - value=\"1234567890\"", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" value="1234567890" />');
+		var testmask = document.getElementById("testmask");
 		Inputmask("decimal").mask(testmask);
 
 		testmask.focus();
@@ -581,7 +588,7 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\")", function(assert) {
+	qunit.test("inputmask(\"decimal\")", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -597,9 +604,10 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\") - value=\"1234567890\"", function(assert) {
+	qunit.test("inputmask(\"decimal\") - value=\"1234567890\"", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" value="1234567890" />');
+		var testmask = document.getElementById("testmask");
 		Inputmask("decimal").mask(testmask);
 
 		testmask.focus();
@@ -611,7 +619,7 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\") - value=\"123.45\" Replace last integer", function(assert) {
+	qunit.test("inputmask(\"decimal\") - value=\"123.45\" Replace last integer", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -628,7 +636,7 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\", { digits: 2 }) - value=\"123\" - RomeroMsk", function(assert) {
+	qunit.test("inputmask(\"decimal\", { digits: 2 }) - value=\"123\" - RomeroMsk", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -639,14 +647,14 @@ define([
 		testmask.focus();
 		$("#testmask").Type("123");
 		$.caret(testmask, 0, 3);
-		$("#testmask").SendKey(",,..");
+		$("#testmask").Type(",,..");
 		$("#testmask").Type("45");
 
 		assert.equal(testmask.value, "0.45", "Result " + testmask.value);
 
 	});
 
-	qunit.test("inputmask - Multiple inputs masked, Integer mask doesn't allow typing - #402 - albatrocity", function(assert) {
+	qunit.test("inputmask - Multiple inputs masked, Integer mask doesn't allow typing - #402 - albatrocity", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -668,7 +676,7 @@ define([
 		$("#testmask2").remove();
 	});
 
-	qunit.test("decimal alias with groupseparator delete - YoussefTaghlabi", function(assert) {
+	qunit.test("decimal alias with groupseparator delete - YoussefTaghlabi", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -691,7 +699,7 @@ define([
 
 	});
 
-	qunit.test("decimal alias with groupseparator backspace - YoussefTaghlabi", function(assert) {
+	qunit.test("decimal alias with groupseparator backspace - YoussefTaghlabi", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -714,7 +722,7 @@ define([
 
 	});
 
-	qunit.test("decimal alias with plus or minus & autogroup - type -123456 - YoussefTaghlabi", function(assert) {
+	qunit.test("decimal alias with plus or minus & autogroup - type -123456 - YoussefTaghlabi", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -735,7 +743,7 @@ define([
 
 	});
 
-	qunit.test("decimal alias with plus or minus & autogroup - type 123465 - - YoussefTaghlabi", function(assert) {
+	qunit.test("decimal alias with plus or minus & autogroup - type 123465 - - YoussefTaghlabi", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -758,7 +766,7 @@ define([
 
 	});
 
-	qunit.test("decimal alias with plus or minus & autogroup", function(assert) {
+	qunit.test("decimal alias with plus or minus & autogroup", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -779,7 +787,7 @@ define([
 
 	});
 
-	qunit.test("decimal alias set value with val() - kochelmonster", function(assert) {
+	qunit.test("decimal alias set value with val() - kochelmonster", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -797,7 +805,7 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\") - value=\"123.1\" blur digitsoptional", function(assert) {
+	qunit.test("inputmask(\"decimal\") - value=\"123.1\" blur digitsoptional", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -808,14 +816,14 @@ define([
 
 		testmask.focus();
 		$("#testmask").Type("123.1");
-		testmask.blur();
-		setTimeout(function() {
+		$(testmask).trigger("blur");
+		setTimeout(function () {
 			assert.equal(testmask.value, "123.1", "Result " + testmask.value);
 			done();
 		}, 0);
 	});
 
-	qunit.test("inputmask(\"decimal\") - value=\"123.1\" blur", function(assert) {
+	qunit.test("inputmask(\"decimal\") - value=\"123.1\" blur", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -827,14 +835,14 @@ define([
 
 		testmask.focus();
 		$("#testmask").Type("123.1");
-		testmask.blur();
-		setTimeout(function() {
+		$(testmask).trigger("blur");
+		setTimeout(function () {
 			assert.equal(testmask.value, "123.100", "Result " + testmask.value);
 			done();
 		}, 0);
 	});
 
-	qunit.test("currency alias - 200000 => replace 2 to 3", function(assert) {
+	qunit.test("currency alias - 200000 => replace 2 to 3", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -843,7 +851,7 @@ define([
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type("200000");
 			$.caret(testmask, 2, 3);
 			$("#testmask").Type("3");
@@ -852,7 +860,7 @@ define([
 		}, 5);
 	});
 
-	qunit.test("inputmask(\"integer\") - -0 - laxmikantG", function(assert) {
+	qunit.test("inputmask(\"integer\") - -0 - laxmikantG", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -863,14 +871,14 @@ define([
 
 		testmask.focus();
 		$("#testmask").Type("-0");
-		testmask.blur();
-		setTimeout(function() {
-			assert.equal(testmask.value, "", "Result " + testmask.value);
+		$(testmask).trigger("blur");
+		setTimeout(function () {
+			assert.equal(testmask.value, "0", "Result " + testmask.value);
 			done();
 		}, 0);
 	});
 
-	qunit.test("inputmask(\"integer\") - 123- - laxmikantG", function(assert) {
+	qunit.test("inputmask(\"integer\") - 123- - laxmikantG", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -885,7 +893,7 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\") - val(\"-5000,77\"); - ManRueda", function(assert) {
+	qunit.test("inputmask(\"decimal\") - val(\"-5000,77\"); - ManRueda", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -904,8 +912,9 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\") - -0 - ManRueda", function(assert) {
-		var $fixture = $("#qunit-fixture");
+	qunit.test("inputmask(\"decimal\") - -0 - ManRueda", function (assert) {
+		var done = assert.async(),
+			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
 		Inputmask('decimal', {
@@ -918,13 +927,14 @@ define([
 		}).mask(testmask);
 
 		$("#testmask").val("-0");
-		testmask.blur();
-
-		assert.equal(testmask.value, "0", "Result " + testmask.value);
-
+		$(testmask).trigger("blur");
+		setTimeout(function () {
+			assert.equal(testmask.value, "0", "Result " + testmask.value);
+			done();
+		}, 0);
 	});
 
-	qunit.test("inputmask(\"integer\") - -5.000,77 - DrSammyD", function(assert) {
+	qunit.test("inputmask(\"integer\") - -5.000,77 - DrSammyD", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -933,16 +943,17 @@ define([
 		}).mask(testmask);
 
 		$("#testmask").val("-5.000,77");
-		testmask.blur();
+		$(testmask).trigger("blur");
 
 		assert.equal(testmask.value, "-5000", "Result " + testmask.value);
 
 	});
 
-	qunit.test("inputmask(\"decimal\ placeholder :\"\" digitsoptional: false) - 123 - loostro", function(assert) {
+	qunit.test("inputmask(\"decimal\ placeholder :\"\" digitsoptional: false) - 123 - loostro", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" value="0,00" />');
+		var testmask = document.getElementById("testmask");
 		Inputmask("decimal", {
 			radixPoint: ",",
 			digits: 2,
@@ -951,20 +962,20 @@ define([
 			groupSeparator: " ",
 			groupSize: 3,
 			allowPlus: false,
-			allowMinus: false,
+			allowMinus: false
 		}).mask(testmask);
 		testmask.focus();
 		$("#testmask").trigger("click");
 		$.caret(testmask, 0);
 
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type("123");
 			assert.equal(testmask.value, "123,00", "Result " + testmask.value);
 			done();
 		}, 5);
 	});
 
-	qunit.test("inputmask(\"decimal\ placeholder :\"0\" digitsoptional: false) - .12 - YodaJM", function(assert) {
+	qunit.test("inputmask(\"decimal\ placeholder :\"0\" digitsoptional: false) - .12 - YodaJM", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -977,14 +988,14 @@ define([
 		testmask.focus();
 		$.caret(testmask, 0, 4);
 
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type(".12");
 			assert.equal(testmask.value, "0.12", "Result " + testmask.value);
 			done();
 		}, 0);
 	});
 
-	qunit.test("inputmask(\"decimal\") - '8100000.00' - ManRueda", function(assert) {
+	qunit.test("inputmask(\"decimal\") - '8100000.00' - ManRueda", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -1003,7 +1014,7 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\") - '12345678.12' - ManRueda", function(assert) {
+	qunit.test("inputmask(\"decimal\") - '12345678.12' - ManRueda", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -1022,7 +1033,7 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\") - '8100000,00' - ManRueda", function(assert) {
+	qunit.test("inputmask(\"decimal\") - '8100000,00' - ManRueda", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -1041,7 +1052,7 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\") - 8100000.00 - ManRueda", function(assert) {
+	qunit.test("inputmask(\"decimal\") - 8100000.00 - ManRueda", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -1059,7 +1070,7 @@ define([
 
 	});
 
-	qunit.test("inputmask(\"decimal\") - 8100000.00 digitsoptional false - ManRueda", function(assert) {
+	qunit.test("inputmask(\"decimal\") - 8100000.00 digitsoptional false - ManRueda", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -1074,33 +1085,33 @@ define([
 		}).mask(testmask);
 
 		$("#testmask").val(8100000.00);
-		testmask.blur();
+		$(testmask).trigger("blur");
 
 		assert.equal(testmask.value, "810.000,00", "Result " + testmask.value);
 
 	});
 
-	qunit.test("inputmask(\"decimal\") - 810000.00 - ManRueda", function(assert) {
+	qunit.test("inputmask(\"decimal\") - 810000.00 - ManRueda", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
-		Inputmask('decimal', {
+		Inputmask("decimal", {
 			integerDigits: 6,
-			groupSeparator: '.',
+			groupSeparator: ".",
 			autoGroup: true,
 			digits: 2,
-			radixPoint: ',',
+			radixPoint: ",",
 			groupSize: 3
 		}).mask(testmask);
 
-		$("#testmask").val('810000.00');
+		$("#testmask").val("810000.00");
 
 		assert.equal(testmask.value, "810.000,00", "Result " + testmask.value);
 
 	});
 
 
-	qunit.test("inputmask(\"decimal\") - 123456   78 - babupca", function(assert) {
+	qunit.test("inputmask(\"decimal\") - 123456   78 - babupca", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -1115,7 +1126,7 @@ define([
 		}).mask(testmask);
 		testmask.focus();
 		$("#testmask").trigger("click");
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type("123456");
 			$.caret(testmask, 8);
 			$("#testmask").Type("78");
@@ -1126,7 +1137,7 @@ define([
 		}, 0);
 	});
 
-	qunit.test("currency alias - 1234 => del 1", function(assert) {
+	qunit.test("currency alias - 1234 => del 1", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -1135,7 +1146,7 @@ define([
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type("1234");
 			$.caret(testmask, 3);
 			$("#testmask").SendKey(Inputmask.keyCode.BACKSPACE);
@@ -1144,7 +1155,7 @@ define([
 		}, 5);
 	});
 
-	qunit.test("currency alias - 0.02 => type 1 in integer part", function(assert) {
+	qunit.test("currency alias - 0.02 => type 1 in integer part", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -1153,7 +1164,7 @@ define([
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type("0.02");
 			$.caret(testmask, 3);
 			$("#testmask").SendKey("1");
@@ -1162,7 +1173,7 @@ define([
 		}, 5);
 	});
 
-	qunit.test("currency alias - 0.02 => position before 0 type 1 in integer part", function(assert) {
+	qunit.test("currency alias - 0.02 => position before 0 type 1 in integer part", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -1171,7 +1182,7 @@ define([
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type("0.02");
 			$.caret(testmask, 2);
 			$("#testmask").SendKey("1");
@@ -1180,7 +1191,7 @@ define([
 		}, 5);
 	});
 
-	qunit.test("currency alias - 1.23 => del 1 in integer part", function(assert) {
+	qunit.test("currency alias - 1.23 => del 1 in integer part", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -1189,7 +1200,7 @@ define([
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type("1.23");
 			$.caret(testmask, 3);
 			$("#testmask").SendKey(Inputmask.keyCode.BACKSPACE);
@@ -1198,7 +1209,7 @@ define([
 		}, 5);
 	});
 
-	qunit.test("currency alias - 1234.56 => delete all", function(assert) {
+	qunit.test("currency alias - 1234.56 => delete all", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -1207,7 +1218,7 @@ define([
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type("1234.56");
 			$.caret(testmask, 0, 10);
 			$("#testmask").SendKey(Inputmask.keyCode.BACKSPACE);
@@ -1216,7 +1227,7 @@ define([
 		}, 5);
 	});
 
-	qunit.test("numeric prefix='$' - paste 1234.56 - baileyjames9 & TheAndyBob", function(assert) {
+	qunit.test("numeric prefix='$' - paste 1234.56 - baileyjames9 & TheAndyBob", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -1231,14 +1242,14 @@ define([
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").paste("1234.56");
 			assert.equal(testmask.value, "$1,234.56", "Result " + testmask.value);
 			done();
 		}, 5);
 	});
 
-	qunit.test("currency alias - 1234.56 => select integer press 1 - babupca", function(assert) {
+	qunit.test("currency alias - 1234.56 => select integer press 1 - babupca", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -1247,7 +1258,7 @@ define([
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type("1234.56");
 			$.caret(testmask, 0, 7);
 			$("#testmask").SendKey("1");
@@ -1256,7 +1267,7 @@ define([
 		}, 5);
 	});
 
-	qunit.test("currency alias - 123.56 => select integer press 1 - babupca", function(assert) {
+	qunit.test("currency alias - 123.56 => select integer press 1 - babupca", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -1265,7 +1276,7 @@ define([
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type("123.56");
 			$.caret(testmask, 0, 5);
 			$("#testmask").SendKey("1");
@@ -1274,7 +1285,7 @@ define([
 		}, 5);
 	});
 
-	qunit.test("currency alias - 123.56 => select integer press 1 - babupca", function(assert) {
+	qunit.test("currency alias - 123.56 => select integer press 1 - babupca", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -1285,7 +1296,7 @@ define([
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type("123.56");
 			$.caret(testmask, 0, 4);
 			$("#testmask").SendKey("1");
@@ -1294,7 +1305,7 @@ define([
 		}, 5);
 	});
 
-	qunit.test("currency alias - min 1000", function(assert) {
+	qunit.test("currency alias - min 1000", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -1304,14 +1315,14 @@ define([
 		}).mask(testmask);
 
 		testmask.focus();
-		testmask.blur();
-		setTimeout(function() {
+		$(testmask).trigger("blur");
+		setTimeout(function () {
 			assert.equal($("#testmask")[0].inputmask._valueGet(), "$ 1,000.00", "Result " + $("#testmask")[0].inputmask._valueGet());
 			done();
 		}, 5);
 	});
 
-	qunit.test("currency alias - max 1000 - type 1234", function(assert) {
+	qunit.test("currency alias - max 1000 - type 1234", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -1322,59 +1333,71 @@ define([
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type("1234");
-			assert.equal($("#testmask")[0].inputmask._valueGet(), "$ 1,000.00", "Result " + $("#testmask")[0].inputmask._valueGet());
-			done();
+			$("#testmask").trigger("blur");
+			setTimeout(function () {
+				assert.equal($("#testmask")[0].inputmask._valueGet(), "$ 1,000.00", "Result " + $("#testmask")[0].inputmask._valueGet());
+				done();
+			}, 0);
 		}, 5);
 	});
 
-	qunit.test("currency alias - type 1010 delete first 1 - FilipeZhou", function(assert) {
-		var $fixture = $("#qunit-fixture");
+	qunit.test("currency alias - type 1010 delete first 1 - FilipeZhou", function (assert) {
+		var done = assert.async(),
+			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
 		Inputmask("currency").mask(testmask);
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		$("#testmask").Type("1010");
-		$.caret(testmask, 3);
-		$("#testmask").SendKey(Inputmask.keyCode.BACKSPACE);
-		assert.equal($("#testmask")[0].inputmask._valueGet(), "$ 10.00", "Result " + $("#testmask")[0].inputmask._valueGet());
-
+		setTimeout(function () {
+			$("#testmask").Type("1010");
+			$.caret(testmask, 3);
+			$("#testmask").SendKey(Inputmask.keyCode.BACKSPACE);
+			assert.equal($("#testmask")[0].inputmask._valueGet(), "$ 10.00", "Result " + $("#testmask")[0].inputmask._valueGet());
+			done();
+		}, 0);
 	});
 
-	qunit.test("currency alias - type 1010 delete middle 1 - FilipeZhou", function(assert) {
-		var $fixture = $("#qunit-fixture");
+	qunit.test("currency alias - type 1010 delete middle 1 - FilipeZhou", function (assert) {
+		var done = assert.async(),
+			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
 		Inputmask("currency").mask(testmask);
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		$("#testmask").Type("1010");
-		$.caret(testmask, 6);
-		$("#testmask").SendKey(Inputmask.keyCode.BACKSPACE);
-		assert.equal($("#testmask")[0].inputmask._valueGet(), "$ 100.00", "Result " + $("#testmask")[0].inputmask._valueGet());
-
+		setTimeout(function () {
+			$("#testmask").Type("1010");
+			$.caret(testmask, 6);
+			$("#testmask").SendKey(Inputmask.keyCode.BACKSPACE);
+			assert.equal($("#testmask")[0].inputmask._valueGet(), "$ 100.00", "Result " + $("#testmask")[0].inputmask._valueGet());
+			done();
+		}, 0);
 	});
 
-	qunit.test("currency alias - type -1234 delete -", function(assert) {
-		var $fixture = $("#qunit-fixture");
+	qunit.test("currency alias - type -1234 delete -", function (assert) {
+		var done = assert.async(),
+			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
 		Inputmask("currency").mask(testmask);
 
 		testmask.focus();
 		$("#testmask").trigger("click");
-		$("#testmask").Type("-1234");
-		$.caret(testmask, 0);
-		$("#testmask").SendKey(Inputmask.keyCode.DELETE);
-		assert.equal($("#testmask")[0].inputmask._valueGet(), "$ 1,234.00", "Result " + $("#testmask")[0].inputmask._valueGet());
-
+		setTimeout(function () {
+			$("#testmask").Type("-1234");
+			$.caret(testmask, 0);
+			$("#testmask").SendKey(Inputmask.keyCode.DELETE);
+			assert.equal($("#testmask")[0].inputmask._valueGet(), "$ 1,234.00", "Result " + $("#testmask")[0].inputmask._valueGet());
+			done();
+		}, 0);
 	});
 
-	qunit.test("decimal alias - type 12345.12 add 6 in front - freeze - DatXN", function(assert) {
+	qunit.test("decimal alias - type 12345.12 add 6 in front - freeze - DatXN", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -1394,7 +1417,7 @@ define([
 
 	});
 
-	qunit.test("decimal alias - type 123456789 - add , before 8 - jpontet", function(assert) {
+	qunit.test("decimal alias - type 123456789 - add , before 8 - jpontet", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -1418,7 +1441,7 @@ define([
 
 	});
 
-	qunit.test("decimal alias - type 123456789 - add , before 8 - backspace - jpontet", function(assert) {
+	qunit.test("decimal alias - type 123456789 - add , before 8 - backspace - jpontet", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -1443,7 +1466,7 @@ define([
 
 	});
 
-	qunit.test("decimal alias - type 1234567890 - add , before 9 - jpontet", function(assert) {
+	qunit.test("decimal alias - type 1234567890 - add , before 9 - jpontet", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -1467,7 +1490,7 @@ define([
 
 	});
 
-	qunit.test("decimal alias - type 1234567890 - add , before 9 - backspace - jpontet", function(assert) {
+	qunit.test("decimal alias - type 1234567890 - add , before 9 - backspace - jpontet", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -1492,35 +1515,38 @@ define([
 
 	});
 
-	qunit.test("numeric alias - value=\"-1234\" minvalue = 1000", function(assert) {
+	qunit.test("numeric alias - value=\"-1234\" minvalue = 1000", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" value="-1234" />');
+		var testmask = document.getElementById("testmask");
 		Inputmask("numeric", {
 			allowMinus: true,
 			min: 1000,
 			max: 3000
 		}).mask(testmask);
 
-		assert.equal($("#testmask")[0].inputmask._valueGet(), "1000", "Result " + $("#testmask")[0].inputmask._valueGet());
+		assert.equal(testmask.inputmask._valueGet(), "1000", "Result " + testmask.inputmask._valueGet());
 
 	});
 
-	qunit.test("numeric alias - value=\"-1234\" minvalue = -1000", function(assert) {
+	qunit.test("numeric alias - value=\"-1234\" minvalue = -1000", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" value="-1234" />');
+		var testmask = document.getElementById("testmask");
 		Inputmask("numeric", {
 			allowMinus: true,
 			min: -1000,
 			max: 3000
 		}).mask(testmask);
 
-		assert.equal($("#testmask")[0].inputmask._valueGet(), "-1000", "Result " + $("#testmask")[0].inputmask._valueGet());
+		assert.equal(testmask.inputmask._valueGet(), "-1000", "Result " + testmask.inputmask._valueGet());
 
 	});
 
-	qunit.test("numeric alias - value=\"1000\" minvalue = 1000", function(assert) {
+	qunit.test("numeric alias - value=\"1000\" minvalue = 1000", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" value="1000" />');
+		var testmask = document.getElementById("testmask");
 		Inputmask("numeric", {
 			allowMinus: true,
 			min: 1000,
@@ -1531,9 +1557,10 @@ define([
 
 	});
 
-	qunit.test("numeric alias - value=\"-1000\" minvalue = -1000", function(assert) {
+	qunit.test("numeric alias - value=\"-1000\" minvalue = -1000", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" value="-1000" />');
+		var testmask = document.getElementById("testmask");
 		Inputmask("numeric", {
 			allowMinus: true,
 			min: -1000,
@@ -1544,7 +1571,7 @@ define([
 
 	});
 
-	qunit.test("decimal alias - overwrite decimal value - shahvaiz", function(assert) {
+	qunit.test("decimal alias - overwrite decimal value - shahvaiz", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
@@ -1560,7 +1587,7 @@ define([
 
 	});
 
-	qunit.test("numeric alias - placeholder: \"_\" - lucafik", function(assert) {
+	qunit.test("numeric alias - placeholder: \"_\" - lucafik", function (assert) {
 		var done = assert.async(),
 			$fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
@@ -1573,41 +1600,233 @@ define([
 		}).mask(testmask);
 		testmask.focus();
 		$("#testmask").trigger("click");
-		setTimeout(function() {
+		setTimeout(function () {
 			$("#testmask").Type("12");
 			assert.equal($("#testmask")[0].inputmask._valueGet(), "12.__", "Result " + $("#testmask")[0].inputmask._valueGet());
 			done();
 		}, 0);
 	});
 
-	qunit.test("numeric alias - type 123.123 - delete all - ivodopyanov", function(assert) {
+	qunit.test("numeric alias - type 123.123 - delete all - ivodopyanov", function (assert) {
+		var done = assert.async(),
+			$fixture = $("#qunit-fixture");
+		$fixture.append('<input type="text" id="testmask" />');
+		var testmask = document.getElementById("testmask");
+		Inputmask("numeric").mask(testmask);
+		$("#testmask").trigger("click");
+		setTimeout(function () {
+			$("#testmask").Type("123.123");
+			$.caret(testmask, 0, testmask.value.length);
+			$("#testmask").SendKey(Inputmask.keyCode.DELETE);
+			assert.equal($("#testmask")[0].inputmask._valueGet(), "", "Result " + $("#testmask")[0].inputmask._valueGet());
+			done();
+		}, 0);
+	});
+
+	qunit.test("currency alias - 123 - isvalid - ivodopyanov", function (assert) {
+		var done = assert.async(),
+			$fixture = $("#qunit-fixture");
+		$fixture.append('<input type="text" id="testmask" />');
+		var testmask = document.getElementById("testmask");
+		Inputmask("currency").mask(testmask);
+		$("#testmask").trigger("click");
+		setTimeout(function () {
+			$("#testmask").Type("123");
+			var isValid = Inputmask("currency").isValid(testmask.value);
+			assert.equal(isValid, true, "Result " + $(testmask).val() + " : " + isValid);
+			done();
+		}, 0);
+	});
+	qunit.test("currency alias - $ 99,999,999.00 - isvalid - ivodopyanov", function (assert) {
+		var $fixture = $("#qunit-fixture");
+		$fixture.append('<input type="text" id="testmask" />');
+		var testmask = document.getElementById("testmask");
+		Inputmask("currency").mask(testmask);
+
+		$("#testmask").Type("$ 99,999,999.00");
+		var isValid = Inputmask("currency").isValid(testmask.value);
+		assert.equal(isValid, true, "Result " + $(testmask).val() + " : " + isValid);
+	});
+
+	qunit.test("numeric alias - digits 2 type 0.12 - gharlan", function (assert) {
+		var $fixture = $("#qunit-fixture");
+		$fixture.append('<input type="text" id="testmask" value="0.12" />');
+		var testmask = document.getElementById("testmask");
+		Inputmask("numeric", {
+			digits: 2
+		}).mask(testmask);
+		$.caret(testmask, 0, 1);
+		$("#testmask").Type("1");
+		assert.equal($("#testmask")[0].inputmask._valueGet(), "1.12", "Result " + $("#testmask")[0].inputmask._valueGet());
+	});
+	qunit.test("numeric alias - digits 2 select 0 type 1 - gharlan", function (assert) {
+		var $fixture = $("#qunit-fixture");
+		$fixture.append('<input type="text" id="testmask" value="0.00" />');
+		var testmask = document.getElementById("testmask");
+		Inputmask("numeric", {
+			digits: 2
+		}).mask(testmask);
+		$.caret(testmask, 0, 1);
+		$("#testmask").Type("1");
+		assert.equal($("#testmask")[0].inputmask._valueGet(), "1.00", "Result " + $("#testmask")[0].inputmask._valueGet());
+	});
+	qunit.test("decimal alias - value 20,00 select 2 type 5 - schmulschubiak", function (assert) {
+		var $fixture = $("#qunit-fixture");
+		$fixture.append('<input type="text" id="testmask" value="20,00" />');
+		var testmask = document.getElementById("testmask");
+		Inputmask("decimal", {
+			radixPoint: ",",
+			autoGroup: true,
+			groupSeparator: " ",
+			groupSize: 3,
+			allowMinus: false,
+			digits: 2,
+			rightAlign: false
+		}).mask(testmask);
+		$.caret(testmask, 0, 1);
+		$("#testmask").Type("5");
+		assert.equal($("#testmask")[0].inputmask._valueGet(), "50,00", "Result " + $("#testmask")[0].inputmask._valueGet());
+	});
+	qunit.test("currency numericInput true - type 10020 - jaisonerick", function (assert) {
+		var done = assert.async(),
+			$fixture = $("#qunit-fixture");
+		$fixture.append('<input type="text" id="testmask" />');
+		var testmask = document.getElementById("testmask");
+		Inputmask("currency", {
+			allowPlus: false,
+			allowMinus: false,
+			rightAlign: false,
+			groupSeparator: '.',
+			radixPoint: ',',
+			numericInput: true,
+			digits: 2,
+			prefix: 'R$ ',
+			unmaskAsNumber: false
+		}).mask(testmask);
+		testmask.focus();
+		$("#testmask").trigger("click");
+		setTimeout(function () {
+			$("#testmask").Type("10020");
+			assert.equal($(testmask).val(), "R$ 100,20", "Result " + $(testmask).val());
+			done();
+		}, 0);
+	});
+
+	qunit.test("numeric - type 978-3498064365 - andreasba", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
 		Inputmask("numeric").mask(testmask);
-		$("#testmask").Type("123.123");
-		$.caret(testmask, 0, testmask.value.length);
-		$("#testmask").SendKey(Inputmask.keyCode.DELETE);
-		assert.equal($("#testmask")[0].inputmask._valueGet(), "", "Result " + $("#testmask")[0].inputmask._valueGet());
-
+		$("#testmask").Type("978-3498064365");
+		assert.equal($(testmask).val(), "-9783498064365", "Result " + $(testmask).val());
 	});
+	qunit.test("numeric - type 978-3498064365 - andreasba", function (assert) {
+		var $fixture = $("#qunit-fixture");
+		$fixture.append('<input type="text" id="testmask" />');
+		var testmask = document.getElementById("testmask");
+		Inputmask("numeric", {
+			allowMinus: false
+		}).mask(testmask);
+		testmask.focus();
+		$("#testmask").Type("978-3498064365");
+		assert.equal($(testmask).val(), "9783498064365", "Result " + $(testmask).val());
+	});
+	qunit.test("currency alias - isvalid - ivodopyanov - htmlmasta", function (assert) {
+		var done = assert.async(),
+			$fixture = $("#qunit-fixture");
+		$fixture.append('<input type="text" id="testmask" />');
+		var testmask = document.getElementById("testmask");
+		Inputmask("currency").mask(testmask);
 
-	qunit.test("currency alias - 123 - isvalid - ivodopyanov", function(assert) {
+		testmask.focus();
+		$("#testmask").trigger("click");
+		setTimeout(function () {
+			var i, isValid;
+			for (i = 0; i < 10; i++) {
+				$("#testmask").Type("9");
+				isValid = Inputmask("currency").isValid(testmask.value);
+				assert.equal(isValid, true, "Value: \"" + testmask.value + "\"; isValid: " + isValid);
+			}
+			done();
+		}, 0);
+	});
+	qunit.test("currency - goto last decimal place type 2", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
 		Inputmask("currency").mask(testmask);
-		$("#testmask").Type("123");
-		var isValid  =Inputmask("currency").isValid(testmask.value);
-		assert.equal(isValid, true, "Result " + isValid);
+		testmask.focus();
+		$.caret(testmask, 5);
+		$("#testmask").Type("2");
+		assert.equal($(testmask).val(), "$ 0.02", "Result " + $(testmask).val());
 	});
-	qunit.test("currency alias - $ 99,999,999.00 - isvalid - ivodopyanov", function(assert) {
+
+	qunit.test("decimal minvalue 0,3 - enter 0,2 - Aifz", function (assert) {
 		var $fixture = $("#qunit-fixture");
 		$fixture.append('<input type="text" id="testmask" />');
 		var testmask = document.getElementById("testmask");
-		Inputmask("currency").mask(testmask);
-		$("#testmask").Type("$ 99,999,999.00");
-		var isValid  =Inputmask("currency").isValid(testmask.value);
-		assert.equal(isValid, true, "Result " + isValid);
+		Inputmask({
+			'alias': 'decimal',
+			'radixPoint': ',',
+			'digits': '2',
+			'min': '0,3',
+			'max': '5',
+			'allowMinus': false
+		}).mask(testmask);
+		testmask.focus();
+		$("#testmask").Type("0,2");
+		testmask.blur();
+		assert.equal($(testmask).val(), "0,3", "Result " + $(testmask).val());
+	});
+
+	qunit.test("currency max = 100 - type 200 - zigtechjs", function (assert) {
+		var $fixture = $("#qunit-fixture");
+		$fixture.append('<input type="text" id="testmask" />');
+		var testmask = document.getElementById("testmask");
+		Inputmask("percentage", {
+			placeholder: "_",
+			digitsOptional: false,
+			max: 100,
+		}).mask(testmask);
+		testmask.focus();
+		$("#testmask").Type("200");
+		testmask.blur();
+		assert.equal($(testmask).val(), "100.00 %", "Result " + $(testmask).val());
+	});
+
+	qunit.test("Numbers get swapped when cursor near suffix. #1278 - xklepio", function (assert) {
+		var $fixture = $("#qunit-fixture");
+		$fixture.append('<input type="text" id="testmask" />');
+		var testmask = document.getElementById("testmask");
+		Inputmask('decimal', {
+			radixPoint: ',',
+			groupSeparator: '.',
+			autoGroup: true,
+			repeat: 10,
+			digits: '2',
+			autoUnmask: true,
+			suffix: ' €'
+		}).mask(testmask);
+		testmask.focus();
+		$.caret(testmask, 1);
+		$("#testmask").Type("52");
+		assert.equal($("#testmask")[0].inputmask._valueGet(), "52 €", "Result " + $("#testmask")[0].inputmask._valueGet());
+	});
+
+	qunit.test("numeric + numericInput #1328 - douglasdtc", function (assert) {
+		var $fixture = $("#qunit-fixture");
+		$fixture.append('<input type="text" id="testmask" />');
+		var testmask = document.getElementById("testmask");
+		Inputmask("numeric", {
+			'groupSeparator': '.',
+			'groupSize': 3,
+			'radixPoint': ',',
+			'numericInput': true,
+			'digits': 2
+		}).mask(testmask);
+		testmask.focus();
+		$("#testmask").val("237,38");
+
+		assert.equal(testmask.value, "237,38", "Result " + testmask.value);
 	});
 });
