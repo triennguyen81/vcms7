@@ -12,12 +12,9 @@ class VSProductModel extends VSModelBackend
     protected $_entityHasParents   = true;
     private $__cateObjTable        = TABLE_PREFIX . 'categories_objects';
     private $__cateObjFieldPrefix  = "categories_objects_";
-    private $__labelObjTable       = TABLE_PREFIX . 'labels_objects';
-    private $__labelObjFieldPrefix = 'labels_objects_';
     private $__objectsTableName    = TABLE_PREFIX . 'products_objects';
     private $__objectsFieldPrefix  = 'products_objects_';
     private $__data                = array();
-    private $__labelModel;
 
     /**
      * GetInstance
@@ -36,20 +33,7 @@ class VSProductModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity      = VSEntity::getInstance()->load($this);
-        $this->__labelModel = VSModel::getInstance()->load('Label');
     }
-
-    private function __addLabels($itemId, $labelIds)
-    {
-        try {
-            $this->__labelModel->setNoCommit();
-            $this->__labelModel->addLabels($this, $itemId, $labelIds);
-        } catch (VSException $e) {
-            $this->back();
-            throw $e;
-        }
-    }
-
     private function __getJoinOnObjects()
     {
         return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . $this->_primaryKey;
@@ -77,9 +61,6 @@ class VSProductModel extends VSModelBackend
         parent::setNoCommit();
 
         parent::edit($id, $data);
-
-        $labelIds = $data[$this->_fieldPrefix . 'labels'];
-        $this->__addLabels($id, $labelIds);
 
         $this->end();
 
@@ -311,9 +292,6 @@ class VSProductModel extends VSModelBackend
     public function getItem($id = 0, $reload = false)
     {
         $item   = parent::getItem($id, $reload);
-        $labels = $this->__labelModel->getItemLabels($this, $item->getId());
-
-        $item->addLabels($labels);
 
         return $item;
     }
@@ -331,15 +309,19 @@ class VSProductModel extends VSModelBackend
         $categoryModel       = VSModel::getInstance()->load('Category');
         $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
 
+        $sql =  "SELECT * FROM ".$this->_tableName." ".
+                "WHERE ".$this->_fieldPrefix."lang = ".$this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode())." ";
         /**
          * Determine condition
          */
         $requestModule = VSRequest::vs(0);
-        $where         = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
         if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
-            $where[$this->_fieldPrefix . 'virtual'] = $requestModule;
+            $sql .= "AND ".$this->_fieldPrefix."virtual = ".$this->doQuote($requestModule)." ";
         }
-        $elements['where'] = $where;
+
+        if(isset($dataFilter['type']) && !empty($dataFilter['type'])) {
+            $sql .= "AND ".$this->_fieldPrefix."type IN (".implode(",", $dataFilter['type']).")";
+        }
 
         /**
          * For sorting
@@ -359,10 +341,10 @@ class VSProductModel extends VSModelBackend
             }
         }
 
-        $elements['order']    = $orderBy . $sc;
-        $elements['pagesize'] = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
+        $sql .= "ORDER BY ".$orderBy . $sc;
+        $pageSize = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
 
-        $list = $this->getPaging($elements);
+        $list = $this->getPagingByCustomSQL($sql,$pageSize);
         $data = array();
 
         foreach ($list as $k => $v) {
@@ -439,10 +421,7 @@ class VSProductModel extends VSModelBackend
             $arrayBind[] = 'Product';
             $selectSql   = 'SELECT p.* FROM ';
             $countSql    = 'SELECT COUNT(p.' . $this->_primaryKey . ') as total FROM ';
-            $searchSql   = $this->_tableName . ' p ' .
-            'LEFT JOIN ' . $this->__labelObjTable . ' lo ' .
-            'ON lo.' . $this->__labelObjFieldPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
-            'AND lo.' . $this->__labelObjFieldPrefix . 'object_type = ? ';
+            $searchSql   = $this->_tableName . ' p ';
 
             if (!empty($cate)) {
                 $arrayBind[] = 'Product';
@@ -467,7 +446,6 @@ class VSProductModel extends VSModelBackend
             }
 
             $arrayBind[] = intval($property);
-            $searchSql .= 'AND lo.' . $this->__labelObjFieldPrefix . 'labels_id = ? ';
 
             if (!empty($cate)) {
                 $arrayBind[] = intval($cate);

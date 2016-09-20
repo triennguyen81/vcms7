@@ -84,8 +84,21 @@ class VSDatetime
         return self::getYearNow() . DS . self::getMonthNow() . DS . self::getDayNow();
     }
 
-    public static function parseInputDate(&$inputDate) {
-        $inputDate = VSDatetime::getDateString(VSSetting::s('datetime_date_format','d/m/Y'),$inputDate);
+    public static function parseOutputDate($dateString = "") {
+        $dt = self::createFromFormat("Y-m-d H:i:s",$dateString);
+        $timestamp = $dt->getTimeStamp();
+        if(empty($timestamp)) return '';
+
+        return date(VSSetting::s('datetime_date_input_format','d/m/Y'),$timestamp);
+    }
+
+    /**
+     * Parse input date to yyyy-mm-dd.
+     * @param  string $inputDate - The input date string.
+     * @return string            - Date converted to format yyyy-mm-dd.
+     */
+    public static function parseInputDate($inputDate = "") {
+        $inputDate = self::getDateString(VSSetting::s('datetime_date_input_format','d/m/Y'),$inputDate);
         return $inputDate;
     }
 

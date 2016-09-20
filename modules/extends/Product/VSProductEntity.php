@@ -27,53 +27,43 @@ class VSProductEntity extends VSEntity
 
     public function __construct()
     {
-
     }
 
-    public function isInLabel($id)
-    {
-        if (in_array($id, $this->__labelIds)) {
-            return true;
-        }
-
-        return false;
+    public function price() {
+        return number_format(self::getPrice(),2);
     }
 
-    public function addLabels($labels = array())
-    {
-        if (!is_array($labels)) {
-            return;
-        }
-
-        $this->__labels   = array_merge($labels, $this->__labels);
-        $this->__labelIds = array_merge(array_keys($labels), $this->__labelIds);
+    public function quantity() {
+        return number_format(self::getQuantity());
     }
 
-    public function getSalesPrice()
-    {
-        if ($this->getDiscountPrice() > 0) {
-            return $this->getDiscountPrice();
-        }
-
-        return $this->getPrice();
+    public function specialFrom() {
+        return VSDatetime::parseOutputDate($this->getSpecialFrom());
     }
 
-    public function getBasePrice()
-    {
-        if ($this->getDiscountPrice() > 0) {
-            return $this->getPrice();
-        }
-
-        return '';
+    public function specialTo() {
+        return VSDatetime::parseOutputDate($this->getSpecialTo());
     }
 
-    public function getPercentSaleoff()
-    {
-        if ($this->getDiscountPrice() > 0 && $this->getPrice() > $this->getDiscountPrice()) {
-            return round((($this->getPrice() - $this->getDiscountPrice()) / $this->getPrice()) * 100) . '%';
-        }
+    public function newTo() {
+        return VSDatetime::parseOutputDate($this->getNewTo());
+    }
 
-        return '';
+    public function newFrom() {
+        return VSDatetime::parseOutputDate($this->getNewFrom());
+    }
+
+    // Just alias of getHasWeight
+    public function hasWeight() {
+        return self::getHasWeight();
+    }
+
+    public function getTypeName() {
+        $lang = VSLanguageBackend::getInstance();
+        $type = self::getType();
+        $typeName = $lang->t('product_type_'.$type,VSProductType::TYPE[self::getType()]);
+
+        return $typeName;
     }
 
     public function getDate()

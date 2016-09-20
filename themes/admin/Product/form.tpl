@@ -16,6 +16,7 @@
 {% block body %}
 <div class="col-md-12">
     <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save/{{ product.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.get('back') ? '&back=' ~ REQUEST.get('back') }}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="products_type" value="{% if product.getId %}{{ product.getType }}{% else %}{{ productType }}{% endif %}" />
     <div class="box box-info">
         <div class="box-header with-border">
         	{% if not product.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
@@ -36,6 +37,11 @@
                     <li class="active">
                         <a href="#product_info" data-toggle="tab">{% lang global_info = 'Thông tin' %}</a>
                     </li>
+                    {% if productType == 5 %}
+                    <li>
+                        <a href="#product_bundle" data-toggle="tab">{% lang product_bundle = 'Sản phẩm con' %}</a>
+                    </li>
+                    {% endif %}
                     <li>
                         <a href="#product_images" data-toggle="tab">{% lang global_image = 'Hình ảnh' %}</a>
                     </li>
@@ -53,6 +59,9 @@
                 </ul><!-- .nav nav-tabs -->
                 <div class="tab-content">
                     {% include 'Product/form.tab.detail.tpl' %}
+                    {% if productType == 5 %}
+                        {% include 'Product/form.tab.bundle.tpl' %}
+                    {% endif %}
                     {% include 'Product/form.tab.attribute.tpl' %}
                     {% include 'Product/form.tab.content.tpl' %}
                     {% include 'Product/form.tab.image.tpl' %}
@@ -69,6 +78,10 @@
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
+{% if productType == 5 or product.getType == 5 %}
+    {% include 'Product/js.bundle.tpl' %}
+    {% include 'partials/ajax.model.tpl' %}
+{% endif %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 jQuery(function ($) {

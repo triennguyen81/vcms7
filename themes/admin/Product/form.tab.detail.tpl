@@ -27,11 +27,11 @@
     <div class="row">
         <div class="form-group col-md-3">
             <label for="products_visibility">{% lang product_visibility = "Hiển thị" %}</label>
-            <select class="form-control">
-                <option value="0">{% lang product_visibility_none = "Không hiển thị một mình" %}</option>
-                <option value="1">{% lang product_visibility_category = "Danh mục" %}</option>
-                <option value="2">{% lang product_visibility_search = "Tìm kiếm" %}</option>
-                <option value="3" selected>{% lang product_visibility_both = "Danh mục, Tìm kiếm" %}</option>
+            <select name="products_visibility" class="form-control">
+                <option value="0"{% if product.getVisibility == 0 %} selected{% endif %}>{% lang product_visibility_none = "Không hiển thị một mình" %}</option>
+                <option value="1"{% if product.getVisibility == 1 %} selected{% endif %}>{% lang product_visibility_category = "Danh mục" %}</option>
+                <option value="2"{% if product.getVisibility == 2 %} selected{% endif %}>{% lang product_visibility_search = "Tìm kiếm" %}</option>
+                <option value="3"{% if product.getVisibility == 0 or not product %} selected{% endif %}{% lang product_visibility_both = "Danh mục, Tìm kiếm" %}</option>
             </select>
             <p class="help-block">{% lang product_visibility_help = "Khu vực hiển thị sản phẩm" %}.</p>
         </div>
@@ -46,7 +46,7 @@
         </div>
         <div class="form-group col-md-3">
             <label>&nbsp;</label>
-            <select id="has-weight" name="products_has_weight" class="form-control">
+            <select{% if product.getId %} disabled{% endif %} id="has-weight" name="products_has_weight" class="form-control">
                 <option value="1">{% lang product_has_weight = "Sản phẩm có khối lượng" %}</option>
                 <option value="0"{% if not hasWeight %} selected{% endif%}>{% lang product_no_weight = "Sản phẩm không khối lượng" %}</option>
             </select>
@@ -56,7 +56,7 @@
     {% if SETTING.s(REQUEST.vs(0) ~ '_price', '1') %}
         <div class="form-group col-md-3">
             <label for="products_price">{% lang product_price = 'Giá bán' %}</label>
-            <input type="text" class="form-control price_format" id="products_price" name="products_price" placeholder="" value="{{ product.getPrice }}" data-inputmask="'alias': 'numeric', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'prefix': 'đ ', 'placeholder': '0'" />
+            <input type="text" class="form-control" id="products_price" name="products_price" placeholder="" value="{{ product.getPrice }}" data-inputmask="'alias': 'numeric', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'prefix': 'đ ', 'placeholder': '0'" />
         </div>
     {% endif %}
     {% if SETTING.s(REQUEST.vs(0) ~ '_special_price', '1') %}
@@ -70,7 +70,7 @@
                 <div class="input-group-addon">
                     <i class="fa fa-calendar"></i>
                 </div>
-                <input type="text" name="products_special_from" readonly class="form-control datepicker" />
+                <input type="text" value="{{ product.specialFrom }}" name="products_special_from" readonly class="form-control datepicker" />
             </div>
         </div>
         <div class="form-group col-md-3">
@@ -79,7 +79,7 @@
                 <div class="input-group-addon">
                     <i class="fa fa-calendar"></i>
                 </div>
-                <input type="text" name="products_special_to" readonly class="form-control datepicker" />
+                <input type="text" value="{{ product.specialTo }}" name="products_special_to" readonly class="form-control datepicker" />
             </div>
         </div>
     {% endif %}
@@ -88,21 +88,21 @@
         <div class="col-md-6">
             <div class="row">
                 <div class="form-group col-md-6">
-                    <label for="products_new_from">Mới từ ngày</label>
+                    <label for="products_new_from">{% lang product_new_from = "Mới từ ngày" %}</label>
                     <div class="input-group">
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input type="text" name="products_new_from" readonly class="form-control datepicker" />
+                        <input type="text" value="{{ product.newFrom }}" name="products_new_from" readonly class="form-control datepicker" />
                     </div>
                 </div>
                 <div class="form-group col-md-6">
-                    <label for="products_new_to">Đến ngày</label>
+                    <label for="products_new_to">{% lang product_new_to = "Đến ngày" %}</label>
                     <div class="input-group">
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input type="text" name="products_new_to" readonly class="form-control datepicker" />
+                        <input type="text" value="{{ product.newTo }}" name="products_new_to" readonly class="form-control datepicker" />
                     </div>
                 </div>
                 <div class="col-md-12">
