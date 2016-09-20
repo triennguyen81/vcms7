@@ -273,6 +273,7 @@ class VSModel
 
         $select = VSString::removeFirst(VSString::removeLast($sql, "FROM "), " ");
         $altSql = str_replace($select, "COUNT(*) as numrows ", $sql);
+        $altSql = VSString::removeLast($altSql," ORDER BY");
 
         $totalRow = current($this->query($altSql))['numrows'];
         if ($startRow > $totalRow) {

@@ -33,8 +33,32 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    public function postBundle() {
+        $itemIds = $this->request->post('chkId');
+        $items = $this->model->getByIds($itemIds);
+
+        $this->view->render('Product/bundle.option',array(
+            'items' => $items
+        ));
+    }
+
     public function bundle() {
-        echo "aaa";
+        $dataFilter['type'] = array(VSProductType::SIMPLE, VSProductType::VIRTUAL);
+        $optionId = $this->request->vs(2);
+
+        try {
+            $products = $this->model->getAll($dataFilter);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $this->view->make(array(
+            'products' => $products,
+            'paging'     => $this->model->getPagingElements(),
+            'listFiles'  => $this->modelFile->getRepresentative('product', array_keys($products)),
+            'optionId' => $optionId
+        ));
     }
 
     /**

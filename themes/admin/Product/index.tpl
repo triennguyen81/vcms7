@@ -98,78 +98,82 @@
         </div><!-- .box-header -->
         <form id="form_multi_update_products" action="{{ MODULE_URL }}MultiUpdate" method="post">
         <div class="box-body table-responsive no-padding">
-            <table id="treetable" class="table table-hover">
-                <tr>
-                    <th>&nbsp;</th>
-                    <th>ID</th>
-                    <th>{% lang global_image = 'Hình ảnh' %}</th>
-                    <th>{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</th>
-                    <th>{{ LANG.t(REQUEST.vs(0) ~ '_type', "Loại") }}</th>
-                    {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
-                        <th>{% lang global_category = 'Danh mục' %}</th>
-                    {% endif %}
-                    {% hasperm 'product/edit' %}
-                    <th style="width: 100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
-                    <th style="width: 80px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_status', 'Trạng thái') }}</hasperm}></th>
-                    <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_edit', 'Sửa') }}</hasperm}></th>
-                    {% endperm %}
-                    {% hasperm 'product/delete' %}
-                    <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_delete', 'Xoá') }}</hasperm}></th>
-                    {% endperm %}
-                </tr>
-                {% for key, row in list %}
+            <table id="treetable" class="table table-hover table-striped">
+                <thead>
                     <tr>
-                        {% hasperm 'nolock' 'product/edit' %}
-                        <td>
-                            <input name="chkId[]" class="minimal chkProduct" type="checkbox" value="{{ row.getId }}">
-                        </td>
-                        {% endperm %}
-                        <td>{{ row.getId }}</td>
-                        <td>
-                            {% if listFiles[key].getImageUrl %}
-                                <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                    <img src="{{ listFiles[key].getImageThumbUrl(100, 90) }}" alt="{{ listFiles[key].getName }}" />
-                                </a>
-                            {% endif %}
-                        </td>
-                        <td><a href="#" id="products_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
-                        <td>{{ row.getTypeName }}</td>
+                        <th>&nbsp;</th>
+                        <th>ID</th>
+                        <th>{% lang global_image = 'Hình ảnh' %}</th>
+                        <th>{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</th>
+                        <th>{{ LANG.t(REQUEST.vs(0) ~ '_type', "Loại") }}</th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
-                            <td>
-                                {% for category in row.getParents %}
-                                    <a href="{{ MODULE_URL }}&category={{ category.getId }}">
-                                        <span class="label label-{{ REQUEST.get('category') == category.getId ? 'primary' : 'default' }}">{{ category.getTitle }}</span>
-                                    </a>
-                                {% endfor %}
-                            </td>
+                            <th>{% lang global_category = 'Danh mục' %}</th>
                         {% endif %}
-                        {% hasperm 'nolock' 'product/edit' %}
-                            <td>
-                                <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
-                                <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
-                            </td>
-                            <td id="td-{{ row.getId }}">
-                                {% if row.getStatus %}
-                                    <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_active = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
-                                {% else %}
-                                    <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
-                                {% endif %}
-                            </td>
-                            <td>
-                                <a href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}">
-                                    <i class="fa fa-2x fa-edit">&nbsp;</i>
-                                </a>
-                            </td>
+                        {% hasperm 'product/edit' %}
+                        <th style="width: 100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
+                        <th style="width: 80px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_status', 'Trạng thái') }}</hasperm}></th>
+                        <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_edit', 'Sửa') }}</hasperm}></th>
                         {% endperm %}
-                        {% hasperm 'nolock' 'product/delete' %}
-                            <td>
-                                <a data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
-                                    <i class="text-red fa-2x fa fa-close">&nbsp;</i>
-                                </a>
-                            </td>
+                        {% hasperm 'product/delete' %}
+                        <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_delete', 'Xoá') }}</hasperm}></th>
                         {% endperm %}
                     </tr>
-                {% endfor %}
+                </thead>
+                <tbody>
+                    {% for key, row in list %}
+                        <tr>
+                            {% hasperm 'nolock' 'product/edit' %}
+                            <td>
+                                <input name="chkId[]" class="minimal chkProduct" type="checkbox" value="{{ row.getId }}">
+                            </td>
+                            {% endperm %}
+                            <td>{{ row.getId }}</td>
+                            <td>
+                                {% if listFiles[key].getImageUrl %}
+                                    <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                        <img src="{{ listFiles[key].getImageThumbUrl(100, 90) }}" alt="{{ listFiles[key].getName }}" />
+                                    </a>
+                                {% endif %}
+                            </td>
+                            <td><a href="#" id="products_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                            <td>{{ row.getTypeName }}</td>
+                            {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
+                                <td>
+                                    {% for category in row.getParents %}
+                                        <a href="{{ MODULE_URL }}&category={{ category.getId }}">
+                                            <span class="label label-{{ REQUEST.get('category') == category.getId ? 'primary' : 'default' }}">{{ category.getTitle }}</span>
+                                        </a>
+                                    {% endfor %}
+                                </td>
+                            {% endif %}
+                            {% hasperm 'nolock' 'product/edit' %}
+                                <td>
+                                    <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
+                                    <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
+                                </td>
+                                <td id="td-{{ row.getId }}">
+                                    {% if row.getStatus %}
+                                        <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_active = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
+                                    {% else %}
+                                        <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs() }}">
+                                        <i class="fa fa-2x fa-edit">&nbsp;</i>
+                                    </a>
+                                </td>
+                            {% endperm %}
+                            {% hasperm 'nolock' 'product/delete' %}
+                                <td>
+                                    <a data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#">
+                                        <i class="text-red fa-2x fa fa-close">&nbsp;</i>
+                                    </a>
+                                </td>
+                            {% endperm %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
             </table>
         </div><!-- .box-body -->
         </form>

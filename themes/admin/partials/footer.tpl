@@ -51,21 +51,6 @@ function initCheckAll(formId, chkAllId, chkItemClass) {
     });
 }
 
-function checkAll(name,id) {
-    if(typeof name === 'undefined') name = 'chkAll';
-    if(typeof id === 'undefined') id = 'chkId';
-
-    var checkAll = $("input[name*='"+ name +"']");
-    var checkboxes = $("input[name*='"+ id +"']");
-    checkAll.on('ifChecked ifUnchecked', function(event) {
-        if (event.type == 'ifChecked') {
-            checkboxes.iCheck('check');
-        } else {
-            checkboxes.iCheck('uncheck');
-        }
-    });
-}
-
 function submitForm(frm, action, str) {
     var flag = 1;
     var upd = document.getElementById('selUpdate').value;

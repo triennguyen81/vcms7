@@ -29,6 +29,14 @@ class VSProductEntity extends VSEntity
     {
     }
 
+    public function price() {
+        return number_format(self::getPrice(),2);
+    }
+
+    public function quantity() {
+        return number_format(self::getQuantity());
+    }
+
     public function specialFrom() {
         return VSDatetime::parseOutputDate($this->getSpecialFrom());
     }
@@ -56,33 +64,6 @@ class VSProductEntity extends VSEntity
         $typeName = $lang->t('product_type_'.$type,VSProductType::TYPE[self::getType()]);
 
         return $typeName;
-    }
-
-    public function getSalesPrice()
-    {
-        if ($this->getDiscountPrice() > 0) {
-            return $this->getDiscountPrice();
-        }
-
-        return $this->getPrice();
-    }
-
-    public function getBasePrice()
-    {
-        if ($this->getDiscountPrice() > 0) {
-            return $this->getPrice();
-        }
-
-        return '';
-    }
-
-    public function getPercentSaleoff()
-    {
-        if ($this->getDiscountPrice() > 0 && $this->getPrice() > $this->getDiscountPrice()) {
-            return round((($this->getPrice() - $this->getDiscountPrice()) / $this->getPrice()) * 100) . '%';
-        }
-
-        return '';
     }
 
     public function getDate()
