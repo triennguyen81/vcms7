@@ -263,11 +263,8 @@ function formatProductSelection (product) {
             alert("{% lang event_not_chose_product='Bạn chưa chọn sản phẩm'%}");
             return false;
         }
-        var string='';
-        $('#list_products option').each(function() {
-            string=string+'&?product[]='+$(this).val();
-        });
-        $.post("{{ REQUEST.r }}event/creatCodeN?"+string, function(data, status){
+        var string='';        
+        $.post("{{ REQUEST.r }}event/creatCodeN", $('#list_products').serialize(),function(data, status){
             $("#showcoden").html(data);
         });
     });
