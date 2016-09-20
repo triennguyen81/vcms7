@@ -86,30 +86,31 @@ class VSProductBackendController extends VSControllerBackend
     {
         $this->__addInitAttribute();
 
-        $this->view->render('Attribute/list');
+        $this->view->render('Attribute/list', array(
+            'callByAjax' => 1,
+        ));
     }
 
     private function __addInitAttribute()
     {
-        if (VSModule::checkInstall('Attribute')) {
+        if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) {
             $attributeModel      = VSModel::getInstance()->load('Attribute');
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-            $groupSelected       = VSSessionFlash::get(VSRequest::vs(0) . '_attribute_group_selected');
+            $groupSelected       = VSRequest::get('set');
 
-            if ($attributeGroupProduct = $attributeGroupModel->getByObject(VSRequest::vs(0))) {
-                $groupSelected = $attributeGroupProduct;
-            } elseif (VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1) && is_null($groupSelected)) {
-                VSRedirect::to('attribute/selectGroup/' . VSRequest::vs(0) . '/add');
-            } elseif (is_null($groupSelected)) {
-                $groupSelected = $attributeGroupModel->getDefault();
-            } else {
-                $groupSelected = $attributeGroupModel->getItem($groupSelected);
+            $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
+
+            if ($groupSelected) {
+                try {
+                    $groupSelected = $attributeGroupModel->getItem($groupSelected);
+
+                    $this->view->addGlobal('attributeGroupSelected', $groupSelected->getId());
+                    $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
+                    $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
+                } catch (VSException $e) {
+                    VSDebug::logError($e->message());
+                }
             }
-
-            $this->view->addGlobal('attributeSets', $attributeGroupModel->getAllSet());
-            $this->view->addGlobal('attributeGroupSelected', $groupSelected->getId());
-            $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
-            $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
         }
     }
 
@@ -148,15 +149,15 @@ class VSProductBackendController extends VSControllerBackend
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
             $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
 
-            if (!($groupSelected = $attributeGroupModel->getByObject($this, $product->getId()))) {
-                $groupSelected = $attributeGroupModel->getDefault();
+            if ($groupSelected = $attributeGroupModel->getByObject($this, $product->getId())) {
+                $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
+                $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
+                $this->view->addGlobal('listAttributeValues', $attributeModel->getValuesByObject($this, $product->getId()));
+                $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
+                $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
+            } else {
+                $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
             }
-
-            $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
-            $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
-            $this->view->addGlobal('listAttributeValues', $attributeModel->getValuesByObject($this, $product->getId()));
-            $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
-            $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
         }
     }
 

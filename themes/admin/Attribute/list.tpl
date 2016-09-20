@@ -146,3 +146,11 @@
 {% endfor %}
 </div>
 <input type="hidden" name="attribute_group_selected" value="{{ attributeGroupSelected }}">
+
+{% if callByAjax is defined %}
+<script type="text/javascript">
+$(document).ready(function() {
+	$('[data-popup="vsbox"]').trigger('popup');
+});
+</script>
+{% endif %}

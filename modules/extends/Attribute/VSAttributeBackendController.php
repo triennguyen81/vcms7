@@ -305,17 +305,11 @@ class VSAttributeBackendController extends VSControllerBackend
                 if ($group) {
                     $this->modelGroup->edit($group->getId(), $data);
                     $this->modelGroup->addData($listAttributeIds, $group->getId());
-
-                    foreach ($listModules as $mod) {
-                        $this->modelGroup->addObject($mod, 0, $group->getId());
-                    }
+                    $this->modelGroup->addModules($listModules, $group->getId());
                 } else {
                     $attributeGroupId = $this->modelGroup->add($data);
                     $this->modelGroup->addData($listAttributeIds, $attributeGroupId);
-
-                    foreach ($listModules as $mod) {
-                        $this->modelGroup->addObject($mod, 0, $attributeGroupId);
-                    }
+                    $this->modelGroup->addModules($listModules, $attributeGroupId);
                 }
             } catch (VSException $e) {
                 $listErrors[] = $e->message();

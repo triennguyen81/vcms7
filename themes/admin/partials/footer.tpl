@@ -115,10 +115,18 @@ function unBlockPage()
 }
 
 $(document).ready(function() {
-    var windowHeight = $(window).height();
+    $('[data-popup="vsbox"]').on('popup', function(e) {
+        var windowHeight = $(window).height();
+
+        $(this).venobox({
+            frameheight: (windowHeight - 80) + 'px'
+        });
+    });
+    $('[data-popup="vsbox"]').trigger('popup');
+    /*var windowHeight = $(window).height();
 	var vsbox = $('[data-popup="vsbox"]').venobox({
         frameheight: (windowHeight - 80) + 'px'
-    });
+    });*/
 
 	//iCheck for checkbox and radio inputs
     $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({

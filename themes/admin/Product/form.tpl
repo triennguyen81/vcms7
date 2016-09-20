@@ -42,10 +42,10 @@
                     <li>
                         <a href="#product_content" data-toggle="tab">{% lang global_content = 'Nội dung' %}</a>
                     </li>
-                    {% if listAttributes is defined %}
-                    <li>
-                        <a href="#product_attributes" data-toggle="tab">{% lang global_attribute = 'Thuộc tính' %}</a>
-                    </li>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
+                        <li>
+                            <a href="#product_attributes" data-toggle="tab">{% lang global_attribute = 'Thuộc tính' %}</a>
+                        </li>
                     {% endif %}
                     <li>
                         <a href="#product_seo" data-toggle="tab">{% lang global_seo = 'SEO' %}</a>
@@ -73,13 +73,13 @@
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
-        $('#product_attributes').change(function() {
+        $('#select-product-attribute').change(function() {
             blockPage();
 
             var url = '{{ MODULE_URL }}changeAttributeSet';
             var group = $(this).val();
 
-            $.get(url,{ group: group })
+            $.get(url,{ set: group })
             .done(function(data) {
                 $("#list-product-attributes").html(data);
             })
