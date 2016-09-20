@@ -100,9 +100,11 @@
         <div class="box-body table-responsive no-padding">
             <table id="treetable" class="table table-hover">
                 <tr>
+                    <th>&nbsp;</th>
                     <th>ID</th>
                     <th>{% lang global_image = 'Hình ảnh' %}</th>
                     <th>{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</th>
+                    <th>{{ LANG.t(REQUEST.vs(0) ~ '_type', "Loại") }}</th>
                     {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                         <th>{% lang global_category = 'Danh mục' %}</th>
                     {% endif %}
@@ -131,6 +133,7 @@
                             {% endif %}
                         </td>
                         <td><a href="#" id="products_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                        <td>{{ row.getTypeName }}</td>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <td>
                                 {% for category in row.getParents %}

@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Class VSString
@@ -58,9 +57,18 @@ class VSString implements VSInterfaceLibrary
         return strtoupper($string);
     }
 
-    public static function currencyInput($string = "") {
-        $string = self::getLast($string," ");
-        return str_replace(",","",$string);
+    public static function cleanNumericInput($string = "") {
+        $string = str_replace(",","",$string);
+        $parts = explode(" ",$string);
+        $number = 0;
+        foreach($parts as $part) {
+            if(is_numeric($part)) {
+                $number = $part;
+                break;
+            }
+        }
+
+        return $number;
     }
 
     /**

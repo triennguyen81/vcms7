@@ -27,26 +27,35 @@ class VSProductEntity extends VSEntity
 
     public function __construct()
     {
-
     }
 
-    public function isInLabel($id)
-    {
-        if (in_array($id, $this->__labelIds)) {
-            return true;
-        }
-
-        return false;
+    public function specialFrom() {
+        return VSDatetime::parseOutputDate($this->getSpecialFrom());
     }
 
-    public function addLabels($labels = array())
-    {
-        if (!is_array($labels)) {
-            return;
-        }
+    public function specialTo() {
+        return VSDatetime::parseOutputDate($this->getSpecialTo());
+    }
 
-        $this->__labels   = array_merge($labels, $this->__labels);
-        $this->__labelIds = array_merge(array_keys($labels), $this->__labelIds);
+    public function newTo() {
+        return VSDatetime::parseOutputDate($this->getNewTo());
+    }
+
+    public function newFrom() {
+        return VSDatetime::parseOutputDate($this->getNewFrom());
+    }
+
+    // Just alias of getHasWeight
+    public function hasWeight() {
+        return self::getHasWeight();
+    }
+
+    public function getTypeName() {
+        $lang = VSLanguageBackend::getInstance();
+        $type = self::getType();
+        $typeName = $lang->t('product_type_'.$type,VSProductType::TYPE[self::getType()]);
+
+        return $typeName;
     }
 
     public function getSalesPrice()

@@ -33,6 +33,10 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    public function bundle() {
+        echo "aaa";
+    }
+
     /**
      * Check edit id
      * @return VSProductEntity product entity of edit id
@@ -155,6 +159,7 @@ class VSProductBackendController extends VSControllerBackend
             'categories' => $categories,
             'product'    => $product,
             'listFiles'  => $this->modelFile->getDataByListIds('product', $product->getId()),
+            'hasWeight'  => $product->hasWeight(),
         ), $product->getId());
     }
 
@@ -255,13 +260,32 @@ class VSProductBackendController extends VSControllerBackend
         }
 
         try {
-            $data['products_price'] = VSString::currencyInput($data['products_price']);
+            // Make clean decimal input number
+            $data['products_price'] = VSString::cleanNumericInput($data['products_price']);
+            $data['products_special_price'] = VSString::cleanNumericInput($data['products_special_price']);
+            $data['products_weight'] = VSString::cleanNumericInput($data['products_weight']);
+            $data['products_quantity'] = VSString::cleanNumericInput($data['products_quantity']);
+
+            // Converting date
+            $data['products_new_from'] = VSDatetime::parseInputDate($data['products_new_from']);
+            $data['products_new_to'] = VSDatetime::parseInputDate($data['products_new_to']);
+            $data['products_special_from'] = VSDatetime::parseInputDate($data['products_special_from']);
+            $data['products_special_to'] = VSDatetime::parseInputDate($data['products_special_to']);
 
             if ($product) {
                 $this->model->edit($product->getId(), $data);
                 $this->__saveAttribute($product->getId());
                 $this->__saveProductLink($product->getId());
             } else {
+                // Simple product has no weight must be converted to virtual product
+                if($data['products_type'] == VSProductType::SIMPLE
+                && $data['products_has_weight'] == 0)
+                    $data['products_type'] = VSProductType::VIRTUAL;
+                // Virtual product has weight must be converted to simple product
+                if($data['products_type'] == VSProductType::VIRTUAL
+                && $data['products_has_weight'] == 1)
+                    $data['products_type'] = VSProductType::SIMPLE;
+
                 $productId = $this->model->add($data);
                 $this->__saveAttribute($productId);
                 $this->__saveProductLink($productId);

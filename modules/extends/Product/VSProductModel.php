@@ -36,20 +36,7 @@ class VSProductModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity      = VSEntity::getInstance()->load($this);
-        $this->__labelModel = VSModel::getInstance()->load('Label');
     }
-
-    private function __addLabels($itemId, $labelIds)
-    {
-        try {
-            $this->__labelModel->setNoCommit();
-            $this->__labelModel->addLabels($this, $itemId, $labelIds);
-        } catch (VSException $e) {
-            $this->back();
-            throw $e;
-        }
-    }
-
     private function __getJoinOnObjects()
     {
         return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . $this->_primaryKey;
