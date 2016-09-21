@@ -23,30 +23,30 @@ trait VSAttributeTrait
     protected $_tableGroupObject       = TABLE_PREFIX . 'attributes_groups_objects';
     protected $_groupObjectFieldPrefix = 'attributes_groups_objects_';
 
-    public $typeText     = 1;
-    public $typeTextarea = 2;
-    public $typeRte      = 3;
-    public $typeList     = 4;
-    public $typeRadio    = 5;
-    public $typeCheckbox = 6;
-    public $typeColor    = 7;
-    public $typeImage    = 8;
-    public $typeDoc      = 9;
-    public $typeVideo    = 10;
+    public $typeText       = 1;
+    public $typeTextarea   = 5;
+    public $typeRte        = 10;
+    public $typeBoolean    = 15;
+    public $typeList       = 20;
+    public $typeColor      = 25;
+    public $typeImageLabel = 30;
+    public $typeImage      = 35;
+    public $typeDoc        = 45;
+    public $typeVideo      = 50;
 
     public function getListTypes()
     {
         return array(
-            $this->typeText     => 'text',
-            $this->typeTextarea => 'textarea',
-            $this->typeRte      => 'rte',
-            $this->typeList     => 'list',
-            $this->typeRadio    => 'radio',
-            $this->typeCheckbox => 'checkbox',
-            $this->typeColor    => 'color',
-            $this->typeImage    => 'image',
-            $this->typeDoc      => 'doc',
-            $this->typeVideo    => 'video',
+            $this->typeText       => 'text',
+            $this->typeTextarea   => 'textarea',
+            $this->typeRte        => 'rte',
+            $this->typeBoolean    => 'boolean',
+            $this->typeList       => 'list',
+            $this->typeColor      => 'color',
+            $this->typeImageLabel => 'image_label',
+            $this->typeImage      => 'image',
+            $this->typeDoc        => 'doc',
+            $this->typeVideo      => 'video',
         );
     }
 }

@@ -104,8 +104,12 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addForeignKey('item_id', 'id', 'attribute_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
             ->setVersion('1.1')
+            ->addTable('attributes')
+            ->addColumn('item_type')->setTinyInt(1)->defaultValue(0)->addComment('Kiểu dữ liệu của giá trị')
             ->addTable('attribute_groups')
             ->addColumn('parent_id')->setInt(11)->unsigned()->defaultValue(0)->addComment('ID của nhóm cha')
+            ->addTable('attribute_items')
+            ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự item thuộc tính, sắp xếp theo thứ tự giảm dần')
             ->addTable('attributes_objects')
             ->addColumn('attribute_id')->setInt(11)->notNull()->unsigned()
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến thuộc tính')

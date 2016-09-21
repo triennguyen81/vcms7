@@ -150,7 +150,17 @@
 {% if callByAjax is defined %}
 <script type="text/javascript">
 $(document).ready(function() {
-	$('[data-popup="vsbox"]').trigger('popup');
+	var windowHeight = $(window).height();
+
+    $('[data-popup="vsbox"]').venobox({
+        frameheight: (windowHeight - 80) + 'px'
+    });
+
+	//iCheck for checkbox and radio inputs
+    $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
+        checkboxClass: 'icheckbox_minimal-blue',
+        radioClass: 'iradio_minimal-blue'
+    });
 });
 </script>
 {% endif %}

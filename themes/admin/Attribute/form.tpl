@@ -52,7 +52,28 @@
                         {% endfor %}
                         </select>
                     </div>
-                    {% include 'Attribute/display.tpl' %}
+                    <div id="item-type" class="form-group"{{ listType[attribute.getType] not in ['list', 'image', 'color', 'image_label'] ? ' style="display:none"' }}>
+                        <label for="attributes_item_type">
+                            {% lang attribute_item_type = 'Kiểu hiển thị của các giá trị' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small>
+                        </label>
+                        <select name="attributes_item_type" id="attributes_item_type" class="form-control">
+                            <option value="0">
+                                {% lang attribute_type_radio = 'Danh sách chọn một' %}
+                            </option>
+                            <option value="1">
+                                {% lang attribute_type_checkbox = 'Danh sách chọn nhiều' %}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="attribute_intro">{% lang attribute_intro = 'Giới thiệu tóm tắt' %}</label>
+                        <textarea rows="3" class="form-control" name="attributes_intro">{{ attribute.getIntro }}</textarea>
+                    </div>
+                    {% if SETTING.s('attribute_show_image', 0) %}
+                        {% include 'File/data.tpl' %}
+                    {% endif %}
                     <div class="form-group">
                         <label>{% lang adminmenu_status = "Trạng thái" %}</label>
                         <div class="radio">
@@ -67,19 +88,87 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label for="attribute_intro">{% lang attribute_intro = 'Giới thiệu tóm tắt' %}</label>
-                        <textarea rows="3" class="form-control" name="attributes_intro">{{ attribute.getIntro }}</textarea>
-                    </div>
-                    {% if SETTING.s('attribute_show_image', 0) %}
-                        {% include 'File/data.tpl' %}
-                    {% endif %}
-                </div>
             </div><!-- .row -->
         </div><!-- .box-body -->
 	 	<div class="box-footer"></div><!-- .box-footer-->
 	</div><!-- .box-info -->
+
+    <div id="box-items" class="box"{{ listType[attribute.getType] in ['text', 'textarea', 'rte', 'boolean'] ? ' style="display:none"' }}>
+        <div class="box-header with-border">
+            <h3 class="box-title">
+                <strong>{% lang attribute_item_header = 'Danh sách các giá trị của thuộc tính' %}</strong>
+            </h3>
+        </div>
+        <div class="box-body table-responsive">
+            <table class="table table-hover">
+                <tr>
+                    {% if listType[attribute.getType] == 'image' %}
+                        <th style="width: 100px">{% lang attribute_item_image = 'Hình ảnh' %}</th>
+                    {% endif %}
+                    <th>{% lang attribute_item_title = 'Tiêu đề' %}</th>
+                    {% if listType[attribute.getType] in ['color', 'image'] %}
+                        <th>{% lang attribute_item_value = 'Giá trị' %}</th>
+                    {% endif %}
+                    <th>{% lang attribute_item_order = 'Thứ tự' %}</th>
+                    <th></th>
+                </tr>
+                {% for row in item %}
+                    <tr>
+                        {% if listType[attribute.getType] == 'image' %}
+                            <td>
+                                <div id="frm_attr_item_{{ row.getId }}" class="item-image">
+                                    {% if row.getValue %}
+                                        <div class="thumbnail">
+                                            <img src="{{ row.getValue }}" class="img-responsive">
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        {% endif %}
+                        <td>
+                            <input type="hidden" class="form-control" name="editing_item_id[]" value="{{ row.getId }}" />
+                            <input type="text" class="form-control" name="editing_item_title[]" value="{{ row.getTitle }}" />
+                        </td>
+                        {% if listType[attribute.getType] in ['color', 'image'] %}
+                            <td>
+                                {% if listType[attribute.getType] == 'color' %}
+                                    <p class="input-group attribute-colorpicker">
+                                        <input name="editing_item_value[]" type="text" class="form-control attribute_color" value="{{ row.getValue }}">
+                                        <span class="input-group-addon"><i></i></span>
+                                    </p><!-- .input-group -->
+                                {% endif %}
+                                {% if listType[attribute.getType] == 'image' %}
+                                    <div class="input-group">
+                                        <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control">
+                                        <span class="input-group-btn">
+                                            <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting=attr_item_{{ row.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+                                                <i class="fa fa-file"></i>
+                                            </a>
+                                        </span>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                        <td>
+                            <input type="text" class="form-control" name="editing_item_order[]" value="{{ row.getOrder }}" />
+                        </td>
+                        <td>
+                            <button class="btn btn-danger ajax_remove_item" data-item-id="{{ row.getId }}">
+                                {% lang attribute_item_delete = "Xóa" %}
+                            </button>
+                        </td>
+                    </div>
+                {% endfor %}
+                <tr>
+                    <td colspan="3">
+                        <button id="add-item" class="btn btn-default" type="button">
+                            {% lang attribute_item_add = 'Thêm giá trị' %}
+                        </button>
+                    </td>
+                </tr>
+            </table>
+        </div><!-- .box-body -->
+    </div><!-- .box -->
     </form>
 </div><!-- .col-md-12 -->
 {% endblock body %}
@@ -106,15 +195,56 @@ $(document).ready(function() {
 
     $(".changetype").change(function(){
         var id= $(this).val();
-        var html='<h4><a href="#" id="addItems" onclick="addItems()">{% lang attribute_add_value = 'Thêm giá trị' %}</a></h4><div id="list_items"><div class="form-group"><div class="input-group"><span class="input-group-btn"><a href="#" class="btn btn-danger remove_item"><i class="fa fa-close"></i></a></span><input type="text" class="form-control attribute_item" name="fieldlist_item[]" value="" /></div></div></div>';
+
+        if (id < 20) {
+            $('#box-items').hide();
+        } else {
+            $('#box-items').show();
+        }
+
+        if ($.inArray(id, ['20', '25', '35']) == -1) {
+            $('#item-type').hide();
+        } else {
+            $('#item-type').show();
+        }
+        /*var html='<h4><a href="#" id="addItems" onclick="addItems()">{% lang attribute_add_value = 'Thêm giá trị' %}</a></h4><div id="list_items"><div class="form-group"><div class="input-group"><span class="input-group-btn"><a href="#" class="btn btn-danger remove_item"><i class="fa fa-close"></i></a></span><input type="text" class="form-control attribute_item" name="fieldlist_item[]" value="" /></div></div></div>';
 
         if ($.inArray(id, ["4", "5", "6", "7", "8", "9", "10"]) == -1) {
             $('#item-attribute').hide();
         } else {
             $('#item-attribute').show();
             $('#item-attribute').html(html);
-        }
+        }*/
     });
+
+    $('#add-item').click(function(e) {
+        e.preventDefault();
+
+        var type = $(".changetype").val();
+        var pos = $(this).parent().parent();
+        var html_text = '<tr>'
+                      + '   <td>'
+                      + '       <div class="form-group">'
+                      + '           <input name="item_title[]" type="text" class="form-control"/>'
+                      + '       </div>'
+                      + '   </td>'
+                      + '   <td>'
+                      + '       <div class="form-group">'
+                      + '           <input name="item_order[]" type="text" class="form-control"/>'
+                      + '       </div>'
+                      + '   </td>'
+                      + '   <td>'
+                      + '       <div class="form-group">'
+                      + '           <button class="btn btn-danger">{% lang attribute_item_delete = "Xóa" %}</button>'
+                      + '       </div>'
+                      + '   </td>';
+
+        if ($.inArray(type, ['20', '21', '30']) == -1) {
+
+        } else {
+            pos.before(html_text);
+        }
+    })
 
     $('.ajax_remove_item').click(function(e){
         e.preventDefault();
