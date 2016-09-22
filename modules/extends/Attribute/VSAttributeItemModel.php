@@ -157,7 +157,7 @@ class VSAttributeItemModel extends VSModelBackend
         return $data;
     }
 
-    public function addData($list = array(), $orders = array(), $attributeId = 0)
+    public function addData($list = array(), $values = array(), $orders = array(), $attributeId = 0)
     {
         if (empty($list) || empty($attributeId)) {
             return;
@@ -168,20 +168,25 @@ class VSAttributeItemModel extends VSModelBackend
 
         $data = array(
             $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
+            $this->_fieldPrefix . 'value'        => '',
             $this->_fieldPrefix . 'order'        => 0,
         );
 
         $arrValues = $arrBind = array();
-        foreach ($list as $k => $value) {
-            if (!empty($value)) {
-                $data[$this->_fieldPrefix . 'title'] = $value;
+        foreach ($list as $k => $v) {
+            if (!empty($v)) {
+                $data[$this->_fieldPrefix . 'title'] = $v;
+
+                if (isset($values[$k]) && !empty($values[$k])) {
+                    $data[$this->_fieldPrefix . 'value'] = $values[$k];
+                }
 
                 if (isset($orders[$k]) && !empty($orders[$k])) {
                     $data[$this->_fieldPrefix . 'order'] = $orders[$k];
                 }
 
                 $arrValues = array_merge(array_values($data), $arrValues);
-                $arrBind[] = '(?,?,?)';
+                $arrBind[] = '(?,?,?,?)';
             }
         }
 

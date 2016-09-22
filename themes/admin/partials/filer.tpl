@@ -230,7 +230,7 @@ function showAttributeFiles(setting, img_url)
             if (imgThumb.length) {
                 imgThumb.attr('src', img_url);
             } else {
-                $('#' + setting).parent().before('<div class="thumbnail"><img src="' + img_url + '" class="img-responsive"></div>');
+                $('#frm_' + setting).html('<div class="thumbnail"><img src="' + img_url + '" class="img-responsive"></div>');
             }
         }
     } else {

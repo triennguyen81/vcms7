@@ -33,31 +33,32 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
-    public function postBundle() {
+    public function postBundle()
+    {
         $itemIds = $this->request->post('chkId');
-        $items = $this->model->getByIds($itemIds);
+        $items   = $this->model->getByIds($itemIds);
 
-        $this->view->render('Product/bundle.option',array(
-            'items' => $items
+        $this->view->render('Product/bundle.option', array(
+            'items' => $items,
         ));
     }
 
-    public function bundle() {
+    public function bundle()
+    {
         $dataFilter['type'] = array(VSProductType::SIMPLE, VSProductType::VIRTUAL);
-        $optionId = $this->request->vs(2);
+        $optionId           = $this->request->vs(2);
 
         try {
             $products = $this->model->getAll($dataFilter);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
         $this->view->make(array(
-            'products' => $products,
-            'paging'     => $this->model->getPagingElements(),
-            'listFiles'  => $this->modelFile->getRepresentative('product', array_keys($products)),
-            'optionId' => $optionId
+            'products'  => $products,
+            'paging'    => $this->model->getPagingElements(),
+            'listFiles' => $this->modelFile->getRepresentative('product', array_keys($products)),
+            'optionId'  => $optionId,
         ));
     }
 
@@ -170,7 +171,7 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
-    private function __editInitAttribute()
+    private function __editInitAttribute($product)
     {
         if (VSModule::checkInstall('Attribute')) {
             $attributeModel      = VSModel::getInstance()->load('Attribute');
@@ -194,7 +195,7 @@ class VSProductBackendController extends VSControllerBackend
         $product    = $this->__checkEditId();
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
-        $this->__editInitAttribute();
+        $this->__editInitAttribute($product);
 
         if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
             $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
@@ -308,16 +309,16 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             // Make clean decimal input number
-            $data['products_price'] = VSString::cleanNumericInput($data['products_price']);
+            $data['products_price']         = VSString::cleanNumericInput($data['products_price']);
             $data['products_special_price'] = VSString::cleanNumericInput($data['products_special_price']);
-            $data['products_weight'] = VSString::cleanNumericInput($data['products_weight']);
-            $data['products_quantity'] = VSString::cleanNumericInput($data['products_quantity']);
+            $data['products_weight']        = VSString::cleanNumericInput($data['products_weight']);
+            $data['products_quantity']      = VSString::cleanNumericInput($data['products_quantity']);
 
             // Converting date
-            $data['products_new_from'] = VSDatetime::parseInputDate($data['products_new_from']);
-            $data['products_new_to'] = VSDatetime::parseInputDate($data['products_new_to']);
+            $data['products_new_from']     = VSDatetime::parseInputDate($data['products_new_from']);
+            $data['products_new_to']       = VSDatetime::parseInputDate($data['products_new_to']);
             $data['products_special_from'] = VSDatetime::parseInputDate($data['products_special_from']);
-            $data['products_special_to'] = VSDatetime::parseInputDate($data['products_special_to']);
+            $data['products_special_to']   = VSDatetime::parseInputDate($data['products_special_to']);
 
             if ($product) {
                 $this->model->edit($product->getId(), $data);
@@ -325,13 +326,16 @@ class VSProductBackendController extends VSControllerBackend
                 $this->__saveProductLink($product->getId());
             } else {
                 // Simple product has no weight must be converted to virtual product
-                if($data['products_type'] == VSProductType::SIMPLE
-                && $data['products_has_weight'] == 0)
+                if ($data['products_type'] == VSProductType::SIMPLE
+                    && $data['products_has_weight'] == 0) {
                     $data['products_type'] = VSProductType::VIRTUAL;
+                }
+
                 // Virtual product has weight must be converted to simple product
-                if($data['products_type'] == VSProductType::VIRTUAL
-                && $data['products_has_weight'] == 1)
+                if ($data['products_type'] == VSProductType::VIRTUAL
+                    && $data['products_has_weight'] == 1) {
                     $data['products_type'] = VSProductType::SIMPLE;
+                }
 
                 $productId = $this->model->add($data);
                 $this->__saveAttribute($productId);

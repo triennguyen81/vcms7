@@ -42,16 +42,19 @@
                             <p class="help-block">{% lang attribute_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
                         </div>
                     {% endif %}
-                    <div class="form-group">
-                        <label for="attribute_title">{% lang attribute_title_type = 'Kiểu thuộc tính' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                        <select class="form-control changetype" name="attributes_type"{{ attribute.getId ? ' disabled="true"' }}>
-                        {% for key, value in listType %}
-                            <option value="{{ key }}"{{ attribute.getType == key ? ' selected="selected"' }}>
-                                {{ LANG.t('attribute_type_' ~ value, value) }}
-                            </option>
-                        {% endfor %}
-                        </select>
-                    </div>
+                    <input id="attribute-type" type="hidden" value="{{ attribute.getType }}">
+                    {% if not attribute.getId %}
+                        <div class="form-group">
+                            <label for="attribute_title">{% lang attribute_title_type = 'Kiểu thuộc tính' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                            <select class="form-control changetype" name="attributes_type"{{ attribute.getId ? ' disabled="true"' }}>
+                            {% for key, value in listType %}
+                                <option value="{{ key }}"{{ attribute.getType == key ? ' selected="selected"' }}>
+                                    {{ LANG.t('attribute_type_' ~ value, value) }}
+                                </option>
+                            {% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
                     <div id="item-type" class="form-group"{{ listType[attribute.getType] not in ['list', 'image', 'color', 'image_label'] ? ' style="display:none"' }}>
                         <label for="attributes_item_type">
                             {% lang attribute_item_type = 'Kiểu hiển thị của các giá trị' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small>
@@ -60,7 +63,7 @@
                             <option value="0">
                                 {% lang attribute_type_radio = 'Danh sách chọn một' %}
                             </option>
-                            <option value="1">
+                            <option value="1"{{ attribute.getItemType ? ' selected="selected"' }}>
                                 {% lang attribute_type_checkbox = 'Danh sách chọn nhiều' %}
                             </option>
                         </select>
@@ -141,7 +144,7 @@
                                     <div class="input-group">
                                         <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control">
                                         <span class="input-group-btn">
-                                            <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting=attr_item_{{ row.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+                                            <a href="{{ REQUEST.r }}file/index/&call-from=attribute&type=image&setting=attr_item_{{ row.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
                                                 <i class="fa fa-file"></i>
                                             </a>
                                         </span>
@@ -153,7 +156,7 @@
                             <input type="text" class="form-control" name="editing_item_order[]" value="{{ row.getOrder }}" />
                         </td>
                         <td>
-                            <button class="btn btn-danger ajax_remove_item" data-item-id="{{ row.getId }}">
+                            <button class="btn btn-danger ajax_remove_item" data-item-id="{{ row.getId }}" type="button">
                                 {% lang attribute_item_delete = "Xóa" %}
                             </button>
                         </td>
@@ -178,9 +181,9 @@
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/colorpicker/bootstrap-colorpicker.min.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
-$(document).ready(function() {
-    $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+var attributeId = 0;
 
+function initAttributeColorPicker() {
     $(".attribute-colorpicker").colorpicker({
         format: 'rgba'
     }).on('changeColor', function(e) {
@@ -188,10 +191,16 @@ $(document).ready(function() {
         var value = 'rgba(' + rgba.r + ',' + rgba.g + ',' + rgba.b + ',' + rgba.a + ')';
         changeAttributeItemValue($(e.target).find('.attribute_color'), value);
     });
+}
 
-    $('.attribute-img-item').on('change', function(){
+$(document).ready(function() {
+    $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+
+    initAttributeColorPicker();
+
+    /*$('.attribute-img-item').on('change', function(){
         changeAttributeItemValue($(this), $(this).val());
-    });
+    });*/
 
     $(".changetype").change(function(){
         var id= $(this).val();
@@ -220,14 +229,42 @@ $(document).ready(function() {
     $('#add-item').click(function(e) {
         e.preventDefault();
 
-        var type = $(".changetype").val();
+        var type = $("#attribute-type").val();
         var pos = $(this).parent().parent();
-        var html_text = '<tr>'
+        var color = image = showImage = '';
+
+        // type color
+        if (type == 25) {
+            color = '<td>'
+                  + '   <p class="input-group attribute-colorpicker">'
+                  + '       <input name="item_value[]" type="text" class="form-control attribute_color" value="">'
+                  + '       <span class="input-group-addon"><i></i></span>'
+                  + '   </p>'
+                  + '</td>';
+        }
+
+        // type image
+        if (type == 35) {
+            attributeId += 1;
+
+            showImage = '<td><div id="frm_new_attr_item_' + attributeId + '" class="item-image"></div>';
+
+            image = '<td><div class="input-group">'
+                  + '   <input name="item_value[]" id="new_attr_item_' + attributeId + '" type="text" value="{{ row.getValue }}" class="form-control">'
+                  + '   <span class="input-group-btn">'
+                  + '       <a href="{{ REQUEST.r }}file/index/&call-from=attribute&type=image&setting=new_attr_item_' + attributeId + '&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">'
+                  + '           <i class="fa fa-file"></i>'
+                  + '       </a>'
+                  + '   </span>'
+                  + '</div></td>';
+        }
+
+        var html_text = '<tr>' + showImage
                       + '   <td>'
                       + '       <div class="form-group">'
                       + '           <input name="item_title[]" type="text" class="form-control"/>'
                       + '       </div>'
-                      + '   </td>'
+                      + '   </td>' + color + image
                       + '   <td>'
                       + '       <div class="form-group">'
                       + '           <input name="item_order[]" type="text" class="form-control"/>'
@@ -235,14 +272,20 @@ $(document).ready(function() {
                       + '   </td>'
                       + '   <td>'
                       + '       <div class="form-group">'
-                      + '           <button class="btn btn-danger">{% lang attribute_item_delete = "Xóa" %}</button>'
+                      + '           <button class="btn btn-danger remove_item" type="button">{% lang attribute_item_delete = "Xóa" %}</button>'
                       + '       </div>'
                       + '   </td>';
 
-        if ($.inArray(type, ['20', '21', '30']) == -1) {
-
-        } else {
+        if (type >= 20) {
             pos.before(html_text);
+
+            if (type == 25) {
+                initAttributeColorPicker();
+            }
+
+            if (type == 35) {
+                initVSBox();
+            }
         }
     })
 
@@ -261,7 +304,7 @@ $(document).ready(function() {
 
         request.done(function(data) {
             if (data['error_msg'] == '') {
-                obj.parents('.form-group').remove();
+                obj.parents('tr').remove();
             } else {
                 notie.alert(3, data['error_msg'], 3);
             }
@@ -274,7 +317,7 @@ $(document).ready(function() {
         unBlockPage();
     });
 
-    $('#item-attribute').on('change','.attribute_item', function() {
+    /*$('#item-attribute').on('change','.attribute_item', function() {
         var obj = $(this);
         var itemId = obj.data('itemId');
         var title = obj.val();
@@ -316,10 +359,10 @@ $(document).ready(function() {
                 }, 5000);
             });
         }
-    });
+    });*/
 });
 
-function changeAttributeItemValue(obj, value){
+/*function changeAttributeItemValue(obj, value){
     var itemId = obj.data('itemId');
 
     if (itemId != undefined) {
@@ -367,10 +410,10 @@ function addItems(){
     $('<div class="form-group"><div class="input-group"><span class="input-group-btn"><a href="#" class="btn btn-danger remove_item"><i class="fa fa-close"></i></a></span><input type="text" class="form-control attribute_item" name="fieldlist_item[]" value="" /></div></div>').appendTo(listItems);
 
     return false;
-}
+}*/
 
 $(document).on('click', '.remove_item', function() {
-    $(this).parents('.form-group').remove();
+    $(this).parents('tr').remove();
     return false;
 });
 </script>

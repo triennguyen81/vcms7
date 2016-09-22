@@ -136,6 +136,7 @@ class VSAttributeBackendController extends VSControllerBackend
 
         if (empty($listErrors)) {
             $listItem      = $this->request->post('item_title');
+            $listItemValue = $this->request->post('item_value');
             $listItemOrder = $this->request->post('item_order');
             // $data[$this->model->getFieldPrefix() . 'value'] = $this->request->post('field');
             $data[$this->model->getFieldPrefix() . 'lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
@@ -159,10 +160,10 @@ class VSAttributeBackendController extends VSControllerBackend
                 $editingItemOrder = $this->request->post('editing_item_order');
 
                 $this->modelItem->updateData($editingItemId, $editingItemTitle, $editingItemValue, $editingItemOrder);
-                $this->modelItem->addData($listItem, $listItemOrder, $attribute->getId());
+                $this->modelItem->addData($listItem, $listItemValue, $listItemOrder, $attribute->getId());
                 $this->setMessage($this->lang->t('attribute_edit_success', "Sửa thuộc tính thành công!"));
             } else {
-                $this->modelItem->addData($listItem, $listItemOrder, $attributeId);
+                $this->modelItem->addData($listItem, $listItemValue, $listItemOrder, $attributeId);
                 $this->setMessage($this->lang->t('attribute_add_success', "Thêm thuộc tính mới thành công!"));
             }
 
