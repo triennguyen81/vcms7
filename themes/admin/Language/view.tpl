@@ -58,22 +58,16 @@ $(document).ready(function(){
 
         var itemid = $(this).data('id');
 
-        var request = $.ajax({
-            url: "{{ MODULE_URL }}deleteitem",
-            method: "POST",
-            data: { itemid: itemid }
-        });
-
-        request.done(function(data) {
+        $.get("{{ MODULE_URL }}deleteitem",{ itemid: itemid })
+        .done(function(data) {
             if (data.result == true) {
                 notie.alert(1, data.message, 3);
                 $('#tr-' + itemid).remove();
             } else {
                 notie.alert(3, data.message, 3);
             }
-        });
-
-        request.fail(function( jqXHR, textStatus ) {
+        })
+        .fail(function( jqXHR, textStatus ) {
             notie.alert(3, "Request failed: " + textStatus,3 );
         });
 

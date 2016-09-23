@@ -6,11 +6,25 @@
 class VSProductEntity extends VSEntity
 {
     private static $__instance     = null;
-    private $__labelIds            = array();
-    private $__labels              = array();
     private $__attributeItemIds    = null;
     private $__attributeValues     = null;
     private $__attributeItemValues = null;
+    private $__bundleOptions = array();
+
+    public function getBundleOptions() {
+        return $this->__bundleOptions;
+    }
+
+    public function addBundleOptions($options = array()) {
+        if($this->getType() != VSProductType::BUNDLE) {
+            throw new VSException(__METHOD__." - Only bundle product can add bundle options");
+        }
+
+        // Don't add if options is not array
+        if(!is_array($options)) return;
+
+        $this->__bundleOptions += $options;
+    }
 
     /**
      * GetInstance

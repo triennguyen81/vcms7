@@ -33,18 +33,81 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    public function deleteBundleOptionItem() {
+        $itemId = $this->request->get('itemid');
+        $data   = array(
+            'result'  => true,
+            'message' => '',
+        );
+
+        try {
+            $optionItemModel = VSModel::getInstance()->load($this->model,'BundleOptionItem');
+            $item = $optionItemModel->getItem($itemId);
+            $product = $this->model->getItem($item->getProductId());
+            $optionItemModel->remove($itemId);
+            $data['message'] = $this->lang->t('product_delete_option_item_success', 'Xoá sản phẩm thành công: ') . $product->getTitle();
+        } catch (VSException $e) {
+            $data['result']  = false;
+            $data['message'] = $e->message();
+        }
+
+        VSJson::response($data);
+    }
+
+    public function deleteBundleOption() {
+        $optionId = $this->request->get('optionid');
+        $data   = array(
+            'result'  => true,
+            'message' => '',
+        );
+
+        try {
+            $optionModel = VSModel::getInstance()->load($this->model,'BundleOption');
+            $option = $optionModel->getItem($optionId);
+            $optionModel->remove($optionId);
+            $data['message'] = $this->lang->t('product_delete_option_success', 'Xoá tuỳ chọn thành công: ') . $option->getTitle();
+        } catch (VSException $e) {
+            $data['result']  = false;
+            $data['message'] = $e->message();
+        }
+
+        VSJson::response($data);
+    }
+
     public function postBundle() {
         $itemIds = $this->request->post('chkId');
         $items = $this->model->getByIds($itemIds);
+        $optionId = $this->request->post('option_id');
+        $addType = $this->request->post('add_type');
+
+        // Add items to saved option
+        if($addType == 'edit') {
+            $optionItemModel = VSModel::getInstance()->load($this->model, 'BundleOptionItem');
+            $itemIds = $optionItemModel->addByProducts($optionId,$items);
+            $items = $optionItemModel->getByIds($itemIds);
+        }
 
         $this->view->render('Product/bundle.option',array(
-            'items' => $items
+            'items' => $items,
+            'optionId' => $optionId,
+            'ajax' => true,
+            'addType' => $addType
         ));
     }
 
     public function bundle() {
+        // Adding type
+        $addType = $this->request->vs(2);
+        // Product types filter
         $dataFilter['type'] = array(VSProductType::SIMPLE, VSProductType::VIRTUAL);
-        $optionId = $this->request->vs(2);
+        // Option id
+        $optionId = $this->request->vs(3);
+        if($addType == 'new') {
+            $dataFilter['ignore_ids'] = $this->request->get('option_item_'.$optionId);
+        }
+        else {
+            $dataFilter['ignore_ids'] = $this->request->get('option_item_saved_'.$optionId);
+        }
 
         try {
             $products = $this->model->getAll($dataFilter);
@@ -57,7 +120,8 @@ class VSProductBackendController extends VSControllerBackend
             'products' => $products,
             'paging'     => $this->model->getPagingElements(),
             'listFiles'  => $this->modelFile->getRepresentative('product', array_keys($products)),
-            'optionId' => $optionId
+            'optionId' => $optionId,
+            'addType' => $addType
         ));
     }
 
@@ -76,10 +140,7 @@ class VSProductBackendController extends VSControllerBackend
         try {
             $product = $this->model->getItem($id);
         } catch (VSException $e) {
-            VSDebug::logError($e->message());
-
-            $this->setErrors(sprintf($this->lang->t('products_edit_view_error', 'Không thể vào chế độ chỉnh sửa sản phẩm #%d'), $id));
-
+            $this->setErrors($e->message());
             VSRedirect::to('product');
         }
 
@@ -184,6 +245,7 @@ class VSProductBackendController extends VSControllerBackend
             'product'    => $product,
             'listFiles'  => $this->modelFile->getDataByListIds('product', $product->getId()),
             'hasWeight'  => $product->hasWeight(),
+            'productType' => $product->getType(),
         ), $product->getId());
     }
 
@@ -244,6 +306,60 @@ class VSProductBackendController extends VSControllerBackend
         }
     }
 
+    public function postUpdateBundleItemOrder() {
+        $optionItemModel = VSModel::getInstance()->load($this->model,'BundleOptionItem');
+
+        $id = $this->request->post('id');
+        $order = $this->request->post('order');
+
+        try {
+            $optionItemModel->updateOrder($id,$order);
+            VSJson::response(array('status' => 'success'));
+        }
+        catch(VSException $e) {
+            VSJson::response(array(
+                'msg'    => $e->message(),
+                'status' => 'error',
+            ));
+        }
+    }
+
+    public function postUpdateBundleOptionItem() {
+        $optionItemModel = VSModel::getInstance()->load($this->model,'BundleOptionItem');
+
+        $id    = $this->request->post('pk');
+        $name  = $this->request->post('name');
+        $value = $this->request->post('value');
+
+        try {
+            $newValue = $optionItemModel->updateField($id, $name, $value);
+            VSJson::response(array('value' => $newValue));
+        } catch (VSException $e) {
+            VSJson::response(array(
+                'msg'    => $e->message(),
+                'status' => 'error',
+            ));
+        }
+    }
+
+    public function postUpdateBundleOptionField() {
+        $optionModel = VSModel::getInstance()->load($this->model,'BundleOption');
+
+        $id    = $this->request->post('pk');
+        $name  = $this->request->post('name');
+        $value = $this->request->post('value');
+
+        try {
+            $newValue = $optionModel->updateField($id, $name, $value);
+            VSJson::response(array('value' => $newValue));
+        } catch (VSException $e) {
+            VSJson::response(array(
+                'msg'    => $e->message(),
+                'status' => 'error',
+            ));
+        }
+    }
+
     public function postSave()
     {
         $product     = $this->__checkEditId();
@@ -275,7 +391,7 @@ class VSProductBackendController extends VSControllerBackend
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('Product/form', array(
+            $this->view->renderWithFile('Product/form', array(
                 'product'    => $this->model->getEntity($this->request->post()),
                 'categories' => $categories,
                 'listFiles'  => $listFiles,
@@ -301,22 +417,13 @@ class VSProductBackendController extends VSControllerBackend
                 $this->__saveAttribute($product->getId());
                 $this->__saveProductLink($product->getId());
             } else {
-                // Simple product has no weight must be converted to virtual product
-                if($data['products_type'] == VSProductType::SIMPLE
-                && $data['products_has_weight'] == 0)
-                    $data['products_type'] = VSProductType::VIRTUAL;
-                // Virtual product has weight must be converted to simple product
-                if($data['products_type'] == VSProductType::VIRTUAL
-                && $data['products_has_weight'] == 1)
-                    $data['products_type'] = VSProductType::SIMPLE;
-
                 $productId = $this->model->add($data);
                 $this->__saveAttribute($productId);
                 $this->__saveProductLink($productId);
             }
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->make(array(
+            $this->view->renderWithFile('Product/form',array(
                 'product'    => $this->model->getEntity($this->request->post()),
                 'categories' => $categories,
                 'listFiles'  => $listFiles,

@@ -69,7 +69,10 @@ class VSModelBackend extends VSModel
 
         if (!$itemId) {
             $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng", 'global_insert_item_error');
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình thêm dữ liệu cho đối tượng: %s",
+                'global_insert_item_error', get_class($this)
+            );
         }
 
         $this->_entity->setId($itemId);
@@ -118,7 +121,7 @@ class VSModelBackend extends VSModel
         $item    = $this->getEntity($data);
 
         $this->start();
-        $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
+        $result = $this->update($item->getMappingData(), array($this->_primaryKey => intval($itemId)));
         if ($result === false) {
             $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');

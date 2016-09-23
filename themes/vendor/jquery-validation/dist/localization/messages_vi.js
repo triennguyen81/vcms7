@@ -11,7 +11,7 @@
  * Locale: VI (Vietnamese; Tiếng Việt)
  */
 $.extend($.validator.messages, {
-	required: "Hãy nhập.",
+	required: "Vui lòng nhập ô này.",
 	remote: "Hãy sửa cho đúng.",
 	email: "Hãy nhập email.",
 	url: "Hãy nhập URL.",

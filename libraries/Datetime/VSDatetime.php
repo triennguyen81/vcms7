@@ -85,9 +85,14 @@ class VSDatetime
     }
 
     public static function parseOutputDate($dateString = "") {
-        $dt = self::createFromFormat("Y-m-d H:i:s",$dateString);
-        $timestamp = $dt->getTimeStamp();
-        if(empty($timestamp)) return '';
+        try {
+            $dt = self::createFromFormat("Y-m-d H:i:s",$dateString);
+            $timestamp = $dt->getTimeStamp();
+            if(empty($timestamp)) return '';
+        }
+        catch(Exception $e) {
+            return '';
+        }
 
         return date(VSSetting::s('datetime_date_input_format','d/m/Y'),$timestamp);
     }

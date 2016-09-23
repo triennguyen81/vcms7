@@ -39,6 +39,66 @@ class VSProductModel extends VSModelBackend
         return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . $this->_primaryKey;
     }
 
+    private function __addNewBundleOptions($itemId, $data = array()) {
+        if(!empty($data['option_new'])) { // Just process this when there is new option
+            // Loading bundle models
+            $bundleOptionModel = VSModel::getInstance()->load($this,'BundleOption');
+            $bundleOptionModel->setNoCommit();
+            $bundleOptionItemModel = VSModel::getInstance()->load($this,'BundleOptionItem');
+            $bundleOptionItemModel->setNoCommit();
+
+            $bundleOptionPrefix = "product_bundle_options_";
+            $bundleOptionItemPrefix = "product_bundle_items_";
+
+            foreach($data['option_new'] as $optionNewId) {
+                $optionData[$bundleOptionPrefix.'product_id'] = $itemId;
+
+                // Ignore adding option if title is empty
+                if(empty($data['option_new_title_'.$optionNewId])) continue;
+                // Ignore adding option if bundle items is empty
+                if(empty($data['option_item_'.$optionNewId])) continue;
+
+                $optionData[$bundleOptionPrefix.'title'] = $data['option_new_title_'.$optionNewId];
+                $optionData[$bundleOptionPrefix.'input_type'] = $data['option_new_input_type_'.$optionNewId];
+
+                if(isset($data['option_new_require_'.$optionNewId])
+                && $data['option_new_require_'.$optionNewId] == "on") {
+                    $optionData[$bundleOptionPrefix.'required'] = 1;
+                }
+                else $optionData[$bundleOptionPrefix.'required'] = 0;
+
+                if(isset($data['option_new_'.$optionNewId.'_default_item_id'])) {
+                    $optionData[$bundleOptionPrefix.'default_id'] = $data['option_new_'.$optionNewId.'_default_item_id'];
+                }
+
+                $optionId = $bundleOptionModel->add($optionData);
+
+                // Add bundle items to option
+                $productIds = array();
+                $itemOrder = 0;
+                foreach($data['option_item_'.$optionNewId] as $optionItemId) {
+                    // Ignore duplicate product in option items
+                    if(in_array($optionItemId,$productIds)) continue;
+                    $itemData[$bundleOptionItemPrefix.'option_id'] = $optionId;
+                    $itemData[$bundleOptionItemPrefix.'product_id'] = $optionItemId;
+                    $itemData[$bundleOptionItemPrefix.'default_quantity'] = $data['option_item_'.$optionId.'_'.$optionItemId.'default_quantity'];
+
+                    if(isset($data['option_item_'.$optionId.'_'.$optionItemId.'user_define'])
+                    && $data['option_item_'.$optionId.'_'.$optionItemId.'user_define'] == "on") {
+                        $itemData[$bundleOptionItemPrefix.'user_define'] = 1;
+                    }
+                    else $itemData[$bundleOptionItemPrefix.'user_define'] = 0;
+
+                    $itemData[$bundleOptionItemPrefix.'order'] = $itemOrder;
+
+                    $bundleOptionItemModel->add($itemData);
+                    $productIds[] = $optionItemId;
+                    $itemOrder++;
+                }
+            }
+        }
+    }
+
     public function add($data = array())
     {
         // Beginning transaction
@@ -46,8 +106,22 @@ class VSProductModel extends VSModelBackend
         parent::setNoCommit();
 
         $data[$this->_fieldPrefix . 'lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        // Simple product has no weight must be converted to virtual product
+        if($data[$this->_fieldPrefix.'type'] == VSProductType::SIMPLE
+        && $data[$this->_fieldPrefix.'has_weight'] == 0)
+            $data[$this->_fieldPrefix.'type'] = VSProductType::VIRTUAL;
+        // Virtual product has weight must be converted to simple product
+        if($data[$this->_fieldPrefix.'type'] == VSProductType::VIRTUAL
+        && $data[$this->_fieldPrefix.'has_weight'] == 1)
+            $data[$this->_fieldPrefix.'type'] = VSProductType::SIMPLE;
 
         $itemId = parent::add($data);
+
+        // Bundle product processing
+        if($data[$this->_fieldPrefix.'type'] == VSProductType::BUNDLE) {
+            // Add new bundle options & their items
+            $this->__addNewBundleOptions($itemId, $data);
+        }
 
         $this->end();
 
@@ -60,7 +134,16 @@ class VSProductModel extends VSModelBackend
         $this->start();
         parent::setNoCommit();
 
+        $product = $this->getItem($id);
+        // Don't update product type while editing
+        unset($data[$this->_fieldPrefix.'type']);
         parent::edit($id, $data);
+
+        // Bundle product processing
+        if($product->getType() == VSProductType::BUNDLE) {
+            // Add new bundle options & their items
+            $this->__addNewBundleOptions($id,$data);
+        }
 
         $this->end();
 
@@ -293,6 +376,12 @@ class VSProductModel extends VSModelBackend
     {
         $item   = parent::getItem($id, $reload);
 
+        if($item->getType() == VSProductType::BUNDLE) {
+            // Loading bundle models
+            $bundleOptionModel = VSModel::getInstance()->load($this,'BundleOption');
+            $item->addBundleOptions($bundleOptionModel->getByProductId($item->getId()));
+        }
+
         return $item;
     }
 
@@ -321,6 +410,10 @@ class VSProductModel extends VSModelBackend
 
         if(isset($dataFilter['type']) && !empty($dataFilter['type'])) {
             $sql .= "AND ".$this->_fieldPrefix."type IN (".implode(",", $dataFilter['type']).")";
+        }
+
+        if(isset($dataFilter['ignore_ids']) && !empty($dataFilter['ignore_ids'])) {
+            $sql .= "AND ".$this->_primaryKey." NOT IN(".implode(",", $dataFilter['ignore_ids']).")";
         }
 
         /**

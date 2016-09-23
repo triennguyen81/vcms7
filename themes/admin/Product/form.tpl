@@ -75,17 +75,29 @@
 </div><!-- .col-md-12 -->
 {% endblock body %}
 {% block custom_js %}
+{% if productType == 5 or product.getType == 5 %}
+    {% include 'Product/bundle.js.tpl' %}
+    {% include 'partials/ajax.model.tpl' %}
+{% endif %}
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
-{% if productType == 5 or product.getType == 5 %}
-    {% include 'Product/js.bundle.tpl' %}
-    {% include 'partials/ajax.model.tpl' %}
-{% endif %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 jQuery(function ($) {
     $(document).ready(function() {
+        // Make sku auto input
+        var triggerSkuInput = false;
+        $('#products_title').keydown(function(){
+            if(triggerSkuInput === false) {
+                $('#products_sku').val($(this).val());
+            }
+        });
+        // If sku has been modified, remove auto input from title
+        $('#products_sku').keydown(function(){
+            triggerSkuInput = true;
+        });
+
         $('#has-weight').change(function(){
             if($(this).val()==0) {
                 $('#weight').prop('disabled',true);
@@ -97,6 +109,9 @@ jQuery(function ($) {
         $("#frm").validate({
             rules: {
                 products_title: {
+                    required: true
+                },
+                products_sku: {
                     required: true
                 },
                 products_slug: {
