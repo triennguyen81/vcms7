@@ -257,8 +257,8 @@ class VSAttributeGroupModel extends VSModelBackend
 
     public function addModules($listModules = '', $groupId = 0)
     {
-        if (empty($listModules) || empty($groupId)) {
-            VSDebug::logError('Add attribute set module error: some parameter is empty');
+        if (empty($groupId)) {
+            VSDebug::logError('Add attribute set module error: group id is empty');
             return false;
         }
 
@@ -273,16 +273,18 @@ class VSAttributeGroupModel extends VSModelBackend
             $this->_tableObjectsName
         );
 
-        $data = array(
-            $this->_objectsFieldPrefix . 'object_type' => '',
-            $this->_objectsFieldPrefix . 'object_id'   => 0,
-            $this->_objectsFieldPrefix . 'group_id'    => $groupId,
-        );
+        if (!empty($listModules)) {
+            $data = array(
+                $this->_objectsFieldPrefix . 'object_type' => '',
+                $this->_objectsFieldPrefix . 'object_id'   => 0,
+                $this->_objectsFieldPrefix . 'group_id'    => $groupId,
+            );
 
-        foreach ($listModules as $mod) {
-            $data[$this->_objectsFieldPrefix . 'object_type'] = $mod;
+            foreach ($listModules as $mod) {
+                $data[$this->_objectsFieldPrefix . 'object_type'] = $mod;
 
-            $this->insert($data, $this->_tableObjectsName);
+                $this->insert($data, $this->_tableObjectsName);
+            }
         }
     }
 }
