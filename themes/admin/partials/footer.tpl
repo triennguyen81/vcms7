@@ -1,30 +1,30 @@
-<!-- jQuery 2.1.4 -->
-<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
-<!-- Bootstrap 3.3.5 -->
-<script src="{{ VENDOR_THEME_URL }}AdminLTE/bootstrap/js/bootstrap.min.js"></script>
-<!-- Select2 -->
+<!-- jQuery 3.1.1 -->
+<script src="{{ VENDOR_THEME_URL }}jquery/jquery-3.1.1.min.js"></script>
+<!-- Bootstrap 3.3.6 -->
+<script src="{{ VENDOR_THEME_URL }}bootstrap/js/bootstrap.min.js"></script>
+<!-- Select2 4.0.3 -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/select2/select2.full.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/select2/i18n/vi.js"></script>
-<!-- SlimScroll -->
+<!-- SlimScroll 1.3.8 -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/slimScroll/jquery.slimscroll.min.js"></script>
 <!-- iCheck 1.0.1 -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/iCheck/icheck.min.js"></script>
 <!-- FastClick -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/fastclick/fastclick.js"></script>
-<!-- InputMask -->
+<!-- InputMask 3.3.4-15 -->
 <script src="{{ VENDOR_THEME_URL }}jquery.inputmask/dist/min/jquery.inputmask.bundle.min.js"></script>
 <script type="text/javascript">
     $(document).ready(function(){
       $(":input").inputmask();
     });
 </script>
-<!-- JqueryValidation -->
+<!-- JqueryValidation 1.15.1 -->
 <script src="{{ VENDOR_THEME_URL }}jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}jquery-validation/dist/additional-methods.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}jquery-validation/dist/localization/messages_vi.min.js"></script>
-<!-- Sisyphus -->
+<!-- Sisyphus 1.1.3 -->
 <script src="{{ VENDOR_THEME_URL }}sisyphus/sisyphus.min.js"></script>
-<!-- Sweetalert -->
+<!-- Sweetalert 1.1.3 -->
 <script src="{{ VENDOR_THEME_URL }}sweetalert/dist/sweetalert.min.js"></script>
 <!-- Notie -->
 <script src="{{ VENDOR_THEME_URL }}notie.js/notie.js"></script>
@@ -32,6 +32,7 @@
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/dist/js/app.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}blockui/jquery.blockUI.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap3-lightbox/ekko-lightbox.min.js"></script>
+<!-- Venobox 1.6.0 -->
 <script src="{{ VENDOR_THEME_URL }}venobox/venobox.min.js" type="text/javascript"></script>
 
 <!-- Global js -->
