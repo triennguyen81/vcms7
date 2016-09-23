@@ -23,78 +23,57 @@
 		<textarea name="attribute_{{ attr.getId }}" class="form-control vcms-rte">{{ listAttributeValues[attr.getId] }}</textarea>
 	{% endif %}
 
-	{% if listAttributeTypes[attr.getType] == 'list' %}
+	{% if listAttributeTypes[attr.getType] == 'boolean' %}
 		<select name="attribute_{{ attr.getId }}[]" class="form-control">
+			<option value="0">{% lang global_no = 'Không' %}</option>
+			<option value="1"{{ listAttributeValues[attr.getId] ? ' selected="selected"' }}>
+				{% lang global_yes = 'Có' %}
+			</option>
+		</select>
+	{% endif %}
+
+	{% if listAttributeTypes[attr.getType] in ['list', 'image', 'color'] %}
+		<select name="attribute_{{ attr.getId }}[]" class="form-control vsselect" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 		{% for item in attr.getListItems %}
-			<option value="{{ item.getId }}"{{ item.getId in listAttributeItems ? ' selected="selected"' }}>
+			<option value="{{ item.getId }}"{{ item.getId in listAttributeItems ? ' selected="selected"' }} data-id="{{ item.getValue }}">
 				{{ item.getTitle }}
 			</option>
 		{% endfor %}
 		</select>
 	{% endif %}
 
-	{% if listAttributeTypes[attr.getType] == 'radio' %}
+	{# if listAttributeTypes[attr.getType] == 'color' %}
+		{% set type = attr.getItemType ? 'checkbox' : 'radio' %}
 		{% for item in attr.getListItems %}
-			<div class="radio"{{ loop.first ? ' style="margin-top:0"' }}>
+			<div class="{{ type }}"{{ loop.first ? ' style="margin-top:0"' }}>
 	            <label class="no-padding">
-	                <input type="radio" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in listAttributeItems ? ' checked="checked"' }} />
-	                {{ item.getTitle }}
-	            </label>
-	        </div>
-        {% endfor %}
-	{% endif %}
-
-	{% if listAttributeTypes[attr.getType] == 'checkbox' %}
-		{% for item in attr.getListItems %}
-			<div class="checkbox"{{ loop.first ? ' style="margin-top:0"' }}>
-	            <label class="no-padding">
-	                <input type="checkbox" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in listAttributeItems ? ' checked="checked"' }} />
-	                {{ item.getTitle }}
-	            </label>
-	        </div>
-        {% endfor %}
-	{% endif %}
-
-	{% if listAttributeTypes[attr.getType] == 'color' %}
-		{% for item in attr.getListItems %}
-			<div class="checkbox"{{ loop.first ? ' style="margin-top:0"' }}>
-	            <label class="no-padding">
-	                <input type="checkbox" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in listAttributeItems ? ' checked="checked"' }} />
+	                <input type="{{ type }}" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in listAttributeItems ? ' checked="checked"' }} />
 	                <span class="badge" style="background:{{ item.getValue }}">&nbsp;</span>
 	                {{ item.getTitle }}
 	            </label>
 	        </div>
 	    {% endfor %}
-	{% endif %}
+	{% endif #}
 
-	{% if listAttributeTypes[attr.getType] == 'image' %}
+	{% if listAttributeTypes[attr.getType] == 'image_label' %}
 		{% for item in attr.getListItems %}
-			{% if item.getValue is empty %}
-				<div class="item-image">
-					{% if listAttributeItemValues[item.getId] %}
-		                <div class="thumbnail">
-		                    <img src="{{ listAttributeItemValues[item.getId] }}" class="img-responsive">
-		                </div>
-		            {% endif %}
-			        <div class="input-group">
-			        	<span class="input-group-addon">{{ item.getTitle }}</span>
-		                <input id="attr_item_{{ item.getId }}" type="text" name="attribute_item_{{ item.getId }}" value="{{ listAttributeItemValues[item.getId] }}" class="form-control">
-		                <span class="input-group-btn">
-		                    <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting=attr_item_{{ item.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
-		                        <i class="fa fa-file"></i>
-		                    </a>
-		                </span>
-		            </div>
-		        </div>
-		        <input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
-			{% else %}
-				<div class="checkbox"{{ loop.first ? ' style="margin-top:0"' }}>
-		            <label class="no-padding">
-		                <input type="checkbox" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in listAttributeItems ? ' checked="checked"' }} />
-		                {{ item.getTitle }}
-		            </label>
-		        </div>
-			{% endif %}
+			<div class="item-image">
+				{% if listAttributeItemValues[item.getId] %}
+	                <div class="thumbnail">
+	                    <img src="{{ listAttributeItemValues[item.getId] }}" class="img-responsive">
+	                </div>
+	            {% endif %}
+		        <div class="input-group">
+		        	<span class="input-group-addon">{{ item.getTitle }}</span>
+	                <input id="attr_item_{{ item.getId }}" type="text" name="attribute_item_{{ item.getId }}" value="{{ listAttributeItemValues[item.getId] }}" class="form-control">
+	                <span class="input-group-btn">
+	                    <a href="{{ REQUEST.r }}file/index/&call-from=setting&type=image&setting=attr_item_{{ item.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
+	                        <i class="fa fa-file"></i>
+	                    </a>
+	                </span>
+	            </div>
+	        </div>
+	        <input type="hidden" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}">
         {% endfor %}
 	{% endif %}
 
@@ -146,3 +125,12 @@
 {% endfor %}
 </div>
 <input type="hidden" name="attribute_group_selected" value="{{ attributeGroupSelected }}">
+
+{% if callByAjax is defined %}
+<script type="text/javascript">
+$(document).ready(function() {
+	initVSBox();
+	initVSCheck();
+});
+</script>
+{% endif %}

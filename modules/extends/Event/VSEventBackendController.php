@@ -230,10 +230,19 @@ class VSEventBackendController extends VSControllerBackend
 
         echo $html;exit;
     }
-    public function creatCodeN(){
+    public function postCreatCodeN(){
+        $listId=$this->request->post()['list_products'];
+        $codes=array();
+        $listProduct=array();
+        foreach ($listId as $key => $value) {
+            $codes[$value]=VSString::randomText(6);
+            $listProduct[$value]=$this->modelProduct->getItem(3);
+        }
+        VSSession::set('codesEventN',$codes);
         echo "<pre>";
-        print_r($this->request->post());
+        print_r($listProduct);
         echo "</pre>";
         exit;
+        
     }
 }

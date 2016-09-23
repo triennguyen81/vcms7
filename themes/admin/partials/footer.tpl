@@ -99,21 +99,31 @@ function unBlockPage()
     $.unblockUI();
 }
 
-$(document).ready(function() {
+function initVSBox() {
     var windowHeight = $(window).height();
-	var vsbox = $('[data-popup="vsbox"]').venobox({
+    var vsbox = $('[data-popup="vsbox"]').venobox({
         frameheight: (windowHeight - 80) + 'px'
     });
+}
 
-	//iCheck for checkbox and radio inputs
+function initVSCheck() {
+    //iCheck for checkbox and radio inputs
     $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
         checkboxClass: 'icheckbox_minimal-blue',
         radioClass: 'iradio_minimal-blue'
     });
+}
 
-    $(".select2").select2({
+function initVSSelect() {
+    $(".select2,.vsselect").select2({
         language: 'vi'
     });
+}
+
+$(document).ready(function() {
+    initVSBox();
+	initVSCheck();
+    initVSSelect();
 });
 
 $(document).delegate('*[data-toggle="lightbox"]', 'click', function(event) {

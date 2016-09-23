@@ -43,9 +43,13 @@ class VSAttributeItemModel extends VSModelBackend
             return array();
         }
 
-        $list = $this->get(array(), array(
-            $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
-        ));
+        $list = $this->get(
+            array(),
+            array(
+                $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
+            ),
+            'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC'
+        );
         $data = array();
 
         foreach ($list as $v) {
@@ -153,7 +157,7 @@ class VSAttributeItemModel extends VSModelBackend
         return $data;
     }
 
-    public function addData($list = array(), $attributeId)
+    public function addData($list = array(), $values = array(), $orders = array(), $attributeId = 0)
     {
         if (empty($list) || empty($attributeId)) {
             return;
@@ -164,14 +168,26 @@ class VSAttributeItemModel extends VSModelBackend
 
         $data = array(
             $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
+            $this->_fieldPrefix . 'value'        => '',
+            $this->_fieldPrefix . 'order'        => 0,
         );
 
         $arrValues = $arrBind = array();
-        foreach ($list as $value) {
-            $data[$this->_fieldPrefix . 'title'] = $value;
+        foreach ($list as $k => $v) {
+            if (!empty($v)) {
+                $data[$this->_fieldPrefix . 'title'] = $v;
 
-            $arrValues = array_merge(array_values($data), $arrValues);
-            $arrBind[] = '(?,?)';
+                if (isset($values[$k]) && !empty($values[$k])) {
+                    $data[$this->_fieldPrefix . 'value'] = $values[$k];
+                }
+
+                if (isset($orders[$k]) && !empty($orders[$k])) {
+                    $data[$this->_fieldPrefix . 'order'] = $orders[$k];
+                }
+
+                $arrValues = array_merge(array_values($data), $arrValues);
+                $arrBind[] = '(?,?,?,?)';
+            }
         }
 
         $insertSql = 'INSERT INTO `' . $this->_tableName . '` ' .
@@ -187,6 +203,43 @@ class VSAttributeItemModel extends VSModelBackend
         $this->end();
 
         return true;
+    }
+
+    /**
+     * update items data
+     * @param  array  $ids    list id of items
+     * @param  array  $titles list title of items need update
+     * @param  array  $orders list order of items need update
+     * @return void
+     */
+    public function updateData($ids = array(), $titles = array(), $values = array(), $orders = array())
+    {
+        if (empty($ids) || empty($titles)) {
+            return;
+        }
+
+        foreach ($ids as $k => $id) {
+            $data = array();
+
+            if (isset($titles[$k])) {
+                $data[$this->_fieldPrefix . 'title'] = $titles[$k];
+            }
+
+            if (isset($values[$k])) {
+                $data[$this->_fieldPrefix . 'value'] = $values[$k];
+            }
+
+            if (isset($orders[$k])) {
+                $data[$this->_fieldPrefix . 'order'] = $orders[$k];
+            }
+
+            if (!empty($data)) {
+                $this->update(
+                    $data,
+                    array($this->_primaryKey => $id)
+                );
+            }
+        }
     }
 
     /**

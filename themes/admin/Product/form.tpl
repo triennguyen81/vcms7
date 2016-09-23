@@ -84,84 +84,97 @@
 {% include 'partials/daterange.picker.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
-jQuery(function ($) {
-    $(document).ready(function() {
-        // Make sku auto input
-        var triggerSkuInput = false;
-        $('#products_title').keydown(function(){
-            if(triggerSkuInput === false) {
-                $('#products_sku').val($(this).val());
-            }
-        });
-        // If sku has been modified, remove auto input from title
-        $('#products_sku').keydown(function(){
-            triggerSkuInput = true;
-        });
+$(document).ready(function() {
+    $('#select-product-attribute').change(function() {
+        blockPage();
 
-        $('#has-weight').change(function(){
-            if($(this).val()==0) {
-                $('#weight').prop('disabled',true);
-            }
-            else {
-                $('#weight').prop('disabled',false);
-            }
+        var url = '{{ MODULE_URL }}changeAttributeSet';
+        var group = $(this).val();
+
+        $.get(url,{ set: group })
+        .done(function(data) {
+            $("#list-product-attributes").html(data);
+        })
+        .fail(function( jqXHR, textStatus ) {
+            notie.alert(3, "Request failed: " + textStatus,3 );
         });
-        $("#frm").validate({
-            rules: {
-                products_title: {
-                    required: true
-                },
-                products_sku: {
-                    required: true
-                },
-                products_slug: {
-                    required: true
-                },
-                products_categories_id: {
-                    required: true
-                }
-            }
-        });
-
-        $("#sticker").sticky({topSpacing: 60, zIndex: 999});
-
-        {% if SETTING.s(REQUEST.vs(0) ~ '_link_to_product', 0) %}
-            $('#list_products').select2({
-                language: 'vi',
-                ajax: {
-                    url: "{{ REQUEST.r ~ REQUEST.vs(0) }}/searchByTitle",
-                    dataType: 'json',
-                    delay: 500,
-                    tags: true,
-                    data: function (params) {
-                        return {
-                            kw: params.term, // search term
-                            page: params.page
-                        };
-                    },
-                    processResults: function (data, params) {
-                        // parse the results into the format expected by Select2
-                        // since we are using custom formatting functions we do not need to
-                        // alter the remote JSON data, except to indicate that infinite
-                        // scrolling can be used
-                        params.page = params.page || 1;
-
-                        return {
-                            results: data,
-                            pagination: {
-                                more: (params.page * 30) < data.total_count
-                            }
-                        };
-                    },
-                    cache: true
-                },
-                escapeMarkup: function (markup) { return markup; }, // let our custom formatter work
-                minimumInputLength: 1,
-                templateResult: formatProduct, // omitted for brevity, see the source of this page
-                templateSelection: formatProductSelection // omitted for brevity, see the source of this page
-            });
-        {% endif %}
+        unBlockPage();
     });
+    // Make sku auto input
+    var triggerSkuInput = false;
+    $('#products_title').keydown(function(){
+        if(triggerSkuInput === false) {
+            $('#products_sku').val($(this).val());
+        }
+    });
+    // If sku has been modified, remove auto input from title
+    $('#products_sku').keydown(function(){
+        triggerSkuInput = true;
+    });
+
+    $('#has-weight').change(function(){
+        if($(this).val()==0) {
+            $('#weight').prop('disabled',true);
+        }
+        else {
+            $('#weight').prop('disabled',false);
+        }
+    });
+    $("#frm").validate({
+        rules: {
+            products_title: {
+                required: true
+            },
+            products_sku: {
+                required: true
+            },
+            products_slug: {
+                required: true
+            },
+            products_categories_id: {
+                required: true
+            }
+        }
+    });
+
+    $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+
+    {% if SETTING.s(REQUEST.vs(0) ~ '_link_to_product', 0) %}
+        $('#list_products').select2({
+            language: 'vi',
+            ajax: {
+                url: "{{ REQUEST.r ~ REQUEST.vs(0) }}/searchByTitle",
+                dataType: 'json',
+                delay: 500,
+                tags: true,
+                data: function (params) {
+                    return {
+                        kw: params.term, // search term
+                        page: params.page
+                    };
+                },
+                processResults: function (data, params) {
+                    // parse the results into the format expected by Select2
+                    // since we are using custom formatting functions we do not need to
+                    // alter the remote JSON data, except to indicate that infinite
+                    // scrolling can be used
+                    params.page = params.page || 1;
+
+                    return {
+                        results: data,
+                        pagination: {
+                            more: (params.page * 30) < data.total_count
+                        }
+                    };
+                },
+                cache: true
+            },
+            escapeMarkup: function (markup) { return markup; }, // let our custom formatter work
+            minimumInputLength: 1,
+            templateResult: formatProduct, // omitted for brevity, see the source of this page
+            templateSelection: formatProductSelection // omitted for brevity, see the source of this page
+        });
+    {% endif %}
 });
 
 function formatProduct (product) {

@@ -3,7 +3,7 @@
  * Class VSProductBackendController
  */
 
-require_once __DIR__.DS."VSProductType".PHP_EXT;
+require_once __DIR__ . DS . "VSProductType" . PHP_EXT;
 
 class VSProductBackendController extends VSControllerBackend
 {
@@ -111,8 +111,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $products = $this->model->getAll($dataFilter);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
@@ -171,6 +170,38 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
+    public function changeAttributeSet()
+    {
+        $this->__addInitAttribute();
+
+        $this->view->render('Attribute/list', array(
+            'callByAjax' => 1,
+        ));
+    }
+
+    private function __addInitAttribute()
+    {
+        if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) {
+            $attributeModel      = VSModel::getInstance()->load('Attribute');
+            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+            $groupSelected       = VSRequest::get('set');
+
+            $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
+
+            if ($groupSelected) {
+                try {
+                    $groupSelected = $attributeGroupModel->getItem($groupSelected);
+
+                    $this->view->addGlobal('attributeGroupSelected', $groupSelected->getId());
+                    $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
+                    $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
+                } catch (VSException $e) {
+                    VSDebug::logError($e->message());
+                }
+            }
+        }
+    }
+
     public function add()
     {
         // Identify product type
@@ -182,25 +213,7 @@ class VSProductBackendController extends VSControllerBackend
         if($productType == 'simple' || $productType == 'configurable')
             $hasWeight = 1;
 
-        if (VSModule::checkInstall('Attribute')) {
-            $attributeModel      = VSModel::getInstance()->load('Attribute');
-            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-            $groupSelected       = VSSessionFlash::get(VSRequest::vs(0) . '_attribute_group_selected');
-
-            if ($attributeGroupProduct = $attributeGroupModel->getByObject(VSRequest::vs(0))) {
-                $groupSelected = $attributeGroupProduct;
-            } elseif (VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1) && is_null($groupSelected)) {
-                VSRedirect::to('attribute/selectGroup/' . VSRequest::vs(0) . '/add');
-            } elseif (is_null($groupSelected)) {
-                $groupSelected = $attributeGroupModel->getDefault();
-            } else {
-                $groupSelected = $attributeGroupModel->getItem($groupSelected);
-            }
-
-            $this->view->addGlobal('attributeGroupSelected', $groupSelected->getId());
-            $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
-            $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
-        }
+        $this->__addInitAttribute();
 
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
@@ -213,26 +226,31 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
-    public function edit()
+    private function __editInitAttribute($product)
     {
-        $product    = $this->__checkEditId();
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-
         if (VSModule::checkInstall('Attribute')) {
             $attributeModel      = VSModel::getInstance()->load('Attribute');
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
             $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
 
-            if (!($groupSelected = $attributeGroupModel->getByObject($this, $product->getId()))) {
-                $groupSelected = $attributeGroupModel->getDefault();
+            if ($groupSelected = $attributeGroupModel->getByObject($this, $product->getId())) {
+                $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
+                $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
+                $this->view->addGlobal('listAttributeValues', $attributeModel->getValuesByObject($this, $product->getId()));
+                $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
+                $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
+            } else {
+                $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
             }
-
-            $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
-            $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
-            $this->view->addGlobal('listAttributeValues', $attributeModel->getValuesByObject($this, $product->getId()));
-            $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
-            $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
         }
+    }
+
+    public function edit()
+    {
+        $product    = $this->__checkEditId();
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+
+        $this->__editInitAttribute($product);
 
         if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
             $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
@@ -369,7 +387,7 @@ class VSProductBackendController extends VSControllerBackend
 
         $this->validate->filterRules(array(
             'products_title'            => 'sanitize_string',
-            'products_sku'             => 'sanitize_string',
+            'products_sku'              => 'sanitize_string',
             'products_intro'            => 'sanitize_string',
             'products_slug'             => 'sanitize_string',
             'products_title_tag'        => 'sanitize_string',
@@ -401,16 +419,16 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             // Make clean decimal input number
-            $data['products_price'] = VSString::cleanNumericInput($data['products_price']);
+            $data['products_price']         = VSString::cleanNumericInput($data['products_price']);
             $data['products_special_price'] = VSString::cleanNumericInput($data['products_special_price']);
-            $data['products_weight'] = VSString::cleanNumericInput($data['products_weight']);
-            $data['products_quantity'] = VSString::cleanNumericInput($data['products_quantity']);
+            $data['products_weight']        = VSString::cleanNumericInput($data['products_weight']);
+            $data['products_quantity']      = VSString::cleanNumericInput($data['products_quantity']);
 
             // Converting date
-            $data['products_new_from'] = VSDatetime::parseInputDate($data['products_new_from']);
-            $data['products_new_to'] = VSDatetime::parseInputDate($data['products_new_to']);
+            $data['products_new_from']     = VSDatetime::parseInputDate($data['products_new_from']);
+            $data['products_new_to']       = VSDatetime::parseInputDate($data['products_new_to']);
             $data['products_special_from'] = VSDatetime::parseInputDate($data['products_special_from']);
-            $data['products_special_to'] = VSDatetime::parseInputDate($data['products_special_to']);
+            $data['products_special_to']   = VSDatetime::parseInputDate($data['products_special_to']);
 
             if ($product) {
                 $this->model->edit($product->getId(), $data);
