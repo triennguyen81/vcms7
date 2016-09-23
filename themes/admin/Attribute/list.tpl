@@ -131,6 +131,7 @@
 $(document).ready(function() {
 	initVSBox();
 	initVSCheck();
+	initVSSelect();
 });
 </script>
 {% endif %}
