@@ -13,3 +13,4 @@
 /tags
 /.tags_swap
 /vendor/htmlpurifier/library/HTMLPurifier/DefinitionCache/Serializer/HTML/*
+themes/vendor/jquery.inputmask/README.md

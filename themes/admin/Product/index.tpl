@@ -55,7 +55,7 @@
             </form>
         </div><!-- .box-body -->
     </div><!-- .box.box-info -->
-
+    <form id="form_multi_update_products" action="{{ MODULE_URL }}MultiUpdate" method="post">
     <div class="box box-info">
         <div class="box-header">
             <div id="sticker" class="input-group pull-left">
@@ -96,7 +96,7 @@
 
             <div class="clearfix"></div>
         </div><!-- .box-header -->
-        <form id="form_multi_update_products" action="{{ MODULE_URL }}MultiUpdate" method="post">
+
         <div class="box-body table-responsive no-padding">
             <table id="treetable" class="table table-hover table-striped">
                 <thead>
@@ -111,11 +111,11 @@
                         {% endif %}
                         {% hasperm 'product/edit' %}
                         <th style="width: 100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
-                        <th style="width: 80px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_status', 'Trạng thái') }}</hasperm}></th>
-                        <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_edit', 'Sửa') }}</hasperm}></th>
+                        <th style="width: 80px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_status', 'Trạng thái') }}</hasperm></th>
+                        <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_edit', 'Sửa') }}</hasperm></th>
                         {% endperm %}
                         {% hasperm 'product/delete' %}
-                        <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_delete', 'Xoá') }}</hasperm}></th>
+                        <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_delete', 'Xoá') }}</hasperm></th>
                         {% endperm %}
                     </tr>
                 </thead>
@@ -176,7 +176,7 @@
                 </tbody>
             </table>
         </div><!-- .box-body -->
-        </form>
+
         <div class="box-footer">
             {% hasperm 'product/edit' %}
             <hasperm>
@@ -189,7 +189,8 @@
             {% include 'partials/paging.tpl' %}
         </div>
     </div><!-- .box -->
-    </div>
+    </form>
+</div>
 {% endblock %}
 
 {% block custom_js %}
