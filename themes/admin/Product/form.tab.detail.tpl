@@ -42,7 +42,7 @@
         </div>
         <div class="form-group col-md-3">
             <label>{% lang product_weight = "Khối lượng" %}</label>
-            <input{% if not hasWeight %} disabled{% endif %} id="weight" name="products_weight" type="text" class="form-control" value="{{ product.getWeight }}" data-inputmask="'alias': 'numeric', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'suffix': ' kg', 'placeholder': '0'" />
+            <input{% if not hasWeight %} disabled{% endif %} id="weight" name="products_weight" type="text" class="form-control" value="{{ product.getWeight }}" data-inputmask="'alias': 'decimal', 'allowMinus': false, 'radixPoint': '.', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': true, 'suffix': ' kg', 'placeholder': '0'" />
         </div>
         <div class="form-group col-md-3">
             <label>&nbsp;</label>
