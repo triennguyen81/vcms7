@@ -7,7 +7,11 @@
                 {% if menu.getPath() == 'contact' %}
                     <span class="label label-success">{{ totalContactNew }}</span>
                 {% endif %}
-                {% if menu.hasChild() %}<i class="fa fa-angle-left pull-right"></i>{% endif %}
+                {% if menu.hasChild() %}
+                    <span class="pull-right-container">
+                        <i class="fa fa-angle-left pull-right"></i>
+                    </span>
+                {% endif %}
             </a>
             {% if menu.hasChild() %}
                 <ul class="treeview-menu">
