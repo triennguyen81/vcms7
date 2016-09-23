@@ -48,7 +48,7 @@
                     <li>
                         <a href="#product_content" data-toggle="tab">{% lang global_content = 'Nội dung' %}</a>
                     </li>
-                    {% if listAttributes is defined %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
                     <li>
                         <a href="#product_attributes" data-toggle="tab">{% lang global_attribute = 'Thuộc tính' %}</a>
                     </li>
