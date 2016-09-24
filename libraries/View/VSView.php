@@ -69,7 +69,13 @@ class VSView
 
     public function setCanonical($url = "")
     {
-        $urlPaging         = VSRequest::get('page') ? 'page=' . VSRequest::get('page') : '';
+        $urlPaging = VSRequest::get('page') ? 'page=' . VSRequest::get('page') : '';
+
+        if (empty($urlPaging)) {
+            self::$__canonical = $url;
+            return;
+        }
+
         self::$__canonical = strpos($url, '?') === false ? "{$url}?$urlPaging" : "{$url}&$urlPaging";
     }
 
