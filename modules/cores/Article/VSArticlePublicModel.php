@@ -138,6 +138,13 @@ class VSArticlePublicModel extends VSModelPublic
         return $articles;
     }
 
+    /**
+     * Get article in same category of an article.
+     * @param  integer $id           - Id of article want to get its siblings.
+     * @param  boolean  $loadCategory - Load categories to articles or not.
+     * @param  integer $limit        - Quantity of articles.
+     * @return array of VSArticleEntity.
+     */
     public function getSameCategory($id = 0, $loadCategory = false, $limit = 0)
     {
         $item = $this->getItem($id);
@@ -145,7 +152,12 @@ class VSArticlePublicModel extends VSModelPublic
         return $this->getByCategory(array_keys($item->getParents()), $limit, $item->getId(), $loadCategory);
     }
 
-    public function getByCategory($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
+    /**
+     * Get article by list of categories.
+     * @param  array  $ids - Id of categories.
+     * @return array of VSArticleEntitty
+     */
+    public function getByCategories($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
     {
         if (empty($ids)) {
             throw new VSException(__METHOD__ . ' - No specified categories to get articles');

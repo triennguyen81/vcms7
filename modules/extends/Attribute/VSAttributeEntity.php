@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSAttributeEntity
+ * @category Module
+ * @package Attribute
+ * @author asmking <nguyen.nd@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSAttributeEntity extends VSEntity

@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSProductBackendController
+ * @category Module
+ * @package Product
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 require_once __DIR__ . DS . "VSProductType" . PHP_EXT;

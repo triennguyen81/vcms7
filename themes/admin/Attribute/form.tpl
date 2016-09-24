@@ -95,7 +95,24 @@
         </div><!-- .box-body -->
 	 	<div class="box-footer"></div><!-- .box-footer-->
 	</div><!-- .box-info -->
-
+    {% if groups is not empty %}
+    <div class="box box-success">
+        <div class="box-header with-border">
+            <h3 class="box-title">
+                <strong>{% lang attribute_group = 'Nhóm thuộc tính' %}</strong>
+            </h3>
+        </div>
+        <div class="box-body">
+            <p>{% lang attribute_group_add_help = "Chọn nhóm thuộc tính để thêm thuộc tính này cho nhóm." %}</p>
+            {% for group in groups %}
+            <div class="col-md-3">
+                <input{% if attribute.childOf(group.getId) %} checked{% endif %} name="attributes_groups[]" value="{{ group.getId }}" type="checkbox" class="minimal" /> {{ group.getTitle }}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="box-footer"></div>
+    </div>
+    {% endif %}
     <div id="box-items" class="box"{{ listType[attribute.getType] in ['text', 'textarea', 'rte', 'boolean'] ? ' style="display:none"' }}>
         <div class="box-header with-border">
             <h3 class="box-title">
@@ -181,6 +198,28 @@
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/colorpicker/bootstrap-colorpicker.min.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
+{% if attribute.getId %}
+$('input[name="attributes_groups[]"').on('ifChecked ifUnchecked',function(e) {
+    var url = '';
+    if(e.type == 'ifChecked') {
+        url = '{{ MODULE_URL }}addgroup';
+    }
+    else {
+        url = "{{ MODULE_URL }}removegroup";
+    }
+    
+    $.get(url,{ id: {{ attribute.getId }}, groupId: $(this).val() })
+    .done(function(data){
+        if(data.result != true) {
+            notie.alert(3, data.message, 3);
+        }
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+        removable = false;
+    });
+});
+{% endif %}
 var attributeId = 0;
 
 function initAttributeColorPicker() {

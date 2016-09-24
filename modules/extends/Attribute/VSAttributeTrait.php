@@ -1,12 +1,19 @@
 <?php
-
 /**
  * Class VSAttributeTrait
+ * @category Module
+ * @package Attribute
  * @author asmking <nguyen.nd@vietsol.net>
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
+
 trait VSAttributeTrait
 {
+    protected $_tableGroup = TABLE_PREFIX."attribute_groups";
+    protected $_groupFieldPrefix = "attribute_groups_";
+
     protected $_tableGroupData       = TABLE_PREFIX . 'attributes_groups_data';
     protected $_groupDataFieldPrefix = 'attributes_groups_data_';
 

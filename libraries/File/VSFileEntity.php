@@ -77,6 +77,14 @@ class VSFileEntity extends VSEntity
         return VSFile::formatSize($this->getSize(), $precision);
     }
 
+    /**
+     * Get file thumbnail
+     * @param  integer $width   - Width of file to resize.
+     * @param  integer $height  - Height of file to resize.
+     * @param  integer $mode    - Crop method. @see /vendors/Zebra_Image::resize()
+     * @param  string  $bgColor - Background color of resized image.
+     * @return string          - URL of thumbnail.
+     */
     public function getImageThumbUrl($width = 0, $height = 0, $mode = 0, $bgColor = '')
     {
         $ext = $this->getExtension();

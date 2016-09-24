@@ -44,6 +44,9 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData->setVersion("1.0")
+            /**
+             * Table store attribute data.
+             */
             ->addTable('attributes')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên thuộc tính')
             ->addColumn('key')->setVarchar(128)->addComment('Khóa xác định thuộc tính')
@@ -57,13 +60,18 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex('lang')
             ->addForeignKey('lang', 'code', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
+            /**
+             * Table store option or value of an attribute.
+             */
             ->addTable('attribute_items')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên item thuộc tính')
             ->addColumn('value')->setText()->addComment('Giá trị của item thuộc tính')
             ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
             ->addIndex('attribute_id')
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-
+            /**
+             * Table store attribute groups data.
+             */
             ->addTable('attribute_groups')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên nhóm thuộc tính')
             ->addColumn('lang')->setVarchar(8)->notNull()->addComment('Mã Ngôn ngữ')
@@ -71,7 +79,9 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('lang')
             ->addForeignKey('lang', 'code', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-
+            /**
+             * Table store relationship between attribute & group.
+             */
             ->addTable('attributes_groups_data')
             ->addColumn('group_id')->setInt(11)->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
             ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')

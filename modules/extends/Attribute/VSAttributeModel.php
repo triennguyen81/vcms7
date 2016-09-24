@@ -3,6 +3,12 @@ require_once 'VSAttributeTrait.php';
 
 /**
  * Class VSAttributeModel
+ * @category Module
+ * @package Attribute
+ * @author Nguyen Nguyen Dinh <nguyen.nd@vietsol.net>
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 class VSAttributeModel extends VSModelBackend
 {
@@ -17,6 +23,80 @@ class VSAttributeModel extends VSModelBackend
         parent::__construct();
         $this->_entity    = VSEntity::getInstance()->load($this);
         $this->_modelItem = VSModel::getInstance()->load($this, "VSAttributeItemModel");
+    }
+
+    public function removeGroup($id = 0, $groupId = 0) {
+        $sql = "DELETE FROM ".$this->_tableGroupData." ".
+            "WHERE ".$this->_groupDataFieldPrefix."attribute_id = ? ".
+            "AND ".$this->_groupDataFieldPrefix."group_id = ?";
+
+        $result = $this->query($sql,array($id,$groupId));
+
+        if($result === false) {
+            throw new VSException(
+                "Có lỗi xảy ra trong quá trình xoá attribute khỏi group",
+                'attribute_remove_group_err'
+            );
+        }
+    }
+
+    /**
+     * Loading groups to an attribute.
+     * @param  integer $id - Id of attribute want to load its groups.
+     * @return VSAttributeEntity      - Item with loaded group.
+     */
+    public function loadGroups($id = 0) {
+        $item = $this->getItem($id);
+
+        // Loading group
+        $sql = "SELECT g.* FROM ".$this->_tableGroupData." gd ".
+            "LEFT JOIN ".$this->_tableGroup." g ".
+            "ON g.".$this->_groupFieldPrefix."id=gd.".$this->_groupDataFieldPrefix."group_id ".
+            "WHERE gd.".$this->_groupDataFieldPrefix."attribute_id = ".$item->getId();
+        $result = $this->query($sql);
+
+        $groupModel = VSModel::getInstance()->load($this,"Group");
+        foreach($result as $data) {
+            $item->addParent($groupModel->getEntity($data));
+        }
+
+        return $item;
+    }
+
+    /**
+     * Add an attribute to groups.
+     * @param  integer $attributeId - Attribute id.
+     * @param  array   $groupIds    - List of group id.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function addGroups($attributeId=0, $groupIds = array()) {
+        if(empty($attributeId) || empty($groupIds)) return;
+
+        $data = array(
+            'attribute_id' => intval($attributeId)
+        );
+
+        $arrValues = $arrBind = array();
+        foreach($groupIds as $id) {
+            $data['group_id'] = $id;
+
+            $arrValues = array_merge(array_values($data), $arrValues);
+            $arrBind[] = '(?,?)';
+        }
+
+        $insertSql = "INSERT INTO ".$this->_tableGroupData.
+            " (".VSDatabase::getColumnString($this->_groupDataFieldPrefix,array_keys($data)).") ".
+            "VALUES ".implode(",",$arrBind);
+
+        $result = $this->query($insertSql, $arrValues);
+        if($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__." - Error while adding attribute to groups");
+        }
+
+        $this->end();
+
+        return true;
     }
 
     public function getAll()
