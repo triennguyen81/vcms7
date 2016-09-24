@@ -101,12 +101,19 @@
             <h3 class="box-title">
                 <strong>{% lang attribute_group = 'Nhóm thuộc tính' %}</strong>
             </h3>
+            <div class="box-tools pull-right">
+                <button data-widget="collapse" class="btn btn-box-tool" type="button">
+                    <i class="fa fa-minus"></i>
+                </button>
+            </div>
         </div>
         <div class="box-body">
             <p>{% lang attribute_group_add_help = "Chọn nhóm thuộc tính để thêm thuộc tính này cho nhóm." %}</p>
             {% for group in groups %}
-            <div class="col-md-3">
-                <input{% if attribute.childOf(group.getId) %} checked{% endif %} name="attributes_groups[]" value="{{ group.getId }}" type="checkbox" class="minimal" /> {{ group.getTitle }}
+            <div class="col-md-3 checkbox">
+                <label>
+                    <input{{ attribute.childOf(group.getId) ? ' checked="checked"' }} name="attributes_groups[]" value="{{ group.getId }}" type="checkbox" class="minimal" /> {{ group.getTitle }}
+                </label>
             </div>
             {% endfor %}
         </div>
@@ -118,6 +125,11 @@
             <h3 class="box-title">
                 <strong>{% lang attribute_item_header = 'Danh sách các giá trị của thuộc tính' %}</strong>
             </h3>
+            <div class="box-tools pull-right">
+                <button data-widget="collapse" class="btn btn-box-tool" type="button">
+                    <i class="fa fa-minus"></i>
+                </button>
+            </div>
         </div>
         <div class="box-body table-responsive">
             <table class="table table-hover">
