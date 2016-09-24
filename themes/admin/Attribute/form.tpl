@@ -113,7 +113,7 @@
         <div class="box-footer"></div>
     </div>
     {% endif %}
-    <div id="box-items" class="box"{{ listType[attribute.getType] in ['text', 'textarea', 'rte', 'boolean'] ? ' style="display:none"' }}>
+    <div id="box-items" class="box"{{ listType[attribute.getType] in ['text', 'textarea', 'rte', 'boolean'] or attribute is not defined ? ' style="display:none"' }}>
         <div class="box-header with-border">
             <h3 class="box-title">
                 <strong>{% lang attribute_item_header = 'Danh sách các giá trị của thuộc tính' %}</strong>
@@ -207,7 +207,7 @@ $('input[name="attributes_groups[]"').on('ifChecked ifUnchecked',function(e) {
     else {
         url = "{{ MODULE_URL }}removegroup";
     }
-    
+
     $.get(url,{ id: {{ attribute.getId }}, groupId: $(this).val() })
     .done(function(data){
         if(data.result != true) {
@@ -243,6 +243,8 @@ $(document).ready(function() {
 
     $(".changetype").change(function(){
         var id= $(this).val();
+
+        $("#attribute-type").val(id);
 
         if (id < 20) {
             $('#box-items').hide();
