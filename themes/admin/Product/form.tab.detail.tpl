@@ -56,13 +56,19 @@
     {% if SETTING.s(REQUEST.vs(0) ~ '_price', '1') %}
         <div class="form-group col-md-3">
             <label for="products_price">{% lang product_price = 'Giá bán' %}</label>
-            <input type="text" class="form-control" id="products_price" name="products_price" placeholder="" value="{{ product.getPrice }}" data-inputmask="'alias': 'numeric', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'prefix': 'đ ', 'placeholder': '0'" />
+            <div class="input-group">
+                <input type="text" class="form-control vsprice" id="products_price" name="products_price" placeholder="" value="{{ product.getPrice }}" style="text-align: right;" />
+                <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
+            </div>
         </div>
     {% endif %}
     {% if SETTING.s(REQUEST.vs(0) ~ '_special_price', '1') %}
         <div class="form-group col-md-3">
             <label for="products_special_price">{% lang product_special_price = 'Giá khuyến mãi/đặc biệt' %}</label>
-            <input type="text" class="form-control price_format" id="products_special_price" name="products_special_price" placeholder="" value="{{ product.getspecialPrice }}" data-inputmask="'alias': 'numeric', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'prefix': 'đ ', 'placeholder': '0'" />
+            <div class="input-group">
+                <input type="text" class="form-control vsprice" id="products_special_price" name="products_special_price" placeholder="" value="{{ product.getspecialPrice }}" style="text-align: right;" />
+                <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
+            </div>
         </div>
         <div class="form-group col-md-3">
             <label for="products_special_from">Từ ngày</label>

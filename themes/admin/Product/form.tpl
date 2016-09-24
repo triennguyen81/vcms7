@@ -83,8 +83,12 @@
 {% include 'partials/filer.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
+    // autoNumeric with defaults
+    $('.vsprice').autoNumeric('init');
+
     $('#select-product-attribute').change(function() {
         blockPage();
 
