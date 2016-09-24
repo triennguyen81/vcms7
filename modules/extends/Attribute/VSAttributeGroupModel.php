@@ -87,20 +87,19 @@ class VSAttributeGroupModel extends VSModelBackend
         return $data;
     }
 
+    /**
+     * Get a group by specified object.
+     * @param  string  $object   - Object type.
+     * @param  integer $objectId - Id of object.
+     * @return VSEntity            - Group of object.
+     */
     public function getByObject($object = '', $objectId = 0)
     {
         if (empty($object) || empty($objectId)) {
             return false;
         }
 
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
+        $moduleName = VSModule::parseModuleName($object);
         $objectId   = intval($objectId);
 
         $result = $this->get(
@@ -217,6 +216,41 @@ class VSAttributeGroupModel extends VSModelBackend
         return true;
     }
 
+    /**
+     * Check if an object has attribute group yet.
+     * @param  string  $object   - Object type.
+     * @param  integer $objectId - Id of object.
+     * @param  integer $groupId  - Id of group.
+     * @return boolean           - Result.
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function hasGroup($object = '', $objectId = 0, $groupId = 0) {
+        if (empty($groupId) || empty($object) || empty($objectId)) {
+            VSDebug::logError('Add attribute group object error: some parameter is empty');
+            return false;
+        }
+
+        $moduleName = VSModule::parseModuleName($object);
+        $objectId   = intval($objectId);
+        $groupId    = intval($groupId);
+
+        $sql = "SELECT COUNT(*) as numrows FROM ".$this->_tableObjectsName.
+            " WHERE ".$this->_objectsFieldPrefix."group_id=".$groupId.
+            " AND ".$this->_objectsFieldPrefix."object_type=".$this->doQuote($moduleName).
+            " AND ".$this->_objectsFieldPrefix."object_id=".$objectId;
+
+        $result = current($this->query($sql));
+        if(!empty($result['numrows'])) return true;
+
+        return false;
+    }
+
+    /**
+     * Add an object to attribute group.
+     * @param  string  $object   - Object type.
+     * @param  integer $objectId - Id of object.
+     * @param  integer $groupId  - Group id.
+     */
     public function addObject($object = '', $objectId = 0, $groupId = 0)
     {
         if (empty($groupId) || empty($object) || empty($objectId)) {
@@ -224,27 +258,20 @@ class VSAttributeGroupModel extends VSModelBackend
             return false;
         }
 
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
+        $moduleName = VSModule::parseModuleName($object);
         $objectId   = intval($objectId);
         $groupId    = intval($groupId);
 
-        if ($objectEdited = $this->getByObject($object, $objectId)) {
-            return $this->update(
-                array($this->_objectsFieldPrefix . 'group_id' => $groupId),
-                array(
-                    $this->_objectsFieldPrefix . 'object_type' => $moduleName,
-                    $this->_objectsFieldPrefix . 'object_id'   => $objectId,
-                ),
-                '', $this->_tableObjectsName
-            );
-        }
+        // if ($objectEdited = $this->getByObject($object, $objectId)) {
+        //     return $this->update(
+        //         array($this->_objectsFieldPrefix . 'group_id' => $groupId),
+        //         array(
+        //             $this->_objectsFieldPrefix . 'object_type' => $moduleName,
+        //             $this->_objectsFieldPrefix . 'object_id'   => $objectId,
+        //         ),
+        //         '', $this->_tableObjectsName
+        //     );
+        // }
 
         $data = array(
             $this->_objectsFieldPrefix . 'object_type' => $moduleName,
@@ -252,7 +279,12 @@ class VSAttributeGroupModel extends VSModelBackend
             $this->_objectsFieldPrefix . 'group_id'    => $groupId,
         );
 
-        return $this->insert($data, $this->_tableObjectsName);
+        $id = $this->insert($data, $this->_tableObjectsName);
+        if($id === false) {
+            throw new VSException(__METHOD__." - Add group to object error");
+        }
+
+        return $this->getItem($id);
     }
 
     public function addModules($listModules = '', $groupId = 0)

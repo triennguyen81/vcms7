@@ -32,6 +32,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thuộc tính'), $link);
     }
 
+
     public function removeGroup() {
         $id = $this->request->get('id');
         $groupId = $this->request->get('groupId');
@@ -311,14 +312,21 @@ class VSAttributeBackendController extends VSControllerBackend
         ));
     }
 
+    /**
+     * Ajax calling for select group.
+     * @author BabyWolf (Tony Nguyen)
+     */
     public function selectGroup()
     {
-        $moduleName = VSRequest::vs(2);
+        $moduleName = $this->request->vs(2);
         $this->__validateModule($moduleName);
 
-        $this->view->addNav($this->lang->t("attribute_select_group_$moduleName", "Chọn nhóm thuộc tính cho $moduleName"));
-        $this->view->make(array(
-            'listAttributeGroups' => $this->modelGroup->getAll(),
+        $groupId = $this->request->get('groupId');
+
+        $this->view->render('Attribute/list', array(
+            'attributes' => $this->model->getByGroupId($groupId),
+            'types' => $this->model->getListTypes(),
+            'selectedGroupId' => $groupId
         ));
     }
 

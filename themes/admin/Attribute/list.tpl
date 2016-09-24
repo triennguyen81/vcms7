@@ -7,24 +7,24 @@
 }
 </style>
 <div class="row">
-{% for attr in listAttributes %}
+{% for attr in attributes %}
 <div class="form-group col-md-6">
 	<label>{{ attr.getTitle }}</label>
 
-	{% if listAttributeTypes[attr.getType] == 'text' %}
+	{% if types[attr.getType] == 'text' %}
 		<input type="text" name="attribute_{{ attr.getId }}" class="form-control" value="{{ listAttributeValues[attr.getId] }}">
 	{% endif %}
 
-	{% if listAttributeTypes[attr.getType] == 'textarea' %}
+	{% if types[attr.getType] == 'textarea' %}
 		<textarea name="attribute_{{ attr.getId }}" class="form-control">{{ listAttributeValues[attr.getId] }}</textarea>
 	{% endif %}
 
-	{% if listAttributeTypes[attr.getType] == 'rte' %}
+	{% if types[attr.getType] == 'rte' %}
 		<textarea name="attribute_{{ attr.getId }}" class="form-control vcms-rte">{{ listAttributeValues[attr.getId] }}</textarea>
 	{% endif %}
 
-	{% if listAttributeTypes[attr.getType] == 'boolean' %}
-		<select name="attribute_{{ attr.getId }}[]" class="form-control">
+	{% if types[attr.getType] == 'boolean' %}
+		<select name="attribute_{{ attr.getId }}" class="form-control">
 			<option value="0">{% lang global_no = 'Không' %}</option>
 			<option value="1"{{ listAttributeValues[attr.getId] ? ' selected="selected"' }}>
 				{% lang global_yes = 'Có' %}
@@ -32,17 +32,17 @@
 		</select>
 	{% endif %}
 
-	{% if listAttributeTypes[attr.getType] in ['list', 'image', 'color'] %}
-		<select name="attribute_{{ attr.getId }}[]" class="form-control vsselect" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
+	{% if types[attr.getType] in ['list', 'image', 'color'] %}
+		<select name="attribute_{{ attr.getId }}{{ attr.getItemType ? '[]' }}" class="form-control vsselect" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 		{% for item in attr.getListItems %}
-			<option value="{{ item.getId }}"{{ item.getId in listAttributeItems ? ' selected="selected"' }} data-id="{{ item.getValue }}">
+			<option value="{{ item.getId }}"{% if attr.getItemType %}{{ item.getId in listAttributeItems ? ' selected="selected"' }}{% else %}{{ listAttributeValues[attr.getId] ? ' selected="selected"'}}{% endif %} data-id="{{ item.getValue }}">
 				{{ item.getTitle }}
 			</option>
 		{% endfor %}
 		</select>
 	{% endif %}
 
-	{# if listAttributeTypes[attr.getType] == 'color' %}
+	{# if types[attr.getType] == 'color' %}
 		{% set type = attr.getItemType ? 'checkbox' : 'radio' %}
 		{% for item in attr.getListItems %}
 			<div class="{{ type }}"{{ loop.first ? ' style="margin-top:0"' }}>
@@ -55,7 +55,7 @@
 	    {% endfor %}
 	{% endif #}
 
-	{% if listAttributeTypes[attr.getType] == 'image_label' %}
+	{% if types[attr.getType] == 'image_label' %}
 		{% for item in attr.getListItems %}
 			<div class="item-image">
 				{% if listAttributeItemValues[item.getId] %}
@@ -77,7 +77,7 @@
         {% endfor %}
 	{% endif %}
 
-	{% if listAttributeTypes[attr.getType] == 'doc' %}
+	{% if types[attr.getType] == 'doc' %}
 		{% for item in attr.getListItems %}
 			<div class="item-doc">
 		        <div class="input-group">
@@ -94,7 +94,7 @@
         {% endfor %}
 	{% endif %}
 
-	{% if listAttributeTypes[attr.getType] == 'video' %}
+	{% if types[attr.getType] == 'video' %}
 		{% for item in attr.getListItems %}
 			<div class="item-video">
 				{% if listAttributeItemValues[item.getId] %}
@@ -124,7 +124,7 @@
 {{ loop.index % 2 ? '' : '<div class="clearfix"></div>' }}
 {% endfor %}
 </div>
-<input type="hidden" name="attribute_group_selected" value="{{ attributeGroupSelected }}">
+<input type="hidden" name="attribute_group_selected" value="{{ selectedGroupId }}">
 
 {% if callByAjax is defined %}
 <script type="text/javascript">

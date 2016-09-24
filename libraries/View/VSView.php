@@ -237,6 +237,8 @@ class VSView
 
         }
 
+        self::addGlobal('MODULE_NAME', $moduleName);
+
         // Check if there is any message need to render
         if ($errors = VSSessionFlash::get('errors')) {
             self::addGlobal('ERRORS', $errors);

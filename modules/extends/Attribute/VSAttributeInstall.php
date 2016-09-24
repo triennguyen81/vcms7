@@ -1,6 +1,12 @@
 <?php
 /**
- * Class VSProductInstall
+ * Class VSAttributeInstall
+ * @category Module
+ * @package Attribute
+ * @author asmking <nguyen.nd@vietsol.net>
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.1
  */
 
 class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
@@ -52,8 +58,8 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('key')->setVarchar(128)->addComment('Khóa xác định thuộc tính')
             ->addColumn('intro')->setText()->addComment('Mô tả thuộc tính')
             ->addColumn('type')->setTinyInt(3)->defaultValue(1)->addComment('Kiểu thuộc tính')
-            ->addColumn('lang')->setVarchar(8)->notNull()->addComment('Mã Ngôn ngữ')
-            ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự thuộc tính, sắp xếp theo thứ tự giảm dần')
+            // ->addColumn('lang')->setVarchar(8)->notNull()->addComment('Mã Ngôn ngữ')
+            // ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự thuộc tính, sắp xếp theo thứ tự giảm dần')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText()
             ->addIndex('key')->unique()
@@ -89,14 +95,19 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex(array('attribute_id', 'group_id'))->unique()
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addForeignKey('group_id', 'id', 'attribute_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-
+            /**
+             * Table store relation ship between group & an object.
+             * This mean if an object selected an attribute set, data will be store here.
+             */
             ->addTable('attributes_groups_objects')
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến nhóm thuộc tính')
             ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến nhóm thuộc tính')
             ->addColumn('group_id')->setInt(11)->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
             ->addIndex(array('object_type', 'object_id', 'group_id'))->unique()
             ->addForeignKey('group_id', 'id', 'attribute_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-
+            /**
+             * Table store simple values of an object.
+             */
             ->addTable('attributes_values_objects')
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến giá trị thuộc tính')
             ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến giá trị thuộc tính')
@@ -127,6 +138,12 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('required')->setTinyInt(1)->defaultValue(1)->addComment('1: bắt buộc phải có dữ liệu liên kết | 0: không bắt buộc')
             ->addIndex(array('attribute_id', 'object_type', 'item_id'))->unique()
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+
+        ->setVersion('1.2')
+            ->addTable('attributes')
+                ->dropColumn('order')->dropColumn('lang')
+            ->addTable('attribute_groups')
+                ->dropColumn('order')->dropColumn('lang')
         ;
 
         parent::_init();

@@ -11,13 +11,6 @@
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/iCheck/icheck.min.js"></script>
 <!-- FastClick -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/fastclick/fastclick.js"></script>
-<!-- InputMask 3.3.4-15 -->
-<script src="{{ VENDOR_THEME_URL }}jquery.inputmask/dist/min/jquery.inputmask.bundle.min.js"></script>
-<script type="text/javascript">
-    $(document).ready(function(){
-      $(":input").inputmask();
-    });
-</script>
 <!-- JqueryValidation 1.15.1 -->
 <script src="{{ VENDOR_THEME_URL }}jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}jquery-validation/dist/additional-methods.min.js"></script>

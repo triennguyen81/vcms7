@@ -1,8 +1,12 @@
 <?php
 /**
  * Class VSProductModel
+ * @category Module
+ * @package Product
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSProductModel extends VSModelBackend
 {
     private static $__instance     = null;
@@ -27,6 +31,20 @@ class VSProductModel extends VSModelBackend
         }
 
         return self::$__instance;
+    }
+
+    public function remove($id=0) {
+        if(empty($id))
+            throw new VSException(__METHOD__." - Id is empty to remove product");
+
+        $this->start();
+        parent::setNoCommit();
+
+        parent::remove($id);
+        $attributeModel = VSModel::getInstance()->load('Attribute');
+        $attributeModel->removeObject($this,$id);
+
+        $this->end();
     }
 
     public function __construct()

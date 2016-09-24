@@ -5,7 +5,7 @@
  * @package Product
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.0
+ * @version 1.1
  */
 
 require_once __DIR__ . DS . "VSProductType" . PHP_EXT;
@@ -239,8 +239,8 @@ class VSProductBackendController extends VSControllerBackend
             $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
 
             if ($groupSelected = $attributeGroupModel->getByObject($this, $product->getId())) {
-                $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
-                $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
+                $this->view->addGlobal('attributes', $attributeModel->getByGroupId($groupSelected->getId()));
+                $this->view->addGlobal('types', $attributeModel->getListTypes());
                 $this->view->addGlobal('listAttributeValues', $attributeModel->getValuesByObject($this, $product->getId()));
                 $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
                 $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
@@ -274,50 +274,52 @@ class VSProductBackendController extends VSControllerBackend
 
     private function __saveAttribute($productId)
     {
-        if (VSModule::checkInstall('Attribute')) {
-            $attributeModel      = VSModel::getInstance()->load('Attribute');
-            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-            $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
-            $groupSelected       = $attributeGroupModel->getByObject($this, $productId);
-            $groupPosted         = intval(VSRequest::post('attribute_group_selected'));
+        // No need any other process if Attribute module is not installed
+        if (!VSModule::checkInstall('Attribute')) return;
 
-            if (!$groupSelected && $groupPosted) {
-                if ($groupSelected = $attributeGroupModel->addObject($this, $productId, $groupPosted)) {
-                    $groupSelected = $attributeGroupModel->getItem($groupPosted);
-                } else {
-                    return;
-                }
-            } elseif (!$groupSelected) {
-                $groupSelected = $attributeGroupModel->getDefault();
+        $attributeModel      = VSModel::getInstance()->load('Attribute');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+
+        // If product already has group, get it
+        $groupSelected = $attributeGroupModel->getByObject($this,$productId);
+        // If not & there is group id posted, add it
+        if(!$groupSelected) {
+            $groupPosted         = intval($this->request->post('attribute_group_select'));
+            if(!empty($groupPosted)) {
+                $groupSelected = $attributeGroupModel->addObject($this,$productId,$groupPosted);
             }
-
-            $listAttributes = $attributeModel->getByGroupId($groupSelected->getId());
-            $listValues     = array();
-            $listItems      = array();
-            $listItemValues = array();
-
-            foreach ($listAttributes as $attr) {
-                $postAttr = VSRequest::post("attribute_{$attr->getId()}");
-
-                if (!empty($postAttr) && !is_array($postAttr)) {
-                    $listValues[$attr->getId()] = VSValidate::filterHTML($postAttr);
-                }
-
-                if (!empty($postAttr) && is_array($postAttr)) {
-                    $listItems = array_merge($listItems, $postAttr);
-                }
-
-                foreach ($attr->getListItems() as $item) {
-                    $listItemValues[$item->getId()] = VSRequest::post("attribute_item_{$item->getId()}");
-                }
-            }
-
-            if (!empty($listValues)) {
-                $attributeModel->addValuesObject($this, $productId, $listValues);
-            }
-
-            $attributeItemModel->addDataObject($this, $productId, $listItems, $listItemValues);
+            else return; // No need to do anything if no group posted as well
         }
+
+        $listAttributes = $attributeModel->getByGroupId($groupSelected->getId());
+        $listValues     = array();
+        $listItems      = array();
+        $listItemValues = array();
+
+        foreach ($listAttributes as $attr) {
+            $postAttr = $this->request->post("attribute_{$attr->getId()}");
+
+            if(empty($postAttr)) continue;
+
+            if (!is_array($postAttr)) {
+                $listValues[$attr->getId()] = VSValidate::filterHTML($postAttr);
+            }
+
+            // if (!empty($postAttr) && is_array($postAttr)) {
+            //     $listItems = array_merge($listItems, $postAttr);
+            // }
+
+            // foreach ($attr->getListItems() as $item) {
+            //     $listItemValues[$item->getId()] = VSRequest::post("attribute_item_{$item->getId()}");
+            // }
+        }
+
+        if (!empty($listValues)) {
+            $attributeModel->addValuesObject($this, $productId, $listValues);
+        }
+
+        // $attributeItemModel->addDataObject($this, $productId, $listItems, $listItemValues);
     }
 
     private function __saveProductLink($productId)
@@ -436,14 +438,14 @@ class VSProductBackendController extends VSControllerBackend
             $data['products_special_to']   = VSDatetime::parseInputDate($data['products_special_to']);
 
             if ($product) {
-                $this->model->edit($product->getId(), $data);
-                $this->__saveAttribute($product->getId());
-                $this->__saveProductLink($product->getId());
+                $productId = $product->getId();
+                $this->model->edit($productId, $data);
             } else {
                 $productId = $this->model->add($data);
-                $this->__saveAttribute($productId);
-                $this->__saveProductLink($productId);
             }
+
+            $this->__saveAttribute($productId);
+            $this->__saveProductLink($productId);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->renderWithFile('Product/form',array(

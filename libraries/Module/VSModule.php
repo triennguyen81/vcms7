@@ -74,6 +74,21 @@ class VSModule extends VSModelBackend
     }
 
     /**
+     * Parse an object or class name to module name.
+     * @return string - Module name.
+     */
+    public static function parseModuleName($object) {
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        return self::parse($className);
+    }
+
+    /**
      * Parse a class name to module name.
      * @param  $className (string) - name of class to parse to module name.
      * @return string - Module name.

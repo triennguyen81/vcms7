@@ -79,6 +79,9 @@
     {% include 'Product/bundle.js.tpl' %}
     {% include 'partials/ajax.model.tpl' %}
 {% endif %}
+{% if attributeSets %}
+    {% include 'Attribute/form.input.js.tpl' %}
+{% endif %}
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
@@ -89,21 +92,6 @@ $(document).ready(function() {
     // autoNumeric with defaults
     $('.vsprice').autoNumeric('init');
 
-    $('#select-product-attribute').change(function() {
-        blockPage();
-
-        var url = '{{ MODULE_URL }}changeAttributeSet';
-        var group = $(this).val();
-
-        $.get(url,{ set: group })
-        .done(function(data) {
-            $("#list-product-attributes").html(data);
-        })
-        .fail(function( jqXHR, textStatus ) {
-            notie.alert(3, "Request failed: " + textStatus,3 );
-        });
-        unBlockPage();
-    });
     // Make sku auto input
     var triggerSkuInput = false;
     $('#products_title').keydown(function(){
