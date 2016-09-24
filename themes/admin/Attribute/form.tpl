@@ -245,6 +245,7 @@ $(document).ready(function() {
         var id= $(this).val();
 
         $("#attribute-type").val(id);
+        $('.attribute_item_new').remove();
 
         if (id < 20) {
             $('#box-items').hide();
@@ -300,7 +301,7 @@ $(document).ready(function() {
                   + '</div></td>';
         }
 
-        var html_text = '<tr>' + showImage
+        var html_text = '<tr class="attribute_item_new">' + showImage
                       + '   <td>'
                       + '       <div class="form-group">'
                       + '           <input name="item_title[]" type="text" class="form-control"/>'
