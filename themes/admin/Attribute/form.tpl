@@ -109,13 +109,17 @@
         </div>
         <div class="box-body">
             <p>{% lang attribute_group_add_help = "Chọn nhóm thuộc tính để thêm thuộc tính này cho nhóm." %}</p>
+            <div class="row">
             {% for group in groups %}
-            <div class="col-md-3 checkbox">
-                <label>
-                    <input{{ attribute.childOf(group.getId) ? ' checked="checked"' }} name="attributes_groups[]" value="{{ group.getId }}" type="checkbox" class="minimal" /> {{ group.getTitle }}
-                </label>
-            </div>
+                <div class="col-md-3">
+                    <div class="checkbox">
+                        <label>
+                            <input{{ attribute.childOf(group.getId) ? ' checked="checked"' }} name="attributes_groups[]" value="{{ group.getId }}" type="checkbox" class="minimal" /> {{ group.getTitle }}
+                        </label>
+                    </div>
+                </div>
             {% endfor %}
+            </div>
         </div>
         <div class="box-footer"></div>
     </div>
