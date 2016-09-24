@@ -8,7 +8,7 @@
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
     <!-- Bootstrap 3.3.5 -->
-    <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}bootstrap/css/bootstrap.min.css">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="{{ VENDOR_THEME_URL }}font-awesome/css/font-awesome.min.css">
     <!-- Theme style -->
@@ -73,9 +73,9 @@
     </div>
     <!-- /.login-box -->
     <!-- jQuery 2.1.4 -->
-    <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+    <script src="{{ VENDOR_THEME_URL }}jquery/jquery-3.1.1.min.js"></script>
     <!-- Bootstrap 3.3.5 -->
-    <script src="{{ VENDOR_THEME_URL }}AdminLTE/bootstrap/js/bootstrap.min.js"></script>
+    <script src="{{ VENDOR_THEME_URL }}bootstrap/js/bootstrap.min.js"></script>
     <!-- iCheck -->
     <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/iCheck/icheck.min.js"></script>
     <script>
