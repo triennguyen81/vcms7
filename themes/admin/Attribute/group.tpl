@@ -46,25 +46,21 @@
                 {% endfor %}
                 </select>
             </div>
-            {% if group is defined %}
-                {% if group.getParentId == 0 %}
-                    <div class="form-group">
-                        <label>{% lang attribute_group_select_module = 'Chọn module' %}</label>
-                        <select name="attribute_group_modules[]" class="form-control select2" multiple="multiple">
-                        {% for mod in listModules %}
-                            <option value="{{ mod.getClass }}"{{ mod.getClass in attributeGroupModules ? ' selected="selected"' }}>
-                                {{ mod.getTitle }}
-                            </option>
-                        {% endfor %}
-                        {% for mod in listVirtuals %}
-                            <option value="{{ mod.getClass }}"{{ mod.getClass in attributeGroupModules ? ' selected="selected"' }}>
-                                {{ mod.getName }}
-                            </option>
-                        {% endfor %}
-                        </select>
-                    </div>
-                {% endif %}
-            {% endif %}
+            <div id="select-modules" class="form-group"{{ group.getParentId ? ' style="display: none;"' }}>
+                <label>{% lang attribute_group_select_module = 'Chọn module' %}</label>
+                <select name="attribute_group_modules[]" class="form-control select2" multiple="multiple" style="width: 100%">
+                {% for mod in listModules %}
+                    <option value="{{ mod.getClass }}"{{ mod.getClass in attributeGroupModules ? ' selected="selected"' }}>
+                        {{ mod.getTitle }}
+                    </option>
+                {% endfor %}
+                {% for mod in listVirtuals %}
+                    <option value="{{ mod.getClass }}"{{ mod.getClass in attributeGroupModules ? ' selected="selected"' }}>
+                        {{ mod.getName }}
+                    </option>
+                {% endfor %}
+                </select>
+            </div>
             <div class="form-group">
                 <label class="no-margin">{% lang global_status = "Trạng thái" %}</label>
                 <div class="radio">
@@ -176,6 +172,16 @@ $(document).ready(function() {
     initCheckAll('#form_multi_update_attribute_group', '#chkAllAttribute', '.chkAttribute');
 
     $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+
+    $('#group_parent').change(function(){
+        var groupParent = $(this).val();
+
+        if (groupParent == 0) {
+            $('#select-modules').show();
+        } else {
+            $('#select-modules').hide();
+        }
+    });
 });
 </script>
 {% endblock custom_js %}
