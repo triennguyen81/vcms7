@@ -37,6 +37,12 @@ class VSVirtual extends VSModelBackend
         // $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    /**
+     * Check if current path running by a virtual module,
+     * then revert path to real module path.
+     * @param  string $path - Path to check.
+     * @return string       - Path after revert process.
+     */
     public function revertPath($path = "")
     {
         if (empty($path)) {
@@ -46,6 +52,8 @@ class VSVirtual extends VSModelBackend
         $parts = explode("/", $path);
         try {
             $module   = $this->getModuleByClass(current($parts));
+            if($module === false) return $path;
+
             $parts[0] = $module->getParentClass();
         } catch (VSException $e) {
             return $path;
@@ -169,8 +177,9 @@ class VSVirtual extends VSModelBackend
         }
         $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
         if (empty($data)) {
-            throw new VSException("Không tìm thấy đối tượng với class được truyền vào", 'virtual_get_class_error');
+            return false;
         }
+
         $this->_entity                = VSEntity::getInstance()->load($this);
         $item                         = $this->getEntity(current($data));
         $this->_items[$item->getId()] = $item;

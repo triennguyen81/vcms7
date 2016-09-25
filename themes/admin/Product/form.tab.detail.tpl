@@ -31,7 +31,7 @@
                 <option value="0"{% if product.getVisibility == 0 %} selected{% endif %}>{% lang product_visibility_none = "Không hiển thị một mình" %}</option>
                 <option value="1"{% if product.getVisibility == 1 %} selected{% endif %}>{% lang product_visibility_category = "Danh mục" %}</option>
                 <option value="2"{% if product.getVisibility == 2 %} selected{% endif %}>{% lang product_visibility_search = "Tìm kiếm" %}</option>
-                <option value="3"{% if product.getVisibility == 0 or not product %} selected{% endif %}{% lang product_visibility_both = "Danh mục, Tìm kiếm" %}</option>
+                <option value="3"{% if product.getVisibility == 3 or not product %} selected{% endif %}>{% lang product_visibility_both = "Danh mục, Tìm kiếm" %}</option>
             </select>
             <p class="help-block">{% lang product_visibility_help = "Khu vực hiển thị sản phẩm" %}.</p>
         </div>
@@ -66,7 +66,7 @@
         <div class="form-group col-md-3">
             <label for="products_special_price">{% lang product_special_price = 'Giá khuyến mãi/đặc biệt' %}</label>
             <div class="input-group">
-                <input type="text" class="form-control vsprice" id="products_special_price" name="products_special_price" placeholder="" value="{{ product.getspecialPrice }}" style="text-align: right;" />
+                <input type="text" class="form-control vsprice" id="products_special_price" name="products_special_price" placeholder="" value="{{ product.getSpecialPrice }}" style="text-align: right;" />
                 <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
             </div>
         </div>

@@ -1,6 +1,12 @@
 <?php
 /**
- * Class VSProductModel
+ * Class VSProductPublicModel
+ * @category Module
+ * @package Product
+ * @author asmking <nguyen.nd@vietsol.net>
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSProductPublicModel extends VSModelPublic
@@ -223,7 +229,7 @@ class VSProductPublicModel extends VSModelPublic
         /**
          * For sorting
          */
-        if ($this->_entity->hasField($dataFilter['sort'])) {
+        if (isset($dataFilter['sort']) && $this->_entity->hasField($dataFilter['sort'])) {
             $sql .= 'ORDER BY ' . $this->_fieldPrefix . $dataFilter['sort'];
 
             if (!empty($dataFilter['order'])) {

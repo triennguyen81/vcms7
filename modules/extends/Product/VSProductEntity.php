@@ -6,10 +6,25 @@
 class VSProductEntity extends VSEntity
 {
     private static $__instance     = null;
-    private $__attributeItemIds    = null;
-    private $__attributeValues     = null;
-    private $__attributeItemValues = null;
+    /**
+     * Store custom attributes and theirs values
+     * @var array( key => value )
+     */
+    private $__attributes = array();
     private $__bundleOptions = array();
+
+    public function attribute($key = "") {
+        if(!empty($key) || !isset($this->__attributes[$key])) return null;
+        return $this->__attributes[$key];
+    }
+
+    public function addAttribute($key = "", $value = "") {
+        $this->__attributes[$key] = $value;
+    }
+
+    public function addAttributes($attributes = array()) {
+        $this->__attributes = $attributes;
+    }
 
     public function getBundleOptions() {
         return $this->__bundleOptions;
@@ -41,6 +56,28 @@ class VSProductEntity extends VSEntity
 
     public function __construct()
     {
+    }
+
+    /**
+     * Check if product has special price now.
+     * @return boolean
+     */
+    public function hasSpecialPriceNow() {
+        // Special price is empty?
+        if(empty(floatval(self::getSpecialPrice()))) return false;
+
+        $currentTime = VSDatetime::createFromFormat('U',time());
+        // Special from is later than now
+        if(VSDatetime::createFromFormat("Y-m-d H:i:s",self::getSpecialFrom())->isLater($currentTime))
+            return false;
+
+        // No special to input but got special price and later than special from.
+        if(empty(self::specialTo())) return true;
+        // But if it is earlier, mean special price expired
+        if(VSDatetime::createFromFormat("Y-m-d H:i:s",self::getSpecialTo())->isEarlier($currentTime))
+            return false;
+
+        return true;
     }
 
     public function price() {

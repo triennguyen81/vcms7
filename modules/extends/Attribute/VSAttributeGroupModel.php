@@ -284,7 +284,7 @@ class VSAttributeGroupModel extends VSModelBackend
             throw new VSException(__METHOD__." - Add group to object error");
         }
 
-        return $this->getItem($id);
+        return $this->getItem($groupId);
     }
 
     public function addModules($listModules = '', $groupId = 0)

@@ -7,9 +7,11 @@ require_once VS_VENDOR_PATH . 'Carbon' . DS . 'src' . DS . 'Carbon' . DS . 'Carb
 require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Dates' . PHP_EXT;
 use Carbon\Carbon;
 
-class VSDatetime
+class VSDatetime extends DateTime
 {
+    private static $__instance = null;
     private static $__lang = null;
+    private static $__dto = null;
 
     public static function lang() {
         if(self::$__lang !== null) return self::$__lang;
@@ -23,6 +25,48 @@ class VSDatetime
         return self::$__lang;
     }
 
+    /**
+     * Creates a DateTimeZone from a string, DateTimeZone or integer offset.
+     * @param DateTimeZone|string|int|null $object
+     * @throws InvalidArgumentException
+     * @return DateTimeZone
+     */
+    protected static function safeCreateDateTimeZone($object)
+    {
+        if ($object === null) {
+            // Don't return null... avoid Bug #52063 in PHP <5.3.6
+            return new DateTimeZone(date_default_timezone_get());
+        }
+
+        if ($object instanceof DateTimeZone) {
+            return $object;
+        }
+
+        if (is_numeric($object)) {
+            $timezone_offset = $object * 3600;
+            $tzName = timezone_name_from_abbr(null, $timezone_offset, true);
+
+            if ($tzName === false) {
+                throw new InvalidArgumentException('Unknown or bad timezone ('.$object.')');
+            }
+
+            $object = $tzName;
+        }
+
+        $tz = @timezone_open((string) $object);
+
+        if ($tz === false) {
+            throw new InvalidArgumentException('Unknown or bad timezone ('.$object.')');
+        }
+
+        return $tz;
+    }
+
+    /**
+     * Get human readable different of time from now.
+     * @param  string $strTime - Time to compare from now.
+     * @return string          - String of human readable difference.
+     */
     public static function getHumanDiff($strTime = "") {
         $dt1 = new DateTime();
         $dt2 = new DateTime($strTime);
@@ -60,8 +104,19 @@ class VSDatetime
         return $interval->format('%S')." ".self::lang()->t('datetime_second',"giây")." ".self::lang()->t('datetime_ago',"trước");
     }
 
-    public function __construct()
+    /**
+     * Create an instance from DateTime object.
+     * @param  DateTime $dt
+     * @return static
+     */
+    public static function instance(DateTime $dt)
     {
+        return new static($dt->format('Y-m-d H:i:s.u'), $dt->getTimeZone());
+    }
+
+    public function __construct($time="now",$timeZone=null)
+    {
+        parent::__construct($time,$timeZone);
     }
 
     public static function getYearNow()
@@ -123,6 +178,18 @@ class VSDatetime
         }
     }
 
+    public function isLater($dt) {
+        if($this->getTimestamp() > $dt->getTimestamp()) return true;
+
+        return false;
+    }
+
+    public function isEarlier($dt) {
+        if($this->getTimestamp() < $dt->getTimestamp()) return true;
+
+        return false;
+    }
+
     /**
      * Getting date string with format yyyy-mm-dd (standard date format of database)
      * @param $format (string) - a format to create from format of DateTime
@@ -139,7 +206,36 @@ class VSDatetime
         }
     }
 
-    public static function createFromFormat($format, $time, $tz = null) {
-        return Carbon::createFromFormat($format, $time, $tz);
+    /**
+     * Format the instance as date
+     * @return string
+     */
+    public function toDateString()
+    {
+        return $this->format('Y-m-d');
+    }
+
+    /**
+     * Create a Carbon instance from a specific format.
+     * @param string                   $format
+     * @param string                   $time
+     * @param DateTimeZone|string|null $tz
+     * @throws InvalidArgumentException
+     * @return static
+     */
+    public static function createFromFormat($format, $time, $tz = null)
+    {
+        if ($tz !== null) {
+            $dt = parent::createFromFormat($format, $time, static::safeCreateDateTimeZone($tz));
+        } else {
+            $dt = parent::createFromFormat($format, $time);
+        }
+
+        if ($dt instanceof DateTime) {
+            return static::instance($dt);
+        }
+
+        $errors = static::getLastErrors();
+        throw new InvalidArgumentException(implode(PHP_EOL, $errors['errors']));
     }
 }
