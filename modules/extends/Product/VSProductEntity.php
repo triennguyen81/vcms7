@@ -14,7 +14,8 @@ class VSProductEntity extends VSEntity
     private $__bundleOptions = array();
 
     public function attribute($key = "") {
-        if(!empty($key) || !isset($this->__attributes[$key])) return null;
+        if(empty($key) || !isset($this->__attributes[$key])) return null;
+
         return $this->__attributes[$key];
     }
 

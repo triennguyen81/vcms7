@@ -55,9 +55,9 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->addGlobal('productAttributes', $this->attributes);
         }
 
-        $listProductsViewed = $this->model->getListViewed();
-        $this->view->addGlobal('listProductsViewed', $listProductsViewed);
-        $this->view->addGlobal('productsViewedImgs', $this->modelFile->getRepresentative('Product', array_keys($listProductsViewed)));
+        // $listProductsViewed = $this->model->getListViewed();
+        // $this->view->addGlobal('listProductsViewed', $listProductsViewed);
+        // $this->view->addGlobal('productsViewedImgs', $this->modelFile->getRepresentative('Product', array_keys($listProductsViewed)));
     }
 
     public function index()
@@ -138,13 +138,14 @@ class VSProductPublicController extends VSControllerPublic
         $this->model->setViewed($product->getId());
 
         if (VSModule::checkInstall('Attribute')) {
-            $productAttributeItemIds = $this->attributeItemModel->getIdsByObject($this, $product->getId());
-            $groupSelected           = $this->attributeGroupModel->getByObject($this, $product->getId());
-
-            $this->view->addGlobal('productDetailAttributes', $this->attributeModel->getByGroupId($groupSelected->getId(), false));
-            $this->view->addGlobal('productAttributeValues', $this->attributeModel->getValuesByObject($this, $product->getId()));
-            $this->view->addGlobal('productAttributeItems', $this->attributeItemModel->getByIds($productAttributeItemIds));
-            $this->view->addGlobal('productAttributeItemValues', $this->attributeItemModel->getValuesByObject($this, $product->getId()));
+            $this->attributeModel->loadForObjects(array($product->getId() => $product));
+            // $productAttributeItemIds = $this->attributeItemModel->getIdsByObject($this, $product->getId());
+            // $groupSelected           = $this->attributeGroupModel->getByObject($this, $product->getId());
+            //
+            // $this->view->addGlobal('productDetailAttributes', $this->attributeModel->getByGroupId($groupSelected->getId(), false));
+            // $this->view->addGlobal('productAttributeValues', $this->attributeModel->getValuesByObject($this, $product->getId()));
+            // $this->view->addGlobal('productAttributeItems', $this->attributeItemModel->getByIds($productAttributeItemIds));
+            // $this->view->addGlobal('productAttributeItemValues', $this->attributeItemModel->getValuesByObject($this, $product->getId()));
         }
 
         if (VSModule::checkInstall('Comment')) {
