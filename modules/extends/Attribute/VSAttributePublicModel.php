@@ -60,8 +60,8 @@ class VSAttributePublicModel extends VSModelPublic
                 "vo.".$this->_valueObjectFieldPrefix."object_id as id".
             " FROM ".$this->_tableValueObject." vo LEFT JOIN ".$this->_tableName." a".
             " ON a.".$this->_fieldPrefix."id=vo.".$this->_valueObjectFieldPrefix."attribute_id".
-            " WHERE ".$this->_valueObjectFieldPrefix."object_type=".$this->doQuote($moduleName);
-            " AND ".$this->_valueObjectFieldPrefix."object_id IN (".implode(",",$objectIds).")";
+            " WHERE vo.".$this->_valueObjectFieldPrefix."object_type=".$this->doQuote($moduleName).
+            " AND vo.".$this->_valueObjectFieldPrefix."object_id IN (".implode(",",$objectIds).")";
 
         $result = $this->query($sql);
 

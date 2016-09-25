@@ -24,7 +24,7 @@ class VSProductPublicModel extends VSModelPublic
     private $__virtualFilters     = array();
     private $__labelModel;
 
-    const VIEWED = 'list_products_viewed';
+    const VIEWED = 'viewed_products';
 
     /**
      * GetInstance
@@ -477,14 +477,14 @@ class VSProductPublicModel extends VSModelPublic
         );
     }
 
-    public function getListViewed()
+    public function getViewedProducts()
     {
-        return $this->getByIds(VSSession::get(self::VIEWED));
+        return $this->getByIds(VSCookie::get(self::VIEWED));
     }
 
     public function setViewed($productId = 0)
     {
-        $listViewed = VSSession::get(self::VIEWED);
+        $listViewed = VSCookie::get(self::VIEWED);
 
         if (!is_array($listViewed)) {
             $listViewed = array();
@@ -494,6 +494,7 @@ class VSProductPublicModel extends VSModelPublic
             $listViewed[] = $productId;
         }
 
-        VSSession::set(self::VIEWED, $listViewed);
+        $expireTime = 1*365*24*60; // One year
+        VSCookie::set(self::VIEWED, $listViewed,$expireTime);
     }
 }

@@ -67,7 +67,7 @@
                         </td>
                         {% endperm %}
                         <td>{{ row.getId }}</td>
-                        <td><a href="#" id="attributes_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                        <td><a title="{{ row.getIntro }}" href="#" id="attributes_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField">{{ row.getTitle }}</a></td>
                         {% if SETTING.s('attribute_show_image', 0) %}
                             <td>
                                 {% if listFiles[key].getImageUrl %}
