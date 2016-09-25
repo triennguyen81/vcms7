@@ -83,6 +83,7 @@ class VSAttributePublicModel extends VSModelPublic
 
         // Get attributes by keys
         $attributes = $this->getByKeys(array_keys($this->__filters));
+        if(empty($attributes)) return;
 
         $moduleName = VSModule::parseModuleName($object);
         $sql = "SELECT tblSet.".$this->_valueObjectFieldPrefix."object_id AS id FROM (".

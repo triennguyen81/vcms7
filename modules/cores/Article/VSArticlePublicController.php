@@ -1,9 +1,13 @@
 <?php
 /**
  * Class VSArticlePublicController
+ * @category Module
+ * @package Article
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Nam Nguyen (nam.nv@vietsol.net)
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSArticlePublicController extends VSControllerPublic
 {
     private static $__instance = null;
@@ -43,7 +47,7 @@ class VSArticlePublicController extends VSControllerPublic
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
             $rootCate     = reset($categories);
-            $listArticles = $this->model->getByCategory(array($rootCate->getId()), VSSetting::s(VSRequest::vs(0) . '_public_index_limit', 10));
+            $listArticles = $this->model->getByCategories(array($rootCate->getId()), VSSetting::s(VSRequest::vs(0) . '_public_index_limit', 10));
         }
         else {
             // Getting recent articles
@@ -70,7 +74,7 @@ class VSArticlePublicController extends VSControllerPublic
     {
         $id        = intval($this->request->vs(2));
         $category  = $this->categoryModel->getItem($id);
-        $articles  = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_public_category_limit', 8));
+        $articles  = $this->model->getByCategories(array($id), VSSetting::s(VSRequest::vs(0) . '_public_category_limit', 8));
         $listFiles = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
 
         $this->view->setTitle($category->getTitle());

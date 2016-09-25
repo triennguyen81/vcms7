@@ -149,7 +149,7 @@ class VSArticlePublicModel extends VSModelPublic
     {
         $item = $this->getItem($id);
 
-        return $this->getByCategory(array_keys($item->getParents()), $limit, $item->getId(), $loadCategory);
+        return $this->getByCategories(array_keys($item->getParents()), $limit, $item->getId(), $loadCategory);
     }
 
     /**
