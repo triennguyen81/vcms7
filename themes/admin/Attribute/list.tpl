@@ -5,6 +5,9 @@
 .item-image .thumbnail, .item-video iframe, .item-video video {
 	margin-bottom: 5px;
 }
+.item-image .thumbnail img{
+	max-height: 200px
+}
 </style>
 <div class="row">
 {% for attr in attributes %}

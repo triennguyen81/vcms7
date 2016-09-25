@@ -1,8 +1,8 @@
-{% if attributeSets is not empty %}
+{% if attributeSets is not empty and groupSelected is not defined %}
 <div class="row">
     <div class="form-group col-md-6">
         <label>{% lang product_select_attribute_set = 'Chọn nhóm thuộc tính' %}</label>
-        <select name="attribute_group_select" id="select-attribute-group" class="form-control">
+        <select name="attribute_group_select" id="select-attribute-group" class="form-control vsselect" style="width: 100%">
             <option value="">------</option>
             {% for set in attributeSets %}
                 <option value="{{ set.getId }}">
