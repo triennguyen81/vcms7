@@ -24,7 +24,8 @@ class VSException extends Exception {
         }
 
         if(DEBUG_BAR) {
-            VSDebug::log($this->getTraceAsString());
+            VSDebug::logError($this->getMessage());
+            VSDebug::logError($this->getTraceAsString());
         }
     }
 

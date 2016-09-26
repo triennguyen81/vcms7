@@ -6,7 +6,7 @@
     right: 21px;
 }
 .sticky-wrapper{
-    width: 120px
+    width: 150px
 }
 .datepicker[readonly] {
     background-color: #fff;
@@ -25,8 +25,14 @@
                 {% if not product.getId %}<b>{% lang product_create_title = 'Tạo Sản phẩm mới' %}</b>
                 {% else %}{% lang product_edit_title = 'Chỉnh sửa Sản phẩm: ' %} <b>{{ product.getTitle }}</b>{% endif %}
             </h3>
-            <div id="sticker" class="pull-right">
-                <button type="submit" class="btn btn-primary">{% lang product_save = 'Lưu' %}</button>
+            <div id="sticker" class="btn-group pull-right">
+                <button id="submit-btn" name="submit" type="submit" value="save" class="btn btn-primary">{% lang product_save = 'Lưu' %}</button>
+                <a href="#" data-toggle="dropdown" class="btn btn-primary"><i class="fa fa-caret-down"></i></a>
+                <ul class="dropdown-menu">
+                    <li><a data-type="duplicate" class="save-function" href="#">{% lang product_save_duplicate = "Lưu & Nhân bản" %}</a></li>
+                    <li><a data-type="new" class="save-function" href="javascript:;">{% lang product_save_new = "Lưu & Tạo mới" %}</a></li>
+                    <li><a data-type="close" class="save-function" href="javascript:;">{% lang product_save_close = "Lưu & Đóng" %}</a></li>
+                </ul>
                 <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'">{% lang product_cancel = 'Bỏ qua' %}</button>
             </div>
             <div class="clearfix"></div>
@@ -89,6 +95,11 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
+    // Submit types
+    $('.save-function').click(function(){
+        $('#submit-btn').val($(this).data('type')).click();
+    });
+
     // autoNumeric with defaults
     $('.vsprice').autoNumeric('init');
 

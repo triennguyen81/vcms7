@@ -8,6 +8,9 @@
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */
+
+require_once __DIR__ . DS . "VSProductType" . PHP_EXT;
+
 class VSProductPublicController extends VSControllerPublic
 {
     private static $__instance = null;

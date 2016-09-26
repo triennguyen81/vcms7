@@ -199,10 +199,13 @@ class VSProductPublicModel extends VSModelPublic
     public function getItem($id = 0, $reload = false)
     {
         $item   = parent::getItem($id, $reload);
-        $labels = $this->__labelModel->getItemLabels($this, $item->getId());
 
-        $item->addLabels($labels);
-
+        if($item->getType() == VSProductType::BUNDLE) {
+            // Loading bundle models
+            $bundleOptionModel = VSModel::getInstance()->load($this,'BundleOption');
+            $item->addBundleOptions($bundleOptionModel->getByProductId($item->getId()));
+        }
+        
         return $item;
     }
 

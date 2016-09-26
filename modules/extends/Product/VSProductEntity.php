@@ -13,6 +13,14 @@ class VSProductEntity extends VSEntity
     private $__attributes = array();
     private $__bundleOptions = array();
 
+    public function getBundleOption($key="") {
+        foreach($this->__bundleOptions as $option) {
+            if($option->getKey() == $key) {
+                return $option;
+            }
+        }
+    }
+
     public function attribute($key = "") {
         if(empty($key) || !isset($this->__attributes[$key])) return null;
 

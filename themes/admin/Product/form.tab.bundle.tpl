@@ -122,7 +122,7 @@
                                         <i class="fa fa-reorder text-muted"></i>
                                         <input type="hidden" name="option_item_saved_{{ option.getId }}[]" value="{{ item.getProduct.getId }}" />
                                     </td>
-                                    <td><input name="option-{{ option.getId }}-default-id" data-fname="product_bundle_options_default_id" data-id="{{ option.getId }}" {% if option.getDefaultId == item.getProduct.getId %} checked{% endif %} value="{{ item.getProduct.getId }}" class="option-field-autosave minimal" type="radio" /></td>
+                                    <td><input name="option-{{ option.getId }}-default-id" data-fname="product_bundle_options_default_id" data-id="{{ option.getId }}" {% if option.getDefaultId == item.getId %} checked{% endif %} value="{{ item.getId }}" class="option-field-autosave minimal" type="radio" /></td>
                                     <td>{{ item.getProduct.getTitle }}</td>
                                     <td>{{ item.getProduct.getSku }}</td>
                                     <td><input data-fname="product_bundle_items_default_quantity" data-id="{{ item.getId }}" class="option-item-autosave form-control" type="text" value="{{ item.getDefaultQuantity }}" /></td>

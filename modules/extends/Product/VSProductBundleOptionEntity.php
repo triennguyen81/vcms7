@@ -13,6 +13,10 @@ class VSProductBundleOptionEntity extends VSEntity
     private static $__instance     = null;
     private $__optionItems = array();
 
+    public function getDefaultItem() {
+        return $this->__optionItems[$this->getDefaultId()];
+    }
+
     public function getItems() {
         return $this->__optionItems;
     }

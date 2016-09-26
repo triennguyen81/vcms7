@@ -94,6 +94,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('product_bundle_options')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id sản phẩm cha")
                 ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tiêu đề tuỳ chọn')
+                ->addColumn('key')->setVarchar(128)->notNull()->addComment('Tiêu đề tuỳ chọn')
                 ->addColumn('input_type')->setTinyInt(1)->unsigned()->addComment('Kiểu nhập liệu')
                 ->addColumn('required')->setTinyInt(1)->unsigned()->addComment('Bắt buộc hay không')
                 ->addColumn('default_id')->setInt(11)->unsigned()->addComment('Sản phẩm default được chọn')
