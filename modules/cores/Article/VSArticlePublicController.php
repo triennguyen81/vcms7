@@ -35,7 +35,7 @@ class VSArticlePublicController extends VSControllerPublic
         $this->modelFile     = VSFile::getInstance();
         $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
 
-        if(VSSetting::s(VSRequest::vs(0)."_show_module_breadcrumb",1)) {
+        if (VSSetting::s(VSRequest::vs(0) . "_show_module_breadcrumb", 1)) {
             $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
             $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), $link);
         }
@@ -43,19 +43,18 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function index()
     {
-        if(VSSetting::s(VSRequest::vs(0).'_public_view_index_by','category') == 'category') {
+        if (VSSetting::s(VSRequest::vs(0) . '_public_view_index_by', 'category') == 'category') {
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
             $rootCate     = reset($categories);
             $listArticles = $this->model->getByCategories(array($rootCate->getId()), VSSetting::s(VSRequest::vs(0) . '_public_index_limit', 10));
-        }
-        else {
+        } else {
             // Getting recent articles
             $listArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))
                 ->getRecent(VSSetting::s(VSRequest::vs(0) . '_public_index_limit', 10));
         }
 
-        $listFiles    = VSFile::getInstance()->getRepresentative('article', array_keys($listArticles));
+        $listFiles = VSFile::getInstance()->getRepresentative('article', array_keys($listArticles));
 
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Bài viết'));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Bài viết'));
@@ -134,8 +133,8 @@ class VSArticlePublicController extends VSControllerPublic
             // Setting title & title tag
             $this->view->setTitle($data->getTitle());
             $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
-            $this->view->setMetaDescription($data->getMetaDescription());
-            $this->view->setMetaKeyword($data->getMetaKeyword());
+            $this->view->setMetaDescription($category->getDescription());
+            $this->view->setMetaKeyword($category->getKeyword());
             if ($articleCategory) {
                 if (!$articleCategory->isRoot()) {
                     $this->view->addNav($articleCategory->getTitle(), $articleCategory->getItemSlug());

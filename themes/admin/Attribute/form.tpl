@@ -32,7 +32,7 @@
             <div class="row">
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="attribute_title">{% lang attribute_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                        <label for="attribute_title">{% lang attribute_title_admin = 'Tiêu đề hiển thị trong admin' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                         <input type="text" class="form-control inputSlug" name="attributes_title" placeholder="" value="{{ attribute.getTitle }}">
                     </div>
                     {% if ADMIN.isRoot %}
@@ -70,6 +70,10 @@
                     </div>
                 </div>
                 <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="attribute_title">{% lang attribute_title_public = 'Tiêu đề hiển thị trên website' %}</label>
+                        <input type="text" class="form-control" name="attributes_title_public" placeholder="" value="{{ attribute.getTitlePublic }}">
+                    </div>
                     <div class="form-group">
                         <label for="attribute_intro">{% lang attribute_intro = 'Giới thiệu tóm tắt' %}</label>
                         <textarea rows="3" class="form-control" name="attributes_intro">{{ attribute.getIntro }}</textarea>

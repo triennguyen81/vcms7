@@ -21,4 +21,15 @@ class VSAttributeEntity extends VSEntity
         return VSModel::getInstance()->load($attributeModel, 'AttributeItem')
             ->getByAttributeId($this->getId());
     }
+
+    public function getTitlePublic()
+    {
+        $title = parent::getTitlePublic();
+
+        if (empty($title)) {
+            return $this->getTitle();
+        }
+
+        return $title;
+    }
 }
