@@ -29,6 +29,10 @@ class VSProductBundleOptionModel extends VSModelBackend {
          return self::$__instance;
      }
 
+     public function getItemModel() {
+         return $this->_itemModel;
+     }
+
      /**
       * Class constructor. A model need to load an enity.
       */
@@ -39,6 +43,11 @@ class VSProductBundleOptionModel extends VSModelBackend {
          $this->_entity = VSEntity::getInstance()->load($this);
      }
 
+     /**
+      * Get bundle options by product id.
+      * @param  string $productId - Product id.
+      * @return array            - List of VSProductBundleOptionEntity
+      */
      public function getByProductId($productId = "") {
          $data = $this->get(array(),array(
              $this->_fieldPrefix.'product_id' => intval($productId)

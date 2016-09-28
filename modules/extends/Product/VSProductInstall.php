@@ -33,7 +33,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Quản trị Sản phẩm");
         $this->_setDescription("Module quản lý Sản phẩm dành cho quản trị viên VCMS");
         $this->_setClass($this);
-        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.4"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         $this->_setDependencies('Category', 'Article', 'Label');
         // ->_setParentClass('SampleClass');
@@ -108,6 +108,39 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('user_define')->setTinyInt(1)->unsigned()->addComment("Cho phép người dùng nhập số lượng")
                 ->addForeignKey('option_id','id','product_bundle_options')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('product_id','id','products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->setVersion("1.2")
+            ->addTable('product_options')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id sản phẩm")
+                ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tiêu đề tuỳ chọn')
+                ->addColumn('type')->setTinyInt(1)->unsigned()->addComment('Kiểu nhập liệu')
+                ->addColumn('required')->setTinyInt(1)->unsigned()->addComment('Bắt buộc hay không')
+                ->addForeignKey('product_id','id','products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('product_option_items')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('option_id')->setInt(11)->unsigned()->addComment("Id tuỳ chọn")
+                ->addColumn('title')->setVarchar(32)->notNull()->addComment('Tiêu đề tuỳ chọn') // Drop later
+                ->addColumn('price')->setDecimal()->unsigned()->addComment("Giá tuỳ chọn")
+                ->addColumn('price_type')->setTinyInt(1)->unsigned()->addComment('Kiểu phần trăm hoặc cứng')
+                ->addColumn('sku')->setVarchar(50)->addComment('Mã sản phẩm')
+                ->addForeignKey('option_id','id','product_options')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->setVersion("1.3")
+            ->addTable('product_option_items')->dropColumn('title')
+            ->addTable('product_option_items_text')
+                ->addColumn('item_id')->setInt(11)->unsigned()->addComment("Id tuỳ chọn")
+                ->addColumn('max_characters')->setSmallInt(5)->unsigned()->notNull()->addComment('Giới hạn ký tự')
+                ->addForeignKey('item_id','id','product_option_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('product_option_items_file')
+                ->addColumn('item_id')->setInt(11)->unsigned()->addComment("Id tuỳ chọn")
+                ->addColumn('allowed_extensions')->setVarchar(128)->addComment('Giới hạn ký tự')
+                ->addColumn('max_width')->setSmallInt(5)->unsigned()->addComment("Chiều rộng tối đa")
+                ->addColumn('max_height')->setSmallInt(5)->unsigned()->addComment("Chiều cao tối đa")
+                ->addForeignKey('item_id','id','product_option_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('product_option_items_select')
+                ->addColumn('item_id')->setInt(11)->unsigned()->addComment("Id tuỳ chọn")
+                ->addColumn('title')->setVarchar(32)->notNull()->addComment('Tiêu đề tuỳ chọn')
+                ->addForeignKey('item_id','id','product_option_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->setVersion("1.4")
+            ->addTable('product_option_items')
+                ->addColumn('order')->setSmallInt(5)->unsigned()->addComment('Thứ tự item')
         ;
         parent::_init();
     }

@@ -63,6 +63,31 @@ class VSProductPublicController extends VSControllerPublic
         // $this->view->addGlobal('productsViewedImgs', $this->modelFile->getRepresentative('Product', array_keys($listProductsViewed)));
     }
 
+    public function bundle() {
+        $id = $this->request->vs(2);
+
+        try {
+            $product = $this->model->getItem($id);
+            // Get list of product ids to get thumbnail
+            $productIds = array($product->getId());
+            foreach($product->getBundleOptions() as $option) {
+                foreach($option->getItems() as $item) {
+                    $productIds[] = $item->getProduct()->getId();
+                }
+            }
+
+            $productFiles = $this->modelFile->getRepresentative('Product', $productIds);
+        }
+        catch(VSException $e) {
+
+        }
+
+        $this->view->make(array(
+            'product' => $product,
+            'productFiles' => $productFiles
+        ));
+    }
+
     public function index()
     {
         $listProduct     = $this->model->getAll();

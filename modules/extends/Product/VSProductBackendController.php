@@ -215,13 +215,13 @@ class VSProductBackendController extends VSControllerBackend
         // Identify product type
         $productType = VSRequest::vs(2);
         if (empty($productType)) {
-            $productType = 'simple';
+            $productType = VSProductType::TYPE[VSProductType::SIMPLE][0];
         }
 
         $productTypeValue = constant('VSProductType::' . VSString::toUpper($productType));
 
         $hasWeight = 0;
-        if ($productType == 'simple' || $productType == 'configurable') {
+        if ($productType == VSProductType::TYPE[VSProductType::SIMPLE][0] || $productType == VSProductType::TYPE[VSProductType::CONFIGURABLE][0]) {
             $hasWeight = 1;
         }
 
