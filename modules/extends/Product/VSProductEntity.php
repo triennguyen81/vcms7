@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSProductEntity
+ * @category Module
+ * @package Product
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSProductEntity extends VSEntity
@@ -12,9 +17,20 @@ class VSProductEntity extends VSEntity
      */
     private $__attributes    = array();
     private $__bundleOptions = array();
+    private $__options       = array();
 
+    /**
+     * Get a bundle option by specific key.
+     * @param  string $key - Key to get bundle option.
+     * @return VSProductBundleOptionEntity
+     */
     public function getBundleOption($key = "")
     {
+        if ($this->getType() != VSProductType::BUNDLE
+            || empty($key)) {
+            return;
+        }
+
         foreach ($this->__bundleOptions as $option) {
             if ($option->getKey() == $key) {
                 return $option;
@@ -46,11 +62,32 @@ class VSProductEntity extends VSEntity
         $this->__attributes = $attributes;
     }
 
+    public function addOptions($options = array())
+    {
+        if ($this->getType() == VSProductType::GROUPED) {
+            throw new VSException(__METHOD__ . " - Grouped product can't add options");
+        }
+
+        // Don't add if options is not array
+        if (!is_array($options) || empty($options)) {
+            return;
+        }
+
+        $this->__options += $options;
+    }
+
     public function getBundleOptions()
     {
+        if ($this->getType() != VSProductType::BUNDLE) {
+            return;
+        }
         return $this->__bundleOptions;
     }
 
+    /**
+     * Add list of bundle options to product.
+     * @param  array $options - List of VSProductBundleOptionEntity.
+     */
     public function addBundleOptions($options = array())
     {
         if ($this->getType() != VSProductType::BUNDLE) {
@@ -58,7 +95,7 @@ class VSProductEntity extends VSEntity
         }
 
         // Don't add if options is not array
-        if (!is_array($options)) {
+        if (!is_array($options) || empty($options)) {
             return;
         }
 

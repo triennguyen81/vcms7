@@ -52,6 +52,9 @@
                         <a href="#product_images" data-toggle="tab">{% lang global_image = 'Hình ảnh' %}</a>
                     </li>
                     <li>
+                        <a href="#product_options" data-toggle="tab">{% lang product_option_tab = 'Tuỳ chọn' %}</a>
+                    </li>
+                    <li>
                         <a href="#product_content" data-toggle="tab">{% lang global_content = 'Nội dung' %}</a>
                     </li>
                     {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
@@ -69,6 +72,7 @@
                         {% include 'Product/form.tab.bundle.tpl' %}
                     {% endif %}
                     {% include 'Product/form.tab.attribute.tpl' %}
+                    {% include 'Product/form.tab.option.tpl' %}
                     {% include 'Product/form.tab.content.tpl' %}
                     {% include 'Product/form.tab.image.tpl' %}
                     {% include 'Product/form.tab.seo.tpl' %}
@@ -81,9 +85,25 @@
 </div><!-- .col-md-12 -->
 {% endblock body %}
 {% block custom_js %}
-{% if productType == 5 or product.getType == 5 %}
-    {% include 'Product/bundle.js.tpl' %}
-    {% include 'partials/ajax.model.tpl' %}
+{# Load jQuery UI if product is not grouped type #}
+{% if productType != 4 %}
+<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/jQueryUI/jquery-ui.min.js"></script>
+    {% include 'Product/form.tab.option.js.tpl' %}
+<script type="text/javascript">
+// Process before sumitting
+$('#frm').submit(function(){
+    // Remove template
+    $('#product-option-template,#product-option-input-type-template').remove();
+    {% if productType == 5 or product.getType == 5 %}
+    $('#bundle-option-template').remove();
+    {% endif %}
+});
+</script>
+    {# Bundle functions #}
+    {% if productType == 5 or product.getType == 5 %}
+        {% include 'Product/bundle.js.tpl' %}
+        {% include 'partials/ajax.model.tpl' %}
+    {% endif %}
 {% endif %}
 {% if attributeSets %}
     {% include 'Attribute/form.input.js.tpl' %}

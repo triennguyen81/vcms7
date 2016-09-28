@@ -80,6 +80,11 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
         return true;
      }
 
+     /**
+      * Get all item in an option.
+      * @param  integer $optionId - Option's id to get its item.
+      * @return array            - List of VSProductBundleOptionItemEntity
+      */
      public function getByOptionId($optionId = 0) {
          $data = $this->get(array(),array(
              $this->_fieldPrefix.'option_id' => intval($optionId)

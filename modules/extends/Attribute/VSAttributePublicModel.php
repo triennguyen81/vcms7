@@ -93,6 +93,7 @@ class VSAttributePublicModel extends VSModelPublic
         $items              = $attributeItemModel->getByIds($items);
 
         foreach ($result as $row) {
+            $items[row[$this->_itemPrimaryKey]]->addObjectValue($row['value']);
             $objects[$row['id']]->addAttributeItem($row['name'], $items[row[$this->_itemPrimaryKey]]);
         }
     }

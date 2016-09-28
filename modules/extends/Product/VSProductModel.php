@@ -57,66 +57,135 @@ class VSProductModel extends VSModelBackend
         return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . $this->_primaryKey;
     }
 
-    private function __addNewBundleOptions($itemId, $data = array()) {
-        if(!empty($data['option_new'])) { // Just process this when there is new option
-            // Loading bundle models
-            $bundleOptionModel = VSModel::getInstance()->load($this,'BundleOption');
-            $bundleOptionModel->setNoCommit();
-            $bundleOptionItemModel = VSModel::getInstance()->load($this,'BundleOptionItem');
-            $bundleOptionItemModel->setNoCommit();
+    private function __addOptions($itemId = 0, $data = array()) {
+        if(empty($data['product_option_new']) || empty($itemId)) return;
 
-            $bundleOptionPrefix = "product_bundle_options_";
-            $bundleOptionItemPrefix = "product_bundle_items_";
+        // Loading bundle models
+        $optionModel = VSModel::getInstance()->load($this,'Option/');
+        $optionModel->setNoCommit();
+        $optionItemModel = $optionModel->getItemModel();
+        $optionItemModel->setNoCommit();
 
-            foreach($data['option_new'] as $optionNewId) {
-                $optionData[$bundleOptionPrefix.'product_id'] = $itemId;
+        $optionPrefix = "product_options_";
+        $optionItemPrefix = "product_option_items_";
 
-                // Ignore adding option if title is empty
-                if(empty($data['option_new_title_'.$optionNewId])) continue;
-                // Ignore adding option if bundle items is empty
-                if(empty($data['option_item_'.$optionNewId])) continue;
+        foreach($data['product_option_new'] as $optionNewId) {
+            $optionData[$optionPrefix.'product_id'] = $itemId;
 
-                $optionData[$bundleOptionPrefix.'title'] = $data['option_new_title_'.$optionNewId];
-                $optionData[$bundleOptionPrefix.'input_type'] = $data['option_new_input_type_'.$optionNewId];
+            // Ignore adding option if title is empty
+            if(empty($data['product_option_new_title_'.$optionNewId])) continue;
+            // Ignore adding option if bundle items is empty
+            if(empty($data['product_option_new_item_'.$optionNewId])) continue;
 
-                if(isset($data['option_new_require_'.$optionNewId])
-                && $data['option_new_require_'.$optionNewId] == "on") {
-                    $optionData[$bundleOptionPrefix.'required'] = 1;
+            $optionData[$optionPrefix.'title'] = $data['product_option_new_title_'.$optionNewId];
+            $optionData[$optionPrefix.'input_type'] = $data['product_option_new_input_type_'.$optionNewId];
+
+            if(isset($data['product_option_new_require_'.$optionNewId])
+            && $data['product_option_new_require_'.$optionNewId] == "on") {
+                $optionData[$optionPrefix.'required'] = 1;
+            }
+            else $optionData[$optionPrefix.'required'] = 0;
+
+            $optionId = $optionModel->add($optionData);
+
+            // Add bundle items to option
+            $productIds = array();
+            $itemOrder = 0;
+            foreach($data['product_option_new_item_'.$optionNewId] as $optionItemId) {
+                // Ignore duplicate product in option items
+                $itemData[$optionItemPrefix.'option_id'] = $optionId;
+                $itemData[$optionItemPrefix.'price'] = $data['product_option_new_item_price_'.$optionNewId.'_'.$optionItemId];
+                $itemData[$optionItemPrefix.'price_type'] = $data['product_option_new_item_price_type_'.$optionNewId.'_'.$optionItemId];
+                $itemData[$optionItemPrefix.'sku'] = $data['product_option_new_item_sku_'.$optionNewId.'_'.$optionItemId];
+                $itemData[$optionItemPrefix.'order'] = $itemOrder;
+
+                $itemData[$optionItemPrefix.'group'] = VSProductOptionInputType::GROUP[$optionData[$optionPrefix.'input_type']];
+                switch($itemData[$optionItemPrefix.'group']) {
+                    case 'text':
+                        $itemData['max_characters'] = $data['product_option_new_item_max_characters_'.$optionNewId.'_'.$optionItemId];
+                        break;
+                    case 'file':
+                        $itemData['allowed_extensions'] = $data['product_option_new_item_allowed_extensions_'.$optionNewId.'_'.$optionItemId];
+                        $itemData['max_width'] = $data['product_option_new_item_max_width_'.$optionNewId.'_'.$optionItemId];
+                        $itemData['max_height'] = $data['product_option_new_item_max_height_'.$optionNewId.'_'.$optionItemId];
+                        break;
+                    case 'select':
+                        $itemData['title'] = $data['product_option_new_item_title_'.$optionNewId.'_'.$optionItemId];
+                        break;
                 }
-                else $optionData[$bundleOptionPrefix.'required'] = 0;
 
-                if(isset($data['option_new_'.$optionNewId.'_default_item_id'])) {
-                    $optionData[$bundleOptionPrefix.'default_id'] = $data['option_new_'.$optionNewId.'_default_item_id'];
-                }
-
-                $optionId = $bundleOptionModel->add($optionData);
-
-                // Add bundle items to option
-                $productIds = array();
-                $itemOrder = 0;
-                foreach($data['option_item_'.$optionNewId] as $optionItemId) {
-                    // Ignore duplicate product in option items
-                    if(in_array($optionItemId,$productIds)) continue;
-                    $itemData[$bundleOptionItemPrefix.'option_id'] = $optionId;
-                    $itemData[$bundleOptionItemPrefix.'product_id'] = $optionItemId;
-                    $itemData[$bundleOptionItemPrefix.'default_quantity'] = $data['option_item_'.$optionId.'_'.$optionItemId.'default_quantity'];
-
-                    if(isset($data['option_item_'.$optionId.'_'.$optionItemId.'user_define'])
-                    && $data['option_item_'.$optionId.'_'.$optionItemId.'user_define'] == "on") {
-                        $itemData[$bundleOptionItemPrefix.'user_define'] = 1;
-                    }
-                    else $itemData[$bundleOptionItemPrefix.'user_define'] = 0;
-
-                    $itemData[$bundleOptionItemPrefix.'order'] = $itemOrder;
-
-                    $bundleOptionItemModel->add($itemData);
-                    $productIds[] = $optionItemId;
-                    $itemOrder++;
-                }
+                $optionItemModel->add($itemData);
+                $itemOrder++;
             }
         }
     }
 
+    private function __addNewBundleOptions($itemId, $data = array()) {
+        // Just process this when there is new bundle option
+        if(empty($data['option_new'])
+        || $data[$this->_fieldPrefix.'type'] != VSProductType::BUNDLE) return;
+
+        // Loading bundle models
+        $bundleOptionModel = VSModel::getInstance()->load($this,'BundleOption');
+        $bundleOptionModel->setNoCommit();
+        $bundleOptionItemModel = $bundleOptionModel->getItemModel();
+        $bundleOptionItemModel->setNoCommit();
+
+        $bundleOptionPrefix = "product_bundle_options_";
+        $bundleOptionItemPrefix = "product_bundle_items_";
+
+        foreach($data['option_new'] as $optionNewId) {
+            $optionData[$bundleOptionPrefix.'product_id'] = $itemId;
+
+            // Ignore adding option if title is empty
+            if(empty($data['option_new_title_'.$optionNewId])) continue;
+            // Ignore adding option if bundle items is empty
+            if(empty($data['option_item_'.$optionNewId])) continue;
+
+            $optionData[$bundleOptionPrefix.'title'] = $data['option_new_title_'.$optionNewId];
+            $optionData[$bundleOptionPrefix.'input_type'] = $data['option_new_input_type_'.$optionNewId];
+
+            if(isset($data['option_new_require_'.$optionNewId])
+            && $data['option_new_require_'.$optionNewId] == "on") {
+                $optionData[$bundleOptionPrefix.'required'] = 1;
+            }
+            else $optionData[$bundleOptionPrefix.'required'] = 0;
+
+            if(isset($data['option_new_'.$optionNewId.'_default_item_id'])) {
+                $optionData[$bundleOptionPrefix.'default_id'] = $data['option_new_'.$optionNewId.'_default_item_id'];
+            }
+
+            $optionId = $bundleOptionModel->add($optionData);
+
+            // Add bundle items to option
+            $productIds = array();
+            $itemOrder = 0;
+            foreach($data['option_item_'.$optionNewId] as $optionItemId) {
+                // Ignore duplicate product in option items
+                if(in_array($optionItemId,$productIds)) continue;
+                $itemData[$bundleOptionItemPrefix.'option_id'] = $optionId;
+                $itemData[$bundleOptionItemPrefix.'product_id'] = $optionItemId;
+                $itemData[$bundleOptionItemPrefix.'default_quantity'] = $data['option_item_'.$optionId.'_'.$optionItemId.'default_quantity'];
+
+                if(isset($data['option_item_'.$optionId.'_'.$optionItemId.'user_define'])
+                && $data['option_item_'.$optionId.'_'.$optionItemId.'user_define'] == "on") {
+                    $itemData[$bundleOptionItemPrefix.'user_define'] = 1;
+                }
+                else $itemData[$bundleOptionItemPrefix.'user_define'] = 0;
+
+                $itemData[$bundleOptionItemPrefix.'order'] = $itemOrder;
+
+                $bundleOptionItemModel->add($itemData);
+                $productIds[] = $optionItemId;
+                $itemOrder++;
+            }
+        }
+    }
+
+    /**
+     * Add a product.
+     * @param  array $data - Product data.
+     */
     public function add($data = array())
     {
         // Beginning transaction
@@ -135,11 +204,11 @@ class VSProductModel extends VSModelBackend
 
         $itemId = parent::add($data);
 
+        // Product option processing
+        $this->__addOptions($itemId,$data);
         // Bundle product processing
-        if($data[$this->_fieldPrefix.'type'] == VSProductType::BUNDLE) {
-            // Add new bundle options & their items
-            $this->__addNewBundleOptions($itemId, $data);
-        }
+        // Add new bundle options & their items
+        $this->__addNewBundleOptions($itemId, $data);
 
         $this->end();
 
@@ -157,11 +226,11 @@ class VSProductModel extends VSModelBackend
         unset($data[$this->_fieldPrefix.'type']);
         parent::edit($id, $data);
 
+        // Product option processing
+        $this->__addOptions($id,$data);
         // Bundle product processing
-        if($product->getType() == VSProductType::BUNDLE) {
-            // Add new bundle options & their items
-            $this->__addNewBundleOptions($id,$data);
-        }
+        // Add new bundle options & their items
+        $this->__addNewBundleOptions($id, $data);
 
         $this->end();
 
@@ -394,10 +463,16 @@ class VSProductModel extends VSModelBackend
     {
         $item   = parent::getItem($id, $reload);
 
+        // Add bundle options
         if($item->getType() == VSProductType::BUNDLE) {
             // Loading bundle models
-            $bundleOptionModel = VSModel::getInstance()->load($this,'BundleOption');
+            $bundleOptionModel = VSModel::getInstance()->load($this,'Bundle/Option');
             $item->addBundleOptions($bundleOptionModel->getByProductId($item->getId()));
+        }
+        // Add product options
+        if($item->getType() != VSProductType::GROUPED) {
+            $optionModel = VSModel::getInstance()->load($this,'Option/');
+            $item->addOptions($optionModel->getByProductId($item->getId()));
         }
 
         return $item;

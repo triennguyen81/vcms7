@@ -1,4 +1,3 @@
-<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/jQueryUI/jquery-ui.min.js"></script>
 {% include 'Product/bundle.option.item.sort.js.tpl' %}
 {% include 'Product/bundle.option.sort.js.tpl' %}
 <script type="text/javascript">
@@ -145,11 +144,5 @@ $('.option-item-autosave').change(function() {
     .fail(function(jqXHR, textStatus) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
-});
-
-// Process before sumitting
-$('#frm').submit(function(){
-    // Remove template
-    $('#bundle-option-template').remove();
 });
 </script>

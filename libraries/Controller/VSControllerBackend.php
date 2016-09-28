@@ -25,8 +25,14 @@ class VSControllerBackend extends VSController
     public function __construct()
     {
         parent::__construct();
+
         $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
         $this->lang  = VSLanguageBackend::getInstance();
+
+        if(!method_exists($this,$this->request->getActionName())) {
+            $this->setErrors($this->lang->t('global_function_not_existed',"Tính năng mà bạn yêu cầu chưa được thực hiện, vui lòng thử lại sau."));
+            VSRedirect::to($this->request->vs(0));
+        }
 
         $this->view = VSView::getInstance($this, VS_ADMIN_THEME_PATH, VS_ADMIN_CACHE_PATH);
         $this->view->addGlobal('BASE_ADMIN', BASE_ADMIN);
