@@ -5,47 +5,62 @@
 
 class VSProductEntity extends VSEntity
 {
-    private static $__instance     = null;
+    private static $__instance = null;
     /**
      * Store custom attributes and theirs values
      * @var array( key => value )
      */
-    private $__attributes = array();
+    private $__attributes    = array();
     private $__bundleOptions = array();
 
-    public function getBundleOption($key="") {
-        foreach($this->__bundleOptions as $option) {
-            if($option->getKey() == $key) {
+    public function getBundleOption($key = "")
+    {
+        foreach ($this->__bundleOptions as $option) {
+            if ($option->getKey() == $key) {
                 return $option;
             }
         }
     }
 
-    public function attribute($key = "") {
-        if(empty($key) || !isset($this->__attributes[$key])) return null;
+    public function attribute($key = "")
+    {
+        if (empty($key) || !isset($this->__attributes[$key])) {
+            return null;
+        }
 
         return $this->__attributes[$key];
     }
 
-    public function addAttribute($key = "", $value = "") {
+    public function addAttribute($key = "", $value = "")
+    {
         $this->__attributes[$key] = $value;
     }
 
-    public function addAttributes($attributes = array()) {
+    public function addAttributeItem($key = "", $item)
+    {
+        $this->__attributes[$key][$item->getId()] = $item;
+    }
+
+    public function addAttributes($attributes = array())
+    {
         $this->__attributes = $attributes;
     }
 
-    public function getBundleOptions() {
+    public function getBundleOptions()
+    {
         return $this->__bundleOptions;
     }
 
-    public function addBundleOptions($options = array()) {
-        if($this->getType() != VSProductType::BUNDLE) {
-            throw new VSException(__METHOD__." - Only bundle product can add bundle options");
+    public function addBundleOptions($options = array())
+    {
+        if ($this->getType() != VSProductType::BUNDLE) {
+            throw new VSException(__METHOD__ . " - Only bundle product can add bundle options");
         }
 
         // Don't add if options is not array
-        if(!is_array($options)) return;
+        if (!is_array($options)) {
+            return;
+        }
 
         $this->__bundleOptions += $options;
     }
@@ -71,57 +86,73 @@ class VSProductEntity extends VSEntity
      * Check if product has special price now.
      * @return boolean
      */
-    public function hasSpecialPriceNow() {
+    public function hasSpecialPriceNow()
+    {
         // Special price is empty?
-        if(empty(floatval(self::getSpecialPrice()))) return false;
-
-        $currentTime = VSDatetime::createFromFormat('U',time());
-        // Special from is later than now
-        if(VSDatetime::createFromFormat("Y-m-d H:i:s",self::getSpecialFrom())->isLater($currentTime))
+        if (empty(floatval(self::getSpecialPrice()))) {
             return false;
+        }
+
+        $currentTime = VSDatetime::createFromFormat('U', time());
+        // Special from is later than now
+        if (VSDatetime::createFromFormat("Y-m-d H:i:s", self::getSpecialFrom())->isLater($currentTime)) {
+            return false;
+        }
 
         // No special to input but got special price and later than special from.
-        if(empty(self::specialTo())) return true;
+        if (empty(self::specialTo())) {
+            return true;
+        }
+
         // But if it is earlier, mean special price expired
-        if(VSDatetime::createFromFormat("Y-m-d H:i:s",self::getSpecialTo())->isEarlier($currentTime))
+        if (VSDatetime::createFromFormat("Y-m-d H:i:s", self::getSpecialTo())->isEarlier($currentTime)) {
             return false;
+        }
 
         return true;
     }
 
-    public function price() {
-        return number_format(self::getPrice(),2);
+    public function price()
+    {
+        return number_format(self::getPrice(), 2);
     }
 
-    public function quantity() {
+    public function quantity()
+    {
         return number_format(self::getQuantity());
     }
 
-    public function specialFrom() {
+    public function specialFrom()
+    {
         return VSDatetime::parseOutputDate($this->getSpecialFrom());
     }
 
-    public function specialTo() {
+    public function specialTo()
+    {
         return VSDatetime::parseOutputDate($this->getSpecialTo());
     }
 
-    public function newTo() {
+    public function newTo()
+    {
         return VSDatetime::parseOutputDate($this->getNewTo());
     }
 
-    public function newFrom() {
+    public function newFrom()
+    {
         return VSDatetime::parseOutputDate($this->getNewFrom());
     }
 
     // Just alias of getHasWeight
-    public function hasWeight() {
+    public function hasWeight()
+    {
         return self::getHasWeight();
     }
 
-    public function getTypeName() {
-        $lang = VSLanguageBackend::getInstance();
-        $type = self::getType();
-        $typeName = $lang->t('product_type_'.$type,VSProductType::TYPE[self::getType()]);
+    public function getTypeName()
+    {
+        $lang     = VSLanguageBackend::getInstance();
+        $type     = self::getType();
+        $typeName = $lang->t('product_type_' . $type, VSProductType::TYPE[self::getType()]);
 
         return $typeName;
     }
