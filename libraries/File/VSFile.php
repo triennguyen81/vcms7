@@ -5,12 +5,13 @@
 
 class VSFile extends VSModelBackend implements VSInterfaceLibrary
 {
-    protected $_tableName       = TABLE_PREFIX . "files";
-    protected $_dataTableName   = TABLE_PREFIX . "file_data";
-    protected $_primaryKey      = "files_id";
-    protected $_fieldPrefix     = "files_";
-    protected $_dataFieldPrefix = "file_data_";
-    private static $__instance  = null;
+    protected $_tableName        = TABLE_PREFIX . "files";
+    protected $_dataTableName    = TABLE_PREFIX . "file_data";
+    protected $_primaryKey       = "files_id";
+    protected $_fieldPrefix      = "files_";
+    protected $_dataFieldPrefix  = "file_data_";
+    private static $__instance   = null;
+    protected $_entityHasParents = true;
 
     /**
      * GetInstance
@@ -256,6 +257,11 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
             $item                 = clone $this->_entity->init($v);
             $data[$item->getId()] = $item;
         }
+
+        // Get categories
+        $categoryModel       = VSModel::getInstance()->load('Category');
+        $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
+        $categoryObjectModel->addCategoriesToItems($data, $categoryModel->getModuleCategories('file'));
 
         return $data;
     }

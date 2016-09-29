@@ -6,9 +6,10 @@
 class VSFileEntity extends VSEntity
 {
     // private $__lang;
-    private static $__instance = null;
-    private $__imageExts       = array();
-    private $__data            = array();
+    private static $__instance  = null;
+    private $__imageExts        = array();
+    private $__data             = array();
+    protected $_multipleParents = true;
 
     /**
      * GetInstance

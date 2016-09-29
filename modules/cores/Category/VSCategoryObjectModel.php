@@ -13,31 +13,39 @@ class VSCategoryObjectModel extends VSModelBackend
     protected $_cTable         = TABLE_PREFIX . 'categories';
     protected $_cPrefix        = "categories_";
 
-    public function addCategoriesToItems($items, $categories) {
-        if(empty($items) || empty($categories)) return;
+    public function addCategoriesToItems($items, $categories)
+    {
+        if (empty($items) || empty($categories)) {
+            return;
+        }
 
         $itemIds = array_keys($items);
-        $sql = "SELECT * FROM ".$this->_tableName.
-            " WHERE ".$this->_fieldPrefix."item_id IN (".implode(",",$itemIds).")".
-            " AND ".$this->_fieldPrefix.'object_type='.$this->doQuote(current($items)->getModuleName());
+        $sql     = "SELECT * FROM " . $this->_tableName .
+        " WHERE " . $this->_fieldPrefix . "item_id IN (" . implode(",", $itemIds) . ")" .
+        " AND " . $this->_fieldPrefix . 'object_type=' . $this->doQuote(current($items)->getModuleName());
 
         $data = $this->query($sql);
-        foreach($data as $coData) {
-            if(isset($categories[$coData[$this->_fieldPrefix.'categories_id']]))
-                $category = $categories[$coData[$this->_fieldPrefix.'categories_id']];
+        foreach ($data as $coData) {
+            if (isset($categories[$coData[$this->_fieldPrefix . 'categories_id']])) {
+                $category = $categories[$coData[$this->_fieldPrefix . 'categories_id']];
+            }
 
-            if(empty($category)) continue;
+            if (empty($category)) {
+                continue;
+            }
 
-            $items[$coData[$this->_fieldPrefix.'item_id']]->addParent($category);
+            $items[$coData[$this->_fieldPrefix . 'item_id']]->addParent($category);
         }
     }
-    public function getAllByCateObj($object_type="Product"){
+    public function getAllByCateObj($object_type = "Product")
+    {
 
-        if(!$object_type)
+        if (!$object_type) {
             return false;
+        }
 
-        $sql = "SELECT * FROM ".$this->_tableName.
-            " WHERE ".$this->_fieldPrefix."object_type = '".$object_type."'";
+        $sql = "SELECT * FROM " . $this->_tableName .
+        " WHERE " . $this->_fieldPrefix . "object_type = '" . $object_type . "'";
 
         $data = $this->query($sql);
 
