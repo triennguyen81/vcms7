@@ -21,4 +21,16 @@ class VSProductType {
         self::GROUPED => array('grouped','Grouped Product'),
         self::BUNDLE => array('bundle','Bundle Product'),
     );
+
+    /**
+     * Get product type.
+     * @param  integer $value - Type value to get type.
+     * @return string         - Type key: simple, virtual, etc.
+     */
+    public static function getType($value = 0) {
+        $type = self::TYPE[$value][0];
+        if(empty($type)) $type = self::TYPE[self::SIMPLE][0];
+
+        return $type;
+    }
 }

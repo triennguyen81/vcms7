@@ -37,12 +37,12 @@
         </div>
         <div class="form-group col-md-3">
             <label for="products_sku">{% lang product_quantity = 'Số lượng' %}</label>
-            <input type="text" data-v-min="0" data-v-max="1000000000000" class="vsnumber form-control" id="products_quantity" name="products_quantity" placeholder="" value="{{ product.getQuantity }}" data-inputmask="'alias': 'numeric', 'groupSeparator': ',', 'autoGroup': true, 'digits': 0, 'placeholder': '0'" />
+            <input type="text" data-v-min="0" data-v-max="1000000000000" class="vsnumber form-control" id="products_quantity" name="products_quantity" placeholder="" value="{{ product.getQuantity }}" />
             <p class="help-block">{% lang product_quantity_help = "Số lượng trong kho" %}.</p>
         </div>
         <div class="form-group col-md-3">
             <label>{% lang product_weight = "Khối lượng" %}</label>
-            <input{% if not hasWeight %} disabled{% endif %} id="weight" name="products_weight" type="text" class="vsnumber form-control" value="{{ product.getWeight }}" data-inputmask="'alias': 'decimal', 'allowMinus': false, 'radixPoint': '.', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': true, 'suffix': ' kg', 'placeholder': '0'" />
+            <input{% if not hasWeight %} disabled{% endif %} id="weight" name="products_weight" type="text" class="vsnumber form-control" value="{{ product.getWeight }}" />
         </div>
         <div class="form-group col-md-3">
             <label>&nbsp;</label>

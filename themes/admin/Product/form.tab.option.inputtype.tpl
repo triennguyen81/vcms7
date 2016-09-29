@@ -79,7 +79,7 @@
                     </select>
                 </td>
                 <td><input name="product_option_new_item_sku" type="text" class="reset form-control" /></td>
-                <td><i class="fa fa-trash"></i></td>
+                <td><button type="button" class="remove-item btn btn-danger"><i class="fa fa-trash"></i></button></td>
             </tr>
         </tbody>
         <tfoot>

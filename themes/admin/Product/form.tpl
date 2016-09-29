@@ -16,7 +16,7 @@
 {% block body %}
 <div class="col-md-12">
     <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save/{{ product.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.get('back') ? '&back=' ~ REQUEST.get('back') }}" method="post" enctype="multipart/form-data">
-        <input type="hidden" name="products_type" value="{% if product.getId %}{{ product.getType }}{% else %}{{ productType }}{% endif %}" />
+        <input type="hidden" name="products_type" value="{{ product.getType?product.getType:productType }}" />
     <div class="box box-info">
         <div class="box-header with-border">
         	{% if not product.getId %}<i class="fa fa-plus-circle text-light-blue"></i>
@@ -30,8 +30,7 @@
                 <a href="#" data-toggle="dropdown" class="btn btn-primary"><i class="fa fa-caret-down"></i></a>
                 <ul class="dropdown-menu">
                     <li><a data-type="duplicate" class="save-function" href="#">{% lang product_save_duplicate = "Lưu & Nhân bản" %}</a></li>
-                    <li><a data-type="new" class="save-function" href="javascript:;">{% lang product_save_new = "Lưu & Tạo mới" %}</a></li>
-                    <li><a data-type="close" class="save-function" href="javascript:;">{% lang product_save_close = "Lưu & Đóng" %}</a></li>
+                    <li><a data-type="add" class="save-function" href="javascript:;">{% lang product_save_new = "Lưu & Tạo mới" %}</a></li>
                 </ul>
                 <button type="button" name="cancel" class="btn btn-default" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'">{% lang product_cancel = 'Bỏ qua' %}</button>
             </div>

@@ -151,7 +151,7 @@ $('#product_options').on('click','.add-value',function(){
             notie.alert(3, "Request failed: " + textStatus,3 );
         });
     }
-    else { // In ew option
+    else { // In new option
         var hiddenItemId = html.find('.item-id');
         var currentId = hiddenItemId.val();
         var newId = parseInt(currentId)+1;

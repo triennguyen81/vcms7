@@ -278,6 +278,33 @@ class VSProductBackendController extends VSControllerBackend
         }
     }
 
+    public function duplicate() {
+        $id = $this->request->vs(2);
+        $item = $this->model->getItem($id);
+
+        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+
+        $this->__editInitAttribute($item);
+
+        if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
+            $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
+        }
+// ddd($product);
+        $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
+        $item->setId(0);
+        $this->view->renderWithFile('Product/form', array(
+            'categories'  => $categories,
+            'product'     => $item,
+            'listFiles'   => $this->modelFile->getDataByListIds('product', $id),
+            'hasWeight'   => $item->hasWeight(),
+            'productType' => $item->getType(),
+            'optionInputType' => VSProductOptionInputType::getInstance()
+        ), $id);
+    }
+
+    /**
+     * Add a product form.
+     */
     public function add()
     {
         // Identify product type
@@ -620,8 +647,12 @@ class VSProductBackendController extends VSControllerBackend
         if (VSRequest::get('back')) {
             VSRedirect::to(VSRequest::get('back') . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         }
+        $submitType = $this->request->post('submit');
+        $path = "";
+        if($submitType == 'duplicate') $path = "/".$submitType."/".$productId;
+        elseif($submitType == 'add') $path = "/".VSProductType::getType($data['products_type'])[0];
 
-        VSRedirect::to(VSRequest::vs(0) . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+        VSRedirect::to(VSRequest::vs(0) .$path. (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
     }
 
     public function delete()
