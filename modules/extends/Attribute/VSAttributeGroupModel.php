@@ -15,6 +15,12 @@ class VSAttributeGroupModel extends VSModelBackend
     protected $_tableObjectsName   = TABLE_PREFIX . 'attributes_groups_objects';
     protected $_objectsFieldPrefix = 'attributes_groups_objects_';
 
+    /**
+     * Store retrieved attribute group already loaded for object.
+     * @var array
+     */
+    private $__objects = array();
+
     public function __construct()
     {
         parent::__construct();
@@ -102,6 +108,10 @@ class VSAttributeGroupModel extends VSModelBackend
         $moduleName = VSModule::parseModuleName($object);
         $objectId   = intval($objectId);
 
+        if(isset($this->__objects[$moduleName][$objectId])) {
+            return $this->__objects[$moduleName][$objectId];
+        }
+
         $result = $this->get(
             array($this->_objectsFieldPrefix . 'group_id'),
             array(
@@ -113,7 +123,9 @@ class VSAttributeGroupModel extends VSModelBackend
         );
 
         if (isset($result[0][$this->_objectsFieldPrefix . 'group_id'])) {
-            return $this->getItem($result[0][$this->_objectsFieldPrefix . 'group_id']);
+            $item = $this->getItem($result[0][$this->_objectsFieldPrefix . 'group_id']);
+            $this->__objects[$moduleName][$objectId] = $item;
+            return $item;
         }
 
         return false;

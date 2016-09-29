@@ -280,25 +280,29 @@ class VSProductBackendController extends VSControllerBackend
 
     public function duplicate() {
         $id = $this->request->vs(2);
-        $item = $this->model->getItem($id);
+        $product = $this->model->getItem($id);
 
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
-        $this->__editInitAttribute($item);
+        $this->__editInitAttribute($product);
+        $attributeModel = VSModel::getInstance()->load('Attribute');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+        $groupSelected = $attributeGroupModel->getByObject($this, $product->getId());
 
         if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
             $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
         }
-// ddd($product);
+
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
-        $item->setId(0);
+        $product->setId('');
         $this->view->renderWithFile('Product/form', array(
             'categories'  => $categories,
-            'product'     => $item,
+            'product'     => $product,
             'listFiles'   => $this->modelFile->getDataByListIds('product', $id),
-            'hasWeight'   => $item->hasWeight(),
-            'productType' => $item->getType(),
-            'optionInputType' => VSProductOptionInputType::getInstance()
+            'hasWeight'   => $product->hasWeight(),
+            'productType' => $product->getType(),
+            'optionInputType' => VSProductOptionInputType::getInstance(),
+            'selectedGroupId' => $groupSelected->getId()
         ), $id);
     }
 
