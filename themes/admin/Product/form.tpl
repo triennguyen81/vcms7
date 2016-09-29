@@ -121,7 +121,7 @@ $(document).ready(function() {
     });
 
     // autoNumeric with defaults
-    $('.vsprice').autoNumeric('init');
+    $('.vsnumber').autoNumeric('init');
 
     // Make sku auto input
     var triggerSkuInput = false;

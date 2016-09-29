@@ -78,7 +78,7 @@ class VSProductModel extends VSModelBackend
             if(empty($data['product_option_new_item_'.$optionNewId])) continue;
 
             $optionData[$optionPrefix.'title'] = $data['product_option_new_title_'.$optionNewId];
-            $optionData[$optionPrefix.'input_type'] = $data['product_option_new_input_type_'.$optionNewId];
+            $optionData[$optionPrefix.'type'] = $data['product_option_new_input_type_'.$optionNewId];
 
             if(isset($data['product_option_new_require_'.$optionNewId])
             && $data['product_option_new_require_'.$optionNewId] == "on") {
@@ -99,18 +99,18 @@ class VSProductModel extends VSModelBackend
                 $itemData[$optionItemPrefix.'sku'] = $data['product_option_new_item_sku_'.$optionNewId.'_'.$optionItemId];
                 $itemData[$optionItemPrefix.'order'] = $itemOrder;
 
-                $itemData[$optionItemPrefix.'group'] = VSProductOptionInputType::GROUP[$optionData[$optionPrefix.'input_type']];
+                $itemData[$optionItemPrefix.'group'] = VSProductOptionInputType::GROUP[$optionData[$optionPrefix.'type']];
                 switch($itemData[$optionItemPrefix.'group']) {
                     case 'text':
-                        $itemData['max_characters'] = $data['product_option_new_item_max_characters_'.$optionNewId.'_'.$optionItemId];
+                            $itemData['max_characters'] = $data['product_option_new_item_max_characters_'.$optionNewId.'_'.$optionItemId];
                         break;
                     case 'file':
-                        $itemData['allowed_extensions'] = $data['product_option_new_item_allowed_extensions_'.$optionNewId.'_'.$optionItemId];
-                        $itemData['max_width'] = $data['product_option_new_item_max_width_'.$optionNewId.'_'.$optionItemId];
-                        $itemData['max_height'] = $data['product_option_new_item_max_height_'.$optionNewId.'_'.$optionItemId];
+                            $itemData['allowed_extensions'] = $data['product_option_new_item_extensions_'.$optionNewId.'_'.$optionItemId];
+                            $itemData['max_width'] = $data['product_option_new_item_width_'.$optionNewId.'_'.$optionItemId];
+                            $itemData['max_height'] = $data['product_option_new_item_height_'.$optionNewId.'_'.$optionItemId];
                         break;
                     case 'select':
-                        $itemData['title'] = $data['product_option_new_item_title_'.$optionNewId.'_'.$optionItemId];
+                            $itemData['title'] = $data['product_option_new_item_title_'.$optionNewId.'_'.$optionItemId];
                         break;
                 }
 
@@ -126,7 +126,7 @@ class VSProductModel extends VSModelBackend
         || $data[$this->_fieldPrefix.'type'] != VSProductType::BUNDLE) return;
 
         // Loading bundle models
-        $bundleOptionModel = VSModel::getInstance()->load($this,'BundleOption');
+        $bundleOptionModel = VSModel::getInstance()->load($this,'Bundle/BundleOption');
         $bundleOptionModel->setNoCommit();
         $bundleOptionItemModel = $bundleOptionModel->getItemModel();
         $bundleOptionItemModel->setNoCommit();
@@ -466,7 +466,7 @@ class VSProductModel extends VSModelBackend
         // Add bundle options
         if($item->getType() == VSProductType::BUNDLE) {
             // Loading bundle models
-            $bundleOptionModel = VSModel::getInstance()->load($this,'Bundle/Option');
+            $bundleOptionModel = VSModel::getInstance()->load($this,'Bundle/BundleOption');
             $item->addBundleOptions($bundleOptionModel->getByProductId($item->getId()));
         }
         // Add product options

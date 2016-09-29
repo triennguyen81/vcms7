@@ -12,7 +12,7 @@
             <tr>
                 <td>
                     <input name="product_option_new_item" type="hidden" />
-                    <input name="product_option_new_item_price" type="text" class="form-control" />
+                    <input name="product_option_new_item_price" type="text" class="vsnumber form-control" />
                 </td>
                 <td>
                     <select name="product_option_new_item_price_type" class="form-control">
@@ -40,7 +40,7 @@
             <tr>
                 <td>
                     <input name="product_option_new_item" type="hidden" />
-                    <input name="product_option_new_item_price" type="text" class="form-control" />
+                    <input name="product_option_new_item_price" type="text" class="vsnumber form-control" />
                 </td>
                 <td>
                     <select name="product_option_new_item_price_type" class="form-control">
@@ -71,7 +71,7 @@
                     <input class="item-id" name="product_option_new_item" type="hidden" />
                     <input name="product_option_new_item_title" type="text" class="reset form-control" />
                 </td>
-                <td><input name="product_option_new_item_price" type="text" class="form-control" /></td>
+                <td><input name="product_option_new_item_price" type="text" class="vsnumber form-control" /></td>
                 <td>
                     <select name="product_option_new_item_price_type" class="form-control">
                         <option value="{{ constant('VSProductPriceType::FIXED') }}">{% lang product_price_type_fixed = "Số tiền" %}</option>
@@ -98,7 +98,7 @@
             <tr>
                 <td>
                     <input name="product_option_new_item" type="hidden" />
-                    <input name="product_option_new_item_price" type="text" class="form-control" />
+                    <input name="product_option_new_item_price" type="text" class="vsnumber form-control" />
                 </td>
                 <td>
                     <select name="product_option_new_item_price_type" class="form-control">

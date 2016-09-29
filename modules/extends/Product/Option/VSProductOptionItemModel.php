@@ -15,6 +15,44 @@ class VSProductOptionItemModel extends VSModelBackend {
      protected $_fieldPrefix    = 'product_option_items_';
      //protected $_multipleCategory = true;
 
+     /**
+      * Check if an item has value yet. Mean there is its records in value tables.
+      * @return boolean
+      */
+     public function hasValue($itemId = 0) {
+         $item = $this->getItem($itemId);
+         $optionModel = VSModel::getInstance()->load($this,"Option");
+         $option = $optionModel->getItem($item->getOptionId());
+         $group = VSProductOptionInputType::getGroup($option->getType());
+
+         $result = $this->count($this->_fieldPrefix.$group."_item_id=".intval($itemId),$this->_tableName."_".$group);
+         if(empty($result)) return false;
+         return true;
+     }
+
+     public function updateValue($itemId = 0, $type = '', $field = '', $value = '')
+     {
+         $item = $this->getItem($itemId);
+         $data = array($field => $value);
+
+         if($this->hasValue($itemId)) {
+             $result = $this->update($data,
+                    array($this->_fieldPrefix.$type."_item_id" => $item->getId()),'',
+                    $this->_tableName."_".$type
+                );
+        }
+        else {
+            $data[$this->_fieldPrefix.$type."_item_id"] = $itemId;
+            $result = $this->insert($data,$this->_tableName."_".$type);
+        }
+
+         if ($result === false) {
+             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
+         }
+
+         return $value;
+     }
+
      private function __addValueToItems($items = array(), $type = "text") {
          $propertyClassName = 'VSProductOptionItem'.ucfirst($type).'Entity';
 
@@ -33,7 +71,7 @@ class VSProductOptionItemModel extends VSModelBackend {
       */
      public function addToOptions($options = array()) {
          if(empty($options)) return;
-         
+
          $sql = "SELECT * FROM ".$this->_tableName." ".
             "WHERE ".$this->_fieldPrefix."option_id IN (".implode(",",array_keys($options)).") ".
             "ORDER BY ".$this->_fieldPrefix.'order';
@@ -51,6 +89,11 @@ class VSProductOptionItemModel extends VSModelBackend {
          $this->__addValueToItems($items,'text');
          $this->__addValueToItems($items,'file');
          $this->__addValueToItems($items,'select');
+     }
+
+     public function addItemWithoutValue($data = array()) {
+          $itemId = parent::add($data);
+          return $itemId;
      }
 
      /**
@@ -76,6 +119,9 @@ class VSProductOptionItemModel extends VSModelBackend {
             case 'select':
                     $itemData[$this->_fieldPrefix.$group.'_title'] = $data['title'];
                 break;
+            default:
+                    return $itemId;
+                break;
          }
          // Insert item value
          $this->insert($itemData,$this->_tableName.'_'.$group);
@@ -84,6 +130,8 @@ class VSProductOptionItemModel extends VSModelBackend {
          if ($this->_noCommit === false) {
              $this->end();
          }
+
+         return $itemId;
      }
 
      /**

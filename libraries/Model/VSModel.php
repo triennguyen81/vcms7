@@ -520,9 +520,13 @@ class VSModel
      * @param  string $where
      * @return array
      */
-    protected function count($where = "")
+    protected function count($where = "",$tableName="")
     {
-        return $this->__db->count($this->_tableName, $where);
+        if(empty($tableName)) {
+            $tableName = $this->_tableName;
+        }
+        
+        return $this->__db->count($tableName, $where);
     }
 
     public function getCountAll()
@@ -787,7 +791,12 @@ class VSModel
             $subPath     = "";
             if ($subPath = VSString::hasString($className, "/", true)) {
                 $subPath .= DS;
-                $className = VSString::replace($className, DS);
+                $needle = DS;
+                if(VSString::length($subPath) != VSString::length($className)) {
+                    $needle = $subPath;
+                }
+
+                $className = VSString::replace($className, $needle);
             }
 
             $className = self::__parseCustom($className, $callerClass);

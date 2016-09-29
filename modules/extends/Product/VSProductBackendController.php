@@ -8,7 +8,7 @@
  * @version 1.1
  */
 
-require_once __DIR__ . DS . "VSProductType" . PHP_EXT;
+require_once __DIR__ . DS . "Type".DS."VSLoader" . PHP_EXT;
 
 class VSProductBackendController extends VSControllerBackend
 {
@@ -38,6 +38,53 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    public function postAddOptionItem() {
+        $responseData   = array(
+            'result'  => true,
+            'message' => '',
+        );
+
+        try {
+            $optionItemModel = VSModel::getInstance()->load($this->model,'Option/OptionItem');
+            $data = array(
+                'product_option_items_option_id' => intval($this->request->post('optionId')),
+                'product_option_items_price' => VSString::cleanNumericInput($this->request->post('price')),
+                'product_option_items_price_type' => intval($this->request->post('priceType')),
+                'product_option_items_sku' => $this->request->post('sku'),
+                'product_option_items_order' => $this->request->post('order')
+            );
+            $itemId = $optionItemModel->addItemWithoutValue($data);
+            $responseData['message'] = $this->lang->t('product_add_option_item_success',"Thêm thuộc tính mới cho tuỳ chọn thành công!");
+            $responseData['itemId'] = $itemId;
+        }
+        catch(VSException $e) {
+            $responseData['result'] = false;
+            $responseData['message'] = $e->message();
+        }
+
+        VSJson::response($responseData);
+    }
+
+    public function deleteOptionItem()
+    {
+        $itemId = $this->request->get('itemid');
+        $data   = array(
+            'result'  => true,
+            'message' => '',
+        );
+
+        try {
+            $optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
+            $optionItemModel->remove($itemId);
+            $data['message'] = $this->lang->t('product_delete_product_option_item_success', 'Xoá phần tử tuỳ chọn thành công!');
+        } catch (VSException $e) {
+            $data['result']  = false;
+            $data['message'] = $e->message();
+        }
+
+        VSJson::response($data);
+    }
+
     public function deleteBundleOptionItem()
     {
         $itemId = $this->request->get('itemid');
@@ -47,11 +94,32 @@ class VSProductBackendController extends VSControllerBackend
         );
 
         try {
-            $optionItemModel = VSModel::getInstance()->load($this->model, 'BundleOptionItem');
+            $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
             $item            = $optionItemModel->getItem($itemId);
             $product         = $this->model->getItem($item->getProductId());
             $optionItemModel->remove($itemId);
             $data['message'] = $this->lang->t('product_delete_option_item_success', 'Xoá sản phẩm thành công: ') . $product->getTitle();
+        } catch (VSException $e) {
+            $data['result']  = false;
+            $data['message'] = $e->message();
+        }
+
+        VSJson::response($data);
+    }
+
+    public function deleteOption()
+    {
+        $optionId = $this->request->get('optionid');
+        $data     = array(
+            'result'  => true,
+            'message' => '',
+        );
+
+        try {
+            $optionModel = VSModel::getInstance()->load($this->model, 'Option/');
+            $option      = $optionModel->getItem($optionId);
+            $optionModel->remove($optionId);
+            $data['message'] = $this->lang->t('product_delete_option_success', 'Xoá tuỳ chọn thành công: ') . $option->getTitle();
         } catch (VSException $e) {
             $data['result']  = false;
             $data['message'] = $e->message();
@@ -69,7 +137,7 @@ class VSProductBackendController extends VSControllerBackend
         );
 
         try {
-            $optionModel = VSModel::getInstance()->load($this->model, 'BundleOption');
+            $optionModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOption');
             $option      = $optionModel->getItem($optionId);
             $optionModel->remove($optionId);
             $data['message'] = $this->lang->t('product_delete_option_success', 'Xoá tuỳ chọn thành công: ') . $option->getTitle();
@@ -90,7 +158,7 @@ class VSProductBackendController extends VSControllerBackend
 
         // Add items to saved option
         if ($addType == 'edit') {
-            $optionItemModel = VSModel::getInstance()->load($this->model, 'BundleOptionItem');
+            $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
             $itemIds         = $optionItemModel->addByProducts($optionId, $items);
             $items           = $optionItemModel->getByIds($itemIds);
         }
@@ -268,7 +336,7 @@ class VSProductBackendController extends VSControllerBackend
         if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
             $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
         }
-
+// ddd($product);
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
         // $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
@@ -277,6 +345,7 @@ class VSProductBackendController extends VSControllerBackend
             'listFiles'   => $this->modelFile->getDataByListIds('product', $product->getId()),
             'hasWeight'   => $product->hasWeight(),
             'productType' => $product->getType(),
+            'optionInputType' => VSProductOptionInputType::getInstance()
         ), $product->getId());
     }
 
@@ -347,7 +416,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postUpdateBundleItemOrder()
     {
-        $optionItemModel = VSModel::getInstance()->load($this->model, 'BundleOptionItem');
+        $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
 
         $id    = $this->request->post('id');
         $order = $this->request->post('order');
@@ -363,9 +432,50 @@ class VSProductBackendController extends VSControllerBackend
         }
     }
 
+    public function postUpdateOptionItemValue() {
+        $optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
+
+        $id    = $this->request->post('pk');
+        $name  = $this->request->post('name');
+        $value = $this->request->post('value');
+        $type = $this->request->post('type');
+
+        try {
+            $newValue = $optionItemModel->updateValue($id, $type, $name, $value);
+            VSJson::response(array('value' => $newValue));
+        } catch (VSException $e) {
+            VSJson::response(array(
+                'msg'    => $e->message(),
+                'status' => 'error',
+            ));
+        }
+    }
+
+    public function postUpdateOptionItem()
+    {
+        $optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
+
+        $id    = $this->request->post('pk');
+        $name  = $this->request->post('name');
+        $value = $this->request->post('value');
+        $dataType = $this->request->post('type');
+
+        if($dataType == 'numeric') $value = VSString::cleanNumericInput($value);
+
+        try {
+            $newValue = $optionItemModel->updateField($id, $name, $value);
+            VSJson::response(array('value' => $newValue));
+        } catch (VSException $e) {
+            VSJson::response(array(
+                'msg'    => $e->message(),
+                'status' => 'error',
+            ));
+        }
+    }
+
     public function postUpdateBundleOptionItem()
     {
-        $optionItemModel = VSModel::getInstance()->load($this->model, 'BundleOptionItem');
+        $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
 
         $id    = $this->request->post('pk');
         $name  = $this->request->post('name');
@@ -382,9 +492,28 @@ class VSProductBackendController extends VSControllerBackend
         }
     }
 
+    public function postUpdateOptionField()
+    {
+        $optionModel = VSModel::getInstance()->load($this->model, 'Option/');
+
+        $id    = $this->request->post('pk');
+        $name  = $this->request->post('name');
+        $value = $this->request->post('value');
+
+        try {
+            $newValue = $optionModel->updateField($id, $name, $value);
+            VSJson::response(array('value' => $newValue));
+        } catch (VSException $e) {
+            VSJson::response(array(
+                'msg'    => $e->message(),
+                'status' => 'error',
+            ));
+        }
+    }
+
     public function postUpdateBundleOptionField()
     {
-        $optionModel = VSModel::getInstance()->load($this->model, 'BundleOption');
+        $optionModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOption');
 
         $id    = $this->request->post('pk');
         $name  = $this->request->post('name');
@@ -588,50 +717,6 @@ class VSProductBackendController extends VSControllerBackend
             'searchProperty' => $searchProperty,
             'listFiles'      => $this->modelFile->getRepresentative('product', array_keys($data['list'])),
         ));
-    }
-
-    public function postUpdateProperty()
-    {
-        $postData = VSRequest::post();
-        $result   = array(
-            'error_msg'   => '',
-            'success_msg' => '',
-        );
-
-        try {
-            // Removed labels
-        } catch (VSException $e) {
-            VSDebug::logError($e->message());
-            $result['error_msg'] = $this->lang->t('product_update_property_error', 'Cập nhật thuộc tính đơn giản cho sản phẩm thất bại.');
-        }
-
-        if (empty($result['error_msg'])) {
-            $result['success_msg'] = $this->lang->t('product_update_property_success', 'Cập nhật thuộc tính đơn giản cho sản phẩm thành công.');
-        }
-
-        VSJson::response($result);
-    }
-
-    public function postRemoveProperty()
-    {
-        $postData = VSRequest::post();
-        $result   = array(
-            'error_msg'   => '',
-            'success_msg' => '',
-        );
-
-        try {
-            // Removed labels
-        } catch (VSException $e) {
-            VSDebug::logError($e->message());
-            $result['error_msg'] = $this->lang->t('product_remove_property_error', 'Xóa thuộc tính đơn giản cho sản phẩm thất bại.');
-        }
-
-        if (empty($result['error_msg'])) {
-            $result['success_msg'] = $this->lang->t('product_remove_property_success', 'Xóa thuộc tính đơn giản cho sản phẩm thành công.');
-        }
-
-        VSJson::response($result);
     }
 
     /**

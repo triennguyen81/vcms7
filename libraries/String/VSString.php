@@ -49,6 +49,10 @@ class VSString implements VSInterfaceLibrary
         $this->autoLoader();
     }
 
+    public static function length($string = "") {
+        return strlen($string);
+    }
+
     public static function replace($string = "",$needle  = "",$replacement = "") {
         return str_replace($needle,$replacement,$string);
     }

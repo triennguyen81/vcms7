@@ -32,11 +32,11 @@ $('.add-product-option').click(function(){
     productOptionCount++;
 });
 // Remove an item in option
-$('#product_bundle').on('click','.remove-item',function(){
+$('#product_options').on('click','.remove-item',function(){
     var removable = true;
     // If item is not new one, make ajax delete
     if($(this).data('id') > 0) {
-        var url = '{{ MODULE_URL }}deletebundleoptionitem';
+        var url = '{{ MODULE_URL }}deleteoptionitem';
         $.get(url, { itemid: $(this).data('id') })
         .done(function(data){
             if(data.result != true) {
@@ -87,7 +87,7 @@ $('#product_options').on('click','.remove-option',function() {
     var removable = true;
     // If option is not new one, make ajax delete
     if($(this).data('id') > 0) {
-        var url = '{{ MODULE_URL }}deletebundleoption';
+        var url = '{{ MODULE_URL }}deleteoption';
         $.get(url, { optionid: $(this).data('id') })
         .done(function(data){
             if(data.result != true) {
@@ -122,35 +122,70 @@ $('#product_options').on('click','.add-value',function(){
     html.find('input.reset').val("");
     optionItemContainer.append(html);
 
-    var hiddenItemId = html.find('.item-id');
-    var currentId = hiddenItemId.val();
-    var newId = parseInt(currentId)+1;
-    hiddenItemId.val(newId);
+    // If this button is in the saved option
+    if($(this).data('id') > 0) {
+        var url = '{{ MODULE_URL }}addoptionitem';
+        var price = html.find('input.price').val();
+        var priceType = html.find('select.price-type').val();
+        var sku = html.find('input.sku').val();
 
-    html.find('input,select').not('.item-id').each(function(){
-        $(this).attr('name',$(this).attr('name').replaceLast('_'+currentId,'_'+newId));
-    });
+        $.post(url,{
+            optionId: $(this).data('id'),
+            price: price,
+            priceType: priceType,
+            sku: sku,
+            order: optionItemContainer.length
+        })
+        .done(function(data){
+            if(data.result == false) {
+                notie.alert(3,data.message,3);
+            }
+            else {
+                html.find('input,select').each(function(){
+                    console.log(data.itemId);
+                    $(this).data('id',data.itemId);
+                });
+            }
+        })
+        .fail(function(jqXHR, textStatus) {
+            notie.alert(3, "Request failed: " + textStatus,3 );
+        });
+    }
+    else { // In ew option
+        var hiddenItemId = html.find('.item-id');
+        var currentId = hiddenItemId.val();
+        var newId = parseInt(currentId)+1;
+        hiddenItemId.val(newId);
 
+        html.find('input,select').not('.item-id').each(function(){
+            $(this).attr('name',$(this).attr('name').replaceLast('_'+currentId,'_'+newId));
+        });
+    }
 });
 // Processing option field auto save
 // Radio types
-$('input[type="radio"].option-field-autosave').on('ifChecked',function(e){
+$('input[type="radio"].product-option-field-autosave').on('ifChecked',function(e){
     $(this).change();
 });
 // Checkbox types
-$('input[type="checkbox"].option-field-autosave').on('ifChecked ifUnchecked',function(e){
+$('input[type="checkbox"].product-option-field-autosave').on('ifChecked ifUnchecked',function(e){
     if(e.type == 'ifChecked') $(this).val(1);
     else $(this).val(0);
     $(this).change();
 });
 // Trigger all change
-$('.option-field-autosave').change(function(){
-    var url = '{{ MODULE_URL }}updatebundleoptionfield';
+$('.product-option-field-autosave').change(function(){
+    var url = '{{ MODULE_URL }}updateoptionfield';
 
     $.post(url,{
         pk: $(this).data('id'),
         name: $(this).data('fname'),
         value: $(this).val()
+    })
+    .done(function(data){
+        if(data.status == 'error') {
+            notie.alert(3,data.msg,3);
+        }
     })
     .fail(function(jqXHR, textStatus) {
         notie.alert(3, "Request failed: " + textStatus,3 );
@@ -158,19 +193,37 @@ $('.option-field-autosave').change(function(){
 });
 // Processing item auto save
 // Checkbox types
-$('input[type="checkbox"].option-item-autosave').on('ifChecked ifUnchecked',function(e){
+$('input[type="checkbox"].product-option-item-autosave').on('ifChecked ifUnchecked',function(e){
     if(e.type == 'ifChecked') $(this).val(1);
     else $(this).val(0);
     $(this).change();
 });
 // Trigger all change
-$('.option-item-autosave').change(function() {
-    var url = '{{ MODULE_URL }}updatebundleoptionitem';
+$('.product-option-item-autosave').change(function() {
+    var url = '{{ MODULE_URL }}updateoptionitem';
 
     $.post(url,{
         pk: $(this).data('id'),
         name: $(this).data('fname'),
-        value: $(this).val()
+        value: $(this).val(),
+        type: $(this).data('type')
+    })
+    .done(function(data){
+        if(data.status == 'error') {
+            notie.alert(3,data.msg,3);
+        }
+    })
+    .fail(function(jqXHR, textStatus) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+});
+$('.product-option-item-value-autosave').change(function() {
+    var url = '{{ MODULE_URL }}updateoptionitemvalue';
+    $.post(url,{
+        pk: $(this).data('id'),
+        name: $(this).data('fname'),
+        value: $(this).val(),
+        type: $(this).data('type')
     })
     .done(function(data){
         if(data.status == 'error') {
