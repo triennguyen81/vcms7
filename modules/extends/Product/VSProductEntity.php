@@ -51,6 +51,13 @@ class VSProductEntity extends VSEntity
         $this->__attributes = $attributes;
     }
 
+    public function getOptions() {
+        if($this->getType() == VSProductType::GROUPED) {
+            return;
+        }
+        return $this->__options;
+    }
+
     public function addOptions($options = array()) {
         if($this->getType() == VSProductType::GROUPED) {
             throw new VSException(__METHOD__." - Grouped product can't add options");

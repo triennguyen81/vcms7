@@ -17,7 +17,7 @@ class VSProductOptionItemSelectEntity extends VSProductOptionItemProperty {
     }
 
     public function setTitle($title = "") {
-        $this->__title = intval($title);
+        $this->__title = $title;
     }
 
     /**

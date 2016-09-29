@@ -37,12 +37,12 @@
         </div>
         <div class="form-group col-md-3">
             <label for="products_sku">{% lang product_quantity = 'Số lượng' %}</label>
-            <input type="text" class="form-control" id="products_quantity" name="products_quantity" placeholder="" value="{{ product.getQuantity }}" data-inputmask="'alias': 'numeric', 'groupSeparator': ',', 'autoGroup': true, 'digits': 0, 'placeholder': '0'" />
+            <input type="text" data-v-min="0" data-v-max="1000000000000" class="vsnumber form-control" id="products_quantity" name="products_quantity" placeholder="" value="{{ product.getQuantity }}" data-inputmask="'alias': 'numeric', 'groupSeparator': ',', 'autoGroup': true, 'digits': 0, 'placeholder': '0'" />
             <p class="help-block">{% lang product_quantity_help = "Số lượng trong kho" %}.</p>
         </div>
         <div class="form-group col-md-3">
             <label>{% lang product_weight = "Khối lượng" %}</label>
-            <input{% if not hasWeight %} disabled{% endif %} id="weight" name="products_weight" type="text" class="form-control" value="{{ product.getWeight }}" data-inputmask="'alias': 'decimal', 'allowMinus': false, 'radixPoint': '.', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': true, 'suffix': ' kg', 'placeholder': '0'" />
+            <input{% if not hasWeight %} disabled{% endif %} id="weight" name="products_weight" type="text" class="vsnumber form-control" value="{{ product.getWeight }}" data-inputmask="'alias': 'decimal', 'allowMinus': false, 'radixPoint': '.', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': true, 'suffix': ' kg', 'placeholder': '0'" />
         </div>
         <div class="form-group col-md-3">
             <label>&nbsp;</label>
@@ -57,7 +57,7 @@
         <div class="form-group col-md-3">
             <label for="products_price">{% lang product_price = 'Giá bán' %}</label>
             <div class="input-group">
-                <input type="text" class="form-control vsprice" id="products_price" name="products_price" placeholder="" value="{{ product.getPrice }}" style="text-align: right;" />
+                <input type="text" class="form-control vsnumber" id="products_price" name="products_price" placeholder="" value="{{ product.getPrice }}" style="text-align: right;" />
                 <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
             </div>
         </div>
@@ -66,7 +66,7 @@
         <div class="form-group col-md-3">
             <label for="products_special_price">{% lang product_special_price = 'Giá khuyến mãi/đặc biệt' %}</label>
             <div class="input-group">
-                <input type="text" class="form-control vsprice" id="products_special_price" name="products_special_price" placeholder="" value="{{ product.getSpecialPrice }}" style="text-align: right;" />
+                <input type="text" class="form-control vsnumber" id="products_special_price" name="products_special_price" placeholder="" value="{{ product.getSpecialPrice }}" style="text-align: right;" />
                 <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
             </div>
         </div>

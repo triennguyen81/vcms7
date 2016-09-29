@@ -14,6 +14,10 @@ class VSProductOptionItemEntity extends VSEntity {
     private static $__instance = null;
     private $__property = "";
 
+    public function property() {
+        return $this->__property;
+    }
+
     public function setProperty(VSProductOptionItemProperty $property) {
         $this->__property = $property;
     }

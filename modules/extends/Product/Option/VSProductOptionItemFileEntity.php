@@ -20,7 +20,7 @@ class VSProductOptionItemFileEntity extends VSProductOptionItemProperty {
     }
 
     public function setAllowedExtensions($extensions = "") {
-        $this->__allowedExtensions = intval($extensions);
+        $this->__allowedExtensions = $extensions;
     }
 
     public function maxWidth() {
