@@ -91,10 +91,10 @@ class VSAttributePublicModel extends VSModelPublic
 
         $attributeItemModel = VSModel::getInstance()->load($this, 'AttributeItem');
         $items              = $attributeItemModel->getByIds($items);
-
+        // ddd($items, $result);
         foreach ($result as $row) {
-            $items[row[$this->_itemPrimaryKey]]->addObjectValue($row['value']);
-            $objects[$row['id']]->addAttributeItem($row['name'], $items[row[$this->_itemPrimaryKey]]);
+            $items[$row[$this->_itemPrimaryKey]]->addObjectValue($row['value']);
+            $objects[$row['id']]->addAttributeItem($row['name'], $items[$row[$this->_itemPrimaryKey]]);
         }
     }
 
