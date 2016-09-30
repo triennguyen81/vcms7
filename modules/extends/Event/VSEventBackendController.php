@@ -110,6 +110,13 @@ class VSEventBackendController extends VSControllerBackend
                     }
                     $this->model->addObjects('code', $eventId, $codeIds);
                 }
+                if(VSSession::get('codesEventN')){
+                    foreach (VSSession::get('codesEventN') as $key => $value) {
+                        $dataCode['codes_title']=$value;
+                        $idCode=$this->modelCode->add($dataCode);
+                        $this->model->addCodesObjects('product', $idCode, $key);
+                    }                    
+                }
             }
 
             $msg = $this->lang->t('event_add_success', "Thêm sự kiện mới thành công!");
@@ -220,29 +227,34 @@ class VSEventBackendController extends VSControllerBackend
     public function creatCode(){
         $quantity = VSRequest::vs(2);
         $codes=array();
+
         for($i=0;$i<$quantity;$i++){
              $codes[]=VSString::randomText(6);
         }
+
         VSSession::set('codesEvent',$codes);
+
         $html=$this->view->render('Event/code',array(
                 'codes'       => $codes,
-            ), false);
+            ));
 
-        echo $html;exit;
     }
     public function postCreatCodeN(){
         $listId=$this->request->post()['list_products'];
         $codes=array();
         $listProduct=array();
+
         foreach ($listId as $key => $value) {
             $codes[$value]=VSString::randomText(6);
             $listProduct[$value]=$this->modelProduct->getItem(3);
         }
+
         VSSession::set('codesEventN',$codes);
-        echo "<pre>";
-        print_r($listProduct);
-        echo "</pre>";
-        exit;
-        
+
+        $this->view->render('Event/code',array(
+                'codes'       => $codes,
+                'listProduct'       => $listProduct,
+            ));
+
     }
 }
