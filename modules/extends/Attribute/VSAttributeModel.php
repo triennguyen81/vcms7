@@ -30,53 +30,55 @@ class VSAttributeModel extends VSModelBackend
      * @param  string  $object   - Object instance or name to identify module name.
      * @param  integer $objectId - Id of object.
      */
-    public function removeObject($object='', $objectId=0) {
+    public function removeObject($object = '', $objectId = 0)
+    {
         $moduleName = VSModule::parseModuleName($object);
-        $objectId = intval($objectId);
+        $objectId   = intval($objectId);
 
         $this->start();
 
         // Delete group object
-        $sqlGroup = "DELETE FROM ".$this->_tableGroupObject.
-            " WHERE ".$this->_groupObjectFieldPrefix."object_type=?".
-            " AND ".$this->_groupObjectFieldPrefix."object_id=?";
+        $sqlGroup = "DELETE FROM " . $this->_tableGroupObject .
+        " WHERE " . $this->_groupObjectFieldPrefix . "object_type=?" .
+        " AND " . $this->_groupObjectFieldPrefix . "object_id=?";
 
-        $result = $this->query($sqlGroup,array($moduleName,$objectId));
-        if($result === false) {
+        $result = $this->query($sqlGroup, array($moduleName, $objectId));
+        if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__." - An error occur while deleting attribute group");
+            throw new VSException(__METHOD__ . " - An error occur while deleting attribute group");
         }
 
         // Delete attributes' values
-        $sqlValues = "DELETE FROM ".$this->_tableValueObject.
-            " WHERE ".$this->_valueObjectFieldPrefix."object_type=?".
-            " AND ".$this->_valueObjectFieldPrefix."object_id=?";
-            $result = $this->query($sqlGroup,array($moduleName,$objectId));
-        if($result === false) {
+        $sqlValues = "DELETE FROM " . $this->_tableValueObject .
+        " WHERE " . $this->_valueObjectFieldPrefix . "object_type=?" .
+        " AND " . $this->_valueObjectFieldPrefix . "object_id=?";
+        $result = $this->query($sqlGroup, array($moduleName, $objectId));
+        if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__." - An error occur while deleting attribute values");
+            throw new VSException(__METHOD__ . " - An error occur while deleting attribute values");
         }
 
         // Delete attributes' values
-        $sqlValues = "DELETE FROM ".$this->_tableItemObject.
-            " WHERE ".$this->_itemObjectFieldPrefix."object_type=?".
-            " AND ".$this->_itemObjectFieldPrefix."object_id=?";
-            $result = $this->query($sqlGroup,array($moduleName,$objectId));
+        $sqlValues = "DELETE FROM " . $this->_tableItemObject .
+        " WHERE " . $this->_itemObjectFieldPrefix . "object_type=?" .
+        " AND " . $this->_itemObjectFieldPrefix . "object_id=?";
+        $result = $this->query($sqlGroup, array($moduleName, $objectId));
 
-        if($result === false) {
+        if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__." - An error occur while deleting attribute values");
+            throw new VSException(__METHOD__ . " - An error occur while deleting attribute values");
         }
     }
 
-    public function removeGroup($id = 0, $groupId = 0) {
-        $sql = "DELETE FROM ".$this->_tableGroupData." ".
-            "WHERE ".$this->_groupDataFieldPrefix."attribute_id = ? ".
-            "AND ".$this->_groupDataFieldPrefix."group_id = ?";
+    public function removeGroup($id = 0, $groupId = 0)
+    {
+        $sql = "DELETE FROM " . $this->_tableGroupData . " " .
+        "WHERE " . $this->_groupDataFieldPrefix . "attribute_id = ? " .
+        "AND " . $this->_groupDataFieldPrefix . "group_id = ?";
 
-        $result = $this->query($sql,array($id,$groupId));
+        $result = $this->query($sql, array($id, $groupId));
 
-        if($result === false) {
+        if ($result === false) {
             throw new VSException(
                 "Có lỗi xảy ra trong quá trình xoá attribute khỏi group",
                 'attribute_remove_group_err'
@@ -89,18 +91,19 @@ class VSAttributeModel extends VSModelBackend
      * @param  integer $id - Id of attribute want to load its groups.
      * @return VSAttributeEntity      - Item with loaded group.
      */
-    public function loadGroups($id = 0) {
+    public function loadGroups($id = 0)
+    {
         $item = $this->getItem($id);
 
         // Loading group
-        $sql = "SELECT g.* FROM ".$this->_tableGroupData." gd ".
-            "LEFT JOIN ".$this->_tableGroup." g ".
-            "ON g.".$this->_groupFieldPrefix."id=gd.".$this->_groupDataFieldPrefix."group_id ".
-            "WHERE gd.".$this->_groupDataFieldPrefix."attribute_id = ".$item->getId();
+        $sql = "SELECT g.* FROM " . $this->_tableGroupData . " gd " .
+        "LEFT JOIN " . $this->_tableGroup . " g " .
+        "ON g." . $this->_groupFieldPrefix . "id=gd." . $this->_groupDataFieldPrefix . "group_id " .
+        "WHERE gd." . $this->_groupDataFieldPrefix . "attribute_id = " . $item->getId();
         $result = $this->query($sql);
 
-        $groupModel = VSModel::getInstance()->load($this,"Group");
-        foreach($result as $data) {
+        $groupModel = VSModel::getInstance()->load($this, "Group");
+        foreach ($result as $data) {
             $item->addParent($groupModel->getEntity($data));
         }
 
@@ -113,29 +116,32 @@ class VSAttributeModel extends VSModelBackend
      * @param  array   $groupIds    - List of group id.
      * @author BabyWolf (Tony Nguyen)
      */
-    public function addGroups($attributeId=0, $groupIds = array()) {
-        if(empty($attributeId) || empty($groupIds)) return;
+    public function addGroups($attributeId = 0, $groupIds = array())
+    {
+        if (empty($attributeId) || empty($groupIds)) {
+            return;
+        }
 
         $data = array(
-            'attribute_id' => intval($attributeId)
+            'attribute_id' => intval($attributeId),
         );
 
         $arrValues = $arrBind = array();
-        foreach($groupIds as $id) {
+        foreach ($groupIds as $id) {
             $data['group_id'] = $id;
 
             $arrValues = array_merge(array_values($data), $arrValues);
             $arrBind[] = '(?,?)';
         }
 
-        $insertSql = "INSERT INTO ".$this->_tableGroupData.
-            " (".VSDatabase::getColumnString($this->_groupDataFieldPrefix,array_keys($data)).") ".
-            "VALUES ".implode(",",$arrBind);
+        $insertSql = "INSERT INTO " . $this->_tableGroupData .
+        " (" . VSDatabase::getColumnString($this->_groupDataFieldPrefix, array_keys($data)) . ") " .
+        "VALUES " . implode(",", $arrBind);
 
         $result = $this->query($insertSql, $arrValues);
-        if($result === false) {
+        if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__." - Error while adding attribute to groups");
+            throw new VSException(__METHOD__ . " - Error while adding attribute to groups");
         }
 
         $this->end();
@@ -146,7 +152,7 @@ class VSAttributeModel extends VSModelBackend
     public function getAll()
     {
         $elements             = array();
-        $arrWhere             = array($this->_fieldPrefix . 'lang' => VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        $arrWhere             = array();
         $elements['order']    = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         $elements['pagesize'] = VSSetting::s('attribute_admin_default_pagesize', 30);
         $elements['where']    = $arrWhere;
