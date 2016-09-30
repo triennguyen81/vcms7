@@ -425,20 +425,20 @@ class VSProductBackendController extends VSControllerBackend
                 $listValues[$attr->getId()] = VSValidate::filterHTML($postAttr);
             }
 
-            // if (!empty($postAttr) && is_array($postAttr)) {
-            //     $listItems = array_merge($listItems, $postAttr);
-            // }
+            if (!empty($postAttr) && is_array($postAttr)) {
+                $listItems = array_merge($listItems, $postAttr);
+            }
 
-            // foreach ($attr->getListItems() as $item) {
-            //     $listItemValues[$item->getId()] = VSRequest::post("attribute_item_{$item->getId()}");
-            // }
+            foreach ($attr->getListItems() as $item) {
+                $listItemValues[$item->getId()] = VSRequest::post("attribute_item_{$item->getId()}");
+            }
         }
 
         if (!empty($listValues)) {
             $attributeModel->addValuesObject($this, $productId, $listValues);
         }
 
-        // $attributeItemModel->addDataObject($this, $productId, $listItems, $listItemValues);
+        $attributeItemModel->addDataObject($this, $productId, $listItems, $listItemValues);
     }
 
     private function __saveProductLink($productId)

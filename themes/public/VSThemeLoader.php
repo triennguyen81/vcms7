@@ -35,6 +35,7 @@ class VSThemeLoader
         $this->modelBanner   = VSModel::getInstance()->load('Banner');
         $this->modelUser     = VSModel::getInstance()->load('User');
         $this->modelFile     = VSFile::getInstance();
+        $this->cartModel     = VSModel::getInstance()->load('Cart');
     }
 
     public function globalLoad($controller)
@@ -50,7 +51,7 @@ class VSThemeLoader
                 $controller->view->addGlobal('userLogined', $user);
             }
 
-            $cart            = VSCart::get();
+            $cart            = $this->cartModel->get();
             $listProduct     = $this->modelProduct->getByIds(array_keys($cart));
             $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
             $cartTotalPrice  = 0;

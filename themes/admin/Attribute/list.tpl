@@ -38,7 +38,7 @@
 	{% if types[attr.getType] in ['list', 'image', 'color'] %}
 		<select name="attribute_{{ attr.getId }}{{ attr.getItemType ? '[]' }}" class="form-control vsselect" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
 		{% for item in attr.getListItems %}
-			<option value="{{ item.getId }}"{% if attr.getItemType %}{{ item.getId in listAttributeItems ? ' selected="selected"' }}{% else %}{{ listAttributeValues[attr.getId]==item.getId ? ' selected="selected"'}}{% endif %} data-id="{{ item.getValue }}">
+			<option value="{{ item.getId }}"{{ item.getId in listAttributeItems ? ' selected="selected"' }} data-id="{{ item.getValue }}">
 				{{ item.getTitle }}
 			</option>
 		{% endfor %}
