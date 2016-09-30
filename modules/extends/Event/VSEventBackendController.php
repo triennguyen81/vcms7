@@ -235,8 +235,8 @@ class VSEventBackendController extends VSControllerBackend
         VSSession::set('codesEvent',$codes);
 
         $html=$this->view->render('Event/code',array(
-                'codes'       => $codes,
-            ));
+            'codes'       => $codes,
+        ));
 
     }
     public function postCreatCodeN(){
@@ -246,15 +246,15 @@ class VSEventBackendController extends VSControllerBackend
 
         foreach ($listId as $key => $value) {
             $codes[$value]=VSString::randomText(6);
-            $listProduct[$value]=$this->modelProduct->getItem(3);
+            $listProduct[$value]=$this->modelProduct->getItem($value);
         }
 
         VSSession::set('codesEventN',$codes);
 
         $this->view->render('Event/code',array(
-                'codes'       => $codes,
-                'listProduct'       => $listProduct,
-            ));
+            'codes'       => $codes,
+            'listProduct'       => $listProduct,
+        ));
 
     }
 }
