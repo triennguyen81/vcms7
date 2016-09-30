@@ -9,7 +9,7 @@
  * @version 1.0
  */
 
-require_once __DIR__ . DS . "VSProductType" . PHP_EXT;
+require_once __DIR__ . DS . "Type".DS."VSLoader" . PHP_EXT;
 
 class VSProductPublicController extends VSControllerPublic
 {
