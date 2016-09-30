@@ -9,7 +9,7 @@
  * @version 1.0
  */
 
-require_once __DIR__ . DS . "Type".DS."VSLoader" . PHP_EXT;
+require_once __DIR__ . DS . "Type" . DS . "VSLoader" . PHP_EXT;
 
 class VSProductPublicController extends VSControllerPublic
 {
@@ -63,28 +63,28 @@ class VSProductPublicController extends VSControllerPublic
         // $this->view->addGlobal('productsViewedImgs', $this->modelFile->getRepresentative('Product', array_keys($listProductsViewed)));
     }
 
-    public function bundle() {
+    public function bundle()
+    {
         $id = $this->request->vs(2);
 
         try {
             $product = $this->model->getItem($id);
             // Get list of product ids to get thumbnail
             $productIds = array($product->getId());
-            foreach($product->getBundleOptions() as $option) {
-                foreach($option->getItems() as $item) {
+            foreach ($product->getBundleOptions() as $option) {
+                foreach ($option->getItems() as $item) {
                     $productIds[] = $item->getProduct()->getId();
                 }
             }
 
             $productFiles = $this->modelFile->getRepresentative('Product', $productIds);
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
 
         }
 
         $this->view->make(array(
-            'product' => $product,
-            'productFiles' => $productFiles
+            'product'      => $product,
+            'productFiles' => $productFiles,
         ));
     }
 
