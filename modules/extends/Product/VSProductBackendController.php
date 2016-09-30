@@ -149,6 +149,9 @@ class VSProductBackendController extends VSControllerBackend
         VSJson::response($data);
     }
 
+    /**
+     * Action called when select product to add to a bundle option.
+     */
     public function postBundle()
     {
         $itemIds  = $this->request->post('chkId');
@@ -168,6 +171,69 @@ class VSProductBackendController extends VSControllerBackend
             'optionId' => $optionId,
             'ajax'     => true,
             'addType'  => $addType,
+        ));
+    }
+
+    public function deleteRelated() {
+        $productId = $this->request->vs(2);
+        $relatedId = $this->request->get('itemid');
+        $response = array('result' => true,'message'=>'');
+
+        try {
+            $this->model->deleteRelated('Product',$productId,array($relatedId));
+            $response['message'] = $this->lang->t('product_delete_related_success',"Xoá sản phẩm liên quan thành công!");
+        }
+        catch(VSException $e) {
+            $response['result'] = false;
+            $response['message'] = $e->message();
+        }
+
+        VSJson::response($response);
+    }
+
+    public function postRelated() {
+        $itemIds  = $this->request->post('chkId');
+        $items    = $this->model->getByIds($itemIds);
+        $addType  = $this->request->post('addType');
+        $productId = $this->request->post('productId');
+
+        // Add related products to saved product
+        if ($addType == 'edit') {
+            $this->model->addToObjects($this,$productId,$itemIds);
+        }
+
+        $listFiles = $this->modelFile->getRepresentative('product', array_keys($items));
+
+        $this->view->render('Product/related.items', array(
+            'items'    => $items,
+            'relatedFiles'=> $listFiles,
+            'ajax'     => true,
+            'addType'  => $addType,
+        ));
+    }
+
+    public function related() {
+        // Adding type
+        $addType = $this->request->vs(2);
+        $dataFilter['ignore_ids'] = $this->request->get('related_product_ids');
+
+        $productId = 0;
+        if($productId = intval($this->request->vs(3))) {
+            $dataFilter['ignore_ids'][] = $productId;
+        }
+
+        try {
+            $products = $this->model->getAll($dataFilter);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $this->view->make(array(
+            'products'  => $products,
+            'paging'    => $this->model->getPagingElements(),
+            'listFiles' => $this->modelFile->getRepresentative('product', array_keys($products)),
+            'productId'  => $productId,
+            'addType'   => $addType,
         ));
     }
 
@@ -367,13 +433,19 @@ class VSProductBackendController extends VSControllerBackend
         if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
             $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
         }
-// ddd($product);
+
+        $listFiles = $this->modelFile->getDataByListIds('product', $product->getId());
+
+        $productIds = array_keys($product->getRelatedProducts());
+        $relatedFiles = $this->modelFile->getRepresentative('product',$productIds);
+
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
-        // $this->view->addGlobal('showFileResponsive', 1);
+
         $this->view->renderWithFile('Product/form', array(
             'categories'  => $categories,
             'product'     => $product,
-            'listFiles'   => $this->modelFile->getDataByListIds('product', $product->getId()),
+            'listFiles'   => $listFiles,
+            'relatedFiles'=> $relatedFiles,
             'hasWeight'   => $product->hasWeight(),
             'productType' => $product->getType(),
             'optionInputType' => VSProductOptionInputType::getInstance()
@@ -434,15 +506,6 @@ class VSProductBackendController extends VSControllerBackend
         }
 
         // $attributeItemModel->addDataObject($this, $productId, $listItems, $listItemValues);
-    }
-
-    private function __saveProductLink($productId)
-    {
-        if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
-            $listProductIds = VSRequest::post('list_products');
-
-            $this->model->addObjects($this, $productId, $listProductIds);
-        }
     }
 
     public function postUpdateBundleItemOrder()
@@ -621,7 +684,6 @@ class VSProductBackendController extends VSControllerBackend
             }
 
             $this->__saveAttribute($productId);
-            $this->__saveProductLink($productId);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->renderWithFile('Product/form', array(

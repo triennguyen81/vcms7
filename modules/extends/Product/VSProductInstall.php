@@ -70,12 +70,15 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('title')->fullText()
                 ->addIndex('sku')->unique()
                 ->addIndex('slug')->unique()
+            /**
+             * Table store object that link to product.
+             */
             ->addTable('products_objects')
-                ->addColumn('products_id')->setInt(11)->notNull()->unsigned()
+                ->addColumn('product_id')->setInt(11)->notNull()->unsigned()
                 ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến sản phẩm')
-                ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến sản phẩm')
-                ->addIndex(array('products_id', 'object_type', 'item_id'))->unique()
-                ->addForeignKey('products_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến sản phẩm')
+                ->addIndex(array('product_id', 'object_type', 'object_id'))->unique()
+                ->addForeignKey('product_id', 'id', 'products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->setVersion("1.1")
             ->addTable('products')
                 ->renameColumn('code','sku')->setVarchar(50)->addComment('Mã sản phẩm')
