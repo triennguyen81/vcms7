@@ -65,6 +65,9 @@
                     <li>
                         <a href="#product_seo" data-toggle="tab">{% lang global_seo = 'SEO' %}</a>
                     </li>
+                    <li>
+                        <a href="#product_related" data-toggle="tab">{% lang product_related = 'Sản phẩm liên quan' %}</a>
+                    </li>
                 </ul><!-- .nav nav-tabs -->
                 <div class="tab-content">
                     {% include 'Product/form.tab.detail.tpl' %}
@@ -76,6 +79,7 @@
                     {% include 'Product/form.tab.content.tpl' %}
                     {% include 'Product/form.tab.image.tpl' %}
                     {% include 'Product/form.tab.seo.tpl' %}
+                    {% include 'Product/form.tab.related.tpl' %}
                 </div><!-- .tab-content -->
             </div><!-- .nav-tabs-custom -->
         </div><!-- .box-body -->

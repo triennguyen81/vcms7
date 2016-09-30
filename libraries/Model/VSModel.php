@@ -525,7 +525,7 @@ class VSModel
         if(empty($tableName)) {
             $tableName = $this->_tableName;
         }
-        
+
         return $this->__db->count($tableName, $where);
     }
 
@@ -791,7 +791,7 @@ class VSModel
             $subPath     = "";
             if ($subPath = VSString::hasString($className, "/", true)) {
                 $subPath .= DS;
-                $needle = DS;
+                $needle = "/";
                 if(VSString::length($subPath) != VSString::length($className)) {
                     $needle = $subPath;
                 }
