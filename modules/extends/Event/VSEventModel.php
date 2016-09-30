@@ -10,6 +10,8 @@ class VSEventModel extends VSModelBackend
     protected $_fieldPrefix    = 'events_';
     private $__objectsTableName    = TABLE_PREFIX . 'events_objects';
     private $__objectsFieldPrefix  = 'events_objects_';
+    private $__codesObjectsTableName    = TABLE_PREFIX . 'codes_objects';
+    private $__codesObjectsFieldPrefix  = 'codes_objects_';
     protected $_events = array();
 
     public function __construct()
@@ -175,6 +177,53 @@ class VSEventModel extends VSModelBackend
             }
 
             $insertSql = 'INSERT INTO `' . $this->__objectsTableName . '` ' .
+            '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+            ' VALUES ' . implode(',', $arrBind);
+            // ddd($listObject, $data, $arrValues, $arrBind, $insertSql);
+            $result = $this->query($insertSql, $arrValues);
+            if ($result === false) {
+                $this->back();
+                VSDebug::logError('Add product object: insert into sql error. SQL: ' . $insertSql);
+                return;
+            }
+        }
+
+        $this->end();
+
+        return true;
+    }
+    //######### Add codes_objects------------------
+    public function addCodesObjects($object, $codeId, $objId)
+    {
+        if (empty($object) || empty($codeId) || empty($objId)) {
+            VSDebug::logError('Add product object error: object or itemId is empty.');
+            return;
+        }
+
+        // Identify class name
+        if (is_object($object)) {
+            $className = get_class($object);
+        } else {
+            $className = $object;
+        }
+
+        $moduleName = VSModule::parse($className);
+
+        // Beginning transaction
+        $this->start();       
+
+        if (!empty($object)) {
+            // Start building mass insert query
+            $data = array(
+                $this->__codesObjectsFieldPrefix . 'object_type' => $moduleName,
+                $this->__codesObjectsFieldPrefix . 'object_id'     => $objId,
+                $this->__codesObjectsFieldPrefix . 'code_id'     => $codeId,
+            );
+            $arrValues = $arrBind = array();
+            $arrValues = array_merge(array_values($data), $arrValues);
+            $arrBind[] = '(?,?,?)';
+
+            $insertSql = 'INSERT INTO `' . $this->__codesObjectsTableName . '` ' .
             '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
             ' VALUES ' . implode(',', $arrBind);
             // ddd($listObject, $data, $arrValues, $arrBind, $insertSql);

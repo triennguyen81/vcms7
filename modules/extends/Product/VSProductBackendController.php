@@ -8,7 +8,7 @@
  * @version 1.1
  */
 
-require_once __DIR__ . DS . "Type".DS."VSLoader" . PHP_EXT;
+require_once __DIR__ . DS . "Type" . DS . "VSLoader" . PHP_EXT;
 
 class VSProductBackendController extends VSControllerBackend
 {
@@ -38,27 +38,27 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
-    public function postAddOptionItem() {
-        $responseData   = array(
+    public function postAddOptionItem()
+    {
+        $responseData = array(
             'result'  => true,
             'message' => '',
         );
 
         try {
-            $optionItemModel = VSModel::getInstance()->load($this->model,'Option/OptionItem');
-            $data = array(
-                'product_option_items_option_id' => intval($this->request->post('optionId')),
-                'product_option_items_price' => VSString::cleanNumericInput($this->request->post('price')),
+            $optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
+            $data            = array(
+                'product_option_items_option_id'  => intval($this->request->post('optionId')),
+                'product_option_items_price'      => VSString::cleanNumericInput($this->request->post('price')),
                 'product_option_items_price_type' => intval($this->request->post('priceType')),
-                'product_option_items_sku' => $this->request->post('sku'),
-                'product_option_items_order' => $this->request->post('order')
+                'product_option_items_sku'        => $this->request->post('sku'),
+                'product_option_items_order'      => $this->request->post('order'),
             );
-            $itemId = $optionItemModel->addItemWithoutValue($data);
-            $responseData['message'] = $this->lang->t('product_add_option_item_success',"Thêm thuộc tính mới cho tuỳ chọn thành công!");
-            $responseData['itemId'] = $itemId;
-        }
-        catch(VSException $e) {
-            $responseData['result'] = false;
+            $itemId                  = $optionItemModel->addItemWithoutValue($data);
+            $responseData['message'] = $this->lang->t('product_add_option_item_success', "Thêm thuộc tính mới cho tuỳ chọn thành công!");
+            $responseData['itemId']  = $itemId;
+        } catch (VSException $e) {
+            $responseData['result']  = false;
             $responseData['message'] = $e->message();
         }
 
@@ -162,8 +162,8 @@ class VSProductBackendController extends VSControllerBackend
         // Add items to saved option
         if ($addType == 'edit') {
             $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
-            $itemIds = $optionItemModel->addByProducts($optionId, $items);
-            $items = $optionItemModel->getByIds($itemIds);
+            $itemIds         = $optionItemModel->addByProducts($optionId, $items);
+            $items           = $optionItemModel->getByIds($itemIds);
         }
 
         $this->view->render('Product/bundle.option', array(
@@ -344,16 +344,21 @@ class VSProductBackendController extends VSControllerBackend
         }
     }
 
-    public function duplicate() {
-        $id = $this->request->vs(2);
+    public function duplicate()
+    {
+        $id      = $this->request->vs(2);
         $product = $this->model->getItem($id);
 
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         $this->__editInitAttribute($product);
-        $attributeModel = VSModel::getInstance()->load('Attribute');
+        $attributeModel      = VSModel::getInstance()->load('Attribute');
         $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-        $groupSelected = $attributeGroupModel->getByObject($this, $product->getId());
+        $groupSelected       = $attributeGroupModel->getByObject($this, $product->getId());
+
+        if ($groupSelected instanceof VSEntity) {
+            $this->view->addGlobal('selectedGroupId', $groupSelected->getId());
+        }
 
         if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
             $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
@@ -362,13 +367,12 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
         $product->setId('');
         $this->view->renderWithFile('Product/form', array(
-            'categories'  => $categories,
-            'product'     => $product,
-            'listFiles'   => $this->modelFile->getDataByListIds('product', $id),
-            'hasWeight'   => $product->hasWeight(),
-            'productType' => $product->getType(),
+            'categories'      => $categories,
+            'product'         => $product,
+            'listFiles'       => $this->modelFile->getDataByListIds('product', $id),
+            'hasWeight'       => $product->hasWeight(),
+            'productType'     => $product->getType(),
             'optionInputType' => VSProductOptionInputType::getInstance(),
-            'selectedGroupId' => $groupSelected->getId()
         ), $id);
     }
 
@@ -465,6 +469,7 @@ class VSProductBackendController extends VSControllerBackend
 
         // If product already has group, get it
         $groupSelected = $attributeGroupModel->getByObject($this, $productId);
+
         // If not & there is group id posted, add it
         if (!$groupSelected) {
             $groupPosted = intval($this->request->post('attribute_group_select'));
@@ -492,20 +497,20 @@ class VSProductBackendController extends VSControllerBackend
                 $listValues[$attr->getId()] = VSValidate::filterHTML($postAttr);
             }
 
-            // if (!empty($postAttr) && is_array($postAttr)) {
-            //     $listItems = array_merge($listItems, $postAttr);
-            // }
+            if (!empty($postAttr) && is_array($postAttr)) {
+                $listItems = array_merge($listItems, $postAttr);
+            }
 
-            // foreach ($attr->getListItems() as $item) {
-            //     $listItemValues[$item->getId()] = VSRequest::post("attribute_item_{$item->getId()}");
-            // }
+            foreach ($attr->getListItems() as $item) {
+                $listItemValues[$item->getId()] = VSRequest::post("attribute_item_{$item->getId()}");
+            }
         }
 
         if (!empty($listValues)) {
             $attributeModel->addValuesObject($this, $productId, $listValues);
         }
 
-        // $attributeItemModel->addDataObject($this, $productId, $listItems, $listItemValues);
+        $attributeItemModel->addDataObject($this, $productId, $listItems, $listItemValues);
     }
 
     public function postUpdateBundleItemOrder()
@@ -526,13 +531,14 @@ class VSProductBackendController extends VSControllerBackend
         }
     }
 
-    public function postUpdateOptionItemValue() {
+    public function postUpdateOptionItemValue()
+    {
         $optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
 
         $id    = $this->request->post('pk');
         $name  = $this->request->post('name');
         $value = $this->request->post('value');
-        $type = $this->request->post('type');
+        $type  = $this->request->post('type');
 
         try {
             $newValue = $optionItemModel->updateValue($id, $type, $name, $value);
@@ -549,12 +555,14 @@ class VSProductBackendController extends VSControllerBackend
     {
         $optionItemModel = VSModel::getInstance()->load($this->model, 'Option/OptionItem');
 
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
+        $id       = $this->request->post('pk');
+        $name     = $this->request->post('name');
+        $value    = $this->request->post('value');
         $dataType = $this->request->post('type');
 
-        if($dataType == 'numeric') $value = VSString::cleanNumericInput($value);
+        if ($dataType == 'numeric') {
+            $value = VSString::cleanNumericInput($value);
+        }
 
         try {
             $newValue = $optionItemModel->updateField($id, $name, $value);
@@ -714,12 +722,16 @@ class VSProductBackendController extends VSControllerBackend
             VSRedirect::to(VSRequest::get('back') . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         }
         $submitType = $this->request->post('submit');
-        $path = "";
-        if($submitType == 'duplicate') $path = "/".$submitType."/".$productId;
-        elseif($submitType == 'add') $path = "/".VSProductType::getType($data['products_type'])[0];
-        elseif($submitType == 'review') $path = "/edit/".$productId;
+        $path       = "";
+        if ($submitType == 'duplicate') {
+            $path = "/" . $submitType . "/" . $productId;
+        } elseif ($submitType == 'add') {
+            $path = "/" . VSProductType::getType($data['products_type'])[0];
+        } elseif ($submitType == 'review') {
+            $path = "/edit/" . $productId;
+        }
 
-        VSRedirect::to(VSRequest::vs(0) .$path. (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+        VSRedirect::to(VSRequest::vs(0) . $path . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
     }
 
     public function delete()

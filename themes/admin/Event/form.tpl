@@ -68,9 +68,9 @@
                         </div>
                     </div><!--code-one-->
                     <div class="form-group col-md-6">
-                        <a id="creatcode-n" class="btn btn-primary">{% lang event_create_code ='Tạo Mã' %}</a>
-                        <div id="showcoden"></div>
+                        <a id="creatcode-n" class="btn btn-primary">{% lang event_create_code ='Tạo Mã' %}</a>                        
                     </div>
+                    <div id="showcoden"></div>
                 </div>
             </div>
             <div class="col-md-3"><!--start day-->
