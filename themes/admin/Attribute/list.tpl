@@ -127,7 +127,6 @@
 {{ loop.index % 2 ? '' : '<div class="clearfix"></div>' }}
 {% endfor %}
 </div>
-<input type="hidden" name="attribute_group_selected" value="{{ selectedGroupId }}">
 
 {% if callByAjax is defined %}
 <script type="text/javascript">
