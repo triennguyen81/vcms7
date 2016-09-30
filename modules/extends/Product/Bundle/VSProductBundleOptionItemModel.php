@@ -17,6 +17,11 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
      private $__productModel = null;
 
      //protected $_multipleCategory = true;
+     /**
+      * Add bundle items by list of products
+      * @param  integer $optionId - Option id.
+      * @param  array   $products - List of VSProductEntity.
+      */
      public function addByProducts($optionId = 0, $products = array()) {
          if(empty($optionId) || empty($products)) return;
 
@@ -81,20 +86,14 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
      }
 
      /**
-      * Get all item in an option.
-      * @param  integer $optionId - Option's id to get its item.
-      * @return array            - List of VSProductBundleOptionItemEntity
+      * Override method of getByIds.
+      * @param  array  $ids - List of item id to get items.
+      * @return array      - List of VSProductBundleOptionItemEntity.
       */
-     public function getByOptionId($optionId = 0) {
-         $data = $this->get(array(),array(
-             $this->_fieldPrefix.'option_id' => intval($optionId)
-         ),"ORDER BY ".$this->_fieldPrefix."order");
-
-         $items = array();
+     public function getByIds($ids = array(), $pageSize=0) {
+         $items = parent::getByIds($ids);
          $productIds = array();
-         foreach($data as $v) {
-             $item = clone $this->_entity->init($v);
-             $items[$item->getId()] = $item;
+         foreach($items as $item) {
              $productIds[$item->getId()] = $item->getProductId();
          }
 
@@ -104,6 +103,36 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
          }
 
          return $items;
+     }
+
+     /**
+      * Get all item in an option.
+      * @param  integer $optionId - Option's id to get its item.
+      * @return array            - List of VSProductBundleOptionItemEntity
+      */
+     public function addToOptions($options = array()) {
+         if(empty($options)) return;
+
+         $sql = "SELECT * FROM ".$this->_tableName." ".
+            "WHERE ".$this->_fieldPrefix."option_id IN (".implode(",",array_keys($options)).") ".
+            "ORDER BY ".$this->_fieldPrefix.'order';
+         $data = $this->query($sql);
+
+         // Add item to option
+         $items = array();
+         $productIds = array();
+         foreach($data as $v) {
+             $item = clone $this->_entity->init($v);
+             $option = $options[$item->getOptionId()];
+             $option->addItem($item);
+             $items[$item->getId()] = $item;
+             $productIds[$item->getId()] = $item->getProductId();
+         }
+         // Set products to items.
+         $products = $this->__productModel->getByIds($productIds);
+         foreach($productIds as $itemId => $productId) {
+             $items[$itemId]->setProduct($products[$productId]);
+          }
      }
 
      /**

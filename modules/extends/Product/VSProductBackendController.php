@@ -159,8 +159,8 @@ class VSProductBackendController extends VSControllerBackend
         // Add items to saved option
         if ($addType == 'edit') {
             $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
-            $itemIds         = $optionItemModel->addByProducts($optionId, $items);
-            $items           = $optionItemModel->getByIds($itemIds);
+            $itemIds = $optionItemModel->addByProducts($optionId, $items);
+            $items = $optionItemModel->getByIds($itemIds);
         }
 
         $this->view->render('Product/bundle.option', array(
@@ -655,6 +655,7 @@ class VSProductBackendController extends VSControllerBackend
         $path = "";
         if($submitType == 'duplicate') $path = "/".$submitType."/".$productId;
         elseif($submitType == 'add') $path = "/".VSProductType::getType($data['products_type'])[0];
+        elseif($submitType == 'review') $path = "/edit/".$productId;
 
         VSRedirect::to(VSRequest::vs(0) .$path. (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
     }

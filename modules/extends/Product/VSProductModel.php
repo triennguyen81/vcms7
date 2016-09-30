@@ -165,10 +165,10 @@ class VSProductModel extends VSModelBackend
                 if(in_array($optionItemId,$productIds)) continue;
                 $itemData[$bundleOptionItemPrefix.'option_id'] = $optionId;
                 $itemData[$bundleOptionItemPrefix.'product_id'] = $optionItemId;
-                $itemData[$bundleOptionItemPrefix.'default_quantity'] = $data['option_item_'.$optionId.'_'.$optionItemId.'default_quantity'];
+                $itemData[$bundleOptionItemPrefix.'default_quantity'] = $data['option_item_'.$optionId.'_'.$optionItemId.'_default_quantity'];
 
-                if(isset($data['option_item_'.$optionId.'_'.$optionItemId.'user_define'])
-                && $data['option_item_'.$optionId.'_'.$optionItemId.'user_define'] == "on") {
+                if(isset($data['option_item_'.$optionId.'_'.$optionItemId.'_user_define'])
+                && $data['option_item_'.$optionId.'_'.$optionItemId.'_user_define'] == "on") {
                     $itemData[$bundleOptionItemPrefix.'user_define'] = 1;
                 }
                 else $itemData[$bundleOptionItemPrefix.'user_define'] = 0;
@@ -222,8 +222,6 @@ class VSProductModel extends VSModelBackend
         parent::setNoCommit();
 
         $product = $this->getItem($id);
-        // Don't update product type while editing
-        unset($data[$this->_fieldPrefix.'type']);
         parent::edit($id, $data);
 
         // Product option processing

@@ -56,9 +56,10 @@ class VSProductBundleOptionModel extends VSModelBackend {
          $options = array();
          foreach($data as $v) {
              $option = clone $this->_entity->init($v);
-             $option->addItems($this->_itemModel->getByOptionId($option->getId()));
              $options[$option->getId()] = $option;
          }
+         // Add items to options
+         $this->_itemModel->addToOptions($options);
 
          return $options;
      }
