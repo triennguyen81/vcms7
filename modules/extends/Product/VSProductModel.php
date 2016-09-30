@@ -209,6 +209,8 @@ class VSProductModel extends VSModelBackend
         // Bundle product processing
         // Add new bundle options & their items
         $this->__addNewBundleOptions($itemId, $data);
+        // Adding related product processing
+        $this->addToObjects($this,$productId,$data['related_product_ids']);
 
         $this->end();
 
@@ -231,6 +233,37 @@ class VSProductModel extends VSModelBackend
         $this->__addNewBundleOptions($id, $data);
 
         $this->end();
+
+        return true;
+    }
+
+    /**
+     * Delete all related products of an object.
+     * @param  mixed  $object     - String of object name or instance of object.
+     * @param  integer $objectId   - Id of object.
+     * @param  array   $productIds - List of product id to delete.
+     * @return boolean             - Result of deleting.
+     */
+    public function deleteRelated($object = null, $objectId = 0, $productIds = array()) {
+        if(empty($object) || empty($objectId)) {
+            throw new VSException(__METHOD__." - Object or object id is empty");
+        }
+
+        $moduleName = VSModule::parseModuleName($object);
+        $objectId     = intval($objectId);
+
+        $sql = "DELETE FROM ".$this->__objectsTableName." ".
+            "WHERE ".$this->__objectsFieldPrefix."object_type=? ".
+            "AND ".$this->__objectsFieldPrefix."object_id=? ";
+
+        if(!empty($productIds))
+            $sql .= "AND ".$this->__objectsFieldPrefix."product_id IN (".VSString::implode(",",$productIds).")";
+
+        $result = $this->query($sql, array($moduleName, $objectId));
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__." - Deleting related products error. Query: ".$sql);
+        }
 
         return true;
     }
@@ -274,99 +307,89 @@ class VSProductModel extends VSModelBackend
         return true;
     }
 
-    public function addObjects($object, $itemId, $listProductIds = array())
+    /**
+     * Add list of products to an object.
+     * @param  mixed  $object     - String of object name or instance of object.
+     * @param  integer $itemId     - Object id.
+     * @param  array   $productIds - List id of products.
+     */
+    public function addToObjects($object = null, $objectId = 0, $productIds = array())
     {
-        if (empty($object) || empty($itemId)) {
-            VSDebug::logError('Add product object error: object or itemId is empty.');
-            return;
+        if (empty($object) || empty($objectId)) {
+            throw new VSException(__METHOD__." - Object or item id is empty.");
         }
 
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
-        $itemId     = intval($itemId);
+        $moduleName = VSModule::parseModuleName($object);
+        $objectId     = intval($objectId);
 
         // Beginning transaction
         $this->start();
 
-        // First deleting current relationship
-        $deleteSql = 'DELETE FROM `' . $this->__objectsTableName . '` WHERE ' .
-        $this->__objectsFieldPrefix . 'object_type = ? AND ' . $this->__objectsFieldPrefix . 'item_id= ?';
+        // No need to do anything if there is no id.
+        if(empty($productIds)) return;
 
-        $result = $this->query($deleteSql, array($moduleName, $itemId));
+        // Start building mass insert query
+        $data = array(
+            $this->__objectsFieldPrefix . 'object_id'     => $objectId,
+            $this->__objectsFieldPrefix . 'object_type' => $moduleName
+        );
+
+        $arrValues = $arrBind = array();
+        foreach ($productIds as $productId) {
+            $data[$this->__objectsFieldPrefix . 'product_id'] = intval($productId);
+
+            $arrValues = array_merge(array_values($data), $arrValues);
+            $arrBind[] = '(?,?,?)';
+        }
+
+        $insertSql = 'INSERT INTO `' . $this->__objectsTableName . '` ' .
+        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+        ' VALUES ' . implode(',', $arrBind);
+
+        $result = $this->query($insertSql, $arrValues);
         if ($result === false) {
             $this->back();
-            VSDebug::logError('Add product object: delete current relationship error. SQL: ' . $deleteSql);
-            return;
+            throw new VSException(__METHOD__." - Add object to product error. SQL: ". $insertSql);
         }
 
-        if (!empty($listProductIds)) {
-            // Start building mass insert query
-            $data = array(
-                $this->__objectsFieldPrefix . 'object_type' => $moduleName,
-                $this->__objectsFieldPrefix . 'item_id'     => $itemId,
-            );
-            $arrValues = $arrBind = array();
-            foreach ($listProductIds as $productId) {
-                $data[$this->__objectsFieldPrefix . 'products_id'] = intval($productId);
-
-                $arrValues = array_merge(array_values($data), $arrValues);
-                $arrBind[] = '(?,?,?)';
-            }
-
-            $insertSql = 'INSERT INTO `' . $this->__objectsTableName . '` ' .
-            '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
-            ' VALUES ' . implode(',', $arrBind);
-            // ddd($listProductIds, $data, $arrValues, $arrBind, $insertSql);
-            $result = $this->query($insertSql, $arrValues);
-            if ($result === false) {
-                $this->back();
-                VSDebug::logError('Add product object: insert into sql error. SQL: ' . $insertSql);
-                return;
-            }
+        if($this->_noCommit === false) {
+            $this->end();
         }
-
-        $this->end();
 
         return true;
     }
 
     /**
-     * get list product link together
-     * @param  integer $productId product id has link to others
-     * @return array              array of product entity has link to $productId
+     * Get related products of an object.
+     * @param  integer $productId - Id of object.
+     * @return array             - List of VSProductEntity.
      */
-    public function getProductsLink($productId = 0)
+    public function getRelatedProducts($object = null, $objectId = 0)
     {
-        $list = $this->getByObject($this, $productId);
-
-        if (!empty($list)) {
-            return $list;
+        if(empty($object) || empty($objectId)) {
+            throw new VSExeption(__METHOD__." - Object or object id is empty");
         }
 
-        $moduleName = VSModule::parse(__CLASS__);
-        $productId  = intval($productId);
+        $moduleName = VSModule::parseModuleName($object);
+        $objectId  = intval($objectId);
 
-        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-        'LEFT JOIN ' . $this->__objectsTableName . ' ON ' .
-        $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . 'item_id ' .
-        'WHERE ' . $this->__objectsFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->__objectsFieldPrefix . $this->_primaryKey . ' = ? ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        $sql = "SELECT p.* FROM ".$this->_tableName." p ".
+            "LEFT JOIN ".$this->__objectsTableName." o ".
+            "ON p.".$this->_primaryKey."=o.".$this->__objectsFieldPrefix."product_id ".
+            "WHERE ".$this->__objectsFieldPrefix."object_type=? ".
+            "AND ".$this->__objectsFieldPrefix."object_id=? ".
+            "ORDER BY ".$this->_fieldPrefix ."order DESC,".$this->_primaryKey." DESC";
 
-        $list = $this->query($joinSql, array($moduleName, $productId));
-        $data = array();
+        $data = $this->query($sql, array($moduleName, $objectId));
 
-        foreach ($list as $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
+        $products = array();
+        foreach ($data as $row) {
+            $product = clone $this->_entity->init($row);
+            $products[$product->getId()] = $product;
         }
+        $this->_items += $products;
 
-        return $data;
+        return $products;
     }
 
     public function getByObject($object, $itemId)
@@ -472,6 +495,8 @@ class VSProductModel extends VSModelBackend
             $optionModel = VSModel::getInstance()->load($this,'Option/');
             $item->addOptions($optionModel->getByProductId($item->getId()));
         }
+
+        $item->addRelatedProducts($this->getRelatedProducts($this,$item->getId()));
 
         return $item;
     }

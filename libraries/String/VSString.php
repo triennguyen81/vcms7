@@ -159,6 +159,8 @@ class VSString implements VSInterfaceLibrary
      */
     public static function implode($sep = "", $values = array(), $format = "")
     {
+        if(empty($format)) return implode($sep,$values);
+        
         $count  = count($values);
         $string = trim(str_repeat($format . $sep, $count), $sep);
         $string = vsprintf($string, $values);

@@ -106,12 +106,13 @@ $('#frm').submit(function(){
     {# Bundle functions #}
     {% if productType == 5 or product.getType == 5 %}
         {% include 'Product/bundle.js.tpl' %}
-        {% include 'partials/ajax.model.tpl' %}
     {% endif %}
 {% endif %}
 {% if attributeSets %}
     {% include 'Attribute/form.input.js.tpl' %}
 {% endif %}
+{% include 'Product/form.tab.related.js.tpl' %}
+{% include 'partials/ajax.model.tpl' %}
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}
@@ -165,67 +166,7 @@ $(document).ready(function() {
     });
 
     $("#sticker").sticky({topSpacing: 60, zIndex: 999});
-
-    {% if SETTING.s(REQUEST.vs(0) ~ '_link_to_product', 0) %}
-        $('#list_products').select2({
-            language: 'vi',
-            ajax: {
-                url: "{{ REQUEST.r ~ REQUEST.vs(0) }}/searchByTitle",
-                dataType: 'json',
-                delay: 500,
-                tags: true,
-                data: function (params) {
-                    return {
-                        kw: params.term, // search term
-                        page: params.page
-                    };
-                },
-                processResults: function (data, params) {
-                    // parse the results into the format expected by Select2
-                    // since we are using custom formatting functions we do not need to
-                    // alter the remote JSON data, except to indicate that infinite
-                    // scrolling can be used
-                    params.page = params.page || 1;
-
-                    return {
-                        results: data,
-                        pagination: {
-                            more: (params.page * 30) < data.total_count
-                        }
-                    };
-                },
-                cache: true
-            },
-            escapeMarkup: function (markup) { return markup; }, // let our custom formatter work
-            minimumInputLength: 1,
-            templateResult: formatProduct, // omitted for brevity, see the source of this page
-            templateSelection: formatProductSelection // omitted for brevity, see the source of this page
-        });
-    {% endif %}
 });
-
-function formatProduct (product) {
-    var markup = '';
-
-    if (product['image'] != undefined && product['title'] != undefined) {
-        markup = "<div class='select2-result-product clearfix'>" +
-        "<div class='select2-result-product__avatar'><img src='" + product['image'] + "' /></div>" +
-        "<div class='select2-result-product__meta'>" +
-        "<div class='select2-result-product__title'>" + product['title'] + "</div>";
-    } else {
-        if (product['error'] != undefined) {
-            markup = "<div class='select2-result-product clearfix'>" + product['error'] + "</div>";
-        } else {
-            markup = '{% lang global_find_not_found = "Không tìm thấy kết quả nào phù hợp." %}';
-        }
-    }
-
-    return markup;
-}
-
-function formatProductSelection (product) {
-    return product['title'];
-}
 </script>
 {% if not product.getId %}
 	{% include 'partials/slug.tpl' %}

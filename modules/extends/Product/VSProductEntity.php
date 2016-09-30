@@ -18,6 +18,20 @@ class VSProductEntity extends VSEntity
     private $__attributes    = array();
     private $__bundleOptions = array();
     private $__options       = array();
+    private $__relatedProducts = array();
+
+    public function getRelatedProducts() {
+        return $this->__relatedProducts;
+    }
+
+    public function addRelatedProducts($products = array()) {
+        // Don't add if options is not array
+        if (!is_array($products) || empty($products)) {
+            return;
+        }
+
+        $this->__relatedProducts += $products;
+    }
 
     /**
      * Get a bundle option by specific key.
