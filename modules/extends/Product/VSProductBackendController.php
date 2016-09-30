@@ -364,12 +364,18 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
         }
 
+        $listFiles = $this->modelFile->getDataByListIds('product', $product->getId());
+
+        $productIds = array_keys($product->getRelatedProducts());
+        $relatedFiles = $this->modelFile->getRepresentative('product',$productIds);
+
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
         $product->setId('');
         $this->view->renderWithFile('Product/form', array(
             'categories'      => $categories,
             'product'         => $product,
-            'listFiles'       => $this->modelFile->getDataByListIds('product', $id),
+            'listFiles'       => $listFiles,
+            'relatedFiles'    => $relatedFiles,
             'hasWeight'       => $product->hasWeight(),
             'productType'     => $product->getType(),
             'optionInputType' => VSProductOptionInputType::getInstance(),
