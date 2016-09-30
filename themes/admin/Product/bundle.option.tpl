@@ -1,4 +1,4 @@
-{% if addType == 'new '%}
+{% if addType == 'new' %}
 {% for key,item in items %}
 <tr>
     <td class="dragable-handler">

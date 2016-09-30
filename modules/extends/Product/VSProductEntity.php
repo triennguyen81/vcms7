@@ -18,6 +18,20 @@ class VSProductEntity extends VSEntity
     private $__attributes    = array();
     private $__bundleOptions = array();
     private $__options       = array();
+    private $__relatedProducts = array();
+
+    public function getRelatedProducts() {
+        return $this->__relatedProducts;
+    }
+
+    public function addRelatedProducts($products = array()) {
+        // Don't add if options is not array
+        if (!is_array($products) || empty($products)) {
+            return;
+        }
+
+        $this->__relatedProducts += $products;
+    }
 
     /**
      * Get a bundle option by specific key.
@@ -62,16 +76,18 @@ class VSProductEntity extends VSEntity
         $this->__attributes = $attributes;
     }
 
-    public function getOptions() {
-        if($this->getType() == VSProductType::GROUPED) {
+    public function getOptions()
+    {
+        if ($this->getType() == VSProductType::GROUPED) {
             return;
         }
         return $this->__options;
     }
 
-    public function addOptions($options = array()) {
-        if($this->getType() == VSProductType::GROUPED) {
-            throw new VSException(__METHOD__." - Grouped product can't add options");
+    public function addOptions($options = array())
+    {
+        if ($this->getType() == VSProductType::GROUPED) {
+            throw new VSException(__METHOD__ . " - Grouped product can't add options");
         }
 
         // Don't add if options is not array
@@ -195,7 +211,7 @@ class VSProductEntity extends VSEntity
     {
         $lang     = VSLanguageBackend::getInstance();
         $type     = self::getType();
-        $typeName = $lang->t('product_type_' . $type, VSProductType::TYPE[self::getType()]);
+        $typeName = $lang->t('product_type_' . $type, VSProductType::TYPE[self::getType()][1]);
 
         return $typeName;
     }

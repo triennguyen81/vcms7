@@ -159,6 +159,8 @@ class VSString implements VSInterfaceLibrary
      */
     public static function implode($sep = "", $values = array(), $format = "")
     {
+        if(empty($format)) return implode($sep,$values);
+
         $count  = count($values);
         $string = trim(str_repeat($format . $sep, $count), $sep);
         $string = vsprintf($string, $values);
@@ -300,7 +302,13 @@ class VSString implements VSInterfaceLibrary
      */
     public static function slugify($string, $replacement = '-')
     {
-        return S::create($string)->slugify($replacement);
+        $ignoreSlugify = explode(",",VSSetting::s('global_slugify_ignore_langcode',"zh,ko,ja"));
+        
+        if(in_array(VSLanguageBackend::getInstance()->getContentLanguage()->getCode(),$ignoreSlugify)) {
+            return $string;
+        }
+
+        return S::create($string)->slugify($replacement)->__toString();
     }
 
     /**

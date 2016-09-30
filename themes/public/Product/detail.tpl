@@ -28,6 +28,30 @@
                     <p>{{ product.getDescription }}</p>
                     <label class="add-to item_price">{{ product.getSalesPrice | number_format }}<i>{% lang global_currency_default = 'đ' %}</i></label>
 
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                        <tr>
+                            <th>Giới tính</th>
+                            <td>
+                                {% for gender in product.attribute('gender') %}
+                                    <span class="label label-default">
+                                        {{ gender.getTitle }}
+                                    </span>
+                                {% endfor %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Màu sắc</th>
+                            <td>
+                                {% for color in product.attribute('color') %}
+                                    <p>
+                                        <span class="badge" style="background:{{ color.getValue }}">&nbsp;</span>&nbsp;{{ color.getTitle }}
+                                    </p>
+                                {% endfor %}
+                            </td>
+                        </tr>
+                        </table>
+                    </div>
                     {% if productDetailAttributes is not empty %}
                         <div class="table-responsive">
                             <table class="table table-bordered">
