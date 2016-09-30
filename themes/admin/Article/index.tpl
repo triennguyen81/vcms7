@@ -72,6 +72,7 @@
                         <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>
                     </tr>
                 </thead>
+                <tbody>
                 {% for key, row in list %}
                     <tr>
                         <td>
@@ -128,6 +129,7 @@
                         <td><a title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
+                </tbody>
             </table>
             </form>
         </div><!-- .box-body -->

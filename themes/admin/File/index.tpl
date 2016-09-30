@@ -1,4 +1,4 @@
-{% extends CALL_FROM in ['rte', 'form', 'setting'] ? 'ajax.tpl' : 'layout.tpl' %}
+{% extends CALL_FROM in ['rte', 'form', 'setting', 'attribute'] ? 'ajax.tpl' : 'layout.tpl' %}
 
 {% block header %}{{ LANG.t(REQUEST.vs(0) ~ '_header',"Quản lý file") }} {% endblock %}
 {% block custom_css %}
@@ -48,7 +48,7 @@
 					</span>
 				{% endif %}
 				<span class="input-group-btn">
-					{% if CALL_FROM in ['rte', 'form', 'setting'] %}
+					{% if CALL_FROM in ['rte', 'form', 'setting', 'attribute'] %}
 						<button id="btn_select_file" type="button" class="btn btn-warning" title="{{ LANG.t(REQUEST.vs(0) ~ '_button_select_title', "Chọn file") }}">
 							<i class="fa fa-check"></i>
 						</button>
@@ -159,7 +159,7 @@
 										<i class="fa fa-check"></i>
 									</a>
 								{% endif %}
-								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}delete/{{ file.getId }}/folder/{{ file.getParentIds }}/{{ PARAM_URL }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
+								<a href="#" class="btn btn-danger" data-target="#modal-confirm" data-toggle="modal" data-objurl="{{ MODULE_URL }}delete/{{ file.getId }}/folder/{{ file.getCategoriesId }}/{{ PARAM_URL }}" data-objname="{{ file.getFileName }}" title="{{ LANG.t(REQUEST.vs(0) ~ '_delete_file', 'Xóa file') }}">
 									<i class="fa fa-close">&nbsp;</i>
 								</a>
 							</div>

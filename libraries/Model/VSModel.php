@@ -7,7 +7,7 @@
  * @package Model
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @copyright 2004-2016 VCMS Group
- * @version 1.1
+ * @version 1.2
  */
 class VSModel
 {
@@ -273,7 +273,7 @@ class VSModel
 
         $select = VSString::removeFirst(VSString::removeLast($sql, "FROM "), " ");
         $altSql = str_replace($select, "COUNT(*) as numrows ", $sql);
-        $altSql = VSString::removeLast($altSql," ORDER BY");
+        $altSql = VSString::removeLast($altSql, " ORDER BY");
 
         $totalRow = current($this->query($altSql))['numrows'];
         if ($startRow > $totalRow) {
@@ -520,9 +520,13 @@ class VSModel
      * @param  string $where
      * @return array
      */
-    protected function count($where = "")
+    protected function count($where = "",$tableName="")
     {
-        return $this->__db->count($this->_tableName, $where);
+        if(empty($tableName)) {
+            $tableName = $this->_tableName;
+        }
+
+        return $this->__db->count($tableName, $where);
     }
 
     public function getCountAll()
@@ -784,10 +788,21 @@ class VSModel
         // Loading extend model
         if (!empty($className)) {
             $callerClass = is_object($argument) ? get_class($argument) : $argument;
-            $className   = self::__parseCustom($className, $callerClass);
-            $path        = VSDir::getClassPath($callerClass);
-            $modelPath   = $path . DS . $className . PHP_EXT;
-            $loadClass   = $className;
+            $subPath     = "";
+            if ($subPath = VSString::hasString($className, "/", true)) {
+                $subPath .= DS;
+                $needle = "/";
+                if(VSString::length($subPath) != VSString::length($className)) {
+                    $needle = $subPath;
+                }
+
+                $className = VSString::replace($className, $needle);
+            }
+
+            $className = self::__parseCustom($className, $callerClass);
+            $path      = VSDir::getClassPath($callerClass);
+            $modelPath = $path . DS . $subPath . $className . PHP_EXT;
+            $loadClass = $className;
         } else {
             // Load main model
             if (is_string($argument)) {

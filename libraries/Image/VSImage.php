@@ -46,8 +46,8 @@ class VSImage implements VSInterfaceLibrary
     public function autoLoader()
     {
         $vendors = array(
-            'Zebra_Image' => require_once VS_VENDOR_PATH . 'Zebra_Image' . DS . 'Zebra_Image' . PHP_EXT,
-            'JpegFit'     => require_once VS_VENDOR_PATH . 'jpegfit' . DS . 'class-jpegfit' . PHP_EXT,
+            'Zebra_Image' => VS_VENDOR_PATH . 'Zebra_Image' . DS . 'Zebra_Image' . PHP_EXT,
+            'JpegFit'     => VS_VENDOR_PATH . 'jpegfit' . DS . 'class-jpegfit' . PHP_EXT,
         );
 
         spl_autoload_register(function ($name) use ($vendors) {

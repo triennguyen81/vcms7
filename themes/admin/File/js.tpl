@@ -88,5 +88,14 @@ $(document).ready(function(){
 	        parent.showSettingFiles(setting, img_url);
 	    });
 	{% endif %}
+
+	{% if CALL_FROM == 'attribute' %}
+	    $('#btn_select_file').click(function(){
+	    	var img_url = $('input[name="chkId"]:checked').attr('data-img-url');
+	    	var setting = '{{ FILE_DATA_SETTING }}';
+
+	        parent.showAttributeFiles(setting, img_url);
+	    });
+	{% endif %}
 });
 </script>

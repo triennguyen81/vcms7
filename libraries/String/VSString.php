@@ -49,6 +49,26 @@ class VSString implements VSInterfaceLibrary
         $this->autoLoader();
     }
 
+    public static function length($string = "") {
+        return strlen($string);
+    }
+
+    public static function replace($string = "",$needle  = "",$replacement = "") {
+        return str_replace($needle,$replacement,$string);
+    }
+
+    /**
+     * Check if a string has a substring.
+     * @param  string  $string - String to check.
+     * @param  string  $needle  - Sub-string to check.
+     * @param boolean $beforeNeedle - Return portion before or after needle.
+     * @return mixed         - Portion of string, or false if needle is not found.
+     * @see http://php.net/manual/en/function.strstr.php
+     */
+    public static function hasString($string = "", $needle = "", $beforeNeedle = false) {
+        return strstr($string,$needle,$beforeNeedle);
+    }
+
     public static function toLower($string = "") {
         return strtolower($string);
     }

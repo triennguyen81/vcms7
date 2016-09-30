@@ -69,7 +69,13 @@ class VSView
 
     public function setCanonical($url = "")
     {
-        $urlPaging         = VSRequest::get('page') ? 'page=' . VSRequest::get('page') : '';
+        $urlPaging = VSRequest::get('page') ? 'page=' . VSRequest::get('page') : '';
+
+        if (empty($urlPaging)) {
+            self::$__canonical = $url;
+            return;
+        }
+
         self::$__canonical = strpos($url, '?') === false ? "{$url}?$urlPaging" : "{$url}&$urlPaging";
     }
 
@@ -230,6 +236,8 @@ class VSView
             self::addGlobal('MODULE_URL', VSUrl::base() . $baseModule . SLASH);
 
         }
+
+        self::addGlobal('MODULE_NAME', $moduleName);
 
         // Check if there is any message need to render
         if ($errors = VSSessionFlash::get('errors')) {

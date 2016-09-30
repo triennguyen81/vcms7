@@ -32,6 +32,45 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thuộc tính'), $link);
     }
 
+
+    public function removeGroup() {
+        $id = $this->request->get('id');
+        $groupId = $this->request->get('groupId');
+        $data   = array(
+            'result'  => true,
+            'message' => '',
+        );
+
+        try {
+            $this->model->removeGroup($id,$groupId);
+        }
+        catch(VSException $e) {
+            $data['result']  = false;
+            $data['message'] = $e->message();
+        }
+
+        VSJson::response($data);
+    }
+
+    public function addGroup() {
+        $id = $this->request->get('id');
+        $groupId = $this->request->get('groupId');
+        $data   = array(
+            'result'  => true,
+            'message' => '',
+        );
+
+        try {
+            $this->model->addGroups($id,array($groupId));
+        }
+        catch(VSException $e) {
+            $data['result']  = false;
+            $data['message'] = $e->message();
+        }
+
+        VSJson::response($data);
+    }
+
     private function __validateModule($moduleName = "")
     {
         // Check if module is installed
@@ -56,7 +95,7 @@ class VSAttributeBackendController extends VSControllerBackend
 
         try {
             $attribute = $this->model->getItem($id);
-
+            $this->model->loadGroups($id);
         } catch (VSException $e) {
             VSDebug::logError($e->message());
 
@@ -102,21 +141,28 @@ class VSAttributeBackendController extends VSControllerBackend
 
     public function add()
     {
+        // Make select group while adding attribute, easier for users
+        $groups = $this->modelGroup->getAll();
+
         $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
         $this->view->renderWithFile('Attribute/form', array(
             'listType' => $this->model->getListTypes(),
+            'groups' => $groups
         ));
     }
 
     public function edit()
     {
         $attribute = $this->__checkEditId();
+        // Make select group while adding attribute, easier for users
+        $groups = $this->modelGroup->getAll();
 
         $this->view->addNav($this->lang->t('attribute_create_title', 'Sửa thuộc tính') . ' ' . $attribute->getTitle());
         $this->view->renderWithFile('Attribute/form', array(
             'attribute' => $attribute,
             'listType'  => $this->model->getListTypes(),
             'item'      => $this->modelItem->getByAttributeId($attribute->getId()),
+            'groups'    => $groups,
         ), $attribute->getId());
     }
 
@@ -135,15 +181,18 @@ class VSAttributeBackendController extends VSControllerBackend
         $listErrors = $this->validate->getErrors($this);
 
         if (empty($listErrors)) {
-            $listItem                                       = $this->request->post('fieldlist_item');
-            $data[$this->model->getFieldPrefix() . 'value'] = $this->request->post('field');
-            $data[$this->model->getFieldPrefix() . 'lang']  = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+            $listItem      = $this->request->post('item_title');
+            $listItemValue = $this->request->post('item_value');
+            $listItemOrder = $this->request->post('item_order');
+            // $data[$this->model->getFieldPrefix() . 'value'] = $this->request->post('field');
+            $data[$this->model->getFieldPrefix() . 'lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
             try {
                 if ($attribute) {
                     $this->model->edit($attribute->getId(), $data);
                 } else {
                     $attributeId = $this->model->add($data);
+                    $this->model->addGroups($attributeId,$data['attributes_groups']);
                 }
             } catch (VSException $e) {
                 $listErrors[] = $e->message();
@@ -152,10 +201,16 @@ class VSAttributeBackendController extends VSControllerBackend
 
         if (empty($listErrors)) {
             if ($attribute) {
-                $this->modelItem->addData($listItem, $attribute->getId());
+                $editingItemId    = $this->request->post('editing_item_id');
+                $editingItemTitle = $this->request->post('editing_item_title');
+                $editingItemValue = $this->request->post('editing_item_value');
+                $editingItemOrder = $this->request->post('editing_item_order');
+
+                $this->modelItem->updateData($editingItemId, $editingItemTitle, $editingItemValue, $editingItemOrder);
+                $this->modelItem->addData($listItem, $listItemValue, $listItemOrder, $attribute->getId());
                 $this->setMessage($this->lang->t('attribute_edit_success', "Sửa thuộc tính thành công!"));
             } else {
-                $this->modelItem->addData($listItem, $attributeId);
+                $this->modelItem->addData($listItem, $listItemValue, $listItemOrder, $attributeId);
                 $this->setMessage($this->lang->t('attribute_add_success', "Thêm thuộc tính mới thành công!"));
             }
 
@@ -176,7 +231,7 @@ class VSAttributeBackendController extends VSControllerBackend
                 $this->view->renderWithFile('Attribute/form', array(
                     'attribute' => $attribute,
                     'listType'  => $this->model->getListTypes(),
-                    'item'      => $this->modelItem->getByIdAttribute($attribute->getId()),
+                    'item'      => $this->modelItem->getByAttributeId($attribute->getId()),
                 ), $attribute->getId());
             } else {
                 $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
@@ -257,14 +312,22 @@ class VSAttributeBackendController extends VSControllerBackend
         ));
     }
 
+    /**
+     * Ajax calling for select group.
+     * @author BabyWolf (Tony Nguyen)
+     */
     public function selectGroup()
     {
-        $moduleName = VSRequest::vs(2);
+        $moduleName = $this->request->vs(2);
         $this->__validateModule($moduleName);
 
-        $this->view->addNav($this->lang->t("attribute_select_group_$moduleName", "Chọn nhóm thuộc tính cho $moduleName"));
-        $this->view->make(array(
-            'listAttributeGroups' => $this->modelGroup->getAll(),
+        $groupId = $this->request->get('groupId');
+
+        $this->view->render('Attribute/list', array(
+            'attributes' => $this->model->getByGroupId($groupId),
+            'types' => $this->model->getListTypes(),
+            'selectedGroupId' => $groupId,
+            'callByAjax' => true
         ));
     }
 
@@ -305,17 +368,11 @@ class VSAttributeBackendController extends VSControllerBackend
                 if ($group) {
                     $this->modelGroup->edit($group->getId(), $data);
                     $this->modelGroup->addData($listAttributeIds, $group->getId());
-
-                    foreach ($listModules as $mod) {
-                        $this->modelGroup->addObject($mod, 0, $group->getId());
-                    }
+                    $this->modelGroup->addModules($listModules, $group->getId());
                 } else {
                     $attributeGroupId = $this->modelGroup->add($data);
                     $this->modelGroup->addData($listAttributeIds, $attributeGroupId);
-
-                    foreach ($listModules as $mod) {
-                        $this->modelGroup->addObject($mod, 0, $attributeGroupId);
-                    }
+                    $this->modelGroup->addModules($listModules, $attributeGroupId);
                 }
             } catch (VSException $e) {
                 $listErrors[] = $e->message();

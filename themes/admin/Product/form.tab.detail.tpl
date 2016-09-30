@@ -5,11 +5,13 @@
             <input type="text" class="form-control inputSlug" id="products_title" name="products_title" placeholder="" value="{{ product.getTitle }}">
             <p class="help-block">{% lang product_title_help = "Ví dụ: Macbook Pro Retina - Mid 2016" %}.</p>
         </div>
-        <div class="form-group col-md-3">
-            <label for="products_sku">{% lang product_code = 'Mã sản phẩm' %}</label>
+        <div class="form-group col-md-6">
+            <label for="products_sku">{% lang product_code = 'Mã sản phẩm' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
             <input type="text" class="form-control" id="products_sku" name="products_sku" placeholder="" value="{{ product.getSku }}">
             <p class="help-block">{% lang product_code_help = "Dùng cho việc tra cứu mã sản phẩm nhanh trong kho. Ví dụ: MPR2016" %}.</p>
         </div>
+    </div><!-- .row -->
+    <div class="row">
         <div class="form-group col-md-3">
             <label>{% lang adminmenu_status = "Trạng thái" %}</label>
             <div class="radio">
@@ -23,26 +25,24 @@
                 </label>
             </div>
         </div>
-    </div><!-- .row -->
-    <div class="row">
         <div class="form-group col-md-3">
             <label for="products_visibility">{% lang product_visibility = "Hiển thị" %}</label>
             <select name="products_visibility" class="form-control">
                 <option value="0"{% if product.getVisibility == 0 %} selected{% endif %}>{% lang product_visibility_none = "Không hiển thị một mình" %}</option>
                 <option value="1"{% if product.getVisibility == 1 %} selected{% endif %}>{% lang product_visibility_category = "Danh mục" %}</option>
                 <option value="2"{% if product.getVisibility == 2 %} selected{% endif %}>{% lang product_visibility_search = "Tìm kiếm" %}</option>
-                <option value="3"{% if product.getVisibility == 0 or not product %} selected{% endif %}{% lang product_visibility_both = "Danh mục, Tìm kiếm" %}</option>
+                <option value="3"{% if product.getVisibility == 3 or not product %} selected{% endif %}>{% lang product_visibility_both = "Danh mục, Tìm kiếm" %}</option>
             </select>
             <p class="help-block">{% lang product_visibility_help = "Khu vực hiển thị sản phẩm" %}.</p>
         </div>
         <div class="form-group col-md-3">
             <label for="products_sku">{% lang product_quantity = 'Số lượng' %}</label>
-            <input type="text" class="form-control" id="products_quantity" name="products_quantity" placeholder="" value="{{ product.getQuantity }}" data-inputmask="'alias': 'numeric', 'groupSeparator': ',', 'autoGroup': true, 'digits': 0, 'placeholder': '0'" />
+            <input type="text" data-v-min="0" data-v-max="1000000000000" class="vsnumber form-control" id="products_quantity" name="products_quantity" placeholder="" value="{{ product.getQuantity }}" />
             <p class="help-block">{% lang product_quantity_help = "Số lượng trong kho" %}.</p>
         </div>
         <div class="form-group col-md-3">
             <label>{% lang product_weight = "Khối lượng" %}</label>
-            <input{% if not hasWeight %} disabled{% endif %} id="weight" name="products_weight" type="text" class="form-control" value="{{ product.getWeight }}" data-inputmask="'alias': 'numeric', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'suffix': ' kg', 'placeholder': '0'" />
+            <input{% if not hasWeight %} disabled{% endif %} id="weight" name="products_weight" type="text" class="vsnumber form-control" value="{{ product.getWeight }}" />
         </div>
         <div class="form-group col-md-3">
             <label>&nbsp;</label>
@@ -56,13 +56,19 @@
     {% if SETTING.s(REQUEST.vs(0) ~ '_price', '1') %}
         <div class="form-group col-md-3">
             <label for="products_price">{% lang product_price = 'Giá bán' %}</label>
-            <input type="text" class="form-control" id="products_price" name="products_price" placeholder="" value="{{ product.getPrice }}" data-inputmask="'alias': 'numeric', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'prefix': 'đ ', 'placeholder': '0'" />
+            <div class="input-group">
+                <input type="text" class="form-control vsnumber" id="products_price" name="products_price" placeholder="" value="{{ product.getPrice }}" style="text-align: right;" />
+                <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
+            </div>
         </div>
     {% endif %}
     {% if SETTING.s(REQUEST.vs(0) ~ '_special_price', '1') %}
         <div class="form-group col-md-3">
             <label for="products_special_price">{% lang product_special_price = 'Giá khuyến mãi/đặc biệt' %}</label>
-            <input type="text" class="form-control price_format" id="products_special_price" name="products_special_price" placeholder="" value="{{ product.getspecialPrice }}" data-inputmask="'alias': 'numeric', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'prefix': 'đ ', 'placeholder': '0'" />
+            <div class="input-group">
+                <input type="text" class="form-control vsnumber" id="products_special_price" name="products_special_price" placeholder="" value="{{ product.getSpecialPrice }}" style="text-align: right;" />
+                <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
+            </div>
         </div>
         <div class="form-group col-md-3">
             <label for="products_special_from">Từ ngày</label>

@@ -1,9 +1,13 @@
 <?php
 /**
  * Class VSArticlePublicController
+ * @category Module
+ * @package Article
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Nam Nguyen (nam.nv@vietsol.net)
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSArticlePublicController extends VSControllerPublic
 {
     private static $__instance = null;
@@ -31,7 +35,7 @@ class VSArticlePublicController extends VSControllerPublic
         $this->modelFile     = VSFile::getInstance();
         $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
 
-        if(VSSetting::s(VSRequest::vs(0)."_show_module_breadcrumb",1)) {
+        if (VSSetting::s(VSRequest::vs(0) . "_show_module_breadcrumb", 1)) {
             $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
             $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), $link);
         }
@@ -39,19 +43,18 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function index()
     {
-        if(VSSetting::s(VSRequest::vs(0).'_public_view_index_by','category') == 'category') {
+        if (VSSetting::s(VSRequest::vs(0) . '_public_view_index_by', 'category') == 'category') {
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
             $rootCate     = reset($categories);
-            $listArticles = $this->model->getByCategory(array($rootCate->getId()), VSSetting::s(VSRequest::vs(0) . '_public_index_limit', 10));
-        }
-        else {
+            $listArticles = $this->model->getByCategories(array($rootCate->getId()), VSSetting::s(VSRequest::vs(0) . '_public_index_limit', 10));
+        } else {
             // Getting recent articles
             $listArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))
                 ->getRecent(VSSetting::s(VSRequest::vs(0) . '_public_index_limit', 10));
         }
 
-        $listFiles    = VSFile::getInstance()->getRepresentative('article', array_keys($listArticles));
+        $listFiles = VSFile::getInstance()->getRepresentative('article', array_keys($listArticles));
 
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Bài viết'));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Bài viết'));
@@ -70,7 +73,7 @@ class VSArticlePublicController extends VSControllerPublic
     {
         $id        = intval($this->request->vs(2));
         $category  = $this->categoryModel->getItem($id);
-        $articles  = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_public_category_limit', 8));
+        $articles  = $this->model->getByCategories(array($id), VSSetting::s(VSRequest::vs(0) . '_public_category_limit', 8));
         $listFiles = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
 
         $this->view->setTitle($category->getTitle());
@@ -130,8 +133,8 @@ class VSArticlePublicController extends VSControllerPublic
             // Setting title & title tag
             $this->view->setTitle($data->getTitle());
             $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
-            $this->view->setMetaDescription($data->getMetaDescription());
-            $this->view->setMetaKeyword($data->getMetaKeyword());
+            $this->view->setMetaDescription($category->getDescription());
+            $this->view->setMetaKeyword($category->getKeyword());
             if ($articleCategory) {
                 if (!$articleCategory->isRoot()) {
                     $this->view->addNav($articleCategory->getTitle(), $articleCategory->getItemSlug());

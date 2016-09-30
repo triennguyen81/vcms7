@@ -46,9 +46,9 @@
                 {% endfor %}
                 </select>
             </div>
-            <div class="form-group">
+            <div id="select-modules" class="form-group"{{ group.getParentId ? ' style="display: none;"' }}>
                 <label>{% lang attribute_group_select_module = 'Chọn module' %}</label>
-                <select name="attribute_group_modules[]" class="form-control select2" multiple="multiple">
+                <select name="attribute_group_modules[]" class="form-control select2" multiple="multiple" style="width: 100%">
                 {% for mod in listModules %}
                     <option value="{{ mod.getClass }}"{{ mod.getClass in attributeGroupModules ? ' selected="selected"' }}>
                         {{ mod.getTitle }}
@@ -172,6 +172,16 @@ $(document).ready(function() {
     initCheckAll('#form_multi_update_attribute_group', '#chkAllAttribute', '.chkAttribute');
 
     $("#sticker").sticky({topSpacing: 60, zIndex: 999});
+
+    $('#group_parent').change(function(){
+        var groupParent = $(this).val();
+
+        if (groupParent == 0) {
+            $('#select-modules').show();
+        } else {
+            $('#select-modules').hide();
+        }
+    });
 });
 </script>
 {% endblock custom_js %}

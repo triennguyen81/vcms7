@@ -47,7 +47,7 @@ class VSArticleEntity extends VSEntity
         return strtotime($this->getPublishedAt());
     }
 
-    public function publicPublishedTime()
+    public function publicPublishedDate()
     {
         return date(VSSetting::s('article_public_published_time', "d/m/Y"), strtotime($this->getPublishedAt()));
     }

@@ -202,9 +202,9 @@ class VSLanguageBackendController extends VSControllerBackend
         $this->__doSearching($keyword, $langType, $languageId);
     }
 
-    public function postDeleteItem()
+    public function deleteItem()
     {
-        $itemId = $this->request->post('itemid');
+        $itemId = $this->request->get('itemid');
         $data   = array(
             'result'  => true,
             'message' => '',
