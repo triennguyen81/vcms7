@@ -46,7 +46,7 @@ class VSThemeLoader
 
             $controller->view->addGlobal('moduleName', $moduleName);
 
-            if ($user = $this->modelUser->getUserLogined()) {
+            if ($user = $this->modelUser->getLoggedIn()) {
                 $controller->view->addGlobal('userLogined', $user);
             }
 
@@ -144,7 +144,7 @@ class VSThemeLoader
 
     private function __initProductDetail($controller)
     {
-        if ($user = $this->modelUser->getUserLogined()) {
+        if ($user = $this->modelUser->getLoggedIn()) {
             $id              = intval(VSRequest::vs(2));
             $listProductLike = $this->modelProduct->getByObject('User', $user->getId());
 
