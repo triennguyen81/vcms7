@@ -29,8 +29,8 @@ class VSControllerBackend extends VSController
         $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
         $this->lang  = VSLanguageBackend::getInstance();
 
-        if(!method_exists($this,$this->request->getActionName())) {
-            $this->setErrors($this->lang->t('global_function_not_existed',"Tính năng mà bạn yêu cầu chưa được thực hiện, vui lòng thử lại sau."));
+        if (!method_exists($this, $this->request->getActionName())) {
+            $this->setErrors($this->lang->t('global_function_not_existed', "Tính năng mà bạn yêu cầu chưa được thực hiện, vui lòng thử lại sau."));
             VSRedirect::to($this->request->vs(0));
         }
 
@@ -127,7 +127,7 @@ class VSControllerBackend extends VSController
         if (isset($postData['action_multi_delete'])) {
             if (isset($postData['chkId']) && !empty($postData['chkId'])) {
                 foreach ($postData['chkId'] as $k => $v) {
-                    $model->delete($v);
+                    $model->remove($v);
                 }
 
                 $this->setMessage($this->lang->t('global_multi_delete_success', "Xóa các đối tượng đã chọn thành công."));
