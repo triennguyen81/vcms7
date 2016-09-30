@@ -302,8 +302,8 @@ class VSString implements VSInterfaceLibrary
      */
     public static function slugify($string, $replacement = '-')
     {
+        // Don't do slugify for non-latin language
         $ignoreSlugify = explode(",",VSSetting::s('global_slugify_ignore_langcode',"zh,ko,ja"));
-        
         if(in_array(VSLanguageBackend::getInstance()->getContentLanguage()->getCode(),$ignoreSlugify)) {
             return $string;
         }

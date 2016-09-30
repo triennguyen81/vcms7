@@ -164,36 +164,36 @@ class VSProductPublicModel extends VSModelPublic
     }
 
     /**
-     * get list product link together
-     * @param  integer $productId product id has link to others
-     * @return array              array of product entity has link to $productId
+     * Get related products of an object.
+     * @param  integer $productId - Id of object.
+     * @return array             - List of VSProductEntity.
      */
-    public function getProductsLink($productId = 0)
+    public function getRelatedProducts($object = null, $objectId = 0)
     {
-        $list = $this->getByObject($this, $productId);
-
-        if (!empty($list)) {
-            return $list;
+        if(empty($object) || empty($objectId)) {
+            throw new VSExeption(__METHOD__." - Object or object id is empty");
         }
 
-        $moduleName = VSModule::parse(__CLASS__);
-        $productId  = intval($productId);
+        $moduleName = VSModule::parseModuleName($object);
+        $objectId  = intval($objectId);
 
-        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-        'LEFT JOIN ' . $this->__objectsTableName . ' ON ' .
-        $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . 'item_id ' .
-        'WHERE ' . $this->__objectsFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->__objectsFieldPrefix . $this->_primaryKey . ' = ? ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        $sql = "SELECT p.* FROM ".$this->_tableName." p ".
+            "LEFT JOIN ".$this->__objectsTableName." o ".
+            "ON p.".$this->_primaryKey."=o.".$this->__objectsFieldPrefix."product_id ".
+            "WHERE ".$this->__objectsFieldPrefix."object_type=? ".
+            "AND ".$this->__objectsFieldPrefix."object_id=? ".
+            "ORDER BY ".$this->_fieldPrefix ."order DESC,".$this->_primaryKey." DESC";
 
-        $list = $this->query($joinSql, array($moduleName, $productId));
-        $data = array();
+        $data = $this->query($sql, array($moduleName, $objectId));
 
-        foreach ($list as $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
+        $products = array();
+        foreach ($data as $row) {
+            $product = clone $this->_entity->init($row);
+            $products[$product->getId()] = $product;
         }
+        $this->_items += $products;
 
-        return $data;
+        return $products;
     }
 
     public function getItem($id = 0, $reload = false)
@@ -205,7 +205,9 @@ class VSProductPublicModel extends VSModelPublic
             $bundleOptionModel = VSModel::getInstance()->load($this,'BundleOption');
             $item->addBundleOptions($bundleOptionModel->getByProductId($item->getId()));
         }
-        
+        // Get related products
+        $item->addRelatedProducts($this->getRelatedProducts($this,$item->getId()));
+
         return $item;
     }
 
@@ -480,9 +482,12 @@ class VSProductPublicModel extends VSModelPublic
         );
     }
 
-    public function getViewedProducts()
+    public function getViewedProducts($limit = 0)
     {
-        return $this->getByIds(VSCookie::get(self::VIEWED));
+        if(empty($limit))
+            $limit = VSSetting::s('product_viewed_limit',16);
+
+        return $this->getByIds(VSCookie::get(self::VIEWED),array('pagesize' => $limit));
     }
 
     public function setViewed($productId = 0)

@@ -36,6 +36,21 @@ class VSArray
         parent::__construct();
     }
 
+    /**
+     * Merge all arguments to an array.
+     * @return array - Array after merged.
+     */
+    public static function merge() {
+        $arguments = func_get_args();
+        $array = array();
+        foreach($arguments as $argument) {
+            if(is_array($argument)) $array = array_merge($array,$argument);
+            else $array = array_merge($array,array($argument));
+        }
+
+        return $array;
+    }
+
     public static function getVersion($version = "")
     {
         $vers = explode(".", $version);
