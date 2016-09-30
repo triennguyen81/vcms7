@@ -89,7 +89,7 @@ class VSAttributePublicModel extends VSModelPublic
             $items[] = $row[$this->_itemPrimaryKey];
         }
 
-        $attributeItemModel = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+        $attributeItemModel = VSModel::getInstance()->load($this, 'AttributeItem');
         $items              = $attributeItemModel->getByIds($items);
 
         foreach ($result as $row) {

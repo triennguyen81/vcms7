@@ -394,7 +394,7 @@ class VSPath extends VSModelBackend
             return '';
         }
 
-        $itemSlug         = VSString::slugify($text)->__toString();
+        $itemSlug         = VSString::slugify($text);
         $itemSlug         = $this->_getOriginalSlug($itemSlug);
         $duplicatedNumber = $this->_getDuplicatedCount($itemSlug);
         if ($duplicatedNumber > 0) {

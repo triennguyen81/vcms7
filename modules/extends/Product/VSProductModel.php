@@ -41,6 +41,9 @@ class VSProductModel extends VSModelBackend
         parent::setNoCommit();
 
         parent::remove($id);
+        // Delete related products
+        $this->deleteObject('Product', $id);
+        // Delete attributes
         $attributeModel = VSModel::getInstance()->load('Attribute');
         $attributeModel->removeObject($this,$id);
 
@@ -268,41 +271,41 @@ class VSProductModel extends VSModelBackend
         return true;
     }
 
-    public function deleteObject($object, $itemId, $listProductIds = array())
+    /**
+     * Delete related products of an object.
+     * @param  mixed $object         - String of object name or object instance.
+     * @param  integer $objectId       - Id of object.
+     * @param  array  $productIds - Id of products.
+     * @return boolean                - Deleting result.
+     */
+    public function deleteObject($object, $objectId, $productIds = array())
     {
-        if (empty($object) || empty($itemId)) {
-            VSDebug::logError('Remove product object error: object or itemId is empty.');
-            return;
+        if (empty($object) || empty($objectId)) {
+            throw new VSException(__METHOD__." - Object or object id is empty");
         }
 
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
-        $itemId     = intval($itemId);
+        $moduleName = VSModule::parseModuleName($object);
+        $objectId     = intval($objectId);
 
         // Beginning transaction
         $this->start();
 
-        // First deleting current relationship
-        $deleteSql = 'DELETE FROM `' . $this->__objectsTableName . '` WHERE ' .
-        $this->__objectsFieldPrefix . "object_type = '$moduleName' " .
-        'AND ' . $this->__objectsFieldPrefix . "item_id = $itemId " .
-            (empty($listProductIds) ? '' : 'AND ' . $this->__objectsFieldPrefix . $this->_primaryKey . ' IN(' . implode(',', $listProductIds) . ')');
+        $sql = "DELETE FROM ".$this->__objectsTableName." ".
+        "WHERE ".$this->__objectsFieldPrefix . "object_type=? " .
+        "AND ". $this->__objectsFieldPrefix . "object_id=?";
+        if(!empty($productIds)) {
+            $sql .= $this->__objectsFieldPrefix."product_id IN(".VSString::implode(',', $listProductIds).")";
+        }
 
-        $result = $this->query($deleteSql, array($moduleName, $itemId));
+        $result = $this->query($sql, array($moduleName, $objectId));
         if ($result === false) {
             $this->back();
-            VSDebug::logError('Remove product object error: SQL: ' . $deleteSql);
-            return $result;
+            throw new VSException(__METHOD__." - Delete related products error. SQL: ".$sql);
         }
 
         // End transaction
-        $this->end();
+        if($this->_noCommit === false)
+            $this->end();
 
         return true;
     }
