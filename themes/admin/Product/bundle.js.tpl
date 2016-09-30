@@ -32,7 +32,7 @@ $('#bundle-add-option').click(function(){
     btnAddProduct.data('url',url);
     btnAddProduct.data('newid',count);
 
-    $('.option-draggable').append(html);
+    $('#product_bundle .option-draggable').append(html);
     count++;
 });
 // Trigger add product function

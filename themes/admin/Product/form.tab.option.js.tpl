@@ -28,7 +28,7 @@ $('.add-product-option').click(function(){
     // Change option require name
     optionRequire.attr('name',optionRequire.attr('name')+'_'+productOptionCount);
 
-    $('.option-draggable').append(html);
+    $('#product_options .option-draggable').append(html);
     productOptionCount++;
 });
 // Remove an item in option

@@ -21,6 +21,10 @@ class VSProductBundleOptionEntity extends VSEntity
         return $this->__optionItems;
     }
 
+    public function addItem(VSProductBundleOptionItemEntity $item) {
+        $this->__optionItems[$item->getId()] = $item;
+    }
+
     public function addItems($items = array()) {
         // Don't add if items isn't array
         if(!is_array($items)) return;
