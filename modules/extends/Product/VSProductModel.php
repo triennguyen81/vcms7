@@ -318,6 +318,9 @@ class VSProductModel extends VSModelBackend
      */
     public function addToObjects($object = null, $objectId = 0, $productIds = array())
     {
+        // No need to do anything if there is no id.
+        if(empty($productIds)) return;
+        
         if (empty($object) || empty($objectId)) {
             throw new VSException(__METHOD__." - Object or item id is empty.");
         }
@@ -327,9 +330,6 @@ class VSProductModel extends VSModelBackend
 
         // Beginning transaction
         $this->start();
-
-        // No need to do anything if there is no id.
-        if(empty($productIds)) return;
 
         // Start building mass insert query
         $data = array(
