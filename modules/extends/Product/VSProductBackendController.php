@@ -174,51 +174,53 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
-    public function deleteRelated() {
+    public function deleteRelated()
+    {
         $productId = $this->request->vs(2);
         $relatedId = $this->request->get('itemid');
-        $response = array('result' => true,'message'=>'');
+        $response  = array('result' => true, 'message' => '');
 
         try {
-            $this->model->deleteRelated('Product',$productId,array($relatedId));
-            $response['message'] = $this->lang->t('product_delete_related_success',"Xoá sản phẩm liên quan thành công!");
-        }
-        catch(VSException $e) {
-            $response['result'] = false;
+            $this->model->deleteRelated('Product', $productId, array($relatedId));
+            $response['message'] = $this->lang->t('product_delete_related_success', "Xoá sản phẩm liên quan thành công!");
+        } catch (VSException $e) {
+            $response['result']  = false;
             $response['message'] = $e->message();
         }
 
         VSJson::response($response);
     }
 
-    public function postRelated() {
-        $itemIds  = $this->request->post('chkId');
-        $items    = $this->model->getByIds($itemIds);
-        $addType  = $this->request->post('addType');
+    public function postRelated()
+    {
+        $itemIds   = $this->request->post('chkId');
+        $items     = $this->model->getByIds($itemIds);
+        $addType   = $this->request->post('addType');
         $productId = $this->request->post('productId');
 
         // Add related products to saved product
         if ($addType == 'edit') {
-            $this->model->addToObjects($this,$productId,$itemIds);
+            $this->model->addToObjects($this, $productId, $itemIds);
         }
 
         $listFiles = $this->modelFile->getRepresentative('product', array_keys($items));
 
         $this->view->render('Product/related.items', array(
-            'items'    => $items,
-            'relatedFiles'=> $listFiles,
-            'ajax'     => true,
-            'addType'  => $addType,
+            'items'        => $items,
+            'relatedFiles' => $listFiles,
+            'ajax'         => true,
+            'addType'      => $addType,
         ));
     }
 
-    public function related() {
+    public function related()
+    {
         // Adding type
-        $addType = $this->request->vs(2);
+        $addType                  = $this->request->vs(2);
         $dataFilter['ignore_ids'] = $this->request->get('related_product_ids');
 
         $productId = 0;
-        if($productId = intval($this->request->vs(3))) {
+        if ($productId = intval($this->request->vs(3))) {
             $dataFilter['ignore_ids'][] = $productId;
         }
 
@@ -232,7 +234,7 @@ class VSProductBackendController extends VSControllerBackend
             'products'  => $products,
             'paging'    => $this->model->getPagingElements(),
             'listFiles' => $this->modelFile->getRepresentative('product', array_keys($products)),
-            'productId'  => $productId,
+            'productId' => $productId,
             'addType'   => $addType,
         ));
     }
@@ -366,8 +368,8 @@ class VSProductBackendController extends VSControllerBackend
 
         $listFiles = $this->modelFile->getDataByListIds('product', $product->getId());
 
-        $productIds = array_keys($product->getRelatedProducts());
-        $relatedFiles = $this->modelFile->getRepresentative('product',$productIds);
+        $productIds   = array_keys($product->getRelatedProducts());
+        $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
         $product->setId('');
@@ -446,19 +448,19 @@ class VSProductBackendController extends VSControllerBackend
 
         $listFiles = $this->modelFile->getDataByListIds('product', $product->getId());
 
-        $productIds = array_keys($product->getRelatedProducts());
-        $relatedFiles = $this->modelFile->getRepresentative('product',$productIds);
+        $productIds   = array_keys($product->getRelatedProducts());
+        $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
 
         $this->view->renderWithFile('Product/form', array(
-            'categories'  => $categories,
-            'product'     => $product,
-            'listFiles'   => $listFiles,
-            'relatedFiles'=> $relatedFiles,
-            'hasWeight'   => $product->hasWeight(),
-            'productType' => $product->getType(),
-            'optionInputType' => VSProductOptionInputType::getInstance()
+            'categories'      => $categories,
+            'product'         => $product,
+            'listFiles'       => $listFiles,
+            'relatedFiles'    => $relatedFiles,
+            'hasWeight'       => $product->hasWeight(),
+            'productType'     => $product->getType(),
+            'optionInputType' => VSProductOptionInputType::getInstance(),
         ), $product->getId());
     }
 
@@ -668,6 +670,12 @@ class VSProductBackendController extends VSControllerBackend
         }
 
         if ($data === false) {
+            if ($product) {
+                $this->__editInitAttribute();
+            } else {
+                $this->__addInitAttribute();
+            }
+
             $this->setErrors($this->validate->getErrors($this));
             $this->view->renderWithFile('Product/form', array(
                 'product'    => $this->model->getEntity($this->request->post()),
@@ -699,6 +707,12 @@ class VSProductBackendController extends VSControllerBackend
 
             $this->__saveAttribute($productId);
         } catch (VSException $e) {
+            if ($product) {
+                $this->__editInitAttribute();
+            } else {
+                $this->__addInitAttribute();
+            }
+
             $this->setErrors($e->message());
             $this->view->renderWithFile('Product/form', array(
                 'product'    => $this->model->getEntity($this->request->post()),
