@@ -128,18 +128,6 @@ $(document).ready(function() {
     // autoNumeric with defaults
     $('.vsnumber').autoNumeric('init');
 
-    // Make sku auto input
-    var triggerSkuInput = false;
-    $('#products_title').keydown(function(){
-        if(triggerSkuInput === false) {
-            $('#products_sku').val($(this).val());
-        }
-    });
-    // If sku has been modified, remove auto input from title
-    $('#products_sku').keydown(function(){
-        triggerSkuInput = true;
-    });
-
     $('#has-weight').change(function(){
         if($(this).val()==0) {
             $('#weight').prop('disabled',true);
@@ -170,5 +158,18 @@ $(document).ready(function() {
 </script>
 {% if not product.getId %}
 	{% include 'partials/slug.tpl' %}
+<script type="text/javascript">
+    // Make sku auto input
+    var triggerSkuInput = false;
+    $('#products_title').keydown(function(){
+        if(triggerSkuInput === false) {
+            $('#products_sku').val($(this).val());
+        }
+    });
+    // If sku has been modified, remove auto input from title
+    $('#products_sku').keydown(function(){
+        triggerSkuInput = true;
+    });
+</script>
 {% endif %}
 {% endblock custom_js %}

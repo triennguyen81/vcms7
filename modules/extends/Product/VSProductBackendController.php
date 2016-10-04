@@ -372,7 +372,10 @@ class VSProductBackendController extends VSControllerBackend
         $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
+        // Reset some data
         $product->setId('');
+        $product->setSlug(VSPath::getInstance()->doSlug($product->getSlug()));
+
         $this->view->renderWithFile('Product/form', array(
             'categories'      => $categories,
             'product'         => $product,
@@ -689,7 +692,7 @@ class VSProductBackendController extends VSControllerBackend
             // Make clean decimal input number
             $data['products_price']         = VSString::cleanNumericInput($data['products_price']);
             $data['products_special_price'] = VSString::cleanNumericInput($data['products_special_price']);
-            $data['products_weight']        = VSString::cleanNumericInput($data['products_weight']);
+            $data['products_weight']        = isset($data['products_weight'])?VSString::cleanNumericInput($data['products_weight']):0;
             $data['products_quantity']      = VSString::cleanNumericInput($data['products_quantity']);
 
             // Converting date
@@ -705,7 +708,7 @@ class VSProductBackendController extends VSControllerBackend
                 $productId = $this->model->add($data);
             }
 
-            $this->__saveAttribute($productId);
+            // $this->__saveAttribute($productId);
         } catch (VSException $e) {
             if ($product) {
                 $this->__editInitAttribute();
@@ -730,7 +733,7 @@ class VSProductBackendController extends VSControllerBackend
 
         if (!$product && $productId) {
             try {
-                $this->modelFile->addData($listFileIds, 'product', $productId);
+                $this->modelFile->addData($listFileIds, 'Product', $productId);
             } catch (VSException $e) {
                 VSDebug::logError($e->message());
 
@@ -741,6 +744,8 @@ class VSProductBackendController extends VSControllerBackend
         if (VSRequest::get('back')) {
             VSRedirect::to(VSRequest::get('back') . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         }
+
+        // Identify submit routing
         $submitType = $this->request->post('submit');
         $path       = "";
         if ($submitType == 'duplicate') {

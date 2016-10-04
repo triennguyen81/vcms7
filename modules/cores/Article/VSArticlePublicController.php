@@ -42,7 +42,7 @@ class VSArticlePublicController extends VSControllerPublic
     }
 
     public function index()
-    {ddd("go here");
+    {
         if (VSSetting::s(VSRequest::vs(0) . '_public_view_index_by', 'category') == 'category') {
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
@@ -132,8 +132,8 @@ class VSArticlePublicController extends VSControllerPublic
             // Setting title & title tag
             $this->view->setTitle($data->getTitle());
             $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
-            $this->view->setMetaDescription($category->getDescription());
-            $this->view->setMetaKeyword($category->getKeyword());
+            // $this->view->setMetaDescription($category->getDescription());
+            // $this->view->setMetaKeyword($category->getKeyword());
             if ($articleCategory) {
                 if (!$articleCategory->isRoot()) {
                     $this->view->addNav($articleCategory->getTitle(), $articleCategory->getItemSlug());

@@ -61,7 +61,7 @@ class VSProductPublicModel extends VSModelPublic
 
     private function __getJoinOnObjects()
     {
-        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . $this->_primaryKey;
+        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . 'product_id';
     }
 
     public function countByLabel($labelId)
@@ -137,19 +137,13 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
+        $moduleName = VSModule::parseModuleName($object);
         $itemId     = intval($itemId);
 
         $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
         'LEFT JOIN ' . $this->__objectsTableName . ' ON ' . $this->__getJoinOnObjects() . ' ' .
         'WHERE ' . $this->__objectsFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->__objectsFieldPrefix . 'item_id = ? ' .
+        'AND ' . $this->__objectsFieldPrefix . 'object_id = ? ' .
         'AND ' . $this->_fieldPrefix . 'status = 1 ' .
         'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
 
@@ -215,11 +209,11 @@ class VSProductPublicModel extends VSModelPublic
 
     public function getByIds($productIds = array(), $dataFilter = array())
     {
+        $productIds = VSArray::parseInt($productIds);
+
         if (empty($productIds)) {
             return array();
         }
-
-        $productIds = VSArray::parseInt($productIds);
 
         $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
         'WHERE ' . $this->_fieldPrefix . 'status=1 ' .
