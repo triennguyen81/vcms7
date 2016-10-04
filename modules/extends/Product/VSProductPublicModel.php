@@ -9,6 +9,8 @@
  * @version 1.0
  */
 
+require_once __DIR__ . DS . "Type" . DS . "VSLoader" . PHP_EXT;
+
 class VSProductPublicModel extends VSModelPublic
 {
     private static $__instance    = null;
@@ -219,6 +221,10 @@ class VSProductPublicModel extends VSModelPublic
         'WHERE ' . $this->_fieldPrefix . 'status=1 ' .
         'AND ' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . ' ' .
         'AND ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $productIds) . ') ';
+
+        if(isset($dataFilter['visibility'])) {
+            $sql .= "AND ".$this->_fieldPrefix."visibility IN (".VSString::implode(",",$dataFilter['visibility']).") ";
+        }
 
         /**
          * For sorting

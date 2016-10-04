@@ -9,13 +9,10 @@
  * @version 1.0
  */
 
-require_once __DIR__ . DS . "Type" . DS . "VSLoader" . PHP_EXT;
-
 class VSProductPublicController extends VSControllerPublic
 {
     private static $__instance = null;
     public $model;
-    private $__labelKey = 'productproperties';
 
     /**
      * GetInstance
