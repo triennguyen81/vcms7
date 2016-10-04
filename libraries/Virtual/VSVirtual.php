@@ -51,7 +51,7 @@ class VSVirtual extends VSModelBackend
 
         $parts = explode("/", $path);
         try {
-            $module   = $this->getModuleByClass(current($parts));
+            $module   = $this->getByClass(current($parts));
             if($module === false) return $path;
 
             $parts[0] = $module->getParentClass();
@@ -170,7 +170,7 @@ class VSVirtual extends VSModelBackend
         return false;
     }
 
-    public function getModuleByClass($className = "")
+    public function getByClass($className = "")
     {
         if (empty($className)) {
             throw new VSException(__METHOD__ . " - Class name cannot be empty");

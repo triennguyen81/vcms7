@@ -42,7 +42,7 @@ class VSArticlePublicController extends VSControllerPublic
     }
 
     public function index()
-    {
+    {ddd("go here");
         if (VSSetting::s(VSRequest::vs(0) . '_public_view_index_by', 'category') == 'category') {
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
@@ -63,7 +63,6 @@ class VSArticlePublicController extends VSControllerPublic
         $this->view->render('Article/home', array(
             "articles"    => $listArticles,
             "listFiles"   => $listFiles,
-            "moduleTitle" => $this->view->getModuleTitle($this),
             'paging'      => $this->model->getPagingElements(),
         ));
 

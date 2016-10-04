@@ -740,15 +740,21 @@ class VSModel
         return $modulePath . self::parseBackend($className) . PHP_EXT;
     }
 
+    /**
+     * Parse the custom model name.
+     * @param  string $className   - Class name to parse.
+     * @param  string $callerClass - Caller class to parse.
+     * @return string              - Name of custom class after parsed.
+     */
     private static function __parseCustom($className = "", $callerClass = "")
     {
         $moduleName      = VSModule::parse($callerClass);
         $parsedClassName = VSModule::parse($className);
-        $customName      = str_replace($moduleName, "", $parsedClassName);
+        $customName      = VSString::replace($parsedClassName,$moduleName);
 
-        if (VSModule::getInstance()->checkInstall($parsedClassName)) {
+        if (VSModule::checkInstall($parsedClassName)) {
             $customClass = VS . $customName;
-        } elseif (VSModule::getInstance()->checkInstall($moduleName)) {
+        } elseif (VSModule::checkInstall($moduleName)) {
             $customClass = VS . $moduleName . $customName;
         } else {
             $splitedNames = preg_split('/(?=[A-Z])/', $moduleName);

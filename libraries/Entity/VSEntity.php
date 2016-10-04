@@ -349,7 +349,7 @@ class VSEntity
                 //     }
                  //
                 //     $this->$propertyName = $setVal;
-                // } 
+                // }
                 else {
                     $this->$propertyName = strval($args[0]);
                 }

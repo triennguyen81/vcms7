@@ -237,12 +237,12 @@ class VSCategoryModel extends VSCategory
         // Root category doesn't existed?
         $moduleModel = VSModel::getInstance()->load('Module');
         $moduleTitle = "Root";
-        if ($module = $moduleModel->getModuleByClass($moduleName)) {
+        if ($module = $moduleModel->getByClass($moduleName)) {
             $moduleTitle = $module->getTitle();
         } else {
             $virtualModel = VSModel::getInstance()->load('Virtual');
             try {
-                $module      = $virtualModel->getModuleByClass($moduleName);
+                $module      = $virtualModel->getByClass($moduleName);
                 $moduleTitle = $module->getName();
             } catch (VSException $e) {
                 $moduleTitle = $moduleName;
