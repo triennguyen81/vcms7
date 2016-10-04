@@ -198,11 +198,13 @@ class VSProductPublicModel extends VSModelPublic
 
     public function getItem($id = 0, $reload = false)
     {
+        if($reload===false && isset($this->_items[$id])) return $this->_items[$id];
+
         $item   = parent::getItem($id, $reload);
 
         if($item->getType() == VSProductType::BUNDLE) {
             // Loading bundle models
-            $bundleOptionModel = VSModel::getInstance()->load($this,'BundleOption');
+            $bundleOptionModel = VSModel::getInstance()->load($this,'Bundle/BundleOption');
             $item->addBundleOptions($bundleOptionModel->getByProductId($item->getId()));
         }
         // Get related products
@@ -211,25 +213,18 @@ class VSProductPublicModel extends VSModelPublic
         return $item;
     }
 
-    public function getByIds($listProductIds = array(), $dataFilter = array())
+    public function getByIds($productIds = array(), $dataFilter = array())
     {
-        if (empty($listProductIds)) {
+        if (empty($productIds)) {
             return array();
         }
 
-        foreach ($listProductIds as $k => $id) {
-            if (empty($id)) {
-                unset($listProductIds[$k]);
-                continue;
-            }
-
-            $listProductIds[$k] = intval($id);
-        }
+        $productIds = VSArray::parseInt($productIds);
 
         $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
         'WHERE ' . $this->_fieldPrefix . 'status=1 ' .
         'AND ' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . ' ' .
-        'AND ' . $this->_primaryKey . ' IN (' . implode(',', $listProductIds) . ') ';
+        'AND ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $productIds) . ') ';
 
         /**
          * For sorting
@@ -487,7 +482,11 @@ class VSProductPublicModel extends VSModelPublic
         if(empty($limit))
             $limit = VSSetting::s('product_viewed_limit',16);
 
-        return $this->getByIds(VSCookie::get(self::VIEWED),array('pagesize' => $limit));
+        $products = $this->getByIds(VSCookie::get(self::VIEWED),array('pagesize' => $limit));
+
+        if(empty($products)) return array();
+
+        return $products;
     }
 
     public function setViewed($productId = 0)

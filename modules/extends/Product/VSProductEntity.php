@@ -19,6 +19,24 @@ class VSProductEntity extends VSEntity
     private $__bundleOptions = array();
     private $__options       = array();
     private $__relatedProducts = array();
+    private $__lowestPrice = 1000000000000;
+    private $__highestPrice = 0;
+
+    public function highestPrice() {
+        return $this->__highestPrice;
+    }
+
+    public function lowestPrice() {
+        return $this->__lowestPrice;
+    }
+
+    public function setLowestPrice($price = 0) {
+        $this->__lowestPrice = $price;
+    }
+
+    public function setHighestPrice($price = 0) {
+        $this->__highestPrice = $price;
+    }
 
     public function getRelatedProducts() {
         return $this->__relatedProducts;
@@ -31,25 +49,6 @@ class VSProductEntity extends VSEntity
         }
 
         $this->__relatedProducts += $products;
-    }
-
-    /**
-     * Get a bundle option by specific key.
-     * @param  string $key - Key to get bundle option.
-     * @return VSProductBundleOptionEntity
-     */
-    public function getBundleOption($key = "")
-    {
-        if ($this->getType() != VSProductType::BUNDLE
-            || empty($key)) {
-            return;
-        }
-
-        foreach ($this->__bundleOptions as $option) {
-            if ($option->getKey() == $key) {
-                return $option;
-            }
-        }
     }
 
     public function attribute($key = "")
@@ -98,12 +97,35 @@ class VSProductEntity extends VSEntity
         $this->__options += $options;
     }
 
+    /**
+     * Get a bundle option by specific key.
+     * @param  string $key - Key to get bundle option.
+     * @return VSProductBundleOptionEntity
+     */
+    public function getBundleOption($key = "")
+    {
+        if ($this->getType() != VSProductType::BUNDLE
+            || empty($key)) {
+            return;
+        }
+
+        foreach ($this->__bundleOptions as $option) {
+            if ($option->getKey() == $key) {
+                return $option;
+            }
+        }
+    }
+
     public function getBundleOptions()
     {
         if ($this->getType() != VSProductType::BUNDLE) {
             return;
         }
         return $this->__bundleOptions;
+    }
+
+    public function addBundleOption(VSProductBundleOptionEntity $option) {
+        $this->__bundleOptions[$option->getId()] = $option;
     }
 
     /**

@@ -1,8 +1,13 @@
 <?php
 /**
- * Class VSAttributeModel
+ * Class VSAttributeGroupModel
+ * @category Module
+ * @package Attribute
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @author asmking <nguyen.nd@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSAttributeGroupModel extends VSModelBackend
 {
     protected $_tableName   = TABLE_PREFIX . 'attribute_groups';
@@ -25,6 +30,30 @@ class VSAttributeGroupModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this, 'VSAttributeGroupEntity');
+    }
+
+    /**
+     * Get list of objects' id has same attribute group.
+     * @param  integer $groupId - Specified group Id to get objects' id.
+     * @return array           - List of objects' id.
+     */
+    public function getObjectIdsById($groupId = 0, $object = null) {
+        if(empty($groupId)) return array();
+
+        $groupId = intval($groupId);
+        $where = array($this->_objectsFieldPrefix.'group_id' => $groupId);
+        if(!empty($object)) {
+            $moduleName = VSModule::parseModuleName($object);
+            $where[$this->_objectsFieldPrefix.'object_type'] = $moduleName;
+        }
+
+        $data = $this->get(array($this->_objectsFieldPrefix."object_id"),$where,'',$this->_tableObjectsName);
+        $ids = array();
+        foreach($data as $row) {
+            $ids[] = $row[$this->_objectsFieldPrefix.'object_id'];
+        }
+
+        return $ids;
     }
 
     public function getAll()

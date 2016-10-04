@@ -37,6 +37,40 @@ class VSArray
     }
 
     /**
+     * Parse all element's value of array to integer.
+     * @param  array  $array - Array to parse its elements.
+     * @return array        - Array with all value parsed to int.
+     */
+    public static function parseInt($array = array(),$removeNull = true, $unique = false) {
+        foreach($array as $k => $v) {
+            if($removeNull && empty($v)) {
+                unset($array[$k]);
+                continue;
+            }
+            $array[$k] = intval($v);
+        }
+
+        if($unique === true) $array = array_unique($array);
+
+        return $array;
+    }
+
+    public static function keys($array = array()) {
+        return array_keys($array);
+    }
+
+    public static function add() {
+        $arguments = func_get_args();
+        $array = array();
+        foreach($arguments as $argument) {
+            if(is_array($argument)) $array += $argument;
+            elseif($argument !== null) $array += array($argument);
+        }
+
+        return $array;
+    }
+
+    /**
      * Merge all arguments to an array.
      * @return array - Array after merged.
      */

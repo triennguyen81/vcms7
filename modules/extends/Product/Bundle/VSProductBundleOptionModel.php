@@ -43,6 +43,23 @@ class VSProductBundleOptionModel extends VSModelBackend {
          $this->_entity = VSEntity::getInstance()->load($this);
      }
 
+     public function loadForProducts($products=array()) {
+         if(empty($products)) return;
+
+         $sql = "SELECT * FROM ".$this->_tableName." ".
+            "WHERE ".$this->_fieldPrefix."product_id IN (".VSString::implode(",",VSArray::keys($products)).")";
+         $data = $this->query($sql);
+
+         $options = array();
+         foreach($data as $row) {
+             $option = clone $this->_entity->init($row);
+             $products[$option->getProductId()]->addBundleOption($option);
+             $options[$option->getId()] = $option;
+         }
+
+         $this->_itemModel->addToOptions($options);
+     }
+
      /**
       * Get bundle options by product id.
       * @param  string $productId - Product id.

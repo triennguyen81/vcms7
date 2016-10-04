@@ -320,7 +320,7 @@ class VSProductModel extends VSModelBackend
     {
         // No need to do anything if there is no id.
         if(empty($productIds)) return;
-        
+
         if (empty($object) || empty($objectId)) {
             throw new VSException(__METHOD__." - Object or item id is empty.");
         }
@@ -485,6 +485,8 @@ class VSProductModel extends VSModelBackend
 
     public function getItem($id = 0, $reload = false)
     {
+        if(isset($this->_items[$id])) return $this->_items[$id];
+        
         $item   = parent::getItem($id, $reload);
 
         // Add bundle options

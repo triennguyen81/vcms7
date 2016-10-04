@@ -63,29 +63,10 @@ class VSProductPublicController extends VSControllerPublic
         // $this->view->addGlobal('productsViewedImgs', $this->modelFile->getRepresentative('Product', array_keys($listProductsViewed)));
     }
 
+
     public function bundle()
     {
-        $id = $this->request->vs(2);
 
-        try {
-            $product = $this->model->getItem($id);
-            // Get list of product ids to get thumbnail
-            $productIds = array($product->getId());
-            foreach ($product->getBundleOptions() as $option) {
-                foreach ($option->getItems() as $item) {
-                    $productIds[] = $item->getProduct()->getId();
-                }
-            }
-
-            $productFiles = $this->modelFile->getRepresentative('Product', $productIds);
-        } catch (VSException $e) {
-
-        }
-
-        $this->view->make(array(
-            'product'      => $product,
-            'productFiles' => $productFiles,
-        ));
     }
 
     public function index()
@@ -158,7 +139,7 @@ class VSProductPublicController extends VSControllerPublic
         $id = intval($this->request->vs(2));
 
         try {
-            $product = $this->model->getItem($id);
+            $product = $this->model->getItem($id,true);
         } catch (VSException $e) {
             $this->error404();
         }
@@ -187,7 +168,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->setTitleTag($product->getTitleTag() ? $product->getTitleTag() : $product->getTitle());
             $this->view->setMetaDescription($product->getMetaDescription());
             $this->view->setMetaKeyword($product->getMetaKeyword() ? $product->getMetaKeyword() : $product->getTitle());
-            // $this->view->addGlobal('pageCategory', $cate);
+
             $this->view->make(array(
                 'product'         => $product,
                 'listProductImgs' => $listFiles,
