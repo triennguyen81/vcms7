@@ -95,14 +95,7 @@ class VSAttributeGroupModel extends VSModelBackend
             return false;
         }
 
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
+        $moduleName = VSModule::parseModuleName($object);
 
         $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
         'LEFT JOIN ' . $this->_tableObjectsName . ' ON ' .

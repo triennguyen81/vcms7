@@ -314,31 +314,22 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
-    public function changeAttributeSet()
-    {
-        $this->__addInitAttribute();
-
-        $this->view->render('Attribute/list', array(
-            'callByAjax' => 1,
-        ));
-    }
-
     private function __addInitAttribute()
     {
         if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) {
             $attributeModel      = VSModel::getInstance()->load('Attribute');
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-            $groupSelected       = VSRequest::get('set');
+            $groupSelectedId       = $this->request->post('attribute_group_select');
 
             $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
 
-            if ($groupSelected) {
+            if ($groupSelectedId) {
                 try {
-                    $groupSelected = $attributeGroupModel->getItem($groupSelected);
+                    $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
 
-                    $this->view->addGlobal('attributeGroupSelected', $groupSelected->getId());
-                    $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
-                    $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
+                    $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
+                    $this->view->addGlobal('attributes', $attributeModel->getByGroupId($groupSelected->getId()));
+                    $this->view->addGlobal('types', $attributeModel->getListTypes());
                 } catch (VSException $e) {
                     VSDebug::logError($e->message());
                 }
@@ -500,9 +491,10 @@ class VSProductBackendController extends VSControllerBackend
         foreach ($listAttributes as $attr) {
             $postAttr = $this->request->post("attribute_{$attr->getId()}");
 
-            if (empty($postAttr)) {
-                continue;
-            }
+            // Commented by Tony Nguyen, this will make zero value not updated
+            // if (empty($postAttr)) {
+            //     continue;
+            // }
 
             if (!is_array($postAttr)) {
                 $listValues[$attr->getId()] = VSValidate::filterHTML($postAttr);
@@ -708,7 +700,7 @@ class VSProductBackendController extends VSControllerBackend
                 $productId = $this->model->add($data);
             }
 
-            // $this->__saveAttribute($productId);
+            $this->__saveAttribute($productId);
         } catch (VSException $e) {
             if ($product) {
                 $this->__editInitAttribute();

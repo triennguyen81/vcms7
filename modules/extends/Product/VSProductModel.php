@@ -213,7 +213,8 @@ class VSProductModel extends VSModelBackend
         // Add new bundle options & their items
         $this->__addNewBundleOptions($productId, $data);
         // Adding related product processing
-        $this->addToObjects($this,$productId,$data['related_product_ids']);
+        if(!empty($data['related_product_ids']))
+            $this->addToObjects($this,$productId,$data['related_product_ids']);
 
         $this->end();
 
