@@ -425,10 +425,11 @@ class VSProductPublicModel extends VSModelPublic
         'LEFT JOIN ' . $this->_coTable . ' co ' .
         'ON co.' . $this->_coPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
         'AND co.' . $this->_coPrefix . 'object_type = ' . $this->doQuote('Product') . ' ' .
-        'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ')';
+        'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ') '.
+        "AND p.".$this->_fieldPrefix.'visibility IN ('.VSProductVisibility::CATALOG.','.VSProductVisibility::CATALOG_SEARCH.')';
 
         if (!empty($ignoreId)) {
-            $sql .= ' AND p.' . $this->_primaryKey . ' != ' . intval($ignoreId);
+            $sql .= 'AND p.' . $this->_primaryKey . ' != ' . intval($ignoreId);
         }
 
         $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
