@@ -30,13 +30,13 @@ class VSVirtualPublicModel extends VSVirtual
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    public function getModule($className = "") {
+    public function getByClass($className = "") {
         $data = $this->get(array(),array($this->_fieldPrefix.'class' => $className));
 
         $virtual = $this->getEntity(current($data));
 
         $moduleModel = VSModel::getInstance()->load('Module');
 
-        return $moduleModel->getModuleByClass($virtual->getParentClass());
+        return $moduleModel->getByClass($virtual->getParentClass());
     }
 }

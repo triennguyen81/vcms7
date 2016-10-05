@@ -27,6 +27,24 @@ class VSModule extends VSModelBackend
 
     private static $__instance = null;
 
+    public function getByClass($className = "")
+    {
+        if (empty($className)) {
+            throw new VSException(__METHOD__ . " - Class name cannot be empty");
+        }
+
+        $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
+        if (empty($data)) {
+            return false;
+        }
+
+        $module = $this->getEntity(current($data));
+
+        $this->_items[$module->getId()] = $module;
+
+        return $module;
+    }
+
     /**
      * Get module URI with specified class name
      * @param $className (string) - Specified class name to get module URI.
@@ -95,14 +113,14 @@ class VSModule extends VSModelBackend
      */
     public static function parse($className = '')
     {
-        return ucfirst(str_replace(array(
+        return ucfirst(VSString::replace($className,array(
             VS,
             INSTALL,
             BACKEND,
             FRONTEND,
             CONTROLLER,
             MODEL,
-            ENTITY), "", $className));
+            ENTITY)));
     }
 
     /**
@@ -173,8 +191,9 @@ class VSModule extends VSModelBackend
             return false;
         }
 
-        $result = self::getInstance()->count(
-            self::getInstance()->_fieldPrefix . "class=" . self::getInstance()->doQuote(ucfirst($moduleClass)));
+        $static = self::getInstance();
+        $result = $static->count(
+            $static->_fieldPrefix . "class=" . $static->doQuote(ucfirst($moduleClass)));
 
         if ($result > 0) {
             return true;
@@ -199,7 +218,6 @@ class VSModule extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        // No need entity here
-        // $this->_entity = VSEntity::getInstance()->load($this);
+        $this->_entity = VSEntity::getInstance()->load($this);
     }
 }

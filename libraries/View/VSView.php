@@ -33,12 +33,15 @@ class VSView
         return self::$__path;
     }
 
-    public function getModuleTitle($object)
+    public function getModuleTitle()
     {
-        $moduleName = VSModule::parse(get_class($object));
         try {
             $requestModule = VSRequest::vs(0);
-            $module        = VSVirtual::getInstance()->getModuleByClass($requestModule);
+            if(VSVirtual::getInstance()->isInVirtualApp())
+                $module        = VSVirtual::getInstance()->getByClass($requestModule);
+            else
+                $module = VSModule::getInstance()->getByClass($requestModule);
+
             $moduleName    = $module->getName();
         } catch (VSException $e) {
 

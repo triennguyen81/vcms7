@@ -123,16 +123,24 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
          $productIds = array();
          foreach($data as $v) {
              $item = clone $this->_entity->init($v);
-             $option = $options[$item->getOptionId()];
-             $option->addItem($item);
+             $options[$item->getOptionId()]->addItem($item);
              $items[$item->getId()] = $item;
              $productIds[$item->getId()] = $item->getProductId();
          }
          // Set products to items.
          $products = $this->__productModel->getByIds($productIds);
          foreach($productIds as $itemId => $productId) {
-             $items[$itemId]->setProduct($products[$productId]);
+             $item = $items[$itemId];
+             $product = $products[$productId];
+             $item->setProduct($products[$productId]);
+
+             $bundleProductId = $options[$item->getOptionId()]->getProductId();
+             $bundleProduct = $this->__productModel->getItem($bundleProductId);
+             if($bundleProduct->lowestPrice() > $product->getPrice()) $bundleProduct->setLowestPrice($product->getPrice());
+             if($bundleProduct->highestPrice() < $product->getPrice()) $bundleProduct->setHighestPrice($product->getPrice());
           }
+
+          return $items;
      }
 
      /**

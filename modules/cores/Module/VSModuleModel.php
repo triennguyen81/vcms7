@@ -29,24 +29,6 @@ class VSModuleModel extends VSModule
         }
     }
 
-    public function getModuleByClass($className = "")
-    {
-        if (empty($className)) {
-            throw new VSException(__METHOD__ . " - Class name cannot be empty");
-        }
-
-        $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
-        if (empty($data)) {
-            return false;
-        }
-
-        $module = $this->getEntity(current($data));
-
-        $this->_items[$module->getId()] = $module;
-
-        return $module;
-    }
-
     public function uninstall($moduleId = 0)
     {
         $moduleId = intval($moduleId);

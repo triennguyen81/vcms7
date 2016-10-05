@@ -174,51 +174,53 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
-    public function deleteRelated() {
+    public function deleteRelated()
+    {
         $productId = $this->request->vs(2);
         $relatedId = $this->request->get('itemid');
-        $response = array('result' => true,'message'=>'');
+        $response  = array('result' => true, 'message' => '');
 
         try {
-            $this->model->deleteRelated('Product',$productId,array($relatedId));
-            $response['message'] = $this->lang->t('product_delete_related_success',"Xoá sản phẩm liên quan thành công!");
-        }
-        catch(VSException $e) {
-            $response['result'] = false;
+            $this->model->deleteRelated('Product', $productId, array($relatedId));
+            $response['message'] = $this->lang->t('product_delete_related_success', "Xoá sản phẩm liên quan thành công!");
+        } catch (VSException $e) {
+            $response['result']  = false;
             $response['message'] = $e->message();
         }
 
         VSJson::response($response);
     }
 
-    public function postRelated() {
-        $itemIds  = $this->request->post('chkId');
-        $items    = $this->model->getByIds($itemIds);
-        $addType  = $this->request->post('addType');
+    public function postRelated()
+    {
+        $itemIds   = $this->request->post('chkId');
+        $items     = $this->model->getByIds($itemIds);
+        $addType   = $this->request->post('addType');
         $productId = $this->request->post('productId');
 
         // Add related products to saved product
         if ($addType == 'edit') {
-            $this->model->addToObjects($this,$productId,$itemIds);
+            $this->model->addToObjects($this, $productId, $itemIds);
         }
 
         $listFiles = $this->modelFile->getRepresentative('product', array_keys($items));
 
         $this->view->render('Product/related.items', array(
-            'items'    => $items,
-            'relatedFiles'=> $listFiles,
-            'ajax'     => true,
-            'addType'  => $addType,
+            'items'        => $items,
+            'relatedFiles' => $listFiles,
+            'ajax'         => true,
+            'addType'      => $addType,
         ));
     }
 
-    public function related() {
+    public function related()
+    {
         // Adding type
-        $addType = $this->request->vs(2);
+        $addType                  = $this->request->vs(2);
         $dataFilter['ignore_ids'] = $this->request->get('related_product_ids');
 
         $productId = 0;
-        if($productId = intval($this->request->vs(3))) {
+        if ($productId = intval($this->request->vs(3))) {
             $dataFilter['ignore_ids'][] = $productId;
         }
 
@@ -232,7 +234,7 @@ class VSProductBackendController extends VSControllerBackend
             'products'  => $products,
             'paging'    => $this->model->getPagingElements(),
             'listFiles' => $this->modelFile->getRepresentative('product', array_keys($products)),
-            'productId'  => $productId,
+            'productId' => $productId,
             'addType'   => $addType,
         ));
     }
@@ -312,31 +314,22 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
-    public function changeAttributeSet()
-    {
-        $this->__addInitAttribute();
-
-        $this->view->render('Attribute/list', array(
-            'callByAjax' => 1,
-        ));
-    }
-
     private function __addInitAttribute()
     {
         if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) {
             $attributeModel      = VSModel::getInstance()->load('Attribute');
             $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-            $groupSelected       = VSRequest::get('set');
+            $groupSelectedId       = $this->request->post('attribute_group_select');
 
             $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
 
-            if ($groupSelected) {
+            if ($groupSelectedId) {
                 try {
-                    $groupSelected = $attributeGroupModel->getItem($groupSelected);
+                    $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
 
-                    $this->view->addGlobal('attributeGroupSelected', $groupSelected->getId());
-                    $this->view->addGlobal('listAttributes', $attributeModel->getByGroupId($groupSelected->getId()));
-                    $this->view->addGlobal('listAttributeTypes', $attributeModel->getListTypes());
+                    $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
+                    $this->view->addGlobal('attributes', $attributeModel->getByGroupId($groupSelected->getId()));
+                    $this->view->addGlobal('types', $attributeModel->getListTypes());
                 } catch (VSException $e) {
                     VSDebug::logError($e->message());
                 }
@@ -366,11 +359,14 @@ class VSProductBackendController extends VSControllerBackend
 
         $listFiles = $this->modelFile->getDataByListIds('product', $product->getId());
 
-        $productIds = array_keys($product->getRelatedProducts());
-        $relatedFiles = $this->modelFile->getRepresentative('product',$productIds);
+        $productIds   = array_keys($product->getRelatedProducts());
+        $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
+        // Reset some data
         $product->setId('');
+        $product->setSlug(VSPath::getInstance()->doSlug($product->getSlug()));
+
         $this->view->renderWithFile('Product/form', array(
             'categories'      => $categories,
             'product'         => $product,
@@ -446,19 +442,19 @@ class VSProductBackendController extends VSControllerBackend
 
         $listFiles = $this->modelFile->getDataByListIds('product', $product->getId());
 
-        $productIds = array_keys($product->getRelatedProducts());
-        $relatedFiles = $this->modelFile->getRepresentative('product',$productIds);
+        $productIds   = array_keys($product->getRelatedProducts());
+        $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
         $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
 
         $this->view->renderWithFile('Product/form', array(
-            'categories'  => $categories,
-            'product'     => $product,
-            'listFiles'   => $listFiles,
-            'relatedFiles'=> $relatedFiles,
-            'hasWeight'   => $product->hasWeight(),
-            'productType' => $product->getType(),
-            'optionInputType' => VSProductOptionInputType::getInstance()
+            'categories'      => $categories,
+            'product'         => $product,
+            'listFiles'       => $listFiles,
+            'relatedFiles'    => $relatedFiles,
+            'hasWeight'       => $product->hasWeight(),
+            'productType'     => $product->getType(),
+            'optionInputType' => VSProductOptionInputType::getInstance(),
         ), $product->getId());
     }
 
@@ -495,9 +491,10 @@ class VSProductBackendController extends VSControllerBackend
         foreach ($listAttributes as $attr) {
             $postAttr = $this->request->post("attribute_{$attr->getId()}");
 
-            if (empty($postAttr)) {
-                continue;
-            }
+            // Commented by Tony Nguyen, this will make zero value not updated
+            // if (empty($postAttr)) {
+            //     continue;
+            // }
 
             if (!is_array($postAttr)) {
                 $listValues[$attr->getId()] = VSValidate::filterHTML($postAttr);
@@ -668,6 +665,12 @@ class VSProductBackendController extends VSControllerBackend
         }
 
         if ($data === false) {
+            if ($product) {
+                $this->__editInitAttribute();
+            } else {
+                $this->__addInitAttribute();
+            }
+
             $this->setErrors($this->validate->getErrors($this));
             $this->view->renderWithFile('Product/form', array(
                 'product'    => $this->model->getEntity($this->request->post()),
@@ -681,7 +684,7 @@ class VSProductBackendController extends VSControllerBackend
             // Make clean decimal input number
             $data['products_price']         = VSString::cleanNumericInput($data['products_price']);
             $data['products_special_price'] = VSString::cleanNumericInput($data['products_special_price']);
-            $data['products_weight']        = VSString::cleanNumericInput($data['products_weight']);
+            $data['products_weight']        = isset($data['products_weight'])?VSString::cleanNumericInput($data['products_weight']):0;
             $data['products_quantity']      = VSString::cleanNumericInput($data['products_quantity']);
 
             // Converting date
@@ -699,6 +702,12 @@ class VSProductBackendController extends VSControllerBackend
 
             $this->__saveAttribute($productId);
         } catch (VSException $e) {
+            if ($product) {
+                $this->__editInitAttribute();
+            } else {
+                $this->__addInitAttribute();
+            }
+
             $this->setErrors($e->message());
             $this->view->renderWithFile('Product/form', array(
                 'product'    => $this->model->getEntity($this->request->post()),
@@ -716,7 +725,7 @@ class VSProductBackendController extends VSControllerBackend
 
         if (!$product && $productId) {
             try {
-                $this->modelFile->addData($listFileIds, 'product', $productId);
+                $this->modelFile->addData($listFileIds, 'Product', $productId);
             } catch (VSException $e) {
                 VSDebug::logError($e->message());
 
@@ -727,6 +736,8 @@ class VSProductBackendController extends VSControllerBackend
         if (VSRequest::get('back')) {
             VSRedirect::to(VSRequest::get('back') . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         }
+
+        // Identify submit routing
         $submitType = $this->request->post('submit');
         $path       = "";
         if ($submitType == 'duplicate') {

@@ -205,19 +205,20 @@ class VSProductModel extends VSModelBackend
         && $data[$this->_fieldPrefix.'has_weight'] == 1)
             $data[$this->_fieldPrefix.'type'] = VSProductType::SIMPLE;
 
-        $itemId = parent::add($data);
+        $productId = parent::add($data);
 
         // Product option processing
-        $this->__addOptions($itemId,$data);
+        $this->__addOptions($productId,$data);
         // Bundle product processing
         // Add new bundle options & their items
-        $this->__addNewBundleOptions($itemId, $data);
+        $this->__addNewBundleOptions($productId, $data);
         // Adding related product processing
-        $this->addToObjects($this,$productId,$data['related_product_ids']);
+        if(!empty($data['related_product_ids']))
+            $this->addToObjects($this,$productId,$data['related_product_ids']);
 
         $this->end();
 
-        return $itemId;
+        return $productId;
     }
 
     public function edit($id = 0, $data = array())
@@ -318,6 +319,9 @@ class VSProductModel extends VSModelBackend
      */
     public function addToObjects($object = null, $objectId = 0, $productIds = array())
     {
+        // No need to do anything if there is no id.
+        if(empty($productIds)) return;
+
         if (empty($object) || empty($objectId)) {
             throw new VSException(__METHOD__." - Object or item id is empty.");
         }
@@ -327,9 +331,6 @@ class VSProductModel extends VSModelBackend
 
         // Beginning transaction
         $this->start();
-
-        // No need to do anything if there is no id.
-        if(empty($productIds)) return;
 
         // Start building mass insert query
         $data = array(
@@ -485,6 +486,8 @@ class VSProductModel extends VSModelBackend
 
     public function getItem($id = 0, $reload = false)
     {
+        if(isset($this->_items[$id])) return $this->_items[$id];
+
         $item   = parent::getItem($id, $reload);
 
         // Add bundle options

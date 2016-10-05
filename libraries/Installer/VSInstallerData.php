@@ -1132,7 +1132,7 @@ class VSInstallerData
         $intersectColumns = array_intersect($indexColumns, $this->__columns[$table]);
         if (count($intersectColumns) != count($indexColumns)) {
             $indexColumn         = current(array_diff($indexColumns, $intersectColumns));
-            $this->__errorMsgs[] = $this->__buildMessage('install_column_index_not_exist', "Cột (column) %s không tồn tại để thiết lập chỉ mục (index)", $indexColumn);
+            $this->__errorMsgs[] = $this->__buildMessage('install_column_index_not_exist', "Cột (column) %s thuộc bảng (table) %s không tồn tại để thiết lập chỉ mục (index)", $indexColumn,$table);
             return false;
         }
 

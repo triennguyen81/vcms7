@@ -62,7 +62,7 @@ class VSVirtualPublicController extends VSControllerPublic
     {
         // Getting real module
         $requestModule = $this->request->vs(0);
-        $realModule    = $this->model->getModule($requestModule);
+        $realModule    = $this->model->getByClass($requestModule);
         if (!$realModule->isPublic() && !$realModule->isCore()) {
             $this->error404();
         }

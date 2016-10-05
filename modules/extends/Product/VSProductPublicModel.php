@@ -9,6 +9,8 @@
  * @version 1.0
  */
 
+require_once __DIR__ . DS . "Type" . DS . "VSLoader" . PHP_EXT;
+
 class VSProductPublicModel extends VSModelPublic
 {
     private static $__instance    = null;
@@ -61,7 +63,7 @@ class VSProductPublicModel extends VSModelPublic
 
     private function __getJoinOnObjects()
     {
-        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . $this->_primaryKey;
+        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . 'product_id';
     }
 
     public function countByLabel($labelId)
@@ -137,19 +139,13 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
+        $moduleName = VSModule::parseModuleName($object);
         $itemId     = intval($itemId);
 
         $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
         'LEFT JOIN ' . $this->__objectsTableName . ' ON ' . $this->__getJoinOnObjects() . ' ' .
         'WHERE ' . $this->__objectsFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->__objectsFieldPrefix . 'item_id = ? ' .
+        'AND ' . $this->__objectsFieldPrefix . 'object_id = ? ' .
         'AND ' . $this->_fieldPrefix . 'status = 1 ' .
         'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
 
@@ -164,70 +160,71 @@ class VSProductPublicModel extends VSModelPublic
     }
 
     /**
-     * get list product link together
-     * @param  integer $productId product id has link to others
-     * @return array              array of product entity has link to $productId
+     * Get related products of an object.
+     * @param  integer $productId - Id of object.
+     * @return array             - List of VSProductEntity.
      */
-    public function getProductsLink($productId = 0)
+    public function getRelatedProducts($object = null, $objectId = 0)
     {
-        $list = $this->getByObject($this, $productId);
-
-        if (!empty($list)) {
-            return $list;
+        if(empty($object) || empty($objectId)) {
+            throw new VSExeption(__METHOD__." - Object or object id is empty");
         }
 
-        $moduleName = VSModule::parse(__CLASS__);
-        $productId  = intval($productId);
+        $moduleName = VSModule::parseModuleName($object);
+        $objectId  = intval($objectId);
 
-        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-        'LEFT JOIN ' . $this->__objectsTableName . ' ON ' .
-        $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . 'item_id ' .
-        'WHERE ' . $this->__objectsFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->__objectsFieldPrefix . $this->_primaryKey . ' = ? ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+        $sql = "SELECT p.* FROM ".$this->_tableName." p ".
+            "LEFT JOIN ".$this->__objectsTableName." o ".
+            "ON p.".$this->_primaryKey."=o.".$this->__objectsFieldPrefix."product_id ".
+            "WHERE ".$this->__objectsFieldPrefix."object_type=? ".
+            "AND ".$this->__objectsFieldPrefix."object_id=? ".
+            "ORDER BY ".$this->_fieldPrefix ."order DESC,".$this->_primaryKey." DESC";
 
-        $list = $this->query($joinSql, array($moduleName, $productId));
-        $data = array();
+        $data = $this->query($sql, array($moduleName, $objectId));
 
-        foreach ($list as $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
+        $products = array();
+        foreach ($data as $row) {
+            $product = clone $this->_entity->init($row);
+            $products[$product->getId()] = $product;
         }
+        $this->_items += $products;
 
-        return $data;
+        return $products;
     }
 
     public function getItem($id = 0, $reload = false)
     {
+        if($reload===false && isset($this->_items[$id])) return $this->_items[$id];
+
         $item   = parent::getItem($id, $reload);
 
         if($item->getType() == VSProductType::BUNDLE) {
             // Loading bundle models
-            $bundleOptionModel = VSModel::getInstance()->load($this,'BundleOption');
+            $bundleOptionModel = VSModel::getInstance()->load($this,'Bundle/BundleOption');
             $item->addBundleOptions($bundleOptionModel->getByProductId($item->getId()));
         }
-        
+        // Get related products
+        $item->addRelatedProducts($this->getRelatedProducts($this,$item->getId()));
+
         return $item;
     }
 
-    public function getByIds($listProductIds = array(), $dataFilter = array())
+    public function getByIds($productIds = array(), $dataFilter = array())
     {
-        if (empty($listProductIds)) {
+        $productIds = VSArray::parseInt($productIds);
+
+        if (empty($productIds)) {
             return array();
-        }
-
-        foreach ($listProductIds as $k => $id) {
-            if (empty($id)) {
-                unset($listProductIds[$k]);
-                continue;
-            }
-
-            $listProductIds[$k] = intval($id);
         }
 
         $sql = 'SELECT * FROM `' . $this->_tableName . '` ' .
         'WHERE ' . $this->_fieldPrefix . 'status=1 ' .
         'AND ' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . ' ' .
-        'AND ' . $this->_primaryKey . ' IN (' . implode(',', $listProductIds) . ') ';
+        'AND ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $productIds) . ') ';
+
+        if(isset($dataFilter['visibility'])) {
+            $sql .= "AND ".$this->_fieldPrefix."visibility IN (".VSString::implode(",",$dataFilter['visibility']).") ";
+        }
 
         /**
          * For sorting
@@ -428,10 +425,11 @@ class VSProductPublicModel extends VSModelPublic
         'LEFT JOIN ' . $this->_coTable . ' co ' .
         'ON co.' . $this->_coPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
         'AND co.' . $this->_coPrefix . 'object_type = ' . $this->doQuote('Product') . ' ' .
-        'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ')';
+        'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ') '.
+        "AND p.".$this->_fieldPrefix.'visibility IN ('.VSProductVisibility::CATALOG.','.VSProductVisibility::CATALOG_SEARCH.')';
 
         if (!empty($ignoreId)) {
-            $sql .= ' AND p.' . $this->_primaryKey . ' != ' . intval($ignoreId);
+            $sql .= 'AND p.' . $this->_primaryKey . ' != ' . intval($ignoreId);
         }
 
         $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
@@ -480,9 +478,16 @@ class VSProductPublicModel extends VSModelPublic
         );
     }
 
-    public function getViewedProducts()
+    public function getViewedProducts($limit = 0)
     {
-        return $this->getByIds(VSCookie::get(self::VIEWED));
+        if(empty($limit))
+            $limit = VSSetting::s('product_viewed_limit',16);
+
+        $products = $this->getByIds(VSCookie::get(self::VIEWED),array('pagesize' => $limit));
+
+        if(empty($products)) return array();
+
+        return $products;
     }
 
     public function setViewed($productId = 0)

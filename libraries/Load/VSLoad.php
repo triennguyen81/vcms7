@@ -1,6 +1,11 @@
 <?php
 /**
- * @author Simon Holywell <treffynnon@php.net>
+ * Class VSLoad
+ * @category Library
+ * @package Load
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 class VSLoad
 {

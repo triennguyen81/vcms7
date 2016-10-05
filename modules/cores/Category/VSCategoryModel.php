@@ -90,13 +90,7 @@ class VSCategoryModel extends VSCategory
             return array();
         }
 
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
+        $moduleName = VSModule::parseModuleName($object);
 
         $sqlString = "SELECT c.* FROM " . $this->_coTable . " AS co " .
         "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
@@ -111,7 +105,7 @@ class VSCategoryModel extends VSCategory
             $categories[$category->getId()] = $category;
         }
 
-        $this->_items = array_merge($categories, $this->_items);
+        $this->_items = VSArray::add($categories, $this->_items);
 
         return $categories;
     }
@@ -243,12 +237,12 @@ class VSCategoryModel extends VSCategory
         // Root category doesn't existed?
         $moduleModel = VSModel::getInstance()->load('Module');
         $moduleTitle = "Root";
-        if ($module = $moduleModel->getModuleByClass($moduleName)) {
+        if ($module = $moduleModel->getByClass($moduleName)) {
             $moduleTitle = $module->getTitle();
         } else {
             $virtualModel = VSModel::getInstance()->load('Virtual');
             try {
-                $module      = $virtualModel->getModuleByClass($moduleName);
+                $module      = $virtualModel->getByClass($moduleName);
                 $moduleTitle = $module->getName();
             } catch (VSException $e) {
                 $moduleTitle = $moduleName;

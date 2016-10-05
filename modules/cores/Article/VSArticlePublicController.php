@@ -63,7 +63,6 @@ class VSArticlePublicController extends VSControllerPublic
         $this->view->render('Article/home', array(
             "articles"    => $listArticles,
             "listFiles"   => $listFiles,
-            "moduleTitle" => $this->view->getModuleTitle($this),
             'paging'      => $this->model->getPagingElements(),
         ));
 
@@ -133,8 +132,8 @@ class VSArticlePublicController extends VSControllerPublic
             // Setting title & title tag
             $this->view->setTitle($data->getTitle());
             $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
-            $this->view->setMetaDescription($category->getDescription());
-            $this->view->setMetaKeyword($category->getKeyword());
+            // $this->view->setMetaDescription($category->getDescription());
+            // $this->view->setMetaKeyword($category->getKeyword());
             if ($articleCategory) {
                 if (!$articleCategory->isRoot()) {
                     $this->view->addNav($articleCategory->getTitle(), $articleCategory->getItemSlug());

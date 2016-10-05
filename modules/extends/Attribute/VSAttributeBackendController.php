@@ -326,7 +326,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->render('Attribute/list', array(
             'attributes' => $this->model->getByGroupId($groupId),
             'types' => $this->model->getListTypes(),
-            'selectedGroupId' => $groupId,
+            // 'selectedGroupId' => $groupId,
             'callByAjax' => true
         ));
     }

@@ -5,7 +5,7 @@
         <select name="attribute_group_select" id="select-attribute-group" class="form-control vsselect" style="width: 100%">
             <option value="">------</option>
             {% for set in attributeSets %}
-                <option value="{{ set.getId }}">
+                <option{{ attributeGroupSelected==set.getId?' selected':''}} value="{{ set.getId }}">
                     {{ set.getTitle }}
                 </option>
             {% endfor %}
