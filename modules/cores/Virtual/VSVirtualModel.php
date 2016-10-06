@@ -81,7 +81,7 @@ class VSVirtualModel extends VSVirtual
                     'admin_menus_title'  => $virtual->getName(),
                     'admin_menus_path'   => strtolower($virtual->getClass()),
                     'admin_menus_icon'   => 'fa-android',
-                    'admin_menus_status' => 'on',
+                    'admin_menus_status' => '1',
                 );
 
                 $menuParentId = $menuModel->add($menuData);
@@ -94,7 +94,7 @@ class VSVirtualModel extends VSVirtual
                         'admin_menus_title'     => $language->t('global_category', "Danh mục"),
                         'admin_menus_path'      => 'category/index/' . strtolower($virtual->getClass()),
                         'admin_menus_icon'      => 'fa-bars',
-                        'admin_menus_status'    => 'on',
+                        'admin_menus_status'    => '1',
                         'admin_menus_parent_id' => $menuParentId,
                     );
                     $menuModel->add($menuData);

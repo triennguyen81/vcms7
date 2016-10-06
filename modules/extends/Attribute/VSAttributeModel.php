@@ -72,9 +72,9 @@ class VSAttributeModel extends VSModelBackend
 
     public function removeGroup($id = 0, $groupId = 0)
     {
-        $sql = "DELETE FROM " . $this->_tableGroupData . " " .
-        "WHERE " . $this->_groupDataFieldPrefix . "attribute_id = ? " .
-        "AND " . $this->_groupDataFieldPrefix . "group_id = ?";
+        $sql = "DELETE FROM " . $this->_tableAttributeGroup . " " .
+        "WHERE " . $this->_attributeGroupPrefix . "attribute_id = ? " .
+        "AND " . $this->_attributeGroupPrefix . "group_id = ?";
 
         $result = $this->query($sql, array($id, $groupId));
 
@@ -96,10 +96,10 @@ class VSAttributeModel extends VSModelBackend
         $item = $this->getItem($id);
 
         // Loading group
-        $sql = "SELECT g.* FROM " . $this->_tableGroupData . " gd " .
+        $sql = "SELECT g.* FROM " . $this->_tableAttributeGroup . " gd " .
         "LEFT JOIN " . $this->_tableGroup . " g " .
-        "ON g." . $this->_groupFieldPrefix . "id=gd." . $this->_groupDataFieldPrefix . "group_id " .
-        "WHERE gd." . $this->_groupDataFieldPrefix . "attribute_id = " . $item->getId();
+        "ON g." . $this->_groupFieldPrefix . "id=gd." . $this->_attributeGroupPrefix . "group_id " .
+        "WHERE gd." . $this->_attributeGroupPrefix . "attribute_id = " . $item->getId();
         $result = $this->query($sql);
 
         $groupModel = VSModel::getInstance()->load($this, "Group");
@@ -134,8 +134,8 @@ class VSAttributeModel extends VSModelBackend
             $arrBind[] = '(?,?)';
         }
 
-        $insertSql = "INSERT INTO " . $this->_tableGroupData .
-        " (" . VSDatabase::getColumnString($this->_groupDataFieldPrefix, array_keys($data)) . ") " .
+        $insertSql = "INSERT INTO " . $this->_tableAttributeGroup .
+        " (" . VSDatabase::getColumnString($this->_attributeGroupPrefix, array_keys($data)) . ") " .
         "VALUES " . implode(",", $arrBind);
 
         $result = $this->query($insertSql, $arrValues);
@@ -211,9 +211,9 @@ class VSAttributeModel extends VSModelBackend
             return array();
         }
 
-        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-        'LEFT JOIN ' . $this->_tableGroupData . ' ON ' . $this->_tableName . '.' . $this->_primaryKey . "=" . $this->_tableGroupData . '.' . $this->_groupDataFieldPrefix . 'attribute_id ' .
-        'WHERE ' . $this->_groupDataFieldPrefix . "group_id = " . intval($groupId);
+        $joinSql = 'SELECT a.* FROM `' . $this->_tableName . '` a ' .
+        'LEFT JOIN ' . $this->_tableAttributeGroup . ' ag ON a.' . $this->_primaryKey . '=ag.' . $this->_attributeGroupPrefix . 'attribute_id ' .
+        'WHERE ag.' . $this->_attributeGroupPrefix . "group_id = " . intval($groupId);
 
         $list = $this->query($joinSql);
         $data = array();

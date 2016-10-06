@@ -32,19 +32,18 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thuộc tính'), $link);
     }
 
-
-    public function removeGroup() {
-        $id = $this->request->get('id');
+    public function removeGroup()
+    {
+        $id      = $this->request->get('id');
         $groupId = $this->request->get('groupId');
-        $data   = array(
+        $data    = array(
             'result'  => true,
             'message' => '',
         );
 
         try {
-            $this->model->removeGroup($id,$groupId);
-        }
-        catch(VSException $e) {
+            $this->model->removeGroup($id, $groupId);
+        } catch (VSException $e) {
             $data['result']  = false;
             $data['message'] = $e->message();
         }
@@ -52,23 +51,18 @@ class VSAttributeBackendController extends VSControllerBackend
         VSJson::response($data);
     }
 
-    public function addGroup() {
-        $id = $this->request->get('id');
-        $groupId = $this->request->get('groupId');
-        $data   = array(
-            'result'  => true,
-            'message' => '',
-        );
+    public function addGroup()
+    {
+        $modelModule  = VSModel::getInstance()->load('Module');
+        $modelVirtual = VSModel::getInstance()->load('Virtual');
 
-        try {
-            $this->model->addGroups($id,array($groupId));
-        }
-        catch(VSException $e) {
-            $data['result']  = false;
-            $data['message'] = $e->message();
-        }
+        $this->view->addNav($this->lang->t('attribute_add_group_title', 'Thêm nhóm thuộc tính'));
 
-        VSJson::response($data);
+        $this->view->render('Attribute/form.group', array(
+            'attributes' => $this->model->getAll(),
+            'modules'    => $modelModule->getAll(false),
+            'virtuals'   => $modelVirtual->all(),
+        ));
     }
 
     private function __validateModule($moduleName = "")
@@ -147,7 +141,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
         $this->view->renderWithFile('Attribute/form', array(
             'listType' => $this->model->getListTypes(),
-            'groups' => $groups
+            'groups'   => $groups,
         ));
     }
 
@@ -192,7 +186,7 @@ class VSAttributeBackendController extends VSControllerBackend
                     $this->model->edit($attribute->getId(), $data);
                 } else {
                     $attributeId = $this->model->add($data);
-                    $this->model->addGroups($attributeId,$data['attributes_groups']);
+                    $this->model->addGroups($attributeId, $data['attributes_groups']);
                 }
             } catch (VSException $e) {
                 $listErrors[] = $e->message();
@@ -281,34 +275,30 @@ class VSAttributeBackendController extends VSControllerBackend
 
     public function group()
     {
-        $modelModule  = VSModel::getInstance()->load('Module');
-        $modelVirtual = VSModel::getInstance()->load('Virtual');
-
         $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'));
         $this->view->make(array(
-            'list'           => $this->modelGroup->getAll(),
-            'listAttributes' => $this->model->getAll(),
-            'listModules'    => $modelModule->getAll(),
-            'listVirtuals'   => $modelVirtual->all(),
+            'groups'     => $this->modelGroup->getAll()
         ));
     }
 
     public function editGroup()
     {
         $group        = $this->__checkGroupId();
+        $group->addAttributes($this->model->getByGroupId($group->getId()));
+        $group->addModuleClasses($this->modelGroup->getModuleClasses($group->getId()));
+        $group->addGroups($this->modelGroup->getChildren($group->getId()));
+
         $modelModule  = VSModel::getInstance()->load('Module');
         $modelVirtual = VSModel::getInstance()->load('Virtual');
 
         $this->view->addNav($this->lang->t('attribute_group_title', 'Nhóm thuộc tính'), 'attribute/group');
         $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa nhóm thuộc tính') . ' ' . $group->getTitle());
-        $this->view->render('Attribute/group', array(
+        $this->view->render('Attribute/form.group', array(
             'group'                 => $group,
-            'list'                  => $this->modelGroup->getAll(),
-            'listAttributes'        => $this->model->getAll(),
-            'listData'              => $this->model->getByGroupId($group->getId()),
-            'listModules'           => $modelModule->getAll(),
-            'listVirtuals'          => $modelVirtual->all(),
-            'attributeGroupModules' => $this->modelGroup->getObjectClassById($group->getId()),
+            'groups'            => $group->children(),
+            'attributes'        => $this->model->getAll(),
+            'modules'           => $modelModule->getAll(false),
+            'virtuals'          => $modelVirtual->all(),
         ));
     }
 
@@ -325,9 +315,9 @@ class VSAttributeBackendController extends VSControllerBackend
 
         $this->view->render('Attribute/list', array(
             'attributes' => $this->model->getByGroupId($groupId),
-            'types' => $this->model->getListTypes(),
+            'types'      => $this->model->getListTypes(),
             // 'selectedGroupId' => $groupId,
-            'callByAjax' => true
+            'callByAjax' => true,
         ));
     }
 
@@ -348,71 +338,93 @@ class VSAttributeBackendController extends VSControllerBackend
         VSRedirect::to(str_replace('attribute/selectgroup/', '', VSRequest::vs()));
     }
 
+    public function removeModule() {
+        $groupId = $this->request->get('groupId');
+        $moduleClass = $this->request->get('moduleClass');
+
+        try {
+            $this->modelGroup->removeModules($groupId,array($moduleClass));
+            VSJson::response(array('status' => true));
+        }
+        catch(VSException $e) {
+            VSJson::response(array(
+                'status' => false,
+                'message' => $e->message()
+            ));
+        }
+    }
+
+    public function addModule() {
+        $groupId = $this->request->get('groupId');
+        $moduleClass = $this->request->get('moduleClass');
+
+        try {
+            $this->modelGroup->addModules($groupId,array($moduleClass));
+            VSJson::response(array('status' => true));
+        }
+        catch(VSException $e) {
+            VSJson::response(array(
+                'status' => false,
+                'message' => $e->message()
+            ));
+        }
+    }
+
+    /**
+     * Save group action.
+     */
     public function postSaveGroup()
     {
         $group = $this->__checkGroupId();
 
-        $listAttributeIds = VSRequest::post('attribute_ids');
-        $listModules      = VSRequest::post('attribute_group_modules');
+        // $listAttributeIds = VSRequest::post('attribute_ids');
+        $moduleClasses = $this->request->post('modules');
 
         $data = $this->validate->run($this->request->post(), array(
-            $this->modelGroup->getFieldPrefix() . 'title' => 'required',
+            'attribute_groups_title' => 'required',
         ), false);
 
-        $listErrors = $this->validate->getErrors($this);
+        $errors = $this->validate->getErrors($this);
 
-        if (empty($listErrors)) {
-            $data[$this->modelGroup->getFieldPrefix() . 'lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        if (!empty($errors)) {
+            $modelModule  = VSModel::getInstance()->load('Module');
+            $modelVirtual = VSModel::getInstance()->load('Virtual');
 
-            try {
-                if ($group) {
-                    $this->modelGroup->edit($group->getId(), $data);
-                    $this->modelGroup->addData($listAttributeIds, $group->getId());
-                    $this->modelGroup->addModules($listModules, $group->getId());
-                } else {
-                    $attributeGroupId = $this->modelGroup->add($data);
-                    $this->modelGroup->addData($listAttributeIds, $attributeGroupId);
-                    $this->modelGroup->addModules($listModules, $attributeGroupId);
-                }
-            } catch (VSException $e) {
-                $listErrors[] = $e->message();
+            $this->setErrors($errors);
+
+            $childGroupTitles = $this->request->post('child_title');
+            $childGroupKeys   = $this->request->post('child_key');
+            $groups           = array();
+            foreach ($childGroupTitles as $key => $title) {
+                $gData['attribute_groups_title'] = $title;
+                $gData['attribute_groups_key']   = $childGroupKeys[$key];
+                $groups[]                        = $this->modelGroup->getEntity($gData);
             }
-        }
 
-        if (!empty($listErrors)) {
-            $this->setErrors($listErrors);
-
-            if ($group) {
-                $this->view->addNav($this->lang->t('attribute_group_edit_title', 'Sửa nhóm thuộc tính') . ' ' . $group->getTitle());
-                $this->view->renderWithFile('Attribute/group', array(
-                    'group'    => $group,
-                    'listType' => $this->model->getListTypes(),
-                    'item'     => $this->modelItem->getByIdAttribute($attribute->getId()),
-                ), $attribute->getId());
-            } else {
-                $this->view->addNav($this->lang->t('attribute_group_create_title', 'Tạo nhóm thuộc tính mới'));
-                $this->view->renderWithFile('Attribute/group', array(
-                    'group'    => $this->model->getEntity($this->request->post()),
-                    'listType' => $this->model->getListTypes(),
-                    'listData' => $listAttributeIds,
-                ));
-            }
+            $this->view->render('Attribute/form.group', array(
+                'group'      => $this->modelGroup->getEntity($this->request->post()),
+                'groups'     => $groups,
+                'attributes' => $this->model->getAll(),
+                'modules'    => $modelModule->getAll(false),
+                'virtuals'   => $modelVirtual->all(),
+            ));
 
             return;
         }
 
-        if ($group) {
-            $this->setMessage($this->lang->t('attribute_group_edit_success', "Sửa nhóm thuộc tính thành công!"));
-        } else {
-            $this->setMessage($this->lang->t('attribute_group_add_success', "Thêm nhóm thuộc tính mới thành công!"));
+        try {
+            if ($group) {
+                $this->modelGroup->edit($group->getId(), $data);
+                $this->setMessage($this->lang->t('attribute_group_edit_success', "Sửa nhóm thuộc tính thành công!"));
+            } else {
+                $attributeGroupId = $this->modelGroup->add($data);
+                $this->setMessage($this->lang->t('attribute_group_add_success', "Thêm nhóm thuộc tính mới thành công!"));
+            }
+
+            VSRedirect::to('attribute/group');
+        } catch (VSException $e) {
+            $listErrors[] = $e->message();
         }
-
-        VSRedirect::to('attribute/group');
-    }
-
-    public function postMultiUpdateGroup()
-    {
-        $this->postMultiUpdate('/group', $this->modelGroup);
     }
 
     public function postUpdateGroupField()

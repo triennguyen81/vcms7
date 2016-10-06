@@ -55,6 +55,21 @@ class VSArray
         return $array;
     }
 
+
+    /**
+     * Get values of an array.
+     * @param  array  $array - Array to get its values.
+     * @return array        - Values of array.
+     */
+    public static function values($array = array()) {
+        return array_values($array);
+    }
+
+    /**
+     * Get list keys of an array.
+     * @param  array  $array - Array to get its keys.
+     * @return array        - List of keys.
+     */
     public static function keys($array = array()) {
         return array_keys($array);
     }

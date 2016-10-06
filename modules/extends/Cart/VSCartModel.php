@@ -7,10 +7,13 @@
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */
+require_once __DIR__ . DS . "VSCartEntity" . PHP_EXT;
 
 class VSCartModel {
     private static $__instance = null;
-    const CART                 = 'cart';
+    private $__entity = null;
+
+    const CART                 = 'vscart';
 
     /**
      * getInstance
@@ -27,25 +30,53 @@ class VSCartModel {
 
     public function __construct()
     {
-        self::set();
+        $this->__entity = new VSCartEntity();
+        $this->load();
     }
 
-    public static function get()
+    /**
+     * Loading cart from stored session.
+     * @return VSCartEntity
+     */
+    public function load() {
+        $data = VSSession::get(self::CART);
+        $this->__entity->init($data);
+
+        return $this->__entity;
+    }
+
+    /**
+     * Add a product to cart.
+     * @param  integer $productId - Product Id.
+     * @param  integer $amount    - Amount.
+     */
+    public function add(VSProductEntity $product, $quantity = 1) {
+        if(empty($quantity)) return false;
+
+        $item = $this->__entity->add($product, $quantity);
+        $this->save();
+
+        return $item;
+    }
+
+    public function get()
     {
-        if (VSSession::get(self::CART)) {
-            return VSSession::get(self::CART);
-        }
-
-        VSSession::set(self::CART, array());
-        return array();
+        return $this->__entity;
     }
 
-    public static function set($var = array())
+    /**
+     * Save cart to session.
+     * @return VSCartEntity
+     */
+    public function save()
     {
-        VSSession::set(self::CART, $var);
+        $data = $this->__entity->getMappingData();
+        VSSession::set(self::CART, $data);
+
+        return $this->__entity;
     }
 
-    public static function delete()
+    public static function clear()
     {
         if (VSSession::get(self::CART)) {
             return VSSession::forget(self::CART);
