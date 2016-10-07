@@ -111,10 +111,27 @@ class VSAttributeModel extends VSModelBackend
     }
 
     /**
+     * Add an attribute.
+     * @param  array $data - Attribute data.
+     */
+    public function add($data = array()) {
+        $this->start();
+        parent::setNoCommit();
+
+        $attributeId = parent::add($data);
+
+        $this->addGroups($attributeId, $data['attributes_groups']);
+        // Add option to attribute
+        $this->_modelItem->setNoCommit();
+        $this->_modelItem->add($attributeId, $data);
+
+        $this->end();
+    }
+
+    /**
      * Add an attribute to groups.
      * @param  integer $attributeId - Attribute id.
      * @param  array   $groupIds    - List of group id.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function addGroups($attributeId = 0, $groupIds = array())
     {
@@ -143,8 +160,6 @@ class VSAttributeModel extends VSModelBackend
             $this->back();
             throw new VSException(__METHOD__ . " - Error while adding attribute to groups");
         }
-
-        $this->end();
 
         return true;
     }

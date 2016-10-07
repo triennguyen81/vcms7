@@ -15,7 +15,7 @@ class VSAttributeGroupModel extends VSModelBackend
     protected $_fieldPrefix = 'attribute_groups_';
 
     protected $_tableAttributeGroup   = TABLE_PREFIX . 'attributes_groups';
-    protected $_attributeGroupFieldPrefix = 'attributes_groups_';
+    protected $_attributeGroupPrefix = 'attributes_groups_';
 
     protected $_tableObjects   = TABLE_PREFIX . 'attribute_groups_objects';
     protected $_objectsPrefix = 'attribute_groups_objects_';
@@ -30,6 +30,24 @@ class VSAttributeGroupModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this, 'VSAttributeGroupEntity');
+    }
+
+    public function loadForAttribute($attributeId = 0) {
+        if(empty($attributeId)) {
+            throw new VSException(__METHOD__." - Attribute id is empty to load group.");
+        }
+
+        // Loading group
+        $sql = "SELECT g.* FROM " . $this->_tableAttributeGroup . " ag " .
+        "LEFT JOIN " . $this->_tableName . " g " .
+        "ON g." . $this->_groupFieldPrefix . "id=ag." . $this->_attributeGroupPrefix . "group_id " .
+        "WHERE gd." . $this->_attributeGroupPrefix . "attribute_id = " . intval($attributeId);
+        $result = $this->query($sql);
+
+        $groupModel = VSModel::getInstance()->load($this, "Group");
+        foreach ($result as $data) {
+            $item->addParent($groupModel->getEntity($data));
+        }
     }
 
     /**
@@ -55,6 +73,11 @@ class VSAttributeGroupModel extends VSModelBackend
         return $groups;
     }
 
+    /**
+     * Edit a group. Override method of parent.
+     * @param  integer $id   - Group id.
+     * @param  array   $data - Data to edit.
+     */
     public function edit($id = 0, $data = array()) {
         if(empty($id))
             throw new VSException(__METHOD__." - Id is empty");
@@ -63,7 +86,7 @@ class VSAttributeGroupModel extends VSModelBackend
         parent::setNoCommit();
 
         parent::edit($id,$data);
-        $this->__addChildGroups($groupId,$data);
+        $this->__addChildGroups($id,$data);
 
         $this->end();
     }
@@ -282,6 +305,11 @@ class VSAttributeGroupModel extends VSModelBackend
         return false;
     }
 
+    /**
+     * Add attributes to a group.
+     * @param  integer $groupId      - Group id.
+     * @param  array   $attributeIds - List of attributes' id.
+     */
     public function addAttributes($groupId = 0, $attributeIds = array())
     {
         if (empty($groupId)) {
@@ -292,11 +320,12 @@ class VSAttributeGroupModel extends VSModelBackend
 
         $groupId = intval($groupId);
         $data = array(
-            $this->_dataFieldPrefix . 'group_id' => $groupId,
+            $this->_attributeGroupPrefix . 'group_id' => $groupId,
         );
+
         $arrValues = $arrBind = array();
-        foreach ($listAttributeIds as $value) {
-            $data[$this->_dataFieldPrefix . 'attribute_id'] = intval($value);
+        foreach ($attributeIds as $id) {
+            $data[$this->_attributeGroupPrefix . 'attribute_id'] = intval($id);
 
             $arrValues = VSArray::merge(VSArray::values($data), $arrValues);
             $arrBind[] = '(?,?)';
@@ -322,7 +351,6 @@ class VSAttributeGroupModel extends VSModelBackend
      * @param  integer $objectId - Id of object.
      * @param  integer $groupId  - Id of group.
      * @return boolean           - Result.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function hasGroup($object = '', $objectId = 0, $groupId = 0) {
         if (empty($groupId) || empty($object) || empty($objectId)) {

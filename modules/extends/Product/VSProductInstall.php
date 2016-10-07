@@ -30,7 +30,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản trị Sản phẩm");
+        $this->_setTitle("Sản phẩm");
         $this->_setDescription("Module quản lý Sản phẩm dành cho quản trị viên VCMS");
         $this->_setClass($this);
         $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
