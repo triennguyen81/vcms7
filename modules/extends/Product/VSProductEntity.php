@@ -22,6 +22,12 @@ class VSProductEntity extends VSEntity
     private $__lowestPrice = 1000000000000;
     private $__highestPrice = 0;
 
+    public function sellPrice() {
+        if($this->hasSpecialPriceNow()) return $this->getSpecialPrice();
+
+        return $this->getPrice();
+    }
+
     public function highestPrice() {
         return $this->__highestPrice;
     }

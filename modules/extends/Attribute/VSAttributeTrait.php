@@ -12,10 +12,10 @@
 trait VSAttributeTrait
 {
     protected $_tableGroup = TABLE_PREFIX."attribute_groups";
-    protected $_groupFieldPrefix = "attribute_groups_";
+    protected $_groupPrefix = "attribute_groups_";
 
-    protected $_tableGroupData       = TABLE_PREFIX . 'attributes_groups_data';
-    protected $_groupDataFieldPrefix = 'attributes_groups_data_';
+    protected $_tableAttributeGroup       = TABLE_PREFIX . 'attributes_groups';
+    protected $_attributeGroupPrefix = 'attributes_groups_';
 
     protected $_tableItem       = TABLE_PREFIX . 'attribute_items';
     protected $_itemPrimaryKey  = 'attribute_items_id';

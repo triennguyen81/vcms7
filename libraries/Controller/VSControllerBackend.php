@@ -186,11 +186,11 @@ class VSControllerBackend extends VSController
 
         try {
             $newValue = $model->updateField($id, $name, $value);
-            VSJson::response(array('value' => $newValue));
+            VSJson::response(array('status' => true, 'value' => $newValue));
         } catch (VSException $e) {
             VSJson::response(array(
-                'msg'    => $e->message(),
-                'status' => 'error',
+                'message'   => $e->message(),
+                'status'    => false,
             ));
         }
     }

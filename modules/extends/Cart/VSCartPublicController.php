@@ -33,20 +33,27 @@ class VSCartPublicController extends VSControllerPublic
 
     public function index()
     {
-        $cart            = VSCart::get();
-        $listProduct     = $this->modelProduct->getByIds(array_keys($cart));
-        $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
-        $cartTotalPrice  = 0;
+        $cart            = $this->model->get();
+        $products     = $this->modelProduct->getByIds($cart->productIds());
+        $cart->addProducts($products);
 
-        foreach ($cart as $productId => $productAmount) {
-            $cartTotalPrice += ($listProduct[$productId]->getSalesPrice() * $productAmount);
+        if (VSModule::checkInstall('Attribute')) {
+            $attributeModel = VSModel::getInstance()->load('Attribute');
+            $attributeModel->loadForObjects($products);
         }
+
+        $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
+        // $cartTotalPrice  = 0;
+
+        // foreach ($cart as $productId => $productAmount) {
+        //     $cartTotalPrice += ($listProduct[$productId]->getSalesPrice() * $productAmount);
+        // }
 
         $this->view->make(array(
             'cart'            => $cart,
-            'cartTotalPrice'  => $cartTotalPrice,
-            'listProduct'     => $listProduct,
-            'listProductImgs' => $listProductImgs,
+            // 'cartTotalPrice'  => $cartTotalPrice,
+            // 'products'     => $products,
+            'productImgs' => $productImgs,
         ));
     }
 
@@ -58,16 +65,8 @@ class VSCartPublicController extends VSControllerPublic
         try {
             $product = $this->modelProduct->getItem($productId);
 
-            $amount = VSRequest::vs(3) ? intval(VSRequest::vs(3)) : 1;
-            $cart   = VSCart::get();
-
-            if (array_key_exists($productId, $cart)) {
-                $cart[$productId] += $amount;
-            } else {
-                $cart[$productId] = $amount;
-            }
-
-            VSCart::set($cart);
+            $quantity = VSRequest::vs(3)?intval(VSRequest::vs(3)):1;
+            $cart = $this->model->add($product,$quantity);
 
             if (!VSRequest::vs(3) && !VSRequest::get('ajax')) {
                 VSRedirect::to(VSRequest::vs(0));

@@ -55,19 +55,15 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
          */
             ->addTable('attributes')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên thuộc tính')
-            ->addColumn('title_public')->setVarchar(128)->addComment('Tên thuộc tính hiển thị trong trang public')
-            ->addColumn('key')->setVarchar(128)->addComment('Khóa xác định thuộc tính')
-            ->addColumn('intro')->setText()->addComment('Mô tả thuộc tính')
+            ->addColumn('public_title')->setVarchar(128)->addComment('Tên thuộc tính hiển thị trong trang public')
+            ->addColumn('key')->setVarchar(64)->addComment('Khóa xác định thuộc tính')
+            ->addColumn('intro')->setVarchar(255)->addComment('Mô tả thuộc tính')
             ->addColumn('type')->setTinyInt(3)->defaultValue(1)->addComment('Kiểu thuộc tính')
             ->addColumn('item_type')->setTinyInt(1)->defaultValue(0)->addComment('Kiểu dữ liệu của giá trị')
-        // ->addColumn('lang')->setVarchar(8)->notNull()->addComment('Mã Ngôn ngữ')
             ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự thuộc tính, sắp xếp theo thứ tự giảm dần')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText()
             ->addIndex('key')->unique()
-        /*->addIndex('lang')
-        ->addForeignKey('lang', 'code', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')*/
-
         /**
          * Table store option or value of an attribute.
          */
@@ -83,16 +79,14 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
          */
             ->addTable('attribute_groups')->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->notNull()->addComment('Tên nhóm thuộc tính')
-            ->addColumn('parent_id')->setInt(11)->unsigned()->defaultValue(0)->addComment('ID của nhóm cha')
-        // ->addColumn('lang')->setVarchar(8)->notNull()->addComment('Mã Ngôn ngữ')
+            ->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('ID của nhóm cha')
+            ->addColumn('key')->setVarchar(64)->addComment('Khóa xác định nhóm')
             ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự nhóm thuộc tính, số lớn nhất nằm trên cùng và có trạng thái là nhóm mặc định')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
-        /*->addIndex('lang')
-        ->addForeignKey('lang', 'code', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE')*/
         /**
          * Table store relationship between attribute & group.
          */
-            ->addTable('attributes_groups_data')
+            ->addTable('attributes_groups')
             ->addColumn('group_id')->setInt(11)->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
             ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
             ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự thuộc tính trong 1 nhóm, sắp xếp theo thứ tự giảm dần')
@@ -103,7 +97,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
          * Table store relation ship between group & an object.
          * This mean if an object selected an attribute set, data will be store here.
          */
-            ->addTable('attributes_groups_objects')
+            ->addTable('attribute_groups_objects')
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến nhóm thuộc tính')
             ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến nhóm thuộc tính')
             ->addColumn('group_id')->setInt(11)->unsigned()->notNull()->addComment('Id nhóm thuộc tính')
