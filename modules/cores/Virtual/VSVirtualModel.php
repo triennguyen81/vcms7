@@ -130,7 +130,7 @@ class VSVirtualModel extends VSVirtual
 
         $moduleModel = VSModel::getInstance()->load('Module');
 
-        return $moduleModel->getModuleByClass($virtual->getParentClass());
+        return $moduleModel->getByClass($virtual->getParentClass());
     }
 
     /**
