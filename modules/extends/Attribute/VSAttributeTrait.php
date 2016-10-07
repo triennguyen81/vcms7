@@ -41,7 +41,7 @@ trait VSAttributeTrait
     public $typeDoc        = 45;
     public $typeVideo      = 50;
 
-    public function getListTypes()
+    public function getTypes()
     {
         return array(
             $this->typeText       => 'text',

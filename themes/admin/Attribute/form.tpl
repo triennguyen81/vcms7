@@ -78,9 +78,6 @@
                         <label for="attribute_intro">{% lang attribute_intro = 'Giới thiệu tóm tắt' %}</label>
                         <textarea rows="3" class="form-control" name="attributes_intro">{{ attribute.getIntro }}</textarea>
                     </div>
-                    {% if SETTING.s('attribute_show_image', 0) %}
-                        {% include 'File/data.tpl' %}
-                    {% endif %}
                     <div class="form-group">
                         <label>{% lang adminmenu_status = "Trạng thái" %}</label>
                         <div class="radio">
@@ -95,6 +92,11 @@
                         </div>
                     </div>
                 </div>
+                {% if SETTING.s('attribute_show_image', 0) %}
+                <div class="col-md-12">
+                    {% include 'File/data.tpl' %}
+                </div>
+                {% endif %}
             </div><!-- .row -->
         </div><!-- .box-body -->
 	 	<div class="box-footer"></div><!-- .box-footer-->

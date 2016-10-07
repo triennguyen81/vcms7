@@ -87,7 +87,7 @@
                 <div class="col-md-3">
                     <div class="checkbox">
                         <label>
-                            <input{{ group.hasAttribute(attribute.getId)?' checked':'' }} name="attributes[]" value="{{ attribute.getId }}" type="checkbox" class="minimal" /> {{ attribute.getTitle }}
+                            <input{{ group.hasAttribute(attribute.getId)?' checked':'' }} name="attributes[]" value="{{ attribute.getId }}" type="checkbox" class="minimal{{ group.getId?' attribute-autosave':'' }}" /> {{ attribute.getTitle }}
                         </label>
                     </div>
                 </div>
@@ -139,13 +139,31 @@ $('#add-child').click(function(){
     item.find('input').each(function(){ $(this).val('') });
     $('#children-container .child-item:last').after(item);
 });
+
+$('.attribute-autosave').on('ifChecked ifUnchecked',function(e){
+    var url = '{{ MODULE_URL }}';
+
+    if(e.type == 'ifChecked') url += 'addattribute';
+    else url += 'removeattribute';
+
+    $.get(url,{ groupId: {{ group.getId }}, moduleClass: $(this).val() })
+    .done(function(data){
+        if(data.status == false) {
+            notie.alert(3,data.message,3);
+        }
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+});
+
 $('.module-autosave').on('ifChecked ifUnchecked',function(e){
     var url = '{{ MODULE_URL }}';
 
     if(e.type == 'ifChecked') url += 'addmodule';
     else url += 'removemodule';
 
-    $.get(url,{ groupId: {{ group.getId }}, moduleClass: $(this).val() })
+    $.post(url,{ groupId: {{ group.getId }}, moduleClass: $(this).val() })
     .done(function(data){
         if(data.status == false) {
             notie.alert(3,data.message,3);

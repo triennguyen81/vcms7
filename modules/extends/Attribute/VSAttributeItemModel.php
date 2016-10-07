@@ -157,50 +157,44 @@ class VSAttributeItemModel extends VSModelBackend
         return $data;
     }
 
-    public function addData($list = array(), $values = array(), $orders = array(), $attributeId = 0)
+    /**
+     * Add attribute items (values' options) to an attribute.
+     * @param  integer $attributeId - Attribute id.
+     * @param  array   $data        - Attribute item data.
+     */
+    public function add($attributeId = 0, $data = array())
     {
-        if (empty($list) || empty($attributeId)) {
-            return;
+        if(empty($attributeId)) {
+            throw new VSException(__METHOD__." - Attribute id is empty. It must be specified to add items");
         }
 
-        // Beginning transaction
-        $this->start();
-
-        $data = array(
-            $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
-            $this->_fieldPrefix . 'value'        => '',
-            $this->_fieldPrefix . 'order'        => 0,
+        $itemData = array(
+            $this->_fieldPrefix . 'attribute_id' => intval($attributeId)
         );
 
+        $count = count($data['item_title']);
         $arrValues = $arrBind = array();
-        foreach ($list as $k => $v) {
-            if (!empty($v)) {
-                $data[$this->_fieldPrefix . 'title'] = $v;
+        foreach ($data['item_title'] as $k => $title) {
+            if(empty($title)) continue;
 
-                if (isset($values[$k]) && !empty($values[$k])) {
-                    $data[$this->_fieldPrefix . 'value'] = $values[$k];
-                }
+            $itemData[$this->_fieldPrefix . 'title'] = $title;
+            $itemData[$this->_fieldPrefix . 'value'] = $this->doQuote($data['item_value'][$k]);
+            $itemData[$this->_fieldPrefix . 'order'] = $data['item_order'][$k]?$data['item_order'][$k]:$count;
 
-                if (isset($orders[$k]) && !empty($orders[$k])) {
-                    $data[$this->_fieldPrefix . 'order'] = $orders[$k];
-                }
+            $arrValues = array_merge(array_values($itemData), $arrValues);
+            $arrBind[] = '(?,?,?,?)';
 
-                $arrValues = array_merge(array_values($data), $arrValues);
-                $arrBind[] = '(?,?,?,?)';
-            }
+            $count--;
         }
 
         $insertSql = 'INSERT INTO `' . $this->_tableName . '` ' .
-        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+        '(' . VSDatabase::getColumnString('', array_keys($itemData)) . ')' .
         ' VALUES ' . implode(',', $arrBind);
         $result = $this->query($insertSql, $arrValues);
         if ($result === false) {
             $this->back();
-            VSDebug::logError('Add multi attribute items: insert into sql error. SQL: ' . $insertSql);
-            return;
+            throw new VSException(__METHOD__." - Insert attribute options error");
         }
-
-        $this->end();
 
         return true;
     }
