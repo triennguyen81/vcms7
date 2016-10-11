@@ -65,7 +65,7 @@ class VSString implements VSInterfaceLibrary
      * @return mixed         - Portion of string, or false if needle is not found.
      * @see http://php.net/manual/en/function.strstr.php
      */
-    public static function hasString($string = "", $needle = "", $beforeNeedle = false) {
+    public static function has($string = "", $needle = "", $beforeNeedle = false) {
         return strstr($string,$needle,$beforeNeedle);
     }
 

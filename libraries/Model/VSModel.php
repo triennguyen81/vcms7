@@ -761,9 +761,10 @@ class VSModel
             $customClass  = VS . $splitedNames[1] . $customName;
         }
 
-        if (strpos($callerClass, MODEL)) {
-            $customClass .= MODEL;
-        }
+        if(VSString::has($callerClass,FRONTEND)
+        && VSString::has($className,MODEL) === false) $customClass .= FRONTEND;
+
+        if(VSString::has($callerClass,MODEL)) $customClass .= MODEL;
 
         return $customClass;
     }
@@ -795,7 +796,7 @@ class VSModel
         if (!empty($className)) {
             $callerClass = is_object($argument) ? get_class($argument) : $argument;
             $subPath     = "";
-            if ($subPath = VSString::hasString($className, "/", true)) {
+            if ($subPath = VSString::has($className, "/", true)) {
                 $subPath .= DS;
                 $needle = "/";
                 if(VSString::length($subPath) != VSString::length($className)) {
@@ -808,6 +809,11 @@ class VSModel
             $className = self::__parseCustom($className, $callerClass);
             $path      = VSDir::getClassPath($callerClass);
             $modelPath = $path . DS . $subPath . $className . PHP_EXT;
+            if(!VSFile::exists($modelPath)) {
+                $modelPath = VSString::replace($modelPath,FRONTEND.MODEL,MODEL);
+                $className = VSString::replace($className,FRONTEND.MODEL,MODEL);
+            }
+
             $loadClass = $className;
         } else {
             // Load main model

@@ -9,6 +9,8 @@
  * @version 1.0
  */
 require_once 'VSAttributeTrait.php';
+require_once 'VSAttribute.php';
+require_once 'VSAttributeType.php';
 
 class VSAttributePublicModel extends VSModelPublic
 {
@@ -17,6 +19,7 @@ class VSAttributePublicModel extends VSModelPublic
     protected $_tableName   = TABLE_PREFIX . 'attributes';
     protected $_primaryKey  = 'attributes_id';
     protected $_fieldPrefix = 'attributes_';
+    private $__objects = array();
 
     /**
      * List of attributes value to filter.
@@ -33,7 +36,7 @@ class VSAttributePublicModel extends VSModelPublic
     {
         parent::__construct();
         $this->_entity    = VSEntity::getInstance()->load($this);
-        $this->_modelItem = VSModel::getInstance()->load($this, 'VSAttributeItemModel');
+        $this->_modelItem = VSModel::getInstance()->load($this, 'Item');
     }
 
     public function filters($filters = array())
@@ -46,10 +49,38 @@ class VSAttributePublicModel extends VSModelPublic
     }
 
     /**
+     * Get attributes by object type.
+     * @param  mixed $object - String of object name or an instance of object.
+     * @return array - List of VSAttributeEntity.
+     */
+    public function getByObjectType($object = null) {
+        if(empty($object)) return array();
+
+        $moduleName = VSModule::parseModuleName($object);
+        if(isset($this->__objects[$moduleName])) return $this->__object[$moduleName];
+
+        $sql = "SELECT a.* FROM ".$this->_tableName." a ".
+            "WHERE ".$this->_primaryKey." IN (".
+                "SELECT DISTINCT(".$this->_objectPrefix."attribute_id) FROM ".$this->_tableObject.
+                " WHERE ".$this->_objectPrefix."object_type=?)";
+        $data = $this->query($sql,array($moduleName));
+
+        $attributes = array();
+        foreach($data as $row) {
+            $attribute = clone $this->_entity->init($row);
+            $attributes[$attribute->getId()] = $attribute;
+        }
+
+        $this->_items += $attributes;
+        $this->__objects[$moduleName] = $attributes;
+
+        return $attributes;
+    }
+
+    /**
      * Load attributes and theirs value for list of objects.
      * @param  array  $objects - List of VSEntity objects.
      * @return array          - VSEntity objects with loaded attributes and their values.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function loadForObjects($objects = array())
     {
@@ -58,43 +89,35 @@ class VSAttributePublicModel extends VSModelPublic
         }
 
         $moduleName = VSModule::parseModuleName(current($objects));
-        $objectIds  = array_keys($objects);
-        $sql        = 'SELECT a.' . $this->_fieldPrefix . 'key as name,' .
-        'vo.' . $this->_valueObjectFieldPrefix . 'value as value,' .
-        'vo.' . $this->_valueObjectFieldPrefix . 'object_id as id' .
-        ' FROM ' . $this->_tableValueObject . ' vo LEFT JOIN ' . $this->_tableName . ' a' .
-        ' ON a.' . $this->_fieldPrefix . 'id=vo.' . $this->_valueObjectFieldPrefix . 'attribute_id' .
-        ' WHERE vo.' . $this->_valueObjectFieldPrefix . 'object_type=' . $this->doQuote($moduleName) .
-        ' AND vo.' . $this->_valueObjectFieldPrefix . 'object_id IN (' . implode(',', $objectIds) . ')';
+        $objectIds  = VSArray::keys($objects);
 
-        $result = $this->query($sql);
+        // If attributes of object type not loaded. Load it.
+        $attributes = $this->getByObjectType($moduleName);
 
-        foreach ($result as $row) {
-            $objects[$row['id']]->addAttribute($row['name'], $row['value']);
+        $sql = "SELECT * FROM ".$this->_tableObject." ".
+            "WHERE ".$this->_objectPrefix."object_type=? ".
+            "AND ".$this->_objectPrefix."object_id IN (".implode(",", $objectIds).")";
+
+        $data = $this->query($sql,array($moduleName));
+
+        $attributeItemIds = array();
+        foreach ($data as $row) {
+            $attribute = $attributes[$row[$this->_objectPrefix.'attribute_id']];
+            $objectAttribute = new VSAttribute();
+            $objectAttribute->setEntity($attribute);
+
+            $object = $objects[$row[$this->_objectPrefix.'object_id']];
+            $object->addAttribute($objectAttribute);
+
+            if(in_array($attribute->getType(),VSAttributeType::HAS_ITEM)) {
+                $attributeItemIds[] = $row[$this->_objectPrefix.'value'];
+            }
+
+            $objectAttribute->setValue($row[$this->_objectPrefix.'value']);
         }
 
-        $sql = 'SELECT i.' . $this->_itemPrimaryKey . ',a.' . $this->_fieldPrefix . 'key as name,' .
-        'io.' . $this->_itemObjectFieldPrefix . 'value as value,' .
-        'io.' . $this->_itemObjectFieldPrefix . 'object_id as id ' .
-        'FROM `' . $this->_tableItem . '` as i ' .
-        'LEFT JOIN `' . $this->_tableItemObject . '` as io ON i.' . $this->_itemPrimaryKey . ' = io.' . $this->_itemObjectFieldPrefix . 'item_id ' .
-        'LEFT JOIN `' . $this->_tableName . '` as a ON i.' . $this->_itemFieldPrefix . 'attribute_id = a.' . $this->_primaryKey . ' ' .
-        'WHERE io.' . $this->_itemObjectFieldPrefix . 'object_type = ? ' .
-        'AND io.' . $this->_itemObjectFieldPrefix . 'object_id IN (' . implode(',', $objectIds) . ')';
-
-        $result = $this->query($sql, array($moduleName));
-        $items  = array();
-
-        foreach ($result as $row) {
-            $items[] = $row[$this->_itemPrimaryKey];
-        }
-
-        $attributeItemModel = VSModel::getInstance()->load($this, 'AttributeItem');
-        $items              = $attributeItemModel->getByIds($items);
-        // ddd($items, $result);
-        foreach ($result as $row) {
-            $items[$row[$this->_itemPrimaryKey]]->addObjectValue($row['value']);
-            $objects[$row['id']]->addAttributeItem($row['name'], $items[$row[$this->_itemPrimaryKey]]);
+        if(!empty($attributeItemIds)) {
+            $this->_modelItem->loadByIds($attributeItemIds,$attributes);
         }
     }
 

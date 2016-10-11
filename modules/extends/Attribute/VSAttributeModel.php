@@ -38,35 +38,12 @@ class VSAttributeModel extends VSModelBackend
         $moduleName = VSModule::parseModuleName($object);
         $objectId   = intval($objectId);
 
-        $this->start();
-
-        // Delete group object
-        $sqlGroup = "DELETE FROM " . $this->_tableGroupObject .
-        " WHERE " . $this->_groupObjectFieldPrefix . "object_type=?" .
-        " AND " . $this->_groupObjectFieldPrefix . "object_id=?";
-
-        $result = $this->query($sqlGroup, array($moduleName, $objectId));
-        if ($result === false) {
-            $this->back();
-            throw new VSException(__METHOD__ . " - An error occur while deleting attribute group");
-        }
-
         // Delete attributes' values
-        $sqlValues = "DELETE FROM " . $this->_tableValueObject .
-        " WHERE " . $this->_valueObjectFieldPrefix . "object_type=?" .
-        " AND " . $this->_valueObjectFieldPrefix . "object_id=?";
-        $result = $this->query($sqlGroup, array($moduleName, $objectId));
-        if ($result === false) {
-            $this->back();
-            throw new VSException(__METHOD__ . " - An error occur while deleting attribute values");
-        }
+        $sql = "DELETE FROM " . $this->_tableObject .
+        " WHERE " . $this->_objectPrefix . "object_type=?" .
+        " AND " . $this->_objectPrefix . "object_id=?";
 
-        // Delete attributes' values
-        $sqlValues = "DELETE FROM " . $this->_tableItemObject .
-        " WHERE " . $this->_itemObjectFieldPrefix . "object_type=?" .
-        " AND " . $this->_itemObjectFieldPrefix . "object_id=?";
         $result = $this->query($sqlGroup, array($moduleName, $objectId));
-
         if ($result === false) {
             $this->back();
             throw new VSException(__METHOD__ . " - An error occur while deleting attribute values");
@@ -222,20 +199,22 @@ class VSAttributeModel extends VSModelBackend
             return array();
         }
 
-        $joinSql = 'SELECT a.* FROM `' . $this->_tableName . '` a ' .
+        $sql = 'SELECT a.* FROM `' . $this->_tableName . '` a ' .
         'LEFT JOIN ' . $this->_tableAttributeGroup . ' ag ON a.' . $this->_primaryKey . '=ag.' . $this->_attributeGroupPrefix . 'attribute_id ' .
         'WHERE ag.' . $this->_attributeGroupPrefix . "group_id = " . intval($groupId);
 
-        $list = $this->query($joinSql);
-        $data = array();
+        $data = $this->query($sql);
 
-        foreach ($list as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
+        $attributes = array();
+        foreach ($data as $k => $row) {
+            $item                         = clone $this->_entity->init($row);
             $this->_items[$item->getId()] = $item;
-            $data[$item->getId()]         = $item;
+            $attributes[$item->getId()]         = $item;
         }
 
-        return $data;
+        $this->_modelItem->loadForAttributes($attributes);
+
+        return $attributes;
     }
 
     /**
@@ -299,6 +278,29 @@ class VSAttributeModel extends VSModelBackend
 
         $moduleName = VSModule::parseModuleName($object);
         $objectId   = intval($objectId);
+
+        $count = $this->count(
+            $this->_objectPrefix."object_type=".$this->doQuote($moduleName).
+            " AND ".$this->_objectPrefix.'object_id='.intval($objectId).
+            " AND ".$this->_objectPrefix.'attribute_id='.intval($id)
+        ,$this->_tableObject);
+
+        if($count < 1) {
+            $data = array(
+                $this->_objectPrefix.'object_type' => $moduleName,
+                $this->_objectPrefix.'object_id' => $objectId,
+                $this->_objectPrefix.'attribute_id' => $id,
+                $this->_objectPrefix.'value' => $value
+            );
+
+            $result = $this->insert($data,$this->_tableObject);
+
+            if($result===false) {
+                throw new VSException(__METHOD__." - Error while inserting new value");
+            }
+
+            return true;
+        }
 
         $result = $this->update(array($this->_objectPrefix.'value' => $value),array(
             $this->_objectPrefix.'object_type' => $moduleName,

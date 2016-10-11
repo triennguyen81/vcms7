@@ -10,26 +10,31 @@
 
 class VSAttributeEntity extends VSEntity
 {
+    private $__items = array();
+
+    public function getItems() {
+        return $this->__items;
+    }
+
+    public function getItem($itemId = 0) {
+        if(isset($this->__items[$itemId]))
+            return $this->__items[$itemId];
+
+        return false;
+    }
+
+    public function hasItems() {
+        if(empty($this->__items)) return false;
+
+        return true;
+    }
+
+    public function addItem(VSAttributeItemEntity $item) {
+        $this->__items[$item->getId()] = $item;
+    }
 
     public function __construct()
     {
-    }
-
-    public function getListItems()
-    {
-        $attributeModel = VSModel::getInstance()->load('Attribute');
-        return VSModel::getInstance()->load($attributeModel, 'AttributeItem')
-            ->getByAttributeId($this->getId());
-    }
-
-    public function getTitlePublic()
-    {
-        $title = parent::getTitlePublic();
-
-        if (empty($title)) {
-            return $this->getTitle();
-        }
-
-        return $title;
+        parent::__construct();
     }
 }
