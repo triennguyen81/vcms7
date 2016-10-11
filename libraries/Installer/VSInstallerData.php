@@ -1111,7 +1111,7 @@ class VSInstallerData
         $onDelete = $this->__foreignKeys[$table]['delete'][$key];
         // On update
         $onUpdate = $this->__foreignKeys[$table]['update'][$key];
-
+        //"CONSTRAINT `" . TABLE_PREFIX . "%s` FOREIGN KEY (%s) REFERENCES `" . TABLE_PREFIX . "%s` (%s) ON DELETE %s ON UPDATE %s",
         $sqlFK = sprintf($this->__getQuery('add_foreign_key'), $fkName, $fk, $ref, $refCol, $onDelete, $onUpdate);
 
         return $sqlFK;
@@ -1338,6 +1338,7 @@ class VSInstallerData
         // Change in index
         foreach($this->__indexs[$tableKey]['index'] as $key => $value) {
             if(in_array($oldName,$value)) {
+                // Index of one column
                 if(count($value) < 2) {
                     $this->__indexs[$tableKey]['index'][$key] = array($newName);
                     $this->__indexs[$tableKey]['name'][$key] = $new;
@@ -1345,16 +1346,24 @@ class VSInstallerData
                 else {
                     $k = array_search($oldName,$this->__indexs[$tableKey]['index'][$key]);
                     if($k !== false)
-                        $this->__indexs[$tableKey]['index'][$key][$k] = $new;
+                        $this->__indexs[$tableKey]['index'][$key][$k] = $newName;
                 }
             }
         }
 
-        foreach($this->__foreignKeys as $key => $table) {
-            $k = array_search($oldName,$table['column']);
-            if($k !== false) {
-                $this->__foreignKeys[$key]['column'][$k] = $newName;
-            }
+        // Change column name of this table that reference to other table
+        if(isset($this->__foreignKeys[$tableKey])) {
+            $constraint = $this->__foreignKeys[$tableKey];
+
+            $k = array_search($oldName,$constraint['key']);
+            if($k !== false)$this->__foreignKeys[$tableKey]['key'][$k] = $newName;
+        }
+
+        // Change reference columns of foreign key from other tables
+        foreach($this->__foreignKeys as $table => $constraint) {
+            $k = array_search($tableKey,$constraint['column']);
+            if($k === false) continue;
+            $this->__foreignKeys[$table]['column'][$k] = $new;
         }
 
         $this->__isRenaming = true;
