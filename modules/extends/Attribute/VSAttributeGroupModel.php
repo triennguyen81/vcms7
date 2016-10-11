@@ -32,22 +32,25 @@ class VSAttributeGroupModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this, 'VSAttributeGroupEntity');
     }
 
-    public function loadForAttribute($attributeId = 0) {
-        if(empty($attributeId)) {
-            throw new VSException(__METHOD__." - Attribute id is empty to load group.");
-        }
-
+    /**
+     * Load all groups that an attribute belong to.
+     * @param  VSAttributeEntity $attribute - Attribute.
+     * @return [type]               [description]
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function loadForAttribute(VSAttributeEntity $attribute) {
         // Loading group
         $sql = "SELECT g.* FROM " . $this->_tableAttributeGroup . " ag " .
-        "LEFT JOIN " . $this->_tableName . " g " .
-        "ON g." . $this->_groupFieldPrefix . "id=ag." . $this->_attributeGroupPrefix . "group_id " .
-        "WHERE gd." . $this->_attributeGroupPrefix . "attribute_id = " . intval($attributeId);
+            "LEFT JOIN " . $this->_tableName . " g " .
+            "ON g." . $this->_fieldPrefix . "id=ag." . $this->_attributeGroupPrefix . "group_id " .
+            "WHERE ag." . $this->_attributeGroupPrefix . "attribute_id = " . intval($attribute->getId());
         $result = $this->query($sql);
 
-        $groupModel = VSModel::getInstance()->load($this, "Group");
         foreach ($result as $data) {
-            $item->addParent($groupModel->getEntity($data));
+            $attribute->addParent($this->getEntity($data));
         }
+
+        return $attribute;
     }
 
     /**
@@ -126,11 +129,15 @@ class VSAttributeGroupModel extends VSModelBackend
         $groupId = parent::add($data);
         $this->__addChildGroups($groupId,$data);
 
-        $attributeIds = $data['attributes'];
-        $this->addAttributes($groupId,$attributeIds);
+        if(isset($data['attributes'])) {
+            $attributeIds = $data['attributes'];
+            $this->addAttributes($groupId,$attributeIds);
+        }
 
-        $moduleClasses = $data['modules'];
-        $this->addModules($groupId,$moduleClasses);
+        if(isset($data['modules'])) {
+            $moduleClasses = $data['modules'];
+            $this->addModules($groupId,$moduleClasses);
+        }
 
         $this->end();
 
@@ -228,11 +235,14 @@ class VSAttributeGroupModel extends VSModelBackend
      * @param  integer $objectId - Id of object.
      * @return VSEntity            - Group of object.
      */
-    public function getByObject($object = '', $objectId = 0)
+    public function getByObject($object = null, $objectId = 0)
     {
-        if (empty($object) || empty($objectId)) {
+        if (empty($object)) {
             return false;
         }
+
+        if(empty($objectId) && $object instanceof VSEntity) $objectId = $object->getId();
+        if(empty($objectId)) return false;
 
         $moduleName = VSModule::parseModuleName($object);
         $objectId   = intval($objectId);
@@ -379,16 +389,21 @@ class VSAttributeGroupModel extends VSModelBackend
      * @param  integer $objectId - Id of object.
      * @param  integer $groupId  - Group id.
      */
-    public function addObject($object = '', $objectId = 0, $groupId = 0)
+    public function addObject($groupId = 0, $object = '', $objectId = 0)
     {
-        if (empty($groupId) || empty($object) || empty($objectId)) {
-            VSDebug::logError('Add attribute group object error: some parameter is empty');
-            return false;
+        if (empty($groupId) || empty($object)) {
+            throw new VSException(__METHOD__." - Group id or object is empty");
         }
 
+        if(empty($objectId) && $object instanceof VSEntity) $objectId = $object->getId();
+        if(empty($objectId)) {
+            throw new VSException(__METHOD__." - Object id is empty");
+        }
+
+        // Make sure group existed
+        $group = $this->getItem($groupId);
         $moduleName = VSModule::parseModuleName($object);
         $objectId   = intval($objectId);
-        $groupId    = intval($groupId);
 
         // if ($objectEdited = $this->getByObject($object, $objectId)) {
         //     return $this->update(
@@ -412,7 +427,8 @@ class VSAttributeGroupModel extends VSModelBackend
             throw new VSException(__METHOD__." - Add group to object error");
         }
 
-        return $this->getItem($groupId);
+        // return $this->getItem($groupId);
+        return true;
     }
 
     public function removeModules($groupId = 0, $moduleClasses = array()) {

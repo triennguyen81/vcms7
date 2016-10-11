@@ -96,7 +96,7 @@
             </div>
             <div class="form-group">
                 <label>{% lang attribute_group_select_module = 'Chọn module' %}</label>
-                <p class="help-block">Chọn module sử dụng nhóm thuộc tính này.</p>
+                <p class="help-block">{% lang attribute_module_help = "Chọn module sử dụng nhóm thuộc tính này. Lưu ý: chỉ những module được kích hoạt cho public mới xuất hiện ở đây." %}</p>
                 <div class="row">
                     {% for module in modules %}
                     <div class="col-md-3">

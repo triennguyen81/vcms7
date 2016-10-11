@@ -1,5 +1,5 @@
-{% if attributeSets is not empty and selectedGroupId is not defined %}
 <div class="row">
+    {% if attributeSets is not empty %}
     <div class="form-group col-md-6">
         <label>{% lang product_select_attribute_set = 'Chọn nhóm thuộc tính' %}</label>
         <select name="attribute_group_select" id="select-attribute-group" class="form-control vsselect" style="width: 100%">
@@ -12,10 +12,10 @@
         </select>
         <p class="help-block">{% lang attribute_choose_group_help = "Vui lòng kiểm tra và chọn kỹ nhóm thuộc tính. Sau khi lưu, bạn không thể chọn lại nhóm thuộc tính khác." %}</p>
     </div>
+    {% else %}
+    <div class="col-md-12"><h5>Nhóm thuộc tính: <label>{{ attributeGroup.getTitle }}</label></h5></div>
+    {% endif %}
 </div>
-{% elseif selectedGroupId is defined %}
-<input type="hidden" name="attribute_group_select" value="{{ selectedGroupId }}">
-{% endif %}
 <div id="list-attributes">
-    {% include 'Attribute/list.tpl' %}
+    {% include 'Attribute/form.input.items.tpl' %}
 </div>

@@ -630,6 +630,27 @@ class VSModuleModel extends VSModule
         return true;
     }
 
+    /**
+     * Get all modules that active for public.
+     * @return VSModuleEntity - List of modules active for public.
+     */
+    public function getPublic() {
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'is_public' => 1,
+            $this->_fieldPrefix.'status' => 1
+        ),"ORDER BY ".$this->_fieldPrefix."class");
+
+        $modules = array();
+        foreach ($data as $k => $v) {
+            $module = clone $this->_entity->init($v);
+            $modules[$module->getId()] = $module;
+        }
+
+        $this->_items += $modules;
+
+        return $modules;
+    }
+
     public function getAll($checkUpdate = true)
     {
         $modulesData = $this->get(array(), array(), "ORDER BY modules_class");

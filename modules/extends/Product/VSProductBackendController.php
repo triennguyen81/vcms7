@@ -8,8 +8,6 @@
  * @version 1.1
  */
 
-require_once __DIR__ . DS . "Type" . DS . "VSLoader" . PHP_EXT;
-
 class VSProductBackendController extends VSControllerBackend
 {
     private static $__instance = null;
@@ -314,25 +312,44 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
+    private function __attributeInit() {
+        if(!VSModule::checkInstall('Attribute')) return false;
+        if(!VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) return false;
+
+        return true;
+    }
+
     private function __addInitAttribute()
     {
-        if (VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) {
-            $attributeModel      = VSModel::getInstance()->load('Attribute');
-            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-            $groupSelectedId       = $this->request->post('attribute_group_select');
+        if($this->__attributeInit() === false) return;
 
-            $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
+        $attributeModel      = VSModel::getInstance()->load('Attribute');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
 
-            if ($groupSelectedId) {
-                try {
-                    $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
+        // In case the add form submited
+        $data = $this->request->post();
+        $groupSelectedId       = $data['attribute_group_select'];
 
-                    $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
-                    $this->view->addGlobal('attributes', $attributeModel->getByGroupId($groupSelected->getId()));
-                    $this->view->addGlobal('types', $attributeModel->getListTypes());
-                } catch (VSException $e) {
-                    VSDebug::logError($e->message());
+        $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule($this->request->vs(0)));
+
+        // In case add form submited
+        if ($groupSelectedId) {
+            try {
+                // Just make sure the group existed in database
+                $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
+                $attributes = $attributeModel->getByGroupId($groupSelected->getId());
+
+                $attributeValues = array();
+                foreach($attributes as $attribute) {
+                    $attributeValues[$attribute->getId()] = $data['attribute_'.$attribute->getId()];
                 }
+
+                $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
+                $this->view->addGlobal('attributes', $attributes);
+                $this->view->addGlobal('attributeValues', $attributeValues);
+                $this->view->addGlobal('types', $attributeModel->getTypes());
+            } catch (VSException $e) {
+                VSDebug::logError($e->message());
             }
         }
     }
@@ -400,7 +417,7 @@ class VSProductBackendController extends VSControllerBackend
 
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
-        $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
+        $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
         // $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
             'categories'  => $categories,
@@ -409,22 +426,52 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
-    private function __editInitAttribute($product)
+    private function __editInitAttribute($product = null)
     {
-        if (VSModule::checkInstall('Attribute')) {
-            $attributeModel      = VSModel::getInstance()->load('Attribute');
-            $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-            $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+        if($this->__attributeInit() === false) return;
 
-            if ($groupSelected = $attributeGroupModel->getByObject($this, $product->getId())) {
-                $this->view->addGlobal('groupSelected', $groupSelected);
-                $this->view->addGlobal('attributes', $attributeModel->getByGroupId($groupSelected->getId()));
-                $this->view->addGlobal('types', $attributeModel->getListTypes());
-                $this->view->addGlobal('listAttributeValues', $attributeModel->getValuesByObject($this, $product->getId()));
-                $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
-                $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
-            } else {
-                $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
+        $attributeModel      = VSModel::getInstance()->load('Attribute');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+
+        // On adding action, group have been selected
+        if ($attributeGroup = $attributeGroupModel->getByObject($product)) {
+            $attributeGroup->setObject($product);
+            $this->view->addGlobal('attributeGroup', $attributeGroup);
+            $this->view->addGlobal('attributes', $attributeModel->getByGroupId($attributeGroup->getId()));
+            $this->view->addGlobal('types', $attributeModel->getTypes());
+            $this->view->addGlobal('attributeValues', $attributeModel->getObjectValues($product));
+            // ddd("go here");
+            // $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
+            // $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
+            return;
+        }
+
+        // Group haven't been selected on adding action
+        // In case the add form submited
+        $data = $this->request->post();
+        $groupSelectedId       = $data['attribute_group_select'];
+
+        $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
+
+        // In case add form submited
+        if ($groupSelectedId) {
+            try {
+                // Just make sure the group existed in database
+                $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
+                $attributes = $attributeModel->getByGroupId($groupSelected->getId());
+
+                $attributeValues = array();
+                foreach($attributes as $attribute) {
+                    $attributeValues[$attribute->getId()] = $data['attribute_'.$attribute->getId()];
+                }
+
+                $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
+                $this->view->addGlobal('attributes', $attributes);
+                $this->view->addGlobal('attributeValues', $attributeValues);
+                $this->view->addGlobal('types', $attributeModel->getTypes());
+            } catch (VSException $e) {
+                VSDebug::logError($e->message());
             }
         }
     }
@@ -435,10 +482,6 @@ class VSProductBackendController extends VSControllerBackend
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         $this->__editInitAttribute($product);
-
-        if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
-            $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
-        }
 
         $listFiles = $this->modelFile->getDataByListIds('product', $product->getId());
 
@@ -456,64 +499,6 @@ class VSProductBackendController extends VSControllerBackend
             'productType'     => $product->getType(),
             'optionInputType' => VSProductOptionInputType::getInstance(),
         ), $product->getId());
-    }
-
-    private function __saveAttribute($productId)
-    {
-        // No need any other process if Attribute module is not installed
-        if (!VSModule::checkInstall('Attribute')) {
-            return;
-        }
-
-        $attributeModel      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
-
-        // If product already has group, get it
-        $groupSelected = $attributeGroupModel->getByObject($this, $productId);
-
-        // If not & there is group id posted, add it
-        if (!$groupSelected) {
-            $groupPosted = intval($this->request->post('attribute_group_select'));
-            if (!empty($groupPosted)) {
-                $groupSelected = $attributeGroupModel->addObject($this, $productId, $groupPosted);
-            } else {
-                return;
-            }
-            // No need to do anything if no group posted as well
-        }
-
-        $listAttributes = $attributeModel->getByGroupId($groupSelected->getId());
-        $listValues     = array();
-        $listItems      = array();
-        $listItemValues = array();
-
-        foreach ($listAttributes as $attr) {
-            $postAttr = $this->request->post("attribute_{$attr->getId()}");
-
-            // Commented by Tony Nguyen, this will make zero value not updated
-            // if (empty($postAttr)) {
-            //     continue;
-            // }
-
-            if (!is_array($postAttr)) {
-                $listValues[$attr->getId()] = VSValidate::filterHTML($postAttr);
-            }
-
-            if (!empty($postAttr) && is_array($postAttr)) {
-                $listItems = array_merge($listItems, $postAttr);
-            }
-
-            foreach ($attr->getListItems() as $item) {
-                $listItemValues[$item->getId()] = VSRequest::post("attribute_item_{$item->getId()}");
-            }
-        }
-
-        if (!empty($listValues)) {
-            $attributeModel->addValuesObject($this, $productId, $listValues);
-        }
-
-        $attributeItemModel->addDataObject($this, $productId, $listItems, $listItemValues);
     }
 
     public function postUpdateBundleItemOrder()
@@ -655,20 +640,51 @@ class VSProductBackendController extends VSControllerBackend
 
         $data = $this->validate->run($this->request->post(), array(
             'products_title' => 'required',
+            'products_sku' => 'required',
             'products_slug'  => 'required',
+            // 'products_title_tag'  => 'required',
         ), false);
 
-        if ($product) {
-            $this->view->addNav($this->lang->t('product_edit_title', 'Cập nhật sản phẩm'));
-        } else {
-            $this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
+        $errors = $this->validate->getErrors($this);
+
+        if(empty($errors)) {
+            try {
+                // Make clean decimal input number
+                $data['products_price']         = VSString::cleanNumericInput($data['products_price']);
+                $data['products_special_price'] = VSString::cleanNumericInput($data['products_special_price']);
+                $data['products_weight']        = isset($data['products_weight'])?VSString::cleanNumericInput($data['products_weight']):0;
+                $data['products_quantity']      = VSString::cleanNumericInput($data['products_quantity']);
+
+                // Converting date
+                $data['products_new_from']     = VSDatetime::parseInputDate($data['products_new_from']);
+                $data['products_new_to']       = VSDatetime::parseInputDate($data['products_new_to']);
+                $data['products_special_from'] = VSDatetime::parseInputDate($data['products_special_from']);
+                $data['products_special_to']   = VSDatetime::parseInputDate($data['products_special_to']);
+
+                if ($product) {
+                    $productId = $product->getId();
+                    $this->model->edit($productId, $data);
+                    $this->setMessage($this->lang->t('products_edit_success', "Sửa sản phẩm thành công!"));
+                } else {
+                    $productId = $this->model->add($data);
+                    $this->modelFile->addData($listFileIds, 'Product', $productId);
+                    $this->setMessage($this->lang->t('products_add_success', "Thêm Sản phẩm mới thành công!"));
+                }
+
+                // $product = $this->model->getItem($productId);
+                // $this->__saveAttribute($product);
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
         }
 
-        if ($data === false) {
+        if(!empty($errors)) {
             if ($product) {
                 $this->__editInitAttribute();
+                $this->view->addNav($this->lang->t('product_edit_title', 'Cập nhật sản phẩm'));
             } else {
                 $this->__addInitAttribute();
+                $this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
             }
 
             $this->setErrors($this->validate->getErrors($this));
@@ -678,59 +694,6 @@ class VSProductBackendController extends VSControllerBackend
                 'listFiles'  => $listFiles,
             ));
             return;
-        }
-
-        try {
-            // Make clean decimal input number
-            $data['products_price']         = VSString::cleanNumericInput($data['products_price']);
-            $data['products_special_price'] = VSString::cleanNumericInput($data['products_special_price']);
-            $data['products_weight']        = isset($data['products_weight'])?VSString::cleanNumericInput($data['products_weight']):0;
-            $data['products_quantity']      = VSString::cleanNumericInput($data['products_quantity']);
-
-            // Converting date
-            $data['products_new_from']     = VSDatetime::parseInputDate($data['products_new_from']);
-            $data['products_new_to']       = VSDatetime::parseInputDate($data['products_new_to']);
-            $data['products_special_from'] = VSDatetime::parseInputDate($data['products_special_from']);
-            $data['products_special_to']   = VSDatetime::parseInputDate($data['products_special_to']);
-
-            if ($product) {
-                $productId = $product->getId();
-                $this->model->edit($productId, $data);
-            } else {
-                $productId = $this->model->add($data);
-            }
-
-            $this->__saveAttribute($productId);
-        } catch (VSException $e) {
-            if ($product) {
-                $this->__editInitAttribute();
-            } else {
-                $this->__addInitAttribute();
-            }
-
-            $this->setErrors($e->message());
-            $this->view->renderWithFile('Product/form', array(
-                'product'    => $this->model->getEntity($this->request->post()),
-                'categories' => $categories,
-                'listFiles'  => $listFiles,
-            ));
-            return;
-        }
-
-        if ($product) {
-            $this->setMessage($this->lang->t('products_edit_success', "Sửa sản phẩm thành công!"));
-        } else {
-            $this->setMessage($this->lang->t('products_add_success', "Thêm Sản phẩm mới thành công!"));
-        }
-
-        if (!$product && $productId) {
-            try {
-                $this->modelFile->addData($listFileIds, 'Product', $productId);
-            } catch (VSException $e) {
-                VSDebug::logError($e->message());
-
-                $this->setErrors(sprintf($this->lang->t('products_add_file_image_error', 'Thêm file hình vào sản phẩm #%d không thành công'), $productId));
-            }
         }
 
         if (VSRequest::get('back')) {

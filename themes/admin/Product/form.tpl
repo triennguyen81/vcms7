@@ -108,7 +108,7 @@ $('#frm').submit(function(){
         {% include 'Product/bundle.js.tpl' %}
     {% endif %}
 {% endif %}
-{% if attributeSets is not empty %}
+{% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
     {% include 'Attribute/form.input.js.tpl' %}
 {% endif %}
 {% include 'Product/form.tab.related.js.tpl' %}

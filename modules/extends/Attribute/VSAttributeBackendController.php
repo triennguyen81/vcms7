@@ -56,6 +56,24 @@ class VSAttributeBackendController extends VSControllerBackend
         VSJson::response($data);
     }
 
+    public function addAttributeToGroup() {
+        $id      = $this->request->get('id');
+        $groupId = $this->request->get('groupId');
+        $data    = array(
+            'result'  => true,
+            'message' => '',
+        );
+
+        try {
+            $this->model->addGroups($id, array($groupId));
+        } catch (VSException $e) {
+            $data['result']  = false;
+            $data['message'] = $e->message();
+        }
+
+        VSJson::response($data);
+    }
+
     public function addGroup()
     {
         $modelModule  = VSModel::getInstance()->load('Module');
@@ -65,25 +83,25 @@ class VSAttributeBackendController extends VSControllerBackend
 
         $this->view->render('Attribute/form.group', array(
             'attributes' => $this->model->getAll(),
-            'modules'    => $modelModule->getAll(false),
+            'modules'    => $modelModule->getPublic(),
             'virtuals'   => $modelVirtual->all(),
         ));
     }
 
-    private function __validateModule($moduleName = "")
-    {
-        // Check if module is installed
-        $moduleModel  = VSModel::getInstance()->load('Module');
-        $virtualModel = VSModel::getInstance()->load('Virtual');
-        if ($moduleModel->checkInstall($moduleName) === false
-            && $virtualModel->hasModule($moduleName) === false) {
-            $msg = sprintf(
-                $this->lang->t('attribute_module_not_install', "Module %s chưa được cài đặt để quản lý thuộc tính"),
-                ucfirst($moduleName));
-            $this->setErrors($msg);
-            VSRedirect::to('attribute');
-        }
-    }
+    // private function __validateModule($moduleName = "")
+    // {
+    //     // Check if module is installed
+    //     $moduleModel  = VSModel::getInstance()->load('Module');
+    //     $virtualModel = VSModel::getInstance()->load('Virtual');
+    //     if ($moduleModel->checkInstall($moduleName) === false
+    //         && $virtualModel->hasModule($moduleName) === false) {
+    //         $msg = sprintf(
+    //             $this->lang->t('attribute_module_not_install', "Module %s chưa được cài đặt để quản lý thuộc tính"),
+    //             ucfirst($moduleName));
+    //         $this->setErrors($msg);
+    //         VSRedirect::to('attribute');
+    //     }
+    // }
 
     private function __checkEditId()
     {
@@ -94,7 +112,7 @@ class VSAttributeBackendController extends VSControllerBackend
 
         try {
             $attribute = $this->model->getItem($id);
-            $this->model->loadGroups($id);
+            $this->modelGroup->loadForAttribute($attribute);
         } catch (VSException $e) {
             VSDebug::logError($e->message());
 
@@ -145,8 +163,8 @@ class VSAttributeBackendController extends VSControllerBackend
 
         $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
         $this->view->renderWithFile('Attribute/form', array(
-            'listType' => $this->model->getTypes(),
-            'groups'   => $groups,
+            'listType'  => $this->model->getTypes(),
+            'groups' => $groups,
         ));
     }
 
@@ -160,9 +178,27 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->renderWithFile('Attribute/form', array(
             'attribute' => $attribute,
             'listType'  => $this->model->getTypes(),
-            'item'      => $this->modelItem->getByAttributeId($attribute->getId()),
+            'items'      => $this->modelItem->getByAttributeId($attribute->getId()),
             'groups'    => $groups,
         ), $attribute->getId());
+    }
+
+    public function postSaveValue() {
+        $objectType = $this->request->post('objectType');
+        $objectId = $this->request->post('objectId');
+        $id = $this->request->post('id');
+        $value = $this->request->post('value');
+
+        try {
+            $this->model->editValue($id, $objectType, $objectId, $value);
+            VSJson::response(array('status' => true));
+        }
+        catch(VSException $e) {
+            VSJson::response(array(
+                'status' => false,
+                'message' => $e->message()
+            ));
+        }
     }
 
     public function postSave()
@@ -188,13 +224,6 @@ class VSAttributeBackendController extends VSControllerBackend
             try {
                 if ($attribute) {
                     $this->model->edit($attribute->getId(), $data);
-                    $editingItemId    = $this->request->post('editing_item_id');
-                    $editingItemTitle = $this->request->post('editing_item_title');
-                    $editingItemValue = $this->request->post('editing_item_value');
-                    $editingItemOrder = $this->request->post('editing_item_order');
-
-                    $this->modelItem->updateData($editingItemId, $editingItemTitle, $editingItemValue, $editingItemOrder);
-                    $this->modelItem->addData($listItem, $listItemValue, $listItemOrder, $attribute->getId());
                     $this->setMessage($this->lang->t('attribute_edit_success', "Sửa thuộc tính thành công!"));
                 } else {
                     $attributeId = $this->model->add($data);
@@ -293,23 +322,22 @@ class VSAttributeBackendController extends VSControllerBackend
             'group'                 => $group,
             'groups'            => $group->children(),
             'attributes'        => $this->model->getAll(),
-            'modules'           => $modelModule->getAll(false),
+            'modules'           => $modelModule->getPublic(),
             'virtuals'          => $modelVirtual->all(),
         ));
     }
 
     /**
      * Ajax calling for select group.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function selectGroup()
     {
         $moduleName = $this->request->vs(2);
-        $this->__validateModule($moduleName);
+        // $this->__validateModule($moduleName);
 
         $groupId = $this->request->get('groupId');
 
-        $this->view->render('Attribute/list', array(
+        $this->view->render('Attribute/form.input.items', array(
             'attributes' => $this->model->getByGroupId($groupId),
             'types'      => $this->model->getTypes(),
             // 'selectedGroupId' => $groupId,
@@ -417,7 +445,7 @@ class VSAttributeBackendController extends VSControllerBackend
                 'group'      => $this->modelGroup->getEntity($this->request->post()),
                 'groups'     => $groups,
                 'attributes' => $this->model->getAll(),
-                'modules'    => $modelModule->getAll(false),
+                'modules'    => $modelModule->getPublic(),
                 'virtuals'   => $modelVirtual->all(),
             ));
         }
@@ -462,33 +490,20 @@ class VSAttributeBackendController extends VSControllerBackend
         VSJson::response($result);
     }
 
-    public function postUpdateItemTitle()
+    public function postUpdateItemField()
     {
-        $itemId = intval($this->request->post('itemId'));
-        $title  = $this->request->post('title');
-        $result = array(
-            'error_msg' => '',
-        );
+        $id    = $this->request->post('id');
+        $name  = $this->request->post('name');
+        $value = $this->request->post('value');
 
-        if (!$this->modelItem->updateTitle($itemId, $title)) {
-            $result['error_msg'] = $this->lang->t('attribute_update_item_title_fail', 'Cập nhật giá trị của thuộc tính thất bại.');
+        try {
+            $newValue = $this->modelItem->updateField($id, $name, $value);
+            VSJson::response(array('value' => $newValue));
+        } catch (VSException $e) {
+            VSJson::response(array(
+                'msg'    => $e->message(),
+                'status' => 'error',
+            ));
         }
-
-        VSJson::response($result);
-    }
-
-    public function postUpdateItemValue()
-    {
-        $itemId = intval($this->request->post('itemId'));
-        $value  = $this->request->post('value');
-        $result = array(
-            'error_msg' => '',
-        );
-
-        if (!$this->modelItem->updateValue($itemId, $value)) {
-            $result['error_msg'] = $this->lang->t('attribute_update_item_title_fail', 'Cập nhật giá trị của thuộc tính thất bại.');
-        }
-
-        VSJson::response($result);
     }
 }

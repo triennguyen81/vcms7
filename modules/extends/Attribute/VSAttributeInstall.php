@@ -29,7 +29,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
     public function __construct()
     {
         // These must be declared, the latest info of module
-        $this->_setTitle("Quản trị Thuộc tính");
+        $this->_setTitle("Thuộc tính đối tượng");
         $this->_setDescription("Module quản lý Thuộc tính dành cho quản trị viên VCMS");
         $this->_setClass($this);
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
@@ -56,7 +56,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('key')->setVarchar(64)->addComment('Khóa xác định thuộc tính')
             ->addColumn('intro')->setVarchar(255)->addComment('Mô tả thuộc tính')
             ->addColumn('type')->setTinyInt(3)->defaultValue(1)->addComment('Kiểu thuộc tính')
-            ->addColumn('item_type')->setTinyInt(1)->defaultValue(0)->addComment('Kiểu dữ liệu của giá trị')
+            ->addColumn('item_type')->setTinyInt(1)->defaultValue(0)->addComment('Giá trị chọn một hay nhiều')
             ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự thuộc tính, sắp xếp theo thứ tự giảm dần')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText()
@@ -103,7 +103,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
         /**
          * Table store simple values of an object.
          */
-            ->addTable('attributes_values_objects')
+            ->addTable('attributes_objects')
             ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến giá trị thuộc tính')
             ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến giá trị thuộc tính')
             ->addColumn('attribute_id')->setInt(11)->unsigned()->notNull()->addComment('Id thuộc tính')
@@ -111,21 +111,21 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addIndex(array('object_type', 'object_id', 'attribute_id'))->unique()
             ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
 
-            ->addTable('attributes_items_objects')
-            ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến item của thuộc tính')
-            ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến item thuộc tính')
-            ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('Id của item thuộc tính')
-            ->addColumn('value')->setText()->addComment('Giá trị của đối tượng liên kết đến item thuộc tính')
-            ->addIndex(array('object_type', 'object_id', 'item_id'))->unique()
-            ->addForeignKey('item_id', 'id', 'attribute_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-
-            ->addTable('attributes_objects')
-            ->addColumn('attribute_id')->setInt(11)->notNull()->unsigned()
-            ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến thuộc tính')
-            ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến thuộc tính')
-            ->addColumn('required')->setTinyInt(1)->defaultValue(1)->addComment('1: bắt buộc phải có dữ liệu liên kết | 0: không bắt buộc')
-            ->addIndex(array('attribute_id', 'object_type', 'item_id'))->unique()
-            ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            // ->addTable('attributes_items_objects')
+            // ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến item của thuộc tính')
+            // ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến item thuộc tính')
+            // ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('Id của item thuộc tính')
+            // ->addColumn('value')->setText()->addComment('Giá trị của đối tượng liên kết đến item thuộc tính')
+            // ->addIndex(array('object_type', 'object_id', 'item_id'))->unique()
+            // ->addForeignKey('item_id', 'id', 'attribute_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            //
+            // ->addTable('attributes_objects')
+            // ->addColumn('attribute_id')->setInt(11)->notNull()->unsigned()
+            // ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến thuộc tính')
+            // ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến thuộc tính')
+            // ->addColumn('required')->setTinyInt(1)->defaultValue(1)->addComment('1: bắt buộc phải có dữ liệu liên kết | 0: không bắt buộc')
+            // ->addIndex(array('attribute_id', 'object_type', 'item_id'))->unique()
+            // ->addForeignKey('attribute_id', 'id', 'attributes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
 
         parent::_init();

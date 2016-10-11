@@ -173,12 +173,14 @@ class VSAttributeItemModel extends VSModelBackend
         );
 
         $count = count($data['item_title']);
+        if($count < 1) return;
+
         $arrValues = $arrBind = array();
         foreach ($data['item_title'] as $k => $title) {
             if(empty($title)) continue;
 
             $itemData[$this->_fieldPrefix . 'title'] = $title;
-            $itemData[$this->_fieldPrefix . 'value'] = $this->doQuote($data['item_value'][$k]);
+            $itemData[$this->_fieldPrefix . 'value'] = $data['item_value'][$k];
             $itemData[$this->_fieldPrefix . 'order'] = $data['item_order'][$k]?$data['item_order'][$k]:$count;
 
             $arrValues = array_merge(array_values($itemData), $arrValues);

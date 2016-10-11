@@ -53,6 +53,7 @@
                                 </option>
                             {% endfor %}
                             </select>
+                            <p class="help-block">{% lang attribute_type_help = "Vui lòng chọn kỹ kiểu thuộc tính. Bạn không thể thay đổi sau khi đã lưu."%}</p>
                         </div>
                     {% endif %}
                     <div id="item-type" class="form-group"{{ listType[attribute.getType] not in ['list', 'image', 'color', 'image_label'] ? ' style="display:none"' }}>
@@ -154,7 +155,7 @@
                     <th>{% lang attribute_item_order = 'Thứ tự' %}</th>
                     <th></th>
                 </tr>
-                {% for row in item %}
+                {% for row in items %}
                     <tr>
                         {% if listType[attribute.getType] == 'image' %}
                             <td>
@@ -168,20 +169,19 @@
                             </td>
                         {% endif %}
                         <td>
-                            <input type="hidden" class="form-control" name="editing_item_id[]" value="{{ row.getId }}" />
-                            <input type="text" class="form-control" name="editing_item_title[]" value="{{ row.getTitle }}" />
+                            <input type="text" class="form-control item-autosave" data-field="attribute_items_title" data-id="{{ row.getId }}" value="{{ row.getTitle }}" />
                         </td>
                         {% if listType[attribute.getType] in ['color', 'image'] %}
                             <td>
                                 {% if listType[attribute.getType] == 'color' %}
                                     <p class="input-group attribute-colorpicker">
-                                        <input name="editing_item_value[]" type="text" class="form-control attribute_color" value="{{ row.getValue }}">
+                                        <input type="text" class="form-control attribute_color item-autosave" data-field="attribute_items_value" data-id="{{ row.getId }}" value="{{ row.getValue }}">
                                         <span class="input-group-addon"><i></i></span>
                                     </p><!-- .input-group -->
                                 {% endif %}
                                 {% if listType[attribute.getType] == 'image' %}
                                     <div class="input-group">
-                                        <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control">
+                                        <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control item-autosave" data-field="attribute_items_value" data-id="{{ row.getId }}">
                                         <span class="input-group-btn">
                                             <a href="{{ REQUEST.r }}file/index/&call-from=attribute&type=image&setting=attr_item_{{ row.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
                                                 <i class="fa fa-file"></i>
@@ -192,7 +192,7 @@
                             </td>
                         {% endif %}
                         <td>
-                            <input type="text" class="form-control" name="editing_item_order[]" value="{{ row.getOrder }}" />
+                            <input type="text" class="form-control item-autosave" data-field="attribute_items_order" data-id="{{ row.getId }}" value="{{ row.getOrder }}" />
                         </td>
                         <td>
                             <button class="btn btn-danger ajax_remove_item" data-item-id="{{ row.getId }}" type="button">
@@ -221,13 +221,26 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 {% if attribute.getId %}
+$('.item-autosave').change(function(){
+    var url = "{{ MODULE_URL }}updateItemField";
+    $.post(url,{ id: $(this).data('id'),name:$(this).data('field'),value:$(this).val()})
+    $.done(function(data){
+        if(data.result != true) {
+            notie.alert(3, data.message, 3);
+        }
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+        removable = false;
+    });
+});
 $('input[name="attributes_groups[]"').on('ifChecked ifUnchecked',function(e) {
     var url = '';
     if(e.type == 'ifChecked') {
-        url = '{{ MODULE_URL }}addgroup';
+        url = '{{ MODULE_URL }}addAttributeToGroup';
     }
     else {
-        url = "{{ MODULE_URL }}removegroup";
+        url = "{{ MODULE_URL }}removeGroup";
     }
 
     $.get(url,{ id: {{ attribute.getId }}, groupId: $(this).val() })

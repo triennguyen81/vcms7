@@ -1,4 +1,5 @@
 <script type="text/javascript">
+{% if attributeSets is not empty %}
 $('#select-attribute-group').change(function() {
     blockPage();
 
@@ -14,4 +15,24 @@ $('#select-attribute-group').change(function() {
     });
     unBlockPage();
 });
+{% endif %}
+{% if attributeGroup is defined %}
+$('.attribute-autosave').change(function(){
+    var url = '{{ BASE_URL }}{{ BASE_ADMIN }}?vs=attribute/saveValue';
+    $.post(url,{
+        objectType: '{{ attributeGroup.object.getModuleName }}',
+        objectId: {{ attributeGroup.object.getId }},
+        id: $(this).data('id'),
+        value: $(this).val()
+    })
+    .done(function(data) {
+        if(data.status == false) {
+            notie.alert(3, data.message,3 );
+        }
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+});
+{% endif %}
 </script>

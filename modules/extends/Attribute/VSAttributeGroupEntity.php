@@ -12,6 +12,19 @@ class VSAttributeGroupEntity extends VSEntity {
     private $__attributes = array();
     private $__moduleClasses = array();
     private $__groups = array();
+    /**
+     * Just for identity if group is an instance belong to an object.
+     * @var VSEntity
+     */
+    private $__object = null;
+
+    public function object() {
+        return $this->__object;
+    }
+
+    public function setObject(VSEntity $object) {
+        $this->__object = $object;
+    }
 
     public function children() {
         return $this->__groups;

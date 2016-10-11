@@ -7,6 +7,9 @@
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */
+
+require_once __DIR__ . DS . "Type" . DS . "VSLoader" . PHP_EXT;
+
 class VSProductModel extends VSModelBackend
 {
     private static $__instance     = null;
@@ -185,6 +188,76 @@ class VSProductModel extends VSModelBackend
         }
     }
 
+    private function __validateSku($sku = "", $ignoreId = 0) {
+        if(empty($sku))
+            throw new VSException("Mã sản phẩm rỗng",'product_sku_empty');
+
+        $condition = $this->_fieldPrefix."sku=".$this->doQuote($sku);
+
+        if(!empty($ignoreId)) {
+            $ignoreId = intval($ignoreId);
+            $condition .= " AND ".$this->_primaryKey."<>".$ignoreId;
+        }
+
+        $count = $this->count($condition);
+        if($count > 0) {
+            return $sku."-1";
+        }
+
+        return $sku;
+    }
+
+    private function __saveAttribute($productId = 0, $data = array())
+    {
+        // No need any other process if Attribute module is not installed
+        if (!VSModule::checkInstall('Attribute')) {
+            return;
+        }
+
+        if(empty($data['attribute_group_select'])) return;
+
+        $product = $this->getItem($productId);
+
+        $attributeGroupId = $data['attribute_group_select'];
+        $attributeModel      = VSModel::getInstance()->load('Attribute');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+
+        // Link product to group
+        $attributeGroupModel->addObject($attributeGroupId, $product);
+        // Get attributes of selected group
+        $attributes = $attributeModel->getByGroupId($attributeGroupId);
+        $attributeValues = array();
+
+        foreach ($attributes as $attribute) {
+            $attributeValues[$attribute->getId()] = $data['attribute_'.$attribute->getId()];
+            // Commented by Tony Nguyen, this will make zero value not updated
+            // if (empty($postAttr)) {
+            //     continue;
+            // }
+
+            // if (!is_array($postAttr)) {
+            //     $listValues[$attr->getId()] = VSValidate::filterHTML($postAttr);
+            // }
+
+            // if (!empty($postAttr) && is_array($postAttr)) {
+            //     $listItems = array_merge($listItems, $postAttr);
+            // }
+
+            // foreach ($attribute->getListItems() as $item) {
+            //     $listItemValues[$item->getId()] = VSRequest::post("attribute_item_{$item->getId()}");
+            // }
+        }
+
+        $attributeModel->addObjectValues($product, null, $attributeValues);
+
+        // if (!empty($listValues)) {
+        //     $attributeModel->addValuesObject($this, $productId, $listValues);
+        // }
+        //
+        // $attributeItemModel->addDataObject($this, $productId, $listItems, $listItemValues);
+    }
+
     /**
      * Add a product.
      * @param  array $data - Product data.
@@ -205,6 +278,7 @@ class VSProductModel extends VSModelBackend
         && $data[$this->_fieldPrefix.'has_weight'] == 1)
             $data[$this->_fieldPrefix.'type'] = VSProductType::SIMPLE;
 
+        $data[$this->_fieldPrefix.'sku'] = $this->__validateSku($data[$this->_fieldPrefix.'sku']);
         $productId = parent::add($data);
 
         // Product option processing
@@ -215,6 +289,8 @@ class VSProductModel extends VSModelBackend
         // Adding related product processing
         if(!empty($data['related_product_ids']))
             $this->addToObjects($this,$productId,$data['related_product_ids']);
+
+        $this->__saveAttribute($productId, $data);
 
         $this->end();
 
@@ -228,6 +304,8 @@ class VSProductModel extends VSModelBackend
         parent::setNoCommit();
 
         $product = $this->getItem($id);
+
+        $data[$this->_fieldPrefix.'sku'] = $this->__validateSku($data[$this->_fieldPrefix.'sku'],$id);
         parent::edit($id, $data);
 
         // Product option processing
@@ -235,6 +313,8 @@ class VSProductModel extends VSModelBackend
         // Bundle product processing
         // Add new bundle options & their items
         $this->__addNewBundleOptions($id, $data);
+
+        $this->__saveAttribute($id, $data);
 
         $this->end();
 
