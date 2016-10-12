@@ -79,26 +79,13 @@ class VSEventModel extends VSModelBackend
      */
     public function add($data = array())
     {
-        // Proccess start time
-        if (empty($data[$this->_fieldPrefix . 'start_date'])) {
-            $datetime = date("Y-m-d H:i:s", time());
-        } else {
-            $inputDatetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data[$this->_fieldPrefix.'start_time'] . ":00";
-            $datetime      = VSDatetime::getDateTimeString(
-                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
-        }
-        $data[$this->_fieldPrefix . 'start_day'] = $datetime;
-
-        // Proccess end time
-        if (empty($data[$this->_fieldPrefix . 'end_date'])) {
-            $datetime = date("Y-m-d H:i:s", time());
-        } else {
-            $inputDatetime = $data[$this->_fieldPrefix . 'end_date'] . " " . $data[$this->_fieldPrefix.'end_time'] . ":00";
-            $datetime      = VSDatetime::getDateTimeString(
-                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
-        }
-        $data[$this->_fieldPrefix . 'end_day'] = $datetime;
-
+        // Proccess start time        
+        $datetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data[$this->_fieldPrefix.'start_time'] . ":00";
+        $data[$this->_fieldPrefix . 'start_day'] = date("Y-m-d H:i:s",strtotime(str_replace("/", "-", $datetime)));
+        // Proccess end time        
+        $datetime = $data[$this->_fieldPrefix . 'end_date'] . " " . $data[$this->_fieldPrefix.'end_time'] . ":00";            
+        $data[$this->_fieldPrefix . 'end_day'] = date("Y-m-d H:i:s",strtotime(str_replace("/", "-", $datetime)));
+        
         $itemId = parent::add($data);
 
         return $itemId;
@@ -106,26 +93,13 @@ class VSEventModel extends VSModelBackend
     
     public function edit($id,$data = array())
     {
-        // Proccess start time
-        if (empty($data[$this->_fieldPrefix . 'start_date'])) {
-            $datetime = date("Y-m-d H:i:s", time());
-        } else {
-            $inputDatetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data[$this->_fieldPrefix.'start_time'] . ":00";
-            $datetime      = VSDatetime::getDateTimeString(
-                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
-        }
-        $data[$this->_fieldPrefix . 'start_day'] = $datetime;
-
-        // Proccess end time
-        if (empty($data[$this->_fieldPrefix . 'end_date'])) {
-            $datetime = date("Y-m-d H:i:s", time());
-        } else {
-            $inputDatetime = $data[$this->_fieldPrefix . 'end_date'] . " " . $data[$this->_fieldPrefix.'end_time'] . ":00";
-            $datetime      = VSDatetime::getDateTimeString(
-                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
-        }
-        $data[$this->_fieldPrefix . 'end_day'] = $datetime;
-
+        // Proccess start time        
+        $datetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data[$this->_fieldPrefix.'start_time'] . ":00";
+        $data[$this->_fieldPrefix . 'start_day'] = date("Y-m-d H:i:s",strtotime(str_replace("/", "-", $datetime)));
+        // Proccess end time        
+        $datetime = $data[$this->_fieldPrefix . 'end_date'] . " " . $data[$this->_fieldPrefix.'end_time'] . ":00";            
+        $data[$this->_fieldPrefix . 'end_day'] = date("Y-m-d H:i:s",strtotime(str_replace("/", "-", $datetime)));
+        
         $itemId = parent::edit($id,$data);
 
         return $itemId;

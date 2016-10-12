@@ -8,10 +8,7 @@
     #events_number_codes{
         width:100px;display: inline-block;float: left;margin-right: 10px
     }
-    #code-one{
-        display: none;
-    }
-    #creatcode-n{
+    #code-one,#group-code-n{
         display: none;
     }
 </style>
@@ -48,13 +45,10 @@
                         <label for="events_intro">{% lang event_intro = 'Giới thiệu ngắn' %}</label>
                         <textarea rows="3" class="form-control" id="articles_intro" name="events_intro" placeholder="">{{ data.getIntro }}</textarea>
                     </div>
-                    <div class="form-group col-md-12">
-                        <label for="list_products">{% lang event_select_product = 'Chọn sản phẩm' %}</label>
-                        <select disabled id="list_products" name="list_products[]" class="form-control" multiple="multiple">
-                        {% for key, product in products %}
-                            <option value="{{ product.getId }}" selected="selected" title="{{ product.getTitle }}">{{ product.getTitle }}</option>
-                        {% endfor %}
-                        </select>
+                    <div class="form-group col-md-12" id="group-code-n">
+                        <a id="chose-product" class="btn btn-primary">{% lang event_select_product ='Chọn sản phẩm' %}</a>
+                        <a id="creatcode-n" class="btn btn-primary">{% lang event_create_code ='Tạo Mã' %}</a>
+                        <div id="showcoden"></div>
                     </div>
                     <div id="code-one"><!--code-one-->
                        <div class="form-group col-md-6">
@@ -67,10 +61,6 @@
                             {%if edit%}{% include 'Event/code.tpl' %}{%endif%}
                         </div>
                     </div><!--code-one-->
-                    <div class="form-group col-md-6">
-                        <a id="creatcode-n" class="btn btn-primary">{% lang event_create_code ='Tạo Mã' %}</a>                        
-                    </div>
-                    <div id="showcoden"></div>
                 </div>
             </div>
             <div class="col-md-3"><!--start day-->
@@ -92,6 +82,7 @@
                 <div class="form-group">
                     <label>{% lang events_type='Loại Event' %}</label>
                     <select class="form-control" name="events_type">
+                        <option value="0">---Chọn loại sự kiện---</option>
                         {% for key,typ in type %}
                             <option {%if edit and data.getType==key %} selected {%endif%} value="{{key}}">{{typ}}</option>
                         {% endfor %}
@@ -121,7 +112,7 @@
                 <div class="form-group">
                     <label>{% lang events_type_code='Loại Mã khuyến mãi' %}</label>
                     <select id="type-code" class="form-control" name="events_type">
-                        <option>{% lang events_type_code_chose='----Chọn loại mã khuyến mãi----'%}</option>
+                        <option value="0">{% lang events_type_code_chose='----Chọn loại mã khuyến mãi----'%}</option>
                         {% for key,typ in typeCode %}
                             <option {%if edit and data.getType==key %} selected {%endif%} value="{{key}}">{{typ}}</option>
                         {% endfor %}
@@ -143,6 +134,7 @@
 {% endblock %}
 {% block custom_js %}
 {% include 'partials/filer.tpl' %}
+{% include 'Event/listproduct.tpl' %}
 
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js" type="text/javascript"></script>
@@ -222,19 +214,14 @@ function formatProductSelection (product) {
     $("#type-code").change(function(){
         if($(this).val()=='2')
         {
+            $('#group-code-n').css('display','block');
             $('#code-one').css('display','none');
-            $('#list_products').removeAttr('disabled');
-
-            $('#creatcode-n').css('display','block');
         }
         if($(this).val()=='1')
         {
-            $('#code-one').css('display','block');            
-            $('#list_products').attr('disabled','disabled');
-
-            $('#creatcode-n').css('display','none');
+            $('#code-one').css('display','block');
+            $('#group-code-n').css('display','none');
         }
-        $(this).attr('disabled','disabled');
     });
 </script>
 <!--Creat code-->
