@@ -14,6 +14,12 @@ class VSModule extends VSModelBackend
     protected $_fieldPrefix = 'modules_';
 
     /**
+     * Store the checked install result of modules
+     * @var array
+     */
+    protected static $_installed = array();
+
+    /**
      * Json file name contain list of modules.
      * @var string
      */
@@ -187,19 +193,24 @@ class VSModule extends VSModelBackend
      */
     public static function checkInstall($moduleClass = "")
     {
+        // Absolutely false if module class is empty
         if (empty($moduleClass)) {
             return false;
         }
 
+        if(isset(self::$_installed[$moduleClass])) return self::$_installed[$moduleClass];
+
+        $result = false;
         $static = self::getInstance();
-        $result = $static->count(
+
+        $count = $static->count(
             $static->_fieldPrefix . "class=" . $static->doQuote(ucfirst($moduleClass)));
 
-        if ($result > 0) {
-            return true;
-        }
+        if ($count > 0) $result = true;
 
-        return false;
+        self::$_installed[$moduleClass] = $result;
+
+        return $result;
     }
 
     /**

@@ -17,9 +17,10 @@ class VSAttributeType {
     const YESNO = 15;
     const DROPDOWN = 20;
     const COLOR = 25;
-    const IMAGE = 30;
-    // const DOC = 35;
-    // const VIDEO = 40;
+    const IMAGE_LABEL = 30;
+    const IMAGE = 35;
+    const DOC = 45;
+    const VIDEO = 50;
 
     const TYPE = array(
         self::TEXT => 'text',
@@ -29,8 +30,8 @@ class VSAttributeType {
         self::DROPDOWN => 'dropdown',
         self::COLOR => 'color',
         self::IMAGE => 'image',
-        // self::DOC => 'doc',
-        // self::VIDEO => 'video'
+        self::DOC => 'doc',
+        self::VIDEO => 'video'
     );
 
     const HAS_ITEM = array(self::DROPDOWN, self::COLOR, self::IMAGE);

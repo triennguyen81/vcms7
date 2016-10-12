@@ -66,9 +66,9 @@ class VSProductEntity extends VSEntity
         return $this->__attributes[$key];
     }
 
-    public function addAttribute($key = "", $value = "")
+    public function addAttribute(VSAttribute $attribute)
     {
-        $this->__attributes[$key] = $value;
+        $this->__attributes[$attribute->key()] = $attribute;
     }
 
     public function addAttributeItem($key = "", $item)

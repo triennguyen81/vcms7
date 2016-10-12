@@ -199,8 +199,8 @@ class VSModelBackend extends VSModel
      */
     public function remove($itemId = 0)
     {
-        // Just make sure item exist
-        $item = $this->getItem($itemId);
+        // Just make sure item exist, calling self because no need to use this child getItem function.
+        $item = self::getItem($itemId);
 
         // Begin transaction
         $this->start();
@@ -266,7 +266,7 @@ class VSModelBackend extends VSModel
     protected function insert($data = array(), $tableName = '')
     {
         if (empty($tableName)) {
-            return $this->__db->insert($this->_tableName, $data);
+            $tableName = $this->_tableName;
         }
 
         return $this->__db->insert($tableName, $data);

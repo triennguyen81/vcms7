@@ -33,6 +33,24 @@ class VSAttributeItemModel extends VSModelBackend
     }
 
     /**
+     * Load item for list of attributes.
+     * @param  array  $attributes - List of attributes.
+     * @return boolean
+     */
+    public function loadForAttributes($attributes = array()) {
+        $sql = "SELECT * FROM ".$this->_tableName.
+            " WHERE ".$this->_fieldPrefix."attribute_id IN(".VSString::implode(",",VSArray::keys($attributes)).")";
+
+        $data = $this->query($sql);
+        foreach($data as $row) {
+            $item = clone $this->_entity->init($row);
+            $attributes[$item->getAttributeId()]->addItem($item);
+        }
+
+        return true;
+    }
+
+    /**
      * get list item by attribute id
      * @param  integer $attributeId attribute id
      * @return array                return array of item entity

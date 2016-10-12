@@ -8,11 +8,11 @@
  * @version 1.0
  */
 
-require_once VS_VENDOR_PATH . 'utilphp' . DS . 'src' . DS . 'utilphp' . DS . 'util' . PHP_EXT;
-require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Arr' . PHP_EXT;
-use Arrayzy\ArrayImitator as A;
-use JBZoo\Utils\Arr;
-use utilphp\util as util;
+// require_once VS_VENDOR_PATH . 'utilphp' . DS . 'src' . DS . 'utilphp' . DS . 'util' . PHP_EXT;
+// require_once VS_VENDOR_PATH . 'JBZoo-Utils' . DS . 'src' . DS . 'Arr' . PHP_EXT;
+// use Arrayzy\ArrayImitator as A;
+// use JBZoo\Utils\Arr;
+// use utilphp\util as util;
 
 class VSArray
 {
@@ -34,6 +34,10 @@ class VSArray
     public function __construct()
     {
         parent::__construct();
+    }
+
+    public static function unique($array = array()) {
+        return array_unique($array);
     }
 
     /**

@@ -19,8 +19,9 @@ class VSProductModel extends VSModelBackend
     protected $_entityHasParents   = true;
     private $__cateObjTable        = TABLE_PREFIX . 'categories_objects';
     private $__cateObjFieldPrefix  = "categories_objects_";
-    private $__objectsTableName    = TABLE_PREFIX . 'products_objects';
-    private $__objectsFieldPrefix  = 'products_objects_';
+
+    private $__tableObject    = TABLE_PREFIX . 'products_objects';
+    private $__objectPrefix  = 'products_objects_';
     private $__data                = array();
 
     /**
@@ -47,8 +48,12 @@ class VSProductModel extends VSModelBackend
         // Delete related products
         $this->deleteObject('Product', $id);
         // Delete attributes
-        $attributeModel = VSModel::getInstance()->load('Attribute');
-        $attributeModel->removeObject($this,$id);
+        if(VSModule::checkInstall("Attribute")) {
+            $modelAttribute = VSModel::getInstance()->load('Attribute');
+            $modelAttribute->removeObject($this,$id);
+            $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute,"Group");
+            $modelAttributeGroup->removeObject($this,$id);
+        }
 
         $this->end();
     }
@@ -60,7 +65,7 @@ class VSProductModel extends VSModelBackend
     }
     private function __getJoinOnObjects()
     {
-        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . $this->_primaryKey;
+        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__tableObject . '.' . $this->__objectPrefix . $this->_primaryKey;
     }
 
     private function __addOptions($itemId = 0, $data = array()) {
@@ -336,12 +341,12 @@ class VSProductModel extends VSModelBackend
         $moduleName = VSModule::parseModuleName($object);
         $objectId     = intval($objectId);
 
-        $sql = "DELETE FROM ".$this->__objectsTableName." ".
-            "WHERE ".$this->__objectsFieldPrefix."object_type=? ".
-            "AND ".$this->__objectsFieldPrefix."object_id=? ";
+        $sql = "DELETE FROM ".$this->__tableObject." ".
+            "WHERE ".$this->__objectPrefix."object_type=? ".
+            "AND ".$this->__objectPrefix."object_id=? ";
 
         if(!empty($productIds))
-            $sql .= "AND ".$this->__objectsFieldPrefix."product_id IN (".VSString::implode(",",$productIds).")";
+            $sql .= "AND ".$this->__objectPrefix."product_id IN (".VSString::implode(",",$productIds).")";
 
         $result = $this->query($sql, array($moduleName, $objectId));
         if ($result === false) {
@@ -371,11 +376,11 @@ class VSProductModel extends VSModelBackend
         // Beginning transaction
         $this->start();
 
-        $sql = "DELETE FROM ".$this->__objectsTableName." ".
-        "WHERE ".$this->__objectsFieldPrefix . "object_type=? " .
-        "AND ". $this->__objectsFieldPrefix . "object_id=?";
+        $sql = "DELETE FROM ".$this->__tableObject." ".
+        "WHERE ".$this->__objectPrefix . "object_type=? " .
+        "AND ". $this->__objectPrefix . "object_id=?";
         if(!empty($productIds)) {
-            $sql .= $this->__objectsFieldPrefix."product_id IN(".VSString::implode(',', $listProductIds).")";
+            $sql .= $this->__objectPrefix."product_id IN(".VSString::implode(',', $productIds).")";
         }
 
         $result = $this->query($sql, array($moduleName, $objectId));
@@ -414,19 +419,19 @@ class VSProductModel extends VSModelBackend
 
         // Start building mass insert query
         $data = array(
-            $this->__objectsFieldPrefix . 'object_id'     => $objectId,
-            $this->__objectsFieldPrefix . 'object_type' => $moduleName
+            $this->__objectPrefix . 'object_id'     => $objectId,
+            $this->__objectPrefix . 'object_type' => $moduleName
         );
 
         $arrValues = $arrBind = array();
         foreach ($productIds as $productId) {
-            $data[$this->__objectsFieldPrefix . 'product_id'] = intval($productId);
+            $data[$this->__objectPrefix . 'product_id'] = intval($productId);
 
             $arrValues = array_merge(array_values($data), $arrValues);
             $arrBind[] = '(?,?,?)';
         }
 
-        $insertSql = 'INSERT INTO `' . $this->__objectsTableName . '` ' .
+        $insertSql = 'INSERT INTO `' . $this->__tableObject . '` ' .
         '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
         ' VALUES ' . implode(',', $arrBind);
 
@@ -458,10 +463,10 @@ class VSProductModel extends VSModelBackend
         $objectId  = intval($objectId);
 
         $sql = "SELECT p.* FROM ".$this->_tableName." p ".
-            "LEFT JOIN ".$this->__objectsTableName." o ".
-            "ON p.".$this->_primaryKey."=o.".$this->__objectsFieldPrefix."product_id ".
-            "WHERE ".$this->__objectsFieldPrefix."object_type=? ".
-            "AND ".$this->__objectsFieldPrefix."object_id=? ".
+            "LEFT JOIN ".$this->__tableObject." o ".
+            "ON p.".$this->_primaryKey."=o.".$this->__objectPrefix."product_id ".
+            "WHERE ".$this->__objectPrefix."object_type=? ".
+            "AND ".$this->__objectPrefix."object_id=? ".
             "ORDER BY ".$this->_fieldPrefix ."order DESC,".$this->_primaryKey." DESC";
 
         $data = $this->query($sql, array($moduleName, $objectId));
@@ -494,9 +499,9 @@ class VSProductModel extends VSModelBackend
         $itemId     = intval($itemId);
 
         $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-        'LEFT JOIN ' . $this->__objectsTableName . ' ON ' . $this->__getJoinOnObjects() . ' ' .
-        'WHERE ' . $this->__objectsFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->__objectsFieldPrefix . 'item_id = ? ' .
+        'LEFT JOIN ' . $this->__tableObject . ' ON ' . $this->__getJoinOnObjects() . ' ' .
+        'WHERE ' . $this->__objectPrefix . 'object_type = ? ' .
+        'AND ' . $this->__objectPrefix . 'item_id = ? ' .
         'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
 
         $list = $this->query($joinSql, array($moduleName, $itemId));

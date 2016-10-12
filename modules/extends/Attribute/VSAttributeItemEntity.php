@@ -10,19 +10,4 @@
 
 class VSAttributeItemEntity extends VSEntity
 {
-    private $__objectValue = '';
-
-    public function __construct()
-    {
-    }
-
-    public function addObjectValue($value)
-    {
-        $this->__objectValue = $value;
-    }
-
-    public function getObjectValue()
-    {
-        return $this->__objectValue;
-    }
 }

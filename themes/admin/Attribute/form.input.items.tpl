@@ -38,7 +38,7 @@
 
 		{% if types[attr.getType] in ['list', 'image', 'color'] %}
 			<select data-id="{{ attr.getId }}" class="attribute-autosave form-control vsselect" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
-			{% for item in attr.getListItems %}
+			{% for item in attr.getItems %}
 				<option value="{{ item.getId }}"{{ item.getId in listAttributeItems ? ' selected="selected"' }} data-id="{{ item.getValue }}">
 					{{ item.getTitle }}
 				</option>
@@ -47,7 +47,7 @@
 		{% endif %}
 
 		{% if types[attr.getType] == 'image_label' %}
-			{% for item in attr.getListItems %}
+			{% for item in attr.getItems %}
 				<div class="item-image">
 					{% if listAttributeItemValues[item.getId] %}
 						<div class="thumbnail">
@@ -69,7 +69,7 @@
 		{% endif %}
 
 		{% if types[attr.getType] == 'doc' %}
-			{% for item in attr.getListItems %}
+			{% for item in attr.getItems %}
 				<div class="item-doc">
 					<div class="input-group">
 						<span class="input-group-addon">{{ item.getTitle }}</span>
@@ -86,7 +86,7 @@
 		{% endif %}
 
 		{% if types[attr.getType] == 'video' %}
-			{% for item in attr.getListItems %}
+			{% for item in attr.getItems %}
 				<div class="item-video">
 					{% if listAttributeItemValues[item.getId] %}
 						{% if 'youtube' in listAttributeItemValues[item.getId] %}
@@ -142,7 +142,7 @@
 
 		{% if types[attr.getType] in ['list', 'image', 'color'] %}
 			<select name="attribute_{{ attr.getId }}{{ attr.getItemType?'[]':'' }}" class="form-control vsselect" style="width: 100%"{{ attr.getItemType ? ' multiple' }}>
-			{% for item in attr.getListItems %}
+			{% for item in attr.getItems %}
 				<option value="{{ item.getId }}"{{ item.getId in listAttributeItems ? ' selected="selected"' }} data-id="{{ item.getValue }}">
 					{{ item.getTitle }}
 				</option>
@@ -152,7 +152,7 @@
 
 		{# if types[attr.getType] == 'color' %}
 			{% set type = attr.getItemType ? 'checkbox' : 'radio' %}
-			{% for item in attr.getListItems %}
+			{% for item in attr.getItems %}
 				<div class="{{ type }}"{{ loop.first ? ' style="margin-top:0"' }}>
 		            <label class="no-padding">
 		                <input type="{{ type }}" name="attribute_{{ attr.getId }}[]" value="{{ item.getId }}" class="minimal"{{ item.getId in listAttributeItems ? ' checked="checked"' }} />
@@ -164,7 +164,7 @@
 		{% endif #}
 
 		{% if types[attr.getType] == 'image_label' %}
-			{% for item in attr.getListItems %}
+			{% for item in attr.getItems %}
 				<div class="item-image">
 					{% if listAttributeItemValues[item.getId] %}
 		                <div class="thumbnail">
@@ -186,7 +186,7 @@
 		{% endif %}
 
 		{% if types[attr.getType] == 'doc' %}
-			{% for item in attr.getListItems %}
+			{% for item in attr.getItems %}
 				<div class="item-doc">
 			        <div class="input-group">
 			        	<span class="input-group-addon">{{ item.getTitle }}</span>
@@ -203,7 +203,7 @@
 		{% endif %}
 
 		{% if types[attr.getType] == 'video' %}
-			{% for item in attr.getListItems %}
+			{% for item in attr.getItems %}
 				<div class="item-video">
 					{% if listAttributeItemValues[item.getId] %}
 		                {% if 'youtube' in listAttributeItemValues[item.getId] %}
