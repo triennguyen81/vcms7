@@ -74,27 +74,11 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
                             <th style="width: 80px">ID</th>
                         {% endif %}
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
-                            <th style="width: 120px">{% lang events_picture = 'Hình' %}</th>
-                        {% endif %}
-
+                        
                         <th class="sorting">
                             <a title="{% lang events_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                             {% lang events_title = 'Tiêu đề' %}</a>
                         </th>
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
-                            <th>
-                                <a title="{% lang events_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=author_id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                    {% lang events_author = 'Người gửi' %}
-                                </a>
-                            </th>
-                        {% endif %}
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
-                            <th>{% lang events_category = "Danh mục " %}</th>
-                        {% endif %}
 
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_type_event', 1) %}
                             <th>
@@ -148,44 +132,14 @@
 
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
                             <td>{{ row.getId }}</td>
-                        {% endif %}
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
-                            <td>
-                                {% if listFiles[key].getImageUrl %}
-                                    <a href="{{ listFiles[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ listFiles[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                        <img src="{{ listFiles[key].getImageThumbUrl(100, 90) }}" alt="{{ listFiles[key].getName }}" />
-                                    </a>
-                                {% endif %}
-                            </td>
-                        {% endif %}
+                        {% endif %}                       
 
                         <td>
                             <a title="{% lang events_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" 
                             id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" 
                             data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                             {{ row.getTitle }}</a>
-                        </td>
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
-                            <td>
-                                <a title="{% lang events_view_author = "Xem bài viết gửi bởi" %} {% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ row.getAuthorId }}">
-                                    {{ row.getAuthorId ? authors[row.getAuthorId].getFirstName }}
-                                </a>
-                            </td>
-                        {% endif %}
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_category', 1) %}
-                            <td>
-                                {% for category in row.getParents %}
-                                    <a title="{% lang events_view_category = "Xem bài viết thuộc danh mục" %} {{ category.getTitle }}" href="{{ MODULE_URL }}&category={{ category.getId }}">
-                                        <span class="label label-default">
-                                            {{ category.getTitle }}
-                                        </span>
-                                    </a><br>
-                                {% endfor %}
-                            </td>
-                        {% endif %}
+                        </td>                        
 
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_type_event', 1) %}
                             <td>

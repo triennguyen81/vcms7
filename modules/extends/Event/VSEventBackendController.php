@@ -25,6 +25,8 @@ class VSEventBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
         $this->modelProduct = VSModel::getInstance()->load('Product');
+        $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        $this->modelFile     = VSFile::getInstance();
         $this->modelCode = VSModel::getInstance()->load($this->model,'Code');
     }
     public function getType(){
@@ -50,14 +52,17 @@ class VSEventBackendController extends VSControllerBackend
 
     public function create()
     {
+        $listProduct= $this->modelProduct->getAll();
+        $listFiles  = $this->modelFile->getRepresentative('product', array_keys($listProduct));
         $this->view->renderWithFile('Event/form', array(
             'type' => $this->getType(),
             'typeCode' => $this->getTypeCode(),
+            'listProduct'  => $listProduct,
+            'listFiles'  => $listFiles,
         ));
     }
     public function postNew()
-    {
-        
+    {        
         $data = $this->validate->run($this->request->post(), array(
             'events_title' => 'required',
             'events_start_date' => 'required',
@@ -72,11 +77,9 @@ class VSEventBackendController extends VSControllerBackend
             ));
             return;
         }
-
-        $dateStart = DateTime::createFromFormat('d/m/Y', VSRequest::post('events_start_date'));
-        $dateStart=strtotime($dateStart->format('Y-m-d'));
-        $dateEnd = DateTime::createFromFormat('d/m/Y', VSRequest::post('events_end_date'));
-        $dateEnd =strtotime($dateEnd->format('Y-m-d'));
+        //check date time event value
+        $dateStart = strtotime(VSDatetime::parseInputDate($data['events_start_date']));        
+        $dateEnd = strtotime(VSDatetime::parseInputDate($data['events_end_date']));        
         
         if($dateStart< strtotime(date("Y/m/d"))){
             $msg = $this->lang->t('event_startday_error', "Ngày bắt đầu không được nhỏ hơn ngày hiện tại");
@@ -94,6 +97,7 @@ class VSEventBackendController extends VSControllerBackend
             ));
             return;
         }
+        //end checking
         try {
             $eventId = $this->model->add($data);
 

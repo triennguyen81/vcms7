@@ -651,7 +651,7 @@ class VSProductModel extends VSModelBackend
             $data[$item->getId()]         = $item;
         }
 
-        $categoryObjectModel->addCategoriesToItems($data, $categoryModel->getModuleCategories($requestModule));
+        $categoryObjectModel->addCategoriesToItems($data, $categoryModel->getModuleCategories('product'));
 
         return $data;
     }
