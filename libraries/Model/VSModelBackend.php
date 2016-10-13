@@ -118,6 +118,7 @@ class VSModelBackend extends VSModel
 
         // Getting item with old data
         $oldItem = $this->getItem($itemId);
+        $data[$this->_primaryKey] = $itemId; // Make sure id is exactly when get entity below
         $item    = $this->getEntity($data);
 
         $this->start();

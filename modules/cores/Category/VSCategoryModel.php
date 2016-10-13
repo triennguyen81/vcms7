@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSCategoryModel
+ * @category Module
+ * @package Category
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSCategoryModel extends VSCategory
@@ -64,10 +69,10 @@ class VSCategoryModel extends VSCategory
      */
     public function getDescendants($id)
     {
-        $listIds = $this->_getDescendants($id);
+        $ids = $this->_getDescendants($id);
         $data    = array();
 
-        foreach ($listIds as $v) {
+        foreach ($ids as $v) {
             $data[$v] = $this->_items[$v];
         }
 
@@ -116,7 +121,6 @@ class VSCategoryModel extends VSCategory
      * @param $itemId (int) - Id of item to add categories.
      * @param $categoryIds (array) - array of categories' id.
      * @return boolean.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function addCategories($object, $itemId = 0, $categoryIds = array())
     {
@@ -338,7 +342,7 @@ class VSCategoryModel extends VSCategory
         return $categories;
     }
 
-    public function getCategoryChildren($parentId = 0)
+    public function getChildren($parentId = 0)
     {
         $childrenIds = $this->_getChildren($parentId);
 

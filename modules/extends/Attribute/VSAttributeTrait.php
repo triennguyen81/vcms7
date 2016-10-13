@@ -30,8 +30,8 @@ trait VSAttributeTrait
     // protected $_tableItemObject       = TABLE_PREFIX . 'attributes_items_objects';
     // protected $_itemObjectFieldPrefix = 'attributes_items_objects_';
     //
-    // protected $_tableGroupObject       = TABLE_PREFIX . 'attributes_groups_objects';
-    // protected $_groupObjectFieldPrefix = 'attributes_groups_objects_';
+    protected $_tableGroupObject       = TABLE_PREFIX . 'attribute_groups_objects';
+    protected $_groupObjectPrefix = 'attribute_groups_objects_';
 
     public $typeText       = 1;
     public $typeTextarea   = 5;

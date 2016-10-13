@@ -200,7 +200,7 @@ class VSFileBackendController extends VSControllerBackend
             $isRoot = 1;
         }
 
-        $listFolder     = $this->modelCategory->getCategoryChildren($indexFolder->getId());
+        $listFolder     = $this->modelCategory->getChildren($indexFolder->getId());
         $listFolderPath = $this->modelCategory->getPath($indexFolder->getId());
 
         foreach ($listFolderPath as $k => $path) {

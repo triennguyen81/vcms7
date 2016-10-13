@@ -21,6 +21,38 @@ class VSAttributeItemPublicModel extends VSModelPublic
     }
 
     /**
+     * Get attribute items by attribute id.
+     * @param  integer $attributeId - Attribute id.
+     * @param  string  $order       - Order items sql statement.
+     * @param  integer $limit       - Number of item.
+     * @return array               - List of VSAttributeItemEntity.
+     */
+    public function getByAttributeId($attributeId = 0, $order = "", $limit = 0) {
+        if(empty($attributeId)) return array();
+
+        $attributeId = intval($attributeId);
+
+        if(empty($order)) $order = "order DESC";
+        $sql = "ORDER BY ".$this->_fieldPrefix.$order;
+
+        if(!empty($limit)) $sql .= " LIMIT 0,".$limit;
+
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'attribute_id' => $attributeId
+        ),$sql);
+
+        $items = array();
+        foreach($data as $row) {
+            $item = clone $this->_entity->init($row);
+            $items[$item->getId()] = $item;
+        }
+
+        $this->_items += $items;
+
+        return $items;
+    }
+
+    /**
      * Load item by list of id to a list of attributes.
      * @param  array  $ids - List of id.
      * @param array $attributes - List of VSAttributeEntity.

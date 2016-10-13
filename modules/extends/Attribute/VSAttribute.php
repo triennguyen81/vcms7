@@ -12,6 +12,10 @@ class VSAttribute {
     private $__entity = null;
     private $__value = null;
 
+    public function __toString() {
+        return $this->value();
+    }
+
     public function name() {
         return $this->__entity->getItem($this->__value)->getTitle();
     }

@@ -351,7 +351,8 @@ class VSModel
             $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
         }
 
-        $totalRow = $this->count($whereSQL);
+        $table = empty($elms['table'])?null:$elms['table'];
+        $totalRow = $this->count($whereSQL,$table);
 
         if ($startRow > $totalRow) {
             $startRow = $totalRow - $pageSize;
@@ -366,7 +367,7 @@ class VSModel
         $paging                = VSPaging::getInstance();
         $this->_pagingElements = $paging->build($totalRow, $pageSize);
 
-        $result = $this->get($columns, $where, $sql);
+        $result = $this->get($columns, $where, $sql,$table);
 
         return $result;
     }
@@ -382,7 +383,7 @@ class VSModel
     protected function get($columns = array(), $where = array(), $sql = '', $tableName = '')
     {
         if (empty($tableName)) {
-            return $this->__db->get($this->_tableName, $columns, $where, $sql);
+            $tableName = $this->_tableName;
         }
 
         return $this->__db->get($tableName, $columns, $where, $sql);

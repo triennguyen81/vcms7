@@ -308,8 +308,6 @@ class VSProductModel extends VSModelBackend
         $this->start();
         parent::setNoCommit();
 
-        $product = $this->getItem($id);
-
         $data[$this->_fieldPrefix.'sku'] = $this->__validateSku($data[$this->_fieldPrefix.'sku'],$id);
         parent::edit($id, $data);
 

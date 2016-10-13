@@ -262,7 +262,7 @@ class VSMenuBackendController extends VSControllerBackend
     private function __chooseMenu($menuId)
     {
         $mins = 24 * 60 * 30;
-        VSCookie::make('chosen_menu', $menuId, $mins);
+        VSCookie::set('chosen_menu', $menuId, $mins);
     }
 
     public function postChoose()
