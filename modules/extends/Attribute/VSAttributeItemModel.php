@@ -38,6 +38,8 @@ class VSAttributeItemModel extends VSModelBackend
      * @return boolean
      */
     public function loadForAttributes($attributes = array()) {
+        if(empty($attributes)) return false;
+        
         $sql = "SELECT * FROM ".$this->_tableName.
             " WHERE ".$this->_fieldPrefix."attribute_id IN(".VSString::implode(",",VSArray::keys($attributes)).")";
 

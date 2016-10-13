@@ -587,7 +587,7 @@ class VSFileBackendController extends VSControllerBackend
     private function __removeFolder($id, $urlBack)
     {
         $folder         = $this->modelCategory->getItem($id);
-        $folderChildren = $this->modelCategory->getCategoryChildren($folder->getId());
+        $folderChildren = $this->modelCategory->getChildren($folder->getId());
         $listFiles      = $this->model->getAll($folder->getId());
 
         if (empty($folderChildren) && empty($listFiles)) {
