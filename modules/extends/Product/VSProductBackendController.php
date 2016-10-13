@@ -623,8 +623,8 @@ class VSProductBackendController extends VSControllerBackend
     public function postSave()
     {
         $product     = $this->__checkEditId();
-        $listFileIds = $this->request->post('hd_file_product_ids');
-        $listFiles   = $this->modelFile->getByListIds($listFileIds);
+        $fileIds = $this->request->post('hd_file_product_ids');
+        $files   = $this->modelFile->getByListIds($fileIds);
         $categories  = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         $this->validate->filterRules(array(
@@ -667,7 +667,7 @@ class VSProductBackendController extends VSControllerBackend
                     $this->setMessage($this->lang->t('products_edit_success', "Sửa sản phẩm thành công!"));
                 } else {
                     $productId = $this->model->add($data);
-                    $this->modelFile->addData($listFileIds, 'Product', $productId);
+                    $this->modelFile->addData($fileIds, 'product', $productId);
                     $this->setMessage($this->lang->t('products_add_success', "Thêm Sản phẩm mới thành công!"));
                 }
 
@@ -706,7 +706,7 @@ class VSProductBackendController extends VSControllerBackend
         if ($submitType == 'duplicate') {
             $path = "/" . $submitType . "/" . $productId;
         } elseif ($submitType == 'add') {
-            $path = "/" . VSProductType::getType($data['products_type'])[0];
+            $path = "/add/" . VSProductType::getType($data['products_type']);
         } elseif ($submitType == 'review') {
             $path = "/edit/" . $productId;
         }

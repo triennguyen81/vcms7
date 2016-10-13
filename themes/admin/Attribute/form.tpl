@@ -43,19 +43,22 @@
                         </div>
                     {% endif %}
                     <input id="attribute-type" type="hidden" value="{{ attribute.getType }}">
-                    {% if not attribute.getId %}
-                        <div class="form-group">
-                            <label for="attribute_title">{% lang attribute_title_type = 'Kiểu thuộc tính' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                            <select class="form-control changetype" name="attributes_type"{{ attribute.getId ? ' disabled="true"' }}>
-                            {% for key, value in listType %}
-                                <option value="{{ key }}"{{ attribute.getType == key ? ' selected="selected"' }}>
-                                    {{ LANG.t('attribute_type_' ~ value, value) }}
-                                </option>
-                            {% endfor %}
-                            </select>
-                            <p class="help-block">{% lang attribute_type_help = "Vui lòng chọn kỹ kiểu thuộc tính. Bạn không thể thay đổi sau khi đã lưu."%}</p>
-                        </div>
-                    {% endif %}
+                    <div class="form-group">
+                        {% if not attribute.getId %}
+                        <label for="attribute_title">{% lang attribute_title_type = 'Kiểu thuộc tính' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                        <select class="form-control changetype" name="attributes_type"{{ attribute.getId ? ' disabled="true"' }}>
+                        {% for key, value in listType %}
+                            <option value="{{ key }}"{{ attribute.getType == key ? ' selected="selected"' }}>
+                                {{ LANG.t('attribute_type_' ~ value, value) }}
+                            </option>
+                        {% endfor %}
+                        </select>
+                        <p class="help-block">{% lang attribute_type_help = "Vui lòng chọn kỹ kiểu thuộc tính. Bạn không thể thay đổi sau khi đã lưu."%}</p>
+                        {% else %}
+                        <label>{% lang attribute_type_chosen = "Kiểu thuộc tính đã chọn" %}</label>
+                        <p><b><i>{{ LANG.t('attribute_type_'~listType[attribute.getType],listType[attribute.getType]) }}</i></b></p>
+                        {% endif %}
+                    </div>
                     <div id="item-type" class="form-group"{{ listType[attribute.getType] not in ['list', 'image', 'color', 'image_label'] ? ' style="display:none"' }}>
                         <label for="attributes_item_type">
                             {% lang attribute_item_type = 'Kiểu hiển thị của các giá trị' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small>

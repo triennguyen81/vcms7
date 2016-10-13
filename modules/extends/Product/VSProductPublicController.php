@@ -465,7 +465,7 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         $attributeItems = $this->modelAttributeItem->getByAttributeId($attributeId,"title");
-        $topItems =  $this->modelAttributeItem->getByAttributeId($attributeId,"order",VSSetting::s('product_attribute_top_limit',20));
+        $topItems =  $this->modelAttributeItem->getByAttributeId($attributeId,"order DESC",VSSetting::s('product_attribute_top_limit',20));
 
         // $listProduct     = $this->model->getByIds($productIds, VSSetting::s(VSRequest::vs(0) . '_attribute_pagesize', 16));
         // $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));

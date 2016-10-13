@@ -29,5 +29,5 @@ $('#modal-ajax').on('show.bs.modal', function (event) {
     .fail(function( jqXHR, textStatus ) {
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
-})
+});
 </script>

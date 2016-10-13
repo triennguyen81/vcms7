@@ -211,18 +211,20 @@ class VSModelBackend extends VSModel
         }
 
         $this->_removePath();
-        $this->_removeFileData();
+        $this->_removeFileData($itemId);
 
-        $this->end();
+        if($this->_noCommit === false)
+            $this->end();
+
         return true;
     }
 
-    protected function _removeFileData()
+    protected function _removeFileData($itemId)
     {
-        $item = $this->_entity;
+        // $item = $this->_entity;
 
         try {
-            VSFile::getInstance()->deleteMultiData(VSRequest::vs(0), $item->getId());
+            VSFile::getInstance()->deleteMultiData(VSRequest::vs(0), $itemId);
         } catch (VSException $e) {
             VSDebug::logError('Delete file data of [' . $item->getTitle() . '] fail because: ' . $e->message());
         }
