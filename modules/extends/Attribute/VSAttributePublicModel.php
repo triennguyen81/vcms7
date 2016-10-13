@@ -59,7 +59,7 @@ class VSAttributePublicModel extends VSModelPublic
         if(empty($object)) return array();
 
         $moduleName = VSModule::parseModuleName($object);
-        if(isset($this->__objects[$moduleName])) return $this->__object[$moduleName];
+        if(isset($this->__objects[$moduleName])) return $this->__objects[$moduleName];
 
         $sql = "SELECT a.* FROM ".$this->_tableName." a ".
             "WHERE ".$this->_primaryKey." IN (".

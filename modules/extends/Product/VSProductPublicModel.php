@@ -404,14 +404,6 @@ class VSProductPublicModel extends VSModelPublic
             $data[$item->getId()] = $this->_items[$item->getId()] = $item;
         }
 
-        // Add labels in list product return
-        $labels = $this->__labelModel->getByListObject($this, array_keys($data));
-        foreach ($data as $k => $v) {
-            if (isset($labels[$k])) {
-                $v->addLabels($labels[$k]);
-            }
-        }
-
         // Load categories in list product return
         if ($loadCategory) {
             $categoryModel       = VSModel::getInstance()->load('Category');
