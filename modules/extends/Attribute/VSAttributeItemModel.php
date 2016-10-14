@@ -39,7 +39,7 @@ class VSAttributeItemModel extends VSModelBackend
      */
     public function loadForAttributes($attributes = array()) {
         if(empty($attributes)) return false;
-        
+
         $sql = "SELECT * FROM ".$this->_tableName.
             " WHERE ".$this->_fieldPrefix."attribute_id IN(".VSString::implode(",",VSArray::keys($attributes)).")";
 
@@ -200,7 +200,7 @@ class VSAttributeItemModel extends VSModelBackend
             if(empty($title)) continue;
 
             $itemData[$this->_fieldPrefix . 'title'] = $title;
-            $itemData[$this->_fieldPrefix . 'value'] = $data['item_value'][$k];
+            $itemData[$this->_fieldPrefix . 'value'] = $data['item_value'][$k]?$data['item_value'][$k]:'';
             $itemData[$this->_fieldPrefix . 'order'] = $data['item_order'][$k]?$data['item_order'][$k]:$count;
 
             $arrValues = array_merge(array_values($itemData), $arrValues);

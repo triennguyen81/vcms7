@@ -2,7 +2,7 @@
     <div class="box-header with-border">
         <h4 class="box-title">
             <a data-toggle="collapse" data-parent="#accordion" href="#collapseTwo">
-                {{ LANG.t('menu_category_list',"Danh mục") }}
+                {% lang menu_category_list = "Danh mục" %}
             </a>
         </h4>
     </div>
@@ -19,8 +19,8 @@
                 </div>
             </div>
             <div class="box-footer">
-                <input name="chkAllCat" type="checkbox" class="minimal" /> &nbsp; <b>{{ LANG.t('menu_check_all',"Chọn tất cả") }}</b>
-                <button class="btn btn-primary pull-right">{{ LANG.t('menu_btn_add',"Thêm") }}</button>
+                <input name="chkAllCat" type="checkbox" class="minimal" /> &nbsp; <b>{% lang menu_check_all = "Chọn tất cả" %}</b>
+                <button class="btn btn-primary pull-right">{% lang menu_btn_add = "Thêm" %}</button>
             </div>
         </form>
     </div>

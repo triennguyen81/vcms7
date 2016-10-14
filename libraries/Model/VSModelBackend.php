@@ -129,7 +129,8 @@ class VSModelBackend extends VSModel
         }
 
         // Processing categories
-        if ($this->_entity->hasParents()) {
+        if ($this->_entity->hasParents()
+        && !empty($data[$this->_fieldPrefix . 'categories'])) {
             try {
                 $categoryModel = VSModel::getInstance()->load('Category');
                 $categoryIds   = $data[$this->_fieldPrefix . 'categories'];

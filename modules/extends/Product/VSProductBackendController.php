@@ -392,7 +392,8 @@ class VSProductBackendController extends VSControllerBackend
             'hasWeight'       => $product->hasWeight(),
             'productType'     => $product->getType(),
             'optionInputType' => VSProductOptionInputType::getInstance(),
-        ), $id);
+            'addType'         => 'new'
+        ));
     }
 
     /**
@@ -450,7 +451,7 @@ class VSProductBackendController extends VSControllerBackend
         // Group haven't been selected on adding action
         // In case the add form submited
         $data = $this->request->post();
-        $groupSelectedId       = $data['attribute_group_select'];
+        $groupSelectedId       = isset($data['attribute_group_select'])?$data['attribute_group_select']:0;
 
         $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
 

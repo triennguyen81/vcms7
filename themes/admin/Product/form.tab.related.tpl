@@ -24,8 +24,6 @@
         </div>
     </div>
     <div id="related-product-items" class="row connected-related">
-        {% include 'Product/form.tab.option.inputtype.tpl' %}
-        {% include 'Product/form.tab.option.template.tpl' %}
         {% set items = product.getRelatedProducts %}
         {% include 'Product/related.items.tpl' %}
     </div>

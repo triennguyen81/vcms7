@@ -1,3 +1,4 @@
+{# Template called when click add related product button #}
 {% if products %}
 {% include 'partials/paging.tpl' %}
 <form id="frm-add-related-product" action="{{ MODULE_URL }}related" method="post">

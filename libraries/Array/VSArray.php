@@ -46,6 +46,8 @@ class VSArray
      * @return array        - Array with all value parsed to int.
      */
     public static function parseInt($array = array(),$removeNull = true, $unique = false) {
+        if(!is_array($array)) return false;
+        
         foreach($array as $k => $v) {
             if($removeNull && empty($v)) {
                 unset($array[$k]);
