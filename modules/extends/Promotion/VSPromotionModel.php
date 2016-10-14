@@ -1,23 +1,23 @@
 <?php
 /**
- * Class VSEventModel
+ * Class VSPromotionModel
  */
 
-class VSEventModel extends VSModelBackend
+class VSPromotionModel extends VSModelBackend
 {
-    protected $_tableName  = TABLE_PREFIX . 'events';
-    protected $_primaryKey = 'events_id';
-    protected $_fieldPrefix    = 'events_';
-    private $__objectsTableName    = TABLE_PREFIX . 'events_objects';
-    private $__objectsFieldPrefix  = 'events_objects_';
+    protected $_tableName  = TABLE_PREFIX . 'promotions';
+    protected $_primaryKey = 'promotions_id';
+    protected $_fieldPrefix    = 'promotions_';
+    private $__objectsTableName    = TABLE_PREFIX . 'promotions_objects';
+    private $__objectsFieldPrefix  = 'promotions_objects_';
     private $__codesObjectsTableName    = TABLE_PREFIX . 'codes_objects';
     private $__codesObjectsFieldPrefix  = 'codes_objects_';
-    protected $_events = array();
+    protected $_promotions = array();
 
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSEventEntity');
+        $this->_entity = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
     }
     
     public function getAll()
@@ -28,14 +28,14 @@ class VSEventModel extends VSModelBackend
         
         $data     = $this->getPaging($elements);
 
-        $events = array();
+        $promotions = array();
         foreach ($data as $v) {
             $item                         = clone $this->_entity->init($v);
-            $this->_items[$item->getId()] = $events[$item->getId()] = $item;
+            $this->_items[$item->getId()] = $promotions[$item->getId()] = $item;
         }
-        return $events;
+        return $promotions;
     }
-    //get all object link to event by eventId
+    //get all object link to promotion by promotionId
     public function getObjectById($obj,$id)
     {
         
@@ -59,7 +59,7 @@ class VSEventModel extends VSModelBackend
         $list = $this->get(
                     array($this->__objectsFieldPrefix.'object_id'),
                     array(
-                        $this->__objectsFieldPrefix.'event_id'=>$itemId,
+                        $this->__objectsFieldPrefix.'promotion_id'=>$itemId,
                         $this->__objectsFieldPrefix.'object_type'=>$moduleName,
                     ),'',$this->__objectsTableName
                 );
@@ -104,7 +104,7 @@ class VSEventModel extends VSModelBackend
 
         return $itemId;
     }
-    //###########  Add  event_object
+    //###########  Add  promotion_object
     public function addObjects($object, $itemId, $listObject = array())
     {
         if (empty($object) || empty($itemId)) {
@@ -127,7 +127,7 @@ class VSEventModel extends VSModelBackend
 
         // First deleting current relationship
         $deleteSql = 'DELETE FROM `' . $this->__objectsTableName . '` WHERE ' .
-        $this->__objectsFieldPrefix . 'object_type = ? AND ' . $this->__objectsFieldPrefix . 'event_id= ?';
+        $this->__objectsFieldPrefix . 'object_type = ? AND ' . $this->__objectsFieldPrefix . 'promotion_id= ?';
 
         $result = $this->query($deleteSql, array($moduleName, $itemId));
         if ($result === false) {
@@ -140,7 +140,7 @@ class VSEventModel extends VSModelBackend
             // Start building mass insert query
             $data = array(
                 $this->__objectsFieldPrefix . 'object_type' => $moduleName,
-                $this->__objectsFieldPrefix . 'event_id'     => $itemId,
+                $this->__objectsFieldPrefix . 'promotion_id'     => $itemId,
             );
             $arrValues = $arrBind = array();
             foreach ($listObject as $objId) {

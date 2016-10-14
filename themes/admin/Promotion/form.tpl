@@ -11,6 +11,24 @@
     #code-one,#group-code-n{
         display: none;
     }
+    .item-pr{
+        border: 1px solid #bbb;
+        padding:1px;
+        display: inline-block;
+        width: 100%
+    }
+    .item-pr img{
+        display: inline-block;
+        float: left;
+    }
+    .item-pr .intro{
+        display: inline-block;
+        width: calc(100% - 105px);
+        padding-left: 10px;
+    }
+    #showcoden{
+        margin-top: 20px;
+    }
 </style>
 {% endblock %}
 {% block header %}
@@ -44,23 +62,7 @@
                     <div class="form-group col-md-12">
                         <label for="events_intro">{% lang event_intro = 'Giới thiệu ngắn' %}</label>
                         <textarea rows="3" class="form-control" id="articles_intro" name="events_intro" placeholder="">{{ data.getIntro }}</textarea>
-                    </div>
-                    <div class="form-group col-md-12" id="group-code-n">
-                        <a id="chose-product" class="btn btn-primary">{% lang event_select_product ='Chọn sản phẩm' %}</a>
-                        <a id="creatcode-n" class="btn btn-primary">{% lang event_create_code ='Tạo Mã' %}</a>
-                        <div id="showcoden"></div>
-                    </div>
-                    <div id="code-one"><!--code-one-->
-                       <div class="form-group col-md-6">
-                            <label>{% lang event_quantity_code_label ='Nhập số lượng mã khuyến mãi cần tạo'%}</label>
-                            <input type="number"  class="form-control inputSlug" name="events_number_codes" id="events_number_codes" min="1">
-                            <a id="create-code-one" class="btn btn-primary">{% lang event_create_code ='Tạo Mã' %}</a>
-                        </div>
-                        <div class="col-md-12" id="codes-show"></div>
-                        <div class="col-md-12" id="codes-show-edit">
-                            {%if edit%}{% include 'Event/code.tpl' %}{%endif%}
-                        </div>
-                    </div><!--code-one-->
+                    </div>                    
                 </div>
             </div>
             <div class="col-md-3"><!--start day-->
@@ -125,7 +127,24 @@
                         <input type="checkbox" id="articles_status" name="events_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang event_active = 'Kích hoạt' %}
                     </div>
                 </div>
-            </div>            
+            </div>  
+            <div class="clearfix"></div>
+            <div class="form-group col-md-12" id="group-code-n">
+                <a id="chose-product" class="btn btn-primary">{% lang event_select_product ='Chọn sản phẩm' %}</a>
+                <a id="creatcode-n" class="btn btn-primary">{% lang event_create_code ='Tạo Mã' %}</a>
+                <div id="showcoden" class="row"></div>
+            </div>
+            <div id="code-one"><!--code-one-->
+               <div class="form-group col-md-6">
+                    <label>{% lang event_quantity_code_label ='Nhập số lượng mã khuyến mãi cần tạo'%}</label>
+                    <input type="number"  class="form-control inputSlug" name="events_number_codes" id="events_number_codes" min="1">
+                    <a id="create-code-one" class="btn btn-primary">{% lang event_create_code ='Tạo Mã' %}</a>
+                </div>
+                <div class="col-md-12" id="codes-show"></div>
+                <div class="col-md-12" id="codes-show-edit">
+                    {%if edit%}{% include 'Event/code.tpl' %}{%endif%}
+                </div>
+            </div><!--code-one-->
         </div><!-- /.box-body -->
         {% if data.getId %}<input type="hidden" id="articles_id" name="events_id" value="{{ data.getId }}" />{% endif %}
     </div><!-- /.box -->
@@ -242,16 +261,16 @@ function formatProductSelection (product) {
     });
 
     $("#creatcode-n").click(function(){
-        var flag=0;
-        $('#list_products option').each(function() {
-            flag=1;
-        });
-        if(flag==0){
-            alert("{% lang event_not_chose_product='Bạn chưa chọn sản phẩm'%}");
-            return false;
-        }
-        var string='';        
-        $.post("{{ REQUEST.r }}event/creatCodeN", $('#list_products').serialize(),function(data, status){
+        // var flag=0;
+        // $('#list_products option').each(function() {
+        //     flag=1;
+        // });
+        // if(flag==0){
+        //     alert("{% lang event_not_chose_product='Bạn chưa chọn sản phẩm'%}");
+        //     return false;
+        // }
+        // var string='';        
+        $.post("{{ REQUEST.r }}event/creatCodeN", $('#showcoden input').serialize(),function(data, status){
             $("#showcoden").html(data);
         });
     });

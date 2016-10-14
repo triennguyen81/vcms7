@@ -3,7 +3,7 @@
  * Class VSSupportonlineInstall
  */
 
-class VSEventInstall extends VSInstaller implements VSInstallerInterface
+class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
 {
     private static $__instance = null;
 
@@ -47,8 +47,8 @@ class VSEventInstall extends VSInstaller implements VSInstallerInterface
                 ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian bắt đầu')
             ->addColumn('end_day')->setDateTime()->notNull()
                 ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian kết thúc')
-            ->addColumn('type')->setInt(2)->addComment('Loại khuyến mãi')            
-            ->addColumn('value')->setText()->addComment('Giá trị khuyến mãi')            
+            ->addColumn('type')->setInt(2)->addComment('Loại khuyến mãi')
+            ->addColumn('value')->setText()->addComment('Giá trị khuyến mãi')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             //table obj-event
             ->addTable('events_objects')
@@ -57,7 +57,7 @@ class VSEventInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến event')
             ->addIndex(array('event_id', 'object_type', 'object_id'))->unique()
             ->addForeignKey('event_id', 'id', 'events')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            //table code 
+            //table code
             ->addTable('codes')
             ->setPrimaryKey('id')->setInt(11)->unsigned()
             ->addColumn('title')->setVarchar(128)->addComment('Mã khuyến mãi')
@@ -70,7 +70,7 @@ class VSEventInstall extends VSInstaller implements VSInstallerInterface
             ->addForeignKey('code_id', 'id', 'codes')->fkDelete('CASCADE')->fkUpdate('CASCADE');
 
         parent::_init();
-      
+
     }
     public function createData()
     {
