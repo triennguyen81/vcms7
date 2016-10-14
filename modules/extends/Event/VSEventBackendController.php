@@ -114,13 +114,13 @@ class VSEventBackendController extends VSControllerBackend
                     }
                     $this->model->addObjects('code', $eventId, $codeIds);
                 }
-                if(VSSession::get('codesEventN')){
-                    foreach (VSSession::get('codesEventN') as $key => $value) {
-                        $dataCode['codes_title']=$value;
-                        $idCode=$this->modelCode->add($dataCode);
-                        $this->model->addCodesObjects('product', $idCode, $key);
-                    }                    
-                }
+                // if(VSSession::get('codesEventN')){
+                //     foreach (VSSession::get('codesEventN') as $key => $value) {
+                //         $dataCode['codes_title']=$value;
+                //         $idCode=$this->modelCode->add($dataCode);
+                //         $this->model->addCodesObjects('product', $idCode, $key);
+                //     }                    
+                // }
             }
 
             $msg = $this->lang->t('event_add_success', "Thêm sự kiện mới thành công!");
@@ -244,6 +244,11 @@ class VSEventBackendController extends VSControllerBackend
 
     }
     public function postCreatCodeN(){
+
+        echo "<pre>";
+        print_r($this->request->post());
+        echo "</pre>";
+        exit;
         $listId=$this->request->post()['list_products'];
         $codes=array();
         $listProduct=array();
@@ -259,6 +264,13 @@ class VSEventBackendController extends VSControllerBackend
             'codes'       => $codes,
             'listProduct'       => $listProduct,
         ));
-
+    }
+    public function getItemProduct(){
+       $item=$this->modelProduct->getItem(VSRequest::vs(2));
+       $file=reset($this->modelFile->getRepresentative('product', array($item->getId())));
+       $html=$this->view->render('Event/itemproduct',array(
+            'item'       => $item,
+            'file'       => $file
+        ));
     }
 }
