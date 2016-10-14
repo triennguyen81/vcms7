@@ -362,13 +362,13 @@ class VSProductBackendController extends VSControllerBackend
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         $this->__editInitAttribute($product);
-        $attributeModel      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-        $groupSelected       = $attributeGroupModel->getByObject($this, $product->getId());
-
-        if ($groupSelected instanceof VSEntity) {
-            $this->view->addGlobal('selectedGroupId', $groupSelected->getId());
-        }
+        // $attributeModel      = VSModel::getInstance()->load('Attribute');
+        // $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+        // $groupSelected       = $attributeGroupModel->getByObject($this, $product->getId());
+        //
+        // if ($groupSelected instanceof VSEntity) {
+        //     $this->view->addGlobal('selectedGroupId', $groupSelected->getId());
+        // }
 
         if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
             $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
