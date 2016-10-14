@@ -1,0 +1,98 @@
+<?php
+/**
+ * Class VSAttributeGroupModel
+ * @category Module
+ * @package Attribute
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @author asmking <nguyen.nd@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+class VSAttributeGroupPublicModel extends VSModelPublic
+{
+    protected $_tableName   = TABLE_PREFIX . 'attribute_groups';
+    protected $_primaryKey  = 'attribute_groups_id';
+    protected $_fieldPrefix = 'attribute_groups_';
+
+    protected $_tableAttributeGroup   = TABLE_PREFIX . 'attributes_groups';
+    protected $_attributeGroupPrefix = 'attributes_groups_';
+
+    protected $_tableObject   = TABLE_PREFIX . 'attribute_groups_objects';
+    protected $_objectPrefix = 'attribute_groups_objects_';
+
+    /**
+     * Store loaded group by keys.
+     * @var array
+     */
+    private $__keys = array();
+
+    /**
+     * Store retrieved attribute group already loaded for object.
+     * @var array
+     */
+    private $__objects = array();
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this, 'VSAttributeGroupEntity');
+    }
+
+    /**
+     * Get list of object id by attribute id.
+     * @param  integer $attributeId - Attribute id.
+     * @param  mixed  $object      - String object name or instance of object.
+     * @param  string  $value       - Value to filter.
+     * @return array               - List of object id.
+     */
+    public function getObjectIdsById($groupId = 0, $object = null, $limit = 12) {
+        if(empty($groupId) || empty($object)) return array();
+
+        $groupId = intval($groupId);
+
+        $elms['columns'] = array($this->_objectPrefix.'object_id');
+        $elms['pagesize'] = $limit;
+
+        $moduleName = VSModule::parseModuleName($object);
+        $elms['where'] = array(
+            $this->_objectPrefix.'group_id' => $groupId,
+            $this->_objectPrefix.'object_type' => $moduleName
+        );
+
+        $elms['order'] = $this->_objectPrefix.'object_id DESC';
+        $elms['table'] = $this->_tableObject;
+
+        $data = $this->getPaging($elms);
+
+        $ids = array();
+        foreach($data as $row) {
+            $ids[] = $row[$this->_objectPrefix.'object_id'];
+        }
+
+        return $ids;
+    }
+
+    public function getByKey($key = '')
+    {
+        if (empty($key)) {
+            return false;
+        }
+
+        if(isset($this->__keys[$key])) return $this->__keys[$key];
+
+        $result = $this->first(array(),
+            array(
+                $this->_fieldPrefix . 'key'    => $key,
+                $this->_fieldPrefix . 'status' => 1,
+            )
+        );
+
+        if ($result) {
+            $item = clone $this->_entity->init($result);
+            $this->__keys[$item->getKey()] = $this->_items[$item->getId()] = $item;
+            return $item;
+        }
+
+        return false;
+    }
+}

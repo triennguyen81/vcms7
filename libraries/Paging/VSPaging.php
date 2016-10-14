@@ -85,6 +85,8 @@ class VSPaging extends VSModelBackend {
     }
 
     public static function build($totalRow=0, $pageSize=0) {
+		self::$__pagingElements = array();
+		
         // Make sure value is int value or implicit action
         $totalRow = intval($totalRow);
         $pageSize = intval($pageSize);

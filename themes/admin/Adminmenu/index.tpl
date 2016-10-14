@@ -144,7 +144,7 @@
 <!-- Bootstrap-Iconpicker -->
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
 <script type="text/javascript">
-checkAll();
+initCheckAll();
 
 $('#admin_menus_icon').iconpicker('setIcon', '{{ menudata.admin_menus_icon }}');
 </script>

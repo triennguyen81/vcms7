@@ -94,7 +94,7 @@
                                 <input checked type="radio" name="articles_publish" value="0" />
                                 {% if not edit %}{% lang article_publish_immediately = "Ngay lập tức" %}
                                 {% else %}
-                                {{ data.publishedTime }}
+                                {{ data.getPublishedAt|date('d/m/Y H:i:s') }}
                                 {% endif %}
                             </label>
                         </div>

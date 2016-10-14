@@ -4,7 +4,7 @@
         <div class="box box-info">
             <div class="box-header with-border">
                 <i data-widget="collapse" class="text-light-blue fa fa-chevron-circle-down"></i>
-                <h3 class="box-title">{% lang product_new_option = "Tuỳ chọn mới" %}</h3>
+                <h3 class="box-title">{% lang product_new_option = "{% lang product_new_option = "Tuỳ chọn mới" %}" %}</h3>
             </div>
             <div class="box-body option-content">
                 <div class="form-group col-md-4">

@@ -161,7 +161,7 @@ $(document).ready(function() {
 <script type="text/javascript">
     // Make sku auto input
     var triggerSkuInput = false;
-    $('#products_title').keydown(function(){
+    $('#products_title').change(function(){
         if(triggerSkuInput === false) {
             $('#products_sku').val($(this).val());
         }

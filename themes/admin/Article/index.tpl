@@ -110,7 +110,7 @@
                             </td>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
-                            <td>{{ row.publishedTime }}</td>
+                            <td>{{ row.getPublishedAt|date('d/m/Y H:i:s') }}</td>
                         {% endif %}
                         {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                         <td>

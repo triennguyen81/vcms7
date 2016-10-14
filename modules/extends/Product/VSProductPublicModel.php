@@ -47,18 +47,30 @@ class VSProductPublicModel extends VSModelPublic
         parent::__construct();
 
         $this->_entity      = VSEntity::getInstance()->load($this);
-        $this->__labelModel = VSModel::getInstance()->load('Label');
     }
 
-    private function __addLabels($itemId, $labelIds)
-    {
-        try {
-            $this->__labelModel->setNoCommit();
-            $this->__labelModel->addLabels($this, $itemId, $labelIds);
-        } catch (VSException $e) {
-            $this->back();
-            throw $e;
+    public function getMinPriceOfAttributeItem($attributeId = 0, $attributeItemIds = array()) {
+        if(empty($attributeId) || empty($attributeItemIds)) return array();
+
+        $attributeObjectPrefix = 'attributes_objects_';
+
+        $sql = "SELECT ap.".$attributeObjectPrefix."value AS item_id, MIN(ap.products_price) AS min_price FROM ".
+                "(SELECT ao.attributes_objects_value,p.products_price FROM ".$this->_tableName." p ".
+                    "LEFT JOIN ".TABLE_PREFIX."attributes_objects ao ".
+                    "ON p.".$this->_primaryKey."=ao.".$attributeObjectPrefix."object_id ".
+                    "WHERE ao.".$attributeObjectPrefix."object_type='Product' ".
+                    "AND ao.".$attributeObjectPrefix."value IN(".VSString::implode(",",$attributeItemIds).") ".
+                    "AND ao.".$attributeObjectPrefix."attribute_id=".intval($attributeId)." ".
+                ") ap ".
+                "GROUP BY ap.".$attributeObjectPrefix."value";
+
+        $data = $this->query($sql);
+        $result = array();
+        foreach($data as $row) {
+            $result[$row['item_id']] = $row['min_price'];
         }
+
+        return $result;
     }
 
     private function __getJoinOnObjects()
@@ -66,29 +78,9 @@ class VSProductPublicModel extends VSModelPublic
         return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . 'product_id';
     }
 
-    public function countByLabel($labelId)
-    {
-        $listLabel = $this->__labelModel->getObjectIds($this, array($labelId));
-
-        if (empty($listLabel)) {
-            return 0;
-        }
-
-        $sql = "SELECT count({$this->_primaryKey}) as total FROM {$this->_tableName} " .
-        "WHERE {$this->_primaryKey} IN (" . implode(',', $listLabel) . ') ';
-
-        $result = $this->query($sql);
-
-        return $result[0]['total'];
-    }
-
     public function getByFilter($dataFilter = array())
     {
         $arrWhere = array();
-
-        if (isset($dataFilter['label']) && !empty($dataFilter['label']) && is_array($dataFilter['label'])) {
-            $listProductIds = $this->__labelModel->getObjectIds('Product', $dataFilter['label']);
-        }
 
         if (isset($dataFilter['category']) && !empty($dataFilter['category']) && is_array($dataFilter['category'])) {
             $arrWhere[] = 'co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $dataFilter['category']) . ')';
@@ -99,36 +91,6 @@ class VSProductPublicModel extends VSModelPublic
         'ON co.' . $this->_coPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
         'AND co.' . $this->_coPrefix . 'object_type = ' . $this->doQuote('Product') . ' ' .
         'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ')';
-    }
-
-    /**
-     * get products by label
-     * @param  integer  $labelId label id
-     * @param  integer $limit   limit product will return
-     * @return array array of object product entity
-     */
-    public function getByLabel($labelId, $limit = 8)
-    {
-        $listLabel = $this->__labelModel->getObjectIds($this, array($labelId));
-
-        if (empty($listLabel)) {
-            return array();
-        }
-
-        $sqlString = 'SELECT * FROM ' . $this->_tableName . ' AS co ' .
-        'WHERE co.' . $this->_fieldPrefix . 'id IN (' . implode(',', $listLabel) . ') ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order,' . $this->_primaryKey . ' DESC LIMIT 0, ' . $limit;
-
-        $list = $this->query($sqlString);
-        $data = array();
-
-        foreach ($list as $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->_items[$item->getId()] = $item;
-            $data[$item->getId()]         = $item;
-        }
-
-        return $data;
     }
 
     public function getByObject($object, $itemId)
@@ -440,14 +402,6 @@ class VSProductPublicModel extends VSModelPublic
         foreach ($list as $k => $v) {
             $item                 = clone $this->_entity->init($v);
             $data[$item->getId()] = $this->_items[$item->getId()] = $item;
-        }
-
-        // Add labels in list product return
-        $labels = $this->__labelModel->getByListObject($this, array_keys($data));
-        foreach ($data as $k => $v) {
-            if (isset($labels[$k])) {
-                $v->addLabels($labels[$k]);
-            }
         }
 
         // Load categories in list product return

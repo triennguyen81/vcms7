@@ -60,7 +60,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự thuộc tính, sắp xếp theo thứ tự giảm dần')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText()
-            ->addIndex('key')->unique()
+            ->addIndex('key')
         /**
          * Table store option or value of an attribute.
          */

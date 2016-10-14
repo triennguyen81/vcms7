@@ -37,6 +37,10 @@ class VSProductModel extends VSModelBackend
         return self::$__instance;
     }
 
+    /**
+     * Remove a product. Override method of parent.
+     * @param  integer $id - Product id.
+     */
     public function remove($id=0) {
         if(empty($id))
             throw new VSException(__METHOD__." - Id is empty to remove product");
@@ -46,7 +50,7 @@ class VSProductModel extends VSModelBackend
 
         parent::remove($id);
         // Delete related products
-        $this->deleteObject('Product', $id);
+        $this->removeObject('Product', $id);
         // Delete attributes
         if(VSModule::checkInstall("Attribute")) {
             $modelAttribute = VSModel::getInstance()->load('Attribute');
@@ -308,8 +312,6 @@ class VSProductModel extends VSModelBackend
         $this->start();
         parent::setNoCommit();
 
-        $product = $this->getItem($id);
-
         $data[$this->_fieldPrefix.'sku'] = $this->__validateSku($data[$this->_fieldPrefix.'sku'],$id);
         parent::edit($id, $data);
 
@@ -327,7 +329,7 @@ class VSProductModel extends VSModelBackend
     }
 
     /**
-     * Delete all related products of an object.
+     * Delete related products with specified list of id of an object.
      * @param  mixed  $object     - String of object name or instance of object.
      * @param  integer $objectId   - Id of object.
      * @param  array   $productIds - List of product id to delete.
@@ -358,42 +360,15 @@ class VSProductModel extends VSModelBackend
     }
 
     /**
-     * Delete related products of an object.
+     * Delete an object that have related products.
      * @param  mixed $object         - String of object name or object instance.
      * @param  integer $objectId       - Id of object.
      * @param  array  $productIds - Id of products.
      * @return boolean                - Deleting result.
      */
-    public function deleteObject($object, $objectId, $productIds = array())
+    public function removeObject($object = null, $objectId = 0)
     {
-        if (empty($object) || empty($objectId)) {
-            throw new VSException(__METHOD__." - Object or object id is empty");
-        }
-
-        $moduleName = VSModule::parseModuleName($object);
-        $objectId     = intval($objectId);
-
-        // Beginning transaction
-        $this->start();
-
-        $sql = "DELETE FROM ".$this->__tableObject." ".
-        "WHERE ".$this->__objectPrefix . "object_type=? " .
-        "AND ". $this->__objectPrefix . "object_id=?";
-        if(!empty($productIds)) {
-            $sql .= $this->__objectPrefix."product_id IN(".VSString::implode(',', $productIds).")";
-        }
-
-        $result = $this->query($sql, array($moduleName, $objectId));
-        if ($result === false) {
-            $this->back();
-            throw new VSException(__METHOD__." - Delete related products error. SQL: ".$sql);
-        }
-
-        // End transaction
-        if($this->_noCommit === false)
-            $this->end();
-
-        return true;
+        $this->deleteRelated($object, $objectId);
     }
 
     /**

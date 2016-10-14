@@ -174,12 +174,16 @@ class VSAttributeBackendController extends VSControllerBackend
         // Make select group while adding attribute, easier for users
         $groups = $this->modelGroup->getAll();
 
+        $listFiles = $this->modelFile->getDataByListIds('Attribute', $attribute->getId());
+
         $this->view->addNav($this->lang->t('attribute_create_title', 'Sửa thuộc tính') . ' ' . $attribute->getTitle());
         $this->view->renderWithFile('Attribute/form', array(
             'attribute' => $attribute,
             'listType'  => $this->model->getTypes(),
             'items'      => $this->modelItem->getByAttributeId($attribute->getId()),
             'groups'    => $groups,
+            'listFiles' => $listFiles,
+            'showFileResponsive' => true
         ), $attribute->getId());
     }
 
@@ -345,22 +349,22 @@ class VSAttributeBackendController extends VSControllerBackend
         ));
     }
 
-    public function postSelectGroup()
-    {
-        $moduleName = VSRequest::vs(2);
-        $this->__validateModule($moduleName);
-
-        try {
-            $groupSelected = $this->modelGroup->getItem(intval(VSRequest::post('attribute_group')));
-        } catch (VSException $e) {
-            VSDebug::logError($e->message());
-            $this->setErrors($this->lang->t('attribute_select_group_empty', 'Chưa có nhóm thuộc tính nào được chọn.'));
-            VSRedirect::to(VSRequest::vs());
-        }
-
-        VSSessionFlash::set("{$moduleName}_attribute_group_selected", $groupSelected->getId());
-        VSRedirect::to(str_replace('attribute/selectgroup/', '', VSRequest::vs()));
-    }
+    // public function postSelectGroup()
+    // {
+    //     $moduleName = VSRequest::vs(2);
+    //     $this->__validateModule($moduleName);
+    //
+    //     try {
+    //         $groupSelected = $this->modelGroup->getItem(intval(VSRequest::post('attribute_group')));
+    //     } catch (VSException $e) {
+    //         VSDebug::logError($e->message());
+    //         $this->setErrors($this->lang->t('attribute_select_group_empty', 'Chưa có nhóm thuộc tính nào được chọn.'));
+    //         VSRedirect::to(VSRequest::vs());
+    //     }
+    //
+    //     VSSessionFlash::set("{$moduleName}_attribute_group_selected", $groupSelected->getId());
+    //     VSRedirect::to(str_replace('attribute/selectgroup/', '', VSRequest::vs()));
+    // }
 
     public function postRemoveModule() {
         $groupId = $this->request->get('groupId');

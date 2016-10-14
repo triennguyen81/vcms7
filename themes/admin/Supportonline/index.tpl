@@ -85,6 +85,6 @@ $('#frm-support').modal('show');
 </script>
 {% endif %}
 <script type="text/javascript">
-checkAll();
+initCheckAll();
 </script>
 {% endblock %}

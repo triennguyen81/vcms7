@@ -47,7 +47,7 @@ class VSArticleModel extends VSModelBackend
 
         parent::edit($itemId, $data);
 
-        $this->__addTags($itemId, $data[$this->_fieldPrefix . 'tags']);
+        if(isset($data[$this->_fieldPrefix . 'tags'])) $this->__addTags($itemId, $data[$this->_fieldPrefix . 'tags']);
         $this->__updateData($itemId, $data);
 
         $this->end();

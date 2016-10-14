@@ -6,6 +6,7 @@
     border: 1px solid #ccc;
     padding: 5px;
     margin-left: 10px;
+    margin-bottom: 10px;
     background: #f1f1f1;
 }
 </style>

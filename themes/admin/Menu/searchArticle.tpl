@@ -11,5 +11,5 @@ jQuery(function ($) {
         radioClass: 'iradio_minimal-blue'
     });
 });
-checkAll('chksAllArt','chksIdArt');
+initCheckAll('chksAllArt','chksIdArt');
 </script>

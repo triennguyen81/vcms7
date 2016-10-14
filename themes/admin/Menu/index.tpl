@@ -61,9 +61,9 @@
         </div>
         <div class="box-body">
             <div class="box-group" id="accordion">
-                {% include 'Menu/frm_customlink.tpl' %}
-                {% include 'Menu/frm_article.tpl' %}
-                {% include 'Menu/frm_categories.tpl' %}
+                {% include 'Menu/form.customlink.tpl' %}
+                {% include 'Menu/form.article.tpl' %}
+                {% include 'Menu/form.categories.tpl' %}
             </div>
         </div>
     </div>
@@ -166,57 +166,53 @@ function editItem(obj) {
 }
 </script>
 <script type="text/javascript">
-checkAll('chkAllCat','chkIdCat');
-checkAll('chkAllArt','chkIdArt');
+initCheckAll('chkAllCat','chkIdCat');
+initCheckAll('chkAllArt','chkIdArt');
 
-jQuery(function ($) {
-    $(document).ready(function() {
-        // Custom link validate
-        $("#frm-customlink").validate({
-            rules: {
-                menus_title: {
-                    required: true
-                },
-                menus_custom_links_url: {
-                    required: true
-                }
-            }
-        });
-        // Get module categories
-        $("#module-category").change(function() {
-            blockPage();
+// Custom link validate
+$("#frm-customlink").validate({
+    rules: {
+        menus_title: {
+            required: true
+        },
+        menus_custom_links_url: {
+            required: true
+        }
+    }
+});
+// Get module categories
+$("#module-category").change(function() {
+    blockPage();
 
-            var key = $(this).val();
-            var url = '{{ MODULE_URL }}category';
+    var key = $(this).val();
+    var url = '{{ MODULE_URL }}category';
 
-            $.get(url,{ key: key })
-            .done(function(data) {
-                $("#categories").html(data);
-            })
-            .fail(function( jqXHR, textStatus ) {
-                notie.alert(3, "Request failed: " + textStatus,3 );
-            });
-
-            unBlockPage();
-        });
-        // Search article
-        $('#article-search').click(function() {
-            blockPage();
-
-            var keywords = $('#article-keywords').val();
-            var url = '{{ MODULE_URL }}searcharticle';
-
-            $.post(url,{ keywords: keywords })
-            .done(function(data) {
-                $("#article-result").html(data);
-            })
-            .fail(function( jqXHR, textStatus ) {
-                notie.alert(3, "Request failed: " + textStatus,3 );
-            });
-
-            unBlockPage();
-        });
+    $.get(url,{ key: key })
+    .done(function(data) {
+        $("#categories").html(data);
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
     });
+
+    unBlockPage();
+});
+// Search article
+$('#article-search').click(function() {
+    blockPage();
+
+    var keywords = $('#article-keywords').val();
+    var url = '{{ MODULE_URL }}searcharticle';
+
+    $.post(url,{ keywords: keywords })
+    .done(function(data) {
+        $("#article-result").html(data);
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+
+    unBlockPage();
 });
 </script>
 {% endblock custom_js %}

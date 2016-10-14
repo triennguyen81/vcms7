@@ -72,6 +72,25 @@ class VSProductPublicController extends VSControllerPublic
         ));
     }
 
+    /**
+     * View list categories of an category
+     */
+    public function categories() {
+        $id = intval($this->request->vs(2));
+
+        if(empty($id)) $parentCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+        else $parentCategory = $this->modelCategory->getItem($id);
+
+        $categories = $this->modelCategory->getChildren($parentCategory->getId());
+        $categoryImgs = $this->modelFile->getRepresentative('Category', VSArray::keys($categories));
+
+        $this->view->make(array(
+            'parentCategory' => $parentCategory,
+            'categories' => $categories,
+            'categoryImgs' => $categoryImgs
+        ));
+    }
+
     public function category()
     {
         $id = intval($this->request->vs(2));
@@ -82,40 +101,41 @@ class VSProductPublicController extends VSControllerPublic
             $this->error404();
         }
 
-        if (VSModule::checkInstall('Attribute')) {
-            if ($groupSelected = $this->modelAttributeGroup->getByObject($this->modelCategory, $category->getId())) {
-                $this->view->addGlobal('productAttributes', $this->modelAttribute->getByGroupId($groupSelected->getId(), false));
-            }
-        }
-
-        $catePath = $this->modelCategory->getPath($id);
+        // $catePath = $this->modelCategory->getPath($id);
 
         // $this->view->setTitleTag($category->getTitleTag() . $this->lang->t('global_title_tag_suffix', ' | Vina Rèm'));
         // $this->view->setMetaDescription($category->getDescription());
         // $this->view->setMetaKeyword($category->getKeyword());
 
-        if (count($catePath) > 1) {
-            array_shift($catePath);
-            array_pop($catePath);
-        }
+        // if (count($catePath) > 1) {
+        //     array_shift($catePath);
+        //     array_pop($catePath);
+        // }
+        //
+        // foreach ($catePath as $c) {
+        //     $this->view->addNav($c->getTitle(), $c->getPath());
+        // }
 
-        foreach ($catePath as $c) {
-            $this->view->addNav($c->getTitle(), $c->getPath());
-        }
+        // if ($category->isLeaf()) {
+        $products    = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_category_limit', 24));
+        $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
+        // } else {
+        //     $listCateDescendantIds = $this->modelCategory->getDescendantIds($id);
+        //     $listProducts          = $this->model->getByCategory($listCateDescendantIds, VSSetting::s(VSRequest::vs(0) . '_category_limit', 24));
+        //     $listProductImgs       = VSFile::getInstance()->getRepresentative('Product', array_keys($listProducts));
+        // }
 
-        if ($category->isLeaf()) {
-            $listProducts    = $this->model->getByCategory(array($id), VSSetting::s(VSRequest::vs(0) . '_category_limit', 24));
-            $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProducts));
-        } else {
-            $listCateDescendantIds = $this->modelCategory->getDescendantIds($id);
-            $listProducts          = $this->model->getByCategory($listCateDescendantIds, VSSetting::s(VSRequest::vs(0) . '_category_limit', 24));
-            $listProductImgs       = VSFile::getInstance()->getRepresentative('Product', array_keys($listProducts));
+        if (VSModule::checkInstall('Attribute')) {
+            $this->modelAttribute->loadForObjects($products);
+            // if ($groupSelected = $this->modelAttributeGroup->getByObject($this->modelCategory, $category->getId())) {
+            //     $this->view->addGlobal('productAttributes', $this->modelAttribute->getByGroupId($groupSelected->getId(), false));
+            // }
         }
 
         $this->view->make(array(
-            'listProducts'    => $listProducts,
+            'products'    => $products,
             'productCategory' => $category,
-            'listProductImgs' => $listProductImgs,
+            'productImgs' => $productImgs,
             'paging'          => $this->model->getPagingElements(),
         ));
     }
@@ -184,6 +204,9 @@ class VSProductPublicController extends VSControllerPublic
         ));
     }
 
+    /**
+     * Add favorite product.
+     */
     public function addObject()
     {
         $moduleName = VSModule::parse(VSRequest::vs(2));
@@ -396,34 +419,129 @@ class VSProductPublicController extends VSControllerPublic
         ));
     }
 
+    public function attributeGroup() {
+        if (!VSModule::checkInstall('Attribute')) {
+            VSRedirect::to('product');
+        }
+
+        $attributeGroupValue = $this->request->vs(2);
+
+        try {
+            if (is_numeric($attributeGroupValue)) {
+                $attributeSetId = $attributeGroupValue;
+            } elseif (!($attributeSetId = $this->modelAttributeGroup->getByKey($attributeGroupValue)->getId())) {
+                throw new VSExcepion("Attribute group key not exist");
+            }
+
+            $productIds = $this->modelAttributeGroup->getObjectIdsById($attributeSetId,$this);
+            $products = $this->model->getByIds($productIds);
+            $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($products));
+
+            $this->view->render('Product/attribute.group',array(
+                'products' => $products,
+                'productImgs' => $productImgs
+            ));
+        }
+        catch(VSException $e) {
+            VSRedirect::to('product');
+        }
+
+    }
+
+    public function attributeItems() {
+        if (!VSModule::checkInstall('Attribute')) {
+            VSRedirect::to('product');
+        }
+
+        $attributeValue = $this->request->vs(2);
+        $path = $this->request->vs(0)."/attributeitems/".$attributeValue."/";
+        $filterPath = VSString::replace($this->request->vs(),$path);
+
+        if (is_numeric($attributeValue)) {
+            $attributeId = $attributeValue;
+        } elseif (!($attributeId = $this->modelAttribute->getByKey($attributeValue)->getId())) {
+            VSDebug::logError('attribute key not exist');
+            VSRedirect::to('product');
+        }
+
+        $attributeItems = $this->modelAttributeItem->getByAttributeId($attributeId,"title");
+        $topItems =  $this->modelAttributeItem->getByAttributeId($attributeId,"order DESC",VSSetting::s('product_attribute_top_limit',20));
+
+        // $listProduct     = $this->model->getByIds($productIds, VSSetting::s(VSRequest::vs(0) . '_attribute_pagesize', 16));
+        // $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
+
+        $this->view->render('Product/attribute.items',array(
+            'attributeItems'     => $attributeItems,
+            'topItems'        => $topItems,
+            'attributeValue'  => $attributeValue,
+            'filterPath'    => $filterPath
+            // 'listProductImgs' => $listProductImgs,
+            // 'paging'          => $this->model->getPagingElements(),
+        ));
+    }
+
     public function attribute()
     {
         if (!VSModule::checkInstall('Attribute')) {
             VSRedirect::to('product');
         }
 
-        $attribute = VSRequest::vs(2);
+        $attributeParam = VSRequest::vs(2);
+        $attributeValue = VSRequest::vs(3);
 
-        if (is_numeric($attribute)) {
-            $productAttribute = $this->modelAttribute->getItem(intval($attribute));
-        } elseif (!($productAttribute = $this->modelAttribute->getByKey($attribute))) {
+        if (is_numeric($attributeParam)) {
+            $attributeId = $attributeParam;
+        } elseif (!($attributeId = $this->modelAttribute->getByKey($attributeParam)->getId())) {
             VSDebug::logError('attribute key not exist');
             VSRedirect::to('product');
         }
 
-        if (!($attributeItem = $this->modelAttributeItem->getItem(intval(VSRequest::vs(3))))) {
-            VSDebug::logError('attribute item id not exist');
+        $productIds      = $this->modelAttribute->getObjectIdsById($attributeId,$this,$attributeValue);
+        $products     = $this->model->getByIds($productIds, VSSetting::s(VSRequest::vs(0) . '_attribute_pagesize', 16));
+        $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($products));
+
+        $this->modelAttribute->loadForObjects($products);
+
+        $this->view->make(array(
+            'products'     => $products,
+            'productImgs' => $productImgs,
+            'paging'          => $this->model->getPagingElements(),
+        ));
+    }
+
+    public function attributeitem()
+    {
+        if (!VSModule::checkInstall('Attribute')) {
             VSRedirect::to('product');
         }
 
-        $productIds      = $this->modelAttributeItem->getObjectIdByIds($this, array($attributeItem->getId()));
-        $listProduct     = $this->model->getByIds($productIds, VSSetting::s(VSRequest::vs(0) . '_attribute_pagesize', 16));
-        $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
+        $id = $this->request->vs(2);
+        $groupValue = $this->request->vs(3);
 
-        $this->view->make(array(
-            'listProduct'     => $listProduct,
-            'listProductImgs' => $listProductImgs,
-            'paging'          => $this->model->getPagingElements(),
-        ));
+        try {
+            $item = $this->modelAttributeItem->getItem($id);
+
+            if(!empty($groupValue)) {
+                if(is_numeric($groupValue)) $groupId = intval($groupValue);
+                elseif($group = $this->modelAttributeGroup->getByKey($groupValue)) {
+                    $groupId = $group->getId();
+                }
+            }
+
+            if(empty($groupId)) $productIds      = $this->modelAttribute->getObjectIdsById($item->getAttributeId(),$this,$item->getId());
+            else $productIds = $this->modelAttribute->getObjectIdsByGroupId($groupId,$id,VSSetting::s($this->request->vs(0)."_attributeitem_limit",12));
+
+            $products     = $this->model->getByIds($productIds);
+            $productImgs = $this->modelFile->getRepresentative('Product', array_keys($products));
+
+            $this->view->render('Product/attribute.item', array(
+                'products'     => $products,
+                'productImgs' => $productImgs,
+                'paging'          => $this->modelAttribute->getPagingElements(),
+            ));
+        }
+        catch(VSException $e) {
+            VSRedirect::to('product');
+        }
     }
 }

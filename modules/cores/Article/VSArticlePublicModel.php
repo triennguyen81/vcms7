@@ -114,7 +114,7 @@ class VSArticlePublicModel extends VSModelPublic
         $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' .
         $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) .
         ' AND ' . $this->_fieldPrefix . 'status = 1' .
-        ' AND ' . $this->_fieldPrefix . 'published_at < ' . $this->doQuote(date('Y-m-d H:i:s'));
+        ' AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s'));
 
         if (!empty($this->__virtualFilters)) {
             $sql .= ' AND ' . $this->_fieldPrefix . 'virtual IN (' . VSString::implode(',', $this->__virtualFilters, "'%s'") . ')';
@@ -168,6 +168,7 @@ class VSArticlePublicModel extends VSModelPublic
         'ON co.' . $this->_coPrefix . 'item_id = a.' . $this->_primaryKey . ' ' .
         'AND co.' . $this->_coPrefix . 'object_type = ' . $this->doQuote('Article') . ' ' .
         'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ') ' .
+        'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s')).' '.
         'AND ' . $this->_fieldPrefix . 'status = 1';
 
         if (!empty($ignoreId)) {

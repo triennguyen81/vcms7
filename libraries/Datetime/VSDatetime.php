@@ -162,6 +162,10 @@ class VSDatetime extends DateTime
         return $inputDate;
     }
 
+    public function toDateTimeString() {
+        return $this->format('Y-m-d H:i:s');
+    }
+
     /**
      * Get date time string with format yyyy-mm-dd H:i:s (standard date format of database)
      * @param $format (string) - a format to create from format of DateTime

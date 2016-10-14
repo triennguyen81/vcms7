@@ -21,6 +21,8 @@ class VSAttributePublicModel extends VSModelPublic
     protected $_fieldPrefix = 'attributes_';
     private $__objects = array();
 
+    private $__keys = array();
+
     /**
      * List of attributes value to filter.
      * @var array
@@ -57,7 +59,7 @@ class VSAttributePublicModel extends VSModelPublic
         if(empty($object)) return array();
 
         $moduleName = VSModule::parseModuleName($object);
-        if(isset($this->__objects[$moduleName])) return $this->__object[$moduleName];
+        if(isset($this->__objects[$moduleName])) return $this->__objects[$moduleName];
 
         $sql = "SELECT a.* FROM ".$this->_tableName." a ".
             "WHERE ".$this->_primaryKey." IN (".
@@ -122,10 +124,60 @@ class VSAttributePublicModel extends VSModelPublic
     }
 
     /**
+     * Get object ids by group id.
+     * @param  integer $groupId - Group id.
+     * @param  integer $value   - Item value.
+     * @param  integer $limit   - Size for pagination.
+     * @return array           - List of ids.
+     */
+    public function getObjectIdsByGroupId($groupId = 0, $value = 0, $limit = 12) {
+        $sql = "SELECT go.".$this->_groupObjectPrefix."object_id as id FROM ".$this->_tableGroupObject." go ".
+            "LEFT JOIN ".$this->_tableObject." ao ON ao.".$this->_objectPrefix."object_id=go.".$this->_groupObjectPrefix."object_id ".
+            "WHERE go.".$this->_groupObjectPrefix."group_id=".intval($groupId)." ".
+            "AND ao.".$this->_objectPrefix."value=".$this->doQuote($value);
+
+        $data = $this->getPagingByCustomSQL($sql, $limit);
+
+        $ids = array();
+        foreach($data as $row) {
+            $ids[] = $row['id'];
+        }
+
+        return  $ids;
+    }
+
+    /**
+     * Get list of object id by attribute id.
+     * @param  integer $attributeId - Attribute id.
+     * @param  mixed  $object      - String object name or instance of object.
+     * @param  string  $value       - Value to filter.
+     * @return array               - List of object id.
+     */
+    public function getObjectIdsById($attributeId = 0, $object = null, $value = "") {
+        if(empty($attributeId) || empty($object)) return array();
+
+        $moduleName = VSModule::parseModuleName($object);
+        $conditions = array(
+            $this->_objectPrefix.'attribute_id' => $attributeId,
+            $this->_objectPrefix.'object_type' => $moduleName
+        );
+
+        if(!empty($value)) $conditions[$this->_objectPrefix.'value'] = $value;
+
+        $data = $this->get(array($this->_objectPrefix.'object_id'),$conditions,'',$this->_tableObject);
+
+        $ids = array();
+        foreach($data as $row) {
+            $ids[] = $row[$this->_objectPrefix.'object_id'];
+        }
+
+        return $ids;
+    }
+
+    /**
      * Get list ids with specified object type.
      * @param  mixed $object - Instance of object or string of object type.
      * @return array         - List of ids.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function getObjectIds($object = '')
     {
@@ -140,21 +192,21 @@ class VSAttributePublicModel extends VSModelPublic
         }
 
         $moduleName = VSModule::parseModuleName($object);
-        $sql        = "SELECT tblSet." . $this->_valueObjectFieldPrefix . "object_id AS id FROM (" .
-        "SELECT * FROM " . $this->_tableValueObject .
-        " WHERE " . $this->_valueObjectFieldPrefix . "attribute_id IN(" . implode(",", array_keys($attributes)) . ")" .
-        " AND " . $this->_valueObjectFieldPrefix . "object_type=" . $this->doQuote($moduleName) .
-        ") AS tblSet WHERE " . $this->_valueObjectFieldPrefix . "value IN(" . VSString::implode(",", $this->__filters, "'%s'") . ")";
+        $sql        = "SELECT tblSet." . $this->_objectPrefix . "object_id AS id FROM (" .
+        "SELECT * FROM " . $this->_tableObject .
+        " WHERE " . $this->_objectPrefix . "attribute_id IN(" . implode(",", array_keys($attributes)) . ")" .
+        " AND " . $this->_objectPrefix . "object_type=" . $this->doQuote($moduleName) .
+        ") AS tblSet WHERE " . $this->_objectPrefix . "value IN(" . VSString::implode(",", $this->__filters, "'%s'") . ")";
         $data = $this->query($sql);
 
         $ids = array();
         foreach ($data as $row) {
             $ids[] = $row['id'];
-            // $attributeId = $row[$this->_valueObjectFieldPrefix.'attribute_id'];
+            // $attributeId = $row[$this->_objectPrefix.'attribute_id'];
             // $key = $attributes[$attributeId]->getKey();
             //
             // $ids[] = $id;
-            // $this->__attributes[$moduleName][$id][$key] = $row[$this->_valueObjectFieldPrefix.'value'];
+            // $this->__attributes[$moduleName][$id][$key] = $row[$this->_objectPrefix.'value'];
         }
 
         return $ids;
@@ -208,16 +260,16 @@ class VSAttributePublicModel extends VSModelPublic
         }
         array_unshift($values, $moduleName);
 
-        $sql = 'SELECT `' . $this->_valueObjectFieldPrefix . 'object_id` ' .
+        $sql = 'SELECT `' . $this->_objectPrefix . 'object_id` ' .
         'FROM `' . $this->_tableValueObject . '` ' .
-        'WHERE ' . $this->_valueObjectFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->_valueObjectFieldPrefix . 'value IN (' . implode(',', $arrBind) . ')';
+        'WHERE ' . $this->_objectPrefix . 'object_type = ? ' .
+        'AND ' . $this->_objectPrefix . 'value IN (' . implode(',', $arrBind) . ')';
 
         $list = $this->query($sql, $values);
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[] = $v[$this->_valueObjectFieldPrefix . 'object_id'];
+            $data[] = $v[$this->_objectPrefix . 'object_id'];
         }
 
         return $data;
@@ -247,14 +299,14 @@ class VSAttributePublicModel extends VSModelPublic
         $objectId   = intval($objectId);
 
         $joinSql = 'SELECT `' . $this->_tableValueObject . '`.* FROM `' . $this->_tableValueObject . '` ' .
-        'WHERE ' . $this->_valueObjectFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->_valueObjectFieldPrefix . 'object_id = ? ';
+        'WHERE ' . $this->_objectPrefix . 'object_type = ? ' .
+        'AND ' . $this->_objectPrefix . 'object_id = ? ';
 
         $list = $this->query($joinSql, array($moduleName, $objectId));
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[$v[$this->_valueObjectFieldPrefix . 'attribute_id']] = $v[$this->_valueObjectFieldPrefix . 'value'];
+            $data[$v[$this->_objectPrefix . 'attribute_id']] = $v[$this->_objectPrefix . 'value'];
         }
 
         return $data;
@@ -293,6 +345,8 @@ class VSAttributePublicModel extends VSModelPublic
             return false;
         }
 
+        if(isset($this->__keys[$key])) return $this->__keys[$key];
+
         $result = $this->first(array(),
             array(
                 $this->_fieldPrefix . 'key'    => $key,
@@ -301,7 +355,9 @@ class VSAttributePublicModel extends VSModelPublic
         );
 
         if ($result) {
-            return clone $this->_entity->init($result);
+            $item = clone $this->_entity->init($result);
+            $this->__keys[$item->getKey()] = $this->_items[$item->getId()] = $item;
+            return $item;
         }
 
         return false;

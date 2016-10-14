@@ -118,6 +118,7 @@ class VSModelBackend extends VSModel
 
         // Getting item with old data
         $oldItem = $this->getItem($itemId);
+        $data[$this->_primaryKey] = $itemId; // Make sure id is exactly when get entity below
         $item    = $this->getEntity($data);
 
         $this->start();
@@ -128,7 +129,8 @@ class VSModelBackend extends VSModel
         }
 
         // Processing categories
-        if ($this->_entity->hasParents()) {
+        if ($this->_entity->hasParents()
+        && !empty($data[$this->_fieldPrefix . 'categories'])) {
             try {
                 $categoryModel = VSModel::getInstance()->load('Category');
                 $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
@@ -210,18 +212,20 @@ class VSModelBackend extends VSModel
         }
 
         $this->_removePath();
-        $this->_removeFileData();
+        $this->_removeFileData($itemId);
 
-        $this->end();
+        if($this->_noCommit === false)
+            $this->end();
+
         return true;
     }
 
-    protected function _removeFileData()
+    protected function _removeFileData($itemId)
     {
-        $item = $this->_entity;
+        // $item = $this->_entity;
 
         try {
-            VSFile::getInstance()->deleteMultiData(VSRequest::vs(0), $item->getId());
+            VSFile::getInstance()->deleteMultiData(VSRequest::vs(0), $itemId);
         } catch (VSException $e) {
             VSDebug::logError('Delete file data of [' . $item->getTitle() . '] fail because: ' . $e->message());
         }

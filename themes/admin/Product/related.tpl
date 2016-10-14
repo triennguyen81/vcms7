@@ -1,3 +1,4 @@
+{# Template called when click add related product button #}
 {% if products %}
 {% include 'partials/paging.tpl' %}
 <form id="frm-add-related-product" action="{{ MODULE_URL }}related" method="post">
@@ -60,6 +61,20 @@
 }
 </style>
 <script type="text/javascript">
+// Pagination trigger
+$('.paginate_button a').on('click',function(){
+    var url = $(this).attr('href');
+    $.get(url)
+    .done(function(data){
+        $('#modal-ajax .modal-body').html(data);
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });;
+
+    return false;
+});
+
 $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
     checkboxClass: 'icheckbox_minimal-blue',
     radioClass: 'iradio_minimal-blue'

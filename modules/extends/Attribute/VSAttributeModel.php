@@ -43,7 +43,7 @@ class VSAttributeModel extends VSModelBackend
         " WHERE " . $this->_objectPrefix . "object_type=?" .
         " AND " . $this->_objectPrefix . "object_id=?";
 
-        $result = $this->query($sqlGroup, array($moduleName, $objectId));
+        $result = $this->query($sql, array($moduleName, $objectId));
         if ($result === false) {
             $this->back();
             throw new VSException(__METHOD__ . " - An error occur while deleting attribute values");

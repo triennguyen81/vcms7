@@ -47,16 +47,6 @@ class VSArticleEntity extends VSEntity
         return strtotime($this->getPublishedAt());
     }
 
-    public function publicPublishedDate()
-    {
-        return date(VSSetting::s('article_public_published_date', "d/m/Y"), strtotime($this->getPublishedAt()));
-    }
-
-    public function publicPublishedDateTime()
-    {
-        return date("d/m/Y H:i", strtotime($this->getPublishedAt()));
-    }
-
     public function getLang()
     {
         if (defined('VS_ADMIN')) {
@@ -97,6 +87,9 @@ class VSArticleEntity extends VSEntity
 
     public function __construct()
     {
+        if(empty(VSSetting::s(VSRequest::vs(0)."_show_category"))) {
+            $this->_multipleParents = false;
+        }
     }
 
     public function getCreatedDate()
