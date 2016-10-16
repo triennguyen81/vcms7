@@ -607,9 +607,9 @@ class VSModel
             unset($extra['order']);
         }
 
-        if ($this->_entity->hasField('virtual') && !isset($extra['virtual'])) {
-            $extra['virtual'] = VSRequest::vs(0);
-        }
+        // if ($this->_entity->hasField('virtual') && !isset($extra['virtual'])) {
+        //     $extra['virtual'] = VSRequest::vs(0);
+        // }
 
         if (!empty($extra)) {
             foreach ($extra as $field => $value) {
@@ -637,30 +637,33 @@ class VSModel
         }
 
         $type = defined('VS_ADMIN') ? 'admin' : 'public';
-        // Identify start row
-        if ($pageSize = VSSetting::s(VSRequest::vs(0) . "_{$type}_search_pagesize", 0)) {
-            $currentPage = intval(VSRequest::get('page'));
-            if ($currentPage < 1) {
-                $currentPage = 1;
-            }
-
-            $startRow = ($currentPage - 1) * $pageSize;
-            // Counting results
-            $totalRow = $this->count($whereSql);
-            // Reset naughty start row
-            if ($startRow > $totalRow) {
-                $startRow = $totalRow - $pageSize;
-            }
-
-            if ($startRow < 0) {
-                $startRow = 0;
-            }
-            // Setting start row and limit record set
-            $searchSql .= " LIMIT " . $startRow . "," . $pageSize;
-            // Build paging
-            $paging                = VSPaging::getInstance();
-            $this->_pagingElements = $paging->build($totalRow, $pageSize);
+        $pageSize = empty($extra['pagesize']) ? null : intval($extra['pagesize']);
+        if (empty($pageSize)) {
+            $pageSize = VSSetting::s('global_'.$type.'_default_pagesize', 15);
         }
+
+        $currentPage = intval(VSRequest::get('page'));
+        if ($currentPage < 1) {
+            $currentPage = 1;
+        }
+
+        $startRow = ($currentPage - 1) * $pageSize;
+        // Counting results
+        $totalRow = $this->count($whereSql);
+        // Reset naughty start row
+        if ($startRow > $totalRow) {
+            $startRow = $totalRow - $pageSize;
+        }
+
+        if ($startRow < 0) {
+            $startRow = 0;
+        }
+        // Setting start row and limit record set
+        $searchSql .= " LIMIT " . $startRow . "," . $pageSize;
+        // Build paging
+        $paging                = VSPaging::getInstance();
+        $this->_pagingElements = $paging->build($totalRow, $pageSize);
+
         // ddd($searchSql);
         $results = $this->query($searchSql);
         $data    = array();

@@ -15,10 +15,90 @@ class VSUserModel extends VSModelBackend
     protected $_primaryKey  = 'users_id';
     protected $_fieldPrefix = 'users_';
 
+    protected $_tableGroup = TABLE_PREFIX.'users_groups';
+    protected $_groupPrefix = 'users_groups_';
+
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    /**
+     * Add an user. Override method of parent.
+     * @param  array $data - Data to add.
+     */
+    public function add($data = array()) {
+        $this->start();
+        parent::setNoCommit();
+        $userId = parent::add($data);
+
+        if(!empty($data['user_groups']))
+            $this->addGroups($userId, $data['user_groups']);
+
+        $this->end();
+    }
+
+    /**
+     * Remove list of groups that user is belong to.
+     * @param  integer $userId   - User id.
+     * @param  array   $groupIds - List of group id.
+     * @return boolean
+     */
+    public function removeGroups($userId = 0, $groupIds = array()) {
+        if(empty($groupIds)) return;
+
+        $sql = "DELETE FROM ".$this->_tableGroup.
+            " WHERE ".$this->_groupPrefix."user_id = ?".
+            " AND ".$this->_groupPrefix."group_id IN(".VSString::implode(",",$groupIds).")";
+
+        $result = $this->query($sql,array($userId));
+        if($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__." - There was an error while removing user from groups");
+        }
+
+        return true;
+    }
+
+    /**
+     * Add groups to a users.
+     * @param  integer $userId   - User id.
+     * @param  array   $groupIds - List of groups' id.
+     * @return boolean
+     */
+    public function addGroups($userId = 0, $groupIds = array()) {
+        if(empty(VSSetting::s('user_use_group',0)) || empty($groupIds)) return;
+
+        if(empty($userId)) {
+            $this->back();
+            throw new VSException(__METHOD__." - User id is empty");
+        }
+
+        // Start building mass insert query
+        $data = array(
+            $this->_groupPrefix . 'user_id' => $userId,
+        );
+
+        $arrValues = $arrBind = array();
+        foreach ($groupIds as $id) {
+            $data[$this->_groupPrefix . 'group_id']        = $id;
+
+            $arrValues = array_merge(array_values($data), $arrValues);
+            $arrBind[] = '(?,?)';
+        }
+
+        $insertSql = 'INSERT INTO `' . $this->_tableGroup . '` ' .
+        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+        ' VALUES ' . implode(',', $arrBind);
+
+        $result = $this->query($insertSql, $arrValues);
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__." - Add groups to user error");
+        }
+
+        return true;
     }
 
     public function getFieldPrefix()

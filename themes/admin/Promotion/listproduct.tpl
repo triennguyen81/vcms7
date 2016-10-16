@@ -56,4 +56,14 @@ $(document).ready(function(){
         $("#listproduct").modal();
     });
 });
+
+$(".add").click(function(){
+  id=$(this).attr('data');
+  html=$("#showcoden").html();
+  $.ajax({url: "{{ REQUEST.r }}promotion/getItemProduct/"+id, success: function(result){
+    html=html+result;
+    $("#showcoden").html(html);
+  }});
+  $(this).parent().parent().css('display','none');
+});
 </script>

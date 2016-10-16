@@ -1,14 +1,14 @@
 {% extends 'layout.tpl' %}
-{% block header %}{{ LANG.t('event_index_header',"Quản Lý Sự Kiện") }} {% endblock %}
+{% block header %}{{ LANG.t('promotion_index_header',"Quản Lý Sự Kiện") }} {% endblock %}
 {% block body %}
 <div class="col-md-12">
     <div class="box">
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
-            <h3 class="box-title">{% lang events_list = 'Danh sách sự kiện' %}</h3>
+            <h3 class="box-title">{% lang promotion_list = 'Danh sách chương trình' %}</h3>
             <div class="pull-right">
                 <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
-                    {% lang events_btn_create = "Thêm mới" %}
+                    {% lang promotion_btn_create = "Thêm mới" %}
                 </a>
             </div>
         </div>
@@ -17,18 +17,8 @@
             <div id="datepicker" class="pull-right col-md-10">
                 {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
                     <div class="col-md-4">
-                        <input id="search_title" name="search_title" type="text" class="form-control" 
-                        placeholder="{% lang noedit events_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
-                    </div>
-                    <div class="col-md-3">
-                        <select id="search_author" class="select2 form-control">
-                            <option value="">{% lang events_search_all_authors = "Tất cả người gửi" %}</option>
-                            {% for author in users %}
-                                <option value="{{ author.getId }}"{{ REQUEST.get('author') == author.getId ? ' selected="selected"' }}>
-                                    {{ author.getFirstName }}, {{ author.getLastName }}
-                                </option>
-                            {% endfor %}
-                        </select>
+                        <input id="search_title" name="search_title" type="text" class="form-control"
+                        placeholder="{% lang noedit promotions_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
                     </div>
                     <div class="col-md-2">
                         <div class="input-group">
@@ -48,7 +38,7 @@
                     </div>
                     <div class="col-md-1">
                         <button type="button" class="btn btn-primary btn-search">
-                        {% lang events_search = 'Lọc' %}
+                        {% lang promotion_search = 'Lọc' %}
                         </button>
                     </div>
                 {% endif %}
@@ -74,16 +64,16 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
                             <th style="width: 80px">ID</th>
                         {% endif %}
-                        
+
                         <th class="sorting">
-                            <a title="{% lang events_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                            {% lang events_title = 'Tiêu đề' %}</a>
+                            <a title="{% lang promotion_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                            {% lang promotion_title = 'Tiêu đề' %}</a>
                         </th>
 
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_type_event', 1) %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_type_promotion', 1) %}
                             <th>
-                                <a title="{% lang events_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('type') == '' ? '&type=desc' }}">
-                                    {% lang events_type = 'Loại sự kiện' %}
+                                <a title="{% lang promotion_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('type') == '' ? '&type=desc' }}">
+                                    {% lang promotion_type = 'Loại chương trình' %}
                                 </a>
                             </th>
                         {% endif %}
@@ -91,7 +81,7 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_start_datetime', 1) %}
                             <th>
                                 <a>
-                                    {% lang events_start_datetime = 'Ngày bắt đầu' %}
+                                    {% lang promotion_start_datetime = 'Ngày bắt đầu' %}
                                 </a>
                             </th>
                         {% endif %}
@@ -99,29 +89,29 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_end_datetime', 1) %}
                             <th>
                                 <a>
-                                    {% lang events_end_datetime = 'Ngày kết thúc' %}
+                                    {% lang promotion_end_datetime = 'Ngày kết thúc' %}
                                 </a>
                             </th>
                         {% endif %}
 
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
                             <th>
-                                <a title="{% lang events_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                    {% lang events_create_at = 'Ngày tạo' %}
+                                <a title="{% lang promotion_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                    {% lang promotion_create_at = 'Ngày tạo' %}
                                 </a>
                             </th>
                         {% endif %}
 
                         {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
                         <th style="width: 100px">
-                            <a title="{% lang events_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                            <a title="{% lang promotion_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                 {% lang global_order = 'Thứ tự' %}
                             </a>
                         </th>
                         {% endif %}
-                        <th style="width: 80px">{% lang events_status = 'Trạng thái' %}</th>
-                        <th style="width: 40px">{% lang events_edit = 'Sửa' %}</th>
-                        <th style="width: 40px">{% lang events_delete = 'Xoá' %}</th>
+                        <th style="width: 80px">{% lang promotion_status = 'Trạng thái' %}</th>
+                        <th style="width: 40px">{% lang promotion_edit = 'Sửa' %}</th>
+                        <th style="width: 40px">{% lang promotion_delete = 'Xoá' %}</th>
                     </tr>
                 </thead>
                 {% for key, row in list %}
@@ -132,16 +122,16 @@
 
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
                             <td>{{ row.getId }}</td>
-                        {% endif %}                       
+                        {% endif %}
 
                         <td>
-                            <a title="{% lang events_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" 
-                            id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" 
+                            <a title="{% lang promotion_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}"
+                            id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}"
                             data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                             {{ row.getTitle }}</a>
-                        </td>                        
+                        </td>
 
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_type_event', 1) %}
+                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_type_promotion', 1) %}
                             <td>
                                     {{ type[row.getType] }}
                             </td>
@@ -176,8 +166,8 @@
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
                         </td>
-                        <td><a title="{% lang events_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a title="{% lang events_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        <td><a title="{% lang promotion_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        <td><a title="{% lang promotion_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
             </table>
@@ -205,7 +195,7 @@ jQuery(function ($) {
         $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 
         /*$('.btn-multi').click(function(e) {
-            e.preventDefault();
+            e.prpromotionDefault();
 
             var frm = $('#form_multi_update_articles');
             var url = '{{ MODULE_URL }}MultiUpdate';

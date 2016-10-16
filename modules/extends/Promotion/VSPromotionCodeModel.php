@@ -3,7 +3,7 @@
  * Class VSCodeModel
  */
 
-class VSEventCodeModel extends VSModelBackend
+class VSPromotionCodeModel extends VSModelBackend
 {
     protected $_tableName  = TABLE_PREFIX . 'codes';
     protected $_primaryKey = 'codes_id';

@@ -186,18 +186,18 @@ class VSFileBackendController extends VSControllerBackend
         $isRoot     = 0;
 
         $indexFolder = $rootFolder;
-        if (VSRequest::vs(2) == 'folder') {
-            $folderId = intval($this->request->vs(3));
-            $indexFolder = $this->modelCategory->getItem($folderId);
-            // Save folder position for later pop up
-            VSSession::set('file_folder_id',$folderId);
-        } elseif($folderId = VSSession::get('file_folder_id')) {
-            $indexFolder = $this->modelCategory->getItem($folderId);
+        try {
+            if (VSRequest::vs(2) == 'folder') {
+                $folderId = intval($this->request->vs(3));
+                $indexFolder = $this->modelCategory->getItem($folderId);
+                // Save folder position for later pop up
+                VSSession::set('file_folder_id',$folderId);
+            } elseif($folderId = VSSession::get('file_folder_id')) {
+                $indexFolder = $this->modelCategory->getItem($folderId);
+            }
         }
-
-        if (!$indexFolder->getId()) {
-            $this->setErrors('Không tìm thấy thư mục chứa file tải lên.', VSRequest::vs(0) . '_folder_upload_not_found');
-            VSRedirect::to(VSRequest::vs(0) . $this->__paramUrl);
+        catch(VSException $e) {
+            $indexFolder = $rootFolder;
         }
 
         if ($indexFolder->getId() == $rootFolder->getId()) {

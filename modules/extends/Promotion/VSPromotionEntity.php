@@ -1,9 +1,9 @@
 <?php
 /**
- * Class VSEventEntity
+ * Class VSPromotionEntity
  */
 
-class VSEventEntity extends VSEntity {
+class VSPromotionEntity extends VSEntity {
 
 	public function startDay()
     {
