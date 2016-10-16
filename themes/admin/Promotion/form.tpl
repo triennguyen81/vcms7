@@ -72,8 +72,20 @@
                         </div>
                         <div class="form-group col-md-6">
                             <label>{% lang promotion_min_value='Giá trị thấp nhất' %}</label>
-                            <input type="text" value="{{ data.getValue }}" name="promotions_value" class="form-control">
+                            <div class="input-group">
+                                <input type="text" value="{{ data.getValue }}" name="promotions_value" class="vsnumber form-control">
+                                <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
+                            </div>
                             <p class="help-block">{% lang promotion_min_value_help = "Giá trị thấp nhất áp dụng chương trình" %}.</p>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>{% lang promotion_apply_type = 'Hình thức áp dụng' %}</label>
+                            <select class="form-control" name="promotions_type">
+                                <option value="0">{% lang promotion_type_select = "---Chọn hình thức---" %}</option>
+                                {% for key,type in types %}
+                                    <option{%if edit and data.getType==key %} selected{%endif%} value="{{key}}">{{ LANG.t('promotion_type_'~key, type) }}</option>
+                                {% endfor %}
+                            </select>
                         </div>
                         <div class="form-group col-md-6">
                             <label>{% lang promotion_value='Giá trị khuyến mãi' %}</label>
@@ -170,10 +182,12 @@
 {% block custom_js %}
 {% include 'partials/filer.tpl' %}
 {% include 'Promotion/listproduct.tpl' %}
-
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js" type="text/javascript"></script>
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
+// autoNumeric with defaults
+$('.vsnumber').autoNumeric('init');
 $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 //select product
 $('#list_products').select2({
