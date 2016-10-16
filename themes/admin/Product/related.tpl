@@ -54,7 +54,18 @@
     </div>
 </div>
 </form>
-{% include 'partials/paging.tpl' %}
+<div class="row">
+    <div class="col-md-12 form-group">
+        <div class="pull-right">
+            <button class="btn btn-info" type="submit">{% lang product_add_selected_product = "Thêm sản phẩm đã chọn" %}</button>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        {% include 'partials/paging.tpl' %}
+    </div>
+</div>
 <style type="text/css">
 .modal-dialog {
     width: 80% !important;

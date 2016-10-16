@@ -664,7 +664,7 @@ class VSProductModel extends VSModelBackend
             'AGAINST(? IN NATURAL LANGUAGE MODE) ' .
             'OR ' . $this->_fieldPrefix . 'title LIKE ? ' .
             'OR ' . $this->_fieldPrefix . 'intro LIKE ? ' .
-            'OR ' . $this->_fieldPrefix . 'code LIKE ?) ';
+            'OR ' . $this->_fieldPrefix . 'sku LIKE ?) ';
         } elseif (empty($property)) {
             $arrayBind[] = 'Product';
             $arrayBind[] = $langCode;
@@ -685,10 +685,10 @@ class VSProductModel extends VSModelBackend
                 $arrayBind[] = "%{$title}%";
                 $arrayBind[] = "%{$title}%";
                 $arrayBind[] = intval($cate);
-                $searchSql .= 'AND (MATCH (p.' . $this->_fieldPrefix . 'title,p.' . $this->_fieldPrefix . 'code) ' .
+                $searchSql .= 'AND (MATCH (p.' . $this->_fieldPrefix . 'title,p.' . $this->_fieldPrefix . 'sku) ' .
                 'AGAINST(? IN NATURAL LANGUAGE MODE) ' .
                 'OR p.' . $this->_fieldPrefix . 'title LIKE ? ' .
-                'OR p.' . $this->_fieldPrefix . 'code LIKE ? ' .
+                'OR p.' . $this->_fieldPrefix . 'sku LIKE ? ' .
                 'OR p.' . $this->_fieldPrefix . 'intro LIKE ?) ' .
                 'AND co.' . $this->__cateObjFieldPrefix . 'categories_id = ? ';
             }
@@ -716,7 +716,7 @@ class VSProductModel extends VSModelBackend
                 $searchSql .= 'AND (MATCH (p.' . $this->_fieldPrefix . 'title) ' .
                 'AGAINST(? IN NATURAL LANGUAGE MODE) ' .
                 'OR p.' . $this->_fieldPrefix . 'title LIKE ? ' .
-                'OR p.' . $this->_fieldPrefix . 'code LIKE ? ' .
+                'OR p.' . $this->_fieldPrefix . 'sku LIKE ? ' .
                 'OR p.' . $this->_fieldPrefix . 'intro LIKE ?) ';
             }
 

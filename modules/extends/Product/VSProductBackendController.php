@@ -731,39 +731,6 @@ class VSProductBackendController extends VSControllerBackend
         VSRedirect::to('product');
     }
 
-    /*public function searchAdvanced()
-    {
-    $kw   = $this->request->get('kw');
-    $data = array();
-
-    try {
-    $listProducts = $this->model->searchAdvanced($kw, true);
-    } catch (VSException $e) {
-    $data['error'] = $e->message();
-    }
-
-    if (isset($listProducts['list']) && !empty($listProducts['list'])) {
-    $listFiles = VSFile::getInstance()->getRepresentative('product', array_keys($listProducts['list']));
-
-    foreach ($listProducts['list'] as $k => $v) {
-    $tmp = array(
-    'id'    => $v->getId(),
-    'title' => $v->getTitle(),
-    );
-
-    if (isset($listFiles[$k])) {
-    if ($listFiles[$k]->getImageUrl()) {
-    $tmp['image'] = $listFiles[$k]->getImageThumbUrl(60, 60);
-    }
-    }
-
-    $data[] = $tmp;
-    }
-    }
-
-    echo json_encode($data);
-    }*/
-
     public function postSearch()
     {
         $kw       = $this->request->post('kw');
