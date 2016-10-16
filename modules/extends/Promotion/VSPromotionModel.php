@@ -1,7 +1,14 @@
 <?php
 /**
  * Class VSPromotionModel
+ * @category Module
+ * @package Promotion
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
+
+require 'VSPromotionType.php';
 
 class VSPromotionModel extends VSModelBackend
 {
@@ -19,13 +26,13 @@ class VSPromotionModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
     }
-    
+
     public function getAll()
     {
         $elements = array();
-       
+
         $elements['order'] = $this->_fieldPrefix . 'created_at DESC';
-        
+
         $data     = $this->getPaging($elements);
 
         $promotions = array();
@@ -38,7 +45,7 @@ class VSPromotionModel extends VSModelBackend
     //get all object link to promotion by promotionId
     public function getObjectById($obj,$id)
     {
-        
+
         if (empty($obj) || empty($id)) {
             VSDebug::logError('Get Object Error: object or itemId is empty.');
             return array();
@@ -49,12 +56,12 @@ class VSPromotionModel extends VSModelBackend
             $className = get_class($obj);
         } else {
             $className = $obj;
-        }        
+        }
 
         $moduleName = VSModule::parse($className);
         $itemId     = intval($id);
 
-        
+
 
         $list = $this->get(
                     array($this->__objectsFieldPrefix.'object_id'),
@@ -79,27 +86,27 @@ class VSPromotionModel extends VSModelBackend
      */
     public function add($data = array())
     {
-        // Proccess start time        
+        // Proccess start time
         $datetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data[$this->_fieldPrefix.'start_time'] . ":00";
         $data[$this->_fieldPrefix . 'start_day'] = date("Y-m-d H:i:s",strtotime(str_replace("/", "-", $datetime)));
-        // Proccess end time        
-        $datetime = $data[$this->_fieldPrefix . 'end_date'] . " " . $data[$this->_fieldPrefix.'end_time'] . ":00";            
+        // Proccess end time
+        $datetime = $data[$this->_fieldPrefix . 'end_date'] . " " . $data[$this->_fieldPrefix.'end_time'] . ":00";
         $data[$this->_fieldPrefix . 'end_day'] = date("Y-m-d H:i:s",strtotime(str_replace("/", "-", $datetime)));
-        
+
         $itemId = parent::add($data);
 
         return $itemId;
     }
-    
+
     public function edit($id,$data = array())
     {
-        // Proccess start time        
+        // Proccess start time
         $datetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data[$this->_fieldPrefix.'start_time'] . ":00";
         $data[$this->_fieldPrefix . 'start_day'] = date("Y-m-d H:i:s",strtotime(str_replace("/", "-", $datetime)));
-        // Proccess end time        
-        $datetime = $data[$this->_fieldPrefix . 'end_date'] . " " . $data[$this->_fieldPrefix.'end_time'] . ":00";            
+        // Proccess end time
+        $datetime = $data[$this->_fieldPrefix . 'end_date'] . " " . $data[$this->_fieldPrefix.'end_time'] . ":00";
         $data[$this->_fieldPrefix . 'end_day'] = date("Y-m-d H:i:s",strtotime(str_replace("/", "-", $datetime)));
-        
+
         $itemId = parent::edit($id,$data);
 
         return $itemId;
@@ -184,7 +191,7 @@ class VSPromotionModel extends VSModelBackend
         $moduleName = VSModule::parse($className);
 
         // Beginning transaction
-        $this->start();       
+        $this->start();
 
         if (!empty($object)) {
             // Start building mass insert query

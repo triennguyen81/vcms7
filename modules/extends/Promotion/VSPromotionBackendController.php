@@ -55,7 +55,7 @@ class VSPromotionBackendController extends VSControllerBackend
         $listProduct= $this->modelProduct->getAll();
         $listFiles  = $this->modelFile->getRepresentative('product', array_keys($listProduct));
         $this->view->renderWithFile('Promotion/form', array(
-            'type' => $this->getType(),
+            'types' => VSPromotionType::getTypes(),
             'typeCode' => $this->getTypeCode(),
             'listProduct'  => $listProduct,
             'listFiles'  => $listFiles,

@@ -1,12 +1,12 @@
 {%if listProduct %}
 	<div class="codes">
-		<label>{% lang event_list_code='Danh sách mã'%}</label>
+		<label>{% lang promotion_list_code='Danh sách mã'%}</label>
 		<table  class="table">
 			<thead>
 				<tr>
-					<th>{% lang event_stt_code='STT'%}</th>
-					<th>{% lang event_product_code='Tên sản phẩm'%}</th>
-					<th>{% lang event_codes='Mã khuyến mãi'%}</th>
+					<th>{% lang promotion_stt_code='STT'%}</th>
+					<th>{% lang promotion_product_code='Tên sản phẩm'%}</th>
+					<th>{% lang promotion_codes='Mã khuyến mãi'%}</th>
 				</tr>			
 			</thead>
 			<tbody>
@@ -24,12 +24,12 @@
 	</div>
 {% else %}
 	<div class="codes">
-		<label>{% lang event_list_code='Danh sách mã'%}</label>
+		<label>{% lang promotion_list_code='Danh sách mã'%}</label>
 		<table  class="table">
 			<thead>
 				<tr>
-					<th>{% lang event_stt_code='STT'%}</th>
-					<th>{% lang event_codes='Mã khuyến mãi'%}</th>
+					<th>{% lang promotion_stt_code='STT'%}</th>
+					<th>{% lang promotion_codes='Mã khuyến mãi'%}</th>
 				</tr>			
 			</thead>
 			<tbody>

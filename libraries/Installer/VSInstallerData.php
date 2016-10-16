@@ -1842,7 +1842,7 @@ class VSInstallerData
      */
     public function addStatus()
     {
-        $this->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(1)->addComment('Tình trạng (Bật | Tắt)');
+        $this->addColumn('status')->setTinyInt(1)->notNull()->defaultValue(0)->addComment('Tình trạng (Bật | Tắt)');
         return $this;
     }
 

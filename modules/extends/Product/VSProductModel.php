@@ -239,6 +239,7 @@ class VSProductModel extends VSModelBackend
         $attributeValues = array();
 
         foreach ($attributes as $attribute) {
+            if(empty($data['attribute_'.$attribute->getId()])) continue;
             $attributeValues[$attribute->getId()] = $data['attribute_'.$attribute->getId()];
             // Commented by Tony Nguyen, this will make zero value not updated
             // if (empty($postAttr)) {
