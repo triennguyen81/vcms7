@@ -68,14 +68,15 @@ class VSControllerBackend extends VSController
 
     }
 
-    public function delete()
+    public function delete($model = null)
     {
         $itemId      = $this->request->vs(2);
         $callerClass = get_class($this);
         $moduleName  = strtolower(VSModule::parse($callerClass));
+        if(empty($model)) $model = $this->model;
 
         try {
-            $item  = $this->model->getItem($itemId);
+            $item  = $model->getItem($itemId);
             $title = $this->lang->t('global_object', "Đối tượng");
             if (method_exists($item, 'getTitle')) {
                 $title = $item->getTitle();
@@ -84,7 +85,7 @@ class VSControllerBackend extends VSController
                 $title = $item->getName();
             }
 
-            $this->model->remove($itemId);
+            $model->remove($itemId);
             $msg = sprintf($this->lang->t($moduleName . '_delete_success', "%s (#%d) đã được xoá thành công"),
                 $title, $item->getId());
             $this->setMessage($msg);
@@ -92,11 +93,7 @@ class VSControllerBackend extends VSController
             $this->setErrors($e->message());
         }
 
-        if (VSRequest::get('back')) {
-            VSRedirect::to(VSRequest::get('back') . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
-        }
-
-        VSRedirect::to($moduleName . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+        VSRedirect::to(VSRequest::referrer());
     }
 
     public function postMultiUpdate($urlSuffix = '', $model = '')
@@ -136,25 +133,32 @@ class VSControllerBackend extends VSController
 
     public function disable()
     {
-        $this->__setStatus();
+        $this->_setStatus();
     }
 
     public function enable()
     {
-        $this->__setStatus(1);
+        $this->_setStatus(1);
     }
 
-    private function __setStatus($status = 0)
+    protected function _setStatus($status = 0, $model = null)
     {
         $itemId = $this->request->get('item_id');
         $result = array(
-            'error_msg' => '',
+            'status' => true,
+            'message' => $this->lang->t('global_disable_success',"Chuyển sang trạng thái vô hiệu hóa thành công")
         );
 
+        if(empty($model)) $model = $this->model;
+
         try {
-            $this->model->setStatus($itemId, $status);
+            $model->setStatus($itemId, $status);
+            if($status == 1) {
+                $result['message'] = $this->lang->t('global_enable_success',"Chuyển sang trạng thái kích hoạt thành công");
+            }
         } catch (VSException $e) {
-            $result['error_msg'] = $e->message();
+            $result['status'] = false;
+            $result['message'] = $e->message();
         }
 
         VSJson::response($result);

@@ -43,14 +43,17 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
     public function init()
     {
         // Adding menu
-        $this->addMenu('Thành viên', 'user')->setIcon('user');
+        $this->addMenu('Thành viên', 'user')->setIcon('user')
+            ->addMenu("Danh sách thành viên",'user/index')->setIcon('bars')
+            ->addMenu("Nhóm thành viên",'user/group')->setIcon('users');
         // Adding settings
 
         // Table schema
         $this->_installerData->setVersion("1.0")
         //table user
             ->addTable('users')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('name')->setVarchar(100)->notNull()->addComment('Tên thành viên')
+                ->addColumn('first_name')->setVarchar(20)->notNull()->addComment('Tên thành viên')
+                ->addColumn('last_name')->setVarchar(40)->notNull()->addComment('Họ')
                 ->addColumn('gender')->setTinyInt(2)->defaultValue(1)->addComment('Giới tính: 1-Nam | 2-Nữ | 3-Khác')
                 ->addColumn('email')->setVarchar(100)->notNull()->addComment('Email')
                 ->addColumn('password')->setVarchar(255)->addComment('Mật khẩu')
@@ -58,26 +61,25 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('address')->setVarchar(128)->addComment('Địa chỉ')
                 ->addColumn('phone')->setVarchar(30)->addComment('Số điện thoại')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addIndex('name')->fullText()
+                ->addIndex(array('first_name','last_name'))->fullText()
                 ->addIndex('email')->unique()
-        //group user
-            ->addTable('usergroups')->setPrimaryKey('id')->setInt(11)->unsigned()
+        /**
+         * Group table
+         */
+            ->addTable('user_groups')->setPrimaryKey('id')->setSmallInt(5)->unsigned()
                 ->addColumn('title')->setVarchar(32)->notNull()->addComment('Tên nhóm')
+                ->addColumn('description')->setVarchar(255)->addComment("Mô tả nhóm")
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('title')->fullText()
-        //link user to group
-            ->addTable('users_usergroups')
-                ->addColumn('users_id')->setInt(11)->notNull()->addComment('id bảng users')->unsigned()
-                ->addColumn('usergroups_id')->setInt(11)->notNull()->addComment('id bảng usergroups')->unsigned()
-                ->addIndex(array('users_id', 'usergroups_id'))->unique()
-                ->addForeignKey('users_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-                ->addForeignKey('usergroups_id', 'id', 'usergroups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        ->setVersion("1.1")
-            ->addTable('users')
-                ->renameColumn('name','first_name')->setVarchar(20)
-                ->addColumn('last_name')->setVarchar(40)->notNull()->addComment('Họ')
-            ->addTable('usergroups')
-                ->addColumn('description')->setVarchar(255)->addComment("Mô tả nhóm")
+        /**
+         * Users & Group relationship
+         */
+            ->addTable('users_groups')
+                ->addColumn('user_id')->setInt(11)->notNull()->addComment('Id bảng users')->unsigned()
+                ->addColumn('group_id')->setSmallInt(5)->notNull()->addComment('Id bảng user_groups')->unsigned()
+                ->addIndex(array('user_id', 'group_id'))->unique()
+                ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('group_id', 'id', 'user_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
 
         parent::_init();

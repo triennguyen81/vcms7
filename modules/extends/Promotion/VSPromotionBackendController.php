@@ -1,12 +1,12 @@
 <?php
 /**
- * Class VSEventBackendController
+ * Class VSPromotionBackendController
  */
 
-class VSEventBackendController extends VSControllerBackend
+class VSPromotionBackendController extends VSControllerBackend
 {
     private static $__instance = null;
-   
+
     /**
      * getInstance
      * @return $instance
@@ -31,15 +31,15 @@ class VSEventBackendController extends VSControllerBackend
     }
     public function getType(){
         return array(
-            1 => $this->lang->t('event_type_1', "Cộng điểm"),
-            2 => $this->lang->t('event_type_2', "Giảm phần trăm"),
-            3 => $this->lang->t('event_type_3', "Giảm giá trực tiếp"),
+            1 => $this->lang->t('promotion_type_1', "Cộng điểm"),
+            2 => $this->lang->t('promotion_type_2', "Giảm phần trăm"),
+            3 => $this->lang->t('promotion_type_3', "Giảm giá trực tiếp"),
         );
     }
    public function getTypeCode(){
         return array(
-            1 => $this->lang->t('event_type_code_1', "Mã 1 lần"),
-            2 => $this->lang->t('event_type_code_2', "Mã nhiều lần"),            
+            1 => $this->lang->t('promotion_type_code_1', "Mã 1 lần"),
+            2 => $this->lang->t('promotion_type_code_2', "Mã nhiều lần"),
         );
     }
     public function index() {
@@ -54,81 +54,81 @@ class VSEventBackendController extends VSControllerBackend
     {
         $listProduct= $this->modelProduct->getAll();
         $listFiles  = $this->modelFile->getRepresentative('product', array_keys($listProduct));
-        $this->view->renderWithFile('Event/form', array(
-            'type' => $this->getType(),
+        $this->view->renderWithFile('Promotion/form', array(
+            'types' => VSPromotionType::getTypes(),
             'typeCode' => $this->getTypeCode(),
             'listProduct'  => $listProduct,
             'listFiles'  => $listFiles,
         ));
     }
     public function postNew()
-    {        
+    {
         $data = $this->validate->run($this->request->post(), array(
-            'events_title' => 'required',
-            'events_start_date' => 'required',
-            'events_end_date' => 'required',
+            'promotions_title' => 'required',
+            'promotions_start_date' => 'required',
+            'promotions_end_date' => 'required',
         ), false);
 
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->renderWithFile('Event/form', array(
+            $this->view->renderWithFile('Promotion/form', array(
                 'data'       => $this->model->getEntity($this->request->post()),
             ));
             return;
         }
-        //check date time event value
-        $dateStart = strtotime(VSDatetime::parseInputDate($data['events_start_date']));        
-        $dateEnd = strtotime(VSDatetime::parseInputDate($data['events_end_date']));        
-        
+        //check date time promotion value
+        $dateStart = strtotime(VSDatetime::parseInputDate($data['promotions_start_date']));
+        $dateEnd = strtotime(VSDatetime::parseInputDate($data['promotions_end_date']));
+
         if($dateStart< strtotime(date("Y/m/d"))){
-            $msg = $this->lang->t('event_startday_error', "Ngày bắt đầu không được nhỏ hơn ngày hiện tại");
+            $msg = $this->lang->t('promotion_startday_error', "Ngày bắt đầu không được nhỏ hơn ngày hiện tại");
             $this->setErrors($msg);
-            $this->view->renderWithFile('Event/form', array(
+            $this->view->renderWithFile('Promotion/form', array(
                 'data'       => $this->model->getEntity($this->request->post()),
             ));
             return;
         }
-        if( $dateStart > $dateEnd){ 
-            $msg = $this->lang->t('event_add_day_error', "Ngày kết thúc không được nhỏ hơn ngày bắt đầu");
+        if( $dateStart > $dateEnd){
+            $msg = $this->lang->t('promotion_add_day_error', "Ngày kết thúc không được nhỏ hơn ngày bắt đầu");
             $this->setErrors($msg);
-            $this->view->renderWithFile('Event/form', array(
+            $this->view->renderWithFile('Promotion/form', array(
                 'data'       => $this->model->getEntity($this->request->post()),
             ));
             return;
         }
         //end checking
         try {
-            $eventId = $this->model->add($data);
+            $promotionId = $this->model->add($data);
 
-            if ($eventId) {
+            if ($promotionId) {
                 if (VSModule::checkInstall('product') && VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
                     $listProductIds = VSRequest::post('list_products');
-                    $this->model->addObjects('product', $eventId, $listProductIds);
+                    $this->model->addObjects('product', $promotionId, $listProductIds);
                 }
-                if(VSSession::get('codesEvent')){
+                if(VSSession::get('codesPromotion')){
                     $codeIds=array();
-                    foreach (VSSession::get('codesEvent') as $key => $value) {
+                    foreach (VSSession::get('codesPromotion') as $key => $value) {
                         $dataCode['codes_title']=$value;
-                        $codeIds[]=$this->modelCode->add($dataCode);                        
+                        $codeIds[]=$this->modelCode->add($dataCode);
                     }
-                    $this->model->addObjects('code', $eventId, $codeIds);
+                    $this->model->addObjects('code', $promotionId, $codeIds);
                 }
-                // if(VSSession::get('codesEventN')){
-                //     foreach (VSSession::get('codesEventN') as $key => $value) {
+                // if(VSSession::get('codesPromotionN')){
+                //     foreach (VSSession::get('codesPromotionN') as $key => $value) {
                 //         $dataCode['codes_title']=$value;
                 //         $idCode=$this->modelCode->add($dataCode);
                 //         $this->model->addCodesObjects('product', $idCode, $key);
-                //     }                    
+                //     }
                 // }
             }
 
-            $msg = $this->lang->t('event_add_success', "Thêm sự kiện mới thành công!");
+            $msg = $this->lang->t('promotion_add_success', "Thêm sự kiện mới thành công!");
             $this->setMessage($msg);
-            VSRedirect::to('event' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            VSRedirect::to('promotion' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->render('Event/form', array(
+            $this->view->render('Promotion/form', array(
                 'data'       => $this->model->getEntity($data),
             ));
         }
@@ -152,7 +152,7 @@ class VSEventBackendController extends VSControllerBackend
                 'products' => $listProduct,
                 'listCode' => $listCode,
             );
-            $this->view->renderWithFile('Event/form', $arrData, $id);
+            $this->view->renderWithFile('Promotion/form', $arrData, $id);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to(VSRequest::vs(0));
@@ -163,41 +163,41 @@ class VSEventBackendController extends VSControllerBackend
         $paging     = $this->model->getPagingElements();
 
         $data = $this->validate->run($this->request->post(), array(
-            'events_title' => 'required',
+            'promotions_title' => 'required',
         ), false);
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('Event/form', array(
+            $this->view->render('Promotion/form', array(
                 'data'       => $this->model->getEntity($this->request->post()),
                 'edit'       => true,
             ));
             return;
         }
 
-        $dateStart = DateTime::createFromFormat('d/m/Y', VSRequest::post('events_start_date'));
+        $dateStart = DateTime::createFromFormat('d/m/Y', VSRequest::post('promotions_start_date'));
         $dateStart=strtotime($dateStart->format('Y-m-d'));
-        $dateEnd = DateTime::createFromFormat('d/m/Y', VSRequest::post('events_end_date'));
+        $dateEnd = DateTime::createFromFormat('d/m/Y', VSRequest::post('promotions_end_date'));
         $dateEnd =strtotime($dateEnd->format('Y-m-d'));
-        
+
         if($dateStart< strtotime(date("Y/m/d"))){
-            $msg = $this->lang->t('event_startday_error', "Ngày bắt đầu không được nhỏ hơn ngày hiện tại");
+            $msg = $this->lang->t('promotion_startday_error', "Ngày bắt đầu không được nhỏ hơn ngày hiện tại");
             $this->setErrors($msg);
-            $this->view->renderWithFile('Event/form', array(
+            $this->view->renderWithFile('Promotion/form', array(
                 'data'       => $this->model->getEntity($this->request->post()),
             ));
             return;
         }
-        if( $dateStart > $dateEnd){ 
-            $msg = $this->lang->t('event_add_day_error', "Ngày kết thúc không được nhỏ hơn ngày bắt đầu");
+        if( $dateStart > $dateEnd){
+            $msg = $this->lang->t('promotion_add_day_error', "Ngày kết thúc không được nhỏ hơn ngày bắt đầu");
             $this->setErrors($msg);
-            $this->view->renderWithFile('Event/form', array(
+            $this->view->renderWithFile('Promotion/form', array(
                 'data'       => $this->model->getEntity($this->request->post()),
             ));
             return;
         }
-        $id    = $this->request->post('events_id');
-        $title = $this->request->post('events_title');
+        $id    = $this->request->post('promotions_id');
+        $title = $this->request->post('promotions_title');
 
         try {
             $this->model->edit($id, $data);
@@ -207,22 +207,22 @@ class VSEventBackendController extends VSControllerBackend
                     $listProductIds = VSRequest::post('list_products');
                     $this->model->addObjects('product', $id, $listProductIds);
                 }
-                if(VSSession::get('codesEvent')){
+                if(VSSession::get('codesPromotion')){
                     $codeIds=array();
-                    foreach (VSSession::get('codesEvent') as $key => $value) {
+                    foreach (VSSession::get('codesPromotion') as $key => $value) {
                         $dataCode['codes_title']=$value;
-                        $codeIds[]=$this->modelCode->add($dataCode);                        
+                        $codeIds[]=$this->modelCode->add($dataCode);
                     }
                     $this->model->addObjects('code', $id, $codeIds);
                 }
             }
 
-            $msg = sprintf($this->lang->t('event_edit_success', "Sự kiện %s (#%d) được cập nhật thành công!"), $title, $id);
+            $msg = sprintf($this->lang->t('promotion_edit_success', "Sự kiện %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
-            VSRedirect::to('event' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            VSRedirect::to('promotion' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->renderWithFile('Event/form', array(
+            $this->view->renderWithFile('Promotion/form', array(
                 'data'       => $data,
                 'edit'       => true,
             ), $id);
@@ -236,9 +236,9 @@ class VSEventBackendController extends VSControllerBackend
              $codes[]=VSString::randomText(6);
         }
 
-        VSSession::set('codesEvent',$codes);
+        VSSession::set('codesPromotion',$codes);
 
-        $html=$this->view->render('Event/code',array(
+        $html=$this->view->render('Promotion/code',array(
             'codes'       => $codes,
         ));
 
@@ -258,9 +258,9 @@ class VSEventBackendController extends VSControllerBackend
             $listProduct[$value]=$this->modelProduct->getItem($value);
         }
 
-        VSSession::set('codesEventN',$codes);
+        VSSession::set('codesPromotionN',$codes);
 
-        $this->view->render('Event/code',array(
+        $this->view->render('Promotion/code',array(
             'codes'       => $codes,
             'listProduct'       => $listProduct,
         ));
@@ -268,7 +268,7 @@ class VSEventBackendController extends VSControllerBackend
     public function getItemProduct(){
        $item=$this->modelProduct->getItem(VSRequest::vs(2));
        $file=reset($this->modelFile->getRepresentative('product', array($item->getId())));
-       $html=$this->view->render('Event/itemproduct',array(
+       $html=$this->view->render('Promotion/itemproduct',array(
             'item'       => $item,
             'file'       => $file
         ));

@@ -60,7 +60,7 @@ $(document).ready(function(){
 $(".add").click(function(){
   id=$(this).attr('data');
   html=$("#showcoden").html();
-  $.ajax({url: "{{ REQUEST.r }}event/getItemProduct/"+id, success: function(result){
+  $.ajax({url: "{{ REQUEST.r }}promotion/getItemProduct/"+id, success: function(result){
     html=html+result;
     $("#showcoden").html(html);
   }});

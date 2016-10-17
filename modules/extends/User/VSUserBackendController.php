@@ -24,10 +24,128 @@ class VSUserBackendController extends VSControllerBackend
         parent::__construct();
 
         $this->model      = VSModel::getInstance()->load($this);
-        $this->modelGroup = VSModel::getInstance()->load('VSUserModel', 'UserGroup');
+        $this->modelGroup = VSModel::getInstance()->load($this->model,"Group");
 
         $this->view->addGlobal('minBirthYear', intval(date('Y')) - 100);
         $this->view->addGlobal('maxBirthYear', intval(date('Y')) - 1);
+    }
+
+    public function removeUserFromGroup() {
+        $result = array('status' => true,'message' => '');
+        $id = $this->request->get('id');
+        $groupId = $this->request->get('groupId');
+
+        try {
+            $this->model->removeGroups($id,array($groupId));
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function addUserToGroup() {
+        $result = array('status' => true,'message' => '');
+        $id = $this->request->get('id');
+        $groupId = $this->request->get('groupId');
+
+        try {
+            $this->model->addGroups($id,array($groupId));
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function deleteGroup() {
+        $this->delete($this->modelGroup);
+    }
+
+    public function disableGroup()
+    {
+        $this->_setStatus(0,$this->modelGroup);
+    }
+
+    public function enableGroup()
+    {
+        $this->_setStatus(1,$this->modelGroup);
+    }
+
+    public function editGroup() {
+        $id = intval(VSRequest::vs(2));
+
+        try {
+            $group = $this->modelGroup->getItem($id);
+            $this->view->render('User/group',array(
+                'groupdata' => $group,
+                'groups'    => $this->modelGroup->getAll()
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to($this->request->vs(0)."/group");
+        }
+    }
+
+    public function postSaveGroup() {
+        $id   = intval(VSRequest::vs(2));
+        $group = false;
+
+        if (!empty($id)) {
+            try {
+                $group = $this->modelGroup->getItem($id);
+            } catch (VSException $e) {
+                $this->setErrors($e->message());
+                VSRedirect::to(VSRequest::vs(0)."/group");
+            }
+        }
+
+        $postData = $this->request->post();
+
+        $condValid = array(
+            'user_groups_title'     => 'required',
+        );
+
+        $postData   = $this->validate->run($postData, $condValid);
+        $errors = $this->validate->getErrors($this);
+
+        if(empty($errors)) {
+            try {
+                if ($group) {
+                    $groupId = $this->modelGroup->edit($group->getId(), $postData);
+                    $this->setMessage($this->lang->t(VSRequest::vs(0) . '_edit_group_success', 'Sửa nhóm thành viên thành công.'));
+                } else {
+                    $this->modelGroup->add($postData);
+                    $this->setMessage($this->lang->t(VSRequest::vs(0) . '_add_group_success', 'Thêm nhóm thành viên thành công.'));
+                }
+
+                VSRedirect::to(VSRequest::vs(0)."/group");
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+            $this->setErrors($errors);
+            $this->view->render('User/group', array(
+                'groupdata' => $this->modelGroup->getEntity(VSRequest::post()),
+                'groups' => $this->modelGroup->getAll()
+            ));
+            return;
+        }
+    }
+
+    public function group() {
+        $groups = $this->modelGroup->getAll();
+
+        $this->view->make(array(
+            'groups' => $groups
+        ));
     }
 
     public function add()
@@ -39,10 +157,19 @@ class VSUserBackendController extends VSControllerBackend
 
     public function edit()
     {
-        $this->view->render('User/form', array(
-            'data'   => $this->model->getItem(intval(VSRequest::vs(2))),
-            'groups' => $this->modelGroup->getAll(),
-        ));
+        try {
+            $user = $this->model->getItem(intval(VSRequest::vs(2)));
+            $this->modelGroup->loadForUsers(array($user->getId() => $user));
+
+            $this->view->render('User/form', array(
+                'data'   => $user,
+                'groups' => $this->modelGroup->getAll(),
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to("user");
+        }
     }
 
     public function postSave()
@@ -140,6 +267,7 @@ class VSUserBackendController extends VSControllerBackend
             $this->setMessage($this->lang->t(VSRequest::vs(0) . '_edit_success', 'Sửa tài khoản thành viên thành công.'));
         } else {
             try {
+                $postData['user_groups'] = $this->request->post('user_groups');
                 $this->model->add($postData);
             } catch (VSException $e) {
                 $this->setErrors($e->message());

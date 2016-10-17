@@ -28,10 +28,9 @@
         <div class="form-group col-md-3">
             <label for="products_visibility">{% lang product_visibility = "Hiển thị" %}</label>
             <select name="products_visibility" class="form-control">
-                <option value="0"{% if product.getVisibility == 0 %} selected{% endif %}>{% lang product_visibility_none = "Không hiển thị một mình" %}</option>
-                <option value="1"{% if product.getVisibility == 1 %} selected{% endif %}>{% lang product_visibility_category = "Danh mục" %}</option>
-                <option value="2"{% if product.getVisibility == 2 %} selected{% endif %}>{% lang product_visibility_search = "Tìm kiếm" %}</option>
-                <option value="3"{% if product.getVisibility == 3 or not product %} selected{% endif %}>{% lang product_visibility_both = "Danh mục, Tìm kiếm" %}</option>
+                {% for key, visibilityType in constant('VSProductVisibility::TYPE') %}
+                <option value="{{ key }}"{% if product.getVisibility == key %} selected{% endif %}>{{ LANG.t('product_visibility_'~key, visibilityType) }}</option>
+                {% endfor %}
             </select>
             <p class="help-block">{% lang product_visibility_help = "Khu vực hiển thị sản phẩm" %}.</p>
         </div>

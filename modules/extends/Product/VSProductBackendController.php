@@ -328,7 +328,8 @@ class VSProductBackendController extends VSControllerBackend
 
         // In case the add form submited
         $data = $this->request->post();
-        $groupSelectedId       = $data['attribute_group_select'];
+        $groupSelectedId       = empty($data['attribute_group_select'])?0:$data['attribute_group_select'];
+        if($id = VSSetting::s('product_auto_select_attribute_group',0)) $groupSelectedId = $id;
 
         $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule($this->request->vs(0)));
 
@@ -354,6 +355,29 @@ class VSProductBackendController extends VSControllerBackend
         }
     }
 
+    private function __duplicateInitAttribute($product = null)
+    {
+        if($this->__attributeInit() === false) return;
+
+        $attributeModel      = VSModel::getInstance()->load('Attribute');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+
+        $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule(VSRequest::vs(0)));
+        // On adding action, group have been selected
+        if ($attributeGroup = $attributeGroupModel->getByObject($product)) {
+            $attributeGroup->setObject($product);
+            $this->view->addGlobal('attributeGroupSelected', $attributeGroup->getId());
+            $this->view->addGlobal('attributes', $attributeModel->getByGroupId($attributeGroup->getId()));
+            $this->view->addGlobal('types', $attributeModel->getTypes());
+            $this->view->addGlobal('attributeValues', $attributeModel->getObjectValues($product));
+            // ddd("go here");
+            // $this->view->addGlobal('listAttributeItems', $attributeItemModel->getIdsByObject($this, $product->getId()));
+            // $this->view->addGlobal('listAttributeItemValues', $attributeItemModel->getValuesByObject($this, $product->getId()));
+            return;
+        }
+    }
+
     public function duplicate()
     {
         $id      = $this->request->vs(2);
@@ -361,14 +385,7 @@ class VSProductBackendController extends VSControllerBackend
 
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
-        $this->__editInitAttribute($product);
-        $attributeModel      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-        $groupSelected       = $attributeGroupModel->getByObject($this, $product->getId());
-
-        if ($groupSelected instanceof VSEntity) {
-            $this->view->addGlobal('selectedGroupId', $groupSelected->getId());
-        }
+        $this->__duplicateInitAttribute($product);
 
         if (VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
             $this->view->addGlobal('listProductsLink', $this->model->getProductsLink($product->getId()));
@@ -714,55 +731,6 @@ class VSProductBackendController extends VSControllerBackend
 
         VSRedirect::to(VSRequest::vs(0) . $path . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
     }
-
-    public function delete()
-    {
-        $id = $this->request->vs(2);
-
-        try {
-            $item = $this->model->getItem($id);
-            $this->model->remove($id);
-            $msg = sprintf($this->lang->t('products_delete_success', "Sản phẩm %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
-            $this->setMessage($msg);
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-        }
-
-        VSRedirect::to('product');
-    }
-
-    /*public function searchAdvanced()
-    {
-    $kw   = $this->request->get('kw');
-    $data = array();
-
-    try {
-    $listProducts = $this->model->searchAdvanced($kw, true);
-    } catch (VSException $e) {
-    $data['error'] = $e->message();
-    }
-
-    if (isset($listProducts['list']) && !empty($listProducts['list'])) {
-    $listFiles = VSFile::getInstance()->getRepresentative('product', array_keys($listProducts['list']));
-
-    foreach ($listProducts['list'] as $k => $v) {
-    $tmp = array(
-    'id'    => $v->getId(),
-    'title' => $v->getTitle(),
-    );
-
-    if (isset($listFiles[$k])) {
-    if ($listFiles[$k]->getImageUrl()) {
-    $tmp['image'] = $listFiles[$k]->getImageThumbUrl(60, 60);
-    }
-    }
-
-    $data[] = $tmp;
-    }
-    }
-
-    echo json_encode($data);
-    }*/
 
     public function postSearch()
     {

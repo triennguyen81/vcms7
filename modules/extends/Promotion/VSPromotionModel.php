@@ -1,44 +1,51 @@
 <?php
 /**
- * Class VSEventModel
+ * Class VSPromotionModel
+ * @category Module
+ * @package Promotion
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
-class VSEventModel extends VSModelBackend
+require 'VSPromotionType.php';
+
+class VSPromotionModel extends VSModelBackend
 {
-    protected $_tableName  = TABLE_PREFIX . 'events';
-    protected $_primaryKey = 'events_id';
-    protected $_fieldPrefix    = 'events_';
-    private $__objectsTableName    = TABLE_PREFIX . 'events_objects';
-    private $__objectsFieldPrefix  = 'events_objects_';
+    protected $_tableName  = TABLE_PREFIX . 'promotions';
+    protected $_primaryKey = 'promotions_id';
+    protected $_fieldPrefix    = 'promotions_';
+    private $__objectsTableName    = TABLE_PREFIX . 'promotions_objects';
+    private $__objectsFieldPrefix  = 'promotions_objects_';
     private $__codesObjectsTableName    = TABLE_PREFIX . 'codes_objects';
     private $__codesObjectsFieldPrefix  = 'codes_objects_';
-    protected $_events = array();
+    protected $_promotions = array();
 
     public function __construct()
     {
         parent::__construct();
-        $this->_entity = VSEntity::getInstance()->load($this, 'VSEventEntity');
+        $this->_entity = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
     }
-    
+
     public function getAll()
     {
         $elements = array();
-       
+
         $elements['order'] = $this->_fieldPrefix . 'created_at DESC';
-        
+
         $data     = $this->getPaging($elements);
 
-        $events = array();
+        $promotions = array();
         foreach ($data as $v) {
             $item                         = clone $this->_entity->init($v);
-            $this->_items[$item->getId()] = $events[$item->getId()] = $item;
+            $this->_items[$item->getId()] = $promotions[$item->getId()] = $item;
         }
-        return $events;
+        return $promotions;
     }
-    //get all object link to event by eventId
+    //get all object link to promotion by promotionId
     public function getObjectById($obj,$id)
     {
-        
+
         if (empty($obj) || empty($id)) {
             VSDebug::logError('Get Object Error: object or itemId is empty.');
             return array();
@@ -49,17 +56,17 @@ class VSEventModel extends VSModelBackend
             $className = get_class($obj);
         } else {
             $className = $obj;
-        }        
+        }
 
         $moduleName = VSModule::parse($className);
         $itemId     = intval($id);
 
-        
+
 
         $list = $this->get(
                     array($this->__objectsFieldPrefix.'object_id'),
                     array(
-                        $this->__objectsFieldPrefix.'event_id'=>$itemId,
+                        $this->__objectsFieldPrefix.'promotion_id'=>$itemId,
                         $this->__objectsFieldPrefix.'object_type'=>$moduleName,
                     ),'',$this->__objectsTableName
                 );
@@ -79,32 +86,32 @@ class VSEventModel extends VSModelBackend
      */
     public function add($data = array())
     {
-        // Proccess start time        
+        // Proccess start time
         $datetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data[$this->_fieldPrefix.'start_time'] . ":00";
         $data[$this->_fieldPrefix . 'start_day'] = date("Y-m-d H:i:s",strtotime(str_replace("/", "-", $datetime)));
-        // Proccess end time        
-        $datetime = $data[$this->_fieldPrefix . 'end_date'] . " " . $data[$this->_fieldPrefix.'end_time'] . ":00";            
+        // Proccess end time
+        $datetime = $data[$this->_fieldPrefix . 'end_date'] . " " . $data[$this->_fieldPrefix.'end_time'] . ":00";
         $data[$this->_fieldPrefix . 'end_day'] = date("Y-m-d H:i:s",strtotime(str_replace("/", "-", $datetime)));
-        
+
         $itemId = parent::add($data);
 
         return $itemId;
     }
-    
+
     public function edit($id,$data = array())
     {
-        // Proccess start time        
+        // Proccess start time
         $datetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data[$this->_fieldPrefix.'start_time'] . ":00";
         $data[$this->_fieldPrefix . 'start_day'] = date("Y-m-d H:i:s",strtotime(str_replace("/", "-", $datetime)));
-        // Proccess end time        
-        $datetime = $data[$this->_fieldPrefix . 'end_date'] . " " . $data[$this->_fieldPrefix.'end_time'] . ":00";            
+        // Proccess end time
+        $datetime = $data[$this->_fieldPrefix . 'end_date'] . " " . $data[$this->_fieldPrefix.'end_time'] . ":00";
         $data[$this->_fieldPrefix . 'end_day'] = date("Y-m-d H:i:s",strtotime(str_replace("/", "-", $datetime)));
-        
+
         $itemId = parent::edit($id,$data);
 
         return $itemId;
     }
-    //###########  Add  event_object
+    //###########  Add  promotion_object
     public function addObjects($object, $itemId, $listObject = array())
     {
         if (empty($object) || empty($itemId)) {
@@ -127,7 +134,7 @@ class VSEventModel extends VSModelBackend
 
         // First deleting current relationship
         $deleteSql = 'DELETE FROM `' . $this->__objectsTableName . '` WHERE ' .
-        $this->__objectsFieldPrefix . 'object_type = ? AND ' . $this->__objectsFieldPrefix . 'event_id= ?';
+        $this->__objectsFieldPrefix . 'object_type = ? AND ' . $this->__objectsFieldPrefix . 'promotion_id= ?';
 
         $result = $this->query($deleteSql, array($moduleName, $itemId));
         if ($result === false) {
@@ -140,7 +147,7 @@ class VSEventModel extends VSModelBackend
             // Start building mass insert query
             $data = array(
                 $this->__objectsFieldPrefix . 'object_type' => $moduleName,
-                $this->__objectsFieldPrefix . 'event_id'     => $itemId,
+                $this->__objectsFieldPrefix . 'promotion_id'     => $itemId,
             );
             $arrValues = $arrBind = array();
             foreach ($listObject as $objId) {
@@ -184,7 +191,7 @@ class VSEventModel extends VSModelBackend
         $moduleName = VSModule::parse($className);
 
         // Beginning transaction
-        $this->start();       
+        $this->start();
 
         if (!empty($object)) {
             // Start building mass insert query

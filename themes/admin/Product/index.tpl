@@ -89,7 +89,7 @@
                 <a href="#" data-toggle="dropdown" class="btn btn-primary"><i class="fa fa-caret-down"></i></a>
                 <ul class="dropdown-menu">
                     {% for productType in constant('VSProductType::TYPE') %}
-                    <li><a href="{{ MODULE_URL }}add/{{ productType[0] }}">{{ LANG.t('product_type_'~productType[0],productType[1]) }}</a></li>
+                    {% if SETTING.s('product_type_'~productType[0],0) %}<li><a href="{{ MODULE_URL }}add/{{ productType[0] }}">{{ LANG.t('product_type_'~productType[0],productType[1]) }}</a></li>{% endif %}
                     {% endfor %}
                 </ul>
             </div>

@@ -1,3 +1,4 @@
+{% if SETTING.s('product_use_option',0) %}
 <style type="text/css">
 .dragable-handler {
     cursor: move;
@@ -28,3 +29,4 @@
         </div>
     </div>
 </div>
+{% endif %}
