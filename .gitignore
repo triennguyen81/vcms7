@@ -15,5 +15,5 @@
 /vendor/htmlpurifier/library/HTMLPurifier/DefinitionCache/Serializer/HTML/*
 /demo
 /demo/*
-/themes/kinhmat
-/themes/kinhmat/*
+
+/themes/sapakitchen*

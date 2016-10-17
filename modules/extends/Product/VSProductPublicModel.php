@@ -257,7 +257,7 @@ class VSProductPublicModel extends VSModelPublic
             $data[$item->getId()] = $this->_items[$item->getId()] = $item;
         }
 
-        $labels = $this->__labelModel->getByListObject($this, array_keys($data));
+        // $labels = $this->__labelModel->getByListObject($this, array_keys($data));
 
         foreach ($data as $k => $v) {
             if (isset($labels[$k])) {
@@ -316,7 +316,7 @@ class VSProductPublicModel extends VSModelPublic
             $data[$item->getId()] = $this->_items[$item->getId()] = $item;
         }
 
-        $labels = $this->__labelModel->getByListObject($this, array_keys($data));
+        // $labels = $this->__labelModel->getByListObject($this, array_keys($data));
 
         foreach ($data as $k => $v) {
             if (isset($labels[$k])) {
