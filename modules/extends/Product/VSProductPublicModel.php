@@ -70,7 +70,7 @@ class VSProductPublicModel extends VSModelPublic
      * @param  array   $dataFilters    - Data filters.
      * @return array                  - List of VSProductEntity.
      */
-    public function getByAttributeValue($attributeId = 0, $attributeValue = "", $dataFilters = array(), $limit = 12) {
+    public function getByAttributeValue($attributeId = 0, $attributeValue = "", $dataFilters = array()) {
         if (empty($attributeId) || empty($attributeValue)) {
             throw new VSException(__METHOD__ . " - Object, attribute id or item value is empty");
         }
@@ -104,6 +104,7 @@ class VSProductPublicModel extends VSModelPublic
             $sql .= $this->__buildSortQuery($dataFilters['sort']);
         }
 
+        $limit = !empty($dataFilters['limit'])?$dataFilters['limit']:12;
         $data = $this->getPagingByCustomSQL($sql,$limit);
 
         $products = array();

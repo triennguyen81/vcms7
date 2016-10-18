@@ -515,23 +515,35 @@ class VSProductPublicController extends VSControllerPublic
             VSRedirect::to('product');
         }
 
-        $id = $this->request->vs(2);
-        $groupValue = $this->request->vs(3);
+        $attributeParam = $this->request->vs(2);
+        $id = $this->request->vs(3);
+        $groupParam = $this->request->vs(4);
 
         try {
+            if(is_numeric($attributeParam))  $attribute = $this->modelAttribute->getItem($attributeParam);
+            else $attribute = $this->modelAttribute->getByKey($attributeParam);
+
             $item = $this->modelAttributeItem->getItem($id);
 
-            if(!empty($groupValue)) {
-                if(is_numeric($groupValue)) $groupId = intval($groupValue);
-                elseif($group = $this->modelAttributeGroup->getByKey($groupValue)) {
+            if(!empty($groupParam)) {
+                if(is_numeric($groupParam)) $groupId = intval($groupParam);
+                elseif($group = $this->modelAttributeGroup->getByKey($groupParam)) {
                     $groupId = $group->getId();
                 }
             }
 
             if(empty($groupId)) $productIds      = $this->modelAttribute->getObjectIdsById($item->getAttributeId(),$this,$item->getId());
-            else $productIds = $this->modelAttribute->getObjectIdsByGroupId($groupId,$id,VSSetting::s($this->request->vs(0)."_attributeitem_limit",12));
+            else {
+                $dataFilters = array(
+                    'visibility' => array(VSProductVisibility::CATALOG,VSProductVisibility::CATALOG_SEARCH),
+                    'attribute_groups' => array($groupId),
+                    'sort' => array('updated_at' => 'DESC'),
+                    'limit' => VSSetting::s($this->request->vs(0)."_attributeitem_limit",12)
+                );
 
-            $products     = $this->model->getByIds($productIds);
+                $products = $this->model->getByAttributeValue($attribute->getId(),$id,$dataFilters);
+            }
+
             $productImgs = $this->modelFile->getRepresentative('Product', array_keys($products));
 
             $this->view->render('Product/attribute.item', array(
