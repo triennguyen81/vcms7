@@ -61,20 +61,13 @@ class VSTagModel extends VSTag
      * @return boolean return true if add tags success, throw 1 object VSException if failed
      * @author BabyWolf (Tony Nguyen)
      */
-    public function addTags($object, $itemId = 0, $tagsString = "")
+    public function addTags($object, $itemId = 0, $tags = array())
     {
         if (empty($itemId)) {
             throw new VSException(__METHOD__ . " - Item id cannot be empty to add categories");
         }
 
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
-
-        $moduleName = VSModule::parse($className);
+        $moduleName = VSModule::parseModuleName($object);
         $itemId     = intval($itemId);
 
         // Beginning transaction
@@ -90,10 +83,7 @@ class VSTagModel extends VSTag
             throw new VSException("Có lỗi xảy ra trong quá trình thiết lập danh mục cho bài viết", 'category_add_object_error');
         }
 
-        if (!empty($tagsString)) {
-            // Explore tag separated by comma
-            $tags = explode(",", $tagsString);
-
+        if (!empty($tags)) {
             // Make array of tags unique
             $tags = array_unique($tags);
 

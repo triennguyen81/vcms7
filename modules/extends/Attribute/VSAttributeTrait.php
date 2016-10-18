@@ -37,6 +37,9 @@ trait VSAttributeTrait
     public $typeTextarea   = 5;
     public $typeRte        = 10;
     public $typeBoolean    = 15;
+    public $typeDate = 16;
+    public $typeDateTime = 17;
+    public $typeTime = 18;
     public $typeList       = 20;
     public $typeColor      = 25;
     public $typeImageLabel = 30;
@@ -51,6 +54,9 @@ trait VSAttributeTrait
             $this->typeTextarea   => 'textarea',
             $this->typeRte        => 'rte',
             $this->typeBoolean    => 'boolean',
+            $this->typeDate => 'date',
+            $this->typeDateTime => 'datetime',
+            $this->typeTime => 'time',
             $this->typeList       => 'list',
             $this->typeColor      => 'color',
             // $this->typeImageLabel => 'image_label',
