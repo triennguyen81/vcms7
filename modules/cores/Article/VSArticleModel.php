@@ -63,12 +63,8 @@ class VSArticleModel extends VSModelBackend
      */
     private function __addTags($itemId = 0, $tags = "")
     {
-        /*if (empty($tags)) {
-        return;
-        }*/
-
-        if (is_array($tags) && !empty($tags)) {
-            $tags = implode(',', $tags);
+        if (empty($tags)) {
+            return;
         }
 
         // Adding tags

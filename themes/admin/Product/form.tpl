@@ -51,13 +51,15 @@
                     <li>
                         <a href="#product_images" data-toggle="tab">{% lang global_image = 'Hình ảnh' %}</a>
                     </li>
+                    {% if SETTING.s('product_use_option',0) %}
                     <li>
                         <a href="#product_options" data-toggle="tab">{% lang product_option_tab = 'Tuỳ chọn' %}</a>
                     </li>
+                    {% endif %}
                     <li>
                         <a href="#product_content" data-toggle="tab">{% lang global_content = 'Nội dung' %}</a>
                     </li>
-                    {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
                     <li>
                         <a href="#product_attributes" data-toggle="tab">{% lang global_attribute = 'Thuộc tính' %}</a>
                     </li>

@@ -328,7 +328,8 @@ class VSProductBackendController extends VSControllerBackend
 
         // In case the add form submited
         $data = $this->request->post();
-        $groupSelectedId       = $data['attribute_group_select'];
+        $groupSelectedId       = empty($data['attribute_group_select'])?0:$data['attribute_group_select'];
+        if($id = VSSetting::s('product_auto_select_attribute_group',0)) $groupSelectedId = $id;
 
         $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule($this->request->vs(0)));
 

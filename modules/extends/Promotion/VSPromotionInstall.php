@@ -54,7 +54,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('sequence')->setTinyInt(1)->addComment('Áp dụng trình tự với hình thức khác') // Can be used together with other codes
                 ->addColumn('value_type')->setTinyInt(1)->addComment("Hình thức giảm giá") // Percent or direct value
                 ->addColumn('value')->setInt(11)->addComment('Giá trị khuyến mãi')
-                ->addColumn('min_apply_value')->setInt(11)->addComment('Giá trị tối thiểu để nhận khuyến mãi')
+                ->addColumn('min_value')->setInt(11)->addComment('Giá trị tối thiểu để nhận khuyến mãi')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
             //table obj-promotion
             ->addTable('promotions_objects')
