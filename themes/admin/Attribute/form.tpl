@@ -76,7 +76,7 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         <label for="attribute_title">{% lang attribute_title_public = 'Tiêu đề hiển thị trên website' %}</label>
-                        <input type="text" class="form-control" name="attributes_public_title" placeholder="" value="{{ attribute.getTitlePublic }}">
+                        <input type="text" class="form-control" name="attributes_public_title" placeholder="" value="{{ attribute.getPublicTitle }}">
                     </div>
                     <div class="form-group">
                         <label for="attribute_intro">{% lang attribute_intro = 'Giới thiệu tóm tắt' %}</label>

@@ -524,7 +524,6 @@ class VSPathModel extends VSPath
 
         // Slugify real & alias
         $alias = $this->__doInputSlug($alias);
-        $real  = $this->__doInputSlug($real);
 
         if ($real == $alias) {
             throw new VSException(

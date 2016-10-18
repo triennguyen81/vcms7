@@ -72,6 +72,29 @@ class VSAttributeGroupPublicModel extends VSModelPublic
         return $ids;
     }
 
+    public function getByKeys($keys = array())
+    {
+        if (empty($keys) || !is_array($keys)) {
+            throw new VSException(__METHOD__ . " - Keys are empty or not an array");
+        }
+
+        $sql = "SELECT * FROM " . $this->_tableName .
+        " WHERE " . $this->_fieldPrefix . "key IN (" . VSString::implode(",", $keys, "'%s'") . ")" .
+        " AND " . $this->_fieldPrefix . "status=1";
+        $result = $this->query($sql);
+
+        $groups = array();
+        foreach ($result as $data) {
+            $group                       = clone $this->_entity->init($data);
+            $groups[$group->getId()] = $group;
+            $this->__keys[$group->getKey()] = $group;
+        }
+
+        $this->_items += $groups;
+
+        return $groups;
+    }
+
     public function getByKey($key = '')
     {
         if (empty($key)) {

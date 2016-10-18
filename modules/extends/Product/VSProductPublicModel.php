@@ -54,6 +54,53 @@ class VSProductPublicModel extends VSModelPublic
         $this->_entity      = VSEntity::getInstance()->load($this);
     }
 
+    public function getByPriceRange($range = array(),$filters = array()) {
+        if(empty($range)) return array();
+
+        $sql = "SELECT p.* FROM ".$this->_tableName." p ";
+
+        $condition = "";
+        if(!empty($filters['attribute_groups'])) {
+            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute,"Group");
+            $attributeGroups = $modelAttributeGroup->getByKeys($filters['attribute_groups']);
+
+            $sql .= "LEFT JOIN ".$this->_tableAttributeGroupObject." gr ".
+                "ON gr.".$this->_attributeGroupObjectPrefix."object_id=p.".$this->_primaryKey." ";
+            $condition = " AND ".$this->_attributeGroupObjectPrefix."group_id IN (".VSString::implode(",",VSArray::keys($attributeGroups)).") ";
+            unset($filters['attribute_groups']);
+        }
+
+        $priceSql = "WHERE ((p.".$this->_fieldPrefix."price >= ".$range[0];
+        $specialSql = "OR (p.".$this->_fieldPrefix."special_price > ".$range[0];
+        if(!empty($range[1])) {
+            $priceSql .= " AND p.".$this->_fieldPrefix."price <= ".$range[1];
+            $specialSql .= " AND p.".$this->_fieldPrefix."special_price <= ".$range[1];
+        }
+        $priceSql .= ") ";
+        $specialSql .= "))";
+
+        $sql .= $priceSql.$specialSql.$condition;
+        // Visibility filters
+        if(!empty($filters['visibility'])) {
+            $sql .= "AND p.".$this->_fieldPrefix."visibility IN(".VSString::implode(",",$filters['visibility']).")";
+        }
+        // Ordering
+        if(empty($filters['sort'])) {
+            $sql .= "ORDER BY ".$this->_fieldPrefix ."order DESC,".$this->_primaryKey." DESC";
+        }
+        else {
+            $sql .= $this->__buildSortQuery($filters['sort']);
+        }
+
+        $limit = !empty($filters['limit'])?$filters['limit']:12;
+        $data = $this->getPagingByCustomSQL($sql);
+
+        $products = $this->parseEntities($data);
+
+        return $products;
+    }
+
     public function __buildSortQuery($sort = array()) {
         $sql = "ORDER BY ";
         foreach($sort as $key => $order) {

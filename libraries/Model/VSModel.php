@@ -117,6 +117,25 @@ class VSModel
     }
 
     /**
+     * Parse dataset to entities.
+     * @param  array  $data - List of dataset.
+     * @return array       - List of VSEntity
+     */
+    public function parseEntities($data = array()) {
+        if(empty($data)) return array();
+
+        $objects = array();
+        foreach($data as $row) {
+            $object = clone $this->_entity->init($row);
+            $objects[$object->getId()] = $object;
+        }
+
+        $this->_items += $objects;
+
+        return $objects;
+    }
+
+    /**
      * get items by lits id
      * @param  array   $ids      array of item id
      * @param  integer $pageSize number of records in each page, if this value equal zero then return all item (not paging)
