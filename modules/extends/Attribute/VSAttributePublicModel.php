@@ -130,8 +130,13 @@ class VSAttributePublicModel extends VSModelPublic
      * @param  integer $limit   - Size for pagination.
      * @return array           - List of ids.
      */
-    public function getObjectIdsByGroupId($groupId = 0, $value = 0, $limit = 12) {
-        $sql = "SELECT go.".$this->_groupObjectPrefix."object_id as id FROM ".$this->_tableGroupObject." go ".
+    public function getObjectIdsByItemId($itemId = 0, $groupId = 0, $limit = 12) {
+        if(empty($groupId)) {
+            throw new VSException(__METHOD__." - Group id is empty");
+        }
+
+        $groupId = intval($groupId);
+        $sql = "SELECT ao.".$this->_groupObjectPrefix."object_id as id FROM ".$this->_tableGroupObject." go ".
             "LEFT JOIN ".$this->_tableObject." ao ON ao.".$this->_objectPrefix."object_id=go.".$this->_groupObjectPrefix."object_id ".
             "WHERE go.".$this->_groupObjectPrefix."group_id=".intval($groupId)." ".
             "AND ao.".$this->_objectPrefix."value=".$this->doQuote($value);
@@ -153,9 +158,10 @@ class VSAttributePublicModel extends VSModelPublic
      * @param  string  $value       - Value to filter.
      * @return array               - List of object id.
      */
-    public function getObjectIdsById($attributeId = 0, $object = null, $value = "") {
+    public function getObjectIdsById($attributeId = 0, $object = null, $value = "",$limit = 12) {
         if(empty($attributeId) || empty($object)) return array();
 
+        $limit = intval($limit);
         $moduleName = VSModule::parseModuleName($object);
         $conditions = array(
             $this->_objectPrefix.'attribute_id' => $attributeId,
@@ -164,7 +170,8 @@ class VSAttributePublicModel extends VSModelPublic
 
         if(!empty($value)) $conditions[$this->_objectPrefix.'value'] = $value;
 
-        $data = $this->get(array($this->_objectPrefix.'object_id'),$conditions,'',$this->_tableObject);
+        $data = $this->get(array($this->_objectPrefix.'object_id'),$conditions,
+            "ORDER BY ".$this->_objectPrefix."ojbect_id DESC LIMIT 0,".$limit, $this->_tableObject);
 
         $ids = array();
         foreach($data as $row) {
@@ -179,25 +186,29 @@ class VSAttributePublicModel extends VSModelPublic
      * @param  mixed $object - Instance of object or string of object type.
      * @return array         - List of ids.
      */
-    public function getObjectIds($object = '')
+    public function getObjectIdsByItemValue($object = '', $attributeId = "", $itemValue = "", $limit = 12)
     {
-        if (empty($object)) {
-            throw new VSException(__METHOD__ . " - Object is empty");
-        }
-
-        // Get attributes by keys
-        $attributes = $this->getByKeys(array_keys($this->__filters));
-        if (empty($attributes)) {
-            return;
+        if (empty($object) || empty($attributeId) || empty($itemValue)) {
+            throw new VSException(__METHOD__ . " - Object, attribute id or item value is empty");
         }
 
         $moduleName = VSModule::parseModuleName($object);
-        $sql        = "SELECT tblSet." . $this->_objectPrefix . "object_id AS id FROM (" .
-        "SELECT * FROM " . $this->_tableObject .
-        " WHERE " . $this->_objectPrefix . "attribute_id IN(" . implode(",", array_keys($attributes)) . ")" .
-        " AND " . $this->_objectPrefix . "object_type=" . $this->doQuote($moduleName) .
-        ") AS tblSet WHERE " . $this->_objectPrefix . "value IN(" . VSString::implode(",", $this->__filters, "'%s'") . ")";
-        $data = $this->query($sql);
+        $attributeId = intval($attributeId);
+
+        $sql = "SELECT ao.".$this->_objectPrefix."object_id as id FROM " . $this->_tableObject ." ao ";
+        $condition = "";
+        if($groupIds = $this->__filters['attribute_groups']) {
+            $sql .= "LEFT JOIN ".$this->_tableGroupObject." gr ".
+                "ON gr.".$this->_groupObjectPrefix."object_id=ao.".$this->_objectPrefix."object_id ";
+            $condition = " AND ".$this->_groupObjectPrefix."group_id IN (".VSString::implode(",",$groupIds).")";
+            unset($this->__filters['attribute_groups']);
+        }
+
+        $sql .= "WHERE ao." . $this->_objectPrefix . "attribute_id=".$attributeId." ".
+            "AND ao." . $this->_objectPrefix . "object_type=" . $this->doQuote($moduleName)." ".
+            "AND ao.".$this->_objectPrefix."value=".$this->doQuote($itemValue).$subCondition;
+
+        $data = $this->getPagingByCustomSQL($sql,$limit);
 
         $ids = array();
         foreach ($data as $row) {
@@ -327,6 +338,7 @@ class VSAttributePublicModel extends VSModelPublic
         foreach ($result as $data) {
             $attribute                       = clone $this->_entity->init($data);
             $attributes[$attribute->getId()] = $attribute;
+            $this->__keys[$attribute->getKey()] = $attribute;
         }
 
         $this->_items += $attributes;
