@@ -68,12 +68,20 @@ class VSControllerBackend extends VSController
 
     }
 
-    public function delete($model = null)
+    /**
+     * Delete an item action.
+     * @param VSModel $model - Extends model to delete its item.
+     */
+    public function delete()
     {
         $itemId      = $this->request->vs(2);
         $callerClass = get_class($this);
         $moduleName  = strtolower(VSModule::parse($callerClass));
-        if(empty($model)) $model = $this->model;
+
+        // Getting function arguments
+        $args = func_get_args();
+        if(empty($args)) $model = $this->model;
+        else $model = current($args);
 
         try {
             $item  = $model->getItem($itemId);
