@@ -62,13 +62,10 @@ class VSVirtualPublicController extends VSControllerPublic
     {
         // Getting real module
         $requestModule = $this->request->vs(0);
-        $realModule    = $this->model->getByClass($requestModule);
-        if (!$realModule->isPublic() && !$realModule->isCore()) {
-            $this->error404();
-        }
+        $virtualModule    = $this->model->getByClass($requestModule);
         // Including it
-        $modulePath      = VSModule::getPath($realModule->getClass());
-        $controllerClass = $this->__getController($realModule->getClass());
+        $modulePath      = VSModule::getPath($virtualModule->getParentClass());
+        $controllerClass = $this->__getController($virtualModule->getParentClass());
         require_once $modulePath . $controllerClass . PHP_EXT;
 
         $controller = new $controllerClass;

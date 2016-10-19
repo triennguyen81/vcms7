@@ -275,14 +275,7 @@ class VSCategoryModel extends VSCategory
             throw new VSException("Argument must be specified to get categories");
         }
 
-        // Identify class name
-        if (is_object($arg)) {
-            $className = get_class($arg);
-        } else {
-            $className = $arg;
-        }
-
-        $moduleName = ucfirst(VSModule::parse($className));
+        $moduleName = VSModule::parseModuleName($arg);
         if (isset($this->_moduleCategories[$moduleName])) {
             return $this->_moduleCategories[$moduleName];
         }

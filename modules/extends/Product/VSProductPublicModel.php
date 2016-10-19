@@ -72,7 +72,10 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         $priceSql = "WHERE ((p.".$this->_fieldPrefix."price >= ".$range[0];
-        $specialSql = "OR (p.".$this->_fieldPrefix."special_price > ".$range[0];
+        $specialSql = "OR (p.".$this->_fieldPrefix."special_from <= NOW() ".
+            "AND (p.".$this->_fieldPrefix."special_to >= NOW() ".
+            "OR p.".$this->_fieldPrefix."special_to = '0000-00-00 00:00:00') ".
+            "AND p.".$this->_fieldPrefix."special_price > ".$range[0];
         if(!empty($range[1])) {
             $priceSql .= " AND p.".$this->_fieldPrefix."price <= ".$range[1];
             $specialSql .= " AND p.".$this->_fieldPrefix."special_price <= ".$range[1];
