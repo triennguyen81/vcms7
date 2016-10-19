@@ -39,7 +39,7 @@ class VSAttributeItemPublicModel extends VSModelPublic
 
         $data = $this->get(array(),array(
             $this->_fieldPrefix.'attribute_id' => $attributeId
-        ),$sql);
+        ), $sql);
 
         $items = array();
         foreach($data as $row) {

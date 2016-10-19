@@ -49,6 +49,41 @@ class VSProductPublicController extends VSControllerPublic
         }
     }
 
+    private function __buildFiltersFromUrl($index = 0) {
+        $filters = array();
+        $filterPartials = $this->request->from($index);
+        foreach($filterPartials as $partial) {
+            $parts = VSString::explode($partial,":");
+            $filters[$parts[0]] = VSString::explode($parts[1],",");
+        }
+
+        return $filters;
+    }
+
+    public function priceRange() {
+        $rangeString = $this->request->vs(2);
+        $filters = $this->__buildFiltersFromUrl(3);
+
+        $range = VSArray::parseInt(VSString::explode($rangeString,"-"),false);
+
+        try {
+            $filters['visibility'] = array(VSProductVisibility::CATALOG,VSProductVisibility::CATALOG_SEARCH);
+            $filters['sort'] = array('updated_at' => 'DESC');
+            $filters['limit'] = VSSetting::s($this->request->vs(0)."_pricerange_limit",12);
+
+            $products = $this->model->getByPriceRange($range,$filters);
+            $productImgs = $this->modelFile->getRepresentative('Product', array_keys($products));
+
+            $this->view->make(array(
+                'products' => $products,
+                'productImgs' => $productImgs,
+                'paging' => $this->model->getPagingElements()
+            ));
+        }
+        catch(VSException $e) {
+            VSRedirect::to('Product');
+        }
+    }
 
     public function bundle()
     {
@@ -448,18 +483,21 @@ class VSProductPublicController extends VSControllerPublic
 
     }
 
+    /**
+     * List items of an attribute.
+     */
     public function attributeItems() {
         if (!VSModule::checkInstall('Attribute')) {
             VSRedirect::to('product');
         }
 
-        $attributeValue = $this->request->vs(2);
-        $path = $this->request->vs(0)."/attributeitems/".$attributeValue."/";
-        $filterPath = VSString::replace($this->request->vs(),$path);
+        $attributeParam = $this->request->vs(2);
+        $groupParam = $this->request->vs(3);
+        $path = $this->request->get('vs');
 
-        if (is_numeric($attributeValue)) {
-            $attributeId = $attributeValue;
-        } elseif (!($attributeId = $this->modelAttribute->getByKey($attributeValue)->getId())) {
+        if (is_numeric($attributeParam)) {
+            $attributeId = intval($attributeParam);
+        } elseif (!($attributeId = $this->modelAttribute->getByKey($attributeParam)->getId())) {
             VSDebug::logError('attribute key not exist');
             VSRedirect::to('product');
         }
@@ -473,8 +511,9 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->render('Product/attribute.items',array(
             'attributeItems'     => $attributeItems,
             'topItems'        => $topItems,
-            'attributeValue'  => $attributeValue,
-            'filterPath'    => $filterPath
+            'attributeParam'  => $attributeParam,
+            'groupParam'    => $groupParam,
+            'path' => $path
             // 'listProductImgs' => $listProductImgs,
             // 'paging'          => $this->model->getPagingElements(),
         ));
@@ -487,7 +526,7 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         $attributeParam = VSRequest::vs(2);
-        $attributeValue = VSRequest::vs(3);
+        $attributeParam = VSRequest::vs(3);
 
         if (is_numeric($attributeParam)) {
             $attributeId = $attributeParam;
@@ -515,23 +554,35 @@ class VSProductPublicController extends VSControllerPublic
             VSRedirect::to('product');
         }
 
-        $id = $this->request->vs(2);
-        $groupValue = $this->request->vs(3);
+        $attributeParam = $this->request->vs(2);
+        $id = $this->request->vs(3);
+        $groupParam = $this->request->vs(4);
 
         try {
+            if(is_numeric($attributeParam))  $attribute = $this->modelAttribute->getItem($attributeParam);
+            else $attribute = $this->modelAttribute->getByKey($attributeParam);
+
             $item = $this->modelAttributeItem->getItem($id);
 
-            if(!empty($groupValue)) {
-                if(is_numeric($groupValue)) $groupId = intval($groupValue);
-                elseif($group = $this->modelAttributeGroup->getByKey($groupValue)) {
+            if(!empty($groupParam)) {
+                if(is_numeric($groupParam)) $groupId = intval($groupParam);
+                elseif($group = $this->modelAttributeGroup->getByKey($groupParam)) {
                     $groupId = $group->getId();
                 }
             }
 
             if(empty($groupId)) $productIds      = $this->modelAttribute->getObjectIdsById($item->getAttributeId(),$this,$item->getId());
-            else $productIds = $this->modelAttribute->getObjectIdsByGroupId($groupId,$id,VSSetting::s($this->request->vs(0)."_attributeitem_limit",12));
+            else {
+                $dataFilters = array(
+                    'visibility' => array(VSProductVisibility::CATALOG,VSProductVisibility::CATALOG_SEARCH),
+                    'attribute_groups' => array($groupId),
+                    'sort' => array('updated_at' => 'DESC'),
+                    'limit' => VSSetting::s($this->request->vs(0)."_attributeitem_limit",12)
+                );
 
-            $products     = $this->model->getByIds($productIds);
+                $products = $this->model->getByAttributeValue($attribute->getId(),$id,$dataFilters);
+            }
+
             $productImgs = $this->modelFile->getRepresentative('Product', array_keys($products));
 
             $this->view->render('Product/attribute.item', array(

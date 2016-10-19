@@ -150,6 +150,10 @@ class VSString implements VSInterfaceLibrary
         return substr($string, $lpos + strlen($sep));
     }
 
+    public static function explode($string = "", $sep = "/") {
+        return explode($sep, $string);
+    }
+    
     /**
      * Like php implode() function but can wrap with format.
      * @param $sep (string) - Separator string.

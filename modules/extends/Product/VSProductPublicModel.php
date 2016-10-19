@@ -20,11 +20,16 @@ class VSProductPublicModel extends VSModelPublic
     protected $_entityHasParents  = true;
     protected $_coTable           = TABLE_PREFIX . 'categories_objects';
     protected $_coPrefix          = "categories_objects_";
+
     private $__objectsTableName   = TABLE_PREFIX . 'products_objects';
     private $__objectsFieldPrefix = 'products_objects_';
     private $__data               = array();
     private $__virtualFilters     = array();
-    private $__labelModel;
+
+    protected $_tableAttributeObject = TABLE_PREFIX.'attributes_objects';
+    protected $_attributeObjectPrefix = "attributes_objects_";
+    protected $_tableAttributeGroupObject = TABLE_PREFIX."attribute_groups_objects";
+    protected $_attributeGroupObjectPrefix = "attribute_groups_objects_";
 
     const VIEWED = 'viewed_products';
 
@@ -47,6 +52,117 @@ class VSProductPublicModel extends VSModelPublic
         parent::__construct();
 
         $this->_entity      = VSEntity::getInstance()->load($this);
+    }
+
+    public function getByPriceRange($range = array(),$filters = array()) {
+        if(empty($range)) return array();
+
+        $sql = "SELECT p.* FROM ".$this->_tableName." p ";
+
+        $condition = "";
+        if(!empty($filters['attribute_groups'])) {
+            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute,"Group");
+            $attributeGroups = $modelAttributeGroup->getByKeys($filters['attribute_groups']);
+
+            $sql .= "LEFT JOIN ".$this->_tableAttributeGroupObject." gr ".
+                "ON gr.".$this->_attributeGroupObjectPrefix."object_id=p.".$this->_primaryKey." ";
+            $condition = " AND ".$this->_attributeGroupObjectPrefix."group_id IN (".VSString::implode(",",VSArray::keys($attributeGroups)).") ";
+            unset($filters['attribute_groups']);
+        }
+
+        $priceSql = "WHERE ((p.".$this->_fieldPrefix."price >= ".$range[0];
+        $specialSql = "OR (p.".$this->_fieldPrefix."special_price > ".$range[0];
+        if(!empty($range[1])) {
+            $priceSql .= " AND p.".$this->_fieldPrefix."price <= ".$range[1];
+            $specialSql .= " AND p.".$this->_fieldPrefix."special_price <= ".$range[1];
+        }
+        $priceSql .= ") ";
+        $specialSql .= "))";
+
+        $sql .= $priceSql.$specialSql.$condition;
+        // Visibility filters
+        if(!empty($filters['visibility'])) {
+            $sql .= "AND p.".$this->_fieldPrefix."visibility IN(".VSString::implode(",",$filters['visibility']).")";
+        }
+        // Ordering
+        if(empty($filters['sort'])) {
+            $sql .= "ORDER BY ".$this->_fieldPrefix ."order DESC,".$this->_primaryKey." DESC";
+        }
+        else {
+            $sql .= $this->__buildSortQuery($filters['sort']);
+        }
+
+        $limit = !empty($filters['limit'])?$filters['limit']:12;
+        $data = $this->getPagingByCustomSQL($sql);
+
+        $products = $this->parseEntities($data);
+
+        return $products;
+    }
+
+    public function __buildSortQuery($sort = array()) {
+        $sql = "ORDER BY ";
+        foreach($sort as $key => $order) {
+            $sql .= $this->_fieldPrefix.$key." ".$order.", ";
+        }
+
+        return VSString::removeLast($sql,", ");
+    }
+
+    /**
+     * Get products by an attribute value.
+     * @param  integer $attributeId    - Attribute id.
+     * @param  string  $attributeValue - Value of attribute.
+     * @param  array   $dataFilters    - Data filters.
+     * @return array                  - List of VSProductEntity.
+     */
+    public function getByAttributeValue($attributeId = 0, $attributeValue = "", $dataFilters = array()) {
+        if (empty($attributeId) || empty($attributeValue)) {
+            throw new VSException(__METHOD__ . " - Object, attribute id or item value is empty");
+        }
+
+        $attributeId = intval($attributeId);
+
+        $sql = "SELECT p.* FROM ".$this->_tableName." p ".
+            "LEFT JOIN ".$this->_tableAttributeObject." ao ON p.".$this->_primaryKey."=ao.".$this->_attributeObjectPrefix."object_id ";
+
+        $condition = "";
+        if($groupIds = $dataFilters['attribute_groups']) {
+            $sql .= "LEFT JOIN ".$this->_tableAttributeGroupObject." gr ".
+                "ON gr.".$this->_attributeGroupObjectPrefix."object_id=ao.".$this->_attributeObjectPrefix."object_id ";
+            $condition = " AND ".$this->_attributeGroupObjectPrefix."group_id IN (".VSString::implode(",",$groupIds).") ";
+            unset($dataFilters['attribute_groups']);
+        }
+
+        $sql .= "WHERE ao.".$this->_attributeObjectPrefix."attribute_id=".$attributeId." ".
+            "AND ao.".$this->_attributeObjectPrefix."value=".$this->doQuote($attributeValue)." ".
+            "AND ao.".$this->_attributeObjectPrefix."object_type='Product' ".$condition;
+
+        // Visibility filters
+        if(!empty($dataFilters['visibility'])) {
+            $sql .= "AND p.".$this->_fieldPrefix."visibility IN(".VSString::implode(",",$dataFilters['visibility']).")";
+        }
+        // Ordering
+        if(empty($dataFilters['sort'])) {
+            $sql .= "ORDER BY ".$this->_fieldPrefix ."order DESC,".$this->_primaryKey." DESC";
+        }
+        else {
+            $sql .= $this->__buildSortQuery($dataFilters['sort']);
+        }
+
+        $limit = !empty($dataFilters['limit'])?$dataFilters['limit']:12;
+        $data = $this->getPagingByCustomSQL($sql,$limit);
+
+        $products = array();
+        foreach ($data as $row) {
+            $product = clone $this->_entity->init($row);
+            $products[$product->getId()] = $product;
+        }
+
+        $this->_items += $products;
+
+        return $products;
     }
 
     public function getMinPriceOfAttributeItem($attributeId = 0, $attributeItemIds = array()) {
@@ -257,14 +373,6 @@ class VSProductPublicModel extends VSModelPublic
             $data[$item->getId()] = $this->_items[$item->getId()] = $item;
         }
 
-        // $labels = $this->__labelModel->getByListObject($this, array_keys($data));
-
-        foreach ($data as $k => $v) {
-            if (isset($labels[$k])) {
-                $v->addLabels($labels[$k]);
-            }
-        }
-
         return $data;
     }
 
@@ -314,14 +422,6 @@ class VSProductPublicModel extends VSModelPublic
         foreach ($list as $v) {
             $item                 = clone $this->_entity->init($v);
             $data[$item->getId()] = $this->_items[$item->getId()] = $item;
-        }
-
-        // $labels = $this->__labelModel->getByListObject($this, array_keys($data));
-
-        foreach ($data as $k => $v) {
-            if (isset($labels[$k])) {
-                $v->addLabels($labels[$k]);
-            }
         }
 
         return $data;

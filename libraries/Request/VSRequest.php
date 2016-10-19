@@ -104,6 +104,21 @@ class VSRequest implements VSInterfaceLibrary
     }
 
     /**
+     * Get path string from index.
+     * @param  integer $index [description]
+     * @return [type]         [description]
+     */
+    public static function from($index = 0) {
+        $path = array();
+        while(!empty(self::$__vs[$index])) {
+            $path[] = self::$__vs[$index];
+            $index++;
+        }
+
+        return $path;
+    }
+
+    /**
      * Getting vs paramater from URL.
      * @param $index (int) - index of partial value of vs parameter exploded by / (slash).
      * @return string - partial value of vs, full string of vs if $index is null.
