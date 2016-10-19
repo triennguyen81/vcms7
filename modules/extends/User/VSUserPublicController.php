@@ -112,7 +112,7 @@ class VSUserPublicController extends VSControllerPublic
         if (!empty($listErrors)) {
             $this->setErrors($listErrors);
             VSSession::set('user_register_data', $this->request->post());
-            VSSession::set('user_register_error', true);
+            VSSession::set('user_register_error', $listErrors);
             VSRedirect::to(VSRequest::referrer());
         }
 
@@ -170,7 +170,6 @@ class VSUserPublicController extends VSControllerPublic
                 $listErrors[] = $this->lang->t('user_login_wrong_password', 'Mật khẩu không đúng. Vui lòng thử lại!');
             }
         }
-
         if (!empty($listErrors)) {
             VSSession::set('error_login_messages', $listErrors);
             VSSession::set('post_data', $this->request->post());
