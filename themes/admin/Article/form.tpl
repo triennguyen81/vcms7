@@ -149,12 +149,15 @@
                         <label>{{ LANG.t(REQUEST.vs(0) ~ '_url', 'Link URL') }}</label>
                         <div class="input-group">
                             <input id="banner_{{ data.getId }}" type="text" name="articledata_video" value="{{ data.getData('video') }}" class="form-control">
+                            {% if REQUEST.vs(0) != 'distribution' %}
                             <span class="input-group-btn">
                                 <a href="{{ REQUEST.r }}file/index/&call-from=setting&type={{ SETTING.s(REQUEST.vs(0) ~ '_url_file_type', 'video') }}&setting=banner_{{ data.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
                                     <i class="fa fa-file-video-o"></i>
                                 </a>
                             </span>
+                            {% endif %}
                         </div>
+                         {% if REQUEST.vs(0) != 'distribution' %}
                         <p class="help-block">
                             {{ LANG.t(REQUEST.vs(0) ~ '_url_helper', 'Chọn file video từ danh sách hoặc nhập link url của video') }}
                             {% if SETTING.s(REQUEST.vs(0) ~ '_file_' ~ fileType ~  '_show_extension_allow', 1) %}
@@ -170,6 +173,7 @@
                                     {% lang banner_browser_not_support = 'Trình duyệt của bạn không hỗ trợ HTML video.' %}
                                 </video>
                             {% endif %}
+                        {% endif %}
                         {% endif %}
                     </div>
                 {% endif %}

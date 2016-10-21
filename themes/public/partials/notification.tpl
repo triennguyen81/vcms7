@@ -1,17 +1,19 @@
 {% if ERRORS or MESSAGE %}
-<script type="text/javascript">
-$(document).ready(function(){
-{% if ERRORS %}
-	var ErrorMsg = '';
-	{% for error in ERRORS %}
-		ErrorMsg = ErrorMsg + '{{ error | raw }}';
-	{% endfor %}
 
-	swal('{% lang global_error = "Lỗi!" %}', ErrorMsg, 'error');
+{% if ERRORS %}
+	
+	{% for error in ERRORS %}
+		<div class="alert alert-danger">
+	  		<p>{{ error | raw }}</p>
+		</div>		
+	{% endfor %}
+	
 {% endif %}
 {% if MESSAGE %}
-	swal('{{ MESSAGETITLE }}', '{{ MESSAGE | raw }}', 'success');
+<div class="alert alert-success">
+	<p>{{ MESSAGE | raw }}</p>
+</div>
 {% endif %}
-});
-</script>
+
+
 {% endif %}

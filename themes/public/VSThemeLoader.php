@@ -131,9 +131,7 @@ class VSThemeLoader
             $this->__initProductIndex($controller);
         }
 
-        if ($controller instanceof VSArticlePublicController && VSRequest::vs(0) == 'about') {
-            $this->__initAboutIndex($controller);
-        }
+        
     }
 
     public function postIndex($controller)

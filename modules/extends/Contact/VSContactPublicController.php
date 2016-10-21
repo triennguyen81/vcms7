@@ -55,7 +55,7 @@ class VSContactPublicController extends VSControllerPublic
         if ($_SESSION['captcha']['code'] == $code['contacts_code']) {
             $postData = $this->validate->run($this->request->post(), array(
                 'contacts_name'    => 'required',
-                // 'contacts_phone'   => 'required',
+                'contacts_phone'   => 'required',
                 'contacts_email'   => 'required|valid_email',
                 'contacts_title'   => 'required',
                 'contacts_content' => 'required',
