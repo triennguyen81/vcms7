@@ -346,6 +346,25 @@ class VSAttributePublicModel extends VSModelPublic
         return $attributes;
     }
 
+    public function getByFilter() {
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'apply_filter' => 1,
+            $this->_fieldPrefix.'status'    => 1
+        ));
+
+        $attributes = array();
+        foreach($data as $row) {
+            $attribute = clone $this->_entity->init($row);
+            $attributes[$attribute->getId()] = $attribute;
+            $this->__keys[$attribute->getKey()] = $attribute;
+        }
+
+        $this->_items += $attributes;
+
+        $this->_modelItem->loadForAttributes($attributes);
+
+        return $attributes;
+    }
     /**
      * Get attribute by key
      * @param  string $key attribute key

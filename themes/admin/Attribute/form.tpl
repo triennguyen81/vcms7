@@ -82,17 +82,36 @@
                         <label for="attribute_intro">{% lang attribute_intro = 'Giới thiệu tóm tắt' %}</label>
                         <textarea rows="3" class="form-control" name="attributes_intro">{{ attribute.getIntro }}</textarea>
                     </div>
-                    <div class="form-group">
-                        <label>{% lang adminmenu_status = "Trạng thái" %}</label>
-                        <div class="radio">
-                            <label class="no-padding">
-                                <input type="radio" name="attributes_status" value="1"{{ attribute.getStatus or attribute.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
-                            </label>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>{% lang adminmenu_status = "Trạng thái" %}</label>
+                                <div class="radio">
+                                    <label class="no-padding">
+                                        <input type="radio" name="attributes_status" value="1"{{ attribute.getStatus or attribute.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                                    </label>
+                                </div>
+                                <div class="radio">
+                                    <label class="no-padding">
+                                        <input type="radio" name="attributes_status" value="0"{{ attribute.getStatus is defined and attribute.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                                    </label>
+                                </div>
+                            </div>
                         </div>
-                        <div class="radio">
-                            <label class="no-padding">
-                                <input type="radio" name="attributes_status" value="0"{{ attribute.getStatus is defined and attribute.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
-                            </label>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>{% lang attribute_apply_filter = "Đưa vào bộ lọc" %}?</label>
+                                <div class="radio">
+                                    <label class="no-padding">
+                                        <input type="radio" name="attributes_apply_filter" value="1"{{ attribute.getApplyFilter or attribute.getApplyFilter is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_yes = "Có" %}
+                                    </label>
+                                </div>
+                                <div class="radio">
+                                    <label class="no-padding">
+                                        <input type="radio" name="attributes_apply_filter" value="0"{{ attribute.getApplyFilter is defined and attribute.getApplyFilter == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_no = "Không" %}
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -36,6 +36,15 @@ class VSArray
         parent::__construct();
     }
 
+    public static function removeNull($array = array(), $recursive = false) {
+        foreach($array as $key => $element) {
+            if($recursive && is_array($element)) $element = self::removeNull($element,$recursive);
+            if(empty($element)) unset($array[$key]);
+        }
+
+        return $array;
+    }
+
     public static function unique($array = array()) {
         return array_unique($array);
     }
@@ -47,7 +56,7 @@ class VSArray
      */
     public static function parseInt($array = array(),$removeNull = true, $unique = false) {
         if(!is_array($array)) return false;
-        
+
         foreach($array as $k => $v) {
             if($removeNull && empty($v)) {
                 unset($array[$k]);

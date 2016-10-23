@@ -52,6 +52,12 @@ class VSModel
     protected $_pagingElements = array();
 
     /**
+     * Total rows by paging.
+     * @var integer
+     */
+    protected $_totalRows = 0;
+
+    /**
      * Flag to auto process multiple parents.
      * @var boolean
      */
@@ -87,6 +93,14 @@ class VSModel
     public function entityHasParents()
     {
         return $this->_entityHasParents;
+    }
+
+    /**
+     * Get total rows by paging.
+     * @return integer
+     */
+    public function getTotalRows() {
+        return $this->_totalRows;
     }
 
     /**
@@ -290,13 +304,13 @@ class VSModel
 
         $startRow = ($currentPage - 1) * $pageSize;
 
-        $select = VSString::removeFirst(VSString::removeLast($sql, "FROM "), " ");
-        $altSql = str_replace($select, "COUNT(*) as numrows ", $sql);
+        $select = VSString::removeFirst(VSString::getFirst($sql, "FROM "), " ");
+        $altSql = VSString::replace($sql, $select, "COUNT(*) as numrows ");
         $altSql = VSString::removeLast($altSql, " ORDER BY");
 
-        $totalRow = current($this->query($altSql))['numrows'];
-        if ($startRow > $totalRow) {
-            $startRow = $totalRow - $pageSize;
+        $this->_totalRows = current($this->query($altSql))['numrows'];
+        if ($startRow > $this->_totalRows) {
+            $startRow = $this->_totalRows - $pageSize;
         }
 
         if ($startRow < 0) {
@@ -305,7 +319,7 @@ class VSModel
 
         $sql .= " LIMIT " . $startRow . "," . $pageSize;
         // $paging                = VSPaging::getInstance();
-        $this->_pagingElements = VSPaging::build($totalRow, $pageSize);
+        $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
 
         return $this->query($sql);
     }
@@ -371,10 +385,10 @@ class VSModel
         }
 
         $table = empty($elms['table'])?null:$elms['table'];
-        $totalRow = $this->count($whereSQL,$table);
+        $this->_totalRows = $this->count($whereSQL,$table);
 
-        if ($startRow > $totalRow) {
-            $startRow = $totalRow - $pageSize;
+        if ($startRow > $this->_totalRows) {
+            $startRow = $this->_totalRows - $pageSize;
         }
 
         if ($startRow < 0) {
@@ -384,7 +398,7 @@ class VSModel
         $sql = $order . ' LIMIT ' . $startRow . ',' . $pageSize;
 
         $paging                = VSPaging::getInstance();
-        $this->_pagingElements = $paging->build($totalRow, $pageSize);
+        $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
 
         $result = $this->get($columns, $where, $sql,$table);
 
@@ -668,10 +682,10 @@ class VSModel
 
         $startRow = ($currentPage - 1) * $pageSize;
         // Counting results
-        $totalRow = $this->count($whereSql);
+        $this->_totalRows = $this->count($whereSql);
         // Reset naughty start row
-        if ($startRow > $totalRow) {
-            $startRow = $totalRow - $pageSize;
+        if ($startRow > $this->_totalRows) {
+            $startRow = $this->_totalRows - $pageSize;
         }
 
         if ($startRow < 0) {
@@ -681,7 +695,7 @@ class VSModel
         $searchSql .= " LIMIT " . $startRow . "," . $pageSize;
         // Build paging
         $paging                = VSPaging::getInstance();
-        $this->_pagingElements = $paging->build($totalRow, $pageSize);
+        $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
 
         // ddd($searchSql);
         $results = $this->query($searchSql);

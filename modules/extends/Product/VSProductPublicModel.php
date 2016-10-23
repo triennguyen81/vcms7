@@ -157,13 +157,7 @@ class VSProductPublicModel extends VSModelPublic
         $limit = !empty($dataFilters['limit'])?$dataFilters['limit']:12;
         $data = $this->getPagingByCustomSQL($sql,$limit);
 
-        $products = array();
-        foreach ($data as $row) {
-            $product = clone $this->_entity->init($row);
-            $products[$product->getId()] = $product;
-        }
-
-        $this->_items += $products;
+        $products = $this->parseEntities($data);
 
         return $products;
     }
@@ -192,54 +186,6 @@ class VSProductPublicModel extends VSModelPublic
         return $result;
     }
 
-    private function __getJoinOnObjects()
-    {
-        return $this->_tableName . '.' . $this->_primaryKey . '=' . $this->__objectsTableName . '.' . $this->__objectsFieldPrefix . 'product_id';
-    }
-
-    public function getByFilter($dataFilter = array())
-    {
-        $arrWhere = array();
-
-        if (isset($dataFilter['category']) && !empty($dataFilter['category']) && is_array($dataFilter['category'])) {
-            $arrWhere[] = 'co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $dataFilter['category']) . ')';
-        }
-
-        $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
-        'LEFT JOIN ' . $this->_coTable . ' co ' .
-        'ON co.' . $this->_coPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
-        'AND co.' . $this->_coPrefix . 'object_type = ' . $this->doQuote('Product') . ' ' .
-        'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ')';
-    }
-
-    public function getByObject($object, $itemId)
-    {
-        if (empty($object) || empty($itemId)) {
-            VSDebug::logError('Get product by object error: object or itemId is empty.');
-            return array();
-        }
-
-        // Identify class name
-        $moduleName = VSModule::parseModuleName($object);
-        $itemId     = intval($itemId);
-
-        $joinSql = 'SELECT `' . $this->_tableName . '`.* FROM `' . $this->_tableName . '` ' .
-        'LEFT JOIN ' . $this->__objectsTableName . ' ON ' . $this->__getJoinOnObjects() . ' ' .
-        'WHERE ' . $this->__objectsFieldPrefix . 'object_type = ? ' .
-        'AND ' . $this->__objectsFieldPrefix . 'object_id = ? ' .
-        'AND ' . $this->_fieldPrefix . 'status = 1 ' .
-        'ORDER BY ' . $this->_fieldPrefix . 'order DESC';
-
-        $list = $this->query($joinSql, array($moduleName, $itemId));
-        $data = array();
-
-        foreach ($list as $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v);
-        }
-
-        return $data;
-    }
-
     /**
      * Get related products of an object.
      * @param  integer $productId - Id of object.
@@ -263,16 +209,17 @@ class VSProductPublicModel extends VSModelPublic
 
         $data = $this->query($sql, array($moduleName, $objectId));
 
-        $products = array();
-        foreach ($data as $row) {
-            $product = clone $this->_entity->init($row);
-            $products[$product->getId()] = $product;
-        }
-        $this->_items += $products;
+        $products = $this->parseEntities($data);
 
         return $products;
     }
 
+    /**
+     * Get a product by id.
+     * @param  integer $id     - Id of product.
+     * @param  boolean  $reload - Reload data from database or cache.
+     * @return VSProductEntity
+     */
     public function getItem($id = 0, $reload = false)
     {
         if($reload===false && isset($this->_items[$id])) return $this->_items[$id];
@@ -284,6 +231,7 @@ class VSProductPublicModel extends VSModelPublic
             $bundleOptionModel = VSModel::getInstance()->load($this,'Bundle/BundleOption');
             $item->addBundleOptions($bundleOptionModel->getByProductId($item->getId()));
         }
+
         // Get related products
         $item->addRelatedProducts($this->getRelatedProducts($this,$item->getId()));
 
@@ -321,76 +269,96 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         if (empty($dataFilter['pagesize'])) {
-            $list = $this->query($sql);
+            $data = $this->query($sql);
         } else {
-            $list = $this->getPagingByCustomSQL($sql, $dataFilter['pagesize']);
+            $data = $this->getPagingByCustomSQL($sql, $dataFilter['pagesize']);
         }
 
-        $data = array();
+        $products = $this->parseEntities($data);
 
-        foreach ($list as $k => $v) {
-            $item                 = clone $this->_entity->init($v);
-            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
-        }
-
-        return $data;
+        return $products;
     }
 
-    public function getAll($dataFilter = array())
+    public function getAll($filters = array())
     {
-        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        $sql = "SELECT p.* FROM ".$this->_tableName." p ";
 
-        $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' .
-        $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) .
-        ' AND ' . $this->_fieldPrefix . 'status = 1 ';
-
-        if (!empty($this->__virtualFilters)) {
-            $sql .= 'AND ' . $this->_fieldPrefix . 'virtual IN (' . VSString::implode(',', $this->__virtualFilters, "'%s'") . ')';
-            $this->__virtualFilters = array();
-        } elseif ($this->_entity->hasField('virtual')) {
-            $sql .= 'AND ' . $this->_fieldPrefix . 'virtual = ' . $this->doQuote(VSRequest::vs(0) ? VSRequest::vs(0) : VSModule::parse(get_class($this)));
+        $condition = array();
+        // Add attribute group filters
+        if(!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
+            $sql .= "LEFT JOIN ".$this->_tableAttributeGroupObject." gr ".
+                "ON gr.".$this->_attributeGroupObjectPrefix."object_id=ao.".$this->_attributeObjectPrefix."object_id ";
+            $condition[] = "gr.".$this->_attributeGroupObjectPrefix."group_id IN (".VSString::implode(",",$groupIds).") ";
+            unset($filters['attribute_groups']);
         }
 
-        /**
-         * For sorting
-         */
-        if ($this->_entity->hasField($dataFilter['sort'])) {
-            $sql .= ' ORDER BY ' . $this->_fieldPrefix . $dataFilter['sort'];
+        // Visibility filters
+        if(!empty($filters['visibility'])) {
+            $condition[] = "p.".$this->_fieldPrefix."visibility IN(".VSString::implode(",",$filters['visibility']).")";
+            unset($filters['visibility']);
+        }
 
-            if (!empty($dataFilter['order'])) {
-                $sql .= ' ' . $dataFilter['order'];
+        // Assign sort
+        $sort = array();
+        if(!empty($filters['sort'])) {
+            $sort = $filters['sort'];
+            unset($filters['sort']);
+        }
+
+        // Assign limit
+        if(!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+            unset($filters['limit']);
+        }
+        else $limit = VSSetting::s(VSRequest::vs(0) . '_public_pagesize', 12);
+
+        $subSql = array();
+        $subSqlString = "";
+        if(!empty($filters)) {
+            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $subSqlString = "SELECT ao1.".$this->_attributeObjectPrefix."object_id AS ".$this->_primaryKey." FROM ";
+            $count = 1;
+            foreach($filters as $attr => $filter) {
+                $filter = VSArray::removeNull($filter);
+                if(empty($filter)) continue;
+
+                if(!$attributeId = VSString::has($attr,"attribute_")) {
+                    if($attribute = $modelAttribute->getByKey($attr)) {
+                        $attributeId = $attribute->getId();
+                    }
+                }
+                if(empty($attributeId)) continue;
+
+                $subSql[$count] =  "(SELECT ".$this->_attributeObjectPrefix."object_id FROM ".$this->_tableAttributeObject.
+                    " WHERE ".$this->_attributeObjectPrefix."attribute_id=".intval($attributeId).
+                    " AND ".$this->_attributeObjectPrefix."value IN (".VSString::implode(", ", $filter).")".
+                    " AND ".$this->_attributeObjectPrefix."object_type='Product') ao".$count;
+                if($count > 1) $subSql[$count] .= " ON ao1.".$this->_attributeObjectPrefix."object_id=ao".$count.".".$this->_attributeObjectPrefix."object_id";
+                $count++;
             }
-        } else {
-            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         }
 
-        if (empty($dataFilter['pagesize'])) {
-            $dataFilter['pagesize'] = VSSetting::s(VSRequest::vs(0) . '_public_pagesize', 12);
+        if(!empty($subSql)) {
+            $subSqlString .= VSString::implode(" INNER JOIN ",$subSql);
+            $condition[] = "p.".$this->_primaryKey." IN (".$subSqlString.")";
         }
 
-        $list = $this->getPagingByCustomSQL($sql, $dataFilter['pagesize']);
-        $data = array();
+        if(!empty($condition)) $sql .= "WHERE ".VSString::implode(" AND ",$condition);
 
-        foreach ($list as $k => $v) {
-            $item                 = clone $this->_entity->init($v);
-            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
+
+        // Ordering
+        if(empty($sort)) {
+            $sql .= " ORDER BY p.".$this->_fieldPrefix ."order DESC,".$this->_primaryKey." DESC";
+        }
+        else {
+            $sql .= " ".$this->__buildSortQuery($sort);
         }
 
-        return $data;
-    }
+        $data = $this->getPagingByCustomSQL($sql,$limit);
 
-    public function virtualFilters($values = array())
-    {
-        $vValues = array();
-        if (!is_array($values)) {
-            $vValues[] = $values;
-        } else {
-            $vValues = $values;
-        }
+        $products = $this->parseEntities($data);
 
-        $this->__virtualFilters = array_unique(array_merge($vValues, $this->__virtualFilters));
-
-        return $this;
+        return $products;
     }
 
     public function getRecent($limit = 0, $ignoreId = 0)
@@ -428,47 +396,6 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         return $data;
-    }
-
-    /**
-     * count product by category
-     * @param  int|array $categoryId category id or array of categories id
-     * @return int|array             total product of category or list total product of categories id
-     */
-    public function countByCategory($categoryId)
-    {
-        if (empty($categoryId)) {
-            VSDebug::logError('Count product by cateogry in public error: category id is empty.');
-            return array();
-        }
-
-        $sql = 'SELECT ' . $this->_coPrefix . 'categories_id,' . $this->_coPrefix . 'item_id ' .
-        'FROM ' . $this->_coTable . ' ' .
-        'WHERE ' . $this->_coPrefix . 'object_type=' . $this->doQuote('Product') . ' ' .
-        'AND ' . $this->_coPrefix;
-
-        if (is_array($categoryId)) {
-            $sql .= 'categories_id IN (' . implode(',', $categoryId) . ')';
-        } else {
-            $sql .= 'categories_id=' . intval($categoryId);
-        }
-
-        $list = $this->query($sql);
-        $data = array();
-
-        foreach ($list as $v) {
-            $data[$v[$this->_coPrefix . 'categories_id']][] = $v[$this->_coPrefix . 'item_id'];
-        }
-
-        if (is_array($categoryId)) {
-            foreach ($data as $k => $v) {
-                $data[$k] = count($v);
-            }
-
-            return $data;
-        }
-
-        return count($data[$categoryId]);
     }
 
     /**
@@ -547,19 +474,23 @@ class VSProductPublicModel extends VSModelPublic
         return $products;
     }
 
+    /**
+     * Set a product to list of viewed products.
+     * @param  integer $productId - Product id.
+     */
     public function setViewed($productId = 0)
     {
-        $listViewed = VSCookie::get(self::VIEWED);
+        $viewedProducts = VSCookie::get(self::VIEWED);
 
-        if (!is_array($listViewed)) {
-            $listViewed = array();
+        if (!is_array($viewedProducts)) {
+            $viewedProducts = array();
         }
 
-        if (!in_array($productId, $listViewed)) {
-            $listViewed[] = $productId;
+        if (!in_array($productId, $viewedProducts)) {
+            $viewedProducts[] = $productId;
         }
 
         $expireTime = 1*365*24*60; // One year
-        VSCookie::set(self::VIEWED, $listViewed,$expireTime);
+        VSCookie::set(self::VIEWED, $viewedProducts,$expireTime);
     }
 }
