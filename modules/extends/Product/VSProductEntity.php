@@ -16,11 +16,24 @@ class VSProductEntity extends VSEntity
      * @var array( key => value )
      */
     private $__attributes    = array();
+    /**
+     * Attribute group that product belong to.
+     * @var VSAttributeGroupEntity
+     */
+    private $__attributeGroup = null;
     private $__bundleOptions = array();
     private $__options       = array();
     private $__relatedProducts = array();
     private $__lowestPrice = 1000000000000;
     private $__highestPrice = 0;
+
+    public function attributeGroup() {
+        return $this->__attributeGroup;
+    }
+
+    public function setAttributeGroup(VSAttributeGroupEntity $group) {
+        $this->__attributeGroup = $group;
+    }
 
     public function sellPrice() {
         if($this->hasSpecialPriceNow()) return $this->getSpecialPrice();

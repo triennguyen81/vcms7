@@ -200,6 +200,7 @@ class VSProductPublicController extends VSControllerPublic
 
         if (isset($this->modelAttribute)) {
             $this->modelAttribute->loadForObjects(array($product->getId() => $product));
+            $this->modelAttributeGroup->loadForObjects(array($product->getId() => $product));
         }
 
         if (VSModule::checkInstall('Comment')) {
@@ -229,7 +230,6 @@ class VSProductPublicController extends VSControllerPublic
             ));
 
         } catch (VSException $e) {
-            VSDebug::logError($e->message());
             VSRedirect::to(VSRequest::vs(0));
         }
     }
@@ -367,6 +367,14 @@ class VSProductPublicController extends VSControllerPublic
 
         $filters = $this->__buildFiltersFromUrl(2);
 
+        if(isset($filters['tpl'])) {
+            $template = current($filters['tpl']);
+            $themePath  = $this->view->getPath();
+            $path = $themePath."Product".DS.$template.VIEW_EXT;
+            if(!VSFile::exists($path)) $template = "filter";
+        }
+        else $template = "filter";
+
         $filters['visibility'] = array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH);
 
         if($sort = $this->request->get('sort')) $filters['sort'] = $this->__parseSorting($sort);
@@ -385,7 +393,7 @@ class VSProductPublicController extends VSControllerPublic
         $filterPath = $this->__buildFilterPath($filters);//ddd($filters,$filterPath);
         $this->view->setTitleTag($this->lang->t('product_filter_title_tag', 'Lọc sản phẩm'));
         $this->view->addNav($this->lang->t('product_filter_title_tag'));
-        $this->view->make(array(
+        $this->view->render('Product/'.$template,array(
             'products'      => $products,
             'productImgs'  => $productImgs,
             'paging'           => $this->model->getPagingElements(),
@@ -504,6 +512,7 @@ class VSProductPublicController extends VSControllerPublic
         $groupParam     = $this->request->vs(4);
 
         try {
+            $groupId = 0;
             if (!empty($groupParam)) {
                 if (is_numeric($groupParam)) {
                     $groupId = intval($groupParam);
@@ -511,7 +520,7 @@ class VSProductPublicController extends VSControllerPublic
                     $groupId = $group->getId();
                 }
             }
-            
+
             // Get attributes that allow filters
             $attributes = $this->modelAttribute->getByFilter($groupId);
 
@@ -527,7 +536,7 @@ class VSProductPublicController extends VSControllerPublic
                     'product_attribute_undefined'
                 );
 
-            $item = $this->modelAttributeItem->getItem($id);
+            // $item = $this->modelAttributeItem->getItem($id);
 
             $dataFilters = array(
                 'visibility'       => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),

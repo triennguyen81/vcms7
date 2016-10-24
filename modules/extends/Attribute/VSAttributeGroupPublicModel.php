@@ -39,6 +39,29 @@ class VSAttributeGroupPublicModel extends VSModelPublic
     }
 
     /**
+     * Loading groups for list of objects.
+     * @param  array  $objects - List of objects.
+     * @return array          - List of objects with loaded group.
+     */
+    public function loadForObjects($objects = array()) {
+        if(empty($objects)) return;
+
+        $moduleName = VSModule::parseModuleName(current($objects));
+        $sql = "SELECT g.*, gro.".$this->_objectPrefix."object_id AS id FROM ".$this->_tableName." g".
+            " LEFT JOIN ".$this->_tableObject." gro".
+            " ON gro.".$this->_objectPrefix."group_id=g.".$this->_primaryKey.
+            " WHERE gro.".$this->_objectPrefix."object_type=".$this->doQuote($moduleName).
+            " AND gro.".$this->_objectPrefix."object_id IN (".VSString::implode(", ", VSArray::keys($objects)).")";
+        $data = $this->query($sql);
+        foreach($data as $row) {
+            $group = clone $this->_entity->init($row);
+            $objects[$row['id']]->setAttributeGroup($group);
+        }
+
+        return $objects;
+    }
+
+    /**
      * Get list of object id by attribute id.
      * @param  integer $attributeId - Attribute id.
      * @param  mixed  $object      - String object name or instance of object.

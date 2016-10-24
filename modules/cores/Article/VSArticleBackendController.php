@@ -153,10 +153,14 @@ class VSArticleBackendController extends VSControllerBackend
         $extra = array(
             'author' => $this->request->get('author'),
             'from'   => $this->request->get('from'),
-            'to'     => $this->request->get('to'),
+            'to'     => $this->request->get('to')
         );
 
         try {
+            if(VSSetting::s('article_separated_virtual_search',1)) {
+                $extra['virtual'] = $this->request->vs(0);
+            }
+
             $list = $this->model->search($title, array(), $extra);
 
             $paging     = array();

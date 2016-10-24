@@ -117,10 +117,10 @@ class VSProductPublicModel extends VSModelPublic
      * Get products by an attribute value.
      * @param  integer $attributeId    - Attribute id.
      * @param  string  $attributeValue - Value of attribute.
-     * @param  array   $dataFilters    - Data filters.
+     * @param  array   $filters    - Data filters.
      * @return array                  - List of VSProductEntity.
      */
-    public function getByAttributeValue($attributeId = 0, $attributeValue = "", $dataFilters = array()) {
+    public function getByAttributeValue($attributeId = 0, $attributeValue = "", $filters = array()) {
         if (empty($attributeId) || empty($attributeValue)) {
             throw new VSException(__METHOD__ . " - Object, attribute id or item value is empty");
         }
@@ -131,11 +131,11 @@ class VSProductPublicModel extends VSModelPublic
             "LEFT JOIN ".$this->_tableAttributeObject." ao ON p.".$this->_primaryKey."=ao.".$this->_attributeObjectPrefix."object_id ";
 
         $condition = "";
-        if($groupIds = $dataFilters['attribute_groups']) {
+        if(!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
             $sql .= "LEFT JOIN ".$this->_tableAttributeGroupObject." gr ".
                 "ON gr.".$this->_attributeGroupObjectPrefix."object_id=ao.".$this->_attributeObjectPrefix."object_id ";
             $condition = " AND ".$this->_attributeGroupObjectPrefix."group_id IN (".VSString::implode(",",$groupIds).") ";
-            unset($dataFilters['attribute_groups']);
+            unset($filters['attribute_groups']);
         }
 
         $sql .= "WHERE ao.".$this->_attributeObjectPrefix."attribute_id=".$attributeId." ".
@@ -143,18 +143,18 @@ class VSProductPublicModel extends VSModelPublic
             "AND ao.".$this->_attributeObjectPrefix."object_type='Product' ".$condition;
 
         // Visibility filters
-        if(!empty($dataFilters['visibility'])) {
-            $sql .= "AND p.".$this->_fieldPrefix."visibility IN(".VSString::implode(",",$dataFilters['visibility']).")";
+        if(!empty($filters['visibility'])) {
+            $sql .= "AND p.".$this->_fieldPrefix."visibility IN(".VSString::implode(",",$filters['visibility']).")";
         }
         // Ordering
-        if(empty($dataFilters['sort'])) {
+        if(empty($filters['sort'])) {
             $sql .= "ORDER BY ".$this->_fieldPrefix ."order DESC,".$this->_primaryKey." DESC";
         }
         else {
-            $sql .= $this->__buildSortQuery($dataFilters['sort']);
+            $sql .= $this->__buildSortQuery($filters['sort']);
         }
 
-        $limit = !empty($dataFilters['limit'])?$dataFilters['limit']:12;
+        $limit = !empty($filters['limit'])?$filters['limit']:12;
         $data = $this->getPagingByCustomSQL($sql,$limit);
 
         $products = $this->parseEntities($data);
@@ -331,7 +331,7 @@ class VSProductPublicModel extends VSModelPublic
 
                 $subSql[$count] =  "(SELECT ".$this->_attributeObjectPrefix."object_id FROM ".$this->_tableAttributeObject.
                     " WHERE ".$this->_attributeObjectPrefix."attribute_id=".intval($attributeId).
-                    " AND ".$this->_attributeObjectPrefix."value IN (".VSString::implode(", ", $filter).")".
+                    " AND ".$this->_attributeObjectPrefix."value IN (".VSString::implode(", ", $filter,"'%s'").")".
                     " AND ".$this->_attributeObjectPrefix."object_type='Product') ao".$count;
                 if($count > 1) $subSql[$count] .= " ON ao1.".$this->_attributeObjectPrefix."object_id=ao".$count.".".$this->_attributeObjectPrefix."object_id";
                 $count++;
