@@ -199,7 +199,7 @@ class VSAttributeItemModel extends VSModelBackend
         foreach ($data['item_title'] as $k => $title) {
             if(empty($title)) continue;
 
-            $itemData[$this->_fieldPrefix . 'title'] = $title;
+            $itemData[$this->_fieldPrefix . 'title'] = VSString::trim($title);
             $itemData[$this->_fieldPrefix . 'value'] = $data['item_value'][$k]?$data['item_value'][$k]:'';
             $itemData[$this->_fieldPrefix . 'order'] = $data['item_order'][$k]?$data['item_order'][$k]:$count;
 

@@ -346,11 +346,25 @@ class VSAttributePublicModel extends VSModelPublic
         return $attributes;
     }
 
-    public function getByFilter() {
-        $data = $this->get(array(),array(
-            $this->_fieldPrefix.'apply_filter' => 1,
-            $this->_fieldPrefix.'status'    => 1
-        ));
+    /**
+     * Get all attributes that allow to apply filters.
+     * @param integer $groupId - Just get attribute that belong to a group with specified id.
+     * @return array - List of VSAttributeEntity.
+     */
+    public function getByFilter($groupId = 0) {
+        $sql = "SELECT a.* FROM ".$this->_tableName." a ";
+
+        $condition = array();
+        if(!empty($groupId)) {
+            $sql .= "LEFT JOIN ".$this->_tableAttributeGroup." ag ".
+                "ON ag.".$this->_attributeGroupPrefix."attribute_id=a.".$this->_primaryKey." ";
+            $condition[] = "ag.".$this->_attributeGroupPrefix."group_id=".intval($groupId);
+        }
+
+        $condition[] = "a.".$this->_fieldPrefix."apply_filter=1 AND a.".$this->_fieldPrefix."status=1";
+
+        $sql .= "WHERE ".VSString::implode(" AND ",$condition);
+        $data = $this->query($sql);
 
         $attributes = array();
         foreach($data as $row) {
@@ -365,10 +379,11 @@ class VSAttributePublicModel extends VSModelPublic
 
         return $attributes;
     }
+
     /**
-     * Get attribute by key
-     * @param  string $key attribute key
-     * @return boolean|object return object attribute entity if key exist, otherwise false
+     * Get attribute by a key.
+     * @param  string $key - Attribute key.
+     * @return boolean|VSAttributeEntity - Return object attribute entity if key exists, otherwise false
      */
     public function getByKey($key = '')
     {

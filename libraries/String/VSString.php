@@ -49,6 +49,10 @@ class VSString implements VSInterfaceLibrary
         $this->autoLoader();
     }
 
+    public static function trim($string = "", $character_mask = " \t\n\r\0\x0B") {
+        return trim($string,$character_mask);
+    }
+    
     public static function length($string = "") {
         return strlen($string);
     }
@@ -153,7 +157,7 @@ class VSString implements VSInterfaceLibrary
     public static function explode($string = "", $sep = "/") {
         return explode($sep, $string);
     }
-    
+
     /**
      * Like php implode() function but can wrap with format.
      * @param $sep (string) - Separator string.

@@ -58,7 +58,7 @@ class VSAttributeInstall extends VSInstaller implements VSInstallerInterface
             ->addColumn('type')->setTinyInt(3)->defaultValue(1)->addComment('Kiểu thuộc tính')
             ->addColumn('item_type')->setTinyInt(1)->defaultValue(0)->addComment('Giá trị chọn một hay nhiều')
             ->addColumn('order')->setInt(11)->defaultValue(0)->addComment('Thứ tự thuộc tính, sắp xếp theo thứ tự giảm dần')
-            ->addColumn('apply_filter')->setTinyInt(1)->defaultValue(0)->addComment('Có áp dụng filter hay không')
+            ->addColumn('apply_filter')->setTinyInt(1)->unsigned()->defaultValue(0)->addComment('Có áp dụng filter hay không')
             ->addStatus()->addCreatedAt()->addUpdatedAt()
             ->addIndex('title')->fullText()
             ->addIndex('key')

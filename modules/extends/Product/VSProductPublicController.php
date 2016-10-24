@@ -504,17 +504,6 @@ class VSProductPublicController extends VSControllerPublic
         $groupParam     = $this->request->vs(4);
 
         try {
-            // Get attributes that allow filters
-            $attributes = $this->modelAttribute->getByFilter();
-
-            if (is_numeric($attributeParam)) {
-                $attribute = $this->modelAttribute->getItem($attributeParam);
-            } else {
-                $attribute = $this->modelAttribute->getByKey($attributeParam);
-            }
-
-            $item = $this->modelAttributeItem->getItem($id);
-
             if (!empty($groupParam)) {
                 if (is_numeric($groupParam)) {
                     $groupId = intval($groupParam);
@@ -522,6 +511,23 @@ class VSProductPublicController extends VSControllerPublic
                     $groupId = $group->getId();
                 }
             }
+            
+            // Get attributes that allow filters
+            $attributes = $this->modelAttribute->getByFilter($groupId);
+
+            if (is_numeric($attributeParam)) {
+                $attribute = $this->modelAttribute->getItem($attributeParam);
+            } else {
+                $attribute = $this->modelAttribute->getByKey($attributeParam);
+            }
+
+            if($attribute===false)
+                throw new VSException(
+                    "Không xác định được thuộc tính sản phẩm để hiển thị sản phẩm",
+                    'product_attribute_undefined'
+                );
+
+            $item = $this->modelAttributeItem->getItem($id);
 
             $dataFilters = array(
                 'visibility'       => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
