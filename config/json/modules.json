@@ -20,6 +20,7 @@
     "allow_alias": [
         "Article",
         "Label",
-        "Banner"
+        "Banner",
+        "Product"
     ]
 }

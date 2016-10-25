@@ -122,7 +122,6 @@ class VSVirtual extends VSModelBackend
      * Get theme path of virtual module.
      * @param  string $functionName - Function name to identify path to template.
      * @return string               - Path to template.
-     * @author BabyWolf (Tony Nguyen)
      */
     private function __getTemplatePath($functionName = "")
     {

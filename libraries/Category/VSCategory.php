@@ -81,7 +81,7 @@ class VSCategory extends VSBinaryTree
                 $templateName = "Category/category";
             }
 
-            $html = $view->renderFile($templateName, array('menuitems' => $categoryItems), false);
+            $html = $view->renderFile($templateName, array('categories' => $categoryItems), false);
 
             if ($cacheSetting) {
                 if (!file_exists($this->__cachePath)) {
