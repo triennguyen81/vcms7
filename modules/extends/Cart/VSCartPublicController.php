@@ -96,6 +96,28 @@ class VSCartPublicController extends VSControllerPublic
         }
     }
 
+    public function addAjax()
+    {
+        $productId = intval(VSRequest::vs(2));
+        $result    = array('error_msg' => '', 'success_msg' => '');
+
+        try {
+            $product = $this->modelProduct->getItem($productId);
+
+            $quantity = VSRequest::vs(3)?intval(VSRequest::vs(3)):1;
+            $cart = $this->model->add($product,$quantity);
+            $result['success_msg'] = $successMsg;
+            $cartItem = $this->model->get();
+            echo (count($cartItem->items()));
+            // VSJson::response($result);
+           
+        } catch (VSException $e) {
+            $result['error_msg'] = $errorMsg;
+            VSJson::response($result);
+            return;            
+        }
+    }
+
     public function remove()
     {
         $productId = intval(VSRequest::vs(2));
