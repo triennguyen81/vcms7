@@ -130,17 +130,16 @@ class VSCartPublicController extends VSControllerPublic
             VSRedirect::to(VSRequest::vs(0));
         }
 
-        $cart = VSCart::get();
-
-        if (array_key_exists($productId, $cart)) {
-            unset($cart[$productId]);
-        }
-
-        VSCart::set($cart);
-
-        if (!empty($cart)) {
-            $this->setMessage($this->lang->t('cart_remove_product_success', 'Xóa sản phẩm khỏi giỏ hàng thành công.'));
-        }
+        unset($_SESSION['vscart'][$productId]);
+        // ddd($this->model->get());
+        // $cart = VSCart::get();
+        // if (array_key_exists($productId, $cart)) {
+        //     unset($cart[$productId]);
+        // }
+        // VSCart::set($cart);
+        // if (!empty($cart)) {
+        //     $this->setMessage($this->lang->t('cart_remove_product_success', 'Xóa sản phẩm khỏi giỏ hàng thành công.'));
+        // }
 
         VSRedirect::to(VSRequest::referrer());
     }
@@ -148,21 +147,24 @@ class VSCartPublicController extends VSControllerPublic
     public function postUpdate()
     {
         $postData = $this->request->post();
-
+        
         if (isset($postData['btn-update-amount'])) {
-            $cart = VSCart::get();
-
-            foreach ($postData['amount_product_ids'] as $k => $productId) {
-                if (isset($postData['product_amount'][$k]) && empty($postData['product_amount'][$k])) {
-                    $postData['product_amount'][$k] = 1;
-                }
-
-                if (array_key_exists($productId, $cart) && isset($postData['product_amount'][$k])) {
-                    $cart[$productId] = $postData['product_amount'][$k];
-                }
+            foreach ($_SESSION['vscart'] as $key => $value) {
+                $_SESSION['vscart'][$key]=$postData['product_amount'][$key];
             }
+            // $cart = VSCart::get();
 
-            VSCart::set($cart);
+            // foreach ($postData['amount_product_ids'] as $k => $productId) {
+            //     if (isset($postData['product_amount'][$k]) && empty($postData['product_amount'][$k])) {
+            //         $postData['product_amount'][$k] = 1;
+            //     }
+
+            //     if (array_key_exists($productId, $cart) && isset($postData['product_amount'][$k])) {
+            //         $cart[$productId] = $postData['product_amount'][$k];
+            //     }
+            // }
+
+            // VSCart::set($cart);
 
             $this->setMessage($this->lang->t('cart_update_product_amount_success', "Cập nhập số lượng sản phẩm trong giỏ hàng thành công."));
         }
