@@ -37,6 +37,7 @@ class VSUserModel extends VSModelBackend
             $this->addGroups($userId, $data['user_groups']);
 
         $this->end();
+        return $userId;
     }
 
     /**
