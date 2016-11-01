@@ -21,10 +21,13 @@ class VSPromotionModel extends VSModelBackend
     private $__codesObjectsFieldPrefix  = 'codes_objects_';
     protected $_promotions = array();
 
+    private $__modelCouponCode = null;
+
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
+        $this->__modelCouponCode = VSModel::getInstance()->load($this,"CouponCode");
     }
 
     public function getAll()
@@ -42,60 +45,26 @@ class VSPromotionModel extends VSModelBackend
         }
         return $promotions;
     }
-    //get all object link to promotion by promotionId
-    public function getObjectById($obj,$id)
-    {
-
-        if (empty($obj) || empty($id)) {
-            VSDebug::logError('Get Object Error: object or itemId is empty.');
-            return array();
-        }
-
-        // Identify class name
-        if (is_object($obj)) {
-            $className = get_class($obj);
-        } else {
-            $className = $obj;
-        }
-
-        $moduleName = VSModule::parse($className);
-        $itemId     = intval($id);
-
-
-
-        $list = $this->get(
-                    array($this->__objectsFieldPrefix.'object_id'),
-                    array(
-                        $this->__objectsFieldPrefix.'promotion_id'=>$itemId,
-                        $this->__objectsFieldPrefix.'object_type'=>$moduleName,
-                    ),'',$this->__objectsTableName
-                );
-        $data = array();
-
-        foreach ($list as $v) {
-            $data[] = $v[$this->__objectsFieldPrefix.'object_id'];
-        }
-
-        return $data;
-    }
 
     /**
      * Overwrite add method of parent.
      * @param  array $data - Data to add.
-     * @author lifegood (Tony Tèo)
+     * @return integer - Promotion id.
      */
     public function add($data = array())
     {
-        // Proccess start time
-        $datetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data[$this->_fieldPrefix.'start_time'] . ":00";
-        $data[$this->_fieldPrefix . 'start_day'] = date("Y-m-d H:i:s",strtotime(str_replace("/", "-", $datetime)));
-        // Proccess end time
-        $datetime = $data[$this->_fieldPrefix . 'end_date'] . " " . $data[$this->_fieldPrefix.'end_time'] . ":00";
-        $data[$this->_fieldPrefix . 'end_day'] = date("Y-m-d H:i:s",strtotime(str_replace("/", "-", $datetime)));
+        $this->start();
+        parent::setNoCommit();
+        $promotionId = parent::add($data);
+        $data[$this->_primaryKey] = $promotionId;
 
-        $itemId = parent::add($data);
+        if($data[$this->_fieldPrefix.'type'] == VSPromotionType::COUPON_CODE) {
+            $this->__modelCouponCode->add($data);
+        }
 
-        return $itemId;
+        $this->end();
+
+        return $promotionId;
     }
 
     public function edit($id,$data = array())

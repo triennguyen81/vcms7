@@ -653,17 +653,20 @@ class VSModuleModel extends VSModule
 
     public function getAll($checkUpdate = true)
     {
-        $modulesData = $this->get(array(), array(), "ORDER BY modules_class");
+        $data = $this->get(array(), array(), "ORDER BY modules_class");
 
-        foreach ($modulesData as $k => $v) {
-            $moduleItem = clone $this->_entity->init($v);
+        $modules = array();
+        foreach ($data as $row) {
+            $module = clone $this->_entity->init($row);
             if ($checkUpdate) {
-                $moduleItem->checkUpdate();
+                $module->checkUpdate();
             }
 
-            $this->_items[$moduleItem->getId()] = $moduleItem;
+            $modules[$module->getId()] = $module;
         }
 
-        return $this->_items;
+        $this->_items += $modules;
+
+        return $modules;
     }
 }
