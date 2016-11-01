@@ -7,7 +7,7 @@
         </h4>
     </div>
     <div id="collapseTwo" class="panel-collapse collapse">
-        <form action="{{ MODULE_URL }}category" method="post">
+        <form id="frm-category" action="{{ MODULE_URL }}category" method="post">
             <div class="box-body">
                 <select class="form-control" id="module-category">
                     {% for row in modulecategories %}
@@ -19,7 +19,7 @@
                 </div>
             </div>
             <div class="box-footer">
-                <input name="chkAllCat" type="checkbox" class="minimal" /> &nbsp; <b>{% lang menu_check_all = "Chọn tất cả" %}</b>
+                <input id="chkAllCat" name="chkAllCat" type="checkbox" class="minimal" /> &nbsp; <b>{% lang menu_check_all = "Chọn tất cả" %}</b>
                 <button class="btn btn-primary pull-right">{% lang menu_btn_add = "Thêm" %}</button>
             </div>
         </form>

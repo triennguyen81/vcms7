@@ -166,8 +166,8 @@ function editItem(obj) {
 }
 </script>
 <script type="text/javascript">
-initCheckAll('chkAllCat','chkIdCat');
-initCheckAll('chkAllArt','chkIdArt');
+initCheckAll('#frm-articles', '#chkAllArt', '.chkArticle');
+initCheckAll('#frm-category','#chkAllCat','.chkIdCat');
 
 // Custom link validate
 $("#frm-customlink").validate({

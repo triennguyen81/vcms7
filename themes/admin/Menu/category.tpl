@@ -3,7 +3,7 @@
 {% set listyle = '' %}
 {% if not row.isRoot %}
     {% if row.getLevel > 0 %}{% set listyle = ' style="padding-left: ' ~ (row.getLevel*19) ~ 'px;"' %}{% endif %}
-    <li{{ listyle | raw }}><input name="chkIdCat[]" value="{{ row.getId }}" type="checkbox" class="minimal" /> &nbsp; {{ row.getCategoryTitle(0,'') }}</li>
+    <li{{ listyle | raw }}><input name="chkIdCat[]" value="{{ row.getId }}" type="checkbox" class="chkIdCat minimal" /> &nbsp; {{ row.getCategoryTitle(0,'') }}</li>
 {% endif %}
 {% endfor %}
 </ul>
@@ -14,6 +14,6 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
     checkboxClass: 'icheckbox_minimal-blue',
     radioClass: 'iradio_minimal-blue'
 });
-initCheckAll('chkAllCat','chkIdCat');
+initCheckAll('#frm-category','#chkAllCat','.chkIdCat');
 </script>
 {% endif %}
