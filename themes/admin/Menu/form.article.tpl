@@ -14,22 +14,22 @@
             </ul>
             <div class="tab-content">
                 <div class="tab-pane active" id="art_1">
-                    <form action="{{ MODULE_URL }}article" method="post">
+                    <form id="frm-articles" action="{{ MODULE_URL }}article" method="post">
                         <div class="box-body">
                             <ul class="check-list">
                             {% for row in recentarticles %}
-                            <li><input value="{{ row.getId }}" name="chkIdArt[]" type="checkbox" class="minimal" /> {{ row.getTitle }}</li>
+                            <li><input value="{{ row.getId }}" name="chkIdArt[]" type="checkbox" class="chkArticle minimal" /> {{ row.getTitle }}</li>
                             {% endfor %}
                             </ul>
                         </div>
                         <div class="box-footer">
-                            <input type="checkbox" name="chkAllArt" class="minimal" /> {% lang menu_check_all = "Chọn tất cả" %}
+                            <input type="checkbox" id="chkAllArt" name="chkAllArt" class="minimal" /> {% lang menu_check_all = "Chọn tất cả" %}
                             <button class="btn btn-primary pull-right">{% lang menu_btn_add = "Thêm" %}</button>
                         </div>
                     </form>
                 </div>
                 <div class="tab-pane" id="art_2">
-                    <form action="{{ MODULE_URL }}article" method="post">
+                    <form id="frm-sarticles" action="{{ MODULE_URL }}article" method="post">
                     <div class="box-body">
                         <div class="col-md-12">
                             <div class="row">
@@ -45,7 +45,7 @@
                         </div>
                     </div>
                     <div class="box-footer">
-                        <input type="checkbox" name="chksAllArt" class="minimal" /> {% lang menu_check_all = "Chọn tất cả" %}
+                        <input type="checkbox" id="chksAllArt" name="chksAllArt" class="minimal" /> {% lang menu_check_all = "Chọn tất cả" %}
                         <button type="submit" class="btn btn-primary pull-right">{% lang menu_btn_add = "Thêm" %}</button>
                     </div>
                     </form>

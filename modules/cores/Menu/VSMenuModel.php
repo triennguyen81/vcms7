@@ -67,6 +67,8 @@ class VSMenuModel extends VSMenu
     }
 
     public function addCategories($menuId = 0, $categoryIds = array()) {
+        if(empty($categoryIds)) return;
+        
         // Checking if chosen menu exist
         try {
             $menu = $this->_getNode($menuId);
