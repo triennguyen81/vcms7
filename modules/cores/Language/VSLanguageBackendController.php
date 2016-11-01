@@ -261,9 +261,9 @@ class VSLanguageBackendController extends VSControllerBackend
             }
 
             // Load language items of default language
-            $defaultLangItems = $this->model->getItems($defaultLanguage->getId(), $langType, $langGroup);
+            $defaultLangItems = $this->model->getItemsByGroup($defaultLanguage->getId(), $langType, $langGroup);
             // Load language items of language want to edit
-            $langItems = $this->model->getItems($languageId, $langType, $langGroup);
+            $langItems = $this->model->getItemsByGroup($languageId, $langType, $langGroup);
             foreach ($langItems as $item) {
                 $item->setTranslated();
             }
@@ -306,9 +306,9 @@ class VSLanguageBackendController extends VSControllerBackend
             $firstGroup = current($langGroups);
 
             // Load language items of default language
-            $defaultLangItems = $this->model->getItems($defaultLanguage->getId(), $langType, $firstGroup);
+            $defaultLangItems = $this->model->getItemsByGroup($defaultLanguage->getId(), $langType, $firstGroup);
             // Load language items of language want to edit
-            $langItems = $this->model->getItems($languageId, $langType, $firstGroup);
+            $langItems = $this->model->getItemsByGroup($languageId, $langType, $firstGroup);
             foreach ($langItems as $item) {
                 $item->setTranslated();
             }

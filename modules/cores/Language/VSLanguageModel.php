@@ -123,9 +123,9 @@ class VSLanguageModel extends VSLanguage
         return $this->_itemModel->saveItem($item, $language);
     }
 
-    public function getItems($languageId, $langType, $langGroup)
+    public function getItemsByGroup($languageId, $langType, $langGroup)
     {
-        return $this->_itemModel->getItems($languageId, $langType, $langGroup);
+        return $this->_itemModel->getByGroup($languageId, $langType, $langGroup);
     }
 
     /**
