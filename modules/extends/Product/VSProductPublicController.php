@@ -225,7 +225,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->make(array(
                 'product'                 => $product,
                 'listProductImgs'         => $listFiles,
-                'productImgs'             => $modelFile->getDataByListIds('Product', $id),
+                'productImages'             => $modelFile->getDataByListIds('Product', $id),
                 'productInSameCategories' => $productInSameCategories,
             ));
 

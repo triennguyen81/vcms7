@@ -31,7 +31,10 @@ class VSOrderPublicController extends VSControllerPublic
 
         $this->model        = VSModel::getInstance()->load($this);
         $this->modelProduct = VSModel::getInstance()->load('Product');
+        $this->modelCategory = VSModel::getInstance()->load('category');
         $this->captcha      = VSCaptcha::getInstance();
+        $this->modelCart    =VSModel::getInstance()->load('cart');
+        $this->modelUser     = VSModel::getInstance()->load('User');
     }
 
     public function captcha()
@@ -46,8 +49,11 @@ class VSOrderPublicController extends VSControllerPublic
 
     public function index()
     {
-        $cart = VSCart::get();
+        if($this->modelUser->getLoggedIn())
+            VSRedirect::to(VSRequest::vs(0) . '/info');
 
+        $cart = $this->modelCart->get();
+        
         if (empty($cart)) {
             VSRedirect::to('/');
         }
@@ -72,7 +78,7 @@ class VSOrderPublicController extends VSControllerPublic
         ));
     }
 
-    public function postIndex()
+    public function postInfo()
     {
         $cart            = VSCart::get();
         $listProduct     = $this->modelProduct->getByIds(array_keys($cart));
@@ -162,5 +168,16 @@ class VSOrderPublicController extends VSControllerPublic
                 'errorMsgs'       => $listErrors,
             ));
         }
+    }
+
+    public function info(){
+        $user=$this->modelUser->getLoggedIn();
+        if(empty($user))
+            VSRedirect::to(VSRequest::vs(0));
+        $location=$this->modelCategory->getModuleCategories('location', false);
+        array_shift($location);
+        $this->view->make(array(
+           'location' =>$location
+        ));
     }
 }

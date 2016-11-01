@@ -80,22 +80,34 @@ class VSUserPublicController extends VSControllerPublic
             $postData['birthday'] = "{$postData['year']}-{$postData['month']}-{$postData['day']}";
         }
 
-        // Set to female
-        if($postData['gender'] != 1) $postData['gender'] = 2;
+        //check news user fast register form form oder
+        if($postData['option']!=0){
+            $postData = $this->validate->run($postData,
+                array(
+                    'email'            => 'required|valid_email',
+                    'password'         => 'required|min_len,6',
+                    'confirm_password' => 'required|min_len,6',
+                )
+            );
+        }else{
+            // Set to female
+            if($postData['gender'] != 1) $postData['gender'] = 2;
 
-        $this->validate->filterRules(array(
-            'gender' => 'sanitize_numbers',
-        ));
+            $this->validate->filterRules(array(
+                'gender' => 'sanitize_numbers',
+            ));
 
-        $postData = $this->validate->run($postData,
-            array(
-                'name'             => 'required',
-                'email'            => 'required|valid_email',
-                'password'         => 'required|min_len,6',
-                'confirm_password' => 'required|min_len,6',
-                'birthday'         => 'date',
-            )
-        );
+            $postData = $this->validate->run($postData,
+                array(
+                    'name'             => 'required',
+                    'email'            => 'required|valid_email',
+                    'password'         => 'required|min_len,6',
+                    'confirm_password' => 'required|min_len,6',
+                    'birthday'         => 'date',
+                )
+            );
+        }
+        
 
         $listErrors = $this->validate->getErrors($this);
 
@@ -136,7 +148,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         try {
-            $user = $this->model->getItem($userId);
+            $user = $this->model->getItem($userId);           
             $this->model->createLoggedInSession($user->getId());
         } catch (VSException $e) {
             $this->setErrors('Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ' . $this->request->post('email'));
@@ -150,7 +162,12 @@ class VSUserPublicController extends VSControllerPublic
 
     public function postLogin()
     {
-        $postData = $this->validate->run($this->request->post(),
+        $data=$this->request->post();
+        if ($data['option']!=0) {
+            $this->postRegister();
+            return;
+        }
+        $postData = $this->validate->run($data,
             array(
                 'email'    => 'required|valid_email',
                 'password' => 'required|min_len,6',
