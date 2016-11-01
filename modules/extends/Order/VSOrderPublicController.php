@@ -80,15 +80,21 @@ class VSOrderPublicController extends VSControllerPublic
 
     public function postInfo()
     {
-        $cart            = VSCart::get();
-        $listProduct     = $this->modelProduct->getByIds(array_keys($cart));
+        $cart            = $this->modelCart->get();
+        $user            =$this->modelUser->getLoggedIn();
+        $listProduct     = $this->modelProduct->getByIds(array_keys($cart->items()));
         $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
         $cartTotalPrice  = 0;
         $listObjects     = array();
-
-        foreach ($cart as $productId => $productAmount) {
-            $cartTotalPrice += ($listProduct[$productId]->getPrice() * $productAmount);
-
+        foreach ($cart->items() as $productId => $product) {
+            $price=0;
+            if($listProduct[$productId]->getSpecialPrice()){
+                $price=$listProduct[$productId]->getSpecialPrice();
+                $cartTotalPrice += ($listProduct[$productId]->getSpecialPrice() * $product.quantity);
+            }else{
+                $price=$listProduct[$productId]->getPrice();
+                $cartTotalPrice += ($listProduct[$productId]->getPrice() * $product->quantity());
+            }
             $productImg = $listProductImgs[$productId]->getPath();
             $orderImg   = self::ORDER_IMGS_PATH . time() . '-' . VSString::getLast($productImg, DS);
 
@@ -102,64 +108,68 @@ class VSOrderPublicController extends VSControllerPublic
                 'object_type' => 'Product',
                 'item_id'     => $productId,
                 'title'       => $listProduct[$productId]->getTitle(),
-                'description' => $listProduct[$productId]->getIntro(),
+                'description' => $listProduct[$productId]->getSku(),
                 'image'       => './' . str_replace(DS, SLASH, str_replace(VS_ROOT_PATH, '', $orderImg)),
-                'price'       => $listProduct[$productId]->getPrice(),
-                'amount'      => $productAmount,
+                'price'       => $price,
+                'amount'      => $product->quantity(),
             );
         }
 
-        $captcha  = VSSession::get('captcha_order');
-        $postData = $this->validate->run(VSRequest::post(),
+        $data=VSRequest::post();  
+        if($data['address_receive']){
+            $receiver=$data['receive'];
+            if($receiver['city']==0 || $receiver['district']==0 || $receiver['town']==0){
+               $receiver['receiver_address']= $receiver['receiver_address'];
+               return;
+            }
+            $receiver['receiver_address']=$receiver['receiver_address']. ', ' . $this->modelCategory->getItem($receiver['town'])->getTitle()
+                                            .', '.$this->modelCategory->getItem($receiver['district'])->getTitle()
+                                            .', '.$this->modelCategory->getItem($receiver['city'])->getTitle();
+        }else{
+            $receiver['receiver_name']=$data['user']['name'];
+            $receiver['receiver_email']=$data['user']['email'];
+            $receiver['receiver_phone']=$data['user']['phone'];
+            if($receiver['city']==0 || $receiver['district']==0 || $receiver['town']==0){
+               $receiver['receiver_address']=$data['user']['address'];
+               return;
+            }
+            $receiver['receiver_address']=$receiver['receiver_address']. ', ' . $this->modelCategory->getItem($data['user']['town'])->getTitle()
+                                            .', '.$this->modelCategory->getItem($data['user']['district'])->getTitle()
+                                            .', '.$this->modelCategory->getItem($data['user']['city'])->getTitle();
+            
+        }
+        $postData = $this->validate->run($receiver,
             array(
                 'receiver_name'    => 'required',
                 'receiver_email'   => 'required|valid_email',
                 'receiver_phone'   => 'required',
                 'receiver_address' => 'required',
-                'captcha'          => 'required',
+                // 'captcha'          => 'required',
             )
         );
 
         $listErrors = $this->validate->getErrors($this);
 
-        if ($captcha['code'] != VSRequest::post('captcha')) {
-            $listErrors[] = $this->lang->t('captcha_invalid', 'Mã chống spam không đúng.');
-        }
+        // if ($captcha['code'] != VSRequest::post('captcha')) {
+        //     $listErrors[] = $this->lang->t('captcha_invalid', 'Mã chống spam không đúng.');
+        // }
 
-        $captcha = $this->captcha->createCaptcha();
-
+        // $captcha = $this->captcha->createCaptcha();
         if (empty($listErrors)) {
             $data = array();
             foreach ($postData as $k => $v) {
                 $data[$this->model->getFieldPrefix() . $k] = $v;
-            }
-
-            if ($this->model->add($data, $listObjects, VSSetting::s('currency_main', 'VND'))) {
-                $mail = VSMail::getInstance();
-                $mail->setTo($postData['receiver_email'], $postData['receiver_name']);
-                $mail->setTo(VSSetting::s('order_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
-                $mail->setSubject(VSSetting::s('order_email_confirm', 'Thông tin xác nhận đơn đặt hàng'));
-                $mail->setMessage($this->view->render('Order/email', array(
-                    'cart'            => $cart,
-                    'data'            => $postData,
-                    'cartTotalPrice'  => $cartTotalPrice,
-                    'listProduct'     => $listProduct,
-                    'listProductImgs' => $listProductImgs,
-                ), false));
-                $mail->send();
-
-                $this->setMessage($this->lang->t('order_add_success', 'Lưu đơn hàng thành công.'));
-                VSCart::delete();
-                VSRedirect::to('/');
-            }
-
-            $listErrors[] = $this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.');
+            }            
+            VSSession::set('data_order', $data);
+            VSSession::set('data_order_objects', $listObjects);
+            VSSession::set('cartTotalPrice', $cartTotalPrice);
+            VSRedirect::to('Order/payment');
         }
 
         if (!empty($listErrors)) {
-            VSSession::set('captcha_order', $captcha);
+            // VSSession::set('captcha_order', $captcha);
 
-            $this->view->render('Order/index', array(
+            $this->view->render('Order/info', array(
                 'cart'            => $cart,
                 'cartTotalPrice'  => $cartTotalPrice,
                 'listProduct'     => $listProduct,
@@ -179,5 +189,46 @@ class VSOrderPublicController extends VSControllerPublic
         $this->view->make(array(
            'location' =>$location
         ));
+    } 
+    public function payment(){
+        $user=$this->modelUser->getLoggedIn();
+        $info=VSSession::get('data_order');
+        // ddd($info['orders_receiver_name']);
+        if(empty($user))
+            VSRedirect::to(VSRequest::vs(0));
+        $this->view->make(array(
+            'infoOder' =>$info
+        ));
+    }
+    public function postPayment(){
+
+        $data= VSSession::get('data_order');
+        $listObjects= VSSession::get('data_order_objects');
+        $cart            = $this->modelCart->get();
+        $listProduct     = $this->modelProduct->getByIds(array_keys($cart->items()));
+        $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
+        
+        if ($this->model->add($data, $listObjects, VSSetting::s('currency_main', 'VND'))) {
+            $mail = VSMail::getInstance();
+            $mail->setTo($postData['receiver_email'], $postData['receiver_name']);
+            $mail->setTo(VSSetting::s('order_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
+            $mail->setSubject(VSSetting::s('order_email_confirm', 'Thông tin xác nhận đơn đặt hàng'));
+            $mail->setMessage($this->view->render('Order/email', array(
+                'cart'            => $cart,
+                'data'            => $data,
+                'cartTotalPrice'  => VSSession::get('cartTotalPrice'),
+                'listProduct'     => $listProduct,
+                'listProductImgs' => $listProductImgs,
+            ), false));
+            $mail->send();
+
+            $this->setMessage($this->lang->t('order_add_success', 'Lưu đơn hàng thành công.'));
+            $this->modelCart->clear();
+            $this->view->render('Order/success', array(
+                
+            ));
+        }
+        $listErrors[] = $this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.');
     }
 }
+
