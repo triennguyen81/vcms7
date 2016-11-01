@@ -36,6 +36,65 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    /**
+     * Action called when select product to add to a bundle option.
+     */
+    public function postSelectList()
+    {
+        $itemIds  = $this->request->post('chkId');
+        $items    = $this->model->getByIds($itemIds);
+
+        $customTemplate = $this->request->post('template');
+        if(empty($customTemplate)) $template = 'Product/list.products';
+        else $template = $customTemplate;
+
+        $productImgs = $this->modelFile->getRepresentative('product', array_keys($items));
+        // $optionId = $this->request->post('option_id');
+        // $addType  = $this->request->post('add_type');
+
+        // Add items to saved option
+        // if ($addType == 'edit') {
+        //     $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
+        //     $itemIds         = $optionItemModel->addByProducts($optionId, $items);
+        //     $items           = $optionItemModel->getByIds($itemIds);
+        // }
+
+        $this->view->render($template, array(
+            'items'    => $items,
+            'productImgs' => $productImgs,
+            'ajax'     => true,
+        ));
+    }
+
+    public function selectList() {
+        $containerId = $this->request->get('containerId');
+        $dataFilter = array();
+        // // Adding type
+        // $addType = $this->request->vs(2);
+        // // Option id
+        // $optionId = $this->request->vs(3);
+        // if ($addType == 'new') {
+        //     $dataFilter['ignore_ids'] = $this->request->get('option_item_' . $optionId);
+        // } else {
+        //     $dataFilter['ignore_ids'] = $this->request->get('option_item_saved_' . $optionId);
+        // }
+
+        try {
+            $products = $this->model->getAll($dataFilter);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $this->view->render('Product/list.select',array(
+            'products'  => $products,
+            'paging'    => $this->model->getPagingElements(),
+            'productImgs' => $this->modelFile->getRepresentative('product', array_keys($products)),
+            'containerId' => $containerId,
+            // 'optionId'  => $optionId,
+            // 'addType'   => $addType,
+        ));
+    }
+
     public function postAddOptionItem()
     {
         $responseData = array(

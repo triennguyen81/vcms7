@@ -27,7 +27,7 @@ class VSPromotionBackendController extends VSControllerBackend
         $this->modelProduct = VSModel::getInstance()->load('Product');
         $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
         $this->modelFile     = VSFile::getInstance();
-        $this->modelCode = VSModel::getInstance()->load($this->model,'Code');
+        $this->modelCouponCode = VSModel::getInstance()->load($this->model,'CouponCode');
     }
     public function getType(){
         return array(
@@ -158,119 +158,79 @@ class VSPromotionBackendController extends VSControllerBackend
             VSRedirect::to(VSRequest::vs(0));
         }
     }
-    public function postEdit()
+    public function postSave()
     {
-        $paging     = $this->model->getPagingElements();
-
         $data = $this->validate->run($this->request->post(), array(
             'promotions_title' => 'required',
+            'promotions_start_date' => 'required',
+            'promotions_end_date' => 'required'
         ), false);
 
+        $errors = array();
         if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('Promotion/form', array(
-                'data'       => $this->model->getEntity($this->request->post()),
-                'edit'       => true,
-            ));
-            return;
+            $errors = $this->validate->getErrors($this);
         }
 
-        $dateStart = DateTime::createFromFormat('d/m/Y', VSRequest::post('promotions_start_date'));
-        $dateStart=strtotime($dateStart->format('Y-m-d'));
-        $dateEnd = DateTime::createFromFormat('d/m/Y', VSRequest::post('promotions_end_date'));
-        $dateEnd =strtotime($dateEnd->format('Y-m-d'));
+        if(!empty($data['promotions_start_date'])
+        && !empty($data['promotions_end_date'])) {
+            $startTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
+                $data['promotions_start_date']." ".$data['promotions_start_time'].":00");
+            $endTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
+                $data['promotions_end_date']." ".$data['promotions_end_time'].":00");
 
-        if($dateStart< strtotime(date("Y/m/d"))){
-            $msg = $this->lang->t('promotion_startday_error', "Ngày bắt đầu không được nhỏ hơn ngày hiện tại");
-            $this->setErrors($msg);
-            $this->view->renderWithFile('Promotion/form', array(
-                'data'       => $this->model->getEntity($this->request->post()),
-            ));
-            return;
-        }
-        if( $dateStart > $dateEnd){
-            $msg = $this->lang->t('promotion_add_day_error', "Ngày kết thúc không được nhỏ hơn ngày bắt đầu");
-            $this->setErrors($msg);
-            $this->view->renderWithFile('Promotion/form', array(
-                'data'       => $this->model->getEntity($this->request->post()),
-            ));
-            return;
-        }
-        $id    = $this->request->post('promotions_id');
-        $title = $this->request->post('promotions_title');
-
-        try {
-            $this->model->edit($id, $data);
-
-            if ($id) {
-                 if (VSModule::checkInstall('product') && VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
-                    $listProductIds = VSRequest::post('list_products');
-                    $this->model->addObjects('product', $id, $listProductIds);
-                }
-                if(VSSession::get('codesPromotion')){
-                    $codeIds=array();
-                    foreach (VSSession::get('codesPromotion') as $key => $value) {
-                        $dataCode['codes_title']=$value;
-                        $codeIds[]=$this->modelCode->add($dataCode);
-                    }
-                    $this->model->addObjects('code', $id, $codeIds);
-                }
+            if($startTime->isLater($endTime)) {
+                $errors[] = $this->lang->t('promotion_datetime_error', "Thời gian kết thúc không được nhỏ hơn thời gian bắt đầu");
             }
-
-            $msg = sprintf($this->lang->t('promotion_edit_success', "Sự kiện %s (#%d) được cập nhật thành công!"), $title, $id);
-            $this->setMessage($msg);
-            VSRedirect::to('promotion' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->renderWithFile('Promotion/form', array(
-                'data'       => $data,
-                'edit'       => true,
-            ), $id);
-        }
-    }
-    public function creatCode(){
-        $quantity = VSRequest::vs(2);
-        $codes=array();
-
-        for($i=0;$i<$quantity;$i++){
-             $codes[]=VSString::randomText(6);
         }
 
-        VSSession::set('codesPromotion',$codes);
-
-        $html=$this->view->render('Promotion/code',array(
-            'codes'       => $codes,
-        ));
-
-    }
-    public function postCreatCodeN(){
-
-        echo "<pre>";
-        print_r($this->request->post());
-        echo "</pre>";
-        exit;
-        $listId=$this->request->post()['list_products'];
-        $codes=array();
-        $listProduct=array();
-
-        foreach ($listId as $key => $value) {
-            $codes[$value]=VSString::randomText(6);
-            $listProduct[$value]=$this->modelProduct->getItem($value);
+        $productIds = $this->request->post('product_ids');
+        if(empty($productIds)) {
+            $errors[] = $this->lang->t('promotion_products_empty', "Bạn chưa chọn sản phẩm nào cho chương trình");
         }
 
-        VSSession::set('codesPromotionN',$codes);
+        if(empty($errors)) {
+            try {
+                $data['promotions_start'] = $startTime->toDateTimeString();
+                $data['promotions_end'] = $endTime->toDateTimeString();
 
-        $this->view->render('Promotion/code',array(
-            'codes'       => $codes,
-            'listProduct'       => $listProduct,
-        ));
+                $id = $this->request->vs(2);
+                $title = $this->request->post('promotions_title');
+
+                if(empty($id)) {
+                    $this->model->add($data);
+                }
+                else $this->model->edit($id,$data);
+
+                $msg = sprintf($this->lang->t('promotion_save_success', "Sự kiện %s (#%d) được cập nhật thành công!"), $title, $id);
+                $this->setMessage($msg);
+                VSRedirect::to('promotion' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+            $this->setErrors($errors);
+            $this->view->render('Promotion/form', array(
+                'data'       => $this->model->getEntity($data),
+            ));
+        }
     }
-    public function getItemProduct(){
-       $item=$this->modelProduct->getItem(VSRequest::vs(2));
-       $file=reset($this->modelFile->getRepresentative('product', array($item->getId())));
-       $html=$this->view->render('Promotion/itemproduct',array(
-            'item'       => $item,
-            'file'       => $file
-        ));
+
+    /**
+     * Action called for generate coupon code.
+     * @return Json data
+     */
+    public function generateCouponCode(){
+        $quantity = $this->request->vs(2);
+        if(empty($quantity)) $quantity = 1;
+
+        $codes = array();
+        $codeLength = VSSetting::s('promotion_coupon_code_length',6);
+        for($i=0; $i < $quantity; $i++){
+             $codes[]=VSString::randomText($codeLength);
+        }
+
+        VSJson::response($codes);
     }
 }
