@@ -68,24 +68,29 @@ class VSBannerModel extends VSModelBackend
 
         $key = VSString::filterDataKey($key);
 
-        if ($banner = $this->get(array(), array(
-            $this->_fieldPrefix . 'key'    => $key,
-            $this->_fieldPrefix . 'status' => 1,
-        ))) {
-            return $this->getItem($banner[0][$this->_primaryKey]);
-        }
+        $data = $this->get(array(), array(
+            $this->_fieldPrefix . 'key'    => $key
+        ));
 
-        try {
-            $newBannerId = $this->add(array(
-                $this->_fieldPrefix . 'key'   => $key,
-                $this->_fieldPrefix . 'lang'  => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
-                $this->_fieldPrefix . 'title' => VSString::convertDataKey2Humanize($key),
-            ));
-        } catch (VSException $e) {
-            VSDebug::logError('Add banner in public error: ' . $e->message());
-            return array();
-        }
+        if(empty($data)) {
+            try {
+                $newBannerId = $this->add(array(
+                    $this->_fieldPrefix . 'key'   => $key,
+                    $this->_fieldPrefix . 'lang'  => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+                    $this->_fieldPrefix . 'title' => VSString::convertDataKey2Humanize($key),
+                    $this->_fieldPrefix . 'status' => 1,
+                ));
 
-        return $this->getItem($newBannerId);
+                $banner = $this->getItem($newBannerId);
+            } catch (VSException $e) {
+                VSDebug::logError('Add banner in public error: ' . $e->message());
+                return array();
+            }
+        }
+        else $banner = $this->getEntity(current($data));
+
+        if(!$banner->getStatus()) return array();
+        
+        return $banner;
     }
 }

@@ -182,6 +182,14 @@ class VSModel
     }
 
     /**
+     * Get all items stored in caching array.
+     * @return array - List of VSEntity.
+     */
+    public function getItems() {
+        return $this->_items;
+    }
+
+    /**
      * Get an item with its primary key.
      * @param  integer $itemId
      * @param boolean $reload reload item (updated from db) or get it from cache
