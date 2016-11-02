@@ -105,7 +105,7 @@ class VSLanguageItem extends VSModelBackend
      * @param  string $langGroup  - Group of items, usually is prefix of key.
      * @return array             - List of items.
      */
-    public function getItems($languageId, $langType, $langGroup)
+    public function getByGroup($languageId, $langType, $langGroup)
     {
         if (empty($languageId) || empty($langGroup) || is_null($langType)) {
             throw new VSException(__METHOD__ . " - Language id, group, type must be specified to get its lang items");
@@ -168,7 +168,7 @@ class VSLanguageItem extends VSModelBackend
         }
 
         // Key not exist in items array? Getting it from database
-        $items = $this->getItems($this->_languageId, $this->_langType, $langGroup);
+        $items = $this->getByGroup($this->_languageId, $this->_langType, $langGroup);
         // Check key again
         if (isset($items[$key])) {
             $value = $items[$key]->getValue();

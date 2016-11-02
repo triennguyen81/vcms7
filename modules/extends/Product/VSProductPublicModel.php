@@ -18,8 +18,8 @@ class VSProductPublicModel extends VSModelPublic
     protected $_primaryKey        = 'products_id';
     protected $_fieldPrefix       = 'products_';
     protected $_entityHasParents  = true;
-    protected $_coTable           = TABLE_PREFIX . 'categories_objects';
-    protected $_coPrefix          = "categories_objects_";
+    protected $_tableCategory           = TABLE_PREFIX . 'categories_objects';
+    protected $_categoryPrefix          = "categories_objects_";
 
     private $__objectsTableName   = TABLE_PREFIX . 'products_objects';
     private $__objectsFieldPrefix = 'products_objects_';
@@ -399,6 +399,45 @@ class VSProductPublicModel extends VSModelPublic
     }
 
     /**
+     * Get products and partialy them by top level categories.
+     * @param array - List of VSCategoryEntity.
+     * @return array - List of VSProductEntity stored in top level categories's id.
+     */
+    public function getByTopLevelCategories($categories = array(), $limit = 10) {
+        if(empty($categories)) return array();
+
+        $levels = array();
+        $previousParentId = 0;
+        foreach($categories as $category) {
+            if($category->getLevel()==0) {
+                $levels[$category->getId()] = array($category->getId());
+                $previousParentId = $category->getId();
+            }
+            else $levels[$previousParentId][] = $category->getId();
+        }
+
+        $sql = array();
+        foreach($levels as $categoryId => $categoryIds) {
+            $sql[] = "SELECT p.*,(".$categoryId.") as category_id FROM ".$this->_tableName." p ".
+                "RIGHT JOIN ".$this->_tableCategory." co ".
+                "ON co.".$this->_categoryPrefix."item_id=p.".$this->_primaryKey.
+                " WHERE ".$this->_categoryPrefix."categories_id IN (".VSString::implode(",",$categoryIds).") ".
+                "LIMIT 0,".$limit;
+        }
+        $productSQL = VSString::implode(" UNION ",$sql);
+        $data = $this->query($productSQL);
+
+        $categories = array();
+        foreach($data as $row) {
+            $product = $this->getEntity($row);
+            $categories[$row['category_id']][] = $product;
+            $this->_items[$product->getId()] = $product;
+        }
+
+        return $categories;
+    }
+
+    /**
      * get list product by list category id
      * @param  array   $ids          list category id
      * @param  integer $limit        limit of number result return
@@ -414,10 +453,10 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         $sql = 'SELECT p.* FROM ' . $this->_tableName . ' p ' .
-        'LEFT JOIN ' . $this->_coTable . ' co ' .
-        'ON co.' . $this->_coPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
-        'AND co.' . $this->_coPrefix . 'object_type = ' . $this->doQuote('Product') . ' ' .
-        'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ') '.
+        'LEFT JOIN ' . $this->_tableCategory . ' co ' .
+        'ON co.' . $this->_categoryPrefix . 'item_id = p.' . $this->_primaryKey . ' ' .
+        'AND co.' . $this->_categoryPrefix . 'object_type = ' . $this->doQuote('Product') . ' ' .
+        'WHERE co.' . $this->_categoryPrefix . 'categories_id IN (' . implode(',', $ids) . ') '.
         "AND p.".$this->_fieldPrefix.'visibility IN ('.VSProductVisibility::CATALOG.','.VSProductVisibility::CATALOG_SEARCH.')';
 
         if (!empty($ignoreId)) {
