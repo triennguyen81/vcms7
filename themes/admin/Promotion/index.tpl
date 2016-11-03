@@ -77,38 +77,16 @@
                                 </a>
                             </th>
                         {% endif %}
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_start_datetime', 1) %}
-                            <th>
-                                <a>
-                                    {% lang promotion_start_datetime = 'Ngày bắt đầu' %}
-                                </a>
-                            </th>
-                        {% endif %}
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_end_datetime', 1) %}
-                            <th>
-                                <a>
-                                    {% lang promotion_end_datetime = 'Ngày kết thúc' %}
-                                </a>
-                            </th>
-                        {% endif %}
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
-                            <th>
-                                <a title="{% lang promotion_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                    {% lang promotion_create_at = 'Ngày tạo' %}
-                                </a>
-                            </th>
-                        {% endif %}
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                        <th style="width: 100px">
-                            <a title="{% lang promotion_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                {% lang global_order = 'Thứ tự' %}
+                        <th>
+                            <a>
+                                {% lang promotion_start_datetime = 'Ngày bắt đầu' %}
                             </a>
                         </th>
-                        {% endif %}
+                        <th>
+                            <a>
+                                {% lang promotion_end_datetime = 'Ngày kết thúc' %}
+                            </a>
+                        </th>
                         <th style="width: 80px">{% lang promotion_status = 'Trạng thái' %}</th>
                         <th style="width: 40px">{% lang promotion_edit = 'Sửa' %}</th>
                         <th style="width: 40px">{% lang promotion_delete = 'Xoá' %}</th>
@@ -125,7 +103,7 @@
                         {% endif %}
 
                         <td>
-                            <a title="{% lang promotion_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}"
+                            <a title="{% lang noedit promotion_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}"
                             id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}"
                             data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                             {{ row.getTitle }}</a>
@@ -136,29 +114,12 @@
                                     {{ type[row.getType] }}
                             </td>
                         {% endif %}
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_start_datetime', 1) %}
                             <td>
-                                {{ row.startDay }}
+                                {{ row.getStart|date('d/m/Y H:i:s') }}
                             </td>
-                        {% endif %}
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_end_datetime', 1) %}
                             <td>
-                               {{row.endDay}}
+                               {{ row.getEnd|date('d/m/Y H:i:s') }}
                             </td>
-                        {% endif %}
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
-                            <td>{{ row.createdAt | slice(0, 10) }}</td>
-                        {% endif %}
-
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                        <td>
-                            <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
-                            <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
-                        </td>
-                        {% endif %}
                         <td id="td-{{ row.getId }}">
                             {% if row.getStatus %}
                             <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_active = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>

@@ -67,7 +67,7 @@ class VSPromotionModel extends VSModelBackend
         return $promotionId;
     }
 
-    public function edit($id,$data = array())
+    public function edit($id = 0, $data = array())
     {
         // Proccess start time
         $datetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data[$this->_fieldPrefix.'start_time'] . ":00";

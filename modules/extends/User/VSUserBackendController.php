@@ -30,6 +30,62 @@ class VSUserBackendController extends VSControllerBackend
         $this->view->addGlobal('maxBirthYear', intval(date('Y')) - 1);
     }
 
+    /**
+     * Action called when select product to add to a bundle option.
+     */
+    public function postSelectList()
+    {
+        $itemIds  = $this->request->post('chkId');
+        $items    = $this->model->getByIds($itemIds);
+
+        $customTemplate = $this->request->post('template');
+        if(empty($customTemplate)) $template = 'User/list.users';
+        else $template = $customTemplate;
+
+        // $optionId = $this->request->post('option_id');
+        // $addType  = $this->request->post('add_type');
+
+        // Add items to saved option
+        // if ($addType == 'edit') {
+        //     $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
+        //     $itemIds         = $optionItemModel->addByProducts($optionId, $items);
+        //     $items           = $optionItemModel->getByIds($itemIds);
+        // }
+
+        $this->view->render($template, array(
+            'items'    => $items,
+            'ajax'     => true,
+        ));
+    }
+
+    public function selectList() {
+        $containerId = $this->request->get('containerId');
+        $dataFilter = array();
+        // // Adding type
+        // $addType = $this->request->vs(2);
+        // // Option id
+        // $optionId = $this->request->vs(3);
+        // if ($addType == 'new') {
+        //     $dataFilter['ignore_ids'] = $this->request->get('option_item_' . $optionId);
+        // } else {
+        //     $dataFilter['ignore_ids'] = $this->request->get('option_item_saved_' . $optionId);
+        // }
+
+        try {
+            $users = $this->model->getAll($dataFilter);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $this->view->render('User/list.select',array(
+            'users'  => $users,
+            'paging'    => $this->model->getPagingElements(),
+            'containerId' => $containerId,
+            // 'optionId'  => $optionId,
+            // 'addType'   => $addType,
+        ));
+    }
+
     public function removeUserFromGroup() {
         $result = array('status' => true,'message' => '');
         $id = $this->request->get('id');

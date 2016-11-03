@@ -11,6 +11,28 @@
 </div>
 <div class="row">
     <div class="col-md-12">
+        <div class="row">
+            <div class="col-md-4">
+                <input type="text" class="form-control" placeholder="{% lang noedit product_filter_title_placeholder="Nhập vào tiêu đề hoặc mã sản phẩm" %}" />
+            </div>
+            <div class="col-md-3">
+                <select class="select2" style="width:100%">
+                    <option value="0">{% lang noedit product_filter_all_categories = "Tất cả danh mục" %}</option>
+                    {% for category in categories %}
+                    <option value="{{ category.getId }}">{{ category.getTitle }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="text" class="form-control" placeholder="{% lang product_filter_min_price = "Giá tối thiểu" %}" />
+            </div>
+            <div class="col-md-2">
+                <input type="text" class="form-control" placeholder="{% lang product_filter_min_quantity = "Số lượng tối thiểu" %}" />
+            </div>
+            <div class="col-md-1">
+                <button type="button" class="btn btn-default">{% lang product_filter_btn = "Lọc" %}</button>
+            </div>
+        </div>
         <table id="treetable" class="table table-hover table-striped">
             <thead>
                 <tr>
@@ -91,6 +113,7 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
 
 // Add check all function while add related products
 initCheckAll('#frm-add-products','#chkAllProducts','.chkProduct');
+initVSSelect();
 
 // Add selected related products
 $('#frm-add-products').submit(function(e){
