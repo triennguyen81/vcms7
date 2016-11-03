@@ -49,14 +49,12 @@ class VSOrderPublicController extends VSControllerPublic
 
     public function index()
     {
+        $cart = $this->modelCart->get();        
+        if (empty($cart->items())) {
+            VSRedirect::to('cart');
+        }
         if($this->modelUser->getLoggedIn())
             VSRedirect::to(VSRequest::vs(0) . '/info');
-
-        $cart = $this->modelCart->get();
-        
-        if (empty($cart)) {
-            VSRedirect::to('/');
-        }
 
         $listProduct     = $this->modelProduct->getByIds(array_keys($cart));
         $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
@@ -126,14 +124,16 @@ class VSOrderPublicController extends VSControllerPublic
                                             .', '.$this->modelCategory->getItem($receiver['district'])->getTitle()
                                             .', '.$this->modelCategory->getItem($receiver['city'])->getTitle();
         }else{
+
             $receiver['receiver_name']=$data['user']['name'];
             $receiver['receiver_email']=$data['user']['email'];
             $receiver['receiver_phone']=$data['user']['phone'];
-            if($receiver['city']==0 || $receiver['district']==0 || $receiver['town']==0){
+            if($data['user']['city']==0 || $data['user']['district']==0 || $data['user']['town']==0){
                $receiver['receiver_address']=$data['user']['address'];
                return;
             }
-            $receiver['receiver_address']=$receiver['receiver_address']. ', ' . $this->modelCategory->getItem($data['user']['town'])->getTitle()
+
+            $receiver['receiver_address']=$data['user']['address']. ', ' . $this->modelCategory->getItem($data['user']['town'])->getTitle()
                                             .', '.$this->modelCategory->getItem($data['user']['district'])->getTitle()
                                             .', '.$this->modelCategory->getItem($data['user']['city'])->getTitle();
             
@@ -184,6 +184,9 @@ class VSOrderPublicController extends VSControllerPublic
         $user=$this->modelUser->getLoggedIn();
         if(empty($user))
             VSRedirect::to(VSRequest::vs(0));
+        $cart= $this->modelCart->get();
+        if(empty($cart->items()))
+            VSRedirect::to(VSRequest::vs(0));
         $location=$this->modelCategory->getModuleCategories('location', false);
         array_shift($location);
         $this->view->make(array(
@@ -192,14 +195,18 @@ class VSOrderPublicController extends VSControllerPublic
     } 
     public function payment(){
         $user=$this->modelUser->getLoggedIn();
-        $info=VSSession::get('data_order');
-        // ddd($info['orders_receiver_name']);
         if(empty($user))
             VSRedirect::to(VSRequest::vs(0));
+        $cart= $this->modelCart->get();
+        if(empty($cart->items()))
+            VSRedirect::to(VSRequest::vs(0));
+        $info=VSSession::get('data_order');
+        
         $this->view->make(array(
             'infoOder' =>$info
         ));
     }
+
     public function postPayment(){
 
         $data= VSSession::get('data_order');
@@ -208,6 +215,15 @@ class VSOrderPublicController extends VSControllerPublic
         $listProduct     = $this->modelProduct->getByIds(array_keys($cart->items()));
         $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
         
+        // $gatewayName = $this->request->post('gateway');
+        // $file = __DIR__."Gateway/".ucfirst($gatewayName)."/VS".ucfirst($gatewayName).PHP_EXT;
+        // if(!VSFile::exists($file)) {
+        //     // Bao loi quay ve form
+        // }
+        // require_once $file;
+        // $gateway = new "VS".$gatewayName;
+        // $gateway->post($post);
+
         if ($this->model->add($data, $listObjects, VSSetting::s('currency_main', 'VND'))) {
             $mail = VSMail::getInstance();
             $mail->setTo($postData['receiver_email'], $postData['receiver_name']);
