@@ -119,7 +119,9 @@ class VSView
 
     /**
      * Adding navagtion item to breadcrumb.
-     * @author Tony Nguyen
+     * @param  string $title - Title of navigation item.
+     * @param  string $path  - Path of navigation item.
+     * @param  string $icon  - Navigation item's icon.
      */
     public static function addNav($title, $path = "", $icon = "")
     {
@@ -169,6 +171,12 @@ class VSView
         return $template->render($viewData);
     }
 
+    /**
+     * Render output for controllers' function
+     * with auto identify template by function name.
+     * @param  array  $viewData - View variable.
+     * @return string   - Output result. @see VSView::__doOutput().
+     */
     public function make($viewData = array(), $output = true)
     {
         $trace     = debug_backtrace();
@@ -182,16 +190,16 @@ class VSView
             $functionName = str_replace($value, "", $functionName);
         }
         $moduleName = VSModule::parse($className);
-        // Commented by Tony Nguyen
-        // $baseModule = VSModule::getURI(VSRequest::vs(0));
-        // VSSession::set('MODULE_NAME', strtolower($moduleName));
-        // self::addGlobal('BASE_MODULE', $baseModule);
-
-        // self::addGlobal('BASE_ACTION', $functionName);
 
         return $this->__doOutput($moduleName, $functionName, $viewData, $output);
     }
 
+    /**
+     * Render output with specified custom template.
+     * @param  string $viewFile - Template file path.
+     * @param  array  $viewData - View variables.
+     * @return string   - Output result. @see VSView::__doOutput().
+     */
     public function render($viewFile, $viewData = array(), $output = true)
     {
         $views = explode("/", $viewFile);

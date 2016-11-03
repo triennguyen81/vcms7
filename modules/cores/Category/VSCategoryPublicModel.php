@@ -1,0 +1,344 @@
+<?php
+/**
+ * Class VSCategoryModel
+ * @category Module
+ * @package Category
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+class VSCategoryPublicModel extends VSCategory
+{
+    private static $__instance = null;
+
+    // Schema config
+    protected $_tableName   = TABLE_PREFIX . 'categories';
+    protected $_primaryKey  = 'categories_id';
+    protected $_fieldPrefix = 'categories_';
+    protected $_keyField    = 'categories_key';
+    protected $_coTable     = TABLE_PREFIX . 'categories_objects';
+    protected $_coPrefix    = "categories_objects_";
+
+    protected $_menuTree;
+    protected $_rootModules      = array();
+    protected $_moduleCategories = array();
+    protected $_dataModel        = null;
+    /**
+     * Flag to identify if module use this module want to store category data.
+     * @var boolean
+     */
+    public $dataSetting = false;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->_entity = VSEntity::getInstance()->load($this);
+        if ($this->dataSetting) {
+            $this->_dataModel = VSModel::getInstance()->load($this, "Data");
+        }
+    }
+
+    public function setDataSetting($setting)
+    {
+        $this->dataSetting = $setting;
+
+        if ($setting) {
+            $this->_dataModel = VSModel::getInstance()->load($this, "Data");
+        }
+    }
+
+    /**
+     * Retrieve all the descendants of a category
+     * @param $id (int or NULL) - id of the category whose descendants we’re searching for, or NULL to start from the category root.
+     * @return array -  list items of descendants
+     */
+    public function getDescendants($id)
+    {
+        $ids = $this->_getDescendants($id);
+        $data    = array();
+
+        foreach ($ids as $v) {
+            $data[$v] = $this->_items[$v];
+        }
+
+        return $data;
+    }
+
+    /**
+     * Retrieve all the descendants of a category
+     * @param $id (int or NULL) - id of the category whose descendants we’re searching for, or NULL to start from the category root.
+     * @return array -  ids of category descendants
+     */
+    public function getDescendantIds($id)
+    {
+        return $this->_getDescendants($id);
+    }
+
+    public function getItemCategories($object, $itemId = 0)
+    {
+        if (empty($itemId)) {
+            return array();
+        }
+
+        $moduleName = VSModule::parseModuleName($object);
+
+        $sqlString = "SELECT c.* FROM " . $this->_coTable . " AS co " .
+        "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
+        "WHERE co." . $this->_coPrefix . "object_type=? AND co." . $this->_coPrefix . "item_id=? " .
+        "ORDER BY c." . $this->_fieldPrefix . "left";
+
+        $results = $this->query($sqlString, array($moduleName, $itemId));
+
+        $categories = array();
+        foreach ($results as $data) {
+            $category                       = clone $this->_entity->init($data);
+            $categories[$category->getId()] = $category;
+        }
+
+        $this->_items = VSArray::add($categories, $this->_items);
+
+        return $categories;
+    }
+
+    /**
+     * Overwrite getItem method of VSModel
+     */
+    public function getItem($id = 0, $reload = false)
+    {
+        $item = parent::getItem($id, $reload);
+        if ($this->dataSetting) {
+            $dataItem = $this->_dataModel->getCategoryData($item->getId());
+
+            if ($dataItem !== false) {
+                $item->addData($dataItem);
+            }
+        }
+
+        return $item;
+    }
+
+    /**
+     * Overwrite getItem method of VSModel
+     */
+    public function getEntity($data = array())
+    {
+        $item = parent::getEntity($data);
+
+        if ($this->dataSetting) {
+            $dataItem = $this->_dataModel->getEntity($data);
+            $item->addData($dataItem);
+        }
+
+        return $item;
+    }
+
+    /**
+     * Getting root category of a module.
+     * @return VSCategoryEntity - root category of module.
+     */
+    public function getModuleRootCategory($moduleName = "")
+    {
+        $moduleName = ucfirst($moduleName);
+
+        if (isset($this->_rootModules[$moduleName])) {
+            return $this->_rootModules[$moduleName];
+        }
+
+        $key    = strtolower($moduleName);
+        $rootId = $this->_getRoot();
+        $data   = $this->get(array(), array(
+            $this->_fieldPrefix . 'parent_id' => $rootId,
+            $this->_keyField                  => $key,
+        ));
+
+        if (!empty($data)) {
+            $node                            = clone $this->_entity->init(current($data));
+            $this->_items[$node->getId()]    = $node;
+            $this->_rootModules[$moduleName] = $node;
+            return $node;
+        }
+
+        // Root category doesn't existed?
+        $moduleModel = VSModel::getInstance()->load('Module');
+        $moduleTitle = "Root";
+        if ($module = $moduleModel->getByClass($moduleName)) {
+            $moduleTitle = $module->getTitle();
+        } else {
+            $virtualModel = VSModel::getInstance()->load('Virtual');
+            try {
+                $module      = $virtualModel->getByClass($moduleName);
+                $moduleTitle = $module->getName();
+            } catch (VSException $e) {
+                $moduleTitle = $moduleName;
+            }
+        }
+
+        $data = array(
+            $this->_keyField              => $key,
+            $this->_fieldPrefix . 'title' => $moduleTitle,
+        );
+        $itemId                          = $this->_appendChild($rootId, $data);
+        $node                            = $this->_getNode($itemId);
+        $this->_rootModules[$moduleName] = $node;
+
+        return $node;
+    }
+
+    /**
+     * Get all top level category of a module.
+     * @param  mixed $arg - String of module name or instance object of an module.
+     * @return array      - all top level categories of module.
+     */
+    public function getModuleTopLevelCategories($arg = null) {
+        if (empty($arg)) {
+            throw new VSException("Argument must be specified to get categories");
+        }
+
+        $moduleName = VSModule::parseModuleName($arg);
+
+        // First getting root module category
+        $rootCategory = $this->getModuleRootCategory($moduleName);
+        $rootCategory->setKey('@' . $moduleName);
+        $categoryIds = $this->_getChildren($rootCategory->getId());
+
+        $categories = array();
+        foreach ($categoryIds as $id) {
+            $node = $this->_items[$id];
+
+            if (!$node->getStatus()) {
+                continue;
+            }
+
+            $categories[$id] = $node;
+        }
+
+        // Add category data
+        if ($this->dataSetting) {
+            $dataItem = $this->_dataModel->getCategoryData(VSArray::keys($categories));
+
+            if ($dataItem !== false) {
+                foreach ($categories as $id => $c) {
+                    if (isset($dataItem[$id]) && !empty($dataItem[$id])) {
+                        $c->addData($dataItem[$id]);
+                    }
+                }
+            }
+        }
+
+        return $categories;
+    }
+
+    /**
+     * Getting all categories of a module.
+     * @return array - all categories entity of module
+     */
+    public function getModuleCategories($arg = null, $getDisable = true)
+    {
+        if (empty($arg)) {
+            throw new VSException("Argument must be specified to get categories");
+        }
+
+        $moduleName = VSModule::parseModuleName($arg);
+        if (isset($this->_moduleCategories[$moduleName])) {
+            return $this->_moduleCategories[$moduleName];
+        }
+
+        // First getting root module category
+        $rootCategory = $this->getModuleRootCategory($moduleName);
+        $rootCategory->setKey('@' . $moduleName);
+        $levels = $this->_getLevels($rootCategory->getId());
+
+        $categories = array();
+        foreach ($levels as $id => $level) {
+            $node = $this->_items[$id];
+
+            if ((!$this->_items[$node->getParentId()]->getStatus() || !$node->getStatus()) && !$getDisable) {
+                $node->setStatus(0);
+                continue;
+            }
+
+            $node->setLevel($level - 1);
+
+            $categories[$id] = $node;
+        }
+
+        // add category data
+        if ($this->dataSetting) {
+            $dataItem = $this->_dataModel->getCategoryData(array_keys($categories));
+
+            if ($dataItem !== false) {
+                foreach ($categories as $id => $c) {
+                    if (isset($dataItem[$id]) && !empty($dataItem[$id])) {
+                        $c->addData($dataItem[$id]);
+                    }
+                }
+            }
+        }
+
+        $this->_moduleCategories[$moduleName] = $categories;
+
+        return $categories;
+    }
+
+    /**
+     * Getting root categories of all modules
+     * @return array - root module categories
+     * @author BabyWolf (Tony Nguyen)
+     */
+    public function getModuleRootCategories()
+    {
+        $rootId      = $this->_getRoot();
+        $childrenIds = $this->_getChildren($rootId);
+
+        $categories = array();
+        foreach ($childrenIds as $id) {
+            $categories[$id] = $this->_items[$id];
+        }
+
+        return $categories;
+    }
+
+    public function getChildren($parentId = 0)
+    {
+        $childrenIds = $this->_getChildren($parentId);
+
+        $categories = array();
+        foreach ($childrenIds as $id) {
+            $categories[$id] = $this->_items[$id];
+        }
+
+        return $categories;
+    }
+
+    public function getAll()
+    {
+        try {
+            $rootId = $this->_getRoot();
+            $levels = $this->_getLevels($rootId);
+        } catch (VSException $e) {return array();}
+
+        $categories = array();
+        foreach ($levels as $id => $level) {
+            $node = $this->_items[$id];
+            $node->setLevel($level - 1);
+            $categories[$id] = $node;
+        }
+
+        return $categories;
+    }
+}

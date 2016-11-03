@@ -1,9 +1,13 @@
 <?php
 /**
  * Class VSCategory
+ * @category Library
+ * @package Category
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
  * @author Nam Nguyen (nam.nv@vietsol.net)
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 class VSCategory extends VSBinaryTree
 {
     protected $_tableName      = TABLE_PREFIX . "categories";

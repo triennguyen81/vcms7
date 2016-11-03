@@ -635,12 +635,6 @@ class VSModel
         // Prepare query for counting & search
         $searchSql = 'SELECT * FROM `' . $this->_tableName . '` WHERE ';
         $whereSql  = '(MATCH(' . $columnString . ') AGAINST(\'' . $cleanKeyword . '\' IN NATURAL LANGUAGE MODE)';
-
-        /*foreach ($columns as $col) {
-        $colStr = VSDatabase::getColumnString($this->_fieldPrefix, array($col));
-        $whereSql .= " OR $colStr LIKE '%{$cleanKeyword}%'";
-        }*/
-
         $whereSql .= ')';
 
         if (isset($extra['order'])) {
@@ -648,13 +642,14 @@ class VSModel
             unset($extra['order']);
         }
 
-        // if ($this->_entity->hasField('virtual') && !isset($extra['virtual'])) {
-        //     $extra['virtual'] = VSRequest::vs(0);
-        // }
-
         if (!empty($extra)) {
             foreach ($extra as $field => $value) {
                 if (empty($value)) {
+                    continue;
+                }
+
+                if(is_array($value)) {
+                    $whereSql .= " AND `".$this->_fieldPrefix.$field."` IN (".VSString::implode(",",$value,"'%s'").")";
                     continue;
                 }
 
@@ -711,9 +706,10 @@ class VSModel
         foreach ($results as $k => $v) {
             $item                         = clone $this->_entity->init($v);
             $data[$item->getId()]         = $item;
-            $this->_items[$item->getId()] = $item;
         }
 
+        $this->_items += $data;
+        
         return $data;
     }
 

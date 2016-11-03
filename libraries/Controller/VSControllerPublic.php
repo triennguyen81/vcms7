@@ -49,18 +49,22 @@ class VSControllerPublic extends VSController
         $this->view->setCanonical(VSUrl::base() . $aliasPath);
     }
 
+    /**
+     * Initialize for public processing.
+     */
     public function init()
     {
+        // Add menu variable to view
         $this->menu = VSMenu::getInstance();
         $this->view->addGlobal('MENU', $this->menu);
         // Just for debuging
         // $this->menu->render('topmenu');
-
+        // Get theme loader
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
-
+        // Load all global processing
         $publicLoader->globalLoad($this);
-
+        // Calling custom hook
         if (method_exists($publicLoader, $actionName)) {
             $publicLoader->$actionName($this);
         }

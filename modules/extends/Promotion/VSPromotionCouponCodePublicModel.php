@@ -1,0 +1,77 @@
+<?php
+/**
+ * Class VSPromotionCouponCodePublicModel
+ * @category Module
+ * @package Promotion
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+class VSPromotionCouponCodePublicModel extends VSModelPublic
+{
+    protected $_tableName  = TABLE_PREFIX . 'promotion_coupon_codes';
+    protected $_primaryKey = 'promotion_coupon_codes_id';
+    protected $_fieldPrefix    = 'promotion_coupon_codes_';
+
+    protected $_tableObject = TABLE_PREFIX . 'promotion_coupon_codes_objects';
+    protected $_objectPrefix = 'promotion_coupon_codes_objects_';
+
+    protected $_tablePromotion = TABLE_PREFIX . 'promotions';
+    protected $_promotionPrefix = "promotions_";
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    /**
+     * Get multi-times coupon code by list of products' id.
+     * @param  array  $productIds - Products' id.
+     * @return array(productId => VSCouponCodeEntity)
+     */
+    public function getMultiTimesCodeByProductIds($productIds = array()) {
+
+        $sql = "SELECT cc.*,co.".$this->_objectPrefix."object_id AS product_id FROM ".$this->_tableName." cc ".
+            "LEFT JOIN ".$this->_tableObject." co ".
+            "ON co.".$this->_objectPrefix."code_id=cc.".$this->_primaryKey." ".
+            "LEFT JOIN ".$this->_tablePromotion." p ".
+            "ON p.".$this->_promotionPrefix."id=cc.".$this->_fieldPrefix."promotion_id ".
+            "WHERE co.".$this->_objectPrefix."object_id IN (".VSString::implode(",",$productIds).") ".
+            "AND co.".$this->_objectPrefix."object_type='Product' ".
+            "AND cc.".$this->_fieldPrefix."type=".VSPromotionCouponCodeType::MULTIPLE." ".
+            "AND p.".$this->_promotionPrefix."start < NOW() ".
+            "AND p.".$this->_promotionPrefix."end > NOW()";
+
+        $data = $this->query($sql);
+        $codes = array();
+        foreach($data as $row) {
+            if(isset($this->_items[$row[$this->_primaryKey]])) $code = $this->_items[$row[$this->_primaryKey]];
+            else $code = $this->getEntity($row);
+
+            $codes[$row['product_id']] = $code;
+            $this->_items[$code->getId()] = $code;
+        }
+
+        $this->_items += $codes;
+
+        return $codes;
+    }
+
+    public function getAll()
+    {
+        $elements = array();
+
+        $elements['order'] = $this->_fieldPrefix . 'id DESC';
+
+        $data     = $this->getPaging($elements);
+
+        $codes = array();
+        foreach ($data as $v) {
+            $item                         = clone $this->_entity->init($v);
+            $this->_items[$item->getId()] = $codes[$item->getId()] = $item;
+        }
+        return $codes;
+    }
+}

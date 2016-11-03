@@ -284,6 +284,14 @@ class VSProductPublicModel extends VSModelPublic
         $sql = "SELECT p.* FROM ".$this->_tableName." p ";
 
         $condition = array();
+        // Add category filters
+        if(!empty($filters['categories']) && $categoryIds = $filters['categories']) {
+            $sql .= "LEFT JOIN ".$this->_tableCategory." co ".
+                "ON co.".$this->_categoryPrefix."item_id=p.".$this->_primaryKey." ";
+            $condition[] = "co.".$this->_categoryPrefix."categories_id IN (".VSString::implode(",",$categoryIds).") ";
+            unset($filters['categories']);
+        }
+
         // Add attribute group filters
         if(!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
             $sql .= "LEFT JOIN ".$this->_tableAttributeGroupObject." gr ".
@@ -483,24 +491,23 @@ class VSProductPublicModel extends VSModelPublic
         return $data;
     }
 
-    public function searchTitle($keyword = '', $virtual = true)
+    public function searchTitle($keyword = '')
     {
-        $filter = array(
-            'order'  => $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC',
+        $filters = array(
+            'visibility' => array(VSProductVisibility::SEARCH,VSProductVisibility::CATALOG_SEARCH),
+            'order'  => $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC',
             'status' => 1,
             'lang'   => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
         );
 
-        if (!$virtual) {
-            $filter['virtual'] = '';
-        }
-
-        return $this->search($keyword,
-            array('title', 'code'),
-            $filter
-        );
+        return $this->search($keyword, array('title', 'sku'), $filters);
     }
 
+    /**
+     * Get list of viewed products.
+     * @param  integer $limit - Limit products to get.
+     * @return array         - List of VSProductEntity.
+     */
     public function getViewedProducts($limit = 0)
     {
         if(empty($limit))

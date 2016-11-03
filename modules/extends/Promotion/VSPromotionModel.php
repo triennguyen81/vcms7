@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-require 'VSPromotionType.php';
+require_once __DIR__.DS.'VSPromotionType.php';
 
 class VSPromotionModel extends VSModelBackend
 {

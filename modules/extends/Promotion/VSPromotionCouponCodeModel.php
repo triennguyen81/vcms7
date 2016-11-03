@@ -1,6 +1,11 @@
 <?php
 /**
- * Class VSCodeModel
+ * Class VSPromotionCouponCodeModel
+ * @category Module
+ * @package Promotion
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSPromotionCouponCodeModel extends VSModelBackend
@@ -26,7 +31,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         }
 
         $data[$this->_fieldPrefix.'promotion_id'] = $data['promotions_id'];
-        $data[$this->_fieldPrefix.'code'] = $data['promotion_coupon_code'];
+        $data[$this->_fieldPrefix.'code'] = VSString::toUpper($data['promotion_coupon_code']);
 
         $codeId = parent::add($data);
         $this->addObjects($codeId,'Product',$data['product_ids']);
