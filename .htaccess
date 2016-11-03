@@ -49,3 +49,9 @@ allow from all
 <Files simple-php-captcha.php>
 allow from all
 </Files>
+<Files do.php>
+allow from all
+</Files>
+<Files dr.php>
+allow from all
+</Files>
