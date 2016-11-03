@@ -1,4 +1,3 @@
-{% if not SETTING.s('product_auto_select_attribute_group',0) %}
 <div class="row">
     {% if attributeSets is not empty %}
     <div class="form-group col-md-6">
@@ -17,7 +16,6 @@
     <div class="col-md-12"><h5>Nhóm thuộc tính: <label>{{ attributeGroup.getTitle }}</label></h5></div>
     {% endif %}
 </div>
-{% endif %}
 <div id="list-attributes">
     {% include 'Attribute/form.input.items.tpl' %}
 </div>

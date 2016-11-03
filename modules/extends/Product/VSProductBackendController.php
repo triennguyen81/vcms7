@@ -390,9 +390,9 @@ class VSProductBackendController extends VSControllerBackend
         // In case the add form submited
         $data = $this->request->post();
         $groupSelectedId       = empty($data['attribute_group_select'])?0:$data['attribute_group_select'];
-        if($id = VSSetting::s('product_auto_select_attribute_group',0)) $groupSelectedId = $id;
 
-        $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule($this->request->vs(0)));
+        $attributeGroups = $attributeGroupModel->getByModule($this->request->vs(0));
+        $this->view->addGlobal('attributeSets', $attributeGroups);
 
         // In case add form submited
         if ($groupSelectedId) {
@@ -411,7 +411,7 @@ class VSProductBackendController extends VSControllerBackend
                 $this->view->addGlobal('attributeValues', $attributeValues);
                 $this->view->addGlobal('types', $attributeModel->getTypes());
             } catch (VSException $e) {
-                VSDebug::logError($e->message());
+                $this->setErrors($e->message());
             }
         }
     }
@@ -749,9 +749,6 @@ class VSProductBackendController extends VSControllerBackend
                     $this->modelFile->addData($fileIds, 'product', $productId);
                     $this->setMessage($this->lang->t('products_add_success', "Thêm Sản phẩm mới thành công!"));
                 }
-
-                // $product = $this->model->getItem($productId);
-                // $this->__saveAttribute($product);
             } catch (VSException $e) {
                 $errors[] = $e->message();
             }

@@ -223,6 +223,7 @@ class VSProductModel extends VSModelBackend
             return;
         }
 
+        // No need to save attribute in this case
         if(empty($data['attribute_group_select'])) return;
 
         $product = $this->getItem($productId);
@@ -299,7 +300,7 @@ class VSProductModel extends VSModelBackend
         // Adding related product processing
         if(!empty($data['related_product_ids']))
             $this->addToObjects($this,$productId,$data['related_product_ids']);
-
+        // Saving attributes process
         $this->__saveAttribute($productId, $data);
 
         $this->end();
