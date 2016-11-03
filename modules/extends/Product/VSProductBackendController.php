@@ -29,7 +29,7 @@ class VSProductBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model         = VSModel::getInstance()->load($this);
-        $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        $this->modelCategory = VSModel::getInstance()->load("VSCategoryModel");
         $this->modelFile     = VSFile::getInstance();
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
@@ -81,6 +81,7 @@ class VSProductBackendController extends VSControllerBackend
 
         try {
             $products = $this->model->getAll($dataFilter);
+            $categories = $this->modelCategory->getModuleCategories('Product');
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
@@ -90,6 +91,7 @@ class VSProductBackendController extends VSControllerBackend
             'paging'    => $this->model->getPagingElements(),
             'productImgs' => $this->modelFile->getRepresentative('product', array_keys($products)),
             'containerId' => $containerId,
+            'categories' => $categories,
             // 'optionId'  => $optionId,
             // 'addType'   => $addType,
         ));
@@ -349,7 +351,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function index()
     {
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
         $dataFilter = array(
             'sort'     => $this->request->get('sort'),
             'order'    => $this->request->get('order'),
@@ -442,7 +444,7 @@ class VSProductBackendController extends VSControllerBackend
         $id      = $this->request->vs(2);
         $product = $this->model->getItem($id);
 
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
 
         $this->__duplicateInitAttribute($product);
 
@@ -492,7 +494,7 @@ class VSProductBackendController extends VSControllerBackend
 
         $this->__addInitAttribute();
 
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
 
         $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
         // $this->view->addGlobal('showFileResponsive', 1);
@@ -556,7 +558,7 @@ class VSProductBackendController extends VSControllerBackend
     public function edit()
     {
         $product    = $this->__checkEditId();
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
 
         $this->__editInitAttribute($product);
 
@@ -702,7 +704,7 @@ class VSProductBackendController extends VSControllerBackend
         $product     = $this->__checkEditId();
         $fileIds = $this->request->post('hd_file_product_ids');
         $files   = $this->modelFile->getByListIds($fileIds);
-        $categories  = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $categories  = $this->modelCategory->getModuleCategories($this->request->vs(0));
 
         $this->validate->filterRules(array(
             'products_title'            => 'sanitize_string',
@@ -806,7 +808,7 @@ class VSProductBackendController extends VSControllerBackend
 
     public function searching()
     {
-        $categories     = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $categories     = $this->modelCategory->getModuleCategories($this->request->vs(0));
         $searchKw       = VSSession::get('product_search_keyword');
         $searchCate     = VSSession::get('product_search_cate');
         $searchProperty = VSSession::get('product_search_property');

@@ -107,6 +107,10 @@ class VSUserModel extends VSModelBackend
         return $this->_fieldPrefix;
     }
 
+    public function filter($filters = array()) {
+        
+    }
+
     public function getAll()
     {
         $list = $this->get(array(), array(), 'LIMIT 0,10');

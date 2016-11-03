@@ -11,7 +11,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
 
     protected $_tableObject = TABLE_PREFIX . 'promotion_coupon_codes_objects';
     protected $_objectPrefix = 'promotion_coupon_codes_objects_';
-    
+
     public function __construct()
     {
         parent::__construct();
@@ -26,15 +26,16 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         }
 
         $data[$this->_fieldPrefix.'promotion_id'] = $data['promotions_id'];
-
-        if($data['promotion_coupon_codes_type'] == VSPromotionCouponCodeType::MULTIPLE) {
-            $data[$this->_fieldPrefix.'code'] = $data[$this->_fieldPrefix.'multi'];
-        }
+        $data[$this->_fieldPrefix.'code'] = $data['promotion_coupon_code'];
 
         $codeId = parent::add($data);
-        if($data['promotion_coupon_codes_type'] == VSPromotionCouponCodeType::MULTIPLE) {
-            $this->addObjects($codeId,'Product',$data['product_ids']);
+        $this->addObjects($codeId,'Product',$data['product_ids']);
+        // Add linked user if coupon code type is once
+        if($data['promotion_coupon_codes_type'] == VSPromotionCouponCodeType::ONCE) {
+            $this->addObjects($codeId,'User',$data['user_ids']);
         }
+
+        return $codeId;
     }
 
     public function addObjects($codeId = 0, $object = null, $objectIds = array()) {

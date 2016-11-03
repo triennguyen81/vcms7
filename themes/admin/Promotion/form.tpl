@@ -5,18 +5,20 @@
 .sticky-wrapper{
     width: 113px
 }
-#multi-code-container {
+#code-container {
     border: 1px solid #ccc;
     padding: 5px;
     background: #efefef;
+    margin-bottom: 20px;
 }
-#multi-code-container input {
+#code-container input {
     text-align: center;
     font-size: 20px;
     font-weight: bold;
 }
 </style>
 {% include 'Product/list.products.css.tpl' %}
+{% include 'User/list.users.css.tpl' %}
 {% endblock %}
 {% block header %}
     {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý chương trình') }}
@@ -117,7 +119,7 @@
                     <label>{% lang promotion_status = 'Trạng thái' %}</label>
                     <div class="checkbox">
                         <input type="hidden" name="promotions_status" value="0">
-                        <input type="checkbox" id="articles_status" name="promotions_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang promotion_active = 'Kích hoạt' %}
+                        <input type="checkbox" name="promotions_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang promotion_active = 'Kích hoạt' %}
                     </div>
                 </div>
             </div>
@@ -134,7 +136,7 @@
                         </div>
                         <div class="form-group col-md-6">
                             <label>{% lang promotion_coupon_code_type = 'Loại mã khuyến mãi' %}</label>
-                            <select id="coupon-code-type" class="form-control" name="promotion_coupon_codes_type">
+                            <select class="form-control" name="promotion_coupon_codes_type">
                                 {% for value,text in constant("VSPromotionCouponCodeType::TYPE") %}
                                 <option value="{{ value }}">{{ LANG.t('promotion_coupon_code_type_'~value, text) }}</option>
                                 {% endfor %}
@@ -145,27 +147,44 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         <label for="promotions_intro">{% lang promotion_intro = 'Giới thiệu ngắn' %}</label>
-                        <textarea rows="3" class="form-control" id="articles_intro" name="promotions_intro" placeholder="{% lang noedit promotion_intro_placeholder = 'Nhập vào mô tả chương trình' %}">{{ data.getIntro }}</textarea>
+                        <textarea rows="3" class="form-control" name="promotions_intro" placeholder="{% lang noedit promotion_intro_placeholder = 'Nhập vào mô tả chương trình' %}">{{ data.getIntro }}</textarea>
                     </div>
                 </div>
             </div>
             <div class="row">
-                <div class="form-group" id="coupon-code-type-{{ constant("VSPromotionCouponCodeType::MULTIPLE") }}" style="display:none">
+                <div class="form-group">
+                    <div class="col-md-12">
+                        <label>{% lang promotion_coupon_code = "Mã khuyến mãi" %}</label>
+                        <p class="help-block">{% lang promotion_coupon_code_hint = "Bấm nút tạo mã ngẫu nhiên hoặc nhập vào mã theo ý bạn" %}.</p>
+                    </div>
                     <div class="col-md-3">
-                        <button id="generate-multi-btn" type="button" class="btn btn-info">{% lang promotion_coupon_code_generate_btn = "Tạo mã" %}</button>
+                        <div id="code-container">
+                            <input class="form-control" id="promotion-coupon-code" type="text" name="promotion_coupon_code" value="" />
+                        </div>
                     </div>
-                    <div id="multi-code-container" class="col-md-3">
-                        <input class="form-control" id="promotion-coupon-code-multi" type="text" name="promotion_coupon_codes_multi" value="" />
+                    <div class="col-md-3">
+                        <button id="generate-btn" type="button" class="btn btn-info">{% lang promotion_coupon_code_generate_btn = "Tạo mã" %}</button>
                     </div>
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-12 form-group">
+                <div class="col-md-3 form-group">
+                    <label>{% lang promotion_applying_users = "Thành viên nhận ưu đãi" %}</label>
+                </div>
+                <div class="col-md-9">
+                    <button id="add-users" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=user/selectList&containerId=user-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_user_btn = "Chọn thành viên" %}</button>
+                </div>
+                <div class="col-md-12" id="user-list">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3 form-group">
                     <label>{% lang promotion_applying_products = "Sản phẩm áp dụng chương trình" %}</label>
                 </div>
-                <div class="col-md-12">
+                <div class="col-md-9">
                     <button id="add-products" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=product/selectList&containerId=product-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_product_btn = "Chọn sản phẩm" %}</button>
-                    <div id="product-list"></div>
+                </div>
+                <div class="col-md-12" id="product-list">
                 </div>
             </div>
         </div><!-- /.box-body -->
@@ -177,20 +196,17 @@
 {% include 'partials/ajax.model.tpl' %}
 {% set productContainerId = 'product-list' %}
 {% include 'Product/list.products.js.tpl' %}
+{% set userContainerId = 'user-list' %}
+{% include 'User/list.users.js.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
 // Generate multiple times coupon code
-$('#generate-multi-btn').click(function(){
+$('#generate-btn').click(function(){
     var url = "{{ MODULE_URL }}generateCouponCode";
     $.get(url,function(data){
-        $('#promotion-coupon-code-multi').val(data[0]);
+        $('#promotion-coupon-code').val(data[0]);
     });
-});
-// Display function of coupon code type
-$('#coupon-code-type').change(function(){
-    var id = $(this).val();
-    $('#coupon-code-type-'+id).toggle(true);
 });
 // autoNumeric with defaults
 $('.vsnumber').autoNumeric('init');
