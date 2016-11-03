@@ -37,6 +37,52 @@ class VSUserPublicController extends VSControllerPublic
         return $user;
     }
 
+    public function postPassword() {
+        $this->__checkLogin();
+
+        $postData    = $this->request->post();
+        $userLoggedIn = $this->model->getLoggedIn();
+
+        $condValid = array(
+            'password' => 'min_len,6',
+            'confirm_password' => 'equalsfield,password'
+        );
+
+        $postData   = $this->validate->run($postData, $condValid);
+        $errors = $this->validate->getErrors($this);
+
+        // Just check when old password is not null (register by 3rd-party)
+        if($userLoggedIn->getPassword() !== null) {
+            if(!VSPassword::verify($postData['current_password'],$userLoggedIn->getPassword())) {
+                $errors[] = $this->lang->t('user_wrong_current_password',"Mật khẩu hiện tại không đúng.");
+            }
+        }
+
+        if (!empty($errors)) {
+            $this->setErrors($errors);
+            $this->view->render('User/password');
+            return;
+        }
+
+        $data[$this->model->getFieldPrefix().'password'] = VSPassword::hash($postData['password']);
+
+        try {
+            $userId = $this->model->edit($userLoggedIn->getId(), $data);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('User/password');
+            return;
+        }
+
+        $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+        VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+    }
+
+    public function password() {
+        $userLoggedIn   = $this->__checkLogin();
+        $this->view->make();
+    }
+
     public function index()
     {
         $userLoggedIn   = $this->__checkLogin();
@@ -107,7 +153,7 @@ class VSUserPublicController extends VSControllerPublic
                 )
             );
         }
-        
+
 
         $listErrors = $this->validate->getErrors($this);
 
@@ -148,7 +194,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         try {
-            $user = $this->model->getItem($userId);           
+            $user = $this->model->getItem($userId);
             $this->model->createLoggedInSession($user->getId());
         } catch (VSException $e) {
             $this->setErrors('Tự động đăng nhập sau khi đăng ký thất bại, email đã đăng ký: ' . $this->request->post('email'));
@@ -354,7 +400,7 @@ class VSUserPublicController extends VSControllerPublic
         // For version 1.1
         if(!isset($postData['first_name']) && !isset($postData['last_name'])) {
             $postData['first_name'] = VSString::getLast($postData['name']," ");
-            $postData['last_name'] = VSString::getFirst($postData['name']," ");
+            $postData['last_name'] = VSString::removeLast($postData['name']," ");
         }
 
         foreach ($postData as $k => $v) {
