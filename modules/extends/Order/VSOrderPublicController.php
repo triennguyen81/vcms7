@@ -206,45 +206,59 @@ class VSOrderPublicController extends VSControllerPublic
             'infoOder' =>$info
         ));
     }
-
+    public function loadFormIntl(){
+        $this->view->render('Order/form-onepay-intl',array(
+            
+        ));
+    }
     public function postPayment(){
-
         $data= VSSession::get('data_order');
         $listObjects= VSSession::get('data_order_objects');
         $cart            = $this->modelCart->get();
         $listProduct     = $this->modelProduct->getByIds(array_keys($cart->items()));
         $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
-        
+
+        $result=false;
         // $gatewayName = $this->request->post('gateway');
-        // $file = __DIR__."Gateway/".ucfirst($gatewayName)."/VS".ucfirst($gatewayName).PHP_EXT;
+        // $file = __DIR__."/Gateway/".ucfirst($gatewayName)."/VS".ucfirst($gatewayName).PHP_EXT;
         // if(!VSFile::exists($file)) {
-        //     // Bao loi quay ve form
+        //     $listErrors[] = $this->lang->t('order_getway_not_found', 'Cổng thanh toán không hỗ trợ');
+        //     VSRedirect::to('Order/payment');
         // }
         // require_once $file;
-        // $gateway = new "VS".$gatewayName;
-        // $gateway->post($post);
+        // $class='VS' . ucfirst($gatewayName);
+        // $gateway = new $class;
+        // if($this->request->post('method')=='visa'){            
+        //     $result=$gateway->postIntl();
+        // }
 
-        if ($this->model->add($data, $listObjects, VSSetting::s('currency_main', 'VND'))) {
-            $mail = VSMail::getInstance();
-            $mail->setTo($postData['receiver_email'], $postData['receiver_name']);
-            $mail->setTo(VSSetting::s('order_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
-            $mail->setSubject(VSSetting::s('order_email_confirm', 'Thông tin xác nhận đơn đặt hàng'));
-            $mail->setMessage($this->view->render('Order/email', array(
-                'cart'            => $cart,
-                'data'            => $data,
-                'cartTotalPrice'  => VSSession::get('cartTotalPrice'),
-                'listProduct'     => $listProduct,
-                'listProductImgs' => $listProductImgs,
-            ), false));
-            $mail->send();
+       if($result){
+            try {
+                $this->model->add($data, $listObjects, VSSetting::s('currency_main', 'VND'));
+                $mail = VSMail::getInstance();
+                $mail->setTo($postData['receiver_email'], $postData['receiver_name']);
+                $mail->setTo(VSSetting::s('order_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
+                $mail->setSubject(VSSetting::s('order_email_confirm', 'Thông tin xác nhận đơn đặt hàng'));
+                $mail->setMessage($this->view->render('Order/email', array(
+                    'cart'            => $cart,
+                    'data'            => $data,
+                    'cartTotalPrice'  => VSSession::get('cartTotalPrice'),
+                    'listProduct'     => $listProduct,
+                    'listProductImgs' => $listProductImgs,
+                ), false));
+                $mail->send();
 
-            $this->setMessage($this->lang->t('order_add_success', 'Lưu đơn hàng thành công.'));
-            $this->modelCart->clear();
-            $this->view->render('Order/success', array(
-                
-            ));
+                $this->setMessage($this->lang->t('order_add_success', 'Lưu đơn hàng thành công.'));
+                $this->modelCart->clear();
+                $this->view->render('Order/success', array(
+                    
+                ));
+            } catch (Exception $e) {
+                $listErrors[] = $this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.');
+                VSRedirect::to('Order/payment');
+            }
         }
-        $listErrors[] = $this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.');
+       
     }
 }
 
