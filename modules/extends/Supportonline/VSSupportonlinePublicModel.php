@@ -77,7 +77,7 @@ class VSSupportonlinePublicModel extends VSModelPublic
 
         $items = array();
         foreach ($data as $k => $v) {
-            $item                  = $this->getEntity($v);
+            $item                  = $this->parseEntity($v);
             $items[$item->getId()] = $item;
         }
 

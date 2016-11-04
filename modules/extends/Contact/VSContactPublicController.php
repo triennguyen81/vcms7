@@ -67,7 +67,7 @@ class VSContactPublicController extends VSControllerPublic
             if ($postData === false) {
                 $this->setErrors($this->validate->getErrors($this));
                 $this->view->render('Contact/index', array(
-                    'contact' => $this->model->getEntity($this->request->post()),
+                    'contact' => $this->model->parseEntity($this->request->post()),
                     'captcha' => $_SESSION['captcha']['image_src'],
                 ));
 
@@ -89,7 +89,7 @@ class VSContactPublicController extends VSControllerPublic
                 $this->setErrors($e->message());
 
                 $this->view->render('Contact/index', array(
-                    'contact' => $this->model->getEntity($this->request->post()),
+                    'contact' => $this->model->parseEntity($this->request->post()),
                     'captcha' => $captcha['image_src'],
                 ));
 
@@ -103,7 +103,7 @@ class VSContactPublicController extends VSControllerPublic
             VSSession::set('captcha', $captcha);
 
             $this->view->render('Contact/index', array(
-                'contact' => $this->model->getEntity($this->request->post()),
+                'contact' => $this->model->parseEntity($this->request->post()),
                 'captcha' => $captcha['image_src'],
             ));
         }

@@ -189,7 +189,7 @@ class VSUserBackendController extends VSControllerBackend
         if(!empty($errors)) {
             $this->setErrors($errors);
             $this->view->render('User/group', array(
-                'groupdata' => $this->modelGroup->getEntity(VSRequest::post()),
+                'groupdata' => $this->modelGroup->parseEntity(VSRequest::post()),
                 'groups' => $this->modelGroup->getAll()
             ));
             return;
@@ -300,7 +300,7 @@ class VSUserBackendController extends VSControllerBackend
         if (!empty($listErrors)) {
             $this->setErrors($listErrors);
             $this->view->render('User/form', array(
-                'data' => $this->model->getEntity(VSRequest::post()),
+                'data' => $this->model->parseEntity(VSRequest::post()),
             ));
             return;
         }
@@ -315,7 +315,7 @@ class VSUserBackendController extends VSControllerBackend
             } catch (VSException $e) {
                 $this->setErrors($e->message());
                 $this->view->render('User/form', array(
-                    'data' => $this->model->getEntity(VSRequest::post()),
+                    'data' => $this->model->parseEntity(VSRequest::post()),
                 ));
                 return;
             }
@@ -328,7 +328,7 @@ class VSUserBackendController extends VSControllerBackend
             } catch (VSException $e) {
                 $this->setErrors($e->message());
                 $this->view->render('User/form', array(
-                    'data' => $this->model->getEntity(VSRequest::post()),
+                    'data' => $this->model->parseEntity(VSRequest::post()),
                 ));
                 return;
             }

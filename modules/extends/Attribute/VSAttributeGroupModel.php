@@ -47,7 +47,7 @@ class VSAttributeGroupModel extends VSModelBackend
         $result = $this->query($sql);
 
         foreach ($result as $data) {
-            $attribute->addParent($this->getEntity($data));
+            $attribute->addParent($this->parseEntity($data));
         }
 
         return $attribute;

@@ -242,7 +242,7 @@ class VSAdminBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->render('admin/index', array(
-                'data'   => $this->model->getEntity($this->request->post()),
+                'data'   => $this->model->parseEntity($this->request->post()),
                 'list'   => $list,
                 'groups' => $groups,
                 'roles'  => $roles,
@@ -260,7 +260,7 @@ class VSAdminBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('admin/index', array(
-                'data'   => $this->model->getEntity($data),
+                'data'   => $this->model->parseEntity($data),
                 'list'   => $list,
                 'groups' => $groups,
                 'roles'  => $roles,
@@ -312,7 +312,7 @@ class VSAdminBackendController extends VSControllerBackend
                 $this->setErrors($this->validate->getErrors($this));
                 $this->render('admin/index', array(
                     'list'   => $list,
-                    'data'   => $this->model->getEntity($this->request->post()),
+                    'data'   => $this->model->parseEntity($this->request->post()),
                     'edit'   => true,
                     'groups' => $groups,
                     'roles'  => $roles,

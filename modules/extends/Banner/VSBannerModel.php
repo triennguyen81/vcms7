@@ -87,7 +87,7 @@ class VSBannerModel extends VSModelBackend
                 return array();
             }
         }
-        else $banner = $this->getEntity(current($data));
+        else $banner = $this->parseEntity(current($data));
 
         if(!$banner->getStatus()) return array();
         

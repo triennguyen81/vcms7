@@ -70,7 +70,7 @@ class VSEmailBackendController extends VSControllerBackend
 
             $this->view->render('email/add_edit', array(
                 // 'listCategory'  => $listCategory,
-                'email' => $this->model->getEntity($this->request->post()),
+                'email' => $this->model->parseEntity($this->request->post()),
             ));
 
             return;
@@ -84,7 +84,7 @@ class VSEmailBackendController extends VSControllerBackend
                 $this->setErrors($e->message());
                 $this->view->render('email/add_edit', array(
                     // 'listCategory'  => $listCategory,
-                    'email' => $this->model->getEntity($this->request->post()),
+                    'email' => $this->model->parseEntity($this->request->post()),
                 ));
 
                 return;

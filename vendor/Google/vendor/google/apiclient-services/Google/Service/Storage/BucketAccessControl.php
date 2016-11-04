@@ -58,7 +58,7 @@ class Google_Service_Storage_BucketAccessControl extends Google_Model
   {
     $this->entity = $entity;
   }
-  public function getEntity()
+  public function parseEntity()
   {
     return $this->entity;
   }

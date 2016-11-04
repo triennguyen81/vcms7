@@ -33,7 +33,7 @@ class Google_Service_Datastore_EntityResult extends Google_Model
   {
     $this->entity = $entity;
   }
-  public function getEntity()
+  public function parseEntity()
   {
     return $this->entity;
   }

@@ -34,7 +34,7 @@ class VSCommentModel extends VSModelBackend
         $comments = array();
         $userIds  = array();
         foreach ($result as $data) {
-            $item                         = $this->getEntity($data);
+            $item                         = $this->parseEntity($data);
             $comments[$item->getId()]     = $item;
             $this->_items[$item->getId()] = $item;
             $userIds[]                    = $item->getAuthorId();
@@ -101,7 +101,7 @@ class VSCommentModel extends VSModelBackend
         $data  = $this->getPaging();
         $items = array();
         foreach ($data as $k => $v) {
-            $item                         = $this->getEntity($v);
+            $item                         = $this->parseEntity($v);
             $items[$item->getId()]        = $item;
             $this->_items[$item->getId()] = $item;
         }

@@ -31,7 +31,7 @@ class Google_Service_Analytics_EntityUserLink extends Google_Model
   {
     $this->entity = $entity;
   }
-  public function getEntity()
+  public function parseEntity()
   {
     return $this->entity;
   }

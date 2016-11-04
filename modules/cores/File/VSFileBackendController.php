@@ -113,7 +113,7 @@ class VSFileBackendController extends VSControllerBackend
 
             $this->view->make(array(
                 'listTypes' => $this->modelTypes->getAll(),
-                'fileType'  => $this->modelTypes->getEntity($this->request->post()),
+                'fileType'  => $this->modelTypes->parseEntity($this->request->post()),
             ));
 
             return;
@@ -127,7 +127,7 @@ class VSFileBackendController extends VSControllerBackend
                 $this->setErrors($e->message());
                 $this->view->make(array(
                     'listTypes' => $this->modelTypes->getAll(),
-                    'fileType'  => $this->modelTypes->getEntity($this->request->post()),
+                    'fileType'  => $this->modelTypes->parseEntity($this->request->post()),
                 ));
 
                 return;

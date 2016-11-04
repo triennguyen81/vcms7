@@ -24,7 +24,7 @@ class Google_Service_Storage_StorageObjectOwner extends Google_Model
   {
     $this->entity = $entity;
   }
-  public function getEntity()
+  public function parseEntity()
   {
     return $this->entity;
   }

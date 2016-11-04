@@ -127,7 +127,7 @@ class VSVirtualBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('virtual/index', array(
-                'data'    => $this->model->getEntity($this->request->post()),
+                'data'    => $this->model->parseEntity($this->request->post()),
                 'list'    => $list,
                 'edit'    => true,
                 'paging'  => $paging,
@@ -148,7 +148,7 @@ class VSVirtualBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('virtual/index', array(
-                'data'    => $this->model->getEntity($data),
+                'data'    => $this->model->parseEntity($data),
                 'list'    => $list,
                 'edit'    => true,
                 'paging'  => $paging,
@@ -195,7 +195,7 @@ class VSVirtualBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'data'    => $this->model->getEntity($this->request->post()),
+                'data'    => $this->model->parseEntity($this->request->post()),
                 'modules' => $aliasModules,
                 'list'    => $list,
                 'paging'  => $paging,
@@ -211,7 +211,7 @@ class VSVirtualBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
-                'data'    => $this->model->getEntity($data),
+                'data'    => $this->model->parseEntity($data),
                 'modules' => $aliasModules,
                 'list'    => $list,
                 'paging'  => $paging,

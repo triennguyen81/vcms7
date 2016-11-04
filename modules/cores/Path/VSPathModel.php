@@ -504,7 +504,7 @@ class VSPathModel extends VSPath
 
         $paths = array();
         foreach ($result as $data) {
-            $item                  = $this->getEntity($data);
+            $item                  = $this->parseEntity($data);
             $paths[$item->getId()] = $item;
         }
 
@@ -544,7 +544,7 @@ class VSPathModel extends VSPath
         ));
 
         if (!empty($result)) {
-            $path = $this->getEntity($result);
+            $path = $this->parseEntity($result);
             // No need to do anything if duplicated path is non redirect type
             // if($path->getRedirect() == self::NON_REDIRECT) return;
             if ($path->getAlias() == $alias) {
@@ -563,7 +563,7 @@ class VSPathModel extends VSPath
             $this->_fieldPrefix . 'languages_id' => $this->_language->getId(),
         ));
         if (!empty($result)) {
-            $path = $this->getEntity($result);
+            $path = $this->parseEntity($result);
             // Check if alias also in alias column and in different row.
             $result = $this->first(array(), array(
                 $this->_fieldPrefix . 'alias ='                 => $alias,
@@ -571,7 +571,7 @@ class VSPathModel extends VSPath
                 'AND ' . $this->_primaryKey . ' <>'             => $path->getId(),
             ));
             if (!empty($result)) {
-                $path2 = $this->getEntity($result);
+                $path2 = $this->parseEntity($result);
                 VSSession::set('path_real', $real);
                 VSSession::set('path_alias', $path2->getReal());
                 VSRedirect::to('path/confirm/alias');
@@ -590,7 +590,7 @@ class VSPathModel extends VSPath
             $this->_fieldPrefix . 'languages_id' => $this->_language->getId(),
         ));
         if (!empty($result)) {
-            $path = $this->getEntity($result);
+            $path = $this->parseEntity($result);
             VSSession::set('path_real', $real);
             VSSession::set('path_alias', $alias);
             VSRedirect::to('path/confirm/alias');
@@ -603,7 +603,7 @@ class VSPathModel extends VSPath
         ));
 
         if (!empty($result)) {
-            $path = $this->getEntity($result);
+            $path = $this->parseEntity($result);
             VSSession::set('path_real', $real);
             VSSession::set('path_alias', $path->getReal());
             VSRedirect::to('path/confirm/alias');

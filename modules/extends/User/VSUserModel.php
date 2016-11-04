@@ -154,7 +154,7 @@ class VSUserModel extends VSModelBackend
             throw new VSException("There is no user or user with specified email is inactive");
         }
 
-        $user                         = $this->getEntity(current($data));
+        $user                         = $this->parseEntity(current($data));
         $this->_items[$user->getId()] = $user;
 
         return $user;

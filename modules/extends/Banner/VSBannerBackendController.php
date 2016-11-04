@@ -54,7 +54,7 @@ class VSBannerBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->renderWithFile('Banner/index', array(
-                'data'             => $this->model->getEntity($this->request->post()),
+                'data'             => $this->model->parseEntity($this->request->post()),
                 'list'             => $list,
                 'listFilesBanners' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
             ));
@@ -77,7 +77,7 @@ class VSBannerBackendController extends VSControllerBackend
             $this->setErrors($e->message());
 
             $this->view->renderWithFile('Banner/index', array(
-                'data'             => $this->model->getEntity($data),
+                'data'             => $this->model->parseEntity($data),
                 'list'             => $list,
                 'listFilesBanners' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),
             ));
@@ -118,7 +118,7 @@ class VSBannerBackendController extends VSControllerBackend
             $this->setErrors($this->validate->getErrors($this));
 
             $this->view->renderWithFile('Banner/index', array(
-                'data'             => $this->model->getEntity($this->request->post()),
+                'data'             => $this->model->parseEntity($this->request->post()),
                 'list'             => $list,
                 'listFiles'        => VSFile::getInstance()->getDataByListIds($this->request->vs(0), $id),
                 'listFilesBanners' => VSFile::getInstance()->getRepresentative($this->request->vs(0), array_keys($list)),

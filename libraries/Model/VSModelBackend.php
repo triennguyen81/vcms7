@@ -119,7 +119,7 @@ class VSModelBackend extends VSModel
         // Getting item with old data
         $oldItem = $this->getItem($itemId);
         $data[$this->_primaryKey] = $itemId; // Make sure id is exactly when get entity below
-        $item    = $this->getEntity($data);
+        $item    = $this->parseEntity($data);
 
         $this->start();
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => intval($itemId)));

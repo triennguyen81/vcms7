@@ -35,6 +35,10 @@ class VSProductEntity extends VSEntity
         $this->__attributeGroup = $group;
     }
 
+    /**
+     * Product sell price. Auto identify sell price from original or special price.
+     * @return string - Price string as decimal type from database.
+     */
     public function sellPrice() {
         if($this->hasSpecialPriceNow()) return $this->getSpecialPrice();
 

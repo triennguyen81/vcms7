@@ -38,7 +38,7 @@ class Google_Service_Reports_UsageReport extends Google_Collection
   {
     $this->entity = $entity;
   }
-  public function getEntity()
+  public function parseEntity()
   {
     return $this->entity;
   }

@@ -95,7 +95,7 @@ class VSLabelBackendController extends VSControllerBackend
 
         $this->setErrors($listErrors);
         $this->view->render($moduleName . '/index', array(
-            'data'   => $this->model->getEntity($this->request->post()),
+            'data'   => $this->model->parseEntity($this->request->post()),
             'list'   => $list,
             'module' => $module,
         ));
@@ -182,7 +182,7 @@ class VSLabelBackendController extends VSControllerBackend
 
         $this->setErrors($listErrors);
         $this->view->render('Label/index', array(
-            'data'   => $this->model->getEntity($this->request->post()),
+            'data'   => $this->model->parseEntity($this->request->post()),
             'list'   => $list,
             'edit'   => true,
             'module' => $module,

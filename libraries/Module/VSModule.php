@@ -44,7 +44,7 @@ class VSModule extends VSModelBackend
             return false;
         }
 
-        $module = $this->getEntity(current($data));
+        $module = $this->parseEntity(current($data));
 
         $this->_items[$module->getId()] = $module;
 

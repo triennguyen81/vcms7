@@ -172,7 +172,7 @@ class VSModel
 
         $items = array();
         foreach ($data as $row) {
-            $item                  = $this->getEntity($row);
+            $item                  = $this->parseEntity($row);
             $items[$item->getId()] = $item;
         }
 
@@ -227,7 +227,7 @@ class VSModel
      * @param  array  $data
      * @return VSEntity
      */
-    public function getEntity($data = array())
+    public function parseEntity($data = array())
     {
         $item = clone $this->_entity->init($data);
 
@@ -709,7 +709,7 @@ class VSModel
         }
 
         $this->_items += $data;
-        
+
         return $data;
     }
 

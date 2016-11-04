@@ -46,7 +46,7 @@ class VSHelperBackendController extends VSControllerBackend
         if ($helperData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('helper/index', array(
-                'helperdata' => $this->model->getEntity($this->request->post()),
+                'helperdata' => $this->model->parseEntity($this->request->post()),
                 'helpers'    => $helpers,
                 'edit'       => true,
                 'paging'     => $paging,
@@ -122,7 +122,7 @@ class VSHelperBackendController extends VSControllerBackend
         if ($helperData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'helperdata' => $this->model->getEntity($this->request->post()),
+                'helperdata' => $this->model->parseEntity($this->request->post()),
                 'helpers'    => $helpers,
                 'paging'     => $paging,
             ));

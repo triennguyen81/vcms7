@@ -72,7 +72,7 @@ class VSTagBackendController extends VSControllerBackend
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $item = $this->model->getEntity($this->request->post());
+            $item = $this->model->parseEntity($this->request->post());
             $this->view->render('Tag/index', array(
                 'data'   => $item,
                 'list'   => $list,
@@ -89,7 +89,7 @@ class VSTagBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('tag/index', array(
-                'data' => $this->model->getEntity($data),
+                'data' => $this->model->parseEntity($data),
                 'list' => $list,
             ));
         }
@@ -126,7 +126,7 @@ class VSTagBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('Tag/index', array(
-                'data'   => $this->model->getEntity($this->request->post()),
+                'data'   => $this->model->parseEntity($this->request->post()),
                 'list'   => $list,
                 'paging' => $this->model->getPagingElements(),
                 'edit'   => true,

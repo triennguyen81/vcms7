@@ -765,7 +765,7 @@ class VSProductBackendController extends VSControllerBackend
 
             $this->setErrors($this->validate->getErrors($this));
             $this->view->renderWithFile('Product/form', array(
-                'product'    => $this->model->getEntity($this->request->post()),
+                'product'    => $this->model->parseEntity($this->request->post()),
                 'categories' => $categories,
                 'listFiles'  => $listFiles,
             ));

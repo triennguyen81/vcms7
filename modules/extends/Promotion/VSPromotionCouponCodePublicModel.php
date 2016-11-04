@@ -33,7 +33,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
      */
     public function getMultiTimesCodeByProductIds($productIds = array()) {
 
-        $sql = "SELECT cc.*,co.".$this->_objectPrefix."object_id AS product_id FROM ".$this->_tableName." cc ".
+        $sql = "SELECT cc.*,p.*,co.".$this->_objectPrefix."object_id AS product_id FROM ".$this->_tableName." cc ".
             "LEFT JOIN ".$this->_tableObject." co ".
             "ON co.".$this->_objectPrefix."code_id=cc.".$this->_primaryKey." ".
             "LEFT JOIN ".$this->_tablePromotion." p ".
@@ -42,14 +42,27 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             "AND co.".$this->_objectPrefix."object_type='Product' ".
             "AND cc.".$this->_fieldPrefix."type=".VSPromotionCouponCodeType::MULTIPLE." ".
             "AND p.".$this->_promotionPrefix."start < NOW() ".
-            "AND p.".$this->_promotionPrefix."end > NOW()";
+            "AND p.".$this->_promotionPrefix."end > NOW() ".
+            "AND p.".$this->_promotionPrefix."status=1 ".
+            "ORDER BY p.".$this->_promotionPrefix."value";
 
         $data = $this->query($sql);
+
+        $modelPromotion = VSModel::getInstance()->load("Promotion");
+        $promotions = $modelPromotion->getItems();
         $codes = array();
         foreach($data as $row) {
+            // Get the coupon code
             if(isset($this->_items[$row[$this->_primaryKey]])) $code = $this->_items[$row[$this->_primaryKey]];
-            else $code = $this->getEntity($row);
+            else $code = $this->parseEntity($row);
+            // Get promotion
+            if(isset($promotions[$row[$this->_promotionPrefix."id"]])) $promotion = $promotions[$row[$this->_promotionPrefix."id"]];
+            else {
+                $promotion = $modelPromotion->parseEntity($row);
+                $promotions[$promotion->getId()] = $promotion;
+            }
 
+            $code->addParent($promotion);
             $codes[$row['product_id']] = $code;
             $this->_items[$code->getId()] = $code;
         }

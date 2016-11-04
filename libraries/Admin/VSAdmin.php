@@ -89,7 +89,7 @@ class VSAdmin extends VSModelBackend
                 'admin_email'      => 'root@vietsol.net',
                 'admin_first_name' => 'Root',
             );
-            $this->_authenticatedAdmin = $this->getEntity($adminData);
+            $this->_authenticatedAdmin = $this->parseEntity($adminData);
             return;
         }
 

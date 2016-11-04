@@ -55,7 +55,7 @@ class VSTagPublicModel extends VSTag
             $this->_fieldPrefix . "slug" => $slug,
         ));
 
-        $item = $this->getEntity(current($data));
+        $item = $this->parseEntity(current($data));
 
         $this->_items[$slug] = $item;
 
@@ -78,7 +78,7 @@ class VSTagPublicModel extends VSTag
         $data     = $this->getPagingByCustomSQL($sql, $pageSize);
         $contents = array();
         foreach ($data as $k => $v) {
-            $item                     = $objModel->getEntity($v);
+            $item                     = $objModel->parseEntity($v);
             $contents[$item->getId()] = $item;
         }
 

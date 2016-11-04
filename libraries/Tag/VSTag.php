@@ -37,7 +37,7 @@ class VSTag extends VSModelBackend
 
         $tags = array();
         foreach ($result as $data) {
-            $item                 = $this->getEntity($data);
+            $item                 = $this->parseEntity($data);
             $tags[$item->getId()] = $item;
         }
 

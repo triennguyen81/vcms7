@@ -73,7 +73,7 @@ class VSPromotionBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->renderWithFile('Promotion/form', array(
-                'data'       => $this->model->getEntity($this->request->post()),
+                'data'       => $this->model->parseEntity($this->request->post()),
             ));
             return;
         }
@@ -85,7 +85,7 @@ class VSPromotionBackendController extends VSControllerBackend
             $msg = $this->lang->t('promotion_startday_error', "Ngày bắt đầu không được nhỏ hơn ngày hiện tại");
             $this->setErrors($msg);
             $this->view->renderWithFile('Promotion/form', array(
-                'data'       => $this->model->getEntity($this->request->post()),
+                'data'       => $this->model->parseEntity($this->request->post()),
             ));
             return;
         }
@@ -93,7 +93,7 @@ class VSPromotionBackendController extends VSControllerBackend
             $msg = $this->lang->t('promotion_add_day_error', "Ngày kết thúc không được nhỏ hơn ngày bắt đầu");
             $this->setErrors($msg);
             $this->view->renderWithFile('Promotion/form', array(
-                'data'       => $this->model->getEntity($this->request->post()),
+                'data'       => $this->model->parseEntity($this->request->post()),
             ));
             return;
         }
@@ -129,7 +129,7 @@ class VSPromotionBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('Promotion/form', array(
-                'data'       => $this->model->getEntity($data),
+                'data'       => $this->model->parseEntity($data),
             ));
         }
     }
@@ -212,7 +212,7 @@ class VSPromotionBackendController extends VSControllerBackend
         if(!empty($errors)) {
             $this->setErrors($errors);
             $this->view->render('Promotion/form', array(
-                'data'       => $this->model->getEntity($data),
+                'data'       => $this->model->parseEntity($data),
             ));
         }
     }

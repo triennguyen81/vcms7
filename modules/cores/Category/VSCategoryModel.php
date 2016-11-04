@@ -199,12 +199,12 @@ class VSCategoryModel extends VSCategory
     /**
      * Overwrite getItem method of VSModel
      */
-    public function getEntity($data = array())
+    public function parseEntity($data = array())
     {
-        $item = parent::getEntity($data);
+        $item = parent::parseEntity($data);
 
         if ($this->dataSetting) {
-            $dataItem = $this->_dataModel->getEntity($data);
+            $dataItem = $this->_dataModel->parseEntity($data);
             $item->addData($dataItem);
         }
 

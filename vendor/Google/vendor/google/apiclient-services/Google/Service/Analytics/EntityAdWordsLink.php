@@ -40,7 +40,7 @@ class Google_Service_Analytics_EntityAdWordsLink extends Google_Collection
   {
     $this->entity = $entity;
   }
-  public function getEntity()
+  public function parseEntity()
   {
     return $this->entity;
   }

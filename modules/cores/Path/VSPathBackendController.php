@@ -261,7 +261,7 @@ class VSPathBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'data'        => $this->model->getEntity($this->request->post()),
+                'data'        => $this->model->parseEntity($this->request->post()),
                 'list'        => $list,
                 'paging'      => $paging,
                 'edit'        => true,
@@ -281,7 +281,7 @@ class VSPathBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
-                'data'        => $this->model->getEntity($data),
+                'data'        => $this->model->parseEntity($data),
                 'list'        => $list,
                 'paging'      => $paging,
                 'edit'        => true,

@@ -43,7 +43,7 @@ class VSAdminModel extends VSAdmin
         $data   = $this->query($sql);
         $admins = array();
         foreach ($data as $adminData) {
-            $item                         = $this->getEntity($adminData);
+            $item                         = $this->parseEntity($adminData);
             $this->_items[$item->getId()] = $item;
             $admins[$item->getId()]       = $item;
         }
@@ -155,7 +155,7 @@ class VSAdminModel extends VSAdmin
         "WHERE ag." . $this->_agPrefix . "admin_id=" . $id;
         $groupData = $this->query($sql);
         foreach ($groupData as $data) {
-            $group = $this->__groupModel->getEntity($data);
+            $group = $this->__groupModel->parseEntity($data);
             $admin->addGroup($group);
         }
 
@@ -165,7 +165,7 @@ class VSAdminModel extends VSAdmin
             "WHERE ar.admin_roles_admin_id=" . $id;
         $roleData = $this->query($sql);
         foreach ($roleData as $data) {
-            $role = $this->__roleModel->getEntity($data);
+            $role = $this->__roleModel->parseEntity($data);
             $admin->addRole($role);
         }
 
@@ -184,7 +184,7 @@ class VSAdminModel extends VSAdmin
             return false;
         }
 
-        $admin                         = $this->getEntity(current($data));
+        $admin                         = $this->parseEntity(current($data));
         $this->_items[$admin->getId()] = $admin;
 
         return $admin;
@@ -351,7 +351,7 @@ class VSAdminModel extends VSAdmin
 
         $admins = array();
         foreach ($data as $v) {
-            $item                         = $this->getEntity($v);
+            $item                         = $this->parseEntity($v);
             $admins[$item->getId()]       = $item;
             $this->_items[$item->getId()] = $item;
         }
@@ -362,7 +362,7 @@ class VSAdminModel extends VSAdmin
             'admin_last_name'  => 'Viet Solution',
             'admin_email'      => 'root@vietsol.net',
         );
-        $root                         = $this->getEntity($rootData);
+        $root                         = $this->parseEntity($rootData);
         $admins[$root->getId()]       = $root;
         $this->_items[$root->getId()] = $root;
 

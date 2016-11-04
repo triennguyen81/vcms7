@@ -38,7 +38,7 @@ class VSVirtualModel extends VSVirtual
     public function add($data = array(), $createMenu = true)
     {
         // Init virtual module
-        $virtual = $this->getEntity($data);
+        $virtual = $this->parseEntity($data);
 
         if($this->hasModule($virtual->getClass())) {
             throw new VSException("Tên lớp module mà bạn muốn tạo đã tồn tại",'virtual_class_existed');
@@ -46,7 +46,7 @@ class VSVirtualModel extends VSVirtual
 
         // Getting parent model
         $parentModel  = VSModel::getInstance()->load($virtual->getParentClass());
-        $parentEntity = $parentModel->getEntity(array());
+        $parentEntity = $parentModel->parseEntity(array());
 
         // Begin transaction
         $this->start();
@@ -126,7 +126,7 @@ class VSVirtualModel extends VSVirtual
     {
         $data = $this->get(array(), array($this->_fieldPrefix . 'class' => $className));
 
-        $virtual = $this->getEntity(current($data));
+        $virtual = $this->parseEntity(current($data));
 
         $moduleModel = VSModel::getInstance()->load('Module');
 

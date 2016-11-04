@@ -62,7 +62,7 @@ class VSTrademarkBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->renderWithFile('Trademark/index', array(
-                'data' => $this->model->getEntity($this->request->post()),
+                'data' => $this->model->parseEntity($this->request->post()),
             ));
             return;
         }
@@ -83,7 +83,7 @@ class VSTrademarkBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('Trademark/index', array(
-                'data'       => $this->model->getEntity($data),
+                'data'       => $this->model->parseEntity($data),
                 'list'       => $list,
                 'paging'     => $paging,
                 'categories' => $categories,
@@ -145,7 +145,7 @@ class VSTrademarkBackendController extends VSControllerBackend
 
             $this->view->renderWithFile('Trademark/index', array(
 
-                'data' => $this->model->getEntity($this->request->post()),
+                'data' => $this->model->parseEntity($this->request->post()),
 
                 'list' => $list,
 

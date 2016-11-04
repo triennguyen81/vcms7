@@ -43,7 +43,7 @@ class VSAdminLogin extends VSModelBackend
             return false;
         }
 
-        $login = $this->getEntity(current($loginData));
+        $login = $this->parseEntity(current($loginData));
 
         if (!VSPassword::hash($token, $login->getToken())) {
             $this->removeLogin($adminId);

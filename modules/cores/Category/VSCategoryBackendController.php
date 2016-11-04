@@ -115,7 +115,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $item = $this->model->getEntity($this->request->post());
+            $item = $this->model->parseEntity($this->request->post());
             $this->view->render('Category/index', array(
                 'data'   => $item,
                 'list'   => $list,
@@ -145,7 +145,7 @@ class VSCategoryBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('Category/index', array(
-                'data'   => $this->model->getEntity($data),
+                'data'   => $this->model->parseEntity($data),
                 'list'   => $list,
                 'module' => $moduleName,
             ));
@@ -212,7 +212,7 @@ class VSCategoryBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->renderWithFile('category/index', array(
-                'data'          => $this->model->getEntity($this->request->post()),
+                'data'          => $this->model->parseEntity($this->request->post()),
                 'list'          => $list,
                 'edit'          => true,
                 'module'        => $moduleName,
@@ -245,7 +245,7 @@ class VSCategoryBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->renderWithFile('category/index', array(
-                'data'          => $this->model->getEntity($this->request->post()),
+                'data'          => $this->model->parseEntity($this->request->post()),
                 'list'          => $list,
                 'edit'          => true,
                 'module'        => $moduleName,

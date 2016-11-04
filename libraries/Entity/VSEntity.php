@@ -103,7 +103,7 @@ class VSEntity
         }
 
         $this->_parents[$parent->getId()] = $parent;
-        $this->_parentIds[]               = $parent->getId();
+        $this->_parentIds[$parent->getId()] = $parent->getId();
     }
 
     /**
@@ -119,6 +119,22 @@ class VSEntity
         $this->_parents   = $parents + $this->_parents;
         $this->_parentIds = array_keys($parents) + $this->_parentIds;
         return true;
+    }
+
+    /**
+     * Get first parent.
+     * @return VSEntity
+     */
+    public function firstParent() {
+        return reset($this->_parents);
+    }
+
+    /**
+     * Get last parent.
+     * @return VSEntity
+     */
+    public function lastParent() {
+        return end($this->_parents);
     }
 
     /**

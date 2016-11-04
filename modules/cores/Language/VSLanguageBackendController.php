@@ -425,7 +425,7 @@ class VSLanguageBackendController extends VSControllerBackend
         if ($languageData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
-                'languagedata' => $this->model->getEntity($this->request->post()),
+                'languagedata' => $this->model->parseEntity($this->request->post()),
                 'languages'    => $languages,
             ));
             return;
@@ -437,7 +437,7 @@ class VSLanguageBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->make(array(
-                'languagedata' => $this->model->getEntity($languageData),
+                'languagedata' => $this->model->parseEntity($languageData),
                 'languages'    => $languages,
             ));
             return;

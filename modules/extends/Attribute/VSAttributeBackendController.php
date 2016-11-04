@@ -259,7 +259,7 @@ class VSAttributeBackendController extends VSControllerBackend
             } else {
                 $this->view->addNav($this->lang->t('attribute_create_title', 'Tạo thuộc tính mới'));
                 $this->view->renderWithFile('Attribute/form', array(
-                    'attribute' => $this->model->getEntity($this->request->post()),
+                    'attribute' => $this->model->parseEntity($this->request->post()),
                     'listType'  => $this->model->getTypes(),
                 ));
             }
@@ -442,11 +442,11 @@ class VSAttributeBackendController extends VSControllerBackend
             foreach ($childGroupTitles as $key => $title) {
                 $gData['attribute_groups_title'] = $title;
                 $gData['attribute_groups_key']   = $childGroupKeys[$key];
-                $groups[]                        = $this->modelGroup->getEntity($gData);
+                $groups[]                        = $this->modelGroup->parseEntity($gData);
             }
 
             $this->view->render('Attribute/form.group', array(
-                'group'      => $this->modelGroup->getEntity($this->request->post()),
+                'group'      => $this->modelGroup->parseEntity($this->request->post()),
                 'groups'     => $groups,
                 'attributes' => $this->model->getAll(),
                 'modules'    => $modelModule->getPublic(),

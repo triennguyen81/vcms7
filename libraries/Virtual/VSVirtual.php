@@ -180,7 +180,7 @@ class VSVirtual extends VSModelBackend
         }
 
         $this->_entity                = VSEntity::getInstance()->load($this);
-        $item                         = $this->getEntity(current($data));
+        $item                         = $this->parseEntity(current($data));
         $this->_items[$item->getId()] = $item;
 
         return $item;

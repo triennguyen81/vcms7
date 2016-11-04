@@ -353,7 +353,7 @@ class VCMSInstallController
         );
 
         $moduleModel = VSModel::getInstance()->load('VSModuleModel');
-        $module      = $moduleModel->getEntity($moduleData);
+        $module      = $moduleModel->parseEntity($moduleData);
 
         $module->setTitle($installer->getTitle());
         $module->setDescription($installer->getDescription());

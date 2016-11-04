@@ -101,7 +101,7 @@ class VSArticleBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->renderWithFile('Article/form', array(
-                'data'       => $this->model->getEntity($this->request->post()),
+                'data'       => $this->model->parseEntity($this->request->post()),
                 'categories' => $categories,
             ));
             return;
@@ -138,7 +138,7 @@ class VSArticleBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('Article/form', array(
-                'data'       => $this->model->getEntity($data),
+                'data'       => $this->model->parseEntity($data),
                 'list'       => $list,
                 'paging'     => $paging,
                 'categories' => $categories,
@@ -231,7 +231,7 @@ class VSArticleBackendController extends VSControllerBackend
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->render('Article/form', array(
-                'data'       => $this->model->getEntity($this->request->post()),
+                'data'       => $this->model->parseEntity($this->request->post()),
                 'list'       => $list,
                 'categories' => $categories,
                 'paging'     => $paging,
