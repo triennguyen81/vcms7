@@ -427,12 +427,13 @@ class VSProductPublicModel extends VSModelPublic
         $sql = array();
         foreach($levels as $categoryId => $categoryIds) {
             $sql[] = "SELECT p.*,(".$categoryId.") as category_id FROM ".$this->_tableName." p ".
-                "RIGHT JOIN ".$this->_tableCategory." co ".
+                "LEFT JOIN ".$this->_tableCategory." co ".
                 "ON co.".$this->_categoryPrefix."item_id=p.".$this->_primaryKey.
-                " WHERE ".$this->_categoryPrefix."categories_id IN (".VSString::implode(",",$categoryIds).") ".
-                "LIMIT 0,".$limit;
+                " WHERE co.".$this->_categoryPrefix."categories_id IN (".VSString::implode(",",$categoryIds).") ".
+                " GROUP BY p.".$this->_primaryKey.
+                " LIMIT 0,".$limit;
         }
-        $productSQL = VSString::implode(" UNION ",$sql);
+        $productSQL = "SELECT a.* FROM (".VSString::implode(" UNION ALL ",$sql,"(%s)").") AS a";
         $data = $this->query($productSQL);
 
         $categories = array();
