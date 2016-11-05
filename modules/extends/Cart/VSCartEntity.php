@@ -144,6 +144,15 @@ class VSCartEntity {
         return count($this->__items);
     }
 
+    public function getProducts() {
+        $products = array();
+        foreach($this->__items as $id => $item) {
+            $products[$id] = $item->product();
+        }
+
+        return $products;
+    }
+
     /**
      * Set products to items.
      * @param  array $products - List of VSProductEntity.

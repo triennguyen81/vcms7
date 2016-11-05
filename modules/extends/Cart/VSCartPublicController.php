@@ -37,7 +37,7 @@ class VSCartPublicController extends VSControllerPublic
         $products     = $this->modelProduct->getByIds($cart->productIds());
         $cart->addProducts($products);
         $cart->calculateTotal();
-        
+
         if (VSModule::checkInstall('Attribute')) {
             $attributeModel = VSModel::getInstance()->load('Attribute');
             $attributeModel->loadForObjects($products);
