@@ -22,6 +22,16 @@ class VSCartItemEntity {
      */
     private $__items = array();
 
+    /**
+     * Get total of cart item.
+     * @return float
+     */
+    public function total() {
+        $total = $this->__product->sellPrice()*$this->__quantity;
+
+        return $total;
+    }
+
     public function addAttribute($name = "",$value = "") {
         if(empty($name)) return false;
 
@@ -32,6 +42,14 @@ class VSCartItemEntity {
 
     public function id() {
         return $this->__id;
+    }
+
+    /**
+     * Set quantity of cart item.
+     * @param  integer $quantity
+     */
+    public function setQuantity($quantity = 0) {
+        $this->__quantity = intval($quantity);
     }
 
     /**

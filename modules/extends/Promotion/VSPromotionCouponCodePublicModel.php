@@ -26,6 +26,41 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function getItem($id = 0) {
+        $couponCode = parent::getItem($id);
+        // Get promotion
+        $modelPromotion = VSModel::getInstance()->load("Promotion");
+        $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
+        $couponCode->addParent($promotion);
+
+        $data = $this->get(array(),array(
+            $this->_objectPrefix."code_id"  => $couponCode->getId()
+        ),"", $this->_tableObject);
+
+        foreach($data as $row) {
+            $couponCode->addObjectId($row[$this->_objectPrefix.'object_type'],$row[$this->_objectPrefix.'object_id']);
+        }
+
+        return $couponCode;
+    }
+
+    /**
+     * Get coupon code by code.
+     * @param  string $code
+     * @return VSPromotionCouponCodeEntity
+     */
+    public function getByCode($code = "") {
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'code' => $code
+        ));
+
+        if(empty($data)) return false;
+
+        $couponCode = $this->parseEntity(current($data));
+
+        return $couponCode;
+    }
+
     /**
      * Get multi-times coupon code by list of products' id.
      * @param  array  $productIds - Products' id.

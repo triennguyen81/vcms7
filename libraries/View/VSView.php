@@ -287,9 +287,17 @@ class VSView
             // Translate module name if this request is in virutal app
             $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
         }
-        // load template
+
+        // Inject final process
+        if(defined('VS_VCMS')) {
+            $controllerName = VSController::parse($moduleName);
+            $controller = VSLoad::getInstance()->get($controllerName);
+            if($controller instanceof VSControllerPublic) $controller->finalize();
+        }
+
+        // Load template
         $template = self::$__templateEngine->loadTemplate(ucfirst($moduleName) . DS . $functionName . VIEW_EXT);
-        // render template
+        // Render template
         $result = $template->render($viewData);
 
         if ($output) {

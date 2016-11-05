@@ -78,7 +78,7 @@ class VSModelBackend extends VSModel
         $this->_entity->setId($itemId);
 
         // Processing categories
-        if ($this->_entity->hasParents() && isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
+        if ($this->_entity->isMultipleParents() && isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
             try {
                 $categoryModel = VSModel::getInstance()->load('Category');
                 $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
@@ -129,7 +129,7 @@ class VSModelBackend extends VSModel
         }
 
         // Processing categories
-        if ($this->_entity->hasParents()
+        if ($this->_entity->isMultipleParents()
         && !empty($data[$this->_fieldPrefix . 'categories'])) {
             try {
                 $categoryModel = VSModel::getInstance()->load('Category');

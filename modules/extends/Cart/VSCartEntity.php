@@ -11,9 +11,88 @@ require_once __DIR__ . DS . "VSCartItemEntity" . PHP_EXT;
 
 class VSCartEntity {
     private $__items = array();
+    private $__couponCode = null;
+    private $__couponCodeId = 0;
+
+    public function multipleCouponCodeDiscount($id = 0) {
+        if(empty($id) || empty($this->__couponCode)) return 0;
+
+        $promotion = $this->__couponCode->firstParent();
+        if(empty($promotion)) return 0;
+
+        if($promotion->getValueType() == VSPromotionValueType::FIXED) {
+            return $promotion->getValue();
+        }
+
+        return $promotion->getValue()*$this->__items[$id]->product()->sellPrice()/100;
+    }
+    /**
+     * Check if product can apply multiple coupon code.
+     * @param  integer $id - Product id.
+     * @return boolean
+     */
+    public function hasMultipleCouponCode($id = 0) {
+        if(empty($this->__couponCode) || empty($id)) return false;
+
+        if($this->__couponCode->getType() != VSPromotionCouponCodeType::MULTIPLE) return false;
+
+        return $this->__couponCode->hasObjectId('Product',$id);
+    }
+
+    // Not finished yet
+    public function couponCodeDiscount($type = "", $id = 0) {
+        if(!$this->objectHasCouponCode($type,$id)) return 0;
+    }
+
+    /**
+     * Check if an object can apply coupon code.
+     * @param  string  $type - Object type.
+     * @param  integer $id   - Object id.
+     * @return boolean
+     */
+    public function objectHasCouponCode($type = "", $id = 0) {
+        if(empty($this->__couponCode) || empty($type) || empty($id)) return false;
+
+        return $this->__couponCode->hasObjectId($type,$id);
+    }
+
+    public function couponCodeId() {
+        return $this->__couponCodeId;
+    }
+
+    public function setCouponCodeId($id = 0) {
+        $this->__couponCodeId = intval($id);
+    }
+
+    public function applyCouponCode(VSPromotionCouponCodeEntity $couponCode) {
+        $this->__couponCode = $couponCode;
+        $this->setCouponCodeId($couponCode->getId());
+    }
+
+    /**
+     * Remove an item in cart.
+     * @param  integer $id - Cart item id.
+     * @return VSCartItemEntity - Removed Item.
+     */
+    public function removeItem($id = 0) {
+        if(!isset($this->__items[$id])) return false;
+
+        $item = $this->__items[$id];
+        unset($this->__items[$id]);
+
+        return $item;
+    }
 
     public function addItem(VSCartItemEntity $item) {
         $this->__items[$item->getId()] = $item;
+    }
+
+    /**
+     * Get total number of cart items.
+     * @return integer
+     */
+    public function totalItems() {
+        return count($this->__items);
     }
 
     /**
@@ -63,28 +142,34 @@ class VSCartEntity {
      * Add a product to cart.
      * @param  VSProductEntity $product  - Product.
      * @param  integer         $quantity - Quantity.
+     * @return VSCartItemEntity
      */
     public function add(VSProductEntity $product, $quantity = 0) {
         if(empty($quantity)) return false;
 
+        // If product is already in cart, just increase quantity
         if($item = $this->item($product->getId())) {
             $item->addQuantity($quantity);
         }
-        else {
+        else { // Add new item to cart and its quantity
             $item = new VSCartItemEntity($product->getId(), $quantity);
             $this->__items[$item->id()] = $item;
         }
-
+        // Set product to cart item
         if(empty($item->product())) $item->setProduct($product);
 
         return $item;
     }
 
     public function init($data = array()) {
-        foreach($data as $itemId => $itemData) {
-            $item = new VSCartItemEntity($itemId, $itemData['quantity']);
-            $this->__items[$item->id()] = $item;
+        if(!empty($data['items'])) {
+            foreach($data['items'] as $itemId => $itemData) {
+                $item = new VSCartItemEntity($itemId, $itemData['quantity']);
+                $this->__items[$item->id()] = $item;
+            }
         }
+
+        if(!empty($data['couponCodeId'])) $this->__couponCodeId = $data['couponCodeId'];
 
         return $this;
     }
@@ -96,8 +181,11 @@ class VSCartEntity {
     public function getMappingData() {
         $data = array();
         foreach($this->__items as $item) {
-            $data[$item->id()]['quantity'] = $item->quantity();
+            $data['items'][$item->id()]['quantity'] = $item->quantity();
         }
+
+        if($this->__couponCode instanceof VSPromotionCouponCodeEntity) $data['couponCodeId'] = $this->__couponCode->getId();
+        elseif(!empty($this->__couponCodeId)) $data['couponCodeId'] = $this->__couponCodeId;
 
         return $data;
     }

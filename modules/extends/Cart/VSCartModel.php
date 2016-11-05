@@ -9,11 +9,12 @@
  */
 require_once __DIR__ . DS . "VSCartEntity" . PHP_EXT;
 
-class VSCartModel {
+class VSCartModel
+{
     private static $__instance = null;
-    private $__entity = null;
+    private $__entity          = null;
 
-    const CART                 = 'vscart';
+    const CART = 'vscart';
 
     /**
      * getInstance
@@ -35,10 +36,40 @@ class VSCartModel {
     }
 
     /**
+     * Update cart items' quantity.
+     * @param  array(cartItemId => quantity )  $data - Quantity data.
+     * @return VSCartEntity - Cart after updated.
+     */
+    public function update($data = array()) {
+        foreach($data as $id => $quantity) {
+            $item = $this->__entity->item($id);
+            if($item===false) continue;
+
+            $item->setQuantity($quantity);
+        }
+
+        $this->save();
+        return $this->__entity;
+    }
+
+    /**
+     * Remove an item in cart.
+     * @param  integer $id - Cart item id.
+     * @return VSCartItemEntity - Removed cart item.
+     */
+    public function remove($id = 0) {
+        $item = $this->__entity->removeItem($id);
+        $this->save();
+
+        return $item;
+    }
+
+    /**
      * Loading cart from stored session.
      * @return VSCartEntity
      */
-    public function load() {
+    public function load()
+    {
         $data = VSSession::get(self::CART);
         $this->__entity->init($data);
 
@@ -49,9 +80,13 @@ class VSCartModel {
      * Add a product to cart.
      * @param  integer $productId - Product Id.
      * @param  integer $amount    - Amount.
+     * @return VSCartItemEntity - Added cart item.
      */
-    public function add(VSProductEntity $product, $quantity = 1) {
-        if(empty($quantity)) return false;
+    public function add(VSProductEntity $product, $quantity = 1)
+    {
+        if (empty($quantity)) {
+            return false;
+        }
 
         $item = $this->__entity->add($product, $quantity);
         $this->save();
@@ -59,6 +94,10 @@ class VSCartModel {
         return $item;
     }
 
+    /**
+     * Get VSCartEntity.
+     * @return VSCartEntity
+     */
     public function get()
     {
         return $this->__entity;
@@ -76,6 +115,9 @@ class VSCartModel {
         return $this->__entity;
     }
 
+    /**
+     * Clear the cart in session.
+     */
     public static function clear()
     {
         if (VSSession::get(self::CART)) {

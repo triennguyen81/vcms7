@@ -180,7 +180,7 @@ class VSEntity
      * Check if entity has multiple parents.
      * @return boolean
      */
-    public function hasParents()
+    public function isMultipleParents()
     {
         return $this->_multipleParents;
     }

@@ -79,7 +79,7 @@ class VSController
         return get_called_class();
     }
 
-    private static function __parse($className = "")
+    public static function parse($className = "")
     {
         $moduleName = VSModule::parse($className);
 
@@ -97,7 +97,7 @@ class VSController
             return false;
         }
 
-        return $modulePath . self::__parse($className) . PHP_EXT;
+        return $modulePath . self::parse($className) . PHP_EXT;
     }
 
     /**
@@ -117,7 +117,7 @@ class VSController
             throw new VSException(__METHOD__ . " - Could not locate module path");
         }
 
-        $controllerName = self::__parse($className);
+        $controllerName = self::parse($className);
         $controller     = VSLoad::getInstance()->load($controllerName, $path);
 
         $controller->init();

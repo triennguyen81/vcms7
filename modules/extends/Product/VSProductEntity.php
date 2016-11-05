@@ -216,11 +216,6 @@ class VSProductEntity extends VSEntity
         return true;
     }
 
-    public function price()
-    {
-        return number_format(self::getPrice(), 2);
-    }
-
     public function quantity()
     {
         return number_format(self::getQuantity());

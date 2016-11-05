@@ -45,6 +45,14 @@ class VSRedirect
     {
         // Checking for virtual module
         $path = VSVirtual::getInstance()->translatePath($path);
+
+        // Inject final process
+        if(defined('VS_VCMS')) {
+            $controllerName = VSController::parse(VSVirtual::getInstance()->translatePath(VSRequest::vs(0)));
+            $controller = VSLoad::getInstance()->get($controllerName);
+            if($controller instanceof VSControllerPublic) $controller->finalize();
+        }
+
         if (strpos($path, VSRequest::scheme(), 0) !== false) {
             header("location: " . $path);
             exit();

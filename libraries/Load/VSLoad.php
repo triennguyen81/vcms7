@@ -38,6 +38,18 @@ class VSLoad
     {
     }
 
+    /**
+     * Get a loaded class.
+     * @return object - an instance of loaded class.
+     */
+    public function get($className = "") {
+        if (isset($this->__loadedClasses[$className])) {
+            return $this->__loadedClasses[$className];
+        }
+
+        return false;
+    }
+
     public function setClassName($__className)
     {
         if (null !== $__className) {

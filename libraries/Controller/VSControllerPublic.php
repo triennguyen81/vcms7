@@ -1,8 +1,13 @@
 <?php
-
 /**
  * Class VSControllerPublic
+ * @category Library
+ * @package Controller
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
+
 class VSControllerPublic extends VSController
 {
     private static $__instance = null;
@@ -62,11 +67,32 @@ class VSControllerPublic extends VSController
         // Get theme loader
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
+        $moduleName = VSModule::parseModuleName($this);
+        $method = "init".ucfirst($actionName).$moduleName;
+
         // Load all global processing
         $publicLoader->globalLoad($this);
         // Calling custom hook
-        if (method_exists($publicLoader, $actionName)) {
-            $publicLoader->$actionName($this);
+        if (method_exists($publicLoader, $method)) {
+            $publicLoader->$method($this);
+        }
+    }
+
+    public function finalize() {
+        // Get theme loader
+        $publicLoader = VSThemeLoader::getInstance();
+        $actionName   = VSRequest::getInstance()->getActionName();
+        $moduleName = VSModule::parseModuleName($this);
+        $method = "final".ucfirst($actionName).$moduleName;
+
+        // Call final loading for global
+        if(method_exists($publicLoader,'finalGlobalLoad')) {
+            $publicLoader->finalGlobalLoad($this);
+        }
+
+        // Calling custom hook
+        if (method_exists($publicLoader, $method)) {
+            $publicLoader->$method($this);
         }
     }
 
