@@ -24,10 +24,11 @@ class VSCartItemEntity {
 
     /**
      * Get total of cart item.
+     * @param float $discount - External discount amount. E.g coupon code.
      * @return float
      */
-    public function total() {
-        $total = $this->__product->sellPrice()*$this->__quantity;
+    public function total($discount = 0) {
+        $total = ($this->__product->sellPrice()-$discount)*$this->__quantity;
 
         return $total;
     }
