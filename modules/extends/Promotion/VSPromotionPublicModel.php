@@ -52,4 +52,28 @@ class VSPromotionPublicModel extends VSModelPublic {
         }
         return $promotions;
     }
+    public function getItem($id = 0, $reload = false)
+    {
+        if (isset($this->_items[$id])) {
+            $item = $this->_items[$id];
+            if (empty($item->getParents())) {
+                $this->__addCategories($item);
+            }
+
+            return $this->_items[$id];
+        }
+
+        $item = parent::getItem($id, $reload);
+
+        if (time() < $item->unixTime()) {
+            throw new VSException('Nội dung này không tồn tại', 'article_not_found');
+        }
+
+        if($item->getStatus() == 0)
+            throw new VSException('Nội dung này không tồn tại', 'article_not_found');
+
+        // $this->__addCategories($item);
+
+        return $item;
+    }
 }

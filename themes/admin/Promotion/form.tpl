@@ -236,6 +236,9 @@
 {% set userContainerId = 'user-list' %} 
 {% include 'User/list.users.js.tpl' %}
 {% include 'partials/filer.tpl' %}
+{% if not edit %}
+{% include 'partials/slug.tpl' %}
+{% endif %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">

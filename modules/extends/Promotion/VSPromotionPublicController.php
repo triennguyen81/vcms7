@@ -54,10 +54,59 @@ class VSPromotionPublicController extends VSControllerPublic
             'paging'      => $this->model->getPagingElements(),
         ));
     }
-    public function detail(){
 
-        $this->view->make(array(
-           
-        ));
+    public function detail(){
+        $id = intval($this->request->vs(2));
+        try {
+            // Getting item to view detail
+            $data            = $this->model->getItem($id);
+            $promotion      = array($data->getId());
+            $listCategories  = $data->getParents();
+            $articleCategory = array();
+
+            if (!empty($listCategories)) {
+                $articleCategory = reset($listCategories);
+            }
+
+            // Getting related article
+            if (VSSetting::s(VSRequest::vs(0) . '_public_show_related', 1)) {
+                // $limit = VSSetting::s(VSRequest::vs(0) . '_public_related_limit', 6);
+
+                // if ($articleCategory) {
+                //     $relatedArticles = $this->model->getSameCategory($id, false, $limit);
+                // } else {
+                //     $relatedArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))->getRecent($limit);
+                // }
+
+                // $articleIds = array_merge(array_keys($relatedArticles), $articleIds);
+
+                // $this->view->addGlobal('relatedArticles', $relatedArticles);
+            }
+
+            $arrData = array(
+                'data' => $data,
+            );
+
+            $arrData['listFiles']        = $this->modelFile->getRepresentative('article', $articleIds);
+            $arrData['listArticleFiles'] = $this->modelFile->getDataByListIds('article', $data->getId());
+
+            // Setting title & title tag
+            $this->view->setTitle($data->getTitle());
+            $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
+            // $this->view->setMetaDescription($category->getDescription());
+            // $this->view->setMetaKeyword($category->getKeyword());
+            if ($articleCategory) {
+                if (!$articleCategory->isRoot()) {
+                    $this->view->addNav($articleCategory->getTitle(), $articleCategory->getItemSlug());
+                }
+            }
+
+            // $this->view->addNav($data->getTitle(), $data->getItemSlug());
+
+            $this->view->make($arrData);
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+            VSRedirect::to('/');
+        }        
     }
 }
