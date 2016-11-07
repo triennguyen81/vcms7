@@ -304,13 +304,15 @@ class VSUserBackendController extends VSControllerBackend
             ));
             return;
         }
-
-        if ($user) {
-            if (empty($postData['users_password'])) {
-                unset($postData['users_password']);
-            }
+        if (empty($postData['users_password'])) {
+            unset($postData['users_password']);
+        }else{
+            $postData['users_password']=VSPassword::hash($postData['users_password']);
+        }
+        if ($user) {            
 
             try {
+
                 $userId = $this->model->edit($user->getId(), $postData);
             } catch (VSException $e) {
                 $this->setErrors($e->message());

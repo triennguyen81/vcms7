@@ -50,7 +50,7 @@ class VSUserPublicController extends VSControllerPublic
 
         $postData   = $this->validate->run($postData, $condValid);
         $errors = $this->validate->getErrors($this);
-
+        ddd($userLoggedIn->getPassword());
         // Just check when old password is not null (register by 3rd-party)
         if($userLoggedIn->getPassword() !== null) {
             if(!VSPassword::verify($postData['current_password'],$userLoggedIn->getPassword())) {
