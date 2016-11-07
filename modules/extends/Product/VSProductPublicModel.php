@@ -21,8 +21,8 @@ class VSProductPublicModel extends VSModelPublic
     protected $_tableCategory           = TABLE_PREFIX . 'categories_objects';
     protected $_categoryPrefix          = "categories_objects_";
 
-    private $__objectsTableName   = TABLE_PREFIX . 'products_objects';
-    private $__objectsFieldPrefix = 'products_objects_';
+    private $__tableObject   = TABLE_PREFIX . 'products_objects';
+    private $__objectPrefix = 'products_objects_';
     private $__data               = array();
     private $__virtualFilters     = array();
 
@@ -187,31 +187,32 @@ class VSProductPublicModel extends VSModelPublic
     }
 
     /**
-     * Get related products of an object.
-     * @param  integer $productId - Id of object.
-     * @return array             - List of VSProductEntity.
+     * Load related products for objects.
+     * @param array $objects
+     * @return array - List of objects after loaded related products.
      */
-    public function getRelatedProducts($object = null, $objectId = 0)
+    public function loadRelatedProducts($objects = array())
     {
-        if(empty($object) || empty($objectId)) {
-            throw new VSExeption(__METHOD__." - Object or object id is empty");
+        if(empty($objects)) return;
+
+        $moduleName = VSModule::parseModuleName(current($objects));
+
+        $sql = "SELECT p.*,o.".$this->__objectPrefix."object_id AS id FROM ".$this->_tableName." p".
+            " LEFT JOIN ".$this->__tableObject." o".
+            " ON p.".$this->_primaryKey."=o.".$this->__objectPrefix."product_id".
+            " WHERE o.".$this->__objectPrefix."object_type=".$this->doQuote($moduleName).
+            " AND o.".$this->__objectPrefix."object_id IN(".VSString::implode(",",VSArray::keys($objects)).")".
+            " ORDER BY ".$this->_fieldPrefix ."updated_at DESC,".$this->_primaryKey." DESC";
+
+        $data = $this->query($sql);
+
+        foreach($data as $row) {
+            $product = clone $this->_entity->init($row);
+            $objects[$row['id']]->addRelatedProduct($product);
+            $this->_items[$product->getId()] = $product;
         }
 
-        $moduleName = VSModule::parseModuleName($object);
-        $objectId  = intval($objectId);
-
-        $sql = "SELECT p.* FROM ".$this->_tableName." p ".
-            "LEFT JOIN ".$this->__objectsTableName." o ".
-            "ON p.".$this->_primaryKey."=o.".$this->__objectsFieldPrefix."product_id ".
-            "WHERE ".$this->__objectsFieldPrefix."object_type=? ".
-            "AND ".$this->__objectsFieldPrefix."object_id=? ".
-            "ORDER BY ".$this->_fieldPrefix ."order DESC,".$this->_primaryKey." DESC";
-
-        $data = $this->query($sql, array($moduleName, $objectId));
-
-        $products = $this->parseEntities($data);
-
-        return $products;
+        return $objects;
     }
 
     /**
@@ -233,7 +234,7 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         // Get related products
-        $item->addRelatedProducts($this->getRelatedProducts($this,$item->getId()));
+        $this->loadRelatedProducts(array($item->getId() => $item));
 
         return $item;
     }

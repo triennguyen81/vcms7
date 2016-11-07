@@ -65,6 +65,10 @@ class VSProductEntity extends VSEntity
         return $this->__relatedProducts;
     }
 
+    public function addRelatedProduct(VSProductEntity $product) {
+        $this->__relatedProducts[$product->getId()] = $product;
+    }
+
     public function addRelatedProducts($products = array()) {
         // Don't add if options is not array
         if (!is_array($products) || empty($products)) {
