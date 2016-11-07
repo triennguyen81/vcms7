@@ -37,4 +37,19 @@ class VSPromotionPublicModel extends VSModelPublic {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
      }
+     public function getAll()
+    {
+        $elements = array();
+
+        $elements['order'] = $this->_fieldPrefix . 'created_at DESC';
+
+        $data     = $this->getPaging($elements);
+
+        $promotions = array();
+        foreach ($data as $v) {
+            $item                         = clone $this->_entity->init($v);
+            $this->_items[$item->getId()] = $promotions[$item->getId()] = $item;
+        }
+        return $promotions;
+    }
 }

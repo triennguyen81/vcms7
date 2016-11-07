@@ -48,6 +48,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
             ->addTable('promotions')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('title')->setVarchar(255)->addComment('Tên chương trình')
                 ->addColumn('intro')->setText()->addComment('Mô tả, ghi chú')
+                ->addColumn('content')->setText()->addComment('Nội dung chi tiết')
                 ->addColumn('start')->setDateTime()->addComment('Thời gian bắt đầu')
                 ->addColumn('end')->setDateTime()->addComment('Thời gian kết thúc')
                 ->addColumn('min_value')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Giá trị thấp nhất áp dụng')
