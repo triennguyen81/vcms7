@@ -325,9 +325,15 @@ class VSUserPublicController extends VSControllerPublic
     public function postAccount()
     {
         $this->__checkLogin();
-
         $postData    = $this->request->post();
         $userLoggedIn = $this->model->getLoggedIn();
+
+        $birth=explode('/',$postData['birthday']);
+        if(is_array($birth)){
+            $postData['day']=$birth[0];
+            $postData['month']=$birth[1];
+            $postData['year']=$birth[2];
+        }
 
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
             if ($postData['day'] < 10) {
