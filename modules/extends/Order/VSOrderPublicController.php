@@ -45,6 +45,23 @@ class VSOrderPublicController extends VSControllerPublic
         $this->modelUser     = VSModel::getInstance()->load('User');
     }
 
+    /**
+     * Order history action.
+     */
+    public function history() {
+        $user            = $this->modelUser->getLoggedIn();
+
+        if(empty($user)) {
+            VSRedirect::to('user/login');
+        }
+
+        $orders = $this->model->getByUser($user);
+        $this->view->make(array(
+            'orders' => $orders,
+            'paging' => $this->model->getPagingElements()
+        ));
+    }
+
     public function captcha()
     {
         $this->captcha = VSCaptcha::getInstance();
@@ -198,6 +215,8 @@ class VSOrderPublicController extends VSControllerPublic
 
         $data['orders_user_id'] = $user->getId();
         $data['orders_status'] = VSOrderStatus::CHECKING_OUT;
+        $data['orders_total'] = $cart->total();
+        $data['orders_shipping_fee'] = $cart->shippingFee();
 
         try {
             $data['orders_items'] = $orderItems;

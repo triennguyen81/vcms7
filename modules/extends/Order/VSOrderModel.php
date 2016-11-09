@@ -100,29 +100,19 @@ class VSOrderModel extends VSModelBackend
         return $data;
     }
 
-    public function getByUser($object, $userId = 0, $status = '')
+    public function getByUser(VSUserEntity $user, $limit = 12)
     {
-        if (empty($object) || empty($userId)) {
-            VSDebug::logError('Get order by user error: object or userId is empty.');
-            return array();
-        }
+        $elms['where'] = array(
+            $this->_fieldPrefix."user_id" => $user->getId()
+        );
 
-        // Identify class name
-        if (is_object($object)) {
-            $className = get_class($object);
-        } else {
-            $className = $object;
-        }
+        $elms['order'] = $this->_primaryKey." DESC";
+        $elms['pagesize'] = $limit;
 
-        $moduleName = VSModule::parse($className);
-        $userId     = intval($userId);
-        $listOrders = $this->getByObject('User', $userId, $status);
+        $data = $this->getPaging($elms,$limit);
+        $orders = $this->parseEntities($data);
 
-        foreach ($listOrders as $orderId => $order) {
-            $listOrders[$orderId]->addObjects($this->getObjectById($moduleName, $orderId));
-        }
-
-        return $listOrders;
+        return $orders;
     }
 
     public function getObjectId($object, $listOrderIds = array())
