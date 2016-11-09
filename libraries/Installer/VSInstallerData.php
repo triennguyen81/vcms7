@@ -366,6 +366,7 @@ class VSInstallerData
                 $this->__pdo->query($query);
             } catch (PDOException $e) {
                 $this->__errorMsgs[] = $e->getMessage();
+                $this->__errorMsgs[] = "SQL query: ".$query;
                 // Rollback transaction
                 $this->__pdo->rollback();
                 return false;

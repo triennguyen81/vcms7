@@ -219,11 +219,10 @@ class VSProductPublicController extends VSControllerPublic
             $categories              = $this->modelCategory->getItemCategories($this, $id);
             // Get product in same category
             $filters = array(
-
+                'limit' => VSSetting::s('product_related_limit', 24),
+                'ignore_ids' =>  array($id)
             );
             $productInSameCategories = $this->model->getByCategoryIds(VSArray::keys($categories));
-
-            $productIds = VSArray::merge($id, array_keys($product->getRelatedProducts()), array_keys($productInSameCategories));
 
             $this->view->setTitle($product->getTitle());
             $this->view->setTitleTag($product->getTitleTag() ? $product->getTitleTag() : $product->getTitle());
@@ -232,7 +231,7 @@ class VSProductPublicController extends VSControllerPublic
 
             $this->view->make(array(
                 'product'                 => $product,
-                'productImages'             => $modelFile->getDataByListIds('Product', $id),
+                'productImages'           => $modelFile->getDataByListIds('Product', $id),
                 'productInSameCategories' => $productInSameCategories,
             ));
 

@@ -16,6 +16,9 @@ class VSPromotionPublicModel extends VSModelPublic {
      protected $_primaryKey     = 'promotions_id';
      protected $_fieldPrefix    = 'promotions_';
 
+     protected $_tableCouponCode = TABLE_PREFIX . 'promotion_coupon_codes';
+     protected $_couponCodePrefix    = 'promotion_coupon_codes_';
+
      /**
       * Get instance of object for Singleton.
       * @return $__instance - Instance of object.
@@ -37,6 +40,22 @@ class VSPromotionPublicModel extends VSModelPublic {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
      }
+
+     public function loadForCouponCodes($couponCodes = array()) {
+        if(empty($couponCodes)) return;
+
+        $sql = "SELECT p.*,cc.".$this->_couponCodePrefix."id AS id FROM ".$this->_tableName." p ".
+            "RIGHT JOIN ".$this->_tableCouponCode." cc ".
+            "ON p.".$this->_primaryKey."=".$this->_couponCodePrefix."promotion_id ".
+            "WHERE cc.".$this->_couponCodePrefix."id IN (".VSString::implode(",",VSArray::keys($couponCodes)).")";
+        $data = $this->query($sql);
+
+        foreach($data as $row) {
+            $promotion = $this->parseEntity($row);
+            $couponCodes[$row['id']]->addParent($promotion);
+        }
+     }
+
      public function getAll()
     {
         $elements = array();

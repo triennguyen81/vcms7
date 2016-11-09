@@ -94,7 +94,7 @@ class VSInstaller
         if (count($this->__dependencies)) {
             foreach ($this->__dependencies as $dependency) {
                 $installerClass = $this->getInstallerClass($dependency);
-                $dep            = $this->load($installerClass);
+                $dep            = VSInstaller::getInstance()->load($installerClass);
                 $dep->init();
                 $tables  = $dep->_installerData->getTables();
                 $columns = $dep->_installerData->getColumns();

@@ -13,6 +13,11 @@ class VSCartEntity {
     private $__items = array();
 
     private $__couponCodes = array();
+    /**
+     * Store coupon code mapped with product
+     * @var array
+     */
+    private $__couponCodeData = array();
 
     private $__total = 0;
 
@@ -45,7 +50,14 @@ class VSCartEntity {
     public function calculateTotal() {
         $total = 0;
         foreach($this->__items as $id => $item) {
-            $total += $item->quantity()*$this->multipleCouponCodeParsePrice($item->product());
+            $couponCode = $this->couponCodeForProductId($id);
+
+            $discount = 0;
+            if($couponCode !== false) {
+                $discount = $this->couponCodeDiscount($couponCode->getId(),$id);
+            }
+
+            $total += $item->total($discount);
         }
 
         $this->__total = $total;
@@ -68,34 +80,43 @@ class VSCartEntity {
         return ($product->sellPrice()*(1-$promotion->getValue()/100));
     }
 
-    public function multipleCouponCodeDiscount($id = 0) {
-        if(empty($id) || empty($this->__couponCode)) return 0;
+    /**
+     * Get discounting value after apply coupon code.
+     * @param  integer $couponCodeId - Coupon code id.
+     * @param  integer $productId    - Product id.
+     * @return float                - Discounted amount by coupon code.
+     */
+    public function couponCodeDiscount($couponCodeId = 0, $productId = 0) {
+        if(empty($couponCodeId) || empty($productId)
+        || empty($this->__couponCodes[$couponCodeId])
+        || empty($this->__items[$productId])) return 0;
 
-        $promotion = $this->__couponCode->firstParent();
+        $promotion = $this->__couponCodes[$couponCodeId]->firstParent();
         if(empty($promotion)) return 0;
 
         if($promotion->getValueType() == VSPromotionValueType::FIXED) {
             return $promotion->getValue();
         }
 
-        return $promotion->getValue()*$this->__items[$id]->product()->sellPrice()/100;
+        return $promotion->getValue()*$this->__items[$productId]->product()->sellPrice()/100;
     }
     /**
      * Check if product can apply multiple coupon code.
      * @param  integer $id - Product id.
      * @return boolean
      */
-    public function hasMultipleCouponCode($id = 0) {
-        if(empty($this->__couponCode) || empty($id)) return false;
+    public function couponCodeForProductId($id = 0) {
+        if(empty($this->__couponCodes) || empty($id)) return false;
 
-        if($this->__couponCode->getType() != VSPromotionCouponCodeType::MULTIPLE) return false;
+        foreach($this->__couponCodes as $couponCode) {
+            if($couponCode->hasObjectId('Product',$id)) return $couponCode;
+        }
 
-        return $this->__couponCode->hasObjectId('Product',$id);
+        return false;
     }
 
-    // Not finished yet
-    public function couponCodeDiscount($type = "", $id = 0) {
-        if(!$this->objectHasCouponCode($type,$id)) return 0;
+    public function couponCodeData() {
+        return $this->__couponCodeData;
     }
 
     public function couponCode() {
@@ -124,6 +145,10 @@ class VSCartEntity {
         if($couponCode->getType()==VSPromotionCouponCodeType::ONCE) {
             // Reset coupon codes. If type is once, only apply it
             $this->__couponCodes = array();
+        }
+
+        if(!empty($productId)) {
+            $couponCode->addObjectId('Product', $productId);
         }
 
         $this->__couponCodes[$couponCode->getId()] = $couponCode;
@@ -238,7 +263,12 @@ class VSCartEntity {
             }
         }
 
-        if(!empty($data['couponCodeId'])) $this->__couponCodeId = $data['couponCodeId'];
+        if(!empty($data['couponCodes'])) {
+            foreach($data['couponCodes'] as $couponCodeId => $objectType) {
+                $this->__couponCodeData[$couponCodeId] = $objectType;
+            }
+        }
+
         if(!empty($data['shippingId'])) $this->__shippingId = $data['shippingId'];
 
         return $this;
@@ -254,8 +284,17 @@ class VSCartEntity {
             $data['items'][$item->id()]['quantity'] = $item->quantity();
         }
 
-        if($this->__couponCode instanceof VSPromotionCouponCodeEntity) $data['couponCodeId'] = $this->__couponCode->getId();
-        elseif(!empty($this->__couponCodeId)) $data['couponCodeId'] = $this->__couponCodeId;
+        if(!empty($this->__couponCodes)) {
+            foreach($this->__couponCodes as $couponCode) {
+                $data['couponCodes'][$couponCode->getId()] = $couponCode->objectIds();
+            }
+        }
+
+        if(!empty($this->__couponCodeData)) {
+            foreach($this->__couponCodeData as $couponCodeId => $objectType) {
+                $data['couponCodes'][$couponCodeId] = $objectType;
+            }
+        }
 
         if(!empty($this->__shipping)) $data['shippingId'] = $this->__shipping->getId();
 

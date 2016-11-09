@@ -11,6 +11,16 @@
 class VSPromotionCouponCodeEntity extends VSEntity {
 	private $__objectIds = array();
 
+	public function addObjectData($objectData = array()) {
+		if(empty($objectData)) return;
+		
+		$this->__objectIds = $objectData;
+	}
+
+	public function objectIds() {
+		return $this->__objectIds;
+	}
+
 	public function hasObjectId($type = "", $id = 0) {
 		if(empty($type) || empty($id) || empty($this->__objectIds[$type])
 		|| !in_array($id, $this->__objectIds[$type])) return false;
@@ -23,7 +33,7 @@ class VSPromotionCouponCodeEntity extends VSEntity {
 			return;
 		}
 
-		$this->__objectIds[$type][] = $id;
+		$this->__objectIds[$type][] = intval($id);
 	}
 
 	public function parsePrice($price = 0) {

@@ -18,6 +18,7 @@
     font-size: 20px;
     font-weight: bold;
 }
+
 </style>
 {% include 'Product/list.products.css.tpl' %} 
 {% include 'User/list.users.css.tpl' %}
@@ -111,13 +112,13 @@
                                     <label>{% lang promotion_min_value='Giá trị thấp nhất' %}</label>
                                     <div class="input-group">
                                         <input type="text" value="{{ data.getValue }}" name="promotions_min_value" class="vsnumber form-control">
-                                        <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
+                                        <span class="input-group-addon" >{% lang product_currency_default = 'đ' %}</span>
                                     </div>
                                     <p class="help-block">{% lang promotion_min_value_help = "Giá trị thấp nhất áp dụng chương trình" %}.</p>
                                 </div>
                                 <div class="col-md-3 form-group">
                                     <label>{% lang promotion_value_type = "Loại giá trị" %}</label>
-                                    <select name="promotions_value_type" class="form-control">
+                                    <select id="promotions_value_type" name="promotions_value_type" class="form-control">
                                         {% for value,text in constant("VSPromotionValueType::TYPE") %}
                                         <option value="{{ value }}">{{ LANG.t('promotion_value_type_'~value,text) }}</option>
                                         {% endfor %}
@@ -127,7 +128,7 @@
                                     <label id="label-value">{% lang promotion_value='Giá trị khuyến mãi' %}</label>
                                     <div class="input-group">
                                         <input type="text" value="{{ data.getValue }}" name="promotions_value" class="form-control">
-                                        <span class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
+                                        <span id="unit" class="input-group-addon">{% lang product_currency_default = 'đ' %}</span>
                                     </div>
                                 </div>
                                 <div class="form-group col-md-3">
@@ -151,7 +152,7 @@
                                         </div>
                                         <div class="form-group col-md-6">
                                             <label>{% lang promotion_coupon_code_type = 'Loại mã khuyến mãi' %}</label>
-                                            <select class="form-control" name="promotion_coupon_codes_type">
+                                            <select class="form-control" name="promotion_coupon_codes_type" id='promotion_coupon_codes_type'>
                                                 {% for value,text in constant("VSPromotionCouponCodeType::TYPE") %}
                                                 <option value="{{ value }}">{{ LANG.t('promotion_coupon_code_type_'~value, text) }}</option>
                                                 {% endfor %}
@@ -161,6 +162,7 @@
                                 </div>
                                 
                             </div>
+                        <div id="code_promotion">
                             <div class="row">
                                 <div class="form-group">
                                     <div class="col-md-12">
@@ -177,7 +179,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="row">
+                            <div class="row" id="member">
                                 <div class="col-md-3 form-group">
                                     <label>{% lang promotion_applying_users = "Thành viên nhận ưu đãi" %}</label>
                                 </div>
@@ -197,6 +199,7 @@
                                 <div class="col-md-12" id="product-list">
                                 </div>
                             </div>
+                        </div>
                         </div>
                         <div id="content" class="tab-pane"> 
                             <div class="row">
@@ -255,6 +258,31 @@ $("#sticker").sticky({
     topSpacing: 60,
     zIndex: 999
 });
+$("#promotions_value_type").change(function(){
+    if($(this).val()==2){
+        $('#unit').html("{% lang product_currency_default = 'đ' %}");
+    }else{
+        $('#unit').html("{% lang product_currency_percent = '%' %}");
+    }
+});
+$("#promotion-type").change(function(){
+    if($(this).val()==1){
+        $('#promotion_coupon_codes_type').attr('disabled','disabled');
+        $('#code_promotion').css('display','none');
+    }else{
+        $('#promotion_coupon_codes_type').removeAttr('disabled');
+        $('#code_promotion').css('display','block');
+    }
+});
+$("#promotion_coupon_codes_type").change(function(){
+
+    if($(this).val()==2){
+        $('#member').css('display','none');
+    }else{
+        $('#member').css('display','block');
+    }
+});
+
 </script>
 <!--selsect type code-->
 {% include 'partials/daterange.picker.tpl' %} {% include 'partials/time.picker.tpl' %} {% endblock %}
