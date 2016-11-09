@@ -21,6 +21,29 @@ class VSOrderModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function getShipping($address = null) {
+        if(is_string($address)) {
+            $areas = VSString::explode($address,",");
+            array_shift($areas);
+        }
+        else {
+            $areas = $address;
+        }
+
+        $areas = VSArray::trim($areas);
+        $modelCategory = VSModel::getInstance()->load("Category");
+        $categories = $modelCategory->getByTitle($areas);
+        $modelProduct = VSModel::getInstance()->load("Product");
+        $filters = array(
+            'limit' => 1,
+            'sort' => array('price' => "ASC")
+        );
+
+        $product = current($modelProduct->getByCategoryIds(VSArray::keys($categories), $filters));
+
+        return $product;
+    }
+
     private function __getStringObjectFields()
     {
         $dataFiledsSelect = $this->__getArrayObjectFields();

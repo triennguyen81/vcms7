@@ -42,8 +42,35 @@ class VSLabelPublicModel extends VSBinaryTree
     }
 
     /**
+     * Get top level lable of a module.
+     * @param  string $moduleName - Module name
+     * @return array             - List of VSLabelEntity
+     */
+    public function getModuleTopLevelModels($moduleName = "") {
+        $rootLabel = $this->getModuleRootLabel($moduleName);
+        return $this->getChildren($rootLabel->getId());
+    }
+
+    /**
+     * Get children of a label.
+     * @param  integer $parentId - Id of label to get its children.
+     * @return array            - List of VSLabelEntity.
+     */
+    public function getChildren($parentId = 0)
+    {
+        $childrenIds = $this->_getChildren($parentId);
+        $labels      = array();
+
+        foreach ($childrenIds as $id) {
+            $labels[$id] = $this->_items[$id];
+        }
+
+        return $labels;
+    }
+
+    /**
      * Getting root label of a module.
-     * @return VSLabelEntity - root label of module.
+     * @return VSLabelEntity - Root label of module.
      */
     public function getModuleRootLabel($moduleName = "")
     {

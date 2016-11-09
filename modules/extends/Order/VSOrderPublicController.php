@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSOrderPublicController
+ * @category Module
+ * @package Order
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSOrderPublicController extends VSControllerPublic
@@ -49,55 +54,56 @@ class VSOrderPublicController extends VSControllerPublic
 
     public function index()
     {
-        $cart = $this->modelCart->get();        
+        $cart = $this->modelCart->get();
+        // Check if cart is empty
         if (empty($cart->items())) {
+            $this->setErrors($this->lang->t('order_cart_empty',"Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
             VSRedirect::to('cart');
         }
+
         if($this->modelUser->getLoggedIn())
             VSRedirect::to(VSRequest::vs(0) . '/info');
 
-        $listProduct     = $this->modelProduct->getByIds(array_keys($cart));
-        $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
-        $cartTotalPrice  = 0;
+        // Load products to cart
+        $products     = $this->modelProduct->getByIds($cart->productIds());
+        $cart->addProducts($products);
+        $cart->calculateTotal();
 
-        foreach ($cart as $productId => $productAmount) {
-            $cartTotalPrice += ($listProduct[$productId]->getPrice() * $productAmount);
-        }
 
         $captcha = $this->captcha->createCaptcha();
         VSSession::set('captcha_order', $captcha);
 
         $this->view->make(array(
             'cart'            => $cart,
-            'cartTotalPrice'  => $cartTotalPrice,
-            'listProduct'     => $listProduct,
-            'listProductImgs' => $listProductImgs,
             'captchaOrder'    => $captcha['image_src'],
         ));
     }
 
+    /**
+     * Process posting order information.
+     */
     public function postInfo()
     {
         $cart            = $this->modelCart->get();
-        $user            =$this->modelUser->getLoggedIn();
-        $listProduct     = $this->modelProduct->getByIds(array_keys($cart->items()));
-        $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
+        $user            = $this->modelUser->getLoggedIn();
+        $products     = $this->modelProduct->getByIds(array_keys($cart->items()));
+        $productsImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($products));
         $cartTotalPrice  = 0;
         $listObjects     = array();
         foreach ($cart->items() as $productId => $product) {
             $price=0;
-            if($listProduct[$productId]->getSpecialPrice()){
-                $price=$listProduct[$productId]->getSpecialPrice();
-                $cartTotalPrice += ($listProduct[$productId]->getSpecialPrice() * $product.quantity);
+            if($products[$productId]->getSpecialPrice()){
+                $price=$products[$productId]->getSpecialPrice();
+                $cartTotalPrice += ($products[$productId]->getSpecialPrice() * $product.quantity);
             }else{
-                $price=$listProduct[$productId]->getPrice();
-                $cartTotalPrice += ($listProduct[$productId]->getPrice() * $product->quantity());
+                $price=$products[$productId]->getPrice();
+                $cartTotalPrice += ($products[$productId]->getPrice() * $product->quantity());
             }
-            $productImg = $listProductImgs[$productId]->getPath();
+            $productImg = $productsImgs[$productId]->getPath();
             $orderImg   = self::ORDER_IMGS_PATH . time() . '-' . VSString::getLast($productImg, DS);
 
             if (!copy($productImg, $orderImg)) {
-                VSDebug::logError("Lỗi copy file [$productImg] của sản phẩm [{$listProduct[$productId]->getName()}] khi lưu đơn hàng.");
+                VSDebug::logError("Lỗi copy file [$productImg] của sản phẩm [{$products[$productId]->getName()}] khi lưu đơn hàng.");
                 $this->setErrors($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
                 VSRedirect::to(VSRequest::vs(0));
             }
@@ -105,15 +111,15 @@ class VSOrderPublicController extends VSControllerPublic
             $listObjects[] = array(
                 'object_type' => 'Product',
                 'item_id'     => $productId,
-                'title'       => $listProduct[$productId]->getTitle(),
-                'description' => $listProduct[$productId]->getSku(),
+                'title'       => $products[$productId]->getTitle(),
+                'description' => $products[$productId]->getSku(),
                 'image'       => './' . str_replace(DS, SLASH, str_replace(VS_ROOT_PATH, '', $orderImg)),
                 'price'       => $price,
                 'amount'      => $product->quantity(),
             );
         }
 
-        $data=VSRequest::post();  
+        $data=VSRequest::post();ddd("go here");
         if($data['address_receive']){
             $receiver=$data['receive'];
             if($receiver['city']==0 || $receiver['district']==0 || $receiver['town']==0){
@@ -136,7 +142,7 @@ class VSOrderPublicController extends VSControllerPublic
             $receiver['receiver_address']=$data['user']['address']. ', ' . $this->modelCategory->getItem($data['user']['town'])->getTitle()
                                             .', '.$this->modelCategory->getItem($data['user']['district'])->getTitle()
                                             .', '.$this->modelCategory->getItem($data['user']['city'])->getTitle();
-            
+
         }
         $postData = $this->validate->run($receiver,
             array(
@@ -159,7 +165,7 @@ class VSOrderPublicController extends VSControllerPublic
             $data = array();
             foreach ($postData as $k => $v) {
                 $data[$this->model->getFieldPrefix() . $k] = $v;
-            }            
+            }
             VSSession::set('data_order', $data);
             VSSession::set('data_order_objects', $listObjects);
             VSSession::set('cartTotalPrice', $cartTotalPrice);
@@ -172,27 +178,53 @@ class VSOrderPublicController extends VSControllerPublic
             $this->view->render('Order/info', array(
                 'cart'            => $cart,
                 'cartTotalPrice'  => $cartTotalPrice,
-                'listProduct'     => $listProduct,
-                'listProductImgs' => $listProductImgs,
+                'listProduct'     => $products,
+                'listProductImgs' => $productsImgs,
                 'captchaOrder'    => $captcha['image_src'],
                 'errorMsgs'       => $listErrors,
             ));
         }
     }
 
+    /**
+     * Input order information.
+     */
     public function info(){
-        $user=$this->modelUser->getLoggedIn();
-        if(empty($user))
+        $user = $this->modelUser->getLoggedIn();
+
+        // Require login
+        if(empty($user)) {
+            $this->setErrors($this->lang->t('order_require_login',"Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
             VSRedirect::to(VSRequest::vs(0));
-        $cart= $this->modelCart->get();
-        if(empty($cart->items()))
-            VSRedirect::to(VSRequest::vs(0));
-        $location=$this->modelCategory->getModuleCategories('location', false);
-        array_shift($location);
+        }
+
+        // Check items in cart
+        $cart = $this->modelCart->get();
+        if(empty($cart->items())) {
+            $this->setErrors($this->lang->t('order_cart_empty',"Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
+            VSRedirect::to('cart');
+        }
+
+        // Load products to cart
+        $products     = $this->modelProduct->getByIds($cart->productIds());
+        $cart->addProducts($products);
+        $cart->calculateTotal();
+
+        // Getting shipping
+        if($cart->total() < VSSetting::s('order_free_shipping_amount',300000)) {
+            $shipping = $this->model->getShipping($user->getAddress());
+            $cart->applyShipping($shipping);
+        }
+
+        // Get locations
+        $provinces = $this->modelCategory->getModuleTopLevelCategories("Location");
+
         $this->view->make(array(
-           'location' =>$location
+            'cart' => $cart,
+           'provinces' => $provinces
         ));
-    } 
+    }
+
     public function payment(){
         $user=$this->modelUser->getLoggedIn();
         if(empty($user))
@@ -201,22 +233,22 @@ class VSOrderPublicController extends VSControllerPublic
         if(empty($cart->items()))
             VSRedirect::to(VSRequest::vs(0));
         $info=VSSession::get('data_order');
-        
+
         $this->view->make(array(
             'infoOder' =>$info
         ));
     }
     public function loadFormIntl(){
         $this->view->render('Order/form-onepay-intl',array(
-            
+
         ));
     }
     public function postPayment(){
         $data= VSSession::get('data_order');
         $listObjects= VSSession::get('data_order_objects');
         $cart            = $this->modelCart->get();
-        $listProduct     = $this->modelProduct->getByIds(array_keys($cart->items()));
-        $listProductImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($listProduct));
+        $products     = $this->modelProduct->getByIds(array_keys($cart->items()));
+        $productsImgs = VSFile::getInstance()->getRepresentative('Product', array_keys($products));
 
         $result=false;
         // $gatewayName = $this->request->post('gateway');
@@ -228,7 +260,7 @@ class VSOrderPublicController extends VSControllerPublic
         // require_once $file;
         // $class='VS' . ucfirst($gatewayName);
         // $gateway = new $class;
-        // if($this->request->post('method')=='visa'){            
+        // if($this->request->post('method')=='visa'){
         //     $result=$gateway->postIntl();
         // }
 
@@ -243,22 +275,21 @@ class VSOrderPublicController extends VSControllerPublic
                     'cart'            => $cart,
                     'data'            => $data,
                     'cartTotalPrice'  => VSSession::get('cartTotalPrice'),
-                    'listProduct'     => $listProduct,
-                    'listProductImgs' => $listProductImgs,
+                    'listProduct'     => $products,
+                    'listProductImgs' => $productsImgs,
                 ), false));
                 $mail->send();
 
                 $this->setMessage($this->lang->t('order_add_success', 'Lưu đơn hàng thành công.'));
                 $this->modelCart->clear();
                 $this->view->render('Order/success', array(
-                    
+
                 ));
             } catch (Exception $e) {
                 $listErrors[] = $this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.');
                 VSRedirect::to('Order/payment');
             }
         }
-       
+
     }
 }
-

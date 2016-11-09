@@ -12,13 +12,22 @@ require_once __DIR__ . DS . "VSCartItemEntity" . PHP_EXT;
 class VSCartEntity {
     private $__items = array();
 
-    private $__couponCode = null;
-    private $__couponCodeId = 0;
+    private $__couponCodes = array();
 
     private $__total = 0;
 
     private $__shipping = null;
     private $__shippingId = 0;
+
+    public function shippingFee() {
+        if(empty($this->__shipping)) return 0;
+
+        return $this->__shipping->sellPrice();
+    }
+
+    public function shipping() {
+        return $this->__shipping;
+    }
 
     public function shippingId() {
         return $this->__shippingId;
@@ -105,17 +114,19 @@ class VSCartEntity {
         return $this->__couponCode->hasObjectId($type,$id);
     }
 
-    public function couponCodeId() {
-        return $this->__couponCodeId;
-    }
+    /**
+     * Apply a coupon code to cart.
+     * @param  VSPromotionCouponCodeEntity $couponCode - Coupon code object.
+     * @param integer $productId - Product apply coupon code, only for multiple time one.
+     */
+    public function applyCouponCode(VSPromotionCouponCodeEntity $couponCode, $productId = 0) {
+        // Processing for one time coupon code
+        if($couponCode->getType()==VSPromotionCouponCodeType::ONCE) {
+            // Reset coupon codes. If type is once, only apply it
+            $this->__couponCodes = array();
+        }
 
-    public function setCouponCodeId($id = 0) {
-        $this->__couponCodeId = intval($id);
-    }
-
-    public function applyCouponCode(VSPromotionCouponCodeEntity $couponCode) {
-        $this->__couponCode = $couponCode;
-        $this->setCouponCodeId($couponCode->getId());
+        $this->__couponCodes[$couponCode->getId()] = $couponCode;
     }
 
     /**

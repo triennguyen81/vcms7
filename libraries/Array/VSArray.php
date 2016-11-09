@@ -36,6 +36,14 @@ class VSArray
         parent::__construct();
     }
 
+    public static function trim($array = array(), $character_mask=" \t\n\r\0\x0B") {
+        foreach($array as $key => $value) {
+            $array[$key] = trim($value);
+        }
+
+        return $array;
+    }
+
     public static function removeNull($array = array(), $recursive = false) {
         foreach($array as $key => $element) {
             if($recursive && is_array($element)) $element = self::removeNull($element,$recursive);

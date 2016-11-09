@@ -59,7 +59,8 @@ class VSProductPublicController extends VSControllerPublic
         $filterPartials = $this->request->from($index);
         foreach ($filterPartials as $partial) {
             $parts              = VSString::explode($partial, ":");
-            $filters[$parts[0]] = VSString::explode($parts[1], ",");
+            if(!isset($parts[1])) $filters[$parts[0]] = true;
+            else $filters[$parts[0]] = VSString::explode($parts[1], ",");
         }
 
         return $filters;
@@ -163,7 +164,7 @@ class VSProductPublicController extends VSControllerPublic
         // }
 
         // if ($category->isLeaf()) {
-        $products    = $this->model->getByCategory(array($id), VSSetting::s($this->request->vs(0) . '_category_limit', 24));
+        $products    = $this->model->getByCategoryIds(array($id), VSSetting::s($this->request->vs(0) . '_category_limit', 24));
         $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
         // } else {
         //     $listCateDescendantIds = $this->modelCategory->getDescendantIds($id);
@@ -186,6 +187,9 @@ class VSProductPublicController extends VSControllerPublic
         ));
     }
 
+    /**
+     * Detail action for product.
+     */
     public function detail()
     {
         $id = intval($this->request->vs(2));
@@ -198,6 +202,7 @@ class VSProductPublicController extends VSControllerPublic
 
         $this->model->setViewed($product->getId());
 
+        // Load attribute & group
         if (isset($this->modelAttribute)) {
             $this->modelAttribute->loadForObjects(array($product->getId() => $product));
             $this->modelAttributeGroup->loadForObjects(array($product->getId() => $product));
@@ -212,10 +217,13 @@ class VSProductPublicController extends VSControllerPublic
         try {
             $modelFile               = VSFile::getInstance();
             $categories              = $this->modelCategory->getItemCategories($this, $id);
-            $productInSameCategories = $this->model->getByCategory(array_keys($categories), VSSetting::s('product_related_limit', 24), $id);
+            // Get product in same category
+            $filters = array(
+
+            );
+            $productInSameCategories = $this->model->getByCategoryIds(VSArray::keys($categories));
 
             $productIds = VSArray::merge($id, array_keys($product->getRelatedProducts()), array_keys($productInSameCategories));
-            $listFiles  = $modelFile->getRepresentative('Product', $productIds);
 
             $this->view->setTitle($product->getTitle());
             $this->view->setTitleTag($product->getTitleTag() ? $product->getTitleTag() : $product->getTitle());
@@ -224,7 +232,6 @@ class VSProductPublicController extends VSControllerPublic
 
             $this->view->make(array(
                 'product'                 => $product,
-                'listProductImgs'         => $listFiles,
                 'productImages'             => $modelFile->getDataByListIds('Product', $id),
                 'productInSameCategories' => $productInSameCategories,
             ));

@@ -28,9 +28,8 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         $this->_setClass($this);
         $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
-        // $this->_setDependencies('', 'Article', 'Label');
-        // ->_setParentClass('SampleClass');
-        // ->_setDependencies(array('article'));
+        $this->_setDependencies('Cart','Product','File');
+
         parent::__construct();
     }
 
@@ -46,42 +45,31 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         // Table schema
         $this->_installerData->setVersion("1.0")
             ->addTable('orders')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('name')->setVarchar(255)->addComment('Tên người đặt hàng')
-            ->addColumn('phone')->setVarchar(50)->addComment('Số điện thoại người đặt hàng')
-            ->addColumn('email')->setVarchar(50)->addComment('Email người đặt hàng')
-            ->addColumn('receiver_name')->setVarchar(255)->notNull()->addComment('Tên người đặt hàng')
-            ->addColumn('receiver_phone')->setVarchar(50)->notNull()->addComment('Số điện thoại người đặt hàng')
-            ->addColumn('receiver_email')->setVarchar(50)->notNull()->addComment('Email người đặt hàng')
-            ->addColumn('receiver_address')->setVarchar(255)->notNull()->addComment('Địa chỉ người nhận, địa chỉ giao hàng')
-            ->addColumn('payments')->setVarchar(255)->addComment('Hình thức thanh toán')
-            ->addColumn('status')->setTinyInt(2)->defaultValue(1)->addComment('Tình trạng đơn hàng: 1-Mới đặt chưa xử lý | 2-Đã xử lý | 3-Giao dịch thành công | 4-Hủy')
-            ->addCreatedAt()->addUpdatedAt()
+                ->addColumn('name')->setVarchar(255)->addComment('Tên người đặt hàng')
+                ->addColumn('phone')->setVarchar(20)->addComment('Số điện thoại người đặt hàng')
+                ->addColumn('email')->setVarchar(64)->addComment('Email người đặt hàng')
+                ->addColumn('address')->setVarchar(255)->addComment('Địa chỉ người đặt hàng')
+                ->addColumn('receiver_name')->setVarchar(255)->notNull()->addComment('Tên người đặt hàng')
+                ->addColumn('receiver_phone')->setVarchar(50)->notNull()->addComment('Số điện thoại người đặt hàng')
+                ->addColumn('receiver_email')->setVarchar(50)->notNull()->addComment('Email người đặt hàng')
+                ->addColumn('receiver_address')->setVarchar(255)->notNull()->addComment('Địa chỉ người nhận, địa chỉ giao hàng')
+                ->addColumn('payment_type')->setTinyInt(1)->unsigned()->addComment('Hình thức thanh toán')
+                ->addColumn('status')->setTinyInt(2)->unsigned()->defaultValue(0)->addComment('Tình trạng đơn hàng')
+                ->addCreatedAt()->addUpdatedAt()
 
-            ->addTable('orders_objects')
-            ->addColumn('orders_id')->setInt(11)->unsigned()
-            ->addColumn('object_type')->setVarchar(50)->addComment('Loại đối tượng')
-            ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết với đơn hàng')
-            ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của đối tượng đặt hàng')
-            ->addColumn('description')->setVarchar(255)->addComment('Mô tả tóm tắt đối tượng đặt hàng')
-            ->addColumn('image')->setText()->addComment('Hình ảnh minh họa đối tượng đặt hàng')
-            ->addColumn('price')->setInt(11)->unsigned()->addComment('Đơn giá cho đối tượng đặt hàng')
-            ->addColumn('currency')->setVarchar(12)->addComment('Tiền tệ, vd: USD, VND, ...')
-            ->addColumn('amount')->setTinyInt(1)->unsigned()->addComment('Số lượng đối tượng đặt hàng')
-            ->addIndex(array('orders_id', 'object_type', 'item_id'))->unique()
-            ->addForeignKey('orders_id', 'id', 'orders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-
-            ->setVersion("1.1")
-            ->addTable('orders_objects_data')
-            ->addColumn('orders_id')->setInt(11)->unsigned()
-            ->addColumn('object_type')->setVarchar(50)->addComment('Loại đối tượng')
-            ->addColumn('item_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết với đơn hàng')
-            ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của đối tượng đặt hàng')
-            ->addIndex(array('orders_id', 'object_type', 'item_id'))->unique()
-            ->addForeignKey('orders_id', 'id', 'orders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-
-            ->setVersion('1.2')
-            ->addTable('orders')
-            ->addColumn('total_price')->setInt(11)->unsigned()->notNull()
+            ->addTable('orders_products')
+                ->addColumn('order_id')->setInt(11)->unsigned()
+                ->addColumn('product_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết với đơn hàng')
+                ->addColumn('title')->setVarchar(255)->addComment('Tiêu đề của đối tượng đặt hàng')
+                ->addColumn('description')->setVarchar(255)->addComment('Mô tả tóm tắt đối tượng đặt hàng')
+                ->addColumn('image')->setInt(11)->unsigned()->addComment('Hình ảnh minh họa đối tượng đặt hàng')
+                ->addColumn('price')->setInt(11)->unsigned()->addComment('Đơn giá cho đối tượng đặt hàng')
+                ->addColumn('currency')->setVarchar(12)->addComment('Tiền tệ, vd: USD, VND, ...')
+                ->addColumn('amount')->setTinyInt(1)->unsigned()->addComment('Số lượng đối tượng đặt hàng')
+                ->addIndex(array('orders_id', 'object_type', 'item_id'))->unique()
+                ->addForeignKey('order_id', 'id', 'orders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('product_id', 'id', 'products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+                ->addForeignKey('image', 'id', 'files')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }

@@ -47,7 +47,7 @@ class VSLabelBackendController extends VSControllerBackend
     public function index()
     {
         $moduleName = $this->__getModuleName();
-        $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
+        $module     = VSVirtual::getInstance()->getByClass($moduleName);
         $list       = $this->model->getModuleLabels($moduleName);
         $this->view->render('Label/index', array(
             'list'   => $list,
@@ -66,7 +66,7 @@ class VSLabelBackendController extends VSControllerBackend
         $data = $this->validate->run($this->request->post(), $arrValidate);
 
         $moduleName = trim($this->request->vs(0), "/");
-        $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
+        $module     = VSVirtual::getInstance()->getByClass($moduleName);
         $list       = $this->model->getModuleLabels($moduleName);
         $listErrors = $this->validate->getErrors($this);
 
@@ -104,7 +104,7 @@ class VSLabelBackendController extends VSControllerBackend
     public function edit()
     {
         $moduleName = $this->__getModuleName();
-        $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
+        $module     = VSVirtual::getInstance()->getByClass($moduleName);
         $id         = $this->request->vs(2);
 
         try {
@@ -130,7 +130,7 @@ class VSLabelBackendController extends VSControllerBackend
     public function postEdit()
     {
         $moduleName = $this->__getModuleName();
-        $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
+        $module     = VSVirtual::getInstance()->getByClass($moduleName);
         $list       = $this->model->getModuleLabels($moduleName);
 
         $arrValidate = array(
@@ -215,7 +215,7 @@ class VSLabelBackendController extends VSControllerBackend
     {
         try {
             $moduleName = $this->__getModuleName();
-            $module     = VSVirtual::getInstance()->getModuleByClass($moduleName);
+            $module     = VSVirtual::getInstance()->getByClass($moduleName);
 
             $id    = $this->request->post('item_id');
             $value = $this->request->post('item_title');

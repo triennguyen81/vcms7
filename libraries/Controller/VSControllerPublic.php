@@ -68,13 +68,19 @@ class VSControllerPublic extends VSController
         $publicLoader = VSThemeLoader::getInstance();
         $actionName   = VSRequest::getInstance()->getActionName();
         $moduleName = VSModule::parseModuleName($this);
-        $method = "init".ucfirst($actionName).$moduleName;
+        $methodAction = "init".ucfirst($actionName).$moduleName;
+        $methodModule = "init".$moduleName;
 
         // Load all global processing
         $publicLoader->globalLoad($this);
-        // Calling custom hook
-        if (method_exists($publicLoader, $method)) {
-            $publicLoader->$method($this);
+        // Calling module custom hook
+        if (method_exists($publicLoader, $methodModule)) {
+            $publicLoader->$methodModule($this);
+        }
+
+        // Calling action custom hook
+        if (method_exists($publicLoader, $methodAction)) {
+            $publicLoader->$methodAction($this);
         }
     }
 

@@ -63,6 +63,19 @@ class VSCategoryPublicModel extends VSCategory
     }
 
     /**
+     * Get list of categories by title.
+     * @param  array  $titles - List of title to get categories.
+     * @return array         - List of VSCategoryEntity.
+     */
+    public function getByTitle($titles = array()) {
+        $sql = "SELECT * FROM ".$this->_tableName.
+            " WHERE ".$this->_fieldPrefix."title IN(".VSString::implode(",",$titles,"'%s'").")".
+            " ORDER BY ".$this->_fieldPrefix."left";
+        $data = $this->query($sql);
+
+        return $this->parseEntities($data);
+    }
+    /**
      * Retrieve all the descendants of a category
      * @param $id (int or NULL) - id of the category whose descendants we’re searching for, or NULL to start from the category root.
      * @return array -  list items of descendants
@@ -313,6 +326,11 @@ class VSCategoryPublicModel extends VSCategory
         return $categories;
     }
 
+    /**
+     * Get children of a category.
+     * @param  integer $parentId - Id of category to get its children.
+     * @return array            - List of VSCategoryEntity.
+     */
     public function getChildren($parentId = 0)
     {
         $childrenIds = $this->_getChildren($parentId);
