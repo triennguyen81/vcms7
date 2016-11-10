@@ -32,7 +32,7 @@ class VSPromotionBackendController extends VSControllerBackend
         $this->modelProduct = VSModel::getInstance()->load('Product');
 
         $this->modelFile     = VSFile::getInstance();
-        $this->modelCouponCode = VSModel::getInstance()->load($this->model,'CouponCode');
+        $this->modelCouponCode = VSModel::getInstance()->load($this->model,'CouponCode/');
     }
 
     public function index() {
@@ -53,6 +53,7 @@ class VSPromotionBackendController extends VSControllerBackend
             'listFiles'  => $listFiles,
         ));
     }
+
     public function edit()
     {
         $id = intval($this->request->vs(2));
@@ -104,9 +105,12 @@ class VSPromotionBackendController extends VSControllerBackend
             }
         }
 
-        $productIds = $this->request->post('product_ids');
-        if(empty($productIds)) {
-            $errors[] = $this->lang->t('promotion_products_empty', "Bạn chưa chọn sản phẩm nào cho chương trình");
+        // Only check if product's empty for coupon code type
+        if($data['promotions_type'] == VSPromotionType::COUPON_CODE) {
+            $productIds = $this->request->post('product_ids');
+            if(empty($productIds)) {
+                $errors[] = $this->lang->t('promotion_products_empty', "Bạn chưa chọn sản phẩm nào cho chương trình");
+            }
         }
 
         if(empty($errors)) {

@@ -86,17 +86,8 @@ class VSUserPublicController extends VSControllerPublic
     public function index()
     {
         $userLoggedIn   = $this->__checkLogin();
-        $orderModel    = VSModel::getInstance()->load('Order');
-        $listOrdersNew = array();
-
-        if (VSModule::checkInstall('product')) {
-            $listOrdersNew = $orderModel->getByUser('Product', $userLoggedIn->getId(), VSOrderModel::STATUS_NEW);
-        }
-
         $this->view->addNav($this->lang->t('user_index_nav',"Tài khoản của tôi"));
-
         $this->view->make(array(
-            'listOrdersNew' => $listOrdersNew,
         ));
     }
 

@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-require_once __DIR__.DS.'VSPromotionType.php';
+require_once __DIR__.DS.'Type'.DS.'VSLoader.php';
 
 class VSPromotionModel extends VSModelBackend
 {
@@ -27,7 +27,7 @@ class VSPromotionModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
-        $this->__modelCouponCode = VSModel::getInstance()->load($this,"CouponCode");
+        $this->__modelCouponCode = VSModel::getInstance()->load($this,"CouponCode/");
     }
 
     public function getAll()
