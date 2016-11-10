@@ -6,7 +6,7 @@ class VSPromotionValueType
     const PERCENT = 3;
 
     const TYPE = array(
-        self::FIXED => "Số tiền",
-        self::PERCENT => "Phần trăm"
+        self::PERCENT => "Phần trăm",
+        self::FIXED => "Số tiền"
     );
 }

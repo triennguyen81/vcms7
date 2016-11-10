@@ -1,24 +1,23 @@
 <?php
 /**
  * Class VSPromotionEntity
+ * @category Module
+ * @package Promotion
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSPromotionEntity extends VSEntity {
+	private $__couponCode = null;
 
-	public function startDay()
-    {
-        return date("d/m/Y H:i", strtotime($this->getStartDay()));
-    }
-
-    public function endDay()
-    {
-        return date("d/m/Y H:i", strtotime($this->getEndDay()));
-    }
-
-    public function createdAt()
-    {
-        return date("d/m/Y H:i", strtotime($this->getCreatedAt()));
-    }
+	public function couponCode() {
+		return $this->__couponCode;
+	}
+	
+	public function setCouponCode(VSPromotionCouponCodeEntity $couponCode) {
+		$this->__couponCode = $couponCode;
+	}
 
     public function __construct()  {
     }

@@ -15,10 +15,10 @@ class VSPromotionModel extends VSModelBackend
     protected $_tableName  = TABLE_PREFIX . 'promotions';
     protected $_primaryKey = 'promotions_id';
     protected $_fieldPrefix    = 'promotions_';
-    private $__objectsTableName    = TABLE_PREFIX . 'promotions_objects';
-    private $__objectsFieldPrefix  = 'promotions_objects_';
-    private $__codesObjectsTableName    = TABLE_PREFIX . 'codes_objects';
-    private $__codesObjectsFieldPrefix  = 'codes_objects_';
+    protected $_objectTableName    = TABLE_PREFIX . 'promotions_objects';
+    protected $_objectFieldPrefix  = 'promotions_objects_';
+    protected $_codeObjectTableName    = TABLE_PREFIX . 'codes_objects';
+    protected $_codeObjectFieldPrefix  = 'codes_objects_';
     protected $_promotions = array();
 
     private $__modelCouponCode = null;
@@ -28,6 +28,15 @@ class VSPromotionModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this, 'VSPromotionEntity');
         $this->__modelCouponCode = VSModel::getInstance()->load($this,"CouponCode/");
+    }
+
+    public function getItem($id = 0, $reload = false) {
+        $promotion = parent::getItem($id,$reload);
+        if($promotion->getType()==VSPromotionType::COUPON_CODE) {
+            $this->__modelCouponCode->loadForPromotion($promotion);
+        }
+
+        return $promotion;
     }
 
     public function getAll()
@@ -102,8 +111,8 @@ class VSPromotionModel extends VSModelBackend
         $this->start();
 
         // First deleting current relationship
-        $deleteSql = 'DELETE FROM `' . $this->__objectsTableName . '` WHERE ' .
-        $this->__objectsFieldPrefix . 'object_type = ? AND ' . $this->__objectsFieldPrefix . 'promotion_id= ?';
+        $deleteSql = 'DELETE FROM `' . $this->_objectTableName . '` WHERE ' .
+        $this->_objectFieldPrefix . 'object_type = ? AND ' . $this->_objectFieldPrefix . 'promotion_id= ?';
 
         $result = $this->query($deleteSql, array($moduleName, $itemId));
         if ($result === false) {
@@ -115,18 +124,18 @@ class VSPromotionModel extends VSModelBackend
         if (!empty($listObject)) {
             // Start building mass insert query
             $data = array(
-                $this->__objectsFieldPrefix . 'object_type' => $moduleName,
-                $this->__objectsFieldPrefix . 'promotion_id'     => $itemId,
+                $this->_objectFieldPrefix . 'object_type' => $moduleName,
+                $this->_objectFieldPrefix . 'promotion_id'     => $itemId,
             );
             $arrValues = $arrBind = array();
             foreach ($listObject as $objId) {
-                $data[$this->__objectsFieldPrefix . 'object_id'] = intval($objId);
+                $data[$this->_objectFieldPrefix . 'object_id'] = intval($objId);
 
                 $arrValues = array_merge(array_values($data), $arrValues);
                 $arrBind[] = '(?,?,?)';
             }
 
-            $insertSql = 'INSERT INTO `' . $this->__objectsTableName . '` ' .
+            $insertSql = 'INSERT INTO `' . $this->_objectTableName . '` ' .
             '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
             ' VALUES ' . implode(',', $arrBind);
             // ddd($listObject, $data, $arrValues, $arrBind, $insertSql);
@@ -165,15 +174,15 @@ class VSPromotionModel extends VSModelBackend
         if (!empty($object)) {
             // Start building mass insert query
             $data = array(
-                $this->__codesObjectsFieldPrefix . 'object_type' => $moduleName,
-                $this->__codesObjectsFieldPrefix . 'object_id'     => $objId,
-                $this->__codesObjectsFieldPrefix . 'code_id'     => $codeId,
+                $this->_codeObjectFieldPrefix . 'object_type' => $moduleName,
+                $this->_codeObjectFieldPrefix . 'object_id'     => $objId,
+                $this->_codeObjectFieldPrefix . 'code_id'     => $codeId,
             );
             $arrValues = $arrBind = array();
             $arrValues = array_merge(array_values($data), $arrValues);
             $arrBind[] = '(?,?,?)';
 
-            $insertSql = 'INSERT INTO `' . $this->__codesObjectsTableName . '` ' .
+            $insertSql = 'INSERT INTO `' . $this->__codeObjectTableName . '` ' .
             '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
             ' VALUES ' . implode(',', $arrBind);
             // ddd($listObject, $data, $arrValues, $arrBind, $insertSql);

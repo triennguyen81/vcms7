@@ -1,7 +1,6 @@
 <script type="text/javascript">
 // Remove an item in option
 $('#{{ userContainerId }}').on('click','.remove-user',function(){
-    var $removable = true;
     var $userItem = $(this).parents('.user-item');
     // If item is not new one, make ajax delete
     // if($(this).data('id') > 0) {

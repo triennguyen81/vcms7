@@ -28,52 +28,76 @@ class VSPromotionBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model = VSModel::getInstance()->load($this);
+        $this->model        = VSModel::getInstance()->load($this);
         $this->modelProduct = VSModel::getInstance()->load('Product');
 
-        $this->modelFile     = VSFile::getInstance();
-        $this->modelCouponCode = VSModel::getInstance()->load($this->model,'CouponCode/');
+        $this->modelFile       = VSFile::getInstance();
+        $this->modelCouponCode = VSModel::getInstance()->load($this->model, 'CouponCode/');
     }
 
-    public function index() {
+    /**
+     * Remove object action.
+     */
+    public function remove()
+    {
+        $type   = $this->request->vs(2);
+        $result = array(
+            'status'  => true,
+            'message' => "",
+        );
+
+        try {
+            if ($type == 'couponcode') {
+                $objectType = $this->request->vs(3);
+                $itemId     = $this->request->get('itemId');
+
+                $couponCode = $this->modelCouponCode->getItem($this->request->get('couponCodeId'));
+
+                $this->modelCouponCode->removeObject($couponCode->getId(), $objectType, $itemId);
+            }
+        } catch (VSException $e) {
+            $result['status']  = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function index()
+    {
         $this->view->make(array(
-            'list'  => $this->model->getAll(),
+            'list'   => $this->model->getAll(),
             'paging' => $this->model->getPagingElements(),
         ));
     }
 
     public function create()
     {
-        $listProduct= $this->modelProduct->getAll();
-        $listFiles  = $this->modelFile->getRepresentative('product', array_keys($listProduct));
+        $listProduct = $this->modelProduct->getAll();
+        $listFiles   = $this->modelFile->getRepresentative('product', array_keys($listProduct));
         $this->view->renderWithFile('Promotion/form', array(
-            'types' => VSPromotionType::getTypes(),
+            'types'       => VSPromotionType::getTypes(),
             // 'typeCode' => $this->getTypeCode(),
-            'listProduct'  => $listProduct,
-            'listFiles'  => $listFiles,
+            'listProduct' => $listProduct,
+            'listFiles'   => $listFiles,
         ));
     }
 
+    /**
+     * Edit form action.
+     */
     public function edit()
     {
         $id = intval($this->request->vs(2));
 
-        $idsProduct=$this->model->getObjectById('product',$id);
-        $listProduct=$this->modelProduct->getByIds($idsProduct);
-        $idsCode=$this->model->getObjectById('code',$id);
-        $listCode=$this->modelCode->getByIds($idsCode);
-
         try {
-            $data       = $this->model->getItem($id);
-            $arrData    = array(
-                'data'       => $data,
-                'edit'       => true,
-                'type' => $this->getType(),
-                'typeCode' => $this->getTypeCode(),
-                'products' => $listProduct,
-                'listCode' => $listCode,
-            );
-            $this->view->renderWithFile('Promotion/form', $arrData, $id);
+            $promotion   = $this->model->getItem($id);
+            $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->couponCode()->products()));
+
+            $this->view->renderWithFile('Promotion/form', array(
+                'promotion'   => $promotion,
+                'productImgs' => $productImgs,
+            ), $id);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to(VSRequest::vs(0));
@@ -83,9 +107,9 @@ class VSPromotionBackendController extends VSControllerBackend
     public function postSave()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'promotions_title' => 'required',
+            'promotions_title'      => 'required',
             'promotions_start_date' => 'required',
-            'promotions_end_date' => 'required'
+            'promotions_end_date'   => 'required',
         ), false);
 
         $errors = array();
@@ -93,38 +117,39 @@ class VSPromotionBackendController extends VSControllerBackend
             $errors = $this->validate->getErrors($this);
         }
 
-        if(!empty($data['promotions_start_date'])
-        && !empty($data['promotions_end_date'])) {
+        if (!empty($data['promotions_start_date'])
+            && !empty($data['promotions_end_date'])) {
             $startTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
-                $data['promotions_start_date']." ".$data['promotions_start_time'].":00");
+                $data['promotions_start_date'] . " " . $data['promotions_start_time'] . ":00");
             $endTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
-                $data['promotions_end_date']." ".$data['promotions_end_time'].":00");
+                $data['promotions_end_date'] . " " . $data['promotions_end_time'] . ":00");
 
-            if($startTime->isLater($endTime)) {
+            if ($startTime->isLater($endTime)) {
                 $errors[] = $this->lang->t('promotion_datetime_error', "Thời gian kết thúc không được nhỏ hơn thời gian bắt đầu");
             }
         }
 
         // Only check if product's empty for coupon code type
-        if($data['promotions_type'] == VSPromotionType::COUPON_CODE) {
+        if ($data['promotions_type'] == VSPromotionType::COUPON_CODE) {
             $productIds = $this->request->post('product_ids');
-            if(empty($productIds)) {
+            if (empty($productIds)) {
                 $errors[] = $this->lang->t('promotion_products_empty', "Bạn chưa chọn sản phẩm nào cho chương trình");
             }
         }
 
-        if(empty($errors)) {
+        if (empty($errors)) {
             try {
                 $data['promotions_start'] = $startTime->toDateTimeString();
-                $data['promotions_end'] = $endTime->toDateTimeString();
+                $data['promotions_end']   = $endTime->toDateTimeString();
 
-                $id = $this->request->vs(2);
+                $id    = $this->request->vs(2);
                 $title = $this->request->post('promotions_title');
 
-                if(empty($id)) {
+                if (empty($id)) {
                     $this->model->add($data);
+                } else {
+                    $this->model->edit($id, $data);
                 }
-                else $this->model->edit($id,$data);
 
                 $msg = sprintf($this->lang->t('promotion_save_success', "Sự kiện %s (#%d) được cập nhật thành công!"), $title, $id);
                 $this->setMessage($msg);
@@ -134,10 +159,10 @@ class VSPromotionBackendController extends VSControllerBackend
             }
         }
 
-        if(!empty($errors)) {
+        if (!empty($errors)) {
             $this->setErrors($errors);
             $this->view->render('Promotion/form', array(
-                'data'       => $this->model->parseEntity($data),
+                'data' => $this->model->parseEntity($data),
             ));
         }
     }
@@ -146,14 +171,17 @@ class VSPromotionBackendController extends VSControllerBackend
      * Action called for generate coupon code.
      * @return Json data
      */
-    public function generateCouponCode(){
+    public function generateCouponCode()
+    {
         $quantity = $this->request->vs(2);
-        if(empty($quantity)) $quantity = 1;
+        if (empty($quantity)) {
+            $quantity = 1;
+        }
 
-        $codes = array();
-        $codeLength = VSSetting::s('promotion_coupon_code_length',6);
-        for($i=0; $i < $quantity; $i++){
-             $codes[]=VSString::randomText($codeLength);
+        $codes      = array();
+        $codeLength = VSSetting::s('promotion_coupon_code_length', 6);
+        for ($i = 0; $i < $quantity; $i++) {
+            $codes[] = VSString::randomText($codeLength);
         }
 
         VSJson::response($codes);

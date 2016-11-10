@@ -17,12 +17,77 @@ class VSPromotionCouponCodeModel extends VSModelBackend
     protected $_tableObject = TABLE_PREFIX . 'promotion_coupon_codes_objects';
     protected $_objectPrefix = 'promotion_coupon_codes_objects_';
 
+    protected $_tableProduct = TABLE_PREFIX . 'products';
+    protected $_productPrefix = 'products_';
+
+    protected $_tableUser = TABLE_PREFIX . 'users';
+    protected $_userPrefix = 'users_';
+
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function loadForPromotion(VSPromotionEntity $promotion) {
+        if($promotion->getType() != VSPromotionType::COUPON_CODE) return;
+
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix."promotion_id" => $promotion->getId()
+        ));
+
+        $couponCode = $this->parseEntity(current($data));
+        $promotion->setCouponCode($couponCode);
+        $this->loadProducts($couponCode);
+
+        if($couponCode->getType()==VSPromotionCouponCodeType::ONCE) {
+            $this->loadUsers($couponCode);
+        }
+    }
+
+    /**
+     * Load products for a coupon code.
+     * @param  VSPromotionCouponCodeEntity $couponCode
+     */
+    public function loadUsers(VSPromotionCouponCodeEntity $couponCode) {
+        $sql = "SELECT u.* FROM ".$this->_tableUser." u ".
+            "LEFT JOIN ".$this->_tableObject." cco ".
+            "ON u.".$this->_userPrefix."id=cco.".$this->_objectPrefix."object_id ".
+            "WHERE cco.".$this->_objectPrefix."code_id=? ".
+            "AND cco.".$this->_objectPrefix."object_type=?";
+
+        $data = $this->query($sql,array($couponCode->getId(),'User'));
+
+        $modelUser = VSModel::getInstance()->load("User");
+        foreach($data as $row) {
+            $user = $modelUser->parseEntity($row);
+            $couponCode->addUser($user);
+        }
+    }
+
+    /**
+     * Load products for a coupon code.
+     * @param  VSPromotionCouponCodeEntity $couponCode
+     */
+    public function loadProducts(VSPromotionCouponCodeEntity $couponCode) {
+        $sql = "SELECT p.* FROM ".$this->_tableProduct." p ".
+            "LEFT JOIN ".$this->_tableObject." cco ".
+            "ON p.".$this->_productPrefix."id=cco.".$this->_objectPrefix."object_id ".
+            "WHERE cco.".$this->_objectPrefix."code_id=? ".
+            "AND cco.".$this->_objectPrefix."object_type=?";
+
+        $data = $this->query($sql,array($couponCode->getId(),'Product'));
+
+        $modelProduct = VSModel::getInstance()->load("Product");
+        foreach($data as $row) {
+            $product = $modelProduct->parseEntity($row);
+            $couponCode->addProduct($product);
+        }
+    }
+
+    /**
+     * Add coupon code data.
+     */
     public function add($data = array()) {
         if(empty($data)) return;
 
@@ -57,6 +122,29 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         foreach($objectIds as $id) {
             $data[$this->_objectPrefix."object_id"] = $id;
             $this->insert($data,$this->_tableObject);
+        }
+    }
+
+    public function removeObject($couponCodeId = 0, $object = null, $objectId = 0) {
+        if(empty($couponCodeId) || empty($object)) {
+            throw new VSException(__METHOD__." - Coupon code id or object is empty");
+        }
+
+        if(!is_object($object) && empty($objectId)) {
+            throw new VSException(__METHOD__." - Object id is empty");
+        }
+
+        if(is_object($object) && empty($objectId)) $objectId = $object->getId();
+
+        $objectName = VSModule::parseModuleName($object);
+        $result = $this->massDelete(array(
+            $this->_objectPrefix."object_type" => $objectName,
+            $this->_objectPrefix."object_id" => $objectId,
+            $this->_objectPrefix."code_id" => $couponCodeId
+        ),$this->_tableObject);
+
+        if($result === false) {
+            throw new VSException(__METHOD__." - There was an error while deleting object");
         }
     }
 

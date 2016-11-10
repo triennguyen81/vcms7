@@ -10,10 +10,30 @@
 
 class VSPromotionCouponCodeEntity extends VSEntity {
 	private $__objectIds = array();
+	private $__products = array();
+	private $__users = array();
+
+	public function users() {
+		return $this->__users;
+	}
+
+	public function products() {
+		return $this->__products;
+	}
+
+	public function addUser(VSUserEntity $user) {
+		$this->__users[$user->getId()] = $user;
+		$this->addObjectId('User',$user->getId());
+	}
+
+	public function addProduct(VSProductEntity $product) {
+		$this->__products[$product->getId()] = $product;
+		$this->addObjectId('Product',$product->getId());
+	}
 
 	public function addObjectData($objectData = array()) {
 		if(empty($objectData)) return;
-		
+
 		$this->__objectIds = $objectData;
 	}
 

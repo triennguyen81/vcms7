@@ -10,13 +10,9 @@
                 - Email: {{ item.getEmail }}<br />
                 - Phone: {{ item.getPhone }}<br />
                 - Sinh nhật: {{ item.getBirthday|date('d/m/Y') }}
-                <div class="pull-right">
-                    {% if product.getId %}
-                    <button data-id="{{ item.getId }}" type="button" class="remove-user btn btn-xs btn-danger"><i class="fa fa-trash"></i></button>
-                    {% else %}
-                    <button type="button" class="remove-user btn btn-xs btn-danger"><i class="fa fa-trash"></i></button>
-                    {% endif %}
-                </div>
+                    <div class="pull-right">
+                        <button data-id="{{ item.getId }}" type="button" class="remove-user btn btn-xs btn-danger"><i class="fa fa-trash"></i></button>
+                    </div>
                 </div>
             </div>
         </div>
