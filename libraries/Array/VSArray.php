@@ -36,6 +36,14 @@ class VSArray
         parent::__construct();
     }
 
+    public static function removeKeys($array, $keys = array()) {
+        foreach($keys as $key) {
+            if(isset($array[$key])) unset($array[$key]);
+        }
+
+        return $array;
+    }
+
     public static function trim($array = array(), $character_mask=" \t\n\r\0\x0B") {
         foreach($array as $key => $value) {
             $array[$key] = trim($value);

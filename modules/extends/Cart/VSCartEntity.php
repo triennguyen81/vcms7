@@ -25,7 +25,7 @@ class VSCartEntity {
     private $__shippingId = 0;
 
     public function shippingFee() {
-        if(empty($this->__shipping)) return 0;
+        if(empty($this->__shipping)) return -1;
 
         return $this->__shipping->sellPrice();
     }

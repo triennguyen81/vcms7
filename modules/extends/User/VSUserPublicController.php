@@ -199,11 +199,8 @@ class VSUserPublicController extends VSControllerPublic
 
     public function postLogin()
     {
-        $data=$this->request->post();
-        if ($data['option']!=0) {
-            $this->postRegister();
-            return;
-        }
+        $data = $this->request->post();
+
         $postData = $this->validate->run($data,
             array(
                 'email'    => 'required|valid_email',
@@ -211,22 +208,23 @@ class VSUserPublicController extends VSControllerPublic
             )
         );
 
-        $listErrors = $this->validate->getErrors($this);
-
+        $errors = $this->validate->getErrors($this);
+        // Custom validate
         if ($postData !== false) {
             $user = $this->model->getByEmail($this->request->post('email'));
 
             if (empty($user)) {
-                $listErrors[] = $this->lang->t('user_login_error_email_not_exist', 'Chưa có thành viên nào được đăng ký bằng email này.');
+                $errors[] = $this->lang->t('user_login_error_email_not_exist', 'Chưa có thành viên nào được đăng ký bằng email này.');
             } elseif (!$user->getStatus()) {
-                $listErrors[] = $this->lang->t('user_login_account_disable', 'Tài khoản của bạn đang bị vô hiệu hóa, vui lòng liên hệ với quản trị website để kích hoạt lại.');
+                $errors[] = $this->lang->t('user_login_account_disable', 'Tài khoản của bạn đang bị vô hiệu hóa, vui lòng liên hệ với quản trị website để kích hoạt lại.');
             } elseif (!VSPassword::verify($postData['password'], $user->getPassword())) {
-                $listErrors[] = $this->lang->t('user_login_wrong_password', 'Mật khẩu không đúng. Vui lòng thử lại!');
+                $errors[] = $this->lang->t('user_login_wrong_password', 'Mật khẩu không đúng. Vui lòng thử lại!');
             }
         }
-        if (!empty($listErrors)) {
-            VSSession::set('error_login_messages', $listErrors);
-            VSSession::set('post_data', $this->request->post());
+
+        if (!empty($errors)) {
+            VSSessionFlash::set('login_error_messages', $errors);
+            VSSessionFlash::set('login_data', $this->request->post());
             VSRedirect::to(VSRequest::referrer());
         }
 

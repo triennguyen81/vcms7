@@ -408,7 +408,7 @@ class VSModel
         $paging                = VSPaging::getInstance();
         $this->_pagingElements = $paging->build($this->_totalRows, $pageSize);
 
-        $result = $this->get($columns, $where, $sql,$table);
+        $result = $this->get($columns, $where, $sql, $table);
 
         return $result;
     }

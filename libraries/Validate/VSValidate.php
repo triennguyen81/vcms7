@@ -113,21 +113,19 @@ class VSValidate implements VSInterfaceLibrary
     public static function getErrors($object = null)
     {
         if (empty($object)) {
-            throw new Exception(__CLASS__ . "::" . __FUNCTION__ . " - Could not identify class to get errors: " . __LINE__);
+            throw new Exception(__METHOD__ . " - Could not identify class to get errors");
         }
 
-        $className  = get_class($object);
-        $moduleName = VSModule::parse($className);
-        $langGroup  = strtolower($moduleName);
+        $langGroup  = VSString::toLower(VSModule::parseModuleName($object));
 
         // Added by Tony Nguyen so that error message can use multilingal
         $errors    = self::$__validator->errors();
         $errorMsgs = self::$__validator->get_errors_array();
 
         $errorsResult = array();
-        $count        = 0;
+        $count        = 1;
         foreach ($errorMsgs as $message) {
-            $field    = VSString::removeFirst($errors[$count]['field'], "_");
+            $field    = VSString::removeFirst($errors[$count]['field'], "_", true);
             $key = $langGroup . "_" . $field . "_" . $errors[$count]['rule'];
             $errorsResult[] = self::$__lang->t($key, $message);
             $count++;

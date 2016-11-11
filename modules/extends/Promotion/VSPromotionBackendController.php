@@ -67,7 +67,6 @@ class VSPromotionBackendController extends VSControllerBackend
     {
         $this->view->make(array(
             'list'   => $this->model->getAll(),
-            'paging' => $this->model->getPagingElements(),
         ));
     }
 

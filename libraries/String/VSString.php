@@ -52,7 +52,7 @@ class VSString implements VSInterfaceLibrary
     public static function trim($string = "", $character_mask = " \t\n\r\0\x0B") {
         return trim($string,$character_mask);
     }
-    
+
     public static function length($string = "") {
         return strlen($string);
     }
@@ -117,9 +117,12 @@ class VSString implements VSInterfaceLibrary
      * @param  string $sep    - Separated character.
      * @return string         - String after removed.
      */
-    public static function removeFirst($string = "", $sep = ".")
+    public static function removeFirst($string = "", $sep = ".", $notEmpty = false)
     {
-        return trim(strstr($string, $sep), $sep);
+        $subString = trim(strstr($string, $sep), $sep);
+        if(empty($subString) && $notEmpty) return $string;
+
+        return $subString;
     }
 
     /**

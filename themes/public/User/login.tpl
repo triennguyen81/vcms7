@@ -5,20 +5,16 @@
 {% endblock custom_css %}
 
 {% block body %}
-{% set errorLoginMessages = SESSION.get('error_login_messages') %}
-{% set postData = SESSION.get('post_data') %}
-{{ SESSION.forget('error_login_messages') }}
-{{ SESSION.forget('post_data') }}
 <section class="account">
 	<div class="container">
 		<h1>{% lang global_label_login = 'Đăng nhập' %}</h1>
 		<div class="account_grid">
 			<div class="col-md-6 login-right">
 				<form method="post" action="{{ BASE_URL }}user/login">
-					{% if errorLoginMessages %}
+					{% if loginErrorMessages %}
                         <div class="alert alert-danger" role="alert">
-                        {% for err in errorLoginMessages %}
-                            <p>{{ err }}</p>
+                        {% for errorMessage in loginErrorMessages %}
+                            <p>{{ errorMessage }}</p>
                         {% endfor %}
                         </div>
                     {% endif %}

@@ -62,7 +62,6 @@ class VSArticlePublicController extends VSControllerPublic
         $this->view->render('Article/home', array(
             "articles"    => $articles,
             "articleImgs" => $articleImgs,
-            'paging'      => $this->model->getPagingElements(),
         ));
 
     }
@@ -80,7 +79,6 @@ class VSArticlePublicController extends VSControllerPublic
             'category'  => $category,
             'articles'  => $articles,
             'articleImgs' => $articleImgs,
-            'paging'    => $this->model->getPagingElements(),
         ));
     }
 
@@ -174,7 +172,6 @@ class VSArticlePublicController extends VSControllerPublic
         $this->view->addGlobal('articleSearchKeyword', $searchKw);
         $this->view->renderWithFile('Article/searching', array(
             'articles'  => $data,
-            'paging'    => $paging,
             'listFiles' => $this->modelFile->getRepresentative('article', array_keys($data)),
         ));
     }

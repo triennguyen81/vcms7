@@ -55,11 +55,24 @@ class VSOrderPublicController extends VSControllerPublic
             VSRedirect::to('user/login');
         }
 
+        $filters = array();
+        $orderFrom = $this->request->get('order_from');
+        if(!empty($orderFrom)) {
+            $from = VSDatetime::createFromFormat('d/m/Y H:i:s',$orderFrom." 00:00:00");
+            $filters['order_from'] = $from->toDateTimeString();
+        }
+
+        $orderTo = $this->request->get('order_to');
+        if(!empty($orderTo)) {
+            $to = VSDatetime::createFromFormat('d/m/Y H:i:s',$orderTo." 24:00:00");
+            $filters['order_to'] = $to->toDateTimeString();
+        }
+
         $limit = VSSetting::s("order_history_pagesize",25);
-        $orders = $this->model->getByUser($user, $limit);
+        $orders = $this->model->getByUser($user, $filters, $limit);
+
         $this->view->make(array(
             'orders' => $orders,
-            'paging' => $this->model->getPagingElements()
         ));
     }
 

@@ -39,7 +39,7 @@ class VSPromotionPublicController extends VSControllerPublic
      * List all products that have promotion.
      */
     public function index() {
-        
+
         $promotions=$this->model->getAll();
         $promotionImgs = $this->modelFile->getRepresentative('article', array_keys($promotions));
 
@@ -47,11 +47,10 @@ class VSPromotionPublicController extends VSControllerPublic
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Bài viết'));
         $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Bài viết'));
         $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
-        
+
         $this->view->render('Promotion/home', array(
             "promotions"    => $promotions,
             "promotionImgs" => $promotionImgs,
-            'paging'      => $this->model->getPagingElements(),
         ));
     }
 
@@ -107,6 +106,6 @@ class VSPromotionPublicController extends VSControllerPublic
         } catch (VSException $e) {
             VSDebug::logError($e->message());
             VSRedirect::to('/');
-        }        
+        }
     }
 }

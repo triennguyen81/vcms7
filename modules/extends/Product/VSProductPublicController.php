@@ -86,7 +86,6 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->make(array(
                 'products'    => $products,
                 'productImgs' => $productImgs,
-                'paging'      => $this->model->getPagingElements(),
             ));
         } catch (VSException $e) {
             VSRedirect::to('Product');
@@ -111,7 +110,6 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->make(array(
             'listProducts'    => $listProduct,
             'listProductImgs' => $listProductImgs,
-            'paging'          => $this->model->getPagingElements(),
         ));
     }
 
@@ -183,7 +181,6 @@ class VSProductPublicController extends VSControllerPublic
             'products'        => $products,
             'productCategory' => $category,
             'productImgs'     => $productImgs,
-            'paging'          => $this->model->getPagingElements(),
         ));
     }
 
@@ -426,8 +423,6 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->render('Product/'.$template,array(
             'products'      => $products,
             'productImgs'  => $productImgs,
-            'paging'           => $this->model->getPagingElements(),
-            'paramString' => $this->__buildParameters($this->request->get()),
             'filters'   => $attributes,
             'filterItems' => $filters,
             'filterPath' => $filterPath,
@@ -498,7 +493,6 @@ class VSProductPublicController extends VSControllerPublic
             'groupParam'     => $groupParam,
             'path'           => $path,
             // 'listProductImgs' => $listProductImgs,
-            // 'paging'          => $this->model->getPagingElements(),
         ));
     }
 
@@ -527,7 +521,6 @@ class VSProductPublicController extends VSControllerPublic
         $this->view->make(array(
             'products'    => $products,
             'productImgs' => $productImgs,
-            'paging'      => $this->model->getPagingElements(),
         ));
     }
 
@@ -584,7 +577,6 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->render('Product/attribute.item', array(
                 'products'    => $products,
                 'productImgs' => $productImgs,
-                'paging'      => $this->model->getPagingElements(),
                 'filters'     => $attributes,
                 'totalProduct' => $this->model->getTotalRows()
             ));

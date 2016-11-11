@@ -100,16 +100,25 @@ class VSOrderModel extends VSModelBackend
         return $data;
     }
 
-    public function getByUser(VSUserEntity $user, $limit = 12)
+    public function getByUser(VSUserEntity $user, $filters = array(), $limit = 12)
     {
-        $elms['where'] = array(
-            $this->_fieldPrefix."user_id" => $user->getId()
-        );
+        $sql = "SELECT * FROM ".$this->_tableName;
 
-        $elms['order'] = $this->_primaryKey." DESC";
-        $elms['pagesize'] = $limit;
+        $condition = array();
+        $condition[] = $this->_fieldPrefix."user_id=".$user->getId();
 
-        $data = $this->getPaging($elms,$limit);
+        if(!empty($filters['order_from'])) {
+            $condition[] = "AND ".$this->_fieldPrefix."created_at>=".$this->doQuote($filters['order_from']);
+        }
+
+        if(!empty($filters['order_to'])) {
+            $condition[] = "AND ".$this->_fieldPrefix."created_at<=".$this->doQuote($filters['order_to']);
+        }
+
+        $sql .= " WHERE ".VSString::implode(" ",$condition);
+        $sql .= " ORDER BY ".$this->_primaryKey." DESC";
+
+        $data = $this->getPagingByCustomSQL($sql,$limit);
         $orders = $this->parseEntities($data);
 
         return $orders;
