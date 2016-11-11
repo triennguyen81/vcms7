@@ -28,7 +28,7 @@ class VSOrderModel extends VSModelBackend
      * Get last order that is in status checking out.
      * @return VSOrderEntity
      */
-    public function getLastCheckingOutOrder() {
+    public function getLastCheckingOut() {
         $email = VSSession::get('order_email');
         if(empty($email)) {
             throw new VSException(
@@ -71,7 +71,7 @@ class VSOrderModel extends VSModelBackend
 
         $areas = VSArray::trim($areas);
         if(empty($areas)) return false;
-        
+
         $modelCategory = VSModel::getInstance()->load("Category");
         $categories = $modelCategory->getByTitle($areas);
         if(empty($categories)) return false;
@@ -267,7 +267,7 @@ class VSOrderModel extends VSModelBackend
             $data[$this->_productFieldPrefix.'title'] = $item['title'];
             $data[$this->_productFieldPrefix.'description'] = $item['description'];
             $data[$this->_productFieldPrefix.'image'] = $item['image'];
-            $data[$this->_productFieldPrefix.'price'] = $this->doQuote($item['price']);
+            $data[$this->_productFieldPrefix.'price'] = number_format($item['price'],6,'.','');
             $data[$this->_productFieldPrefix.'quantity'] = $item['quantity'];
 
             $arrValues = array_merge(array_values($data), $arrValues);
@@ -296,6 +296,8 @@ class VSOrderModel extends VSModelBackend
         $this->start();
         parent::setNoCommit();
 
+        $data[$this->_fieldPrefix.'total'] = number_format($data[$this->_fieldPrefix.'total'],6,'.','');
+        $data[$this->_fieldPrefix.'shipping_fee'] = number_format($data[$this->_fieldPrefix.'shipping_fee'],6,'.','');
         $orderId = parent::add($data);
         $this->__addObjects($orderId, $data['orders_items']);
 

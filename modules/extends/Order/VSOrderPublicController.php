@@ -87,27 +87,12 @@ class VSOrderPublicController extends VSControllerPublic
         echo "<img src='" . $captcha['image_src'] . "'/>";
     }
 
-    public function index()
-    {
+    private function __loadCart($user = null) {
         $cart = $this->modelCart->get();
         // Check if cart is empty
         if (empty($cart->items())) {
             $this->setErrors($this->lang->t('order_cart_empty', "Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
             VSRedirect::to('cart');
-        }
-
-        // Check if order require login
-        if (($loginRequire = VSSetting::s('order_require_login', 1))
-        && !($user = $this->modelUser->getLoggedIn())) {
-            $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
-            VSSession::set('login_return', 'order');
-            VSRedirect::to('user/login');
-        }
-
-        $captchaImg = "";
-        if(!$loginRequire) {
-            $captcha = $this->captcha->createCaptcha();
-            $captchaImg = $captcha->imageURL();
         }
 
         // Load products to cart
@@ -127,6 +112,23 @@ class VSOrderPublicController extends VSControllerPublic
             }
         }
 
+        return $cart;
+    }
+    /**
+     * Index action.
+     */
+    public function index()
+    {
+        $user = $this->__checkLogin();
+        $cart = $this->__loadCart();
+
+        // Make captcha
+        $captchaImg = "";
+        if(empty($user)) {
+            $captcha = $this->captcha->createCaptcha();
+            $captchaImg = $captcha->imageURL();
+        }
+
         // Get locations
         $provinces = $this->modelCategory->getModuleTopLevelCategories("Location");
 
@@ -143,12 +145,7 @@ class VSOrderPublicController extends VSControllerPublic
      * @return array - List of order items data.
      */
     private function __buildOrderItems(VSCartEntity $cart) {
-        // Load products to cart
-        $products = $this->modelProduct->getByIds($cart->productIds());
-        $cart->addProducts($products);
-        $cart->calculateTotal();
-
-        $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
+        $productImgs = VSFile::getInstance()->getRepresentative('Product', $cart->productIds());
 
         $orderItems = array();
         foreach ($cart->items() as $productId => $item) {
@@ -182,23 +179,36 @@ class VSOrderPublicController extends VSControllerPublic
         return $orderItems;
     }
 
-    /**
-     * Process posting order information.
-     */
-    public function postInfo()
-    {
+    private function __checkLogin() {
         // Check if order require login
-        if (($loginRequire = VSSetting::s('order_require_login', 1))
-        && !($user = $this->modelUser->getLoggedIn())) {
+        if (empty(VSSetting::s('order_require_login', 1))) return false;
+
+        if(!($user = $this->modelUser->getLoggedIn())) {
             $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
             VSSession::set('login_return', 'order');
             VSRedirect::to('user/login');
         }
 
+        return $user;
+    }
+
+    /**
+     * Process posting order information.
+     */
+    public function postInfo()
+    {
+        $user = $this->__checkLogin();
+
         $data = $this->request->post();
         $userInfo = $data['user'];
         // Compile user info
-        if($loginRequire && $user instanceof VSUserEntity) {
+        if (!empty($userInfo['province']) && !empty($userInfo['district']) && !empty($userInfo['ward'])) {
+            $userInfo['address'] = $userInfo['address'] . ', ' . $this->modelCategory->getItem($userInfo['province'])->getTitle()
+            . ', ' . $this->modelCategory->getItem($userInfo['district'])->getTitle()
+            . ', ' . $this->modelCategory->getItem($userInfo['ward'])->getTitle();
+        }
+
+        if($user instanceof VSUserEntity) {
             if (empty($userInfo['name'])) {
                 $userInfo['name'] = $user->getLastName() . " " . $user->getFirstName();
             }
@@ -210,16 +220,15 @@ class VSOrderPublicController extends VSControllerPublic
             if (empty($userInfo['email'])) {
                 $userInfo['email'] = $user->getEmail();
             }
-        }
 
-        if (!empty($userInfo['province']) && !empty($userInfo['district']) && !empty($userInfo['ward'])) {
-            $userInfo['address'] = $userInfo['address'] . ', ' . $this->modelCategory->getItem($userInfo['province'])->getTitle()
-            . ', ' . $this->modelCategory->getItem($userInfo['district'])->getTitle()
-            . ', ' . $this->modelCategory->getItem($userInfo['ward'])->getTitle();
-        }
+            if (empty($userInfo['address'])) {
+                $userInfo['address'] = $user->getAddress();
+            }
 
-        if (empty($userInfo['address']) && $loginRequire && $user instanceof VSUserEntity) {
-            $userInfo['address'] = $user->getAddress();
+            $data['orders_user_id']      = $user->getId();
+        }
+        elseif(!VSCaptcha::verify($this->request->post('captcha'))) {
+                $errors[] = $this->lang->t('error_wrong_captcha',"Mã bảo mật bạn nhập không đúng");
         }
 
         // Compile receiver info
@@ -272,21 +281,46 @@ class VSOrderPublicController extends VSControllerPublic
         $data = $this->validate->run($data, $valid);
         $errors = $this->validate->getErrors($this);
 
-        if(!VSCaptcha::verify($this->request->post('captcha'))) {
-            $errors[] = $this->lang->t('error_wrong_captcha',"Mã bảo mật bạn nhập không đúng");
+        $userData = array();
+        if(!empty($data['update_address']) && $user instanceof VSUserEntity) {
+            $userData = array(
+                'users_phone' => $userInfo['phone'],
+                'users_email' => $userInfo['email'],
+                'users_address' => $userInfo['address']
+            );
+            // For version 1.1
+            if (!isset($data['first_name']) && !isset($data['last_name'])) {
+                $userData['users_first_name'] = VSString::getLast($userInfo['name'], " ");
+                $userData['users_last_name']  = VSString::getFirst($userInfo['name'], " ");
+            }
+            $valid = array(
+                'users_first_name'             => 'required',
+                'users_last_name'             => 'required',
+                'users_email'            => 'required|valid_email',
+                'users_phone'            => 'required',
+                'users_address'          => 'required',
+            );
+
+            $userData = $this->validate->run($userData, $valid);
+            $errors = VSArray::merge($errors, $this->validate->getErrors($this));
         }
 
         if(empty($errors)) {
             try {
+                // Update address
+                if(!empty($userData)) {
+                    $this->modelUser->edit($user->getId(),$userData);
+                }
+
                 // Get cart
-                $cart = $this->modelCart->get();
-                if($loginRequire && $user instanceof VSUserEntity) $data['orders_user_id']      = $user->getId();
+                $cart = $this->__loadCart();
+                // Build order items' data
+                $data['orders_items'] = $this->__buildOrderItems($cart);
                 $data['orders_status']       = VSOrderStatus::CHECKING_OUT;
                 $data['orders_total']        = $cart->total();
                 $data['orders_shipping_fee'] = $cart->shippingFee();
-                // Build order items' data
-                $data['orders_items'] = $this->__buildOrderItems($cart);
                 $this->model->add($data);
+
                 VSSession::set('order_email', $userInfo['email']);
                 $this->modelCart->clear();
                 VSRedirect::to('order/payment');
@@ -304,9 +338,11 @@ class VSOrderPublicController extends VSControllerPublic
 
             // Get locations
             $provinces = $this->modelCategory->getModuleTopLevelCategories("Location");
-            
+
+            $this->setErrors($errors);
             $this->view->render('Order/info', array(
                 'cart'         => $cart,
+                'provinces' => $provinces,
                 'captcha' => $captchaImg,
             ));
             return;
@@ -324,53 +360,24 @@ class VSOrderPublicController extends VSControllerPublic
     }
 
     /**
-     * Input order information.
+     * Payment form action.
      */
-    public function info()
-    {
-        $user = $this->modelUser->getLoggedIn();
-
-        // Require login
-        if (empty($user)) {
-            $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
-            VSRedirect::to(VSRequest::vs(0));
-        }
-
-        // Check items in cart
-        $cart = $this->modelCart->get();
-        if (empty($cart->items())) {
-            $this->setErrors($this->lang->t('order_cart_empty', "Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
-            VSRedirect::to('cart');
-        }
-
-        // Load products to cart
-        $products = $this->modelProduct->getByIds($cart->productIds());
-        $cart->addProducts($products);
-        $cart->calculateTotal();
-
-        // Getting shipping
-        if ($cart->total() < VSSetting::s('order_free_shipping_amount', 300000)) {
-            $shipping = $this->model->getShipping($user->getAddress());
-            $cart->applyShipping($shipping);
-        }
-
-        // Get locations
-        $provinces = $this->modelCategory->getModuleTopLevelCategories("Location");
-
-        $this->view->make(array(
-            'cart'      => $cart,
-            'provinces' => $provinces,
-        ));
-    }
-
     public function payment()
     {
-        $user = $this->modelUser->getLoggedIn();
-        if (empty($user)) {
-            VSRedirect::to(VSRequest::vs(0));
-        }
+        $this->__checkLogin();
+        try {
+            $order = $this->model->getLastCheckingOut();
+            $items = $this->modelItem->getByOrderId($order->getId());
+            $order->addItems($items);
 
-        $this->view->make();
+            $this->view->make(array(
+                'order' => $order
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('order');
+        }
     }
 
     public function loadFormIntl()
@@ -382,6 +389,8 @@ class VSOrderPublicController extends VSControllerPublic
 
     public function postPayment()
     {
+        $user = $this->__checkLogin();
+        // Payment gateway
         $gatewayName      = $this->request->post('gateway');
         $gatewayClassName = "VS" . $gatewayName;
         $gatewayPath      = __DIR__ . DS . "Gateway" . DS . $gatewayName . DS . $gatewayClassName . PHP_EXT;
@@ -409,7 +418,7 @@ class VSOrderPublicController extends VSControllerPublic
             ), false));
             $mail->send();
 
-            $this->setMessage($this->lang->t('order_add_success', 'Lưu đơn hàng thành công.'));
+            $this->setMessage($this->lang->t('order_success', 'Đặt hàng thành công.'));
             $this->view->render('order/success', array(
 
             ));

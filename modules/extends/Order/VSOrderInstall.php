@@ -63,7 +63,6 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('shipping_fee')->setDecimal()->unsigned()->addComment("Phí shipping")
                 ->addColumn('total')->setDecimal()->unsigned()->addComment("Tổng giá trị đơn hàng, chưa bao gồm ship")
                 ->addCreatedAt()->addUpdatedAt()
-                ->addForeignKey('user_id', 'id', 'orders')->fkDelete('SET NULL')->fkUpdate('CASCADE')
 
             ->addTable('orders_products')
                 ->addColumn('order_id')->setInt(11)->unsigned()

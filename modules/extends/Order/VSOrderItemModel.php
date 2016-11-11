@@ -24,7 +24,22 @@
              $this->_fieldPrefix."order_id" => $orderId
          ));
 
-         $items = $this->parseEntities($data);
+         $items = array();
+         $productIds = array();
+         foreach($data as $row) {
+             $item = $this->parseEntity($row);
+             $items[$item->getProductId()] = $item;
+             $productIds[] = $item->getProductId();
+         }
+
+         $modelProduct = VSModel::getInstance()->load("Product");
+         $products = $modelProduct->getByIds($productIds);
+         foreach($products as $product) {
+            $items[$product->getId()]->setProduct($product);
+         }
+
+         $this->_items += $items;
+
          return $items;
      }
  }

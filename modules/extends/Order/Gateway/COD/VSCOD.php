@@ -10,7 +10,7 @@
 
 class VSCOD implements VSGatewayInterface {
     public function process(VSControllerPublic $controller) {
-        $order = $controller->model->getLastCheckingOutOrder();
+        $order = $controller->model->getLastCheckingOut();
         $data = array(
             'orders_payment_type' => VSPaymentType::COD,
             'orders_status' => VSOrderStatus::PENDING_COD
