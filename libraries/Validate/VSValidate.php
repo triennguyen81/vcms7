@@ -123,7 +123,7 @@ class VSValidate implements VSInterfaceLibrary
         $errorMsgs = self::$__validator->get_errors_array();
 
         $errorsResult = array();
-        $count        = 1;
+        $count        = 0;
         foreach ($errorMsgs as $message) {
             $field    = VSString::removeFirst($errors[$count]['field'], "_", true);
             $key = $langGroup . "_" . $field . "_" . $errors[$count]['rule'];

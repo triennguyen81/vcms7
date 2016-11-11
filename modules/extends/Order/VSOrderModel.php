@@ -70,8 +70,12 @@ class VSOrderModel extends VSModelBackend
         }
 
         $areas = VSArray::trim($areas);
+        if(empty($areas)) return false;
+        
         $modelCategory = VSModel::getInstance()->load("Category");
         $categories = $modelCategory->getByTitle($areas);
+        if(empty($categories)) return false;
+
         $modelProduct = VSModel::getInstance()->load("Product");
         $filters = array(
             'limit' => 1,
@@ -79,6 +83,7 @@ class VSOrderModel extends VSModelBackend
         );
 
         $product = current($modelProduct->getByCategoryIds(VSArray::keys($categories), $filters));
+        if(empty($product)) return false;
 
         return $product;
     }

@@ -39,7 +39,9 @@ class VSCartEntity {
     }
 
     public function finalTotal() {
-        return $this->__shipping->sellPrice()+$this->__total;
+        $shippingFee = $this->shippingFee();
+        if($shippingFee < 0) $shippingFee = 0;
+        return $shippingFee+$this->__total;
     }
 
     public function applyShipping(VSProductEntity $product) {
