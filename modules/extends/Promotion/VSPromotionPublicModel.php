@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-require_once __DIR__.DS.'VSPromotionType.php';
+require_once __DIR__.DS."Type".DS."VSLoader.php";
 
 class VSPromotionPublicModel extends VSModelPublic {
      private static $__instance = null;

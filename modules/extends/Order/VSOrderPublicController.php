@@ -55,7 +55,8 @@ class VSOrderPublicController extends VSControllerPublic
             VSRedirect::to('user/login');
         }
 
-        $orders = $this->model->getByUser($user);
+        $limit = VSSetting::s("order_history_pagesize",25);
+        $orders = $this->model->getByUser($user, $limit);
         $this->view->make(array(
             'orders' => $orders,
             'paging' => $this->model->getPagingElements()
