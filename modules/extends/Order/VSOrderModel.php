@@ -28,7 +28,7 @@ class VSOrderModel extends VSModelBackend
      * Get last order that is in status checking out.
      * @return VSOrderEntity
      */
-    public function getLastCheckingOut() {
+    public function getLastCheckingOut($orderId = 0) {
         $email = VSSession::get('order_email');
         if(empty($email)) {
             throw new VSException(
@@ -36,10 +36,13 @@ class VSOrderModel extends VSModelBackend
                 'order_checking_out_email_empty'
             );
         }
+        $condition = array(
+                $this->_fieldPrefix.'email' => $email,
+                $this->_fieldPrefix.'status' => VSOrderStatus::CHECKING_OUT
+            );
+        if(!empty($orderId)) $condition[$this->_primaryKey] = $orderId;
 
-        $data = $this->get(array(),array(
-                $this->_fieldPrefix."status" => VSOrderStatus::CHECKING_OUT
-            ),
+        $data = $this->get(array(),$condition,
             "ORDER BY ".$this->_primaryKey." DESC LIMIT 0,1"
         );
 
@@ -268,10 +271,11 @@ class VSOrderModel extends VSModelBackend
             $data[$this->_productFieldPrefix.'description'] = $item['description'];
             $data[$this->_productFieldPrefix.'image'] = $item['image'];
             $data[$this->_productFieldPrefix.'price'] = number_format($item['price'],6,'.','');
+            $data[$this->_productFieldPrefix.'sell_price'] = number_format($item['sell_price'],6,'.','');
             $data[$this->_productFieldPrefix.'quantity'] = $item['quantity'];
 
             $arrValues = array_merge(array_values($data), $arrValues);
-            $arrBind[] = '(?,?,?,?,?,?,?)';
+            $arrBind[] = '(?,?,?,?,?,?,?,?)';
         }
 
         $insertSql = "INSERT INTO `" . $this->_tableProduct . "` " .

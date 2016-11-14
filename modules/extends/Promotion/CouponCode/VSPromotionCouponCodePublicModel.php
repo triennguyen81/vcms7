@@ -26,6 +26,32 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function log(VSUserEntity $user, VSOrderEntity $order, VSCartEntity $cart) {
+        $modelCouponCodeLog = VSModel::getInstance()->load($this,"CouponCodeLog");
+        $couponCodeLogPrefix = $modelCouponCodeLog->getFieldPrefix();
+
+        // Get coupon code in cart
+        $couponCodes = $cart->couponCodes();
+
+        $data = array(
+            $couponCodeLogPrefix.'user_id' => $user->getId(),
+            $couponCodeLogPrefix.'order_id' => $order->getId()
+        );
+
+        $lang = VSLanguagePublic::getInstance();
+        $logFormat = $lang->t('promotion_coupon_code_log','%s sử dụng %s (%s) cho giao dịch số #%s');
+        foreach($couponCodes as $couponCode) {
+            $data[$couponCodeLogPrefix.'code_id'] = $couponCode->getId();
+            $data[$couponCodeLogPrefix.'message'] = sprintf($logFormat,
+                $user->getName(),
+                $lang->t('promotion_coupon_code_type_'.$couponCode->getType(),VSPromotionCouponCodeType::TYPE[$couponCode->getType()]),
+                $couponCode->getCode(),
+                $order->getId()
+            );
+            $modelCouponCodeLog->add($data);
+        }
+    }
+
     public function getItem($id = 0) {
         $couponCode = parent::getItem($id);
         // Get promotion

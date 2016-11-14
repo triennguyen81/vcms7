@@ -105,7 +105,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-6" id="coupon-code"{% if promotion.getType != constant("VSPromotionType::COUPON_CODE") %} style="display:none;"{% endif %}>
+        <div class="col-md-6" id="coupon-code"{% if promotion.getType != constant("VSPromotionType::COUPON_CODE") and promotion is defined %} style="display:none;"{% endif %}>
             <div class="row">
                 <div class="form-group">
                     <div class="col-md-12">
@@ -126,7 +126,7 @@
             </div>
         </div>
     </div>
-    <div id="members-products"{% if promotion.getType != constant("VSPromotionType::COUPON_CODE") %} style="display:none;"{% endif %}>
+    <div id="members-products"{% if promotion.getType != constant("VSPromotionType::COUPON_CODE") and promotion is defined %} style="display:none;"{% endif %}>
         <div class="row" id="member"{% if promotion.couponCode.getType == constant("VSPromotionCouponCodeType::MULTIPLE") %} style="display:none;"{% endif %}>
             <div class="col-md-3 form-group">
                 <label>{% lang promotion_applying_users = "Thành viên nhận ưu đãi" %}</label>

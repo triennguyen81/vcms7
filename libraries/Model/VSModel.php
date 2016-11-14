@@ -205,7 +205,9 @@ class VSModel
 
         $itemData = $this->get(array(), array($this->_primaryKey => $itemId));
         if (empty($itemData)) {
-            throw new VSException("Không tìm thấy đối tượng với id được cung cấp", 'global_item_not_exist');
+            $key = $this->_entity->getModuleName()."_item_not_exist";
+            $message = "Không tìm thấy đối tượng ".$this->_entity->getModuleName()." với id được cung cấp";
+            throw new VSException($message,$key);
         }
 
         $item = clone $this->_entity->init(current($itemData));

@@ -34,23 +34,17 @@ class VSOrderBackendController extends VSControllerBackend
         $ordersUsers = array();
         $users       = array();
 
-        if (VSModule::checkInstall('User')) {
-            $userModel   = VSModel::getInstance()->load('User');
-            $ordersUsers = $this->model->getObjectId('User', array_keys($list));
-            $users       = $userModel->getByIds(array_values($ordersUsers));
-        }
+        // if (VSModule::checkInstall('User')) {
+        //     $userModel   = VSModel::getInstance()->load('User');
+        //     $ordersUsers = $this->model->getObjectId('User', array_keys($list));
+        //     $users       = $userModel->getByIds(array_values($ordersUsers));
+        // }
 
         $this->view->make(array(
             'items'           => $list,
             'ordersUsers'     => $ordersUsers,
             'paging'          => $this->model->getPagingElements(),
             'users'           => $users,
-            'listOrderStatus' => array(
-                VSOrderModel::STATUS_NEW       => $this->lang->t('order_status_new', 'Mới đặt'),
-                VSOrderModel::STATUS_PROCESSED => $this->lang->t('order_status_processed', 'Đã xử lý'),
-                VSOrderModel::STATUS_SUCCESS   => $this->lang->t('order_status_success', 'Thành công'),
-                VSOrderModel::STATUS_CANCEL    => $this->lang->t('order_status_cancel', 'Hủy'),
-            ),
         ));
     }
 

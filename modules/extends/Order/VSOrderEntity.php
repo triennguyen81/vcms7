@@ -12,13 +12,22 @@ class VSOrderEntity extends VSEntity
 {
     private $__items = array();
 
+    public function originalTotal() {
+        $total = 0;
+        foreach($this->__items as $item) {
+            $total += $item->getPrice();
+        }
+
+        return $total;
+    }
+
     public function items() {
         return $this->__items;
     }
 
     public function addItems($items = array()) {
         if(!is_array($items)) return;
-        
+
         $this->__items += $items;
     }
 
