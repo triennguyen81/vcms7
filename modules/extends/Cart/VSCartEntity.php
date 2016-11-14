@@ -121,8 +121,8 @@ class VSCartEntity {
         return $this->__couponCodeData;
     }
 
-    public function couponCode() {
-        return $this->__couponCode;
+    public function couponCodes() {
+        return $this->__couponCodes;
     }
 
     /**

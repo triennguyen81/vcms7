@@ -46,6 +46,37 @@ class VSOrderPublicController extends VSControllerPublic
     }
 
     /**
+     * Detail action.
+     */
+    public function detail() {
+        $user = $this->modelUser->getLoggedIn();
+
+        if (empty($user)) {
+            VSRedirect::to('user/login');
+        }
+
+        $id = $this->request->vs(2);
+
+        try {
+            // Get & checking if order is valid
+            $order = $this->model->getItem($id);
+            if($order->getUserId() != $user->getId()) {
+                throw new VSException("Đơn hàng mà bạn muốn xem không tồn tại",'order_not_exist');
+            }
+            // Get order items
+            $items = $this->modelItem->getByOrderId($order->getId());
+            $order->addItems($items);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $this->view->make(array(
+            'order' => $order
+        ));
+    }
+
+    /**
      * Order history action.
      */
     public function history()
@@ -164,14 +195,15 @@ class VSOrderPublicController extends VSControllerPublic
             if ($couponCode !== false) {
                 $discount = $cart->couponCodeDiscount($couponCode->getId(), $productId);
             }
-            $price = $item->total($discount);
+            $sellPrice = $item->total($discount);
 
             $orderItems[] = array(
                 'product_id'  => $productId,
                 'title'       => $item->product()->getTitle(),
                 'description' => $item->product()->getSku(),
                 'image'       => $orderImgName,
-                'price'       => $price,
+                'price'       => $item->product()->getPrice(),
+                'sell_price'  => $sellPrice,
                 'quantity'    => $item->quantity(),
             );
         }
@@ -311,15 +343,23 @@ class VSOrderPublicController extends VSControllerPublic
                 if(!empty($userData)) {
                     $this->modelUser->edit($user->getId(),$userData);
                 }
-
                 // Get cart
                 $cart = $this->__loadCart();
+
                 // Build order items' data
                 $data['orders_items'] = $this->__buildOrderItems($cart);
                 $data['orders_status']       = VSOrderStatus::CHECKING_OUT;
                 $data['orders_total']        = $cart->total();
                 $data['orders_shipping_fee'] = $cart->shippingFee();
-                $this->model->add($data);
+                $orderId = $this->model->add($data);
+
+                if($user instanceof VSUserEntity) {
+                    $order = $this->model->getItem($orderId);
+                    // Adding promotion logs
+                    $modelPromotion = VSModel::getInstance()->load("Promotion");
+                    $modelPromotionCouponCode = VSModel::getInstance()->load($modelPromotion,"CouponCode/");
+                    $modelPromotionCouponCode->log($user,$order,$cart);
+                }
 
                 VSSession::set('order_email', $userInfo['email']);
                 $this->modelCart->clear();
@@ -366,7 +406,7 @@ class VSOrderPublicController extends VSControllerPublic
     {
         $this->__checkLogin();
         try {
-            $order = $this->model->getLastCheckingOut();
+            $order = $this->model->getLastCheckingOut($this->request->vs(2));
             $items = $this->modelItem->getByOrderId($order->getId());
             $order->addItems($items);
 

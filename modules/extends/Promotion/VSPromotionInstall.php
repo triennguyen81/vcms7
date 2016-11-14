@@ -35,7 +35,7 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
         $this->_setVersion("1.0"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         // $this->_setParentClass('SampleClass');
-        $this->_setDependencies('Product');
+        $this->_setDependencies('Product','Order','User');
         parent::__construct();
     }
 
@@ -56,14 +56,9 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('value_type')->setTinyInt(1)->addComment("Hình thức giảm giá") // Percent or direct value
                 ->addColumn('value')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Giá trị khuyến mãi')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
-            //table obj-promotion
-            // ->addTable('promotions_objects')
-            // ->addColumn('promotion_id')->setInt(11)->notNull()->unsigned()
-            // ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến promotion')
-            // ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến promotion')
-            // ->addIndex(array('promotion_id', 'object_type', 'object_id'))->unique()
-            // ->addForeignKey('promotion_id', 'id', 'promotions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            //table code
+            /**
+             * Promotion coupon code table.
+             */
             ->addTable('promotion_coupon_codes')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('code')->setVarchar(24)->addComment('Mã khuyến mãi')
                 ->addColumn('type')->setTinyInt(1)->addComment('Loại mã') // Once or multiple
@@ -77,8 +72,19 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('object_type')->setVarchar(32)->notNull()->addComment('Loại đối tượng liên kết đến code')
                 ->addColumn('object_id')->setInt(11)->unsigned()->notNull()->addComment('ID của đối tượng liên kết đến code')
                 ->addIndex(array('code_id', 'object_type', 'object_id'))->unique()
-                ->addForeignKey('code_id', 'id', 'promotion_coupon_codes')->fkDelete('CASCADE')->fkUpdate('CASCADE');
-
+                ->addForeignKey('code_id', 'id', 'promotion_coupon_codes')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            /**
+             * Log table.
+             */
+            ->addTable('promotion_coupon_code_logs')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('code_id')->setInt(11)->unsigned()->addComment('Id mã khuyến mãi')
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment('Id người dùng')
+                ->addColumn('order_id')->setInt(11)->unsigned()->addComment('Id đơn hàng')
+                ->addColumn('message')->setVarchar(512)->addComment('Nội dung log')
+                ->addCreatedAt()
+                ->addForeignKey('code_id', 'id', 'promotion_coupon_codes')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+                ->addForeignKey('user_id', 'id', 'users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+                ->addForeignKey('order_id', 'id', 'orders')->fkDelete('SET NULL')->fkUpdate('CASCADE');
         parent::_init();
 
     }

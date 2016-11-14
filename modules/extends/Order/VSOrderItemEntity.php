@@ -12,10 +12,14 @@ class VSOrderItemEntity extends VSEntity
 {
     private $__product = null;
 
+    public function total() {
+        return $this->getSellPrice()*$this->getQuantity();
+    }
+
     public function product() {
         return $this->__product;
     }
-    
+
     public function setProduct(VSProductEntity $product) {
         $this->__product = $product;
     }

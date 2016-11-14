@@ -71,6 +71,7 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('description')->setVarchar(255)->addComment('Mô tả tóm tắt sản phẩm')
                 ->addColumn('image')->setVarchar(255)->addComment('Hình ảnh minh họa sản phẩm')
                 ->addColumn('price')->setDecimal()->unsigned()->addComment('Đơn giá sản phẩm')
+                ->addColumn('sell_price')->setDecimal()->unsigned()->addComment('Giá sau khi giảm')
                 ->addColumn('quantity')->setMediumInt(8)->unsigned()->addComment('Số lượng sản phẩm')
                 ->addIndex(array('order_id', 'product_id'))->unique()
                 ->addForeignKey('order_id', 'id', 'orders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
