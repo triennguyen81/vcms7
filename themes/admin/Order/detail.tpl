@@ -1,32 +1,93 @@
+<style type="text/css">
+/*.user-info {
+	margin-bottom: 20px;
+}*/
+.user-info h5 {
+	padding: 5px;
+}
+.user-info dt {
+	width: 75px !important;
+}
+.user-info dd {
+	margin-left: 95px !important;
+}
+.order-type .label {
+	font-size: 13px;
+}
+</style>
 <div class="table-responsive">
+	<div class="row">
+		<div class="col-md-6 order-type">
+			<label class="col-sm-4 control-label">Tình trạng đơn hàng: </label>
+			<div class="col-sm-6">
+				{% set orderStatuses = constant("VSOrderStatus::STATUS") %}
+				<select data-id="{{ order.getId }}" class="order-status form-control">
+					{% for value,status in orderStatuses %}
+					<option value="{{ value }}"{% if order.getStatus == value %} selected{% endif %}>{{ LANG.t('order_status_'~value,status) }}</option>
+					{% endfor %}
+				</select>
+			</div>
+		</div>
+		<div class="col-md-6 order-type">
+			<label>Phương thức thanh toán: </label>
+			<span class="label label-info">{{ order.paymentType }}</span>
+		</div>
+	</div>
+	<div class="user-info col-md-4">
+		<h5 class="bg-aqua-active">Người đặt hàng</h5>
+		<dl class="dl-horizontal">
+			<dt>Họ tên:</dt><dd>{{ order.getName }}</dd>
+			<dt>Email:</dt><dd>{{ order.getEmail }}</dd>
+			<dt>Điện thoại:</dt><dd>{{ order.getPhone }}</dd>
+			<dt>Địa chỉ:</dt><dd>{{ order.getAddress }}</dd>
+		</dl>
+	</div>
+	<div class="user-info col-md-4">
+		<h5 class="bg-aqua-active">Người nhận hàng</h5>
+		<dl class="dl-horizontal">
+			<dt>Họ tên:</dt><dd>{{ order.getReceiverName }}</dd>
+			<dt>Email:</dt><dd>{{ order.getReceiverEmail }}</dd>
+			<dt>Điện thoại:</dt><dd>{{ order.getReceiverPhone }}</dd>
+			<dt>Địa chỉ:</dt><dd>{{ order.getReceiverAddress }}</dd>
+		</dl>
+	</div>
+	<div class="user-info col-md-4">
+		<h5 class="bg-aqua-active">Thông tin thanh toán</h5>
+		<dl class="dl-horizontal">
+			<dt>Họ tên:</dt><dd>{{ order.getBillingName }}</dd>
+			<dt>Email:</dt><dd>{{ order.getBillingEmail }}</dd>
+			<dt>Điện thoại:</dt><dd>{{ order.getBillingPhone }}</dd>
+			<dt>Địa chỉ:</dt><dd>{{ order.getBillingAddress }}</dd>
+		</dl>
+	</div>
 	<table class="table table-bordered">
 		<thead>
 			<tr>
 				<th>#</th>
-				<th>{% lang global_name = 'Tên' %}</th>
+				<th>{% lang global_name = 'Tên/Mã SP' %}</th>
 				<th>{% lang global_image = 'Hình ảnh' %}</th>
-				<th>{% lang global_sku = 'Mã sản phẩm' %}</th>
+				<th>{% lang global_description = 'Mô tả sản phẩm' %}</th>
 				<th>{% lang global_price = 'Giá' %}</th>
 				<th style="width: 100px">{% lang global_amount = 'Số lượng' %}</th>
 				<th>{% lang global_sum = 'Tổng' %}</th>
 			</tr>
 		</thead>
 		<tbody>
-		{% for obj in userOrder.getObjects %}
+		{% for item in order.items %}
 			<tr>
-				<td>{{ obj.item_id }}</td>
-				<td>{{ obj.title }}</td>
+				<td>{{ item.getProductId }}</td>
+				<td>{{ item.getTitle }}
+					<p class="help-block">{{ item.product.getSku }}</p>
+				</td>
 				<td>
-					{% if obj.image %}
-						<img src="{{ obj.image }}" alt="{{ obj.title }}" class="img-responsive" style="max-width: 100px">
+					{% if item.getImage %}
+						<img src="{{ constant("VS_UPLOAD_URL") }}orders/{{ item.getImage }}" alt="{{ item.title }}" class="img-responsive" style="max-width: 100px">
 					{% endif %}
 				</td>
-				<td>{{ obj.description | raw }}</td>
-				<td>{{ obj.price | number_format }} {{ obj.currency }}</td>
-				<td>{{ obj.amount }}</td>
-				<td>
-					<strong>{{ (obj.price * obj.amount) | number_format }}  {{ obj.currency }}</strong>
-					</td>
+				<td>{{ item.getDescription | raw }}</td>
+				<td style="text-align:right;">{{ item.getPrice | number_format }} {% lang global_currency = "VNĐ" %}</td>
+				<td>{{ item.getQuantity }}</td>
+				<td style="text-align:right;"><strong>{{ item.total|number_format }} {% lang global_currency = "VNĐ" %}</strong></td>
 			</tr>
 		{% endfor %}
 		</tbody>
@@ -37,7 +98,7 @@
 				</td>
 				<td>
 					<h3 style="margin:0">
-						<span class="label label-danger">{{ userOrder.getOrderTotal | number_format }} VND</span>
+						<span class="label label-danger">{{ order.getTotal | number_format }} VND</span>
 					</h3>
 				</td>
 			</tr>

@@ -12,9 +12,24 @@ class VSPromotionCouponCodeEntity extends VSEntity {
 	private $__objectIds = array();
 	private $__products = array();
 	private $__users = array();
+	private $__usedUserIds = array();
+
+	public function hasUsedByUserId($userId = 0) {
+		if(in_array($userId,$this->__usedUserIds)) return true;
+
+		return false;
+	}
+
+	public function addUsedUserId($userId = 0) {
+		$this->__usedUserIds[] = $userId;
+	}
 
 	public function users() {
 		return $this->__users;
+	}
+
+	public function promotion() {
+		return $this->firstParent();
 	}
 
 	public function products() {

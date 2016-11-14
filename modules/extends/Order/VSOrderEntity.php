@@ -12,6 +12,32 @@ class VSOrderEntity extends VSEntity
 {
     private $__items = array();
 
+    public function paymentType() {
+        if(defined('VS_ADMIN')) $lang = VSLanguageBackend::getInstance();
+        else $lang = VSLanguagePublic::getInstance();
+
+        $text = $lang->t('order_payment_'.$this->getPaymentType(), VSPaymentType::TYPE[$this->getPaymentType()]);
+
+        return $text;
+    }
+
+    public function labelClass() {
+        return VSOrderStatus::LABEL_CLASS[$this->getStatus()];
+    }
+
+    public function status() {
+        if(defined('VS_ADMIN')) $lang = VSLanguageBackend::getInstance();
+        else $lang = VSLanguagePublic::getInstance();
+
+        $text = $lang->t('order_status_'.$this->getStatus(),VSOrderStatus::STATUS[$this->getStatus()]);
+
+        return $text;
+    }
+
+    /**
+     * The total without any discounted applying.
+     * @return float
+     */
     public function originalTotal() {
         $total = 0;
         foreach($this->__items as $item) {

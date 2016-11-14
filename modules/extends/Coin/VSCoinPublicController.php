@@ -1,0 +1,80 @@
+<?php
+/**
+ * Class VSCoinPublicController
+ * @category Module
+ * @package Coin
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+class VSCoinPublicController extends VSControllerPublic {
+    private $__instance = null;
+
+    /**
+     * getInstance
+     * @return $instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->model         = VSModel::getInstance()->load($this);
+        $this->modelLog = VSModel::getInstance()->load($this->model,"CoinLog");
+        $this->modelUser     = VSModel::getInstance()->load('User');
+    }
+
+    private function __checkLogin($return = "") {
+        if(!($user = $this->modelUser->getLoggedIn())) {
+            $this->setErrors($this->lang->t('coin_require_login', "Bạn cần phải đăng nhập để sử dụng chức năng mà bạn thao tác"));
+            VSSession::set('login_return', $return);
+            VSRedirect::to('user/login');
+        }
+
+        return $user;
+    }
+
+    public function history() {
+        $user = $this->__checkLogin("coin/history");
+
+        $filters   = array();
+        $orderFrom = $this->request->get('order_from');
+        if (!empty($orderFrom)) {
+            $from                  = VSDatetime::createFromFormat('d/m/Y H:i:s', $orderFrom . " 00:00:00");
+            $filters['order_from'] = $from->toDateTimeString();
+        }
+
+        $orderTo = $this->request->get('order_to');
+        if (!empty($orderTo)) {
+            $to                  = VSDatetime::createFromFormat('d/m/Y H:i:s', $orderTo . " 24:00:00");
+            $filters['order_to'] = $to->toDateTimeString();
+        }
+
+        $limit  = VSSetting::s("coin_history_pagesize", 25);
+        $logs = $this->modelLog->getByUser($user,$filters,$limit);
+
+        $this->view->make(array(
+            'user' => $user,
+            'logs' => $logs
+        ));
+    }
+
+    public function account() {
+        $user = $this->__checkLogin("coin/account");
+        $account = $this->model->getByUser($user);
+
+        $this->view->make(array(
+            'user' => $user,
+            'account' => $account
+        ));
+    }
+}

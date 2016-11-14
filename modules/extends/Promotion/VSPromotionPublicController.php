@@ -29,10 +29,31 @@ class VSPromotionPublicController extends VSControllerPublic
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-        $this->modelCouponCode = VSModel::getInstance()->load($this->model,'CouponCode');
+        $this->modelCouponCode = VSModel::getInstance()->load($this->model,'CouponCode/');
+        $this->modelUser = VSModel::getInstance()->load("User");
         $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
         $this->modelProduct = VSModel::getInstance()->load('Product');
         $this->modelFile     = VSFile::getInstance();
+    }
+
+    private function __checkLogin($return = "") {
+        if(!($user = $this->modelUser->getLoggedIn())) {
+            $this->setErrors($this->lang->t('coin_require_login', "Bạn cần phải đăng nhập để sử dụng chức năng mà bạn thao tác"));
+            VSSession::set('login_return', $return);
+            VSRedirect::to('user/login');
+        }
+
+        return $user;
+    }
+
+    public function account() {
+        $user = $this->__checkLogin("promotion/account");
+        $couponCodes = $this->modelCouponCode->getOnceTimeCodeByUser($user);
+
+        $this->view->make(array(
+            'user' => $user,
+            'couponCodes' => $couponCodes,
+        ));
     }
 
     /**

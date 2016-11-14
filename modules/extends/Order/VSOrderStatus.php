@@ -18,6 +18,16 @@ class VSOrderStatus {
         self::FINISHED => "Hoàn tất giao dịch",
         self::CANCELED => "Huỷ"
     );
+
+    const LABEL_CLASS = array(
+        self::CHECKING_OUT => "primary",
+        self::PENDING_COD => "danger",
+        self::PENDING_PAID => "danger",
+        self::DELIVERY => "warning",
+        self::RECEIVED => "info",
+        self::FINISHED => "success",
+        self::CANCELED => "gray"
+    );
 }
 
 class VSPaymentType {

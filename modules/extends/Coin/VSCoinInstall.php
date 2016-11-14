@@ -45,8 +45,19 @@ class VSCoinInstall extends VSInstaller implements VSInstallerInterface
         $this->_installerData->setVersion("1.0")
             ->addTable('coins')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Tài khoản người dùng")
-                ->addColumn('amount')->setInt()->addComment('Số lượng điểm')
+                ->addColumn('amount')->setInt()->unsigned()->notNull()->defaultValue(0)->addComment('Số lượng điểm')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex('user_id')->unique()
+                ->addForeignKey('user_id','id','users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('coin_logs')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Tài khoản người dùng")
+                ->addColumn('order_id')->setInt(11)->unsigned()->addComment("Đơn hàng giao dịch")
+                ->addColumn('message')->setVarchar(512)->addComment("Thông tin log")
+                ->addColumn('income')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số điểm nhận")
+                ->addColumn('outcome')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số điểm sử dụng")
+                ->addColumn('balance')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Còn lại sau giao dịch")
+                ->addCreatedAt()
+                ->addForeignKey('user_id','id','users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
             ;
         parent::_init();
 
@@ -54,7 +65,7 @@ class VSCoinInstall extends VSInstaller implements VSInstallerInterface
     public function createData()
     {
         VSSetting::s('coin_value_to_coin','10000'); // 10,000 vnđ => 1 coin
-        VSSetting::s('coin_min_to_earn','100000'); // Min value to start earning coincoin
+        VSSetting::s('coin_min_to_earn','100000'); // Min value to start earning coin
         VSSetting::s('coin_to_value','5'); // 1 coin => 5vnđ
     }
 }

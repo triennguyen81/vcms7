@@ -20,10 +20,42 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     protected $_tablePromotion = TABLE_PREFIX . 'promotions';
     protected $_promotionPrefix = "promotions_";
 
+    protected $_tableLog = TABLE_PREFIX."promotion_coupon_code_logs";
+    protected $_logPrefix = "promotion_coupon_code_logs_";
+
     public function __construct()
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+    }
+
+    public function getOnceTimeCodeByUser(VSUserEntity $user, $limit = 25) {
+        $sql = "SELECT cc.*,p.*,l.".$this->_logPrefix."id FROM ".$this->_tableName." cc ".
+            "LEFT JOIN ".$this->_tablePromotion." p ".
+            "ON cc.".$this->_fieldPrefix."promotion_id=p.".$this->_promotionPrefix."id ".
+            "RIGHT JOIN ".$this->_tableObject." cco ".
+            "ON cco.".$this->_objectPrefix."code_id=cc.".$this->_primaryKey." ".
+            "LEFT JOIN ".$this->_tableLog." l ".
+            "ON l.".$this->_logPrefix."code_id=cc.".$this->_primaryKey." ".
+            "AND l.".$this->_logPrefix."user_id=".$user->getId()." ".
+            "WHERE cco.".$this->_objectPrefix."object_type='User' ".
+            "AND cco.".$this->_objectPrefix."object_id=".$user->getId()." ".
+            "AND cc.".$this->_fieldPrefix."type=".VSPromotionCouponCodeType::ONCE." ".
+            "ORDER BY p.".$this->_promotionPrefix."end";
+        $data = $this->query($sql);
+
+        $couponCodes = array();
+        $modelPromotion = VSModel::getInstance()->load("Promotion");
+        foreach($data as $row) {
+            $couponCode = $this->parseEntity($row);
+            $promotion = $modelPromotion->parseEntity($row);
+            $couponCode->addParent($promotion);
+            $couponCodes[$couponCode->getId()] = $couponCode;
+
+            if(!empty($row[$this->_logPrefix.'id'])) $couponCode->addUsedUserId($user->getId());
+        }
+
+        return $couponCodes;
     }
 
     public function log(VSUserEntity $user, VSOrderEntity $order, VSCartEntity $cart) {
@@ -52,8 +84,8 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         }
     }
 
-    public function getItem($id = 0) {
-        $couponCode = parent::getItem($id);
+    public function getItem($id = 0, $reload=false) {
+        $couponCode = parent::getItem($id,$reload);
         // Get promotion
         $modelPromotion = VSModel::getInstance()->load("Promotion");
         $promotion = $modelPromotion->getItem($couponCode->getPromotionId());
