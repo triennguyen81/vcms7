@@ -13,6 +13,10 @@ class VSDatetime extends DateTime
     private static $__lang = null;
     private static $__dto = null;
 
+    public static function create($time="now",$timeZone=null) {
+        return new self();
+    }
+
     public static function lang() {
         if(self::$__lang !== null) return self::$__lang;
 

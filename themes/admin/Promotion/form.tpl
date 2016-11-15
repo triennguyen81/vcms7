@@ -132,7 +132,7 @@ $("#promotion-value-type").change(function(){
     }
 });
 $("#promotion-type").change(function(){
-    if($(this).val()=={{ constant("VSPromotionType::EARN_COIN") }}){
+    if($(this).val()=={{ constant("VSPromotionType::USE_COIN") }}){
         $('#coupon-code-type').toggle(false);
         $('#coupon-code').toggle(false);
         $('#members-products').toggle(false);

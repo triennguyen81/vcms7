@@ -10,11 +10,11 @@
 
 class VSPromotionEntity extends VSEntity {
 	private $__couponCode = null;
-
+	
 	public function couponCode() {
 		return $this->__couponCode;
 	}
-	
+
 	public function setCouponCode(VSPromotionCouponCodeEntity $couponCode) {
 		$this->__couponCode = $couponCode;
 	}

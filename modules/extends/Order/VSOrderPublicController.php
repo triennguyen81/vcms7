@@ -263,6 +263,17 @@ class VSOrderPublicController extends VSControllerPublic
             $modelCoinUsing = VSModel::getInstance()->load($modelCoin,"CoinUsing");
             $coinUsing = $modelCoinUsing->getByUserId($user->getId());
             $coinUsingAmount = $coinUsing->getAmount();
+
+            $modelPromotion = VSModel::getInstance()->load("Promotion");
+            $promotions = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
+            $promotion = current($promotions);
+            $coinToValue = VSSetting::s('coin_to_value',5);
+            if($promotion->getValueType() == VSPromotionValueType::FIXED) {
+                $usedCoinValue = $coinUsingAmount*($coinToValue+$promotion->getValue());
+            }
+            else {
+                $usedCoinValue = $coinUsingAmount*($coinToValue*$promotion->getValue()/100);
+            }
         }
         elseif(!VSCaptcha::verify($this->request->post('captcha'))) {
                 $errors[] = $this->lang->t('error_wrong_captcha',"Mã bảo mật bạn nhập không đúng");
@@ -354,7 +365,7 @@ class VSOrderPublicController extends VSControllerPublic
                 // Build order items' data
                 $data['orders_items'] = $this->__buildOrderItems($cart);
                 $data['orders_status']       = VSOrderStatus::CHECKING_OUT;
-                $data['orders_total']        = $cart->total()-($coinUsingAmount*VSSetting::s('coin_to_value',5));
+                $data['orders_total']        = $cart->total()-$usedCoinValue;
                 $data['orders_shipping_fee'] = $cart->shippingFee();
                 $orderId = $this->model->add($data);
 

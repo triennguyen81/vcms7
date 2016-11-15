@@ -19,6 +19,17 @@ class VSPromotionPublicModel extends VSModelPublic {
      protected $_tableCouponCode = TABLE_PREFIX . 'promotion_coupon_codes';
      protected $_couponCodePrefix    = 'promotion_coupon_codes_';
 
+     public function getActiveCoinPromotionsByTime($timestamp = "") {
+         $sql = "SELECT * FROM ".$this->_tableName.
+             " WHERE ".$this->_fieldPrefix."start <= ".$this->doQuote($timestamp).
+             " AND ".$this->_fieldPrefix."end >= ".$this->doQuote($timestamp).
+             " AND ".$this->_fieldPrefix."type = ".VSPromotionType::USE_COIN.
+             " ORDER BY ".$this->_fieldPrefix."value DESC";
+         $data = $this->query($sql);
+
+         return $this->parseEntities($data);
+     }
+     
      /**
       * Get instance of object for Singleton.
       * @return $__instance - Instance of object.

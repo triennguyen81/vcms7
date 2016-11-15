@@ -70,28 +70,6 @@ class VSOrderBackendController extends VSControllerBackend
         ));
     }
 
-    public function test() {
-        $orderId = 1;
-        $newStatus = VSOrderStatus::FINISHED;
-
-        try {
-            $order = $this->model->getItem($orderId);
-            if($newStatus == VSOrderStatus::FINISHED && VSModule::checkInstall('Coin')) {
-                $modelUser = VSModel::getInstance()->load("User");
-                $user = $modelUser->getItem($order->getUserId());
-                $modelCoin = VSModel::getInstance()->load("Coin");
-                $modelCoin->addByOrder($order,$user);
-            }
-
-            // $this->model->setStatus($orderId, $newStatus);
-        } catch (VSException $e) {
-            $result['status'] = false;
-            $result['message'] = $e->message();
-        }
-
-        VSJson::response($result);
-    }
-
     public function postUpdateStatus()
     {
         $orderId   = intval($this->request->post('orderId'));
@@ -106,8 +84,10 @@ class VSOrderBackendController extends VSControllerBackend
         try {
             $order = $this->model->getItem($orderId);
             if($newStatus == VSOrderStatus::FINISHED && VSModule::checkInstall('Coin')) {
+                // Get order user
                 $modelUser = VSModel::getInstance()->load("User");
                 $user = $modelUser->getItem($order->getUserId());
+                // Add coin to user
                 $modelCoin = VSModel::getInstance()->load("Coin");
                 $modelCoin->addByOrder($order,$user);
             }

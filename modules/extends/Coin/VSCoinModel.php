@@ -92,8 +92,10 @@ class VSCoinModel extends VSModelBackend {
          // Update coin account
          $account->addAmount($coinAmount);
          parent::edit($account->getId(),$account->getMappingData());
-
-         $this->__modelLog->addByOrder($order,$user,$account,$coinAmount,0);
+         // Get coin using
+         $modelCoinUsing = VSModel::getInstance()->load($this,"CoinUsing");
+         $coinUsing = $modelCoinUsing->getByOrderId($order->getId());
+         $this->__modelLog->addByOrder($order,$user,$account,$coinAmount,$coinUsing->getAmount());
 
          $this->end();
 
