@@ -24,6 +24,16 @@ class VSCartEntity {
     private $__shipping = null;
     private $__shippingId = 0;
 
+    private $__coinUsing = null;
+
+    public function coinUsing() {
+        return $this->__coinUsing;
+    }
+
+    public function addCoinUsing(VSCoinUsingEntity $coinUsing) {
+        $this->__coinUsing = $coinUsing;
+    }
+
     public function shippingFee() {
         if(empty($this->__shipping)) return -1;
 
@@ -39,9 +49,16 @@ class VSCartEntity {
     }
 
     public function finalTotal() {
+        // Get shipping fee
         $shippingFee = $this->shippingFee();
         if($shippingFee < 0) $shippingFee = 0;
-        return $shippingFee+$this->__total;
+        $total = $shippingFee+$this->__total;
+        // Apply coin using
+        if(!empty($this->__coinUsing)) {
+            $total += $this->__coinUsing->getAmount();
+        }
+
+        return $total;
     }
 
     public function applyShipping(VSProductEntity $product) {

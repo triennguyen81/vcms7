@@ -33,6 +33,35 @@ class VSCoinPublicController extends VSControllerPublic {
         $this->modelUser     = VSModel::getInstance()->load('User');
     }
 
+    public function postUse() {
+        $usingAmount = $this->request->post('coin');
+
+        try{
+            // Check user login and get coin account
+            $user = $this->__checkLogin(VSRequest::referrer());
+            $coinAccount = $this->model->getByUser($user);
+
+            if($usingAmount > $coinAccount->getAmount()) {
+                throw new VSException("Bạn đang sử dụng Sapa Xu quá giới hạn đang có!",'coin_over_use');
+            }
+            // Initialize data
+            $data = array(
+                'coin_usings_user_id' => $user->getId(),
+                'coin_usings_amount' => intval($usingAmount)
+            );
+            // Get coin using entity
+            $modelCoinUsing = VSModel::getInstance()->load($this->model,"CoinUsing");
+            $modelCoinUsing->add($data);
+            // Update coin account
+            $coinAccount->setAmount($coinAccount->getAmount()-$usingAmount);
+            $this->model->edit($coinAccount->getId(),$coinAccount->getMappingData());
+        } catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to(VSRequest::referrer());
+    }
+
     private function __checkLogin($return = "") {
         if(!($user = $this->modelUser->getLoggedIn())) {
             $this->setErrors($this->lang->t('coin_require_login', "Bạn cần phải đăng nhập để sử dụng chức năng mà bạn thao tác"));

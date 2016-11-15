@@ -258,6 +258,11 @@ class VSOrderPublicController extends VSControllerPublic
             }
 
             $data['orders_user_id']      = $user->getId();
+
+            $modelCoin = VSModel::getInstance()->load("Coin");
+            $modelCoinUsing = VSModel::getInstance()->load($modelCoin,"CoinUsing");
+            $coinUsing = $modelCoinUsing->getByUserId($user->getId());
+            $coinUsingAmount = $coinUsing->getAmount();
         }
         elseif(!VSCaptcha::verify($this->request->post('captcha'))) {
                 $errors[] = $this->lang->t('error_wrong_captcha',"Mã bảo mật bạn nhập không đúng");
@@ -349,7 +354,7 @@ class VSOrderPublicController extends VSControllerPublic
                 // Build order items' data
                 $data['orders_items'] = $this->__buildOrderItems($cart);
                 $data['orders_status']       = VSOrderStatus::CHECKING_OUT;
-                $data['orders_total']        = $cart->total();
+                $data['orders_total']        = $cart->total()-($coinUsingAmount*VSSetting::s('coin_to_value',5));
                 $data['orders_shipping_fee'] = $cart->shippingFee();
                 $orderId = $this->model->add($data);
 
@@ -359,6 +364,11 @@ class VSOrderPublicController extends VSControllerPublic
                     $modelPromotion = VSModel::getInstance()->load("Promotion");
                     $modelPromotionCouponCode = VSModel::getInstance()->load($modelPromotion,"CouponCode/");
                     $modelPromotionCouponCode->log($user,$order,$cart);
+                }
+
+                if(!empty($coinUsing)) {
+                    $coinUsing->setOrderId($orderId);
+                    $modelCoinUsing->edit($coinUsing->getId(),$coinUsing->getMappingData());
                 }
 
                 VSSession::set('order_email', $userInfo['email']);

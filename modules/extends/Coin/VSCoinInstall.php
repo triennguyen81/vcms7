@@ -49,6 +49,11 @@ class VSCoinInstall extends VSInstaller implements VSInstallerInterface
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('user_id')->unique()
                 ->addForeignKey('user_id','id','users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('coin_usings')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Tài khoản người dùng")
+                ->addColumn('order_id')->setInt(11)->unsigned()->addComment("Đơn hàng giao dịch")
+                ->addColumn('amount')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số coin đang sử dụng trong giao dịch")
+                ->addIndex(array('user_id','order_id'))->unique()
             ->addTable('coin_logs')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Tài khoản người dùng")
                 ->addColumn('order_id')->setInt(11)->unsigned()->addComment("Đơn hàng giao dịch")
@@ -57,6 +62,7 @@ class VSCoinInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('outcome')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số điểm sử dụng")
                 ->addColumn('balance')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Còn lại sau giao dịch")
                 ->addCreatedAt()
+                ->addIndex(array('user_id','order_id'))->unique()
                 ->addForeignKey('user_id','id','users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
             ;
         parent::_init();

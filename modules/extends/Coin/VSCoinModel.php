@@ -58,6 +58,13 @@ class VSCoinModel extends VSModelBackend {
              $this->_fieldPrefix.'user_id' => $user->getId()
          ));
 
+         if(empty($data)) {
+            throw new VSException(
+                "Không xác định được thông tin tài khoản của người dùng %s",
+                'coin_unidentify_user_account', $user->getName()
+            );
+         }
+
          return $this->parseEntity(current($data));
      }
 
