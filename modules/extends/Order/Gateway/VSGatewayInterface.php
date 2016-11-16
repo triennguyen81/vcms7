@@ -1,5 +1,6 @@
 <?php
 
 interface VSGatewayInterface {
-    public function process(VSControllerPublic $controller);
+    public function process(VSOrderPublicController $controller);
+    public function finalize(VSOrderPublicController $controller);
 }

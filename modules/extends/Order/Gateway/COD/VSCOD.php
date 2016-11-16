@@ -8,15 +8,23 @@
  * @version 1.0
  */
 
-class VSCOD implements VSGatewayInterface {
-    public function process(VSControllerPublic $controller) {
-        $order = $controller->model->getLastCheckingOut($controller->request->vs(2));
+class VSCOD extends VSGateway implements VSGatewayInterface {
+    public function finalize(VSOrderPublicController $controller) {
+        $orderId = $controller->request->vs(3);
+        $order = $this->checkOrder($controller,$orderId);
+
         $data = array(
             'orders_payment_type' => VSPaymentType::COD,
             'orders_status' => VSOrderStatus::PENDING_COD
         );
 
         $controller->model->edit($order->getId(),$data);
+
         return $order;
+    }
+
+    public function process(VSOrderPublicController $controller) {
+        $order = $controller->model->getLastCheckingOut($controller->request->vs(2));
+        VSRedirect::to("order/paymentreturn/cod/".$order->getId());
     }
 }

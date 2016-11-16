@@ -9,6 +9,7 @@
  */
 
 require_once __DIR__ . DS . "Gateway" . DS . "VSGatewayInterface" . PHP_EXT;
+require_once __DIR__ . DS . "Gateway" . DS . "VSPaymentGateway" . PHP_EXT;
 
 class VSOrderPublicController extends VSControllerPublic
 {
@@ -150,7 +151,7 @@ class VSOrderPublicController extends VSControllerPublic
      */
     public function index()
     {
-        $user = $this->__checkLogin();
+        $user = $this->checkLogin();
         $cart = $this->__loadCart();
 
         // Make captcha
@@ -211,7 +212,7 @@ class VSOrderPublicController extends VSControllerPublic
         return $orderItems;
     }
 
-    private function __checkLogin() {
+    public function checkLogin() {
         // Check if order require login
         if (empty(VSSetting::s('order_require_login', 1))) return false;
 
@@ -229,7 +230,7 @@ class VSOrderPublicController extends VSControllerPublic
      */
     public function postInfo()
     {
-        $user = $this->__checkLogin();
+        $user = $this->checkLogin();
 
         $data = $this->request->post();
         $userInfo = $data['user'];
@@ -425,7 +426,7 @@ class VSOrderPublicController extends VSControllerPublic
      */
     public function payment()
     {
-        $this->__checkLogin();
+        $this->checkLogin();
         try {
             $order = $this->model->getLastCheckingOut($this->request->vs(2));
             $items = $this->modelItem->getByOrderId($order->getId());
@@ -441,32 +442,14 @@ class VSOrderPublicController extends VSControllerPublic
         }
     }
 
-    public function loadFormIntl()
-    {
-        $this->view->render('Order/form-onepay-intl', array(
-
-        ));
-    }
-
-    public function postPayment()
-    {
-        $user = $this->__checkLogin();
-        // Payment gateway
-        $gatewayName      = $this->request->post('gateway');
-        $gatewayClassName = "VS" . $gatewayName;
-        $gatewayPath      = __DIR__ . DS . "Gateway" . DS . $gatewayName . DS . $gatewayClassName . PHP_EXT;
+    public function paymentReturn() {
+        $user = $this->checkLogin();
 
         try {
-            if (!VSFile::exists($gatewayPath)) {
-                throw new VSException(
-                    "Hệ thống không hỗ trợ phương thức thanh toán mà bạn chọn",
-                    'order_gateway_not_supported'
-                );
-            }
-
-            require_once $gatewayPath;
-            $gateway = new $gatewayClassName;
-            $order   = $gateway->process($this);
+            // Payment gateway
+            $gatewayName      = $this->request->vs(2);
+            $gateway = $this->__getGateway($gatewayName);
+            $order = $gateway->finalize($this);
             $items   = $this->modelItem->getByOrderId($order->getId());
 
             $mail = VSMail::getInstance();
@@ -480,9 +463,47 @@ class VSOrderPublicController extends VSControllerPublic
             $mail->send();
 
             $this->setMessage($this->lang->t('order_success', 'Đặt hàng thành công.'));
-            $this->view->render('order/success', array(
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
 
-            ));
+        $this->view->render('order/return');
+    }
+
+    /**
+     * Get payment getway.
+     * @param  string $gatewayName - Gateway name.
+     * @return VSPaymentGateway
+     */
+    private function __getGateway($gatewayName = "") {
+        $gatewayName = ucfirst($gatewayName);
+        $gatewayClassName = "VS" . $gatewayName;
+        $gatewayPath      = __DIR__ . DS . "Gateway" . DS . $gatewayName . DS . $gatewayClassName . PHP_EXT;
+
+        if (!VSFile::exists($gatewayPath)) {
+            throw new VSException(
+                "Hệ thống không hỗ trợ phương thức thanh toán mà bạn chọn",
+                'order_gateway_not_supported'
+            );
+        }
+
+        require_once $gatewayPath;
+        return new $gatewayClassName;
+    }
+
+    /**
+     * Post payment processing.
+     */
+    public function postPayment()
+    {
+        $user = $this->checkLogin();
+
+        try {
+            // Payment gateway
+            $gatewayName      = $this->request->post('gateway');
+
+            $gateway = $this->__getGateway($gatewayName);
+            $gateway->process($this);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to("order/payment");

@@ -36,6 +36,12 @@ class VSArray
         parent::__construct();
     }
 
+    /**
+     * Remove elements of array by specific keys.
+     * @param  array $array
+     * @param  array  $keys - List of keys to remove.
+     * @return array
+     */
     public static function removeKeys($array, $keys = array()) {
         foreach($keys as $key) {
             if(isset($array[$key])) unset($array[$key]);
@@ -44,6 +50,26 @@ class VSArray
         return $array;
     }
 
+    /**
+     * Convert each element of array to alphanumeric string.
+     * @param  array  $array
+     * @return array
+     * @see VSString::unicodeAlphaNumeric()
+     */
+    public static function unicodeAlphaNumeric($array = array()) {
+        foreach($array as $key => $value) {
+            $array[$key] = VSString::unicodeAlphaNumeric($value);
+        }
+
+        return $array;
+    }
+
+    /**
+     * Trim each elements of an array.
+     * @param  array  $array
+     * @return array
+     * @see http://php.net/manual/en/function.trim.php
+     */
     public static function trim($array = array(), $character_mask=" \t\n\r\0\x0B") {
         foreach($array as $key => $value) {
             $array[$key] = trim($value);

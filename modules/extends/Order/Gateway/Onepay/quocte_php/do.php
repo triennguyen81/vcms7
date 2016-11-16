@@ -16,12 +16,12 @@ $SECURE_SECRET = "6D0870CDE5F24F34F3915FB0045120DB";
 // add the start of the vpcURL querystring parameters
 $vpcURL = $_POST["virtualPaymentClientURL"] . "?";
 
-// Remove the Virtual Payment Client URL from the parameter hash as we 
+// Remove the Virtual Payment Client URL from the parameter hash as we
 // do not want to send these fields to the Virtual Payment Client.
-unset($_POST["virtualPaymentClientURL"]); 
+unset($_POST["virtualPaymentClientURL"]);
 
 // The URL link for the receipt to do another transaction.
-// Note: This is ONLY used for this example and is not required for 
+// Note: This is ONLY used for this example and is not required for
 // production code. You would hard code your own URL into your application.
 
 // Get and URL Encode the AgainLink. Add the AgainLink to the array
@@ -34,7 +34,8 @@ $_POST['AgainLink']=urlencode($_SERVER['HTTP_REFERER']);
 // merchant secret has been provided.
 //$md5HashData = $SECURE_SECRET; Khởi tạo chuỗi dữ liệu mã hóa trống
 $md5HashData = "";
-
+echo "<pre>";
+var_dump($_POST);exit();
 ksort ($_POST);
 
 // set a parameter to show the first pair in the URL
@@ -44,7 +45,7 @@ foreach($_POST as $key => $value) {
 
     // create the md5 input and URL leaving out any fields that have no value
     if (strlen($value) > 0) {
-        
+
         // this ensures the first paramter of the URL is preceded by the '?' char
         if ($appendAmp == 0) {
             $vpcURL .= urlencode($key) . '=' . urlencode($value);
@@ -75,4 +76,3 @@ header("Location: ".$vpcURL);
 // *******************
 // END OF MAIN PROGRAM
 // *******************
-
