@@ -488,7 +488,12 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         require_once $gatewayPath;
-        return new $gatewayClassName;
+        $gateway  = new $gatewayClassName;
+        if(!$gateway instanceof VSGatewayInterface) {
+            throw new VSException("Cổng thanh toán không hợp lệ",'order_invalid_payment_gateway');
+        }
+
+        return $gateway;
     }
 
     /**

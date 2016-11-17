@@ -3,15 +3,17 @@
 class VSOrderStatus {
     const CHECKING_OUT = 0; // Checking out
     const PENDING_COD = 1; // Pending, charge on delivery
-    const PENDING_PAID = 2; // Pending, paid
-    const DELIVERY = 3; // On delivery
-    const RECEIVED = 4;
-    const FINISHED = 5;
+    const PENDING_UNPAID = 2;
+    const PENDING_PAID = 3; // Pending, paid
+    const DELIVERY = 4; // On delivery
+    const RECEIVED = 5;
+    const FINISHED = 6;
     const CANCELED = 9;
 
     const STATUS = array(
         self::CHECKING_OUT => "Đang đặt hàng",
         self::PENDING_COD => "Chờ xử lý (COD)",
+        self::PENDING_UNPAID => "Chờ xử lý (Chưa thanh toán)",
         self::PENDING_PAID => "Chờ xử lý (Đã thanh toán)",
         self::DELIVERY => "Đang giao hàng",
         self::RECEIVED => "Đã nhận hàng",
@@ -22,6 +24,7 @@ class VSOrderStatus {
     const LABEL_CLASS = array(
         self::CHECKING_OUT => "primary",
         self::PENDING_COD => "danger",
+        self::PENDING_UNPAID => "danger",
         self::PENDING_PAID => "danger",
         self::DELIVERY => "warning",
         self::RECEIVED => "info",

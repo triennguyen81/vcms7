@@ -107,6 +107,30 @@ class VSOnepay implements VSGatewayInterface
 			throw new VSException($this->__getResponseDescription($type,$txnResponseCode).": ".$message);
 		}
 
+		$orderId = $controller->request->vs(4);
+		$order = $this->checkOrder($controller,$orderId);
+		// Define Variables
+		// ----------------
+		// Extract the available receipt fields from the VPC Response
+		// If not present then let the value be equal to 'No Value Returned'
+		// Standard Receipt Data
+		$amount = $this->null2unknown($responseData["vpc_Amount"]);
+		if(intval($order->getTotal()*100) != $amount) {
+			throw new VSException("Số tiền bạn đã thanh toán không trùng khớp với hoá đơn",'order_paid_amount_not_match');
+		}
+
+		$orderInfo = $this->null2unknown($responseData["vpc_OrderInfo"]);
+		$orderCode = VSSetting::s('order_code_prefix',"VSO").$order->getId();
+		if($orderCode != $orderInfo) {
+			throw new VSException("Mã hoá đơn không hợp lệ",'order_invalid_code');
+		}
+
+		// $receiptNo = $this->null2unknown($responseData["vpc_ReceiptNo"]);
+		$merchTxnRef = $this->null2unknown($responseData["vpc_MerchTxnRef"]);
+		if($merchTxnRef != VSSession::get('vpc_MerchTxnRef')) {
+			throw new VSException("Mã tham chiếu hoá đơn không hợp lệ",'order_invalid_merchref');
+		}
+
 		// get and remove the vpc_TxnResponseCode code from the response fields as we
 		// do not want to include this field in the hash calculation
 		$vpc_Txn_Secure_Hash = $responseData["vpc_SecureHash"];
@@ -134,32 +158,8 @@ class VSOnepay implements VSGatewayInterface
 			// Secure Hash validation failed, add a data field to be displayed
 			// later.
 			// $hashValidated = "INVALID HASH";
-			throw new VSException("Mã giao dịch không hợp lệ",'onepay_invalid_hash');
+			$data['orders_status'] = VSOrderStatus::PENDING_UNPAID;
 	    }
-
-		$orderId = $controller->request->vs(4);
-		$order = $this->checkOrder($controller,$orderId);
-		// Define Variables
-		// ----------------
-		// Extract the available receipt fields from the VPC Response
-		// If not present then let the value be equal to 'No Value Returned'
-		// Standard Receipt Data
-		$amount = $this->null2unknown($responseData["vpc_Amount"]);
-		if(intval($order->getTotal()*100) != $amount) {
-			throw new VSException("Số tiền bạn đã thanh toán không trùng khớp với hoá đơn",'order_paid_amount_not_match');
-		}
-
-		$orderInfo = $this->null2unknown($responseData["vpc_OrderInfo"]);
-		$orderCode = VSSetting::s('order_code_prefix',"VSO").$order->getId();
-		if($orderCode != $orderInfo) {
-			throw new VSException("Mã hoá đơn không hợp lệ",'order_invalid_code');
-		}
-
-		// $receiptNo = $this->null2unknown($responseData["vpc_ReceiptNo"]);
-		$merchTxnRef = $this->null2unknown($responseData["vpc_MerchTxnRef"]);
-		if($merchTxnRef != VSSession::get('vpc_MerchTxnRef')) {
-			throw new VSException("Mã tham chiếu hoá đơn không hợp lệ",'order_invalid_merchref');
-		}
 
 		// Transaction id on payment gateway
 		// $transactionNo = $this->null2unknown($responseData["vpc_TransactionNo"]);
