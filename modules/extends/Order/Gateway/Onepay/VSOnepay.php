@@ -273,6 +273,8 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
 
         $receiverProvince = array_shift($receiverAddresses);
         $receiverDistrict = array_shift($receiverAddresses);
+        krsort($receiverAddresses);
+
         // Billing address
         $billingAddresses = VSString::explode(VSString::stripUnicode($order->getBillingAddress()), ",");
         $billingAddresses = VSArray::trim($billingAddresses);
@@ -280,6 +282,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
 
         $billingProvince = array_shift($billingAddresses);
         $billingDistrict = array_shift($billingAddresses);
+        krsort($billingAddresses);
 
         $postData = array(
             'AgainLink'          => urlencode(VSRequest::referrer()),
@@ -295,15 +298,15 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
             'vpc_Locale'         => 'vn',
             'vpc_TicketNo'       => VSRequest::ip(),
             'vpc_SHIP_Street01'  => VSString::implode(", ", $receiverAddresses),
-            'vpc_SHIP_Provice'   => $receiverDistrict,
-            'vpc_SHIP_City'      => $receiverProvince,
+            'vpc_SHIP_Provice'   => $receiverProvince,
+            'vpc_SHIP_City'      => $receiverDistrict,
             'vpc_SHIP_Country'   => 'Viet Nam',
             'vpc_Customer_Phone' => $order->getPhone(),
             'vpc_Customer_Email' => $order->getEmail(),
             'vpc_Customer_Id'    => $order->getEmail(),
             'AVS_Street01'       => VSString::implode(", ", $billingAddresses),
-            'AVS_StateProv'      => $billingDistrict,
-            'AVS_City'           => $billingProvince,
+            'AVS_StateProv'      => $billingProvince,
+            'AVS_City'           => $billingDistrict,
             'AVS_Country'        => 'Viet Nam',
             'AVS_PostCode'       => 10000,
             'display'            => "",

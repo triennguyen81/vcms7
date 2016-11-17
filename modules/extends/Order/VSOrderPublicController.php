@@ -295,7 +295,7 @@ class VSOrderPublicController extends VSControllerPublic
                 }
             }
             else $usedCoinValue = $coinUsingAmount*$coinToValue;
-            
+
         } elseif (!VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
         }
@@ -478,6 +478,7 @@ class VSOrderPublicController extends VSControllerPublic
             $gateway     = $this->__getGateway($gatewayName);
             $order       = $gateway->finalize($this);
             $items       = $this->modelItem->getByOrderId($order->getId());
+            $order->addItems($items);
 
             if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
                 $this->setMessage($this->lang->t('order_paid_success', "Bạn đã hoàn tất việc đặt hàng và thanh toán thành công. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
@@ -490,8 +491,7 @@ class VSOrderPublicController extends VSControllerPublic
             $mail->setTo(VSSetting::s('order_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
             $mail->setSubject(VSSetting::s('order_email_title', 'Thông tin đặt hàng'));
             $mail->setMessage($this->view->render('Order/email', array(
-                'order' => $order,
-                'items' => $items,
+                'order' => $order
             ), false));
             $mail->send();
         } catch (VSException $e) {
@@ -499,7 +499,7 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         $this->view->render('order/return', array(
-            'order' => $order,
+            'order' => $order
         ));
     }
 
