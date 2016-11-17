@@ -23,7 +23,7 @@
 				{% set orderStatuses = constant("VSOrderStatus::STATUS") %}
 				<select data-id="{{ order.getId }}" class="order-status form-control">
 					{% for value,status in orderStatuses %}
-					<option value="{{ value }}"{% if order.getStatus == value %} selected{% endif %}>{{ LANG.t('order_status_'~value,status) }}</option>
+					<option value="{{ value }}"{% if order.getStatus == value %} selected{% endif %}{% if value < constant('VSOrderStatus::DELIVERY') or order.getStatus == constant('VSOrderStatus::CHECKING_OUT') %} disabled{% endif %}>{{ LANG.t('order_status_'~value,status) }}</option>
 					{% endfor %}
 				</select>
 			</div>
