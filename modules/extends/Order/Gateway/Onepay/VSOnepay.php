@@ -16,13 +16,15 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
      * @var string
      */
     private $__secureSecret = "";
+    private $__merchantId = "";
+    private $__accessCode = "";
 
     /**
      * List of defined response code.
      * @var array
      */
     private $__responseCode = array(
-        'visa' => array(
+        'intl' => array(
             "0"  => "Transaction Successful",
             "?"  => "Transaction status is unknown",
             "1"  => "Bank system reject",
@@ -50,7 +52,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
             "99" => "User Cancel",
             'NA' => "Unable to be determined",
         ),
-        'atm'  => array(
+        'local'  => array(
             "0"  => "Giao dịch thành công - Approved",
             "1"  => "Ngân hàng từ chối giao dịch - Bank Declined",
             "3"  => "Mã đơn vị không tồn tại - Merchant not exist",
@@ -72,7 +74,6 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
 
     public function __construct()
     {
-        $this->__secureSecret = VSSetting::s('payment_gateway_onepay_secret', "6D0870CDE5F24F34F3915FB0045120DB");
     }
 
     /**
@@ -135,7 +136,8 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
             throw new VSException($this->__getResponseDescription($type, $txnResponseCode) . ": " . $message);
         }
 
-        $orderId = $controller->request->vs(4);
+        $orderInfo = $this->null2unknown($responseData["vpc_OrderInfo"]);
+        $orderId = VSString::replace($orderInfo,VSSetting::s('order_code_prefix', "VSO"));
         $order   = $this->checkOrder($controller, $orderId);
         // Define Variables
         // ----------------
@@ -145,12 +147,6 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         $amount = $this->null2unknown($responseData["vpc_Amount"]);
         if (intval($order->getTotal() * 100) != $amount) {
             throw new VSException("Số tiền bạn đã thanh toán không trùng khớp với hoá đơn", 'order_paid_amount_not_match');
-        }
-
-        $orderInfo = $this->null2unknown($responseData["vpc_OrderInfo"]);
-        $orderCode = VSSetting::s('order_code_prefix', "VSO") . $order->getId();
-        if ($orderCode != $orderInfo) {
-            throw new VSException("Mã hoá đơn không hợp lệ", 'order_invalid_code');
         }
 
         // $receiptNo = $this->null2unknown($responseData["vpc_ReceiptNo"]);
@@ -187,6 +183,8 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
      */
     public function ipnProcess(VSOrderPublicController $controller)
     {
+        $type = $controller->request->vs(3);
+        $this->__init($type);
         $order = $this->__processResponse($controller);
 
         // Update payment type
@@ -202,23 +200,24 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
      */
     public function finalize(VSOrderPublicController $controller)
     {
-        // Processing response data and return order if success
-        $order = $this->__processResponse($controller);
-
         // Set onepay payment type
         $data = array();
         $type = $controller->request->vs(3);
         switch ($type) {
-            case 'visa':
+            case 'intl':
                 $data['orders_payment_type'] = VSPaymentType::ONEPAY_INTL;
                 break;
-            case 'atm':
+            case 'local':
                 $data['orders_payment_type'] = VSPaymentType::ONEPAY_LOCAL;
                 break;
             default:
                 throw new VSException("Không xác định được phương thức thanh toán Onepay", 'onepay_unidentify_type');
                 break;
         }
+
+        $this->__init($type);
+        // Processing response data and return order if success
+        $order = $this->__processResponse($controller);
 
         // Update payment type
         $controller->model->edit($order->getId(), $data);
@@ -285,15 +284,16 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         $postData = array(
             'AgainLink'          => urlencode(VSRequest::referrer()),
             'Title'              => VSSetting::s('payment_gateway_onepay_title', "VPC 3-Party"),
-            'vpc_Merchant'       => VSSetting::s('payment_gateway_onepay_merchant', "TESTONEPAY"),
-            'vpc_AccessCode'     => VSSetting::s('payment_gateway_onepay_accesscode', "6BEB2546"),
+            'vpc_Merchant'       => $this->__merchantId,
+            'vpc_AccessCode'     => $this->__accessCode,
             'vpc_MerchTxnRef'    => $orderReference,
             'vpc_OrderInfo'      => VSSetting::s('order_code_prefix', "VSO") . $order->getId(),
             'vpc_Amount'         => intval($order->getTotal() * 100),
-            'vpc_ReturnURL'      => VSUrl::base() . VSSetting::s('payment_gateway_onepay_return_url', "order/paymentreturn/onepay") . "/" . $type . "/" . $order->getId(),
+            'vpc_ReturnURL'      => VSUrl::base() . VSSetting::s('payment_gateway_onepay_return_url', "order/paymentreturn/onepay") . "/" . $type,
             'vpc_Version'        => VSSetting::s('payment_gateway_onepay_version', 2),
             'vpc_Command'        => 'pay',
             'vpc_Locale'         => 'vn',
+            'vpc_Currency'       => 'VND',
             'vpc_TicketNo'       => VSRequest::ip(),
             'vpc_SHIP_Street01'  => VSString::implode(", ", $receiverAddresses),
             'vpc_SHIP_Provice'   => $receiverDistrict,
@@ -362,10 +362,10 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         $type = $controller->request->post('type');
 
         switch ($type) {
-            case 'visa':
+            case 'intl':
                 $URL = VSSetting::s('payment_gateway_onepay_intl_url', 'https://mtf.onepay.vn/vpcpay/vpcpay.op') . "?";
                 break;
-            case 'atm':
+            case 'local':
                 $URL = VSSetting::s('payment_gateway_onepay_local_url', 'https://mtf.onepay.vn/onecomm-pay/vpc.op') . "?";
                 break;
             default:
@@ -373,7 +373,14 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
                 break;
         }
 
+        $this->__init($type);
         $vpcURL = $this->__buildURL($controller, $type, $URL);
         VSRedirect::to($vpcURL);
+    }
+
+    private function __init($type = "") {
+        $this->__secureSecret = VSSetting::s('payment_gateway_onepay_secret_'.$type, "6D0870CDE5F24F34F3915FB0045120DB");
+        $this->__merchantId = VSSetting::s('payment_gateway_onepay_merchant_'.$type, "TESTONEPAY");
+        $this->__accessCode = VSSetting::s('payment_gateway_onepay_accesscode_'.$type, "6BEB2546");
     }
 }

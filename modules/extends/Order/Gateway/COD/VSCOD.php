@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-class VSCOD extends VSGateway implements VSGatewayInterface {
+class VSCOD extends VSPaymentGateway implements VSGatewayInterface {
     public function finalize(VSOrderPublicController $controller) {
         $orderId = $controller->request->vs(3);
         $order = $this->checkOrder($controller,$orderId);
