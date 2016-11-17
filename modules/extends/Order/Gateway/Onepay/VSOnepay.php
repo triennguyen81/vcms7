@@ -293,7 +293,6 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
             'vpc_Version'        => VSSetting::s('payment_gateway_onepay_version', 2),
             'vpc_Command'        => 'pay',
             'vpc_Locale'         => 'vn',
-            'vpc_Currency'       => 'VND',
             'vpc_TicketNo'       => VSRequest::ip(),
             'vpc_SHIP_Street01'  => VSString::implode(", ", $receiverAddresses),
             'vpc_SHIP_Provice'   => $receiverDistrict,
@@ -309,6 +308,8 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
             'AVS_PostCode'       => 10000,
             'display'            => "",
         );
+
+        if($type == 'local') $postData['vpc_Currency'] = 'VND';
 
         $md5HashData = "";
 
@@ -375,6 +376,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
 
         $this->__init($type);
         $vpcURL = $this->__buildURL($controller, $type, $URL);
+        // ddd($vpcURL);
         VSRedirect::to($vpcURL);
     }
 
