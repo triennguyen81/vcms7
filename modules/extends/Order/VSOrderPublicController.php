@@ -280,17 +280,22 @@ class VSOrderPublicController extends VSControllerPublic
             $modelCoin       = VSModel::getInstance()->load("Coin");
             $modelCoinUsing  = VSModel::getInstance()->load($modelCoin, "CoinUsing");
             $coinUsing       = $modelCoinUsing->getByUserId($user->getId());
-            $coinUsingAmount = $coinUsing->getAmount();
+            if($coinUsing !== false) $coinUsingAmount = $coinUsing->getAmount();
+            else $coinUsingAmount = 0;
 
             $modelPromotion = VSModel::getInstance()->load("Promotion");
             $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
             $promotion      = current($promotions);
             $coinToValue    = VSSetting::s('coin_to_value', 5);
-            if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
-                $usedCoinValue = $coinUsingAmount * ($coinToValue + $promotion->getValue());
-            } else {
-                $usedCoinValue = $coinUsingAmount * ($coinToValue * $promotion->getValue() / 100);
+            if(!empty($promotion)) {
+                if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
+                    $usedCoinValue = $coinUsingAmount * ($coinToValue + $promotion->getValue());
+                } else {
+                    $usedCoinValue = $coinUsingAmount * ($coinToValue * $promotion->getValue() / 100);
+                }
             }
+            else $usedCoinValue = $coinUsingAmount*$coinToValue;
+            
         } elseif (!VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
         }
