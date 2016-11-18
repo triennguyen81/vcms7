@@ -13,95 +13,92 @@
 <div class="row">
     <div class="col-md-12">
         <div class="row" id="filter" style="display:none;">
-            <div class="col-md-12">
-                <div class="row">
-                    <div class="col-md-4 form-group">
-                        <label>Họ Tên</label>
-                        <input type="text" class="form-control" placeholder="{% lang noedit user_filter_name_placeholder = "Nhập vào họ tên người dùng" %}" />
-                    </div>
-                    <div class="col-md-8 form-group">
-                        <label>Số lần mua hàng:</label>
-                        <div class="form-inline">
+            <div class="col-md-8 pull-right">
+                <div class="col-md-4 form-group">
+                    <label>Họ Tên</label>
+                    <input type="text" class="form-control" placeholder="{% lang noedit user_filter_name_placeholder = "Nhập vào họ tên người dùng" %}" />
+                </div>
+                <div class="col-md-8 form-group">
+                    <label>Ngày sinh:</label>
+                    <div class="col-md-12">
+                        <div class="row">
                             Từ:
-                            <div class="input-group">
-                                <input style="width: 70px;" type="text" class="form-control" />
-                                <span class="input-group-addon">lần</span>
-                            </div>
-                            Đến:
-                            <div class="input-group">
-                                <input style="width: 70px;" type="text" class="form-control" />
-                                <span class="input-group-addon">lần</span>
-                            </div>
-                            Trong thời gian:
-                            <select class="select2" style="width: 100px;">
-                                <option value="0">Bất kỳ</option>
+                            <select class="select2" style="width: 60px;">
+                                <option value="0">dd</option>
+                                {% for i in 1..31 %}
+                                <option value="{{ i }}">{{ i }}</option>
+                                {% endfor %}
+                            </select>
+                            /
+                            <select class="select2" style="width: 60px;">
+                                <option value="0">mm</option>
                                 {% for i in 1..12 %}
-                                <option value="{{ i }}">{{ i }} tháng</option>
+                                <option value="{{ i }}">{{ i }}</option>
+                                {% endfor %}
+                            </select>
+                            Đến:
+                            <select class="select2" style="width: 60px;">
+                                <option value="0">dd</option>
+                                {% for i in 1..31 %}
+                                <option value="{{ i }}">{{ i }}</option>
+                                {% endfor %}
+                            </select>
+                            /
+                            <select class="select2" style="width: 60px;">
+                                <option value="0">mm</option>
+                                {% for i in 1..12 %}
+                                <option value="{{ i }}">{{ i }}</option>
                                 {% endfor %}
                             </select>
                         </div>
                     </div>
-                    <div class="col-md-4 form-group">
-                        <label>Ngày sinh:</label>
-                        <div class="col-md-12">
-                            <div class="row">
-                                Từ:
-                                <select class="select2" style="width: 60px;">
-                                    <option value="0">dd</option>
-                                    {% for i in 1..31 %}
-                                    <option value="{{ i }}">{{ i }}</option>
-                                    {% endfor %}
-                                </select>
-                                /
-                                <select class="select2" style="width: 60px;">
-                                    <option value="0">mm</option>
-                                    {% for i in 1..12 %}
-                                    <option value="{{ i }}">{{ i }}</option>
-                                    {% endfor %}
-                                </select>
-                                Đến:
-                                <select class="select2" style="width: 60px;">
-                                    <option value="0">dd</option>
-                                    {% for i in 1..31 %}
-                                    <option value="{{ i }}">{{ i }}</option>
-                                    {% endfor %}
-                                </select>
-                                /
-                                <select class="select2" style="width: 60px;">
-                                    <option value="0">mm</option>
-                                    {% for i in 1..12 %}
-                                    <option value="{{ i }}">{{ i }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
+                </div>
+                <div class="col-md-12 form-group">
+                    <label>Số lần mua hàng:</label>
+                    <div class="form-inline">
+                        Từ:
+                        <div class="input-group">
+                            <input style="width: 70px;" type="text" class="form-control" />
+                            <span class="input-group-addon">lần</span>
                         </div>
-                    </div>
-                    <div class="col-md-6 form-group">
-                        <label>Giá trị thanh toán:</label>
-                        <div class="form-inline">
-                            Từ:
-                            <div class="input-group">
-                                <input style="width: 100px;" type="text" class="form-control" />
-                                <span class="input-group-addon">đ</span>
-                            </div>
-                            Đến:
-                            <div class="input-group">
-                                <input style="width: 100px;" type="text" class="form-control" />
-                                <span class="input-group-addon">đ</span>
-                            </div>
-                            Trong thời gian:
-                            <select class="select2" style="width: 100px;">
-                                <option value="0">Bất kỳ</option>
-                                {% for i in 1..12 %}
-                                <option value="{{ i }}">{{ i }} tháng</option>
-                                {% endfor %}
-                            </select>
+                        Đến:
+                        <div class="input-group">
+                            <input style="width: 70px;" type="text" class="form-control" />
+                            <span class="input-group-addon">lần</span>
                         </div>
+                        Trong thời gian:
+                        <select class="select2" style="width: 100px;">
+                            <option value="0">Bất kỳ</option>
+                            {% for i in 1..12 %}
+                            <option value="{{ i }}">{{ i }} tháng</option>
+                            {% endfor %}
+                        </select>
                     </div>
-                    <div class="col-md-1">
-                        <label>&nbsp;</label>
-                        <button id="apply-filter-btn" type="button" class="btn btn-info">Áp dụng</button>
+                </div>
+                <div class="col-md-12 form-group">
+                    <label>Giá trị thanh toán:</label>
+                    <div class="form-inline">
+                        Từ:
+                        <div class="input-group">
+                            <input style="width: 100px;" type="text" class="form-control" />
+                            <span class="input-group-addon">đ</span>
+                        </div>
+                        Đến:
+                        <div class="input-group">
+                            <input style="width: 100px;" type="text" class="form-control" />
+                            <span class="input-group-addon">đ</span>
+                        </div>
+                        Trong thời gian:
+                        <select class="select2" style="width: 100px;">
+                            <option value="0">Bất kỳ</option>
+                            {% for i in 1..12 %}
+                            <option value="{{ i }}">{{ i }} tháng</option>
+                            {% endfor %}
+                        </select>
                     </div>
+                </div>
+                <div class="col-md-2">
+                    <button id="apply-filter-btn" type="button" class="btn btn-info">Áp dụng</button>
                 </div>
             </div>
         </div>
