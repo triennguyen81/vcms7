@@ -9,7 +9,7 @@ $vpcURL = $_POST["virtualPaymentClientURL"];
 // This is the title for display
 $title = $_POST["Title"];
 
-// Remove the Virtual Payment Client URL from the parameter hash as we 
+// Remove the Virtual Payment Client URL from the parameter hash as we
 // do not want to send these fields to the Virtual Payment Client.
 unset($_POST["virtualPaymentClientURL"]);
 unset($_POST["SubButL"]);
@@ -153,7 +153,7 @@ if ($shopTransNo == "No Value Returned") {
 
 // Show 'Error' in title if an error condition
 $errorTxt = "";
-// Show the display page as an error page 
+// Show the display page as an error page
 if ($txnResponseCode == "7" || $txnResponseCode == "No Value Returned") {
     $errorTxt = "Error ";
 }

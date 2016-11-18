@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSUserPublicController
+ * @category Module
+ * @package User
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSUserPublicController extends VSControllerPublic
@@ -51,7 +56,7 @@ class VSUserPublicController extends VSControllerPublic
 
         $postData = $this->validate->run($postData, $condValid);
         $errors   = $this->validate->getErrors($this);
-        ddd($userLoggedIn->getPassword());
+
         // Just check when old password is not null (register by 3rd-party)
         if ($userLoggedIn->getPassword() !== null) {
             if (!VSPassword::verify($postData['current_password'], $userLoggedIn->getPassword())) {
@@ -236,14 +241,18 @@ class VSUserPublicController extends VSControllerPublic
         $errors = $this->validate->getErrors($this);
         // Custom validate
         if ($postData !== false) {
-            $user = $this->model->getByEmail($this->request->post('email'));
+            try {
+                $this->model->login($postData);
+                $this->setMessage($this->lang->t('user_login_success', 'Đăng nhập thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
 
-            if (empty($user)) {
-                $errors[] = $this->lang->t('user_login_error_email_not_exist', 'Chưa có thành viên nào được đăng ký bằng email này.');
-            } elseif (!$user->getStatus()) {
-                $errors[] = $this->lang->t('user_login_account_disable', 'Tài khoản của bạn đang bị vô hiệu hóa, vui lòng liên hệ với quản trị website để kích hoạt lại.');
-            } elseif (!VSPassword::verify($postData['password'], $user->getPassword())) {
-                $errors[] = $this->lang->t('user_login_wrong_password', 'Mật khẩu không đúng. Vui lòng thử lại!');
+                if ($returnURL = VSSessionFlash::get('login_return')) {
+                    VSRedirect::to($returnURL);
+                }
+
+                VSRedirect::to(VSRequest::referrer());
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
             }
         }
 
@@ -252,15 +261,6 @@ class VSUserPublicController extends VSControllerPublic
             VSSessionFlash::set('login_data', $this->request->post());
             VSRedirect::to(VSRequest::referrer());
         }
-
-        $this->model->createLoggedInSession($user->getId());
-        $this->setMessage($this->lang->t('user_login_success', 'Đăng nhập thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-
-        if ($returnURL = VSSessionFlash::get('login_return')) {
-            VSRedirect::to($returnURL);
-        }
-
-        VSRedirect::to(VSRequest::referrer());
     }
 
     /**

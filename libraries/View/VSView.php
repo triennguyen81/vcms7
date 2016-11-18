@@ -283,16 +283,16 @@ class VSView
             self::addGlobal('CANONICAL', self::$__canonical);
         }
 
-        if (!defined('VS_INSTALL') && !empty($moduleName) && !empty($functionName)) {
-            // Translate module name if this request is in virutal app
-            $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
-        }
-
         // Inject final process
         if(defined('VS_VCMS')) {
             $controllerName = VSController::parse($moduleName);
             $controller = VSLoad::getInstance()->get($controllerName);
             if($controller instanceof VSControllerPublic) $controller->finalize();
+        }
+        
+        if (!defined('VS_INSTALL') && !empty($moduleName) && !empty($functionName)) {
+            // Translate module name if this request is in virutal app
+            $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
         }
 
         // Load template

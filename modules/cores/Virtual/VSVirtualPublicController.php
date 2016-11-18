@@ -68,9 +68,8 @@ class VSVirtualPublicController extends VSControllerPublic
         $controllerClass = $this->__getController($virtualModule->getParentClass());
         require_once $modulePath . $controllerClass . PHP_EXT;
 
-        $controller = new $controllerClass;
         $actionName = VSRequest::getInstance()->getActionName();
         $actionName = $actionName ? $actionName : 'index';
-        $controller->$actionName();
+        VSController::getInstance()->load($controllerClass,$actionName);
     }
 }

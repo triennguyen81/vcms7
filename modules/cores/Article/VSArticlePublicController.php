@@ -43,6 +43,7 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function index()
     {
+        $categories = array();
         if (VSSetting::s(VSRequest::vs(0) . '_public_view_index_by', 'category') == 'category') {
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
             $rootCategory = reset($categories);
@@ -62,6 +63,7 @@ class VSArticlePublicController extends VSControllerPublic
         $this->view->render('Article/home', array(
             "articles"    => $articles,
             "articleImgs" => $articleImgs,
+            'categories'  => $categories
         ));
 
     }

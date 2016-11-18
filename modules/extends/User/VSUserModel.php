@@ -108,7 +108,7 @@ class VSUserModel extends VSModelBackend
     }
 
     public function filter($filters = array()) {
-        
+
     }
 
     public function getAll()
@@ -160,10 +160,43 @@ class VSUserModel extends VSModelBackend
         return $user;
     }
 
+    /**
+     * Login an user.
+     * @param  array  $data - Input login data.
+     */
+    public function login($data = array()) {
+        try {
+            // Get user by email
+            $user = $this->model->getByEmail($data['email']);
+        }
+        catch(VSException $e) {
+            throw new VSException(
+                "Chưa có thành viên nào được đăng ký bằng email này.",
+                'user_login_error_email_not_exist'
+            );
+        }
+
+        if (!$user->getStatus()) {
+            throw new VSException(
+                "Tài khoản của bạn đang bị vô hiệu hóa, vui lòng liên hệ với quản trị website để kích hoạt lại.",
+                'user_login_account_disable'
+            );
+        }
+
+        if (!VSPassword::verify($data['password'], $user->getPassword())) {
+            throw new VSException(
+                "Mật khẩu không đúng. Vui lòng thử lại!",
+                'user_login_wrong_password'
+            );
+        }
+
+        $this->createLoggedInSession($user->getId());
+    }
+
     public function createLoggedInSession($userId = 0)
     {
         if (empty($userId)) {
-            throw new VSException('User id for logging in is empty');
+            throw new VSException("Không xác định được id tài khoản",'user_id_empty');
         }
 
         VSSession::set($this->_primaryKey, $userId);
