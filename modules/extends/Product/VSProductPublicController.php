@@ -313,7 +313,7 @@ class VSProductPublicController extends VSControllerPublic
 
                 $params['visibility'] = array(VSProductVisibility::SEARCH,VSProductVisibility::CATALOG_SEARCH);
                 $params['sort'] = array('updated_at' => 'DESC');
-
+                
                 $products = $this->model->getAll($params);
             }
 

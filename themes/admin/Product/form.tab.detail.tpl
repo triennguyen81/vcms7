@@ -29,7 +29,7 @@
             <label for="products_visibility">{% lang product_visibility = "Hiển thị" %}</label>
             <select name="products_visibility" class="form-control">
                 {% for key, visibilityType in constant('VSProductVisibility::TYPE') %}
-                <option value="{{ key }}"{% if product.getVisibility == key %} selected{% endif %}>{{ LANG.t('product_visibility_'~key, visibilityType) }}</option>
+                <option value="{{ key }}"{% if (product and product.getVisibility == key) or (not product and loop.index==1) %} selected{% endif %}>{{ LANG.t('product_visibility_'~key, visibilityType) }}</option>
                 {% endfor %}
             </select>
             <p class="help-block">{% lang product_visibility_help = "Khu vực hiển thị sản phẩm" %}.</p>

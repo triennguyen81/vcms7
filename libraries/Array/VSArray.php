@@ -79,6 +79,8 @@ class VSArray
     }
 
     public static function removeNull($array = array(), $recursive = false) {
+        if(!is_array($array)) return $array;
+        
         foreach($array as $key => $element) {
             if($recursive && is_array($element)) $element = self::removeNull($element,$recursive);
             if(empty($element)) unset($array[$key]);

@@ -326,6 +326,8 @@ class VSProductPublicModel extends VSModelPublic
             unset($filters['special_price']);
         }
 
+        $condition[] = "p.".$this->_fieldPrefix."virtual=".$this->doQuote(VSRequest::vs(0));
+
         // Assign sort
         $sort = array();
         if(!empty($filters['sort'])) {
