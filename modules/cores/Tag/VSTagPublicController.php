@@ -84,7 +84,6 @@ class VSTagPublicController extends VSControllerPublic
                 'tagContents' => $contents,
                 'moduleName'  => $moduleName,
                 'listFiles'   => $listFiles,
-                'paging'      => $this->model->getPagingElements(),
             ));
         } catch (VSException $e) {
             ddd($e->message());

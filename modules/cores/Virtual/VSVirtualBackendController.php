@@ -115,7 +115,6 @@ class VSVirtualBackendController extends VSControllerBackend
         }
 
         $list         = $this->model->getAll();
-        $paging       = $this->model->getPagingElements();
         $aliasModules = VSModule::getAlias();
 
         $data = $this->validate->run($this->request->post(), array(
@@ -130,7 +129,6 @@ class VSVirtualBackendController extends VSControllerBackend
                 'data'    => $this->model->parseEntity($this->request->post()),
                 'list'    => $list,
                 'edit'    => true,
-                'paging'  => $paging,
                 'modules' => $aliasModules,
             ));
             return;
@@ -151,7 +149,6 @@ class VSVirtualBackendController extends VSControllerBackend
                 'data'    => $this->model->parseEntity($data),
                 'list'    => $list,
                 'edit'    => true,
-                'paging'  => $paging,
                 'modules' => $aliasModules,
             ));
         }
@@ -165,13 +162,11 @@ class VSVirtualBackendController extends VSControllerBackend
         try {
             $item         = $this->model->getItem($id);
             $list         = $this->model->getAll();
-            $paging       = $this->model->getPagingElements();
             $aliasModules = VSModule::getAlias();
             $this->view->render('virtual/index', array(
                 'list'    => $list,
                 'data'    => $item,
                 'edit'    => true,
-                'paging'  => $paging,
                 'modules' => $aliasModules,
             ));
         } catch (VSException $e) {
@@ -190,7 +185,6 @@ class VSVirtualBackendController extends VSControllerBackend
 
         $aliasModules = VSModule::getAlias();
         $list         = $this->model->getAll();
-        $paging       = $this->model->getPagingElements();
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -198,7 +192,6 @@ class VSVirtualBackendController extends VSControllerBackend
                 'data'    => $this->model->parseEntity($this->request->post()),
                 'modules' => $aliasModules,
                 'list'    => $list,
-                'paging'  => $paging,
             ));
             return;
         }
@@ -214,7 +207,6 @@ class VSVirtualBackendController extends VSControllerBackend
                 'data'    => $this->model->parseEntity($data),
                 'modules' => $aliasModules,
                 'list'    => $list,
-                'paging'  => $paging,
             ));
         }
     }
@@ -225,11 +217,9 @@ class VSVirtualBackendController extends VSControllerBackend
 
         $aliasModules = VSModule::getAlias();
         $list         = $this->model->getAll();
-        $paging       = $this->model->getPagingElements();
         $this->view->make(array(
             'modules' => $aliasModules,
             'list'    => $list,
-            'paging'  => $paging,
         ));
     }
 

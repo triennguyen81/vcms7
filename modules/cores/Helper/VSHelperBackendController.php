@@ -49,7 +49,6 @@ class VSHelperBackendController extends VSControllerBackend
                 'helperdata' => $this->model->parseEntity($this->request->post()),
                 'helpers'    => $helpers,
                 'edit'       => true,
-                'paging'     => $paging,
             ));
             return;
         }
@@ -69,7 +68,6 @@ class VSHelperBackendController extends VSControllerBackend
                 'helperdata' => $helperData,
                 'helpers'    => $helpers,
                 'edit'       => true,
-                'paging'     => $paging,
             ));
         }
     }
@@ -82,12 +80,10 @@ class VSHelperBackendController extends VSControllerBackend
         try {
             $helper  = $this->model->getItem($helperId);
             $helpers = $this->model->getAll();
-            $paging  = $this->model->getPagingElements();
             $this->view->render('helper/index', array(
                 'helpers'    => $helpers,
                 'helperdata' => $helper,
                 'edit'       => true,
-                'paging'     => $paging,
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -100,9 +96,8 @@ class VSHelperBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('helper_nav_index', "Danh sách"));
 
         $helpers = $this->model->getAll();
-        $paging  = $this->model->getPagingElements();
 
-        $this->view->make(array('helpers' => $helpers, 'paging' => $paging));
+        $this->view->make(array('helpers' => $helpers));
     }
 
     public function postIndex()
@@ -117,14 +112,12 @@ class VSHelperBackendController extends VSControllerBackend
         ), false);
 
         $helpers = $this->model->getAll();
-        $paging  = $this->model->getPagingElements();
 
         if ($helperData === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
                 'helperdata' => $this->model->parseEntity($this->request->post()),
                 'helpers'    => $helpers,
-                'paging'     => $paging,
             ));
             return;
         }
@@ -148,7 +141,6 @@ class VSHelperBackendController extends VSControllerBackend
             $this->view->make(array(
                 'helperdata' => $helperData,
                 'helpers'    => $helpers,
-                'paging'     => $paging,
             ));
         }
     }

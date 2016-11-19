@@ -70,7 +70,6 @@ class VSArticleBackendController extends VSControllerBackend
         );
 
         $list   = $this->model->getAll($dataFilter);
-        $paging = $this->model->getPagingElements();
 
         $authorIds = array();
         foreach ($list as $article) {
@@ -83,7 +82,6 @@ class VSArticleBackendController extends VSControllerBackend
 
         $this->view->make(array(
             'list'      => $list,
-            'paging'    => $paging,
             'authors'   => $authors,
             'users'     => $users,
             'listFiles' => VSFile::getInstance()->getRepresentative('article', array_keys($list)),
@@ -145,7 +143,6 @@ class VSArticleBackendController extends VSControllerBackend
             $this->view->render('Article/form', array(
                 'data'       => $this->model->parseEntity($data),
                 'list'       => $list,
-                'paging'     => $paging,
                 'categories' => $categories,
             ));
         }
@@ -168,7 +165,6 @@ class VSArticleBackendController extends VSControllerBackend
 
             $list = $this->model->search($title, array(), $extra);
 
-            $paging     = array();
             $adminModel = VSModel::getInstance()->load('Admin');
             if (!empty($list)) {
                 // Get authors
@@ -178,16 +174,12 @@ class VSArticleBackendController extends VSControllerBackend
                 }
                 $authorIds = array_unique($authorIds);
                 $authors   = $adminModel->getAdmins($authorIds);
-                // Get paging
-                $paging = $this->model->getPagingElements();
             }
 
             $users = $adminModel->getAll(true);
 
             $this->view->renderWithFile('article/index', array(
                 'list'      => $list,
-                'paging'    => $paging,
-                'getParams' => array('title=' . $title, 'author=' . $extra['author'], 'from=' . $extra['from'], 'to=' . $extra['to']),
                 'authors'   => $authors,
                 'users'     => $users,
                 'listFiles' => VSFile::getInstance()->getRepresentative('article', array_keys($list)),
@@ -222,7 +214,6 @@ class VSArticleBackendController extends VSControllerBackend
     {
         $list       = $this->model->getAll();
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-        $paging     = $this->model->getPagingElements();
 
         // $this->validate->filterRules(array(
         //     'articles_content' => 'basic_tags',
@@ -239,7 +230,6 @@ class VSArticleBackendController extends VSControllerBackend
                 'data'       => $this->model->parseEntity($this->request->post()),
                 'list'       => $list,
                 'categories' => $categories,
-                'paging'     => $paging,
                 'edit'       => true,
             ));
             return;
@@ -283,7 +273,6 @@ class VSArticleBackendController extends VSControllerBackend
                 'data'       => $data,
                 'list'       => $list,
                 'categories' => $categories,
-                'paging'     => $paging,
                 'edit'       => true,
             ), $id);
         }

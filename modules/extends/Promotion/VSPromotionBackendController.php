@@ -46,12 +46,8 @@ class VSPromotionBackendController extends VSControllerBackend
 
         try {
             $promotions = $this->model->search($title, array(), $extra);
-            $paging = $this->model->getPagingElements();
-
             $this->view->render('promotion/index', array(
                 'promotions'      => $promotions,
-                'paging'    => $paging,
-                'getParams' => array('title=' . $title,'from=' . $extra['from'], 'to=' . $extra['to']),
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());

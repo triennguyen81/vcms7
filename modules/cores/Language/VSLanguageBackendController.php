@@ -164,12 +164,9 @@ class VSLanguageBackendController extends VSControllerBackend
 
         try {
             $langItems = $this->model->searchValue($keyword, $langType, $languageId);
-            $paging    = $this->model->getPagingElements();
             $languages = $this->model->getAll(true);
 
             $this->view->render('language/search', array(
-                'paging'     => $paging,
-                'getParams'  => array('keyword=' . $keyword, 'type=' . $langType, 'languageid=' . $languageId),
                 'langtype'   => $langType,
                 'languages'  => $languages,
                 'langitems'  => $langItems,

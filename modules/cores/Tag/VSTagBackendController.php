@@ -57,7 +57,6 @@ class VSTagBackendController extends VSControllerBackend
         $list = $this->model->getAll();
         $this->view->render('Tag/index', array(
             'list'   => $list,
-            'paging' => $this->model->getPagingElements(),
         ));
     }
 
@@ -76,7 +75,6 @@ class VSTagBackendController extends VSControllerBackend
             $this->view->render('Tag/index', array(
                 'data'   => $item,
                 'list'   => $list,
-                'paging' => $this->model->getPagingElements(),
             ));
             return;
         }
@@ -106,7 +104,6 @@ class VSTagBackendController extends VSControllerBackend
                 'list'   => $list,
                 'data'   => $data,
                 'edit'   => true,
-                'paging' => $this->model->getPagingElements(),
             ));
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -128,7 +125,6 @@ class VSTagBackendController extends VSControllerBackend
             $this->view->render('Tag/index', array(
                 'data'   => $this->model->parseEntity($this->request->post()),
                 'list'   => $list,
-                'paging' => $this->model->getPagingElements(),
                 'edit'   => true,
             ));
             return;

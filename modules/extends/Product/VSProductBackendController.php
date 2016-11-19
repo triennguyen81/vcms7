@@ -82,17 +82,12 @@ class VSProductBackendController extends VSControllerBackend
         try {
             $products = $this->model->getAll($dataFilter);
             $categories = $this->modelCategory->getModuleCategories('Product');
-            // Get parameters for pagination
-            $getParams = VSArray::removeKeys($this->request->get(),array('vs'));
-            $paramString = VSUrl::parametersToString($getParams);
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
         $this->view->render('Product/list.select',array(
             'products'  => $products,
-            'paging'    => $this->model->getPagingElements(),
-            'paramString' => $paramString,
             'productImgs' => $this->modelFile->getRepresentative('product', array_keys($products)),
             'containerId' => $containerId,
             'categories' => $categories,

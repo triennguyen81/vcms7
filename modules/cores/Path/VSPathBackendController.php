@@ -224,12 +224,10 @@ class VSPathBackendController extends VSControllerBackend
     {
         $keyword = VSSession::get('path_search_keyword');
         $list    = $this->model->search($keyword, array('real', 'alias', 'item_slug'));
-        $paging  = $this->model->getPagingElements();
 
         $this->view->addNav($this->lang->t('path_nav_search', "Tìm đường dẫn"));
         $this->view->render("Path/index", array(
             'list'          => $list,
-            'paging'        => $paging,
             'nonredirect'   => VSPath::NON_REDIRECT,
             'searchKeyword' => $keyword,
         ));
@@ -239,11 +237,9 @@ class VSPathBackendController extends VSControllerBackend
     {
         $this->view->addNav($this->lang->t('path_nav_index', "Danh sách"));
         $list   = $this->model->getAll();
-        $paging = $this->model->getPagingElements();
 
         $this->view->make(array(
             'list'        => $list,
-            'paging'      => $paging,
             'nonredirect' => VSPath::NON_REDIRECT,
         ));
     }
@@ -256,14 +252,12 @@ class VSPathBackendController extends VSControllerBackend
         ));
 
         $list   = $this->model->getAll();
-        $paging = $this->model->getPagingElements();
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
             $this->view->make(array(
                 'data'        => $this->model->parseEntity($this->request->post()),
                 'list'        => $list,
-                'paging'      => $paging,
                 'edit'        => true,
                 'nonredirect' => VSPath::NON_REDIRECT,
             ));
@@ -283,7 +277,6 @@ class VSPathBackendController extends VSControllerBackend
             $this->view->make(array(
                 'data'        => $this->model->parseEntity($data),
                 'list'        => $list,
-                'paging'      => $paging,
                 'edit'        => true,
                 'nonredirect' => VSPath::NON_REDIRECT,
             ));

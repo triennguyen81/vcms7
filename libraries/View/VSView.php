@@ -284,12 +284,12 @@ class VSView
         }
 
         // Inject final process
-        if(defined('VS_VCMS')) {
+        if(!defined('VS_INSTALL')) {
             $controllerName = VSController::parse($moduleName);
             $controller = VSLoad::getInstance()->get($controllerName);
-            if($controller instanceof VSControllerPublic) $controller->finalize();
+            if($controller instanceof VSController) $controller->finalize();
         }
-        
+
         if (!defined('VS_INSTALL') && !empty($moduleName) && !empty($functionName)) {
             // Translate module name if this request is in virutal app
             $moduleName = VSVirtual::getInstance()->translateView($moduleName, $functionName);
