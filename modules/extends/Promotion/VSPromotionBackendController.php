@@ -35,6 +35,30 @@ class VSPromotionBackendController extends VSControllerBackend
         $this->modelCouponCode = VSModel::getInstance()->load($this->model, 'CouponCode/');
     }
 
+    public function search()
+    {
+        $title = $this->request->get('title');
+        // Other filters
+        $extra = array(
+            'from'   => $this->request->get('from'),
+            'to'     => $this->request->get('to')
+        );
+
+        try {
+            $promotions = $this->model->search($title, array(), $extra);
+            $paging = $this->model->getPagingElements();
+
+            $this->view->render('promotion/index', array(
+                'promotions'      => $promotions,
+                'paging'    => $paging,
+                'getParams' => array('title=' . $title,'from=' . $extra['from'], 'to=' . $extra['to']),
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('promotion');
+        }
+    }
+
     /**
      * Remove object action.
      */
@@ -66,7 +90,7 @@ class VSPromotionBackendController extends VSControllerBackend
     public function index()
     {
         $this->view->make(array(
-            'list'   => $this->model->getAll(),
+            'promotions'   => $this->model->getAll(),
         ));
     }
 
@@ -91,7 +115,12 @@ class VSPromotionBackendController extends VSControllerBackend
 
         try {
             $promotion   = $this->model->getItem($id);
-            $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->couponCode()->products()));
+            // Get product images if type is coupon codes
+            $productImgs = array();
+            if($promotion->getType() == VSPromotionType::COUPON_CODE) {
+                $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->couponCode()->products()));
+            }
+
 
             $this->view->renderWithFile('Promotion/form', array(
                 'promotion'   => $promotion,
@@ -160,7 +189,7 @@ class VSPromotionBackendController extends VSControllerBackend
 
         if (!empty($errors)) {
             $this->setErrors($errors);
-            $this->view->render('Promotion/form', array(
+            $this->view->renderWithFile('Promotion/form', array(
                 'data' => $this->model->parseEntity($data),
             ));
         }

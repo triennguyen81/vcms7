@@ -14,6 +14,7 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
+            {% include 'partials/paging.tpl' %}
             <table class="table table-hover table-striped">
                 <tr>
                     <th>ID</th>
@@ -64,6 +65,7 @@
                 </tr>
                 {% endfor %}
             </table>
+            {% include 'partials/paging.tpl' %}
         </div>
         <!-- /.box-body -->
     </div>

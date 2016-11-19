@@ -7,14 +7,14 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang promotion_list = 'Danh sách chương trình' %}</h3>
             <div class="pull-right">
-                <a href="{{ MODULE_URL }}create{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
+                <a href="{{ MODULE_URL }}create{{ REQUEST.get('page')?'&page=' ~ REQUEST.get('page') }}" class="btn btn-info">
                     {% lang promotion_btn_create = "Thêm mới" %}
                 </a>
             </div>
         </div>
         <!-- /.box-header -->
         <div class="box-body table-responsive no-padding">
-            <div id="datepicker" class="pull-right col-md-10">
+            <div class="picker-container pull-right col-md-10">
                 {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
                     <div class="col-md-4">
                         <input id="search_title" name="search_title" type="text" class="form-control"
@@ -92,7 +92,8 @@
                         <th style="width: 40px">{% lang promotion_delete = 'Xoá' %}</th>
                     </tr>
                 </thead>
-                {% for key, row in list %}
+                {% set promotionTypes = constant("VSPromotionType::TYPE") %}
+                {% for key, row in promotions %}
                     <tr>
                         <td>
                             <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
@@ -111,7 +112,7 @@
 
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_type_promotion', 1) %}
                             <td>
-                                    {{ type[row.getType] }}
+                                    {{ LANG.t('promotion_type_'~row.getType,promotionTypes[row.getType]) }}
                             </td>
                         {% endif %}
                             <td>
@@ -156,7 +157,7 @@ jQuery(function ($) {
         $("#sticker").sticky({topSpacing: 60, zIndex: 999});
 
         /*$('.btn-multi').click(function(e) {
-            e.prpromotionDefault();
+            e.promotionDefault();
 
             var frm = $('#form_multi_update_articles');
             var url = '{{ MODULE_URL }}MultiUpdate';
@@ -166,11 +167,10 @@ jQuery(function ($) {
 
         $('.btn-search').click(function(){
             var sTitle = $('#search_title').val();
-            var sAuthor = $('#search_author').val();
             var sFrom = $('#search_from').val();
             var sTo = $('#search_to').val();
 
-            var url = '{{ MODULE_URL }}search&title='+sTitle+'&author='+sAuthor+'&from='+sFrom+'&to='+sTo;
+            var url = '{{ MODULE_URL }}search&title='+sTitle+'&from='+sFrom+'&to='+sTo;
             $(location).attr('href',url);
         });
     });

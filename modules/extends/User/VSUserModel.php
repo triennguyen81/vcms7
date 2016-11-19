@@ -113,16 +113,15 @@ class VSUserModel extends VSModelBackend
 
     public function getAll()
     {
-        $list = $this->get(array(), array(), 'LIMIT 0,10');
-        $data = array();
-        foreach ($list as $k => $v) {
-            $item   = clone $this->_entity->init($v);
-            $data[] = $item;
+        $elms = array();
+        $elms['pagesize'] = VSSetting::s('user_default_pagesize',25);
+        $elms['order'] = $this->_primaryKey." DESC";
 
-            $this->_items[$v[$this->_primaryKey]] = $item;
-        }
+        $data = $this->getPaging($elms);
 
-        return $data;
+        $users = $this->parseEntities($data);
+
+        return $users;
     }
 
     public function checkExistEmail($email = '', $except = '')
@@ -151,7 +150,7 @@ class VSUserModel extends VSModelBackend
         $data = $this->get(array(), $where);
 
         if (empty($data)) {
-            throw new VSException("There is no user or user with specified email is inactive");
+            throw new VSException("There is no user or user with specified email is inactive",'user_no_email');
         }
 
         $user                         = $this->parseEntity(current($data));

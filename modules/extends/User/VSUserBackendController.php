@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSUserBackendController
+ * @category Module
+ * @package User
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSUserBackendController extends VSControllerBackend
@@ -309,7 +314,7 @@ class VSUserBackendController extends VSControllerBackend
         }else{
             $postData['users_password']=VSPassword::hash($postData['users_password']);
         }
-        if ($user) {            
+        if ($user) {
 
             try {
 

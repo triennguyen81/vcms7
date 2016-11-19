@@ -50,7 +50,9 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
 
         // Table schema
         $this->_installerData->setVersion("1.0")
-        //table user
+        /**
+         * User table
+         */
             ->addTable('users')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('first_name')->setVarchar(20)->notNull()->addComment('Tên thành viên')
                 ->addColumn('last_name')->setVarchar(40)->notNull()->addComment('Họ')
@@ -63,6 +65,15 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex(array('first_name','last_name'))->fullText()
                 ->addIndex('email')->unique()
+        /**
+         * Reset password table data.
+         */
+            ->addTable('user_password_resets')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Id người dùng")
+                ->addColumn('token')->setVarchar(64)->notNull()->addComment('Token')
+                ->addCreatedAt()
+                ->addIndex('token')
+                ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         /**
          * Group table
          */

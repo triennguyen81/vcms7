@@ -42,6 +42,44 @@ class VSUserPublicController extends VSControllerPublic
         return $user;
     }
 
+    /**
+     * Forgot password process.
+     */
+    public function postForgotPassword() {
+        $data = $this->request->post();
+
+        try {
+            if (!VSCaptcha::verify($data['captcha'])) {
+                throw new VSException("Mã bảo mật bạn nhập không đúng",'error_wrong_captcha');
+            }
+
+            $user = $this->getByEmail($data['email']);
+            $mail = VSMail::getInstance();
+            $mail->setTo($user->getEmail(), $user->getName());
+            $mail->setSubject($this->lang->t('user_forgot_password_email_title',"Quên mật khẩu"));
+            $mail->setMessage($this->view->render('user/forgotpassword.email', array(
+                'user' => $user
+            ), false));
+            $mail->send();
+
+            $this->view->render('user/forgotpassword.success');
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('user/forgotpassword');
+        }
+    }
+
+    /**
+     * Forgot password form.
+     */
+    public function forgotPassword() {
+        $this->view->make();
+    }
+
+    /**
+     * Change password process.
+     */
     public function postPassword()
     {
         $this->__checkLogin();
@@ -84,6 +122,9 @@ class VSUserPublicController extends VSControllerPublic
         VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
     }
 
+    /**
+     * Change password form.
+     */
     public function password()
     {
         $userLoggedIn = $this->__checkLogin();
@@ -196,6 +237,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         $postData['password'] = VSPassword::hash($postData['password']);
+        $postData['status'] = 1;
         foreach ($postData as $k => $v) {
             $data[$this->model->getFieldPrefix() . $k] = $v;
         }
@@ -283,6 +325,7 @@ class VSUserPublicController extends VSControllerPublic
                     'users_first_name' => $profile['given_name'],
                     'users_last_name'  => $profile['family_name'],
                     'users_gender'     => $gender,
+                    'users_status'     => 1
                 );
                 $userId = $this->model->add($data);
             } else {
@@ -325,6 +368,7 @@ class VSUserPublicController extends VSControllerPublic
                     'users_first_name' => $profile['first_name'],
                     'users_last_name'  => $profile['last_name'],
                     'users_gender'     => $gender,
+                    'users_status'     => 1
                 );
 
                 $userId = $this->model->add($data);

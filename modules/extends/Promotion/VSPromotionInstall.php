@@ -56,6 +56,8 @@ class VSPromotionInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('value_type')->setTinyInt(1)->addComment("Hình thức giảm giá") // Percent or direct value
                 ->addColumn('value')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment('Giá trị khuyến mãi')
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex('title')->fulltext()
+                ->addIndex(array('start','end'))
             /**
              * Promotion coupon code table.
              */

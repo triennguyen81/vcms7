@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSArticleModel
+ * @category Module
+ * @package Article
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSArticleModel extends VSModelBackend

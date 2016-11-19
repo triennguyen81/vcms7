@@ -178,7 +178,8 @@ class VSControllerBackend extends VSController
         $moduleName  = VSModule::parse($callerClass);
 
         $items = $this->model->getAll();
-        $this->view->render($moduleName . "/index", array('items' => $items));
+        $paging = $this->model->getPagingElements();
+        $this->view->render($moduleName . "/index", array('items' => $items,'paging' => $paging));
     }
 
     public function postUpdateField($model = '')

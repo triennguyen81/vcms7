@@ -75,4 +75,79 @@ class VSPromotionModel extends VSModelBackend
 
         return $promotionId;
     }
+
+    public function search($title = "", $columns = array(), $extra = array())
+    {
+        // If title is not empty, using fulltext search for title
+        if (empty($title) && empty($extra['from']) && empty($extra['to'])) {
+            throw new VSException(
+                "Bạn không có lựa chọn nào, hệ thống hiển thị tất cả khuyến mãi",
+                'promotion_filter_empty'
+            );
+        }
+        // Check keyword length
+        if(!empty($title)) {
+            $cleanKeyword = VSString::unicodeAlphaNumeric($title);
+            $noSpace      = VSString::replace($cleanKeyword," ");
+            if (strlen($noSpace) < 3) {
+                throw new VSException(
+                    'Từ khoá tìm kiếm phải có ít nhất 3 ký tự không bao gồm khoảng trắng và các ký tự đặc biệt',
+                    'search_keyword_length_error'
+                );
+            }
+        }
+
+        // Converting datetime input value
+        if (isset($extra['from'])) {
+            $from = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['from'] . ' 00:00:00');
+        }
+
+        if (isset($extra['to'])) {
+            $to = VSDatetime::getDateTimeString(
+                VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $extra['to'] . ' 24:00:00');
+        }
+
+        $sql = "SELECT * FROM " . $this->_tableName;
+        $conditions = array();
+
+        if(!empty($title)) {
+            $conditions[] = "(MATCH(".$this->_fieldPrefix."title) AGAINST(".$this->doQuote($cleanKeyword)." IN NATURAL LANGUAGE MODE))";
+        }
+
+        $timeConditions = array();
+        // Build condition if user input from
+        if (!empty($extra['from'])) {
+            $timeConditions[] = "(".$this->_fieldPrefix."start>=".$this->doQuote($from).
+                " AND ".$this->_fieldPrefix."start<=".$this->doQuote($to).")";
+        }
+        // Build condition if user input to
+        if (!empty($extra['to'])) {
+            $timeConditions[] = "(".$this->_fieldPrefix."end>=".$this->doQuote($from).
+                " AND ".$this->_fieldPrefix."end<=".$this->doQuote($to).")";
+        }
+
+        // And if user input both
+        if(!empty($extra['from']) && !empty($extra['to'])) {
+            $timeConditions[] = "(".$this->_fieldPrefix."start<=".$this->doQuote($from).
+                " AND ".$this->_fieldPrefix."end>=".$this->doQuote($to).")";
+        }
+
+        if(!empty($timeConditions)) $conditions[] = "(".VSString::implode(" OR ",$timeConditions).")";
+
+        $sql .= " WHERE ".VSString::implode(" AND ",$conditions);
+        $sql .= " ORDER BY ".$this->_fieldPrefix."end,".$this->_primaryKey." DESC ";
+
+        $data = $this->getPagingByCustomSQL($sql);
+        if(empty($data)) {
+            throw new VSException(
+                "Không có kết quả nào được tìm thấy với thông số bạn cần truy xuất",
+                'search_result_empty'
+            );
+        }
+
+        $promotions = $this->parseEntities($data);
+
+        return $promotions;
+    }
 }
