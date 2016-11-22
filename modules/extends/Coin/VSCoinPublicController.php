@@ -41,6 +41,10 @@ class VSCoinPublicController extends VSControllerPublic {
             $user = $this->__checkLogin(VSRequest::referrer());
             $coinAccount = $this->model->getByUser($user);
 
+            if($coinAccount->getStatus() == 0) {
+                throw new VSException("Tài khoản điểm của bạn đang bị khoá, không thể sử dụng khi đặt hàng",'coin_use_account_disabled');
+            }
+
             if($usingAmount > $coinAccount->getAmount()) {
                 throw new VSException("Bạn đang sử dụng Sapa Xu quá giới hạn đang có!",'coin_over_use');
             }
@@ -97,9 +101,18 @@ class VSCoinPublicController extends VSControllerPublic {
         ));
     }
 
+    /**
+     * Coin account information.
+     */
     public function account() {
         $user = $this->__checkLogin("coin/account");
-        $account = $this->model->getByUser($user);
+
+        try {
+            $account = $this->model->getByUser($user);
+        }
+        catch(VSException $e) {
+            $account = $this->model->addAccount($user);
+        }
 
         $this->view->make(array(
             'user' => $user,
