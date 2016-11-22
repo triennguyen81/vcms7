@@ -49,11 +49,17 @@ class VSCoinInstall extends VSInstaller implements VSInstallerInterface
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
                 ->addIndex('user_id')->unique()
                 ->addForeignKey('user_id','id','users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            /**
+             * Table log coin using for each order of users
+             */
             ->addTable('coin_usings')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Tài khoản người dùng")
                 ->addColumn('order_id')->setInt(11)->unsigned()->addComment("Đơn hàng giao dịch")
                 ->addColumn('amount')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số coin đang sử dụng trong giao dịch")
                 ->addIndex(array('user_id','order_id'))->unique()
+            /**
+             * User's coin account history
+             */
             ->addTable('coin_logs')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Tài khoản người dùng")
                 ->addColumn('order_id')->setInt(11)->unsigned()->addComment("Đơn hàng giao dịch")

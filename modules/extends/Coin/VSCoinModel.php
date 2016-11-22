@@ -74,28 +74,35 @@ class VSCoinModel extends VSModelBackend {
       * @param  VSUserEntity  $user
       */
      public function addByOrder(VSOrderEntity $order, VSUserEntity $user) {
-         // If coin has been already added, ignore process
-         if($this->__modelLog->hasOrder($order)) return $account;
-
-         // Calculate coin amount
-         $coinAmount = intval($order->getTotal()/$this->__valueToCoin);
-         // First creating user account
-         $account = $this->addAccount($user);
-         if(empty($account)) {
-             $account = $this->getByUser($user);
-         }
-
          // Starting transaction
          $this->start();
          parent::setNoCommit();
 
+         // Get user account
+         try {
+             $account = $this->getByUser($user);
+         }
+         catch(VSException $e) {
+             // If there is no account of this user, creating it
+             $account = $this->addAccount($user);
+         }
+
+         // If coin has been already added, ignore process
+         // Just in case admin keep changing status
+         if($this->__modelLog->hasOrder($order)) {
+             return $account;
+         }
+
+         // Calculate coin amount
+         $coinAmount = intval($order->getTotal()/$this->__valueToCoin);
+
          // Update coin account
          $account->addAmount($coinAmount);
          parent::edit($account->getId(),$account->getMappingData());
-         // Get coin using
+         // Get coin using of order
          $modelCoinUsing = VSModel::getInstance()->load($this,"CoinUsing");
          $coinUsing = $modelCoinUsing->getByOrderId($order->getId());
-         $this->__modelLog->addByOrder($order,$user,$account,$coinAmount,$coinUsing->getAmount());
+         if(!empty($coinUsing)) $this->__modelLog->addByOrder($order,$user,$account,$coinAmount,$coinUsing->getAmount());
 
          $this->end();
 
@@ -128,19 +135,29 @@ class VSCoinModel extends VSModelBackend {
          $this->__coinToValue = VSSetting::s('coin_to_value','5');
      }
 
-     public function getAll($active = false)
+     public function getAll($loadUsers = false)
      {
          $elements = array();
-
          $data     = $this->getPaging($elements);
-         $items = array();
-         foreach ($data as $k => $v) {
-             $item                     = clone $this->_entity->init($v);
-             $items[$item->getId()] = $item;
+
+         $coinAccounts = array();
+         $userIds = array();
+         foreach($data as $row) {
+             $coinAccount = $this->parseEntity($row);
+             $coinAccounts[$coinAccount->getId()] = $coinAccount;
+             $userIds[$coinAccount->getId()] = $coinAccount->getUserId();
          }
 
-         $this->_items = array_merge($items, $this->_items);
+         // Load users for coin acounts
+         if($loadUsers) {
+             $modelUser = VSModel::getInstance()->load("User");
+             $users = $modelUser->getByIds($userIds);
 
-         return $items;
+             foreach($userIds as $coinAccountId => $userId) {
+                 $coinAccounts[$coinAccountId]->addParent($users[$userId]);
+             }
+         }
+
+         return $coinAccounts;
      }
 }
