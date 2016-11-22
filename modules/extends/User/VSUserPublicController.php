@@ -43,30 +43,164 @@ class VSUserPublicController extends VSControllerPublic
     }
 
     /**
+     * Process password change.
+     */
+    public function postChangePassword() {
+        $postData = $this->request->post();
+        $user = null;
+        $errors = array();
+
+        try {
+            // Get user
+            $userId = VSSession::get('change_password_user_id');
+            $user = $this->model->getItem($userId);
+        }
+        catch(VSException $e) {
+            $errors[] = $e->message();
+        }
+
+        // Compile validation rules
+        $valid = array(
+            'password'         => 'required|min_len,6',
+            'confirm_password' => 'equalsfield,password',
+        );
+
+        $postData = $this->validate->run($postData, $valid);
+        $errors   = $this->validate->getErrors($this);
+
+        if(empty($errors)) {
+            try {
+                $data[$this->model->getFieldPrefix() . 'password'] = VSPassword::hash($postData['password']);
+
+                $userId = $this->model->edit($user->getId(), $data);
+
+                $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
+                $this->model->createLoggedInSession($user->getId());
+                VSRedirect::to("user");
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+            $this->setErrors($errors);
+            $this->view->render('user/password.change',array('user' => $user));
+        }
+    }
+
+    /**
+     * Change password form.
+     */
+    public function changePassword() {
+        // Get user id
+        $userId = VSSession::get('change_password_user_id');
+        $user = null;
+
+        try {
+            // Get user
+            $user = $this->model->getItem($userId);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+        // Render change password form
+        $this->view->render('user/password.change',array(
+            'user' => $user,
+        ));
+    }
+
+    public function postResetPassword() {
+        $data = $this->request->post();
+        // Verify captcha
+        if (!VSCaptcha::verify($data['captcha'])) {
+            $this->setErrors($this->lang->t('error_wrong_captcha',"Mã bảo mật bạn nhập không đúng"));
+            VSRedirect::to("user/resetpassword");
+        }
+
+        $token = $this->request->post('token');
+        $email = $this->request->post('email');
+        VSRedirect::to("user/resetpassword/".$token."/".$email);
+    }
+
+    public function resetPassword() {
+        $token = $this->request->vs(2);
+        // If token is empty, redirect to pre-reset password form
+        if(empty($token)) {
+            $this->view->render('user/password.reset');
+            return;
+        }
+
+        try {
+            $email = $this->request->vs(3);
+            $modelPasswordReset = VSModel::getInstance()->load($this->model,"PasswordReset");
+            $resetEntity = $modelPasswordReset->getByEmail($email);
+
+            if($resetEntity->getToken() != $token) {
+                throw new VSException("Mã xác thực không đúng",'user_reset_password_wrong_token');
+            }
+
+            VSSession::set('change_password_user_id',$resetEntity->getUserId());
+            VSRedirect::to('user/changepassword');
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            $this->view->render('user/password.reset');
+        }
+    }
+
+    /**
      * Forgot password process.
      */
     public function postForgotPassword() {
         $data = $this->request->post();
 
         try {
+            // Verify captcha
             if (!VSCaptcha::verify($data['captcha'])) {
                 throw new VSException("Mã bảo mật bạn nhập không đúng",'error_wrong_captcha');
             }
+            // Validate email
+            $valid = $this->validate->run($this->request->post(), array(
+                'email' => 'required|valid_email',
+            ));
 
-            $user = $this->getByEmail($data['email']);
+            if ($valid === false) {
+                $this->setErrors($this->validate->getErrors($this));
+                VSRedirect::to('user/forgotpassword');
+            }
+            // Create token
+            $token = VSString::random(64);
+            $user = $this->model->getByEmail($data['email']);
+
+            $resetData = array(
+                'user_password_resets_user_id' => $user->getId(),
+                'user_password_resets_email' => $user->getEmail(),
+                'user_password_resets_token' => $token
+            );
+
+            $modelPasswordReset = VSModel::getInstance()->load($this->model,"PasswordReset");
+            $modelPasswordReset->add($resetData);
+
             $mail = VSMail::getInstance();
             $mail->setTo($user->getEmail(), $user->getName());
-            $mail->setSubject($this->lang->t('user_forgot_password_email_title',"Quên mật khẩu"));
-            $mail->setMessage($this->view->render('user/forgotpassword.email', array(
-                'user' => $user
+            $mail->setSubject(
+                $this->lang->t('user_forgot_password_email_title',"Phục hồi mật khẩu").
+                " - ".VSSetting::s('global_website_name',"Viet Solution")
+            );
+            $mail->setMessage($this->view->render('user/password.forgot.email', array(
+                'user' => $user,
+                'token' => $token
             ), false));
             $mail->send();
 
-            $this->view->render('user/forgotpassword.success');
+            $this->view->render('user/password.forgot.success',array(
+                'user' => $user
+            ));
         }
         catch(VSException $e) {
             $this->setErrors($e->message());
-            $this->view->render('user/forgotpassword');
+            VSRedirect::to('user/forgotpassword');
         }
     }
 
@@ -74,7 +208,7 @@ class VSUserPublicController extends VSControllerPublic
      * Forgot password form.
      */
     public function forgotPassword() {
-        $this->view->make();
+        $this->view->render('user/password.forgot');
     }
 
     /**

@@ -14,7 +14,7 @@ class VSDatetime extends DateTime
     private static $__dto = null;
 
     public static function create($time="now",$timeZone=null) {
-        return new self();
+        return new self($time,$timeZone);
     }
 
     public static function lang() {
@@ -147,7 +147,7 @@ class VSDatetime extends DateTime
         try {
             $dt = self::createFromFormat("Y-m-d H:i:s",$dateString);
             $timestamp = $dt->getTimeStamp();
-            if(empty($timestamp)) return '';
+            if(empty($timestamp) || $timestamp < 0) return '';
         }
         catch(Exception $e) {
             return '';

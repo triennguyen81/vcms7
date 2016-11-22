@@ -662,7 +662,7 @@ class VSProductModel extends VSModelBackend
             $countSql    = 'SELECT COUNT(' . $this->_primaryKey . ') as total FROM ';
             $searchSql   = '`' . $this->_tableName . '` ' .
             'WHERE ' . $this->_fieldPrefix . 'lang = ? ' .
-            'AND (MATCH (' . $this->_fieldPrefix . 'title) ' .
+            'AND (MATCH (' . $this->_fieldPrefix . 'title,'.$this->_fieldPrefix.'sku) ' .
             'AGAINST(? IN NATURAL LANGUAGE MODE) ' .
             'OR ' . $this->_fieldPrefix . 'title LIKE ? ' .
             'OR ' . $this->_fieldPrefix . 'intro LIKE ? ' .

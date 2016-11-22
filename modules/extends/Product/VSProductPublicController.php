@@ -273,18 +273,22 @@ class VSProductPublicController extends VSControllerPublic
         VSRedirect::to($this->request->referrer());
     }
 
-    public function search()
-    {
-        $this->doSearch($this->request->get());
-    }
-
     public function postSearch()
     {
-        $this->doSearch($this->request->post());
+        $params = $this->request->post();
+
+        // Filter parameter with empty value
+        foreach($params as $k => $v) {
+            if(empty($v)) unset($params[$k]);
+        }
+
+        VSRedirect::to('product/search?'.VSUrl::parametersToString($params));
     }
 
-    public function doSearch($params = array())
+    public function search()
     {
+        $params = VSArray::removeKeys($this->request->get(),array('vs','page'));
+
         try {
             // Filter parameter with empty value
             foreach($params as $k => $v) {
@@ -292,9 +296,10 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             if(empty($params)) {
-                throw new VSEXception("Không có giá trị tìm kiếm nào được yêu cầu",'product_search_empty_parameter');
+                throw new VSException("Không có giá trị tìm kiếm nào được yêu cầu",'product_search_empty_parameter');
             }
 
+            $title = "";
             if(isset($params['keyword'])) {
                 if(VSString::length($params['keyword']) < 3) {
                     throw new VSException("Bạn phải nhập vào ít nhất 4 ký tự để tìm kiếm",'product_search_short_title');
@@ -313,23 +318,24 @@ class VSProductPublicController extends VSControllerPublic
 
                 $params['visibility'] = array(VSProductVisibility::SEARCH,VSProductVisibility::CATALOG_SEARCH);
                 $params['sort'] = array('updated_at' => 'DESC');
-                
+
                 $products = $this->model->getAll($params);
             }
 
+            $totalRows = $this->model->getTotalRows();
             $productImgs = $this->modelFile->getRepresentative('Product', array_keys($products));
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
         $this->view->setTitleTag($this->lang->t($this->request->vs(0) . "_search_page_title_tag", 'Tìm sản phẩm'));
-        $this->view->addGlobal('productSearchKeyword', $title);
         $this->view->addNav($this->lang->t('product_search_page_title_tag', 'Tìm sản phẩm'));
         $this->view->addNav($title);
         $this->view->render('Product/search', array(
             'products'      => $products,
             'productImgs'  => $productImgs,
-            'successFilterMsg' => sprintf($this->lang->t('product_filter_success_msg', 'Có %d sản phẩm phù hợp với từ khóa [%s]'), count($products), $title),
+            'keyword'   => $title,
+            'totalRows' => $totalRows
         ));
     }
 

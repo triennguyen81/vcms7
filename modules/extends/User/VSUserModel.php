@@ -166,7 +166,7 @@ class VSUserModel extends VSModelBackend
     public function login($data = array()) {
         try {
             // Get user by email
-            $user = $this->model->getByEmail($data['email']);
+            $user = $this->getByEmail($data['email']);
         }
         catch(VSException $e) {
             throw new VSException(

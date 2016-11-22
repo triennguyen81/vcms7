@@ -322,11 +322,14 @@ class VSProductPublicModel extends VSModelPublic
         if(!empty($filters['special_price'])) {
             $condition[] = "p.".$this->_fieldPrefix."special_price > 0 ".
                 "AND p.".$this->_fieldPrefix."special_from < NOW() ".
-                "AND p.".$this->_fieldPrefix."special_to > NOW() ";
+                "AND (p.".$this->_fieldPrefix."special_to='00-00-0000 00:00:00' ".
+                "OR p.".$this->_fieldPrefix."special_to > NOW())";
             unset($filters['special_price']);
         }
 
-        $condition[] = "p.".$this->_fieldPrefix."virtual=".$this->doQuote(VSRequest::vs(0));
+        if(!empty(VSRequest::vs(0)) && $this->_entity->hasField('virtual')) {
+            $condition[] = "p.".$this->_fieldPrefix."virtual=".$this->doQuote(VSRequest::vs(0));
+        }
 
         // Assign sort
         $sort = array();

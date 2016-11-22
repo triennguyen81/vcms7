@@ -37,6 +37,22 @@ class VSArray
     }
 
     /**
+     * Shift an element off the beginning of array.
+     * Same as php array_shift but don't reset they key.
+     * @param  array $array
+     * @return mixed       - Returns the shifted value, or NULL if array is empty or is not an array.
+     * @see http://php.net/manual/en/function.array-shift.php
+     */
+    public static function shift(&$array = array()) {
+        if(empty($array) || !is_array($array)) return null;
+
+        foreach($array as $key => $value) {
+            unset($array[$key]);
+            return $value;
+        }
+    }
+
+    /**
      * Remove elements of array by specific keys.
      * @param  array $array
      * @param  array  $keys - List of keys to remove.
@@ -80,7 +96,7 @@ class VSArray
 
     public static function removeNull($array = array(), $recursive = false) {
         if(!is_array($array)) return $array;
-        
+
         foreach($array as $key => $element) {
             if($recursive && is_array($element)) $element = self::removeNull($element,$recursive);
             if(empty($element)) unset($array[$key]);

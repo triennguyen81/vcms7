@@ -515,7 +515,7 @@ class VSString implements VSInterfaceLibrary
         return $str;
     }
 
-    public function random($length = 10)
+    public static function random($length = 10)
     {
         $key  = '';
         $keys = array_merge(range(0, 9), range('a', 'z'));

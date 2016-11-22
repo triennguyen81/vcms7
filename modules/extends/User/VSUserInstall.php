@@ -66,15 +66,6 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex(array('first_name','last_name'))->fullText()
                 ->addIndex('email')->unique()
         /**
-         * Reset password table data.
-         */
-            ->addTable('user_password_resets')->setPrimaryKey('id')->setInt(11)->unsigned()
-                ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Id người dùng")
-                ->addColumn('token')->setVarchar(64)->notNull()->addComment('Token')
-                ->addCreatedAt()
-                ->addIndex('token')
-                ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-        /**
          * Group table
          */
             ->addTable('user_groups')->setPrimaryKey('id')->setSmallInt(5)->unsigned()
@@ -91,6 +82,17 @@ class VSUserInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex(array('user_id', 'group_id'))->unique()
                 ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('group_id', 'id', 'user_groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->setVersion("1.1")
+            /**
+             * Reset password table data.
+             */
+            ->addTable('user_password_resets')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Id người dùng")
+                ->addColumn('email')->setVarchar(100)->notNull()->addComment('Email')
+                ->addColumn('token')->setVarchar(64)->notNull()->addComment('Token')
+                ->addCreatedAt()
+                ->addIndex(array('email','token'))
+                ->addForeignKey('user_id', 'id', 'users')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
 
         parent::_init();
