@@ -36,7 +36,10 @@ class VSUserPublicController extends VSControllerPublic
     private function __checkLogin()
     {
         if (!$user = $this->model->getLoggedIn()) {
-            VSRedirect::to('/');
+            // Login return URL
+            VSSession::set('login_return',$this->request->vs());
+            $this->setErrors($this->lang->t('user_must_login',"Bạn phải đăng nhập để thực hiện chức năng yêu cầu"));
+            VSRedirect::to('user/login');
         }
 
         return $user;
@@ -136,7 +139,7 @@ class VSUserPublicController extends VSControllerPublic
             $modelPasswordReset = VSModel::getInstance()->load($this->model,"PasswordReset");
             $resetEntity = $modelPasswordReset->getByEmail($email);
 
-            if($resetEntity->getToken() != $token) {
+            if(!VSPassword::verify($token,$resetEntity->getToken())) {
                 throw new VSException("Mã xác thực không đúng",'user_reset_password_wrong_token');
             }
 
@@ -176,7 +179,7 @@ class VSUserPublicController extends VSControllerPublic
             $resetData = array(
                 'user_password_resets_user_id' => $user->getId(),
                 'user_password_resets_email' => $user->getEmail(),
-                'user_password_resets_token' => $token
+                'user_password_resets_token' => VSPassword::hash($token)
             );
 
             $modelPasswordReset = VSModel::getInstance()->load($this->model,"PasswordReset");
@@ -273,8 +276,17 @@ class VSUserPublicController extends VSControllerPublic
         ));
     }
 
+    /**
+     * Login form.
+     */
     public function login()
     {
+        // If user already login, redirect to user control panel
+        $user = $this->model->getLoggedIn();
+        if($user instanceof VSUserEntity) {
+            VSRedirect::to('user');
+        }
+
         // Login return URL
         $loginReturnURL = VSSession::get('login_return');
 

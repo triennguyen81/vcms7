@@ -19,7 +19,9 @@ class VSCod extends VSPaymentGateway implements VSGatewayInterface {
         );
 
         $controller->model->edit($order->getId(),$data);
-
+        $order->setPaymentType(VSPaymentType::COD);
+        $order->setStatus(VSOrderStatus::PENDING_COD);
+        
         return $order;
     }
 
