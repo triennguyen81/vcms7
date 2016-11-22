@@ -121,6 +121,7 @@ class VSPromotionBackendController extends VSControllerBackend
             $this->view->renderWithFile('Promotion/form', array(
                 'promotion'   => $promotion,
                 'productImgs' => $productImgs,
+                'listFiles'  => VSFile::getInstance()->getDataByListIds('promotion', $id),
             ), $id);
         } catch (VSException $e) {
             $this->setErrors($e->message());

@@ -62,7 +62,7 @@ class VSPromotionPublicController extends VSControllerPublic
     public function index() {
 
         $promotions=$this->model->getAll();
-        $promotionImgs = $this->modelFile->getRepresentative('article', array_keys($promotions));
+        $promotionImgs = $this->modelFile->getRepresentative('promotion', array_keys($promotions));
 
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Bài viết'));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Bài viết'));
@@ -77,34 +77,13 @@ class VSPromotionPublicController extends VSControllerPublic
 
     public function detail(){
         $id = intval($this->request->vs(2));
+
         try {
             // Getting item to view detail
-            $data            = $this->model->getItem($id);
-            $promotion      = array($data->getId());
-            $listCategories  = $data->getParents();
-            $articleCategory = array();
-
-            if (!empty($listCategories)) {
-                $articleCategory = reset($listCategories);
-            }
-
-            // Getting related article
-            if (VSSetting::s(VSRequest::vs(0) . '_public_show_related', 1)) {
-                // $limit = VSSetting::s(VSRequest::vs(0) . '_public_related_limit', 6);
-
-                // if ($articleCategory) {
-                //     $relatedArticles = $this->model->getSameCategory($id, false, $limit);
-                // } else {
-                //     $relatedArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))->getRecent($limit);
-                // }
-
-                // $articleIds = array_merge(array_keys($relatedArticles), $articleIds);
-
-                // $this->view->addGlobal('relatedArticles', $relatedArticles);
-            }
+            $promotion            = $this->model->getItem($id);
 
             $arrData = array(
-                'data' => $data,
+                'promotion' => $promotion,
             );
 
             $arrData['listFiles']        = $this->modelFile->getRepresentative('article', $articleIds);
