@@ -23,6 +23,12 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
     protected $_tableLog = TABLE_PREFIX."promotion_coupon_code_logs";
     protected $_logPrefix = "promotion_coupon_code_logs_";
 
+    protected $_tableProduct = TABLE_PREFIX . 'products';
+    protected $_productPrefix = 'products_';
+
+    protected $_tableUser = TABLE_PREFIX . 'users';
+    protected $_userPrefix = 'users_';
+    
     public function __construct()
     {
         parent::__construct();
@@ -179,5 +185,59 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
             $this->_items[$item->getId()] = $codes[$item->getId()] = $item;
         }
         return $codes;
+    }
+    public function loadForPromotion(VSPromotionEntity $promotion) {
+        if($promotion->getType() != VSPromotionType::COUPON_CODE) return;
+
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix."promotion_id" => $promotion->getId()
+        ));
+
+        $couponCode = $this->parseEntity(current($data));
+        $promotion->setCouponCode($couponCode);
+        $this->loadProducts($couponCode);
+
+        if($couponCode->getType()==VSPromotionCouponCodeType::ONCE) {
+            $this->loadUsers($couponCode);
+        }
+    }
+    /**
+     * Load products for a coupon code.
+     * @param  VSPromotionCouponCodeEntity $couponCode
+     */
+    public function loadUsers(VSPromotionCouponCodeEntity $couponCode) {
+        $sql = "SELECT u.* FROM ".$this->_tableUser." u ".
+            "LEFT JOIN ".$this->_tableObject." cco ".
+            "ON u.".$this->_userPrefix."id=cco.".$this->_objectPrefix."object_id ".
+            "WHERE cco.".$this->_objectPrefix."code_id=? ".
+            "AND cco.".$this->_objectPrefix."object_type=?";
+
+        $data = $this->query($sql,array($couponCode->getId(),'User'));
+
+        $modelUser = VSModel::getInstance()->load("User");
+        foreach($data as $row) {
+            $user = $modelUser->parseEntity($row);
+            $couponCode->addUser($user);
+        }
+    }
+
+    /**
+     * Load products for a coupon code.
+     * @param  VSPromotionCouponCodeEntity $couponCode
+     */
+    public function loadProducts(VSPromotionCouponCodeEntity $couponCode) {
+        $sql = "SELECT p.* FROM ".$this->_tableProduct." p ".
+            "LEFT JOIN ".$this->_tableObject." cco ".
+            "ON p.".$this->_productPrefix."id=cco.".$this->_objectPrefix."object_id ".
+            "WHERE cco.".$this->_objectPrefix."code_id=? ".
+            "AND cco.".$this->_objectPrefix."object_type=?";
+
+        $data = $this->query($sql,array($couponCode->getId(),'Product'));
+
+        $modelProduct = VSModel::getInstance()->load("Product");
+        foreach($data as $row) {
+            $product = $modelProduct->parseEntity($row);
+            $couponCode->addProduct($product);
+        }
     }
 }

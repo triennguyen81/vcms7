@@ -82,27 +82,19 @@ class VSPromotionPublicController extends VSControllerPublic
             // Getting item to view detail
             $promotion            = $this->model->getItem($id);
 
-            $arrData = array(
-                'promotion' => $promotion,
-            );
-
-            $arrData['listFiles']        = $this->modelFile->getRepresentative('article', $articleIds);
-            $arrData['listArticleFiles'] = $this->modelFile->getDataByListIds('article', $data->getId());
-
             // Setting title & title tag
-            $this->view->setTitle($data->getTitle());
-            $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
-            // $this->view->setMetaDescription($category->getDescription());
-            // $this->view->setMetaKeyword($category->getKeyword());
-            if ($articleCategory) {
-                if (!$articleCategory->isRoot()) {
-                    $this->view->addNav($articleCategory->getTitle(), $articleCategory->getItemSlug());
-                }
+            $this->view->setTitle($promotion->getTitle());
+            $this->view->setTitleTag($promotion->getTitleTag() ? $promotion->getTitleTag() : $promotion->getTitle());
+            $this->view->setMetaDescription($promotion->getIntro());
+
+            //get Product promotion
+            $productImgs = array();
+            if($promotion->getType() == VSPromotionType::COUPON_CODE) {
+                $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->couponCode()->products()));
             }
-
-            // $this->view->addNav($data->getTitle(), $data->getItemSlug());
-
-            $this->view->make($arrData);
+            $this->view->make(array(
+                'promotion' => $promotion,
+            ));
         } catch (VSException $e) {
             VSDebug::logError($e->message());
             VSRedirect::to('/');

@@ -50,6 +50,7 @@ class VSPromotionPublicModel extends VSModelPublic {
      {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
+         $this->__modelCouponCode = VSModel::getInstance()->load($this,"CouponCode/");
      }
 
      public function loadForCouponCodes($couponCodes = array()) {
@@ -84,26 +85,11 @@ class VSPromotionPublicModel extends VSModelPublic {
     }
     public function getItem($id = 0, $reload = false)
     {
-        if (isset($this->_items[$id])) {
-            $item = $this->_items[$id];
-            if (empty($item->getParents())) {
-                $this->__addCategories($item);
-            }
-
-            return $this->_items[$id];
+        $promotion = parent::getItem($id,$reload);
+        if($promotion->getType()==VSPromotionType::COUPON_CODE) {
+            $this->__modelCouponCode->loadForPromotion($promotion);
         }
 
-        $item = parent::getItem($id, $reload);
-
-        if (time() < $item->unixTime()) {
-            throw new VSException('Nội dung này không tồn tại', 'article_not_found');
-        }
-
-        if($item->getStatus() == 0)
-            throw new VSException('Nội dung này không tồn tại', 'article_not_found');
-
-        // $this->__addCategories($item);
-
-        return $item;
+        return $promotion;
     }
 }
