@@ -38,11 +38,25 @@ class VSCoinUsingModel extends VSModelBackend {
          return $coinUsing;
      }
 
+     /**
+      * Get coin using for cart.
+      * @param  integer $userId
+      * @return mixed - VSCoinUsingEntity or false.
+      */
      public function getByUserId($userId = 0) {
-         $data = $this->get(array(),array(
-             $this->_fieldPrefix.'user_id' => $userId,
-         ),"ORDER BY ".$this->_fieldPrefix."order_id LIMIT 0,1");
+         if(empty($userId)) {
+             throw new VSException(
+                "Không xác định được thông tin tài khoản của bạn để sử dụng xu",
+                'coin_using_unidentify_user'
+            );
+         }
 
+         $sql = "SELECT * FROM ".$this->_tableName.
+            " WHERE ".$this->_fieldPrefix."user_id=".intval($userId).
+            " AND ".$this->_fieldPrefix."order_id IS NULL".
+            " ORDER BY ".$this->_fieldPrefix."order_id LIMIT 0,1";
+         $data = $this->query($sql);
+         
          if(empty($data)) return false;
 
          $coinUsing = $this->parseEntity(current($data));
