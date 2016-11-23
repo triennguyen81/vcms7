@@ -187,7 +187,7 @@ class VSOrderPublicController extends VSControllerPublic
             if ($couponCode !== false) {
                 $discount = $cart->couponCodeDiscount($couponCode->getId(), $productId);
             }
-            $sellPrice = $item->total($discount);
+            $sellPrice = $item->product()->sellPrice()-$discount;
 
             $orderItems[] = array(
                 'product_id'  => $productId,
