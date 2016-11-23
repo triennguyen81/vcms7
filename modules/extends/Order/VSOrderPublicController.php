@@ -423,7 +423,7 @@ class VSOrderPublicController extends VSControllerPublic
     {
         $this->checkLogin();
         try {
-            $order = $this->model->getLastCheckingOut($this->request->vs(2));
+            $order = $this->model->getLastCheckingOut();
             $items = $this->modelItem->getByOrderId($order->getId());
             $order->addItems($items);
 
