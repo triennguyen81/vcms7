@@ -52,7 +52,7 @@ class VSArticlePublicController extends VSControllerPublic
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
             // Remove root category
             VSArray::shift($categories);
-            $this->model->loadForCategories($categories,$limit);
+            $articles = $this->model->loadForCategories($categories,$limit);
         } else {
             // Getting recent articles
             $articles = $this->model->virtualFilters(array($this->request->vs(0)))

@@ -42,7 +42,7 @@ class VSArticlePublicModel extends VSModelPublic
     /**
      * Load articles for each of categories.
      * @param  array  $categories - List of VSCategoryEntity.
-     * @return array             - List of VSCategoryEntity with loaded articles.
+     * @return array             - List of VSArticleEntity.
      */
     public function loadForCategories($categories = array(),$limit = 5) {
         $sql = array();
@@ -56,12 +56,14 @@ class VSArticlePublicModel extends VSModelPublic
         $articleSQL = "SELECT l.* FROM (".VSString::implode(" UNION ALL ",$sql,"(%s)").") AS l";
         $data = $this->query($articleSQL);
 
+        $articles = array();
         foreach($data as $row) {
             $article = $this->parseEntity($row);
             $categories[$row['category_id']]->addChild($article);
+            $articles[$article->getId()] = $article;
         }
 
-        return $categories;
+        return $articles;
     }
     /**
      * Add categories to an article.

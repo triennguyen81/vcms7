@@ -58,3 +58,6 @@ allow from all
 <Files index.php>
 allow from all
 </Files>
+<Files VPC_PHP_QueryDR.php>
+allow from all
+</Files>
