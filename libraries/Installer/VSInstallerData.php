@@ -1838,6 +1838,11 @@ class VSInstallerData
         return $this;
     }
 
+    public function addSlug() {
+        $this->addColumn('slug')->setVarchar(128)->addComment('Slug đối tượng');
+        return $this;
+    }
+
     /**
      * Shortcut of status field.
      */

@@ -35,31 +35,36 @@ class VSArticlePublicController extends VSControllerPublic
         $this->modelFile     = VSFile::getInstance();
         $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
 
-        if (VSSetting::s(VSRequest::vs(0) . "_show_module_breadcrumb", 1)) {
-            $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
-            $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), $link);
+        if (VSSetting::s($this->request->vs(0) . "_show_module_breadcrumb", 1)) {
+            $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : $this->request->vs(0);
+            $this->view->addNav($this->lang->t($this->request->vs(0) . "_nav", ucfirst($this->request->vs(0))), $link);
         }
     }
 
+    /**
+     * Index action.
+     */
     public function index()
     {
         $categories = array();
-        if (VSSetting::s(VSRequest::vs(0) . '_public_view_index_by', 'category') == 'category') {
+        $limit = VSSetting::s($this->request->vs(0) . '_public_index_limit', 10);
+        if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'category') {
             $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
-            $rootCategory = reset($categories);
-            $articles     = $this->model->getByCategories(array($rootCategory->getId()), VSSetting::s(VSRequest::vs(0) . '_public_index_limit', 10));
+            // Remove root category
+            VSArray::shift($categories);
+            $articles = $this->model->loadForCategories($categories,$limit);
         } else {
             // Getting recent articles
-            $articles = $this->model->virtualFilters(array(VSRequest::vs(0)))
-                ->getRecent(VSSetting::s(VSRequest::vs(0) . '_public_index_limit', 10));
+            $articles = $this->model->virtualFilters(array($this->request->vs(0)))
+                ->getRecent($limit);
         }
 
         $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
 
-        $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Bài viết'));
-        $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Bài viết'));
-        $this->view->setMetaDescription($this->lang->t(VSRequest::vs(0) . '_public_meta_description', 'Bài viết'));
-        $this->view->setMetaKeyword($this->lang->t(VSRequest::vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
+        $this->view->setTitle($this->lang->t($this->request->vs(0) . '_public_title', 'Bài viết'));
+        $this->view->setTitleTag($this->lang->t($this->request->vs(0) . '_public_title_tag', 'Bài viết'));
+        $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_public_meta_description', 'Bài viết'));
+        $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
         $this->view->render('Article/home', array(
             "articles"    => $articles,
             "articleImgs" => $articleImgs,
@@ -72,7 +77,7 @@ class VSArticlePublicController extends VSControllerPublic
     {
         $id        = intval($this->request->vs(2));
         $category  = $this->categoryModel->getItem($id);
-        $articles  = $this->model->getByCategories(array($id), VSSetting::s(VSRequest::vs(0) . '_public_category_limit', 8));
+        $articles  = $this->model->getByCategories(array($id), VSSetting::s($this->request->vs(0) . '_public_category_limit', 8));
         $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
 
         $this->view->setTitle($category->getTitle());
@@ -103,13 +108,13 @@ class VSArticlePublicController extends VSControllerPublic
             }
 
             // Getting related article
-            if (VSSetting::s(VSRequest::vs(0) . '_public_show_related', 1)) {
-                $limit = VSSetting::s(VSRequest::vs(0) . '_public_related_limit', 6);
+            if (VSSetting::s($this->request->vs(0) . '_public_show_related', 1)) {
+                $limit = VSSetting::s($this->request->vs(0) . '_public_related_limit', 6);
 
                 if ($articleCategory) {
                     $relatedArticles = $this->model->getSameCategory($id, false, $limit);
                 } else {
-                    $relatedArticles = $this->model->virtualFilters(array(VSRequest::vs(0)))->getRecent($limit);
+                    $relatedArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit);
                 }
 
                 $articleIds = array_merge(array_keys($relatedArticles), $articleIds);
@@ -149,13 +154,13 @@ class VSArticlePublicController extends VSControllerPublic
         $kw   = $this->request->post('kw');
         $cate = $this->request->post('cate');
 
-        VSSession::set(VSRequest::vs(0) . '_search_keyword', $kw);
-        VSRedirect::to(VSRequest::vs(0) . '/searching');
+        VSSession::set($this->request->vs(0) . '_search_keyword', $kw);
+        VSRedirect::to($this->request->vs(0) . '/searching');
     }
 
     public function searching()
     {
-        $searchKw = VSSession::get(VSRequest::vs(0) . '_search_keyword');
+        $searchKw = VSSession::get($this->request->vs(0) . '_search_keyword');
 
         try {
             $data = $this->model->searchTitle($searchKw);

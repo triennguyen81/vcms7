@@ -117,7 +117,6 @@ class VSPromotionBackendController extends VSControllerBackend
                 $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->couponCode()->products()));
             }
 
-
             $this->view->renderWithFile('Promotion/form', array(
                 'promotion'   => $promotion,
                 'productImgs' => $productImgs,

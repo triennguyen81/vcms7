@@ -39,7 +39,7 @@ class VSCaptcha
      * Create captcha.
      * @return VSCaptchaEntity
      */
-    public static function createCaptcha()
+    public static function create()
     {
         if(self::$__captcha instanceof VSCaptchaEntity) return self::$__captcha;
 

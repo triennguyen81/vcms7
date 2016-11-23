@@ -113,6 +113,12 @@ class VSControllerPublic extends VSController
         }
     }
 
+    public function captcha()
+    {
+        $captcha = VSCaptcha::create();
+        echo "<img src='" . $captcha->imageURL() . "'/>";
+    }
+
     /**
      * Use this when something is not found. Gives back a proper 404 header response plus a normal page (where you could
      * show a well-designed error message or something more useful for your users).

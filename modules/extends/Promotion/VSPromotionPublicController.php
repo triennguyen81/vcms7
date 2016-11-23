@@ -82,6 +82,7 @@ class VSPromotionPublicController extends VSControllerPublic
             // Getting item to view detail
             $promotion            = $this->model->getItem($id);
 
+
             // Setting title & title tag
             $this->view->setTitle($promotion->getTitle());
             $this->view->setTitleTag($promotion->getTitleTag() ? $promotion->getTitleTag() : $promotion->getTitle());
@@ -91,10 +92,11 @@ class VSPromotionPublicController extends VSControllerPublic
             $productImgs = array();
             if($promotion->getType() == VSPromotionType::COUPON_CODE) {
                 $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->couponCode()->products()));
-            }
-            $this->view->make(array(
+
+            $arrData = array(
                 'promotion' => $promotion,
-            ));
+                'productImgs' => $productImgs,
+            );            
         } catch (VSException $e) {
             VSDebug::logError($e->message());
             VSRedirect::to('/');

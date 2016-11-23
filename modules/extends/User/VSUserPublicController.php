@@ -291,7 +291,7 @@ class VSUserPublicController extends VSControllerPublic
         $loginReturnURL = VSSession::get('login_return');
 
         // Make captcha, just in case login form combined with register
-        $captcha = VSCaptcha::getInstance()->createCaptcha();
+        $captcha = VSCaptcha::getInstance()->create();
 
         $this->view->make(array(
             'returnURL' => $loginReturnURL,
@@ -302,7 +302,7 @@ class VSUserPublicController extends VSControllerPublic
     public function register()
     {
         // Make captcha, just in case login form combined with register
-        $captcha = VSCaptcha::getInstance()->createCaptcha();
+        $captcha = VSCaptcha::getInstance()->create();
 
         $this->view->make(array(
             'captcha' => $captcha->imageURL(),

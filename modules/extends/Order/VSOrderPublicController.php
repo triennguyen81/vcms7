@@ -41,7 +41,6 @@ class VSOrderPublicController extends VSControllerPublic
         $this->modelItem     = VSModel::getInstance()->load($this->model, "Item");
         $this->modelProduct  = VSModel::getInstance()->load('Product');
         $this->modelCategory = VSModel::getInstance()->load('category');
-        $this->captcha       = VSCaptcha::getInstance();
         $this->modelCart     = VSModel::getInstance()->load('cart');
         $this->modelUser     = VSModel::getInstance()->load('User');
     }
@@ -109,16 +108,6 @@ class VSOrderPublicController extends VSControllerPublic
         ));
     }
 
-    public function captcha()
-    {
-        $this->captcha = VSCaptcha::getInstance();
-
-        $captcha = $this->captcha->createCaptcha();
-        VSSession::set('order_captcha', $captcha);
-
-        echo "<img src='" . $captcha['image_src'] . "'/>";
-    }
-
     private function __loadCart($user = null)
     {
         $cart = $this->modelCart->get();
@@ -158,7 +147,7 @@ class VSOrderPublicController extends VSControllerPublic
         // Make captcha
         $captchaImg = "";
         if (empty($user)) {
-            $captcha    = $this->captcha->createCaptcha();
+            $captcha    = $this->captcha->create();
             $captchaImg = $captcha->imageURL();
         }
 
@@ -198,7 +187,7 @@ class VSOrderPublicController extends VSControllerPublic
             if ($couponCode !== false) {
                 $discount = $cart->couponCodeDiscount($couponCode->getId(), $productId);
             }
-            $sellPrice = $item->total($discount);
+            $sellPrice = $item->product()->sellPrice()-$discount;
 
             $orderItems[] = array(
                 'product_id'  => $productId,
@@ -400,7 +389,7 @@ class VSOrderPublicController extends VSControllerPublic
         if (!empty($errors)) {
             $captchaImg = "";
             if (!$loginRequire) {
-                $captcha    = $this->captcha->createCaptcha();
+                $captcha    = $this->captcha->create();
                 $captchaImg = $captcha->imageURL();
             }
 
