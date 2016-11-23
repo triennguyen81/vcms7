@@ -62,7 +62,7 @@ class VSPromotionPublicController extends VSControllerPublic
     public function index() {
 
         $promotions=$this->model->getAll();
-        $promotionImgs = $this->modelFile->getRepresentative('article', array_keys($promotions));
+        $promotionImgs = $this->modelFile->getRepresentative('promotion', array_keys($promotions));
 
         $this->view->setTitle($this->lang->t(VSRequest::vs(0) . '_public_title', 'Bài viết'));
         $this->view->setTitleTag($this->lang->t(VSRequest::vs(0) . '_public_title_tag', 'Bài viết'));
