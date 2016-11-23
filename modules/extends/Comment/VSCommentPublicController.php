@@ -36,7 +36,7 @@ class VSCommentPublicController extends VSControllerPublic
 
     public function captcha()
     {
-        $captcha = $this->captcha->createCaptcha();
+        $captcha = $this->captcha->create();
         VSSession::set(self::CAPTCHA, $captcha);
 
         echo "<img src='" . $captcha['image_src'] . "'/>";
