@@ -50,7 +50,7 @@ class VSOrderEntity extends VSEntity
     public function sellPriceTotal() {
         $total = 0;
         foreach($this->__items as $item) {
-            $total += $item->getSellPrice();
+            $total += $item->getSellPrice()*$item->getQuantity();
         }
 
         return $total;

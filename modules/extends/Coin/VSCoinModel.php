@@ -94,7 +94,7 @@ class VSCoinModel extends VSModelBackend {
          }
 
          // Calculate coin amount
-         $coinAmount = intval($order->getTotal()/$this->__valueToCoin);
+         $coinAmount = intval(ceil($order->getTotal()/$this->__valueToCoin));
 
          // Update coin account
          $account->addAmount($coinAmount);
