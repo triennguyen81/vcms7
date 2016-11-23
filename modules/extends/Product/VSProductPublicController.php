@@ -354,14 +354,17 @@ class VSProductPublicController extends VSControllerPublic
 
     public function postFilter()
     {
-        if (!VSModule::checkInstall('Attribute')) {
-            VSRedirect::to('product');
+        $data = $this->request->post();
+        $filters = VSArray::removeNull($this->__buildFiltersFromUrl(2),true);
+        $filters = VSArray::add($filters,$data);
+
+        if(isset($filters['special_price']) && isset($filters['no_special_price'])) {
+            $filters = VSArray::removeKeys($filters,array('special_price','no_special_price'));
         }
 
-        $filters = VSArray::removeNull($this->__buildFiltersFromUrl(2),true);
         $filterPath = $this->__buildFilterPath($filters);
 
-        if(!empty($this->request->post())) $filterPath .= "?".$this->__buildParameters($this->request->post());
+        // if(!empty($this->request->post())) $filterPath .= "?".$this->__buildParameters($this->request->post());
 
         VSRedirect::to('product/filter'.$filterPath);
     }
@@ -371,7 +374,8 @@ class VSProductPublicController extends VSControllerPublic
         $ignore = array('visibility','sort','limit');
         foreach($filters as $key => $filter) {
             if(in_array($key,$ignore)) continue;
-            $path .= "/".$key.":".VSString::implode(",",$filter);
+            if(is_array($filter)) $path .= "/".$key.":".VSString::implode(",",$filter);
+            else $path .= "/".$key.":".$filter;
         }
 
         return $path;
@@ -394,10 +398,6 @@ class VSProductPublicController extends VSControllerPublic
      */
     public function filter()
     {
-        if (!VSModule::checkInstall('Attribute')) {
-            VSRedirect::to('product');
-        }
-
         $filters = $this->__buildFiltersFromUrl(2);
 
         if(isset($filters['tpl'])) {
@@ -418,10 +418,14 @@ class VSProductPublicController extends VSControllerPublic
 
         $products = $this->model->getAll($filters);
         $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($products));
-        $this->modelAttribute->loadForObjects($products);
 
         // Get attributes that allow filters
-        $attributes = $this->modelAttribute->getByFilter();
+        $attributes = array();
+        if (VSModule::checkInstall('Attribute')) {
+            $this->modelAttribute->loadForObjects($products);
+            $this->modelAttribute->getByFilter();
+        }
+
         // Build filter path
         $filterPath = $this->__buildFilterPath($filters);//ddd($filters,$filterPath);
         $this->view->setTitleTag($this->lang->t('product_filter_title_tag', 'Lọc sản phẩm'));
@@ -432,8 +436,7 @@ class VSProductPublicController extends VSControllerPublic
             'filters'   => $attributes,
             'filterItems' => $filters,
             'filterPath' => $filterPath,
-            'totalProduct' => $this->model->getTotalRows(),
-            'successFilterMsg' => sprintf($this->lang->t('product_filter_success_msg', 'Có %s sản phẩm phù hợp với điều kiện lọc.'), $this->model->getTotalRows()),
+            'totalRows' => $this->model->getTotalRows(),
         ));
     }
 

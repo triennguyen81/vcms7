@@ -327,6 +327,36 @@ class VSProductPublicModel extends VSModelPublic
             unset($filters['special_price']);
         }
 
+        // No special price
+        if(!empty($filters['no_special_price'])) {
+            $condition[] = "p.".$this->_fieldPrefix."special_price = 0 ".
+                "OR p.".$this->_fieldPrefix."special_from > NOW() ".
+                "OR (p.".$this->_fieldPrefix."special_to != '00-00-0000 00:00:00' ".
+                "AND p.".$this->_fieldPrefix."special_to < NOW())";
+            unset($filters['no_special_price']);
+        }
+
+        // Price range filter
+        if(!empty($filters['price_range'])) {
+            $range = $filters['price_range'];
+            $priceSql = "((p.".$this->_fieldPrefix."price >= ".$range[0];
+            $specialSql = "OR (p.".$this->_fieldPrefix."special_from <= NOW() ".
+                "AND (p.".$this->_fieldPrefix."special_to >= NOW() ".
+                "OR p.".$this->_fieldPrefix."special_to = '0000-00-00 00:00:00') ".
+                "AND p.".$this->_fieldPrefix."special_price > ".$range[0];
+
+            if(!empty($range[1])) {
+                $priceSql .= " AND p.".$this->_fieldPrefix."price <= ".$range[1];
+                $specialSql .= " AND p.".$this->_fieldPrefix."special_price <= ".$range[1];
+            }
+
+            $priceSql .= ") ";
+            $specialSql .= "))";
+            $condition[] = $priceSql.$specialSql;
+
+            unset($filters['price_range']);
+        }
+
         if(!empty(VSRequest::vs(0)) && $this->_entity->hasField('virtual')) {
             $condition[] = "p.".$this->_fieldPrefix."virtual=".$this->doQuote(VSRequest::vs(0));
         }
@@ -345,6 +375,7 @@ class VSProductPublicModel extends VSModelPublic
         }
         else $limit = VSSetting::s(VSRequest::vs(0).'_public_pagesize', 12);
 
+        // Attribute filters
         $subSql = array();
         $subSqlString = "";
         if(!empty($filters)) {
@@ -352,14 +383,18 @@ class VSProductPublicModel extends VSModelPublic
             $subSqlString = "SELECT ao1.".$this->_attributeObjectPrefix."object_id AS ".$this->_primaryKey." FROM ";
             $count = 1;
             foreach($filters as $attr => $filter) {
+                // Remove null values
                 $filter = VSArray::removeNull($filter);
+                // If filter value is null, ignore filter
                 if(empty($filter)) continue;
-
+                // Get attribute id
                 if(!$attributeId = VSString::has($attr,"attribute_")) {
+                    // Using key
                     if($attribute = $modelAttribute->getByKey($attr)) {
                         $attributeId = $attribute->getId();
                     }
                 }
+                // Attribute does not exists, ignore filter
                 if(empty($attributeId)) continue;
 
                 $subSql[$count] =  "(SELECT ".$this->_attributeObjectPrefix."object_id FROM ".$this->_tableAttributeObject.

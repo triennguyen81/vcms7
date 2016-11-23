@@ -99,7 +99,7 @@ class VSArray
 
         foreach($array as $key => $element) {
             if($recursive && is_array($element)) $element = self::removeNull($element,$recursive);
-            if(empty($element)) unset($array[$key]);
+            if(is_null($element) || $element == '') unset($array[$key]);
         }
 
         return $array;
