@@ -4,7 +4,7 @@
             <!--md-6 title-->
             <div class="form-group">
                 <label for="promotions_title">{% lang promotion_title = 'Tiêu đề' %} <small class="label bg-red">{% lang promotion_required = 'Bắt buộc' %}</small></label>
-                <input type="text" class="form-control" id="promotions_title" name="promotions_title" placeholder="{% lang noedit promotion_title_placeholder = 'Nhập vào tên chương trình' %}" value="{{ promotion.getTitle }}">
+                <input type="text" class="inputSlug form-control" id="promotions_title" name="promotions_title" placeholder="{% lang noedit promotion_title_placeholder = 'Nhập vào tên chương trình' %}" value="{{ promotion.getTitle }}">
                 <p class="help-block">{% lang promotion_title_help = "Ví dụ: Chương trình khuyến mãi 25% Noel 2016" %}.</p>
             </div>
         </div>
