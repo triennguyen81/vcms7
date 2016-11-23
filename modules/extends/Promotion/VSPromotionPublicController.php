@@ -92,11 +92,11 @@ class VSPromotionPublicController extends VSControllerPublic
             $productImgs = array();
             if($promotion->getType() == VSPromotionType::COUPON_CODE) {
                 $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->couponCode()->products()));
-
-            $arrData = array(
+            }
+             $this->view->make(array(
                 'promotion' => $promotion,
                 'productImgs' => $productImgs,
-            );            
+            ));           
         } catch (VSException $e) {
             VSDebug::logError($e->message());
             VSRedirect::to('/');
