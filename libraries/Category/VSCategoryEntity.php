@@ -8,8 +8,16 @@ require_once VS_LIBS_PATH . "BinaryTree/VSBinaryTreeEntity.php";
 class VSCategoryEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
-    protected $_object         = null;
     private $__data            = '';
+    private $__childrens = array();
+
+    public function children() {
+        return $this->__childrens;
+    }
+
+    public function addChild(VSEntity $child) {
+        $this->__childrens[$child->getId()] = $child;
+    }
 
     /**
      * GetInstance

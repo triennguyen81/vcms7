@@ -313,7 +313,7 @@ class VSArticleModel extends VSModelBackend
             if (!empty($requestModule)) {
                 $categories = $categoryModel->getModuleCategories($requestModule);
             }
-            $categoryObjectModel->addCategoriesToItems($items, $categories);
+            $categoryObjectModel->loadCategoriesForItems($items, $categories);
         }
 
         return $items;
@@ -413,7 +413,7 @@ class VSArticleModel extends VSModelBackend
             }
         }
 
-        $categoryObjectModel->addCategoriesToItems($articles, $categories);
+        $categoryObjectModel->loadCategoriesForItems($articles, $categories);
 
         return $articles;
     }
@@ -444,7 +444,7 @@ class VSArticleModel extends VSModelBackend
             $this->_items[$item->getId()] = $articles[$item->getId()] = $item;
         }
 
-        $categoryObjectModel->addCategoriesToItems($articles, $categories);
+        $categoryObjectModel->loadCategoriesForItems($articles, $categories);
 
         return $articles;
     }

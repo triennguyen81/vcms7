@@ -13,13 +13,18 @@ class VSCategoryObjectModel extends VSModelBackend
     protected $_cTable         = TABLE_PREFIX . 'categories';
     protected $_cPrefix        = "categories_";
 
-    public function addCategoriesToItems($items, $categories)
+    /**
+     * Load categories for list of objects.
+     * @param  array $items - List of objects to load their categories.
+     * @param  array $categories - List of categories to map to item.
+     */
+    public function loadCategoriesForItems($items, $categories)
     {
         if (empty($items) || empty($categories)) {
             return;
         }
 
-        $itemIds = array_keys($items);
+        $itemIds = VSArray::keys($items);
         $sql     = "SELECT * FROM " . $this->_tableName .
         " WHERE " . $this->_fieldPrefix . "item_id IN (" . implode(",", $itemIds) . ")" .
         " AND " . $this->_fieldPrefix . 'object_type=' . $this->doQuote(current($items)->getModuleName());
@@ -36,24 +41,6 @@ class VSCategoryObjectModel extends VSModelBackend
 
             $items[$coData[$this->_fieldPrefix . 'item_id']]->addParent($category);
         }
-    }
-    public function getAllByCateObj($object_type = "Product")
-    {
-
-        if (!$object_type) {
-            return false;
-        }
-
-        $sql = "SELECT * FROM " . $this->_tableName .
-        " WHERE " . $this->_fieldPrefix . "object_type = '" . $object_type . "'";
-
-        $data = $this->query($sql);
-
-        foreach ($data as $k => $v) {
-            $data['list'][$v[$this->_primaryKey]] = clone $this->_entity->init($v);
-        }
-        return $data['list'];
-
     }
 
     /**

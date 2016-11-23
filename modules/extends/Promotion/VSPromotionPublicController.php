@@ -87,11 +87,11 @@ class VSPromotionPublicController extends VSControllerPublic
             );
 
             $arrData['listFiles']        = $this->modelFile->getRepresentative('article', $articleIds);
-            $arrData['listArticleFiles'] = $this->modelFile->getDataByListIds('article', $data->getId());
+            $arrData['listArticleFiles'] = $this->modelFile->getDataByListIds('article', $promotion->getId());
 
             // Setting title & title tag
-            $this->view->setTitle($data->getTitle());
-            $this->view->setTitleTag($data->getTitleTag() ? $data->getTitleTag() : $data->getTitle());
+            $this->view->setTitle($promotion->getTitle());
+            $this->view->setTitleTag($promotion->getTitleTag() ? $promotion->getTitleTag() : $promotion->getTitle());
             // $this->view->setMetaDescription($category->getDescription());
             // $this->view->setMetaKeyword($category->getKeyword());
             if ($articleCategory) {

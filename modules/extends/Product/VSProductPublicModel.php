@@ -564,7 +564,7 @@ class VSProductPublicModel extends VSModelPublic
         if ($loadCategory) {
             $categoryModel       = VSModel::getInstance()->load('Category');
             $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
-            $categoryObjectModel->addCategoriesToItems($products, $categoryModel->getModuleCategories($this));
+            $categoryObjectModel->loadCategoriesForItems($products, $categoryModel->getModuleCategories($this));
         }
 
         return $products;

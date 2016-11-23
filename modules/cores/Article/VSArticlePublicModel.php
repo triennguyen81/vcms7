@@ -15,8 +15,8 @@ class VSArticlePublicModel extends VSModelPublic
     protected $_primaryKey     = 'articles_id';
     protected $_fieldPrefix    = 'articles_';
 
-    protected $_coTable  = TABLE_PREFIX . 'categories_objects';
-    protected $_coPrefix = "categories_objects_";
+    protected $_tableCategory  = TABLE_PREFIX . 'categories_objects';
+    protected $_categoryPrefix = "categories_objects_";
 
     private $__virtualFilters = array();
 
@@ -39,18 +39,47 @@ class VSArticlePublicModel extends VSModelPublic
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
-    private function __addCategories($item)
+    /**
+     * Load articles for each of categories.
+     * @param  array  $categories - List of VSCategoryEntity.
+     * @return array             - List of VSCategoryEntity with loaded articles.
+     */
+    public function loadForCategories($categories = array(),$limit = 5) {
+        $sql = array();
+        foreach($categories as $categoryId => $category) {
+            $sql[] = "SELECT a.*,(".$categoryId.") as category_id FROM ".$this->_tableName." a ".
+                "LEFT JOIN ".$this->_tableCategory." co ".
+                "ON co.".$this->_categoryPrefix."item_id=a.".$this->_primaryKey.
+                " WHERE co.".$this->_categoryPrefix."categories_id=".$categoryId.
+                " LIMIT 0,".$limit;
+        }
+        $articleSQL = "SELECT l.* FROM (".VSString::implode(" UNION ALL ",$sql,"(%s)").") AS l";
+        $data = $this->query($articleSQL);
+
+        foreach($data as $row) {
+            $article = $this->parseEntity($row);
+            $categories[$row['category_id']]->addChild($article);
+        }
+
+        return $categories;
+    }
+    /**
+     * Add categories to an article.
+     * @param  VSArticleEntity $item
+     */
+    private function __addCategories(VSArticleEntity $article)
     {
         $categoryModel       = VSModel::getInstance()->load('Category');
         $categoryObjectModel = VSModel::getInstance()->load($categoryModel, 'Object');
 
         $moduleName = 'Article';
         if ($this->_entity->hasField('virtual')) {
-            $moduleName = $item->getVirtual();
+            $moduleName = $article->getVirtual();
         }
+
         $categories = $categoryModel->getModuleCategories($moduleName);
 
-        $categoryObjectModel->addCategoriesToItems(array($item->getId() => $item), $categories);
+        $categoryObjectModel->loadCategoriesForItems(array($article->getId() => $article), $categories);
     }
     /**
      * Overwrite method of parent.
@@ -164,10 +193,10 @@ class VSArticlePublicModel extends VSModelPublic
         }
 
         $sql = 'SELECT a.* FROM ' . $this->_tableName . ' a ' .
-        'LEFT JOIN ' . $this->_coTable . ' co ' .
-        'ON co.' . $this->_coPrefix . 'item_id = a.' . $this->_primaryKey . ' ' .
-        'AND co.' . $this->_coPrefix . 'object_type = ' . $this->doQuote('Article') . ' ' .
-        'WHERE co.' . $this->_coPrefix . 'categories_id IN (' . implode(',', $ids) . ') ' .
+        'LEFT JOIN ' . $this->_tableCategory . ' co ' .
+        'ON co.' . $this->_categoryPrefix . 'item_id = a.' . $this->_primaryKey . ' ' .
+        'AND co.' . $this->_categoryPrefix . 'object_type = ' . $this->doQuote('Article') . ' ' .
+        'WHERE co.' . $this->_categoryPrefix . 'categories_id IN (' . implode(',', $ids) . ') ' .
         'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s')).' '.
         'AND ' . $this->_fieldPrefix . 'status = 1';
 
@@ -195,7 +224,7 @@ class VSArticlePublicModel extends VSModelPublic
             $categories    = $categoryModel->getModuleCategories($rootCategory->getKey());
 
             $categoryObjectModel = VSModel::getInstance()->load($categoryModel, 'Object');
-            $categoryObjectModel->addCategoriesToItems($articles, $categories);
+            $categoryObjectModel->loadCategoriesForItems($articles, $categories);
         }
 
         return $articles;
