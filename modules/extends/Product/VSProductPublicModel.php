@@ -298,9 +298,13 @@ class VSProductPublicModel extends VSModelPublic
         $condition = array();
         // Add category filters
         if(!empty($filters['categories']) && $categoryIds = $filters['categories']) {
-            $sql .= "LEFT JOIN ".$this->_tableCategory." co ".
-                "ON co.".$this->_categoryPrefix."item_id=p.".$this->_primaryKey." ";
-            $condition[] = "co.".$this->_categoryPrefix."categories_id IN (".VSString::implode(",",$categoryIds).") ";
+            $categoryIds = VSArray::removeEmpty($categoryIds['categories']);
+            if(!empty($categoryIds)) {
+                $sql .= "LEFT JOIN ".$this->_tableCategory." co ".
+                    "ON co.".$this->_categoryPrefix."item_id=p.".$this->_primaryKey." ";
+                $condition[] = "co.".$this->_categoryPrefix."categories_id IN (".VSString::implode(",",$categoryIds).") ";
+            }
+            
             unset($filters['categories']);
         }
 
