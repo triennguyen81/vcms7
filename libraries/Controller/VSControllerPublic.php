@@ -109,7 +109,7 @@ class VSControllerPublic extends VSController
 
         if(!empty($this->model) && method_exists($this->model, 'getPagingElements') && $paging = $this->model->getPagingElements()) {
             $this->view->addGlobal('paging',$paging);
-            $this->view->addGlobal('paramString', VSUrl::parametersToString(VSArray::removeKeys($this->request->get(),array('vs','page'))));
+            $this->view->addGlobal('paramString', VSUrl::serialize(VSArray::removeKeys($this->request->get(),array('vs','page'))));
         }
     }
 

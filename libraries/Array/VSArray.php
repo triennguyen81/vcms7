@@ -94,6 +94,27 @@ class VSArray
         return $array;
     }
 
+    /**
+     * Remove all empty value of elements in array.
+     * @param  array  $array
+     * @return array
+     */
+    public static function removeEmpty($array = array(), $recursive = false) {
+        if(!is_array($array)) return $array;
+
+        foreach($array as $key => $element) {
+            if($recursive && is_array($element)) $element = self::removeNull($element,$recursive);
+            if(empty($element)) unset($array[$key]);
+        }
+
+        return $array;
+    }
+
+    /**
+     * Remove all null value (null or '') of element in array.
+     * @param  array  $array
+     * @return array
+     */
     public static function removeNull($array = array(), $recursive = false) {
         if(!is_array($array)) return $array;
 

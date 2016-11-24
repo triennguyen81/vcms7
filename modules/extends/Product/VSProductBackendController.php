@@ -66,18 +66,14 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
+    /**
+     * Listing products action to add to somewhere (an HTML container).
+     */
     public function selectList() {
         $containerId = $this->request->get('containerId');
-        $dataFilter = array();
-        // // Adding type
-        // $addType = $this->request->vs(2);
-        // // Option id
-        // $optionId = $this->request->vs(3);
-        // if ($addType == 'new') {
-        //     $dataFilter['ignore_ids'] = $this->request->get('option_item_' . $optionId);
-        // } else {
-        //     $dataFilter['ignore_ids'] = $this->request->get('option_item_saved_' . $optionId);
-        // }
+
+        $dataFilter = $this->request->get();
+        $dataFilter['ignore_ids'] = $this->request->get('product_ids');
 
         try {
             $products = $this->model->getAll($dataFilter);
@@ -91,8 +87,7 @@ class VSProductBackendController extends VSControllerBackend
             'productImgs' => $this->modelFile->getRepresentative('product', array_keys($products)),
             'containerId' => $containerId,
             'categories' => $categories,
-            // 'optionId'  => $optionId,
-            // 'addType'   => $addType,
+            'filters' => $dataFilter
         ));
     }
 
@@ -351,11 +346,7 @@ class VSProductBackendController extends VSControllerBackend
     public function index()
     {
         $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        $dataFilter = array(
-            'sort'     => $this->request->get('sort'),
-            'order'    => $this->request->get('order'),
-            'category' => $this->request->get('category'),
-        );
+        $dataFilter = $this->request->get();
 
         try {
             $list = $this->model->getAll($dataFilter);
@@ -791,48 +782,9 @@ class VSProductBackendController extends VSControllerBackend
 
     public function postSearch()
     {
-        $kw       = $this->request->post('kw');
-        $cate     = $this->request->post('cate');
-        $property = $this->request->post('property');
+        $paramsString = VSUrl::serialize(VSArray::removeKeys($this->request->post(),array('vs','page')));
 
-        VSSession::set('product_search_keyword', $kw);
-        VSSession::set('product_search_cate', $cate);
-        VSSession::set('product_search_property', $property);
-
-        VSRedirect::to(VSRequest::vs(0) . '/searching');
-    }
-
-    public function searching()
-    {
-        $categories     = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        $searchKw       = VSSession::get('product_search_keyword');
-        $searchCate     = VSSession::get('product_search_cate');
-        $searchProperty = VSSession::get('product_search_property');
-        $data           = array('total' => 0, 'list' => array());
-
-        try {
-            $data = $this->model->searchAdvanced($searchKw, $searchCate, $searchProperty);
-
-            if ($data['total']) {
-                $this->setMessage(sprintf($this->lang->t('product_search_success', 'Tìm được %d sản phẩm.'), $data['total']));
-            } else {
-                $this->setMessage($this->lang->t('product_find_not_found', 'Không có sản phẩm nào phù hợp với yêu cầu tìm kiếm.'));
-            }
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-        }
-
-        $paging = $this->model->getPagingElements();
-
-        $this->view->renderWithFile('Product/index', array(
-            'list'           => $data['list'],
-            'categories'     => $categories,
-            'paging'         => $paging,
-            'searchKeyword'  => $searchKw,
-            'searchCate'     => $searchCate,
-            'searchProperty' => $searchProperty,
-            'listFiles'      => $this->modelFile->getRepresentative('product', array_keys($data['list'])),
-        ));
+        VSRedirect::to(VSRequest::vs(0) . '&'.$paramsString);
     }
 
     /**
