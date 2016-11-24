@@ -1,7 +1,9 @@
 <script type="text/javascript">
-// Remove an item in option
-$('#{{ productContainerId }}').on('click','.remove-product',function(){
-    var $productItem = $(this).parents('.product-item');
-    $productItem.remove();
+// Add products process
+$('#add-products').click(function(){
+    var $itemIds = $('#{{ productContainerId }}').find('input[name="product_ids[]"]');
+    if($itemIds.length > 0) {
+        $(this).data('params','&'+$itemIds.serialize());
+    }
 });
 </script>

@@ -47,7 +47,6 @@ class VSOrderBackendController extends VSControllerBackend
         $this->view->make(array(
             'orders'           => $orders,
             // 'ordersUsers'     => $ordersUsers,
-            'paging'          => $this->model->getPagingElements(),
             // 'users'           => $users,
         ));
     }

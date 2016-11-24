@@ -66,18 +66,14 @@ class VSProductBackendController extends VSControllerBackend
         ));
     }
 
+    /**
+     * Listing products action to add to somewhere (an HTML container).
+     */
     public function selectList() {
         $containerId = $this->request->get('containerId');
-        $dataFilter = array();
-        // // Adding type
-        // $addType = $this->request->vs(2);
-        // // Option id
-        // $optionId = $this->request->vs(3);
-        // if ($addType == 'new') {
-        //     $dataFilter['ignore_ids'] = $this->request->get('option_item_' . $optionId);
-        // } else {
-        //     $dataFilter['ignore_ids'] = $this->request->get('option_item_saved_' . $optionId);
-        // }
+
+        $dataFilter = VSArray::removeKeys($this->request->get(),array('vs','page'));
+        $dataFilter['ignore_ids'] = $this->request->get('product_ids');
 
         try {
             $products = $this->model->getAll($dataFilter);
@@ -91,8 +87,7 @@ class VSProductBackendController extends VSControllerBackend
             'productImgs' => $this->modelFile->getRepresentative('product', array_keys($products)),
             'containerId' => $containerId,
             'categories' => $categories,
-            // 'optionId'  => $optionId,
-            // 'addType'   => $addType,
+            'filters' => $dataFilter
         ));
     }
 

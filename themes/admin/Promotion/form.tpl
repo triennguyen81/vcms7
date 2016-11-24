@@ -75,6 +75,11 @@
 {% endif %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
+
+{# List products javascript #}
+{% set productContainerId = "product-list" %}
+{% include 'Product/list.products.js.tpl' %}
+
 <script type="text/javascript">
 $('#product-list').on('click','.remove-product',function(){
     var $productItem = $(this).parents('.product-item');

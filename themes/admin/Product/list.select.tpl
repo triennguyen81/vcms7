@@ -13,24 +13,24 @@
     <div class="col-md-12">
         <div class="row">
             <div class="col-md-4">
-                <input type="text" class="form-control" placeholder="{% lang noedit product_filter_title_placeholder="Nhập vào tiêu đề hoặc mã sản phẩm" %}" />
+                <input value="{{ filters['search'] }}" name="search" type="text" class="filter-input form-control" placeholder="{% lang noedit product_filter_title_placeholder="Nhập vào tiêu đề hoặc mã sản phẩm" %}" />
             </div>
             <div class="col-md-3">
-                <select class="select2" style="width:100%">
+                <select name="categories[]" class="filter-input select2" style="width:100%">
                     <option value="0">{% lang noedit product_filter_all_categories = "Tất cả danh mục" %}</option>
                     {% for category in categories %}
-                    <option value="{{ category.getId }}">{{ category.getTitle }}</option>
+                    <option value="{{ category.getId }}"{% if category.getId in filters['categories'] %} selected{% endif %}>{{ category.getTitle }}</option>
                     {% endfor %}
                 </select>
             </div>
             <div class="col-md-2">
-                <input type="text" class="form-control" placeholder="{% lang product_filter_min_price = "Giá tối thiểu" %}" />
+                <input value="{{ filters['min_price'] }}" name="min_price" type="text" class="vsnumber filter-input form-control" placeholder="{% lang product_filter_min_price = "Giá tối thiểu" %}" />
             </div>
             <div class="col-md-2">
-                <input type="text" class="form-control" placeholder="{% lang product_filter_min_quantity = "Số lượng tối thiểu" %}" />
+                <input value="{{ filters['min_quantity'] }}" name="min_quantity" type="text" class="vsnumber filter-input form-control" placeholder="{% lang product_filter_min_quantity = "Số lượng tối thiểu" %}" />
             </div>
             <div class="col-md-1">
-                <button type="button" class="btn btn-default">{% lang product_filter_btn = "Lọc" %}</button>
+                <button id="btn-filter" type="button" class="btn btn-default">{% lang product_filter_btn = "Lọc" %}</button>
             </div>
         </div>
         <table id="treetable" class="table table-hover table-striped">
@@ -65,7 +65,7 @@
                     <td><a href="#" id="products_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                     <td>{{ row.getSku }}</td>
                     <td>{{ row.getTypeName }}</td>
-                    <td style="text-align:right;">đ {{ row.price }}</td>
+                    <td style="text-align:right;">đ {{ row.sellPrice|number_format(2) }}</td>
                     <td style="text-align:right;">{{ row.quantity }}</td>
                 </tr>
             {% endfor %}
@@ -91,7 +91,30 @@
     width: 80% !important;
 }
 </style>
+<script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
+$('.vsnumber').autoNumeric('init');
+// Filter button process
+$('#btn-filter').click(function(){
+    // Reset the vsnumber input mask
+    $('.vsnumber').each(function(){
+        $(this).val($(this).autoNumeric('get'));
+    });
+    
+    var $filterInput = $('#frm-add-products').find('.filter-input');
+    var $url = "{{ MODULE_URL }}selectlist&"+$filterInput.serialize();
+
+    $.get($url)
+    .done(function(data){
+        $('#modal-ajax .modal-body').html(data);
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+
+    return false;
+});
+
 // Pagination trigger
 $('.paginate_button a').on('click',function(){
     var url = $(this).attr('href');
@@ -133,6 +156,6 @@ $('#frm-add-products').submit(function(e){
 {% else %}
 <div class="callout callout-info">
     <h4>{% lang product_select_list_empty = "Không có sản phẩm nào để thực hiện yêu cầu của bạn" %}</h4>
-    <p>{% lang product_select_list_hint = "Có thể bạn chưa thêm sản phẩm nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ sản phẩm vào làm sản phẩm liên quan" %}.</p>
+    <p>{% lang product_select_list_hint = "Có thể bạn chưa thêm sản phẩm nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ sản phẩm vào làm sản phẩm" %}.</p>
 </div>
 {% endif %}
