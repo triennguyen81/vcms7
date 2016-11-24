@@ -500,14 +500,15 @@ class VSAttributeBackendController extends VSControllerBackend
         $name  = $this->request->post('name');
         $value = $this->request->post('value');
 
+        $result = array('status' => true,'message'=>"");
         try {
             $newValue = $this->modelItem->updateField($id, $name, $value);
-            VSJson::response(array('value' => $newValue));
+            $result['value']  = $newValue;
         } catch (VSException $e) {
-            VSJson::response(array(
-                'msg'    => $e->message(),
-                'status' => 'error',
-            ));
+            $result['message'] = $e->message();
+            $result['status'] = false;
         }
+
+        VSJson::response($result);
     }
 }

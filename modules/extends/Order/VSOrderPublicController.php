@@ -147,8 +147,7 @@ class VSOrderPublicController extends VSControllerPublic
         // Make captcha
         $captchaImg = "";
         if (empty($user)) {
-            $captcha    = $this->captcha->create();
-            $captchaImg = $captcha->imageURL();
+            $captchaImg = VSCaptcha::create()->imageURL();
         }
 
         // Get locations
@@ -389,8 +388,7 @@ class VSOrderPublicController extends VSControllerPublic
         if (!empty($errors)) {
             $captchaImg = "";
             if (!$loginRequire) {
-                $captcha    = $this->captcha->create();
-                $captchaImg = $captcha->imageURL();
+                $captchaImg = VSCaptcha::create()->imageURL();
             }
 
             // Get locations

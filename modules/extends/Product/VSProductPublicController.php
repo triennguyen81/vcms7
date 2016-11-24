@@ -60,6 +60,7 @@ class VSProductPublicController extends VSControllerPublic
         foreach ($filterPartials as $partial) {
             $parts              = VSString::explode($partial, ":");
             if(!isset($parts[1])) $filters[$parts[0]] = true;
+            elseif($parts[1]=='') continue;
             else $filters[$parts[0]] = VSString::explode($parts[1], ",");
         }
 
@@ -427,7 +428,7 @@ class VSProductPublicController extends VSControllerPublic
         }
 
         // Build filter path
-        $filterPath = $this->__buildFilterPath($filters);//ddd($filters,$filterPath);
+        $filterPath = $this->__buildFilterPath($filters);
         $this->view->setTitleTag($this->lang->t('product_filter_title_tag', 'Lọc sản phẩm'));
         $this->view->addNav($this->lang->t('product_filter_title_tag'));
         $this->view->render('Product/'.$template,array(
