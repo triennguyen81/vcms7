@@ -11,6 +11,7 @@
 class VSUrl
 {
     public static function serializeArray($param = "", $array = array()) {
+        $array = VSArray::removeNull($array);
         $paramStrings = array();
         foreach($array as $value) {
             $paramStrings[] = $param."[]=".$value;
@@ -20,6 +21,8 @@ class VSUrl
     }
 
     public static function serialize($params = array()) {
+        $params = VSArray::removeNull($params);
+
         $paramStrings = array();
         foreach($params as $param => $value) {
             if(is_array($value)) {

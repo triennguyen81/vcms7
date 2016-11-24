@@ -22,15 +22,17 @@
     <div class="box box-info">
         <div class="box-body">
             <form action="{{ MODULE_URL }}search" method="post" class="pull-left form-inline">
-                <input id="search_title" name="kw" type="text" class="form-control" placeholder="{% lang noedit products_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ searchKeyword }}" />
+                <input id="search_title" name="search" type="text" class="form-control" placeholder="{% lang noedit products_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ searchKeyword }}" />
                 {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
-                    <select name="cate" class="form-control">
-                        <option value="">--- {% lang global_search_not_cate = 'Không tìm theo danh mục' %} ---</option>
+                    <select style="width: 200px;" name="categories[]" class="select2 form-control">
+                        <option value="">{% lang global_search_all_category = 'Tất cả danh mục' %}</option>
                     {% for row in categories %}
+                    {% if not row.isRoot %}
                         {% set listyle = row.getLevel > 0 ? ' style="padding-left: ' ~ (row.getLevel*20) ~ 'px;"' %}
                         <option value="{{ row.getId }}"{{ listyle | raw }}{{ searchCate ==  row.getId ? ' selected="selected"' }}>
                             {{ row.getCategoryTitle(0, '') }}
                         </option>
+                    {% endif %}
                     {% endfor %}
                     </select>
                 {% endif %}
@@ -140,7 +142,7 @@
                             {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                                 <td>
                                     {% for category in row.getParents %}
-                                        <a href="{{ MODULE_URL }}&category={{ category.getId }}">
+                                        <a href="{{ MODULE_URL }}&categories[]={{ category.getId }}">
                                             <span class="label label-{{ REQUEST.get('category') == category.getId ? 'primary' : 'default' }}">{{ category.getTitle }}</span>
                                         </a>
                                     {% endfor %}
