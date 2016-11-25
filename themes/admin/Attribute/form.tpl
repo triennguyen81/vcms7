@@ -242,12 +242,13 @@
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/colorpicker/bootstrap-colorpicker.min.js"></script>
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
+{# Script for editing #}
 {% if attribute.getId %}
 $('.item-autosave').change(function(){
     var url = "{{ MODULE_URL }}updateItemField";
     $.post(url,{ id: $(this).data('id'),name:$(this).data('field'),value:$(this).val()})
-    $.done(function(data){
-        if(data.result != true) {
+    .done(function(data){
+        if(data.status != true) {
             notie.alert(3, data.message, 3);
         }
     })
