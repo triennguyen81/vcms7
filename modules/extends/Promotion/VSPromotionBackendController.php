@@ -210,4 +210,18 @@ class VSPromotionBackendController extends VSControllerBackend
 
         VSJson::response($codes);
     }
+
+    public function export(){
+
+        $id = intval($this->request->vs(2));
+
+        try {
+            $promotion   = $this->model->getItem($id);
+            VSFile::exportUserPromotion($promotion->couponCode()->users(),$promotion->couponCode()->getCode());
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+
+    }   
 }
