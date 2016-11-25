@@ -79,6 +79,9 @@
 {# List products javascript #}
 {% set productContainerId = "product-list" %}
 {% include 'Product/list.products.js.tpl' %}
+{# List user javascript #}
+{% set userContainerId = "user-list" %}
+{% include 'User/list.users.js.tpl' %}
 
 <script type="text/javascript">
 $('#product-list').on('click','.remove-product',function(){

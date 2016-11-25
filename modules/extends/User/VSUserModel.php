@@ -107,18 +107,121 @@ class VSUserModel extends VSModelBackend
         return $this->_fieldPrefix;
     }
 
-    public function filter($filters = array()) {
-
-    }
-
-    public function getAll()
+    public function getAll($filters = array())
     {
-        $elms = array();
-        $elms['pagesize'] = VSSetting::s('user_default_pagesize',25);
-        $elms['order'] = $this->_primaryKey." DESC";
+        $sql = "SELECT u.* FROM " . $this->_tableName . " u ";
+        /**
+         * Build condition
+         */
+        $condition   = array();
+        // First name and last name
+        if(isset($filters['search']) && !empty($filters['search'])) {
+            $condition[] = "MATCH(u.".$this->_fieldPrefix."first_name,u.".$this->_fieldPrefix."last_name) ".
+                "AGAINST(".$this->doQuote($filters['search'])." IN NATURAL LANGUAGE MODE)";
+        }
+        // Ignore ids
+        if (isset($filters['ignore_ids']) && !empty($filters['ignore_ids'])) {
+            $condition[] = "u." . $this->_primaryKey . " NOT IN(" . VSString::implode(",", $filters['ignore_ids']) . ")";
+        }
+        // From date filter
+        if(isset($filters['from_day']) && !empty($filters['from_day'])
+        && isset($filters['from_month']) && !empty($filters['from_month'])) {
+            $fromBirthday = VSDatetime::createFromFormat("d/m",$filters['from_day']."/".$filters['from_month']);
+            $condition[] = "DATE_FORMAT(".$this->_fieldPrefix."birthday,'%m-%d')>=".$this->doQuote($fromBirthday->format("m-d"));
+        }
+        elseif(isset($filters['from_day']) && !empty($filters['from_day'])) {
+            $fromBirthday = VSDatetime::createFromFormat("d",$filters['from_day']);
+            $condition[] = "DATE_FORMAT(".$this->_fieldPrefix."birthday,'%d')>=".$this->doQuote($fromBirthday->format("d"));
+        }
+        elseif(isset($filters['from_month']) && !empty($filters['from_month'])) {
+            $fromBirthday = VSDatetime::createFromFormat("m",$filters['from_month']);
+            $condition[] = "DATE_FORMAT(".$this->_fieldPrefix."birthday,'%m')>=".$this->doQuote($fromBirthday->format("m"));
+        }
+        // To date filter
+        if(isset($filters['to_day']) && !empty($filters['to_day'])
+        && isset($filters['to_month']) && !empty($filters['to_month'])) {
+            $toBirthday = VSDatetime::createFromFormat("d/m",$filters['to_day']."/".$filters['to_month']);
+            $condition[] = "DATE_FORMAT(".$this->_fieldPrefix."birthday,'%m-%d')<=".$this->doQuote($toBirthday->format("m-d"));
+        }
+        elseif(isset($filters['to_day']) && !empty($filters['to_day'])) {
+            $toBirthday = VSDatetime::createFromFormat("d",$filters['to_day']);
+            $condition[] = "DATE_FORMAT(".$this->_fieldPrefix."birthday,'%d')<=".$this->doQuote($toBirthday->format("d"));
+        }
+        elseif(isset($filters['to_month']) && !empty($filters['to_month'])) {
+            $toBirthday = VSDatetime::createFromFormat("m",$filters['to_month']);
+            $condition[] = "DATE_FORMAT(".$this->_fieldPrefix."birthday,'%m')<=".$this->doQuote($toBirthday->format("m"));
+        }
+        // Order filters
+        $orderTable = TABLE_PREFIX."orders";
+        $orderPrefix = "orders_";
+        // Order from
+        $needOrderJoin = false;
+        if(isset($filters['order_time_from']) && !empty($filters['order_time_from'])) {
+            $condition[] = "ot.order_time>=".$filters['order_time_from'];
+            $needOrderJoin = true;
+        }
+        // Order from
+        if(isset($filters['order_time_to']) && !empty($filters['order_time_to'])) {
+            if($filters['order_time_to'] > intval($filters['order_time_from'])) {
+                $condition[] = "ot.order_time<=".$filters['order_time_to'];
+            }
+            // Order time to less than from, then ignore this condition
+            $needOrderJoin = true;
+        }
+        // Paid from
+        if(isset($filters['paid_from']) && !empty($filters['paid_from'])) {
+            $condition[] = "ot.paid>=".$filters['paid_from'];
+            $needOrderJoin = true;
+        }
+        // Paid to
+        if(isset($filters['paid_to']) && !empty($filters['paid_to'])) {
+            if($filters['paid_to'] > intval($filters['paid_from'])) {
+                $condition[] = "ot.paid<=".$filters['paid_to'];
+            }
+            // Order time to less than from, then ignore this condition
+            $needOrderJoin = true;
+        }
+        // Paid to
+        if(isset($filters['order_within_month']) && !empty($filters['order_within_month'])) {
+            $condition[] = "ot.".$orderPrefix."created_at>=(NOW() - INTERVAL ".$filters['order_within_month']." MONTH)";
+            $needOrderJoin = true;
+        }
+        // Join orders table sql
+        if($needOrderJoin) {
+            $joinSql .= "LEFT JOIN (SELECT ".$orderPrefix."user_id,COUNT(".$orderPrefix."user_id) AS order_time,SUM(".$orderPrefix."total) AS paid FROM ".$orderTable." GROUP BY ".$orderPrefix."user_id) ot ".
+                "ON ot.".$orderPrefix."user_id=u.".$this->_primaryKey;
+        }
 
-        $data = $this->getPaging($elms);
+        // Sorting
+        // Default sort
+        $order = "u." . $this->_primaryKey . " DESC";
+        if (!empty($filters['sort'])) {
+            $orderString = "";
+            foreach ($filters['sort'] as $field => $type) {
+                if ($this->_entity->hasField($field)) {
+                    $orderString .= "u." . $this->_fieldPrefix . $field . " " . $type . ",";
+                }
+            }
 
+            if (!empty($orderString)) {
+                $order = trim($orderString, ",");
+            }
+        }
+
+        $where = "";
+        if(!empty($condition)) {
+            $where = " WHERE " . VSString::implode(" AND ", $condition);
+        }
+
+        $sql .= $joinSql.$where. " ORDER BY " . $order;
+        // echo $sql;exit();
+        if (empty($filters['limit'])) {
+            $pageSize = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
+        } else {
+            $pageSize = $filters['limit'];
+        }
+
+        $data     = $this->getPagingByCustomSQL($sql, $pageSize);
         $users = $this->parseEntities($data);
 
         return $users;

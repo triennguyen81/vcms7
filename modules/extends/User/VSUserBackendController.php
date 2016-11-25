@@ -29,7 +29,7 @@ class VSUserBackendController extends VSControllerBackend
         parent::__construct();
 
         $this->model      = VSModel::getInstance()->load($this);
-        $this->modelGroup = VSModel::getInstance()->load($this->model,"Group");
+        $this->modelGroup = VSModel::getInstance()->load($this->model, "Group");
 
         $this->view->addGlobal('minBirthYear', intval(date('Y')) - 100);
         $this->view->addGlobal('maxBirthYear', intval(date('Y')) - 1);
@@ -40,12 +40,15 @@ class VSUserBackendController extends VSControllerBackend
      */
     public function postSelectList()
     {
-        $itemIds  = $this->request->post('chkId');
-        $items    = $this->model->getByIds($itemIds);
+        $itemIds = $this->request->post('chkId');
+        $items   = $this->model->getByIds($itemIds);
 
         $customTemplate = $this->request->post('template');
-        if(empty($customTemplate)) $template = 'User/list.users';
-        else $template = $customTemplate;
+        if (empty($customTemplate)) {
+            $template = 'User/list.users';
+        } else {
+            $template = $customTemplate;
+        }
 
         // $optionId = $this->request->post('option_id');
         // $addType  = $this->request->post('add_type');
@@ -58,23 +61,16 @@ class VSUserBackendController extends VSControllerBackend
         // }
 
         $this->view->render($template, array(
-            'items'    => $items,
-            'ajax'     => true,
+            'items' => $items,
+            'ajax'  => true,
         ));
     }
 
-    public function selectList() {
-        $containerId = $this->request->get('containerId');
-        $dataFilter = array();
-        // // Adding type
-        // $addType = $this->request->vs(2);
-        // // Option id
-        // $optionId = $this->request->vs(3);
-        // if ($addType == 'new') {
-        //     $dataFilter['ignore_ids'] = $this->request->get('option_item_' . $optionId);
-        // } else {
-        //     $dataFilter['ignore_ids'] = $this->request->get('option_item_saved_' . $optionId);
-        // }
+    public function selectList()
+    {
+        $containerId              = $this->request->get('containerId');
+        $dataFilter               = $this->request->get();
+        $dataFilter['ignore_ids'] = $this->request->get('user_ids');
 
         try {
             $users = $this->model->getAll($dataFilter);
@@ -82,79 +78,79 @@ class VSUserBackendController extends VSControllerBackend
             $this->setErrors($e->message());
         }
 
-        $this->view->render('User/list.select',array(
-            'users'  => $users,
-            'paging'    => $this->model->getPagingElements(),
+        $this->view->render('User/list.select', array(
+            'users'       => $users,
             'containerId' => $containerId,
-            // 'optionId'  => $optionId,
-            // 'addType'   => $addType,
+            'filters'     => $dataFilter,
         ));
     }
 
-    public function removeUserFromGroup() {
-        $result = array('status' => true,'message' => '');
-        $id = $this->request->get('id');
+    public function removeUserFromGroup()
+    {
+        $result  = array('status' => true, 'message' => '');
+        $id      = $this->request->get('id');
         $groupId = $this->request->get('groupId');
 
         try {
-            $this->model->removeGroups($id,array($groupId));
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
+            $this->model->removeGroups($id, array($groupId));
+        } catch (VSException $e) {
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
         VSJson::response($result);
     }
 
-    public function addUserToGroup() {
-        $result = array('status' => true,'message' => '');
-        $id = $this->request->get('id');
+    public function addUserToGroup()
+    {
+        $result  = array('status' => true, 'message' => '');
+        $id      = $this->request->get('id');
         $groupId = $this->request->get('groupId');
 
         try {
-            $this->model->addGroups($id,array($groupId));
-        }
-        catch(VSException $e) {
-            $result['status'] = false;
+            $this->model->addGroups($id, array($groupId));
+        } catch (VSException $e) {
+            $result['status']  = false;
             $result['message'] = $e->message();
         }
 
         VSJson::response($result);
     }
 
-    public function deleteGroup() {
+    public function deleteGroup()
+    {
         $this->delete($this->modelGroup);
     }
 
     public function disableGroup()
     {
-        $this->_setStatus(0,$this->modelGroup);
+        $this->_setStatus(0, $this->modelGroup);
     }
 
     public function enableGroup()
     {
-        $this->_setStatus(1,$this->modelGroup);
+        $this->_setStatus(1, $this->modelGroup);
     }
 
-    public function editGroup() {
+    public function editGroup()
+    {
         $id = intval(VSRequest::vs(2));
 
         try {
             $group = $this->modelGroup->getItem($id);
-            $this->view->render('User/group',array(
+            $this->view->render('User/group', array(
                 'groupdata' => $group,
-                'groups'    => $this->modelGroup->getAll()
+                'groups'    => $this->modelGroup->getAll(),
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
-            VSRedirect::to($this->request->vs(0)."/group");
+            VSRedirect::to($this->request->vs(0) . "/group");
         }
     }
 
-    public function postSaveGroup() {
-        $id   = intval(VSRequest::vs(2));
+    public function postSaveGroup()
+    {
+        $id    = intval(VSRequest::vs(2));
         $group = false;
 
         if (!empty($id)) {
@@ -162,20 +158,20 @@ class VSUserBackendController extends VSControllerBackend
                 $group = $this->modelGroup->getItem($id);
             } catch (VSException $e) {
                 $this->setErrors($e->message());
-                VSRedirect::to(VSRequest::vs(0)."/group");
+                VSRedirect::to(VSRequest::vs(0) . "/group");
             }
         }
 
         $postData = $this->request->post();
 
         $condValid = array(
-            'user_groups_title'     => 'required',
+            'user_groups_title' => 'required',
         );
 
-        $postData   = $this->validate->run($postData, $condValid);
-        $errors = $this->validate->getErrors($this);
+        $postData = $this->validate->run($postData, $condValid);
+        $errors   = $this->validate->getErrors($this);
 
-        if(empty($errors)) {
+        if (empty($errors)) {
             try {
                 if ($group) {
                     $groupId = $this->modelGroup->edit($group->getId(), $postData);
@@ -185,27 +181,28 @@ class VSUserBackendController extends VSControllerBackend
                     $this->setMessage($this->lang->t(VSRequest::vs(0) . '_add_group_success', 'Thêm nhóm thành viên thành công.'));
                 }
 
-                VSRedirect::to(VSRequest::vs(0)."/group");
+                VSRedirect::to(VSRequest::vs(0) . "/group");
             } catch (VSException $e) {
                 $errors[] = $e->message();
             }
         }
 
-        if(!empty($errors)) {
+        if (!empty($errors)) {
             $this->setErrors($errors);
             $this->view->render('User/group', array(
                 'groupdata' => $this->modelGroup->parseEntity(VSRequest::post()),
-                'groups' => $this->modelGroup->getAll()
+                'groups'    => $this->modelGroup->getAll(),
             ));
             return;
         }
     }
 
-    public function group() {
+    public function group()
+    {
         $groups = $this->modelGroup->getAll();
 
         $this->view->make(array(
-            'groups' => $groups
+            'groups' => $groups,
         ));
     }
 
@@ -226,8 +223,7 @@ class VSUserBackendController extends VSControllerBackend
                 'data'   => $user,
                 'groups' => $this->modelGroup->getAll(),
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to("user");
         }
@@ -262,18 +258,18 @@ class VSUserBackendController extends VSControllerBackend
         }
 
         $this->validate->filterRules(array(
-            'users_gender'   => 'sanitize_numbers',
+            'users_gender' => 'sanitize_numbers',
             // 'users_password' => 'password_encode',
             // 'users_confirm_password' => 'password_encode'
         ));
 
         $condValid = array(
-            'users_first_name'     => 'required',
-            'users_email'    => 'required|valid_email',
-            'users_birthday' => 'date',
+            'users_first_name' => 'required',
+            'users_email'      => 'required|valid_email',
+            'users_birthday'   => 'date',
         );
 
-        if ($user) {// Editing account
+        if ($user) { // Editing account
             // Just check when user input password
             if (!empty(VSRequest::post('users_password'))) {
                 $condValid['users_password']         = 'min_len,6';
@@ -285,7 +281,7 @@ class VSUserBackendController extends VSControllerBackend
         }
 
         // Phone number checking
-        if(!empty(VSRequest::post('users_phone'))) {
+        if (!empty(VSRequest::post('users_phone'))) {
             $condValid['users_phone'] = 'phone_number';
         }
 
@@ -311,8 +307,8 @@ class VSUserBackendController extends VSControllerBackend
         }
         if (empty($postData['users_password'])) {
             unset($postData['users_password']);
-        }else{
-            $postData['users_password']=VSPassword::hash($postData['users_password']);
+        } else {
+            $postData['users_password'] = VSPassword::hash($postData['users_password']);
         }
         if ($user) {
 
