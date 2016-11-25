@@ -113,6 +113,11 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_type_promotion', 1) %}
                             <td>
                                     {{ LANG.t('promotion_type_'~row.getType,promotionTypes[row.getType]) }}
+                                    
+                                    {% if row.getType==15 %}
+                                        <br/>
+                                        <a class="btn btn-info" href="{{ MODULE_URL }}export/{{row.getId}}">{% lang promotion_export_user='Export User' %}</a>
+                                    {% endif %}
                             </td>
                         {% endif %}
                             <td>
