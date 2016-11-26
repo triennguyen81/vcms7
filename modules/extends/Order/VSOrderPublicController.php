@@ -348,14 +348,14 @@ class VSOrderPublicController extends VSControllerPublic
             $errors   = VSArray::merge($errors, $this->validate->getErrors($this));
         }
 
+        // Get cart
+        $cart = $this->__loadCart();
         if (empty($errors)) {
             try {
                 // Update address
                 if (!empty($userData)) {
                     $this->modelUser->edit($user->getId(), $userData);
                 }
-                // Get cart
-                $cart = $this->__loadCart();
 
                 // Build order items' data
                 $data['orders_items']        = $this->__buildOrderItems($cart);

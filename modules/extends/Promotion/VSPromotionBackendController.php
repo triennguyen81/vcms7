@@ -166,13 +166,17 @@ class VSPromotionBackendController extends VSControllerBackend
                 $data['promotions_start'] = $startTime->toDateTimeString();
                 $data['promotions_end']   = $endTime->toDateTimeString();
 
-                $id    = $this->request->vs(2);
+                $promotionId    = $this->request->vs(2);
                 $title = $this->request->post('promotions_title');
 
                 if (empty($id)) {
-                    $this->model->add($data);
+                    $promotionId = $this->model->add($data);
                 } else {
-                    $this->model->edit($id, $data);
+                    $this->model->edit($promotionId, $data);
+                }
+
+                if ($fileIds = $this->request->post('hd_file_promotion_ids')) {
+                    VSFile::getInstance()->addData($fileIds, 'promotion', $promotionId);
                 }
 
                 $msg = sprintf($this->lang->t('promotion_save_success', "Sự kiện %s (#%d) được cập nhật thành công!"), $title, $id);
@@ -223,5 +227,5 @@ class VSPromotionBackendController extends VSControllerBackend
             VSRedirect::to(VSRequest::vs(0));
         }
 
-    }   
+    }
 }

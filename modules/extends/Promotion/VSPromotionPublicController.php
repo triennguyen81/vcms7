@@ -88,15 +88,22 @@ class VSPromotionPublicController extends VSControllerPublic
             $this->view->setTitleTag($promotion->getTitleTag() ? $promotion->getTitleTag() : $promotion->getTitle());
             $this->view->setMetaDescription($promotion->getIntro());
 
-            //get Product promotion
+            // Get product promotion
             $productImgs = array();
+            $couponCodes = array();
             if($promotion->getType() == VSPromotionType::COUPON_CODE) {
-                $productImgs = $this->modelFile->getRepresentative("Product", VSArray::keys($promotion->couponCode()->products()));
+                $productIds = VSArray::keys($promotion->couponCode()->products());
+                $productImgs = $this->modelFile->getRepresentative("Product", $productIds);
+                // Build coupon codes list
+                foreach($productIds as $productId) {
+                    $couponCodes[$productId] = $promotion->couponCode();
+                }
             }
              $this->view->make(array(
                 'promotion' => $promotion,
+                'couponCodes' => $couponCodes,
                 'productImgs' => $productImgs,
-            ));           
+            ));
         } catch (VSException $e) {
             VSDebug::logError($e->message());
             VSRedirect::to('/');

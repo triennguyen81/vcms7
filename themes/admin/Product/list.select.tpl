@@ -100,9 +100,9 @@ $('#btn-filter').click(function(){
     $('.vsnumber').each(function(){
         $(this).val($(this).autoNumeric('get'));
     });
-    
+
     var $filterInput = $('#frm-add-products').find('.filter-input');
-    var $url = "{{ MODULE_URL }}selectlist&"+$filterInput.serialize();
+    var $url = "{{ MODULE_URL }}selectlist&containerId={{ containerId }}&"+$filterInput.serialize();
 
     $.get($url)
     .done(function(data){

@@ -19,6 +19,13 @@ class VSPromotionPublicModel extends VSModelPublic {
      protected $_tableCouponCode = TABLE_PREFIX . 'promotion_coupon_codes';
      protected $_couponCodePrefix    = 'promotion_coupon_codes_';
 
+     private $__modelCouponCode = null;
+
+     /**
+      * Get active coin promotion at specific time.
+      * @param  string $timestamp
+      * @return VSPromotionEntity - Coin promotion
+      */
      public function getActiveCoinPromotionsByTime($timestamp = "") {
          $sql = "SELECT * FROM ".$this->_tableName.
              " WHERE ".$this->_fieldPrefix."start <= ".$this->doQuote($timestamp).
@@ -29,7 +36,7 @@ class VSPromotionPublicModel extends VSModelPublic {
 
          return $this->parseEntities($data);
      }
-     
+
      /**
       * Get instance of object for Singleton.
       * @return $__instance - Instance of object.
@@ -83,6 +90,7 @@ class VSPromotionPublicModel extends VSModelPublic {
         }
         return $promotions;
     }
+
     public function getItem($id = 0, $reload = false)
     {
         $promotion = parent::getItem($id,$reload);
