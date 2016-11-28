@@ -5,7 +5,7 @@
             <input type="text" class="form-control inputSlug" id="products_title" name="products_title" placeholder="" value="{{ product.getTitle }}">
             <p class="help-block">{% lang product_title_help = "Ví dụ: Macbook Pro Retina - Mid 2016" %}.</p>
         </div>
-        <div class="form-group col-md-6">
+        <div class="form-group col-md-6{% if ERRORS['sku'] is not empty %} has-error{% endif %}">
             <label for="products_sku">{% lang product_code = 'Mã sản phẩm' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
             <input type="text" class="form-control" id="products_sku" name="products_sku" placeholder="" value="{{ product.getSku }}">
             <p class="help-block">{% lang product_code_help = "Dùng cho việc tra cứu mã sản phẩm nhanh trong kho. Ví dụ: MPR2016" %}.</p>

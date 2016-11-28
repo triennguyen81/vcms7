@@ -689,9 +689,31 @@ class VSProductBackendController extends VSControllerBackend
         }
     }
 
+    /**
+     * Check duplicated sku action.
+     */
+    public function checkSku() {
+        $message = "true";
+        if(VSSetting::s('product_check_duplicate_sku',0)) {
+            $productId = $this->request->vs(2);
+            $productSKU = $this->request->get('products_sku');
+
+            $result = $this->model->hasSKU($productSKU,$productId);
+            $message = "";
+            if($result === true) $message = $this->lang->t('product_duplicated_sku',"Mã sản phẩm bị trùng lặp");
+        }
+
+        VSJson::response($message);
+    }
+
     public function postSave()
     {
         $product     = $this->__checkEditId();
+        $productId = 0;
+        if($product instanceof VSProductEntity) {
+            $productId = $product->getId();
+        }
+
         $fileIds = $this->request->post('hd_file_product_ids');
         $files   = $this->modelFile->getByListIds($fileIds);
         $categories  = $this->modelCategory->getModuleCategories($this->request->vs(0));
@@ -715,6 +737,10 @@ class VSProductBackendController extends VSControllerBackend
         ), false);
 
         $errors = $this->validate->getErrors($this);
+        // Check duplicated sku
+        if(VSSetting::s('product_check_duplicate_sku',0) && $this->model->hasSKU($data['products_sku'],$productId)) {
+            $errors['sku'] = $this->lang->t('product_duplicated_sku',"Mã sản phẩm bị trùng lặp");
+        }
 
         if(empty($errors)) {
             try {
@@ -731,7 +757,6 @@ class VSProductBackendController extends VSControllerBackend
                 $data['products_special_to']   = VSDatetime::parseInputDate($data['products_special_to']);
 
                 if ($product) {
-                    $productId = $product->getId();
                     $this->model->edit($productId, $data);
                     $this->setMessage($this->lang->t('products_edit_success', "Sửa sản phẩm thành công!"));
                 } else {
@@ -753,7 +778,7 @@ class VSProductBackendController extends VSControllerBackend
                 $this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
             }
 
-            $this->setErrors($this->validate->getErrors($this));
+            $this->setErrors($errors);
             $this->view->renderWithFile('Product/form', array(
                 'product'    => $this->model->parseEntity($this->request->post()),
                 'categories' => $categories,

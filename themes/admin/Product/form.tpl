@@ -144,7 +144,8 @@ $(document).ready(function() {
                 required: true
             },
             products_sku: {
-                required: true
+                required: true,
+                {% if SETTING.s('product_check_duplicate_sku',0) %}remote: "{{ MODULE_URL }}checksku/{{ product.getId }}"{% endif %}
             },
             products_slug: {
                 required: true
@@ -152,7 +153,16 @@ $(document).ready(function() {
             products_categories_id: {
                 required: true
             }
-        }
+        },
+        messages: {
+            products_title: {
+                required: "Vui lòng nhập tên sản phẩm"
+            },
+            products_sku: {
+                required: "Vui lòng nhập mã sản phẩm"
+            }
+        },
+
     });
 
     $("#sticker").sticky({topSpacing: 60, zIndex: 999});

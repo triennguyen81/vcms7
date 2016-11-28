@@ -222,11 +222,15 @@ class VSProductModel extends VSModelBackend
         }
     }
 
-    private function __validateSku($sku = "", $ignoreId = 0)
-    {
-        if (empty($sku)) {
-            throw new VSException("Mã sản phẩm rỗng", 'product_sku_empty');
-        }
+    /**
+     * Check if sku existed.
+     * @param  string  $sku
+     * @param  integer $ignoreId - Product id ignore checking, use for edit.
+     * @return boolean
+     */
+    public function hasSKU($sku = "", $ignoreId = 0) {
+        // Consider empty sku always existed
+        if(empty($sku)) return true;
 
         $condition = $this->_fieldPrefix . "sku=" . $this->doQuote($sku);
 
@@ -236,7 +240,20 @@ class VSProductModel extends VSModelBackend
         }
 
         $count = $this->count($condition);
-        if ($count > 0) {
+
+        if($count > 0) return true;
+
+        return false;
+    }
+
+    private function __validateSku($sku = "", $ignoreId = 0)
+    {
+        if (empty($sku)) {
+            throw new VSException("Mã sản phẩm rỗng", 'product_sku_empty');
+        }
+
+
+        if ($this->hasSKU($sku,$ignoreId)) {
             return $sku . "-1";
         }
 
