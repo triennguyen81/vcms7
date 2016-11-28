@@ -478,14 +478,52 @@ class VSOrderPublicController extends VSControllerPublic
                 $this->setMessage($this->lang->t('order_unpaid_success', "Bạn đã hoàn tất việc đặt hàng và đang chờ hoàn tất xử lý thanh toán. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
             }
 
+            $message = $this->view->render('Order/email', array(
+                'order' => $order
+            ), false);
+
             $mail = VSMail::getInstance();
             $mail->setTo($order->getEmail(), $order->getName());
             $mail->setTo(VSSetting::s('order_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
             $mail->setSubject(VSSetting::s('order_email_title', 'Thông tin đặt hàng'));
-            $mail->setMessage($this->view->render('Order/email', array(
-                'order' => $order
-            ), false));
+            $mail->setMessage($message);
             $mail->send();
+
+            // Send by area
+            if(VSSetting::s('order_mail_area_admin',0)) {
+                // Get last area
+                $lastAreaName = trim(VSString::getLast($order->getReceiverAddress(),","));
+                // Get root
+                $root = $this->modelCategory->getModuleRootCategory('location');
+                $areas = $this->modelCategory->search($lastAreaName,array(),array(
+                    'left >' => $root->getLeft(),
+                    'right <' => $root->getRight()
+                ));
+
+                $lastArea = null;
+                $area = current($areas);
+                if(!empty($areas) || $area->getParentId() != $root->getId()) {
+                    $paths = $this->modelCategory->getPath($area->getId());
+                    $paths = array_reverse($paths);
+                    foreach($paths as $item) {
+                        if($item->getId() == $area->getId()
+                        || $item->getId() == $root->getId()) continue;
+                        $lastArea = $item;
+                    }
+                }
+
+                $areaEmail = VSSetting::s('order_default_area_email','hcm@sapa.com.vn');
+                if($lastArea instanceof VSCategoryEntity) {
+                    // Send mail with specific area
+                    $areaEmail = VSSetting::s('order_area_email_'.$lastArea->getId(),'hcm@sapa.com.vn');
+                }
+
+                $mail = VSMail::getInstance();
+                $mail->setTo($areaEmail, 'Sapa Kitchen');
+                $mail->setSubject(VSSetting::s('order_email_title', 'Thông tin đặt hàng'));
+                $mail->setMessage($message);
+                $mail->send();
+            }
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }

@@ -628,6 +628,7 @@ class VSMail// implements VSInterfaceLibrary
             '<'  => '',
             '>'  => '',
         );
+
         $email = strtr($email, $rule);
         $email = filter_var($email, FILTER_SANITIZE_EMAIL);
         return $email;
