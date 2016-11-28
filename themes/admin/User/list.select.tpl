@@ -160,7 +160,7 @@ $('#btn-apply-filter').click(function(){
     });
 
     var $filterInput = $('#frm-add-users').find('.filter-input');
-    var $url = "{{ MODULE_URL }}selectlist&"+$filterInput.serialize();
+    var $url = "{{ MODULE_URL }}selectlist&containerId={{ containerId }}&"+$filterInput.serialize();
 
     $.get($url)
     .done(function(data){

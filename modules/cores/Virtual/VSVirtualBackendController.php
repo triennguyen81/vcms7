@@ -223,7 +223,12 @@ class VSVirtualBackendController extends VSControllerBackend
         ));
     }
 
-    private function __getVirtualClass($moduleName = "")
+    /**
+     * Get controller name by module name.
+     * @param  string $moduleName - Module name to get its controller.
+     * @return string - Controller name.
+     */
+    private function __getController($moduleName = "")
     {
         return VS . ucfirst($moduleName) . "BackendController";
     }
@@ -235,17 +240,16 @@ class VSVirtualBackendController extends VSControllerBackend
     {
         // Getting real module
         $requestModule = $this->request->vs(0);
-        $realModule    = $this->model->getModule($requestModule);
+        $virtualModule    = $this->model->getByClass($requestModule);
 
         // Including it
-        $modulePath   = VSModule::getPath($realModule->getClass());
-        $virtualClass = $this->__getVirtualClass($realModule->getClass());
-        require_once $modulePath . $virtualClass . PHP_EXT;
-        // ddd($requestModule, $realModule, $modulePath, $virtualClass);
-        $virtual    = new $virtualClass;
+        // $modulePath      = VSModule::getPath($virtualModule->getParentClass());
+        $controllerClass = $this->__getController($virtualModule->getParentClass());
+        // require_once $modulePath . $controllerClass . PHP_EXT;
+
         $actionName = VSRequest::getInstance()->getActionName();
         $actionName = $actionName ? $actionName : 'index';
-        $virtual->$actionName();
+        VSController::getInstance()->load($controllerClass,$actionName);
         exit();
     }
 }

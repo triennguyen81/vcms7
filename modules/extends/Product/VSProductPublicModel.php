@@ -296,6 +296,13 @@ class VSProductPublicModel extends VSModelPublic
         $sql = "SELECT p.* FROM ".$this->_tableName." p ";
 
         $condition = array();
+        /**
+         * Build condition
+         */
+        $condition   = array();
+        $condition[] = "p." . $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()).
+            " AND p.".$this->_fieldPrefix."status=1";
+
         // Add category filters
         if(!empty($filters['categories']) && $categoryIds = $filters['categories']) {
             $categoryIds = VSArray::removeEmpty($categoryIds['categories']);
@@ -304,7 +311,7 @@ class VSProductPublicModel extends VSModelPublic
                     "ON co.".$this->_categoryPrefix."item_id=p.".$this->_primaryKey." ";
                 $condition[] = "co.".$this->_categoryPrefix."categories_id IN (".VSString::implode(",",$categoryIds).") ";
             }
-            
+
             unset($filters['categories']);
         }
 
@@ -360,7 +367,7 @@ class VSProductPublicModel extends VSModelPublic
 
             unset($filters['price_range']);
         }
-
+        // Virtual filter
         if(!empty(VSRequest::vs(0)) && $this->_entity->hasField('virtual')) {
             $condition[] = "p.".$this->_fieldPrefix."virtual=".$this->doQuote(VSRequest::vs(0));
         }

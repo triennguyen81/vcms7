@@ -96,6 +96,7 @@ class VSPromotionPublicController extends VSControllerPublic
                 $productImgs = $this->modelFile->getRepresentative("Product", $productIds);
                 // Build coupon codes list
                 foreach($productIds as $productId) {
+                    $promotion->couponCode()->addParent($promotion);
                     $couponCodes[$productId] = $promotion->couponCode();
                 }
             }
