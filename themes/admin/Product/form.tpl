@@ -145,7 +145,7 @@ $(document).ready(function() {
             },
             products_sku: {
                 required: true,
-                {% if SETTING.s('product_check_duplicate_sku',0) %}remote: "{{ MODULE_URL }}checksku/{{ product.getId }}"{% endif %}
+                remote: "{{ MODULE_URL }}checksku/{{ product.getId }}"
             },
             products_slug: {
                 required: true

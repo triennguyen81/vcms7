@@ -699,7 +699,6 @@ class VSProductBackendController extends VSControllerBackend
             $productSKU = $this->request->get('products_sku');
 
             $result = $this->model->hasSKU($productSKU,$productId);
-            $message = "";
             if($result === true) $message = $this->lang->t('product_duplicated_sku',"Mã sản phẩm bị trùng lặp");
         }
 

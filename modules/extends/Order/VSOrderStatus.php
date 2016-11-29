@@ -43,4 +43,10 @@ class VSPaymentType {
         self::ONEPAY_LOCAL => "Thẻ nội địa Onepay",
         self::ONEPAY_INTL => "Thẻ quốc tế Onepay"
     );
+
+    const GATEWAY = array(
+        self::COD => 'Cod',
+        self::ONEPAY_LOCAL => 'Onepay',
+        self::ONEPAY_INTL => 'Onepay'
+    );
 }

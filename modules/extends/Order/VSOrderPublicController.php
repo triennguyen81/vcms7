@@ -434,6 +434,9 @@ class VSOrderPublicController extends VSControllerPublic
         }
     }
 
+    /**
+     * Instant payment notification response to payment gateway.
+     */
     public function ipn()
     {
         // $user = $this->checkLogin();

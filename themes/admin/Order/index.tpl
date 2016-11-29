@@ -17,7 +17,7 @@
                             <th>{% lang global_phone = "Số điện thoại" %}</th>
                             <th>{% lang order_date = "Ngày đặt hàng" %}</th>
                             <th style="width: 150px;">{% lang global_status = "Trạng thái" %}</th>
-                            <th>{% lang order_view_detail = "Chi tiết" %}</th>
+                            <th>{% lang order_action = "Tác vụ" %}</th>
                         </tr>
                         {% set orderStatuses = constant("VSOrderStatus::STATUS") %}
                         {% for orderId,order in orders %}
@@ -38,6 +38,11 @@
                                 <button type="button" class="btn btn-warning" title="{% lang order_view_detail = "Xem chi tiết đơn hàng" %}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}detail/{{ order.getId }}" data-title="{% lang order_title = "Đơn đặt hàng" %} #{{ order.getId }}" data-width="1000">
                                     <i class="fa fa-shopping-cart"></i>
                                 </button>
+                                {% if order.getStatus==constant("VSOrderStatus::PENDING_UNPAID") %}
+                                <button type="button" class="btn btn-info" title="{% lang order_query = "Quá trình thanh toán chưa hoàn tất, bạn cần kiểm tra lại tình trạng từ cổng thanh toán" %}">
+                                    <i class="fa fa-exclamation"></i>
+                                </button>
+                                {% endif %}
                             </td>
                         </tr>
                         {% endfor %}
