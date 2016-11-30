@@ -92,10 +92,9 @@ class VSArticleEntity extends VSEntity
         }
     }
     public function getFiles(){
-        if(VSSetting::s(VSRequest::vs(0)."_show_list_file")==1) {
-           return VSFile::getInstance()->getDataByListIds('article',$this->getId());
-        }
-        return false;
+        
+       return VSFile::getInstance()->getDataByListIds('article',$this->getId());
+       
     }
     public function getCreatedDate()
     {
