@@ -85,6 +85,7 @@
         </div>
     </div>
     <div class="row">
+        {% if not promotion.getId %}
         <div class="col-md-6">
             <div class="row">
                 <div class="form-group col-md-6">
@@ -105,6 +106,7 @@
                 </div>
             </div>
         </div>
+        {% endif %}
         <div class="col-md-6" id="coupon-code"{% if promotion.getType != constant("VSPromotionType::COUPON_CODE") and promotion is defined %} style="display:none;"{% endif %}>
             <div class="row">
                 <div class="form-group">
@@ -113,15 +115,17 @@
                     </div>
                     <div class="col-md-6">
                         <div id="code-container">
-                            <input class="form-control" id="promotion-coupon-code" type="text" name="promotion_coupon_code" value="{{ promotion.couponCode.getCode }}" />
+                            <input{% if promotion.getId %} disabled{% endif %} class="form-control" id="promotion-coupon-code" type="text" name="promotion_coupon_code" value="{{ promotion.couponCode.getCode }}" />
                         </div>
                     </div>
+                    {% if not promotion.getId %}
                     <div class="col-md-6">
                         <button id="generate-btn" type="button" class="btn btn-info">{% lang promotion_coupon_code_generate_btn = "Tạo mã" %}</button>
                     </div>
                     <div class="col-md-12">
                         <p class="help-block">{% lang promotion_coupon_code_hint = "Bấm nút tạo mã ngẫu nhiên hoặc nhập vào mã theo ý bạn" %}.</p>
                     </div>
+                    {% endif %}
                 </div>
             </div>
         </div>

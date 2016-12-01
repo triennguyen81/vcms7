@@ -159,7 +159,7 @@ $("#promotion-coupon-code-type").change(function(){
 });
 
 </script>
-<!--selsect type code-->
+<!--select type code-->
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'partials/time.picker.tpl' %}
 {% endblock %}
