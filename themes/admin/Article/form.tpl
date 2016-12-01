@@ -84,6 +84,20 @@
                     </div>
                 </div>
                 {% endif %}
+                {% if REQUEST.vs(0)=='showroom' %}
+                    <div class="form-group col-md-12">
+                        <label for="articles_title">{% lang article_address = 'Địa chỉ cửa hàng' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
+                        <input type="text" class="form-control inputSlug" id="articles_address" name="articles_address" placeholder="{% lang noedit article_address_placeholder = "Nhập vào địa chỉ" %}" value="{{ data.getAddress }}">
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="articles_title">{% lang article_phone = 'Điện thoại' %}</label>
+                        <input type="text" class="form-control inputSlug" id="articles_phone" name="articles_phone" placeholder="{% lang noedit article_phone_placeholder = "Nhập vào số điện thoại" %}" value="{{ data.getPhone }}">
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="articles_title">{% lang article_email = 'Email cửa hàng' %}</label>
+                        <input type="text" class="form-control inputSlug" id="articles_email" name="articles_email" placeholder="{% lang noedit article_email_placeholder = "Nhập vào email" %}" value="{{ data.getEmail }}">
+                    </div>
+                {% endif %}
             </div>
             <div class="col-md-3">
                 {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'published_at' %}
