@@ -471,14 +471,15 @@ class VSProductBackendController extends VSControllerBackend
     {
         // Identify product type
         $productType = VSRequest::vs(2);
+        // Simple is default type
         if (empty($productType)) {
-            $productType = VSProductType::TYPE[VSProductType::SIMPLE][0];
+            $productType = VSProductType::KEY[VSProductType::SIMPLE];
         }
 
         $productTypeValue = constant('VSProductType::' . VSString::toUpper($productType));
 
         $hasWeight = 0;
-        if ($productType == VSProductType::TYPE[VSProductType::SIMPLE][0] || $productType == VSProductType::TYPE[VSProductType::CONFIGURABLE][0]) {
+        if ($productType == VSProductType::KEY[VSProductType::SIMPLE] || $productType == VSProductType::KEY[VSProductType::CONFIGURABLE]) {
             $hasWeight = 1;
         }
 
@@ -492,6 +493,7 @@ class VSProductBackendController extends VSControllerBackend
             'categories'  => $categories,
             'productType' => $productTypeValue,
             'hasWeight'   => $hasWeight,
+            'optionInputType' => VSProductOptionInputType::getInstance()
         ));
     }
 
@@ -796,7 +798,7 @@ class VSProductBackendController extends VSControllerBackend
         if ($submitType == 'duplicate') {
             $path = "/" . $submitType . "/" . $productId;
         } elseif ($submitType == 'add') {
-            $path = "/add/" . VSProductType::getType($data['products_type']);
+            $path = "/add/" . VSProductType::KEY[$data['products_type']];
         } elseif ($submitType == 'review') {
             $path = "/edit/" . $productId;
         }

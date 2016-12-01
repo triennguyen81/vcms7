@@ -21,9 +21,4 @@ class VSProductVisibility
         self::SEARCH           => "Tìm kiếm",
         self::NOT_INDIVIDUALLY => "Không hiển thị một mình",
     );
-
-    function getTypes()
-    {
-        return self::TYPE;
-    }
 }
