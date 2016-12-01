@@ -15,5 +15,8 @@
 /vendor/htmlpurifier/library/HTMLPurifier/DefinitionCache/Serializer/HTML/*
 /demo
 /demo/*
-/themes/sapakitchen*
-/themes/piaggio*
+/themes/*
+!/themes/admin
+!/themes/public*
+!/themes/vendor*
+!/themes/customtags*
