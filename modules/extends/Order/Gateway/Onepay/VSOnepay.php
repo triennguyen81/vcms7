@@ -395,6 +395,24 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         VSRedirect::to($vpcURL);
     }
 
+    public function queryDR($controller) {
+        $type = $controller->request->post('type');
+
+        switch ($type) {
+            case 'intl':
+                $URL = VSSetting::s('payment_gateway_onepay_intl_query_url', 'https://mtf.onepay.vn/vpcpay/Vpcdps.op') . "?";
+                break;
+            case 'local':
+                $URL = VSSetting::s('payment_gateway_onepay_local_query_url', 'https://mtf.onepay.vn/onecomm-pay/vpc.op') . "?";
+                break;
+            default:
+                throw new VSException("Không xác định được phương thức thanh toán Onepay", 'order_onepay_unidentify_type');
+                break;
+        }
+
+        $this->__init($type);
+    }
+
     private function __init($type = "")
     {
         $this->__secureSecret = VSSetting::s('payment_gateway_onepay_secret_' . $type, "6D0870CDE5F24F34F3915FB0045120DB");
