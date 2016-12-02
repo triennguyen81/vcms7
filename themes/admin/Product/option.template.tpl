@@ -4,7 +4,7 @@
         <div class="box box-info">
             <div class="box-header with-border">
                 <i data-widget="collapse" class="text-light-blue fa fa-chevron-circle-down"></i>
-                <h3 class="box-title">{% lang product_new_option = "{% lang product_new_option = "Tuỳ chọn mới" %}" %}</h3>
+                <h3 class="box-title">{% lang product_new_option = "Tuỳ chọn mới" %}</h3>
             </div>
             <div class="box-body option-content">
                 <div class="form-group col-md-4">
@@ -14,7 +14,7 @@
                 <div class="form-group col-md-4">
                     <label>{% lang product_option_input_type = "Kiểu nhập liệu" %}</label>
                     <select data-group="" data-select="0" name="product_option_new_input_type" class="form-control option-input-type">
-                        <option class="not-selected">--Please select--</option>
+                        <option class="not-selected">--{% lang noedit product_option_select_input_type = "Vui lòng chọn" %}--</option>
                         {% for inputType in optionInputType.all %}
                         <option data-type="{{ inputType.group }}" value="{{ inputType.value }}">{{ inputType.name }}</option>
                         {% endfor %}

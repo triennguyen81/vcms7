@@ -43,18 +43,10 @@ class VSOrderBackendController extends VSControllerBackend
             // Payment gateway
             $gatewayName = $this->request->vs(2);
             $gateway     = $this->__getGateway($gatewayName);
-            $order       = $gateway->ipnProcess($this);
+            $order       = $gateway->queryDR($this);
 
-            if($order->getStatus() == VSOrderStatus::PENDING_PAID) {
-                echo "responsecode=1&desc=confirm-success";
-                exit();
-            }
         } catch (VSException $e) {
-            VSDebug::logError($e->message());
         }
-
-        echo "responsecode=0";
-        exit();
     }
 
     public function index()

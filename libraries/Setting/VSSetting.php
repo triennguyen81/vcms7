@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSSetting
+ * @category Module
+ * @package Setting
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 require_once VS_VENDOR_PATH . 'Config_Lite' . DS . 'Config' . DS . 'Lite' . PHP_EXT;
@@ -65,6 +70,10 @@ class VSSetting extends VSModelBackend
         $key      = VSString::filterDataKey($key);
         $groupKey = strstr($key, '_', true);
         // $module    = VSRequest::vs(0) ? VSRequest::vs(0) : 'admin';
+
+        if(empty($groupKey)) {
+            throw new VSException(__METHOD__." - Group key is empty");
+        }
 
         // Check if setting exists in array cache
         if (isset(self::$__settings[$groupKey][$key])) {

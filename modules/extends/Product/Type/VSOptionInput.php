@@ -1,5 +1,12 @@
 <?php
-
+/**
+ * Class VSProductOptionInputType
+ * @category Module
+ * @package Product
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
 class VSProductOptionInputType
 {
     private static $__instance = null;
@@ -44,7 +51,7 @@ class VSProductOptionInputType
      * GetInstance
      * @return $__instance
      */
-    function getInstance()
+    public static function getInstance()
     {
         if (null === self::$__instance) {
             self::$__instance = new self();
@@ -53,16 +60,16 @@ class VSProductOptionInputType
         return self::$__instance;
     }
 
-    function __construct()
+    public function __construct()
     {
     }
 
-    function getGroup($value = 0)
+    public function getGroup($value = 0)
     {
         return self::GROUP[$value];
     }
 
-    function sameGroup($value = 0)
+    public function sameGroup($value = 0)
     {
         // Identify group
         $group = self::GROUP[$value];
@@ -80,7 +87,7 @@ class VSProductOptionInputType
         return $types;
     }
 
-    function all()
+    public function all()
     {
         $types = array();
         foreach (self::TYPE as $value => $name) {

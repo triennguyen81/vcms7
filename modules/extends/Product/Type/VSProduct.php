@@ -15,26 +15,23 @@ class VSProductType
     const CONFIGURABLE = 3;
     const GROUPED      = 4;
     const BUNDLE       = 5;
+    /**
+     * Types list and their names.
+     * @var array
+     */
     const TYPE         = array(
-        self::SIMPLE       => array('simple', 'Simple Product'),
-        self::VIRTUAL      => array('virtual', 'Virtual Product'),
-        self::CONFIGURABLE => array('configurable', 'Configurable Product'),
-        self::GROUPED      => array('grouped', 'Grouped Product'),
-        self::BUNDLE       => array('bundle', 'Bundle Product'),
+        self::SIMPLE       => "Simple Product",
+        self::VIRTUAL      => "Virtual Product",
+        self::CONFIGURABLE => "Configurable Product",
+        self::GROUPED      => "Grouped Product",
+        self::BUNDLE       => "Bundle Product"
     );
 
-    /**
-     * Get product type.
-     * @param  integer $value - Type value to get type.
-     * @return string         - Type key: simple, virtual, etc.
-     */
-    function getType($value = 0)
-    {
-        $type = self::TYPE[$value][0];
-        if (empty($type)) {
-            $type = self::TYPE[self::SIMPLE][0];
-        }
-
-        return $type;
-    }
+    const KEY = array(
+        self::SIMPLE       => "simple",
+        self::VIRTUAL      => "virtual",
+        self::CONFIGURABLE => "configurable",
+        self::GROUPED      => "grouped",
+        self::BUNDLE       => "bundle"
+    );
 }

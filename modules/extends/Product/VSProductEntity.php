@@ -255,7 +255,7 @@ class VSProductEntity extends VSEntity
     {
         $lang     = VSLanguageBackend::getInstance();
         $type     = self::getType();
-        $typeName = $lang->t('product_type_' . $type, VSProductType::TYPE[self::getType()][1]);
+        $typeName = $lang->t('product_type_' . $type, VSProductType::TYPE[self::getType()]);
 
         return $typeName;
     }

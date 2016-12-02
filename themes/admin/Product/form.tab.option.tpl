@@ -13,12 +13,12 @@
         </div>
     </div>
     <div class="option-draggable connected-option">
-        {% include 'Product/form.tab.option.inputtype.tpl' %}
-        {% include 'Product/form.tab.option.template.tpl' %}
+        {% include 'Product/option.inputtype.tpl' %}
+        {% include 'Product/option.template.tpl' %}
         {% if product.getId %}
-        {% include 'Product/form.tab.option.saved.tpl' %}
+        {% include 'Product/option.saved.tpl' %}
         {% else %}
-        {% include 'Product/form.tab.option.duplicate.tpl' %}
+        {% include 'Product/option.duplicate.tpl' %}
         {% endif %}
     </div>
     <div class="row">
