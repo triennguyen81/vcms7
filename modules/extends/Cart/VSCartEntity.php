@@ -192,6 +192,19 @@ class VSCartEntity {
     }
 
     /**
+     * Get total quantity of items in cart.
+     * @return integer
+     */
+    public function quantity() {
+        $quantity = 0;
+        foreach($this->__items as $id => $item) {
+            $quantity += $item->quantity();
+        }
+
+        return $quantity;
+    }
+
+    /**
      * Get total number of cart items.
      * @return integer
      */

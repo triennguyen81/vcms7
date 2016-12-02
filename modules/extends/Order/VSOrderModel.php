@@ -91,21 +91,42 @@ class VSOrderModel extends VSModelBackend
         return $product;
     }
 
-    public function getAll()
+    public function getAll($filters = array())
     {
-        $list = $this->getPaging(array(
-            'pagesize' => VSSetting::s('order_admin_pagesize', 20),
-            'order'    => $this->_fieldPrefix . 'status,' . $this->_primaryKey . ' DESC',
-        ));
-        $data = array();
+        $elements = array();
 
-        foreach ($list as $k => $v) {
-            $item                                 = clone $this->_entity->init($v);
-            $data[$v[$this->_primaryKey]]         = $item;
-            $this->_items[$v[$this->_primaryKey]] = $item;
+        if(empty($filters['pagesize'])) $elements['pagesize'] = VSSetting::s('order_admin_pagesize', 20);
+        else $elements['pagesize'] = $filters['pagesize'];
+
+        /**
+         * For sorting
+         */
+        $orderBy = "";
+        $sc      = "";
+        if (empty($filters['sort'])) {
+            // Default sorting
+            $elements['order'] = $this->_fieldPrefix . 'status ASC,'
+            . $this->_fieldPrefix . 'created_at DESC';
+        } else {
+            if ($this->_entity->hasField($filters['sort'])) {
+                $orderBy = $this->_fieldPrefix . $filters['sort'];
+            } else {
+                $orderBy = $this->_fieldPrefix . 'status';
+            }
+
+            $order = strtoupper(empty($filters['order']) ? ' ASC' : $filters['order']);
+            if ($order == 'DESC') {
+                $sc = ' DESC';
+            }
+
+            $elements['order'] = $orderBy . $sc;
         }
 
-        return $data;
+        $data = $this->getPaging($elements);
+
+        $orders = $this->parseEntities($data);
+
+        return $orders;
     }
 
     public function getByUser(VSUserEntity $user, $filters = array(), $limit = 12)

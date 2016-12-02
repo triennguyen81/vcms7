@@ -15,8 +15,16 @@
                             <th>{% lang order_user = "Người đặt" %}</th>
                             <th>{% lang global_email = "Email" %}</th>
                             <th>{% lang global_phone = "Số điện thoại" %}</th>
-                            <th>{% lang order_date = "Ngày đặt hàng" %}</th>
-                            <th style="width: 150px;">{% lang global_status = "Trạng thái" %}</th>
+                            <th>
+                                <a title="{% lang order_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=created_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                    {% lang order_date = "Ngày đặt hàng" %}
+                                </a>
+                            </th>
+                            <th style="width: 150px;">
+                                <a title="{% lang article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=status{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                    {% lang global_status = "Trạng thái" %}
+                                </a>
+                            </th>
                             <th>{% lang order_action = "Tác vụ" %}</th>
                         </tr>
                         {% set orderStatuses = constant("VSOrderStatus::STATUS") %}

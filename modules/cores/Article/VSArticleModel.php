@@ -52,7 +52,10 @@ class VSArticleModel extends VSModelBackend
 
         parent::edit($itemId, $data);
 
-        if(isset($data[$this->_fieldPrefix . 'tags'])) $this->__addTags($itemId, $data[$this->_fieldPrefix . 'tags']);
+        if (isset($data[$this->_fieldPrefix . 'tags'])) {
+            $this->__addTags($itemId, $data[$this->_fieldPrefix . 'tags']);
+        }
+
         $this->__updateData($itemId, $data);
 
         $this->end();
@@ -265,7 +268,9 @@ class VSArticleModel extends VSModelBackend
             }
 
             // Just for expanding search and ignore virtual module filter
-            if(isset($extra['virtual'])) $conditions['virtual'] = $extra['virtual'];
+            if (isset($extra['virtual'])) {
+                $conditions['virtual'] = $extra['virtual'];
+            }
 
             $result = parent::search($title, $columns, $conditions);
         } else {
@@ -376,6 +381,7 @@ class VSArticleModel extends VSModelBackend
         $orderBy = "";
         $sc      = "";
         if (empty($dataFilter['sort'])) {
+            // Default sorting
             $elements['order'] = $this->_fieldPrefix . 'order DESC,'
             . $this->_fieldPrefix . 'published_at DESC';
         } else {
@@ -385,7 +391,7 @@ class VSArticleModel extends VSModelBackend
                 $orderBy = $this->_fieldPrefix . 'published_at';
             }
 
-            $order = strtoupper(empty($dataFilter['order']) ? 'DESC' : $dataFilter['order']);
+            $order = strtoupper(empty($dataFilter['order']) ? ' ASC' : $dataFilter['order']);
             if ($order == 'DESC') {
                 $sc = ' DESC';
             }
@@ -394,11 +400,7 @@ class VSArticleModel extends VSModelBackend
         }
 
         $data     = $this->getPaging($elements);
-        $articles = array();
-        foreach ($data as $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->_items[$item->getId()] = $articles[$item->getId()] = $item;
-        }
+        $articles = $this->parseEntities($data);
 
         // Add data extension
         if (!empty($articles)) {

@@ -49,9 +49,17 @@ class VSOrderBackendController extends VSControllerBackend
         }
     }
 
+    /**
+     * Order listing action.
+     */
     public function index()
     {
-        $orders        = $this->model->getAll();
+        $filters = array(
+            'sort'     => $this->request->get('sort'),
+            'order'    => $this->request->get('order')
+        );
+
+        $orders        = $this->model->getAll($filters);
         // $ordersUsers = array();
         // $users       = array();
 

@@ -76,7 +76,8 @@ class VSCartPublicController extends VSControllerPublic
             $cart = $this->model->get();
             // If request is ajax calling
             $result['message'] = $successMsg;
-            $result['quantity']   = $cart->totalItems();
+            $result['quantity']   = $cart->quantity();
+            $result['totalitems'] = $cart->totalItems();
             VSJson::response($result);
         } catch (VSException $e) {
             VSDebug::logError($e->message());

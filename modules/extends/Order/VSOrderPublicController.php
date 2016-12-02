@@ -153,7 +153,7 @@ class VSOrderPublicController extends VSControllerPublic
         // Get locations
         $provinces = $this->modelCategory->getModuleTopLevelCategories("Location");
 
-        $this->view->render('Order/info', array(
+        $this->view->make(array(
             'cart'      => $cart,
             'provinces' => $provinces,
             'captcha'   => $captchaImg,

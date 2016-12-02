@@ -371,8 +371,8 @@ class VSUserPublicController extends VSControllerPublic
 
         if (!empty($errors)) {
             $this->setErrors($errors);
-            VSSession::set('user_register_data', $this->request->post());
-            VSSession::set('user_register_error', $errors);
+            VSSessionFlash::set('register_data', $this->request->post());
+            VSSessionFlash::set('register_error_message', $errors);
             VSRedirect::to(VSRequest::referrer());
         }
 
