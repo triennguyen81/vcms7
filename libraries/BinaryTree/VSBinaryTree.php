@@ -748,7 +748,7 @@ class VSBinaryTree extends VSModelBackend
 
         $node = $this->_getNode($nodeId);
 
-        // Getting super root to know the
+        // Getting tree size
         $treeSize      = $this->_getSize();
         $pushingNumber = ($treeSize * 2) + $pushingDistance;
 
@@ -776,9 +776,9 @@ class VSBinaryTree extends VSModelBackend
     {
         // Update left & right of all nodes in branch
         $updateQuery = "UPDATE " . $this->_tableName . " SET " .
-        $this->_fieldPrefix . "left=" . $this->_fieldPrefix . "left-" . $pullDistance . "," .
-        $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right-" . $pullDistance . " " .
-        "WHERE " . $this->_fieldPrefix . "left > ?";
+            $this->_fieldPrefix . "left=" . $this->_fieldPrefix . "left-" . $pullDistance . "," .
+            $this->_fieldPrefix . "right=" . $this->_fieldPrefix . "right-" . $pullDistance . " " .
+            "WHERE " . $this->_fieldPrefix . "left > ?";
 
         $greater = $this->_getSize() * 2;
         $result  = $this->query($updateQuery, array($greater));
@@ -876,7 +876,7 @@ class VSBinaryTree extends VSModelBackend
         $lesser       = $node->getRight();
         // Moving to right/down
         if ($node->getLeft() < $referNode->getLeft()) {
-            $newLeft  = $referNode->getLeft()-2;
+            $newLeft = $referNode->getLeft()-$updateNumber;
             $operator = "-";
             $greater  = $node->getLeft();
             $lesser   = $referNode->getLeft();
@@ -934,11 +934,11 @@ class VSBinaryTree extends VSModelBackend
      */
     protected function _moveNodeAtIndex($nodeId = 0, $parentId = 0, $index = 0)
     {
-        // Getting parent node
+        // Get parent node
         $parentNode = $this->_getNode($parentId);
-        // Getting node
+        // Get node
         $node = $this->_getNode($nodeId);
-
+        // If node is leaf
         if ($parentNode->isLeaf()) {
             // Get node size
             $nodeSize = $this->_getSize($nodeId);

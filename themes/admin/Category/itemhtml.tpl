@@ -1,4 +1,4 @@
-{{ item.getLeft }} - {{ item.getTitle }} - {{ item.getRight }}
+{{ item.getTitle }}
 <div class="btn-group btn-group pull-right">
 	{% hasperm 'product/edit' %}
 	<hasperm>

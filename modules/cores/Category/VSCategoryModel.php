@@ -199,9 +199,9 @@ class VSCategoryModel extends VSCategory
     /**
      * Overwrite getItem method of VSModel
      */
-    public function parseEntity($data = array())
+    public function parseEntity($data = array(), $fieldPrefix="")
     {
-        $item = parent::parseEntity($data);
+        $item = parent::parseEntity($data, $fieldPrefix);
 
         if ($this->dataSetting) {
             $dataItem = $this->_dataModel->parseEntity($data);
@@ -467,6 +467,14 @@ class VSCategoryModel extends VSCategory
         return true;
     }
 
+    /**
+     * Move a node as nth child of another node.
+     * @param $nodeId int - Id of node to move.
+     * @param $parentId int - Id of new parent node.
+     * @param $index int - new child position between his siblings (0 is first).
+     * Negative indexes are allowed (-1 is the position before the last sibling).
+     * @return boolean - TRUE if successful, neither is FALSE
+     */
     public function move($nodeId = 0, $parentId = 0, $index = 0)
     {
         if (empty($nodeId) || empty($parentId)) {
