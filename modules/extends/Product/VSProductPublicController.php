@@ -214,7 +214,7 @@ class VSProductPublicController extends VSControllerPublic
 
         try {
             $modelFile               = VSFile::getInstance();
-            $categories              = $this->modelCategory->getItemCategories($this, $id);
+            $categories              = $this->modelCategory->getByItem($this, $id);
             // Get product in same category
             $filters = array(
                 'limit' => VSSetting::s('product_related_limit', 24),

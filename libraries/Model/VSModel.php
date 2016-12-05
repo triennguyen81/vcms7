@@ -214,7 +214,7 @@ class VSModel
 
         if ($this->_entityHasParents) {
             $categoryModel = VSModel::getInstance()->load('Category');
-            $categories    = $categoryModel->getItemCategories($this, $item->getId());
+            $categories    = $categoryModel->getByItem($this, $item->getId());
 
             $item->addParents($categories);
         }
@@ -229,15 +229,13 @@ class VSModel
      * @param  array  $data
      * @return VSEntity
      */
-    public function parseEntity($data = array())
+    public function parseEntity($data = array(), $fieldPrefix = "")
     {
-        $item = clone $this->_entity->init($data);
+        $item = clone $this->_entity->init($data, $fieldPrefix);
 
         if ($this->_entityHasParents) {
             $categoryModel = VSModel::getInstance()->load('Category');
-            $categories    = $categoryModel->getItemCategories($this, $item->getId());
-
-            $item->addParents($categories);
+            $item->addParents($categoryModel->getByItem($this, $item->getId()));
         }
 
         return $this->_items[$item->getId()] = $item;

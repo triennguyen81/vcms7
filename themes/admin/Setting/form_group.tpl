@@ -39,7 +39,7 @@
                 </div>
             </div><!-- .box-body -->
             <div class="box-footer">
-                <button class="btn btn-primary" type="submit"><i class="fa fa-save"></i> {{ LANG.t('global_button_save', 'Lưu') }}</button>
+                <button class="btn btn-primary" type="submit"><i class="fa fa-save"></i> {{ LANG.t('global_btn_save', 'Lưu') }}</button>
             </div><!-- .box-footer -->
         </div><!-- .box-info -->
     </div><!-- .col-md-12 -->

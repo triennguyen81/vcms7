@@ -1,6 +1,8 @@
 <?php
 /**
  * Class VSController
+ * A library class for controller in VCMS MVC model. This contain method common
+ * used for both Back-end and Front-end controller.
  * @category Library
  * @package Controller
  * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
@@ -11,8 +13,17 @@
 class VSController
 {
     private static $__instance       = null;
-    private static $__controllerName = null;
+    /**
+     * Model
+     * @var VSModel
+     * @see /libraries/Model
+     */
     public $model;
+    /**
+     * View, using Twig to render template.
+     * @var VSView
+     * @see /libraries/View
+     */
     public $view;
     public $session;
     public $lang;
@@ -47,12 +58,21 @@ class VSController
         $this->setting = VSSetting::getInstance();
     }
 
+    /**
+     * Set a successfull message.
+     * @param  string $msg   - Message.
+     * @param  string $title - Title.
+     */
     public function setMessage($msg = "", $title = "")
     {
         VSSessionFlash::set('message', $msg);
         VSSessionFlash::set('messageTitle', $title);
     }
 
+    /**
+     * Set errors messages.
+     * @param  mixed $errorMsgs - String of message or array contain list of messages.
+     */
     public function setErrors($errorMsgs = null)
     {
         if (empty($errorMsgs)) {
@@ -80,6 +100,11 @@ class VSController
         return get_called_class();
     }
 
+    /**
+     * Parse a class name to Controller name.
+     * @param  string $className
+     * @return string
+     */
     public static function parse($className = "")
     {
         $moduleName = VSModule::parse($className);
@@ -91,6 +116,11 @@ class VSController
         return VS . $moduleName . FRONTEND . CONTROLLER;
     }
 
+    /**
+     * Get controller path.
+     * @param  string $className - Class name to get its path.
+     * @return string
+     */
     private static function __getPath($className = "")
     {
         $modulePath = VSModule::getPath($className);

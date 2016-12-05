@@ -54,7 +54,7 @@ class VSLanguage extends VSModelBackend
             return false;
         }
 
-        $this->_entity->init(current($languageData));
+        $this->_entity->init(current($languageData),'',true);
         $language                         = clone $this->_entity;
         $this->_items[$language->getId()] = $language;
 

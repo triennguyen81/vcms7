@@ -58,13 +58,12 @@ class VSModelBackend extends VSModel
     public function add($data = array())
     {
         if ($this->_entity->hasField('virtual')) {
-            $data[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
+            $data['virtual'] = VSRequest::vs(0);
         }
 
-        $this->_entity->init($data);
+        $this->_entity->init($data, $this->_fieldPrefix,true);
 
         $this->start();
-
         $itemId = $this->insert($this->_entity->getMappingData());
 
         if (!$itemId) {
@@ -119,7 +118,8 @@ class VSModelBackend extends VSModel
         // Getting item with old data
         $oldItem = $this->getItem($itemId);
         $data[$this->_primaryKey] = $itemId; // Make sure id is exactly when get entity below
-        $item    = $this->parseEntity($data);
+        // Create entity with new data
+        $item    = $this->parseEntity($data, $this->_fieldPrefix);
 
         $this->start();
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => intval($itemId)));
@@ -269,6 +269,10 @@ class VSModelBackend extends VSModel
      */
     protected function insert($data = array(), $tableName = '')
     {
+        if(empty($data)) {
+            throw new VSException(__METHOD__." - Data is empty to insert");
+        }
+
         if (empty($tableName)) {
             $tableName = $this->_tableName;
         }

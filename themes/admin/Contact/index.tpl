@@ -58,7 +58,7 @@
             </table>
         </div><!-- .box-body -->
         <div class="box-footer">
-            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_button_delete_title = "Xóa hết các mục đã chọn" %}">
+            <button name="action_multi_delete" class="btn btn-danger" type="submit" value="1" title="{% lang noedit global_btn_delete_title = "Xóa hết các mục đã chọn" %}">
                 <i class="fa fa-remove"></i> {% lang global_delete = "Xóa" %}
             </button>
             {% include 'partials/paging.tpl' %}

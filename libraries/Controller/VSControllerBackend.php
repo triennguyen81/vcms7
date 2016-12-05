@@ -1,6 +1,14 @@
 <?php
 /**
  * Class VSControllerBackend
+ * An library class extends from VSController. This contain pool method that
+ * common used of Back end controller. Any Back-end controller should be inherited
+ * by this class.
+ * @category Library
+ * @package Controller
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSControllerBackend extends VSController
@@ -68,7 +76,11 @@ class VSControllerBackend extends VSController
 
     }
 
+    /**
+     * The final process of any controller.
+     */
     public function finalize() {
+        // Auto get paging variable
         if(!empty($this->model) && method_exists($this->model, 'getPagingElements') && $paging = $this->model->getPagingElements()) {
             $this->view->addGlobal('paging',$paging);
             $this->view->addGlobal('paramString', VSUrl::serialize(VSArray::removeKeys($this->request->get(),array('vs','page'))));
@@ -178,13 +190,40 @@ class VSControllerBackend extends VSController
         VSJson::response($result);
     }
 
+    /**
+     * Check if requested of object id for editing existed.
+     * @return mixed - false if item not found, child instance of VSEntity.
+     */
+    protected function _checkEditId() {
+        $id = intval($this->request->vs(2));
+
+        if (empty($id)) {
+            return false;
+        }
+
+        try {
+            $item = $this->model->getItem($id);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to($this->request->vs(0));
+        }
+
+        return $item;
+    }
+
+    /**
+     * Default controller index action. You can override in this child class.
+     */
     public function index()
     {
-        $callerClass = get_class($this);
-        $moduleName  = VSModule::parse($callerClass);
-
+        // Get the module name
+        $moduleName  = VSModule::parseModuleName($this);
+        // Get all items for index listing
         $items = $this->model->getAll();
-        $this->view->render($moduleName . "/index", array('items' => $items));
+
+        $this->view->render($moduleName . "/index", array(
+            'items' => $items
+        ));
     }
 
     public function postUpdateField($model = '')
@@ -218,13 +257,25 @@ class VSControllerBackend extends VSController
         exit;
     }
 
+    /**
+     * PHP magic __call method.
+     * @param  string $method - Name of called method.
+     * @param  mixed $args   - Argument passed to called method.
+     * @return mixed - Result from processCall method.
+     */
     public function __call($method, $args)
     {
         return $this->processCall($method, $args);
     }
 
+    /**
+     * Process method calling for magic method.
+     * @param  string $method - Name of called method.
+     * @param  mixed $args   - Argument passed to called method.
+     */
     public function processCall($method, $args)
     {
+        // Display error 404 page content if method controller of method does not exist
         if (!method_exists($this, $method)) {
             $this->view->render('Error/404');
         }

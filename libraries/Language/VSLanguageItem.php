@@ -241,11 +241,11 @@ class VSLanguageItem extends VSModelBackend
         // If this item not existed, insert it
         if (empty($langItem)) {
             $itemData = array(
-                $this->_fieldPrefix . 'languages_id' => $languageId,
-                $this->_fieldPrefix . 'group'        => $langGroup,
-                $this->_fieldPrefix . 'type'         => self::TYPE[$langType],
-                $this->_fieldPrefix . 'key'          => $key,
-                $this->_fieldPrefix . 'value'        => $value,
+                'languages_id' => $languageId,
+                'group'        => $langGroup,
+                'type'         => self::TYPE[$langType],
+                'key'          => $key,
+                'value'        => $value,
             );
 
             $langItemId = $this->add($itemData);

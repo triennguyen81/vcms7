@@ -395,13 +395,14 @@ class VSEntity
      * @param $data (array) - Dataset with field => value.
      * @return VSEntity or inherited class.
      */
-    public function init($data = array())
+    public function init($data = array(), $fieldPrefix = "")
     {
         $this->__vars = array();
 
         foreach ($this->__columns as $k => $v) {
-            if (isset($data[$k])) {
-                $this->{'set' . $v}($data[$k]);
+            $field = VSString::replace($k, $fieldPrefix);
+            if (isset($data[$field])) {
+                $this->{'set' . $v}($data[$field]);
             }
         }
 

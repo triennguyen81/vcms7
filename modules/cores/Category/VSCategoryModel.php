@@ -89,28 +89,28 @@ class VSCategoryModel extends VSCategory
         return $this->_getDescendants($id);
     }
 
-    public function getItemCategories($object, $itemId = 0)
+    /**
+     * Load categories for an item.
+     * @param  mixed  $object - Object to identify module name load categories.
+     * @param  integer $itemId - Object id.
+     * @return array - Loaded categories.
+     */
+    public function getByItem($object, $itemId = 0)
     {
         if (empty($itemId)) {
             return array();
         }
-
+        // Identify module name
         $moduleName = VSModule::parseModuleName($object);
-
+        // Build the query
         $sqlString = "SELECT c.* FROM " . $this->_coTable . " AS co " .
         "LEFT JOIN " . $this->_tableName . " AS c ON co." . $this->_coPrefix . "categories_id=c." . $this->_fieldPrefix . "id " .
         "WHERE co." . $this->_coPrefix . "object_type=? AND co." . $this->_coPrefix . "item_id=? " .
         "ORDER BY c." . $this->_fieldPrefix . "left";
 
-        $results = $this->query($sqlString, array($moduleName, $itemId));
+        $data = $this->query($sqlString, array($moduleName, $itemId));
 
-        $categories = array();
-        foreach ($results as $data) {
-            $category                       = clone $this->_entity->init($data);
-            $categories[$category->getId()] = $category;
-        }
-
-        $this->_items = VSArray::add($categories, $this->_items);
+        $categories = $this->parseEntities($data);
 
         return $categories;
     }

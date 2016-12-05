@@ -535,14 +535,6 @@ class VSBinaryTree extends VSModelBackend
                 throw new VSException(__METHOD__ . " - parent node with specified id does not exist");
             }
             $parentRight = $parentNode->getRight();
-
-            // // Parent is super root? Then this one should be language node
-            // if ($parentNode->isSuperRoot()) {
-            //     if (empty($data)) {
-            //         $data[$this->_keyField]              = "@" . $this->_currentLang;
-            //         $data[$this->_fieldPrefix . "title"] = "Root";
-            //     }
-            // }
         }
 
         // Enough parent info, now just start creating node
@@ -591,8 +583,8 @@ class VSBinaryTree extends VSModelBackend
     {
         $greater = intval($greater);
 
-        if ($greater == 0 || $itemId == 0) {
-            throw new VSException(__METHOD__ . " - \$greater and \$itemId is invalid and should be different than 0");
+        if (empty($greater) || empty($itemId)) {
+            throw new VSException(__METHOD__ . " - Greater and item Id is empty");
         }
 
         $node = $this->_getNode($itemId);
@@ -606,12 +598,12 @@ class VSBinaryTree extends VSModelBackend
 
         $result = $this->query($updateLeftQuery, array($greater, $node->getId()));
         if ($result === false) {
-            throw new VSException(__METHOD__ . " - there was an error while updating left+2");
+            throw new VSException(__METHOD__ . " - There was an error while updating left+2");
         }
 
         $result = $this->query($updateRightQuery, array($greater, $node->getId()));
         if ($result === false) {
-            throw new VSException(__METHOD__ . " - there was an error while updating right+2");
+            throw new VSException(__METHOD__ . " - There was an error while updating right+2");
         }
 
         return true;
