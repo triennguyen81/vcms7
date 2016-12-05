@@ -33,12 +33,12 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         <label for="attribute_title">{% lang attribute_title_admin = 'Tiêu đề hiển thị trong admin' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                        <input type="text" class="form-control inputSlug" name="attributes_title" placeholder="" value="{{ attribute.getTitle }}">
+                        <input type="text" class="form-control inputSlug" name="title" placeholder="" value="{{ attribute.getTitle }}">
                     </div>
                     {% if ADMIN.isRoot %}
                         <div class="form-group">
-                            <label for="attributes_key">{% lang attribute_key = 'Khoá' %}</label>
-                            <input type="text" class="form-control" id="attributes_key" name="attributes_key" value="{{ attribute.getKey }}">
+                            <label for="key">{% lang attribute_key = 'Khoá' %}</label>
+                            <input type="text" class="form-control" id="key" name="key" value="{{ attribute.getKey }}">
                             <p class="help-block">{% lang attribute_key_help = "Lưu ý: Tính năng này chỉ dành cho Root Admin của VCMS để thiết kế thuộc tính." %}
                         </div>
                     {% endif %}
@@ -46,7 +46,7 @@
                     <div class="form-group">
                         {% if not attribute.getId %}
                         <label for="attribute_title">{% lang attribute_title_type = 'Kiểu thuộc tính' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                        <select class="form-control changetype" name="attributes_type"{{ attribute.getId ? ' disabled="true"' }}>
+                        <select class="form-control changetype" name="type"{{ attribute.getId ? ' disabled="true"' }}>
                         {% for key, value in listType %}
                             <option value="{{ key }}"{{ attribute.getType == key ? ' selected="selected"' }}>
                                 {{ LANG.t('attribute_type_' ~ value, value) }}
@@ -60,10 +60,10 @@
                         {% endif %}
                     </div>
                     <div id="item-type" class="form-group"{{ listType[attribute.getType] not in ['list', 'image', 'color', 'image_label'] ? ' style="display:none"' }}>
-                        <label for="attributes_item_type">
+                        <label for="item_type">
                             {% lang attribute_item_type = 'Kiểu hiển thị của các giá trị' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small>
                         </label>
-                        <select name="attributes_item_type" id="attributes_item_type" class="form-control">
+                        <select name="item_type" id="item_type" class="form-control">
                             <option value="0">
                                 {% lang attribute_type_radio = 'Danh sách chọn một' %}
                             </option>
@@ -76,11 +76,11 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         <label for="attribute_title">{% lang attribute_title_public = 'Tiêu đề hiển thị trên website' %}</label>
-                        <input type="text" class="form-control" name="attributes_public_title" placeholder="" value="{{ attribute.getPublicTitle }}">
+                        <input type="text" class="form-control" name="public_title" placeholder="" value="{{ attribute.getPublicTitle }}">
                     </div>
                     <div class="form-group">
                         <label for="attribute_intro">{% lang attribute_intro = 'Giới thiệu tóm tắt' %}</label>
-                        <textarea rows="3" class="form-control" name="attributes_intro">{{ attribute.getIntro }}</textarea>
+                        <textarea rows="3" class="form-control" name="intro">{{ attribute.getIntro }}</textarea>
                     </div>
                     <div class="row">
                         <div class="col-md-6">
@@ -88,12 +88,12 @@
                                 <label>{% lang adminmenu_status = "Trạng thái" %}</label>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input type="radio" name="attributes_status" value="1"{{ attribute.getStatus or attribute.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                                        <input type="radio" name="status" value="1"{{ attribute.getStatus or attribute.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input type="radio" name="attributes_status" value="0"{{ attribute.getStatus is defined and attribute.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                                        <input type="radio" name="status" value="0"{{ attribute.getStatus is defined and attribute.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
                                     </label>
                                 </div>
                             </div>
@@ -103,12 +103,12 @@
                                 <label>{% lang attribute_apply_filter = "Đưa vào bộ lọc" %}?</label>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input type="radio" name="attributes_apply_filter" value="1"{{ attribute.getApplyFilter or attribute.getApplyFilter is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_yes = "Có" %}
+                                        <input type="radio" name="apply_filter" value="1"{{ attribute.getApplyFilter or attribute.getApplyFilter is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_yes = "Có" %}
                                     </label>
                                 </div>
                                 <div class="radio">
                                     <label class="no-padding">
-                                        <input type="radio" name="attributes_apply_filter" value="0"{{ attribute.getApplyFilter is defined and attribute.getApplyFilter == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_no = "Không" %}
+                                        <input type="radio" name="apply_filter" value="0"{{ attribute.getApplyFilter is defined and attribute.getApplyFilter == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_no = "Không" %}
                                     </label>
                                 </div>
                             </div>
@@ -143,7 +143,7 @@
                 <div class="col-md-3">
                     <div class="checkbox">
                         <label>
-                            <input{{ attribute.childOf(group.getId) ? ' checked="checked"' }} name="attributes_groups[]" value="{{ group.getId }}" type="checkbox" class="minimal" /> {{ group.getTitle }}
+                            <input{{ attribute.childOf(group.getId) ? ' checked="checked"' }} name="groups[]" value="{{ group.getId }}" type="checkbox" class="minimal" /> {{ group.getTitle }}
                         </label>
                     </div>
                 </div>
@@ -257,7 +257,7 @@ $('.item-autosave').change(function(){
         removable = false;
     });
 });
-$('input[name="attributes_groups[]"').on('ifChecked ifUnchecked',function(e) {
+$('input[name="groups[]"').on('ifChecked ifUnchecked',function(e) {
     var url = '';
     if(e.type == 'ifChecked') {
         url = '{{ MODULE_URL }}addAttributeToGroup';

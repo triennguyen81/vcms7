@@ -89,6 +89,8 @@ class VSModelBackend extends VSModel
             }
         }
 
+        $this->__saveAttribute($itemId, $data);
+
         // Ignore commit if flag has been set to true
         if ($this->_noCommit === false) {
             $this->end();
@@ -101,6 +103,38 @@ class VSModelBackend extends VSModel
         }
 
         return $itemId;
+    }
+
+    private function __saveAttribute($itemId = 0, $data = array())
+    {
+        if(empty($data['attribute_group_select'])
+        || !VSModule::checkInstall('Attribute')
+        || !VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) {
+            return;
+        }
+
+        $item = $this->getItem($itemId);
+
+        $attributeGroupId    = $data['attribute_group_select'];
+        $attributeModel      = VSModel::getInstance()->load('Attribute');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+
+        // Link product to group
+        $attributeGroupModel->addObject($attributeGroupId, $item);
+        // Get attributes of selected group
+        $attributes      = $attributeModel->getByGroupId($attributeGroupId);
+        $attributeValues = array();
+
+        foreach ($attributes as $attribute) {
+            if (empty($data['attribute_' . $attribute->getId()])) {
+                continue;
+            }
+
+            $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
+        }
+
+        $attributeModel->addObjectValues($item, null, $attributeValues);
     }
 
     /**

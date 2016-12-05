@@ -210,11 +210,11 @@ class VSAttributeBackendController extends VSControllerBackend
         $attribute = $this->__checkEditId();
 
         $this->validate->filterRules(array(
-            $this->model->getFieldPrefix() . 'title' => 'sanitize_string',
+            'title' => 'sanitize_string',
         ));
 
         $data = $this->validate->run($this->request->post(), array(
-            $this->model->getFieldPrefix() . 'title' => 'required',
+            'title' => 'required',
         ), false);
 
         $errors = $this->validate->getErrors($this);
@@ -222,7 +222,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $itemTitle      = $this->request->post('item_title');
         $itemValue = $this->request->post('item_value');
         $itemOrder = $this->request->post('item_order');
-        // $data[$this->model->getFieldPrefix() . 'value'] = $this->request->post('field');
+        // $data['value'] = $this->request->post('field');
 
         if(empty($errors)) {
             try {
@@ -326,7 +326,7 @@ class VSAttributeBackendController extends VSControllerBackend
             'group'                 => $group,
             'groups'            => $group->children(),
             'attributes'        => $this->model->getAll(),
-            'modules'           => $modelModule->getPublic(),
+            'modules'           => $modelModule->getAll(false),
             'virtuals'          => $modelVirtual->all(),
         ));
     }
@@ -337,34 +337,16 @@ class VSAttributeBackendController extends VSControllerBackend
     public function selectGroup()
     {
         $moduleName = $this->request->vs(2);
-        // $this->__validateModule($moduleName);
 
         $groupId = $this->request->get('groupId');
+        $attributes = $this->model->getByGroupId($groupId);
 
         $this->view->render('Attribute/form.input.items', array(
-            'attributes' => $this->model->getByGroupId($groupId),
+            'attributes' => $attributes,
             'types'      => $this->model->getTypes(),
-            // 'selectedGroupId' => $groupId,
             'callByAjax' => true,
         ));
     }
-
-    // public function postSelectGroup()
-    // {
-    //     $moduleName = VSRequest::vs(2);
-    //     $this->__validateModule($moduleName);
-    //
-    //     try {
-    //         $groupSelected = $this->modelGroup->getItem(intval(VSRequest::post('attribute_group')));
-    //     } catch (VSException $e) {
-    //         VSDebug::logError($e->message());
-    //         $this->setErrors($this->lang->t('attribute_select_group_empty', 'Chưa có nhóm thuộc tính nào được chọn.'));
-    //         VSRedirect::to(VSRequest::vs());
-    //     }
-    //
-    //     VSSessionFlash::set("{$moduleName}_attribute_group_selected", $groupSelected->getId());
-    //     VSRedirect::to(str_replace('attribute/selectgroup/', '', VSRequest::vs()));
-    // }
 
     public function postRemoveModule() {
         $groupId = $this->request->get('groupId');
@@ -382,9 +364,12 @@ class VSAttributeBackendController extends VSControllerBackend
         }
     }
 
+    /**
+     * Add modules to group action.
+     */
     public function postAddModule() {
-        $groupId = $this->request->get('groupId');
-        $moduleClass = $this->request->get('moduleClass');
+        $groupId = $this->request->post('groupId');
+        $moduleClass = $this->request->post('moduleClass');
 
         try {
             $this->modelGroup->addModules($groupId,array($moduleClass));
@@ -409,7 +394,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $moduleClasses = $this->request->post('modules');
 
         $data = $this->validate->run($this->request->post(), array(
-            'attribute_groups_title' => 'required',
+            'title' => 'required',
         ), false);
 
         $errors = $this->validate->getErrors($this);
@@ -440,8 +425,8 @@ class VSAttributeBackendController extends VSControllerBackend
             $childGroupKeys   = $this->request->post('child_key');
             $groups           = array();
             foreach ($childGroupTitles as $key => $title) {
-                $gData['attribute_groups_title'] = $title;
-                $gData['attribute_groups_key']   = $childGroupKeys[$key];
+                $gData['title'] = $title;
+                $gData['key']   = $childGroupKeys[$key];
                 $groups[]                        = $this->modelGroup->parseEntity($gData);
             }
 

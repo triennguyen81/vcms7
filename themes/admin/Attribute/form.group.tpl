@@ -25,14 +25,14 @@
                 <div class="col-md-5">
                     <div class="form-group">
                         <label for="attribute_title">{% lang attribute_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                        <input type="text" class="form-control inputSlug" name="attribute_groups_title" value="{{ group.getTitle }}">
+                        <input type="text" class="form-control inputSlug" name="title" value="{{ group.getTitle }}">
                         <p class="help-block">Tiêu đề nhóm thuộc tính. Ví dụ: Laptop, HDD, RAM...</p>
                     </div>
                 </div>
                 <div class="col-md-5">
                     <div class="form-group">
                         <label for="attribute_key">{% lang attribute_key = 'Khoá' %}</label>
-                        <input type="text" class="form-control returnSlug" name="attribute_groups_key" value="{{ group.getKey }}">
+                        <input type="text" class="form-control returnSlug" name="key" value="{{ group.getKey }}">
                         <p class="help-block">Dành để dễ nhớ cho việc truy xuất dữ liệu nhóm.</p>
                     </div>
                 </div>
@@ -41,12 +41,12 @@
                         <label class="no-margin">{% lang global_status = "Trạng thái" %}</label>
                         <div class="radio">
                             <label class="no-padding">
-                                <input type="radio" name="attribute_groups_status" value="1"{{ group.getStatus or group.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                                <input type="radio" name="status" value="1"{{ group.getStatus or group.getStatus is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
                             </label>
                         </div>
                         <div class="radio">
                             <label class="no-padding">
-                                <input type="radio" name="attribute_groups_status" value="0"{{ group.getStatus is defined and group.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                                <input type="radio" name="status" value="0"{{ group.getStatus is defined and group.getStatus == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
                             </label>
                         </div>
                     </div>
@@ -59,10 +59,10 @@
                     <div class="col-md-5 child-item">
                         <div class="row">
                             <div class="col-md-6">
-                                <input value="{{ childGroup.getTitle }}" {% if childGroup.getId %}data-id="{{ childGroup.getId }}" data-field="attribute_groups_title" class="form-control group-autosave"{% else %}name="child_title[]" class="form-control"{% endif %} type="text" placeholder="Tiêu đề" />
+                                <input value="{{ childGroup.getTitle }}" {% if childGroup.getId %}data-id="{{ childGroup.getId }}" data-field="title" class="form-control group-autosave"{% else %}name="child_title[]" class="form-control"{% endif %} type="text" placeholder="Tiêu đề" />
                             </div>
                             <div class="col-md-6">
-                                <input value="{{ childGroup.getKey }}" {% if childGroup.getId %}data-id="{{ childGroup.getId }}" data-field="attribute_groups_key" class="form-control group-autosave"{% else %}name="child_key[]" class="form-control"{% endif %} type="text" placeholder="Khoá" />
+                                <input value="{{ childGroup.getKey }}" {% if childGroup.getId %}data-id="{{ childGroup.getId }}" data-field="key" class="form-control group-autosave"{% else %}name="child_key[]" class="form-control"{% endif %} type="text" placeholder="Khoá" />
                             </div>
                         </div>
                     </div>

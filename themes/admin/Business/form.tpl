@@ -71,6 +71,7 @@
                         </div>
                     </div>
                 </div>
+                {% include 'Business/form.attribute.tpl' %}
         </div><!-- .box-body -->
         <div class="box-footer">
             <button type="submit" name="submit" class="btn btn-primary">
@@ -83,4 +84,9 @@
     </div>
     </form>
 </div>
+{% endblock %}
+{% block custom_js %}
+{% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
+    {% include 'Attribute/form.input.js.tpl' %}
+{% endif %}
 {% endblock %}

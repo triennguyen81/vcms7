@@ -38,6 +38,14 @@ class VSBusinessBackendController extends VSControllerBackend
     }
 
     /**
+     * Edit action.
+     */
+    public function edit() {
+        $business   = $this->_checkEditId();
+        $this->view->render("Business/form",array('business'=>$business));
+    }
+
+    /**
      * Add action.
      */
     public function add() {
@@ -85,6 +93,8 @@ class VSBusinessBackendController extends VSControllerBackend
                     $businessId = $this->model->add($data);
                     $this->setMessage($this->lang->t('business_add_success', "Thêm doanh nghiệp mới thành công!"));
                 }
+
+                VSRedirect::to("business");
             } catch (VSException $e) {
                 $errors[] = $e->message();
             }
@@ -106,7 +116,5 @@ class VSBusinessBackendController extends VSControllerBackend
 
             return;
         }
-
-        VSRedirect::to("business");
     }
 }

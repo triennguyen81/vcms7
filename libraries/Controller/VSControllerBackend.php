@@ -71,9 +71,105 @@ class VSControllerBackend extends VSController
         }
     }
 
+    private function __attributeInit() {
+        if(!VSModule::checkInstall('Attribute')) return false;
+        if(!VSSetting::s(VSRequest::vs(0) . '_allow_select_attribute', 1)) return false;
+
+        return true;
+    }
+
+    private function __addInitAttribute() {
+        if($this->__attributeInit() === false) return;
+
+        $attributeModel      = VSModel::getInstance()->load('Attribute');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+
+        // In case the add form submited
+        $data = $this->request->post();
+        $groupSelectedId       = empty($data['attribute_group_select'])?0:$data['attribute_group_select'];
+
+        $attributeGroups = $attributeGroupModel->getByModule($this->request->vs(0));
+        $this->view->addGlobal('attributeSets', $attributeGroups);
+
+        // In case add form submited
+        if ($groupSelectedId) {
+            try {
+                // Just make sure the group existed in database
+                $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
+                $attributes = $attributeModel->getByGroupId($groupSelected->getId());
+
+                $attributeValues = array();
+                foreach($attributes as $attribute) {
+                    $attributeValues[$attribute->getId()] = $data['attribute_'.$attribute->getId()];
+                }
+
+                $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
+                $this->view->addGlobal('attributes', $attributes);
+                $this->view->addGlobal('attributeValues', $attributeValues);
+                $this->view->addGlobal('types', $attributeModel->getTypes());
+            } catch (VSException $e) {
+                $this->setErrors($e->message());
+            }
+        }
+    }
+
+    private function __editInitAttribute($item = null)
+    {
+        if($this->__attributeInit() === false) return;
+
+        $attributeModel      = VSModel::getInstance()->load('Attribute');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
+
+        // On adding action, group have been selected
+        if ($attributeGroup = $attributeGroupModel->getByObject($item)) {
+            $attributeGroup->setObject($item);
+            $this->view->addGlobal('attributeGroup', $attributeGroup);
+            $this->view->addGlobal('attributes', $attributeModel->getByGroupId($attributeGroup->getId()));
+            $this->view->addGlobal('types', $attributeModel->getTypes());
+            $this->view->addGlobal('attributeValues', $attributeModel->getObjectValues($item));
+            return;
+        }
+
+        // Group haven't been selected on adding action
+        // In case the add form submited
+        $data = $this->request->post();
+        $groupSelectedId       = isset($data['attribute_group_select'])?$data['attribute_group_select']:0;
+
+        $this->view->addGlobal('attributeSets', $attributeGroupModel->getByModule($this->request->vs(0)));
+
+        // In case add form submited
+        if ($groupSelectedId) {
+            try {
+                // Just make sure the group existed in database
+                $groupSelected = $attributeGroupModel->getItem($groupSelectedId);
+                $attributes = $attributeModel->getByGroupId($groupSelected->getId());
+
+                $attributeValues = array();
+                foreach($attributes as $attribute) {
+                    $attributeValues[$attribute->getId()] = $data['attribute_'.$attribute->getId()];
+                }
+
+                $this->view->addGlobal('attributeGroupSelected', $groupSelectedId);
+                $this->view->addGlobal('attributes', $attributes);
+                $this->view->addGlobal('attributeValues', $attributeValues);
+                $this->view->addGlobal('types', $attributeModel->getTypes());
+            } catch (VSException $e) {
+                VSDebug::logError($e->message());
+            }
+        }
+    }
+
     public function init()
     {
+        if(VSString::has($this->request->vs(1),"add")) {
+            $this->__addInitAttribute();
+        }
 
+        if(VSString::has($this->request->vs(1),"edit")) {
+            $item = $this->_checkEditId();
+            $this->__editInitAttribute($item);
+        }
     }
 
     /**
@@ -85,7 +181,18 @@ class VSControllerBackend extends VSController
             $this->view->addGlobal('paging',$paging);
             $this->view->addGlobal('paramString', VSUrl::serialize(VSArray::removeKeys($this->request->get(),array('vs','page'))));
         }
+
+        if(VSString::has($this->request->vs(1),"post")) {
+            $item = $this->_checkEditId();
+            if($item === false) {
+                $this->__addInitAttribute();
+            }
+            else {
+                $this->__editInitAttribute($item);
+            }
+        }
     }
+
     /**
      * Delete an item action.
      * @param VSModel $model - Extends model to delete its item.

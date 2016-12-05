@@ -333,11 +333,13 @@ class VSAttributeModel extends VSModelBackend
         }
 
         $moduleName = VSModule::parseModuleName($object);
+        if(empty($moduleName)) $moduleName = ucfirst(VSRequest::vs(0));
+        
         $objectId   = intval($objectId);
 
-        $joinSql = 'SELECT * FROM `' . $this->_tableObject . '` ' .
-        'WHERE ' . $this->_objectPrefix . 'object_type = ? ' .
-        'AND ' . $this->_objectPrefix . 'object_id = ? ';
+        $joinSql = "SELECT * FROM `" . $this->_tableObject . "` " .
+        "WHERE " . $this->_objectPrefix . "object_type = ? " .
+        "AND " . $this->_objectPrefix . "object_id = ? ";
 
         $data = $this->query($joinSql, array($moduleName, $objectId));
 
