@@ -1,0 +1,73 @@
+<?php
+/**
+ * Class VSBusinessEntity
+ * @category Module
+ * @package Business
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+class VSBusinessEntity extends VSEntity
+{
+    private static $__instance = null;
+    /**
+     * Store custom attributes and theirs values
+     * @var array( key => value )
+     */
+    private $__attributes    = array();
+    /**
+     * Attribute group that product belong to.
+     * @var VSAttributeGroupEntity
+     */
+    private $__attributeGroup = null;
+
+    public function attributeGroup() {
+        return $this->__attributeGroup;
+    }
+
+    public function setAttributeGroup(VSAttributeGroupEntity $group) {
+        $this->__attributeGroup = $group;
+    }
+
+    public function attribute($key = "")
+    {
+        if (empty($key) || !isset($this->__attributes[$key])) {
+            return null;
+        }
+
+        return $this->__attributes[$key];
+    }
+
+    public function addAttribute(VSAttribute $attribute)
+    {
+        $this->__attributes[$attribute->key()] = $attribute;
+    }
+
+    public function addAttributeItem($key = "", $item)
+    {
+        $this->__attributes[$key][$item->getId()] = $item;
+    }
+
+    public function addAttributes($attributes = array())
+    {
+        $this->__attributes = $attributes;
+    }
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+    }
+}

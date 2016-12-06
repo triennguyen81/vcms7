@@ -148,9 +148,9 @@ class VSCategoryPublicModel extends VSCategory
     /**
      * Overwrite getItem method of VSModel
      */
-    public function parseEntity($data = array())
+    public function parseEntity($data = array(), $fieldPrefix = "")
     {
-        $item = parent::parseEntity($data);
+        $item = parent::parseEntity($data, $fieldPrefix);
 
         if ($this->dataSetting) {
             $dataItem = $this->_dataModel->parseEntity($data);

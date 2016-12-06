@@ -291,31 +291,9 @@ class VSProductModel extends VSModelBackend
             }
 
             $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
-            // Commented by Tony Nguyen, this will make zero value not updated
-            // if (empty($postAttr)) {
-            //     continue;
-            // }
-
-            // if (!is_array($postAttr)) {
-            //     $listValues[$attr->getId()] = VSValidate::filterHTML($postAttr);
-            // }
-
-            // if (!empty($postAttr) && is_array($postAttr)) {
-            //     $listItems = array_merge($listItems, $postAttr);
-            // }
-
-            // foreach ($attribute->getListItems() as $item) {
-            //     $listItemValues[$item->getId()] = VSRequest::post("attribute_item_{$item->getId()}");
-            // }
         }
 
         $attributeModel->addObjectValues($product, null, $attributeValues);
-
-        // if (!empty($listValues)) {
-        //     $attributeModel->addValuesObject($this, $productId, $listValues);
-        // }
-        //
-        // $attributeItemModel->addDataObject($this, $productId, $listItems, $listItemValues);
     }
 
     /**
