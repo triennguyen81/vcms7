@@ -256,9 +256,9 @@ class VSFileBackendController extends VSControllerBackend
                         'types_id'      => $this->modelTypes->getIdByExt($fileExt),
                         'size'          => intval($inputFiles['size'][$k]),
                         'real_folder'   => date('Y-m-d'),
-                        'id' => $folderId,
+                        'categories_id' => $folderId,
                     );
-                    $filesDir = VS_UPLOAD_PATH . str_replace('-', DS, $dataFiles['real_folder']) . DS;
+                    $filesDir = VS_UPLOAD_FILES_PATH . str_replace('-', DS, $dataFiles['real_folder']) . DS;
 
                     // If file type not exists
                     if (!$dataFiles['types_id']) {
@@ -281,7 +281,7 @@ class VSFileBackendController extends VSControllerBackend
                     }
 
                     if (move_uploaded_file($inputFiles['tmp_name'][$k], $filesPath)) {
-                        if ($this->model->add($dataFiles)) {
+                        if ($this->model->add($dataFiles,true)) {
                             $notError = 1;
                         } else {
                             @unlink($filesPath);

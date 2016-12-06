@@ -32,9 +32,9 @@ class VSFileEntity extends VSEntity
         $this->__imageExts = explode(',', VSSetting::s('file_image_extension_allow', 'jpg,gif,png'));
     }
 
-    public function init($data = array(), $dataFieldPrefix = '')
+    public function init($data = array(), $fieldPrefix = "", $dataFieldPrefix = "")
     {
-        parent::init($data);
+        parent::init($data, $fieldPrefix);
 
         $this->__data = array();
 
