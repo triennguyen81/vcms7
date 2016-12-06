@@ -248,7 +248,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         if ($user instanceof VSUserEntity) {
             if (empty($userInfo['name'])) {
-                $userInfo['name'] = $user->getLastName() . " " . $user->getFirstName();
+                $userInfo['name'] = trim($user->getLastName() . " " . $user->getFirstName());
             }
 
             if (empty($userInfo['phone'])) {
@@ -336,6 +336,7 @@ class VSOrderPublicController extends VSControllerPublic
                 $userData['first_name'] = VSString::getLast($userInfo['name'], " ");
                 $userData['last_name']  = VSString::getFirst($userInfo['name'], " ");
             }
+
             $valid = array(
                 'first_name' => 'required',
                 'last_name'  => 'required',
@@ -387,7 +388,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         if (!empty($errors)) {
             $captchaImg = "";
-            if (!$loginRequire) {
+            if ($user === false) {
                 $captchaImg = VSCaptcha::create()->imageURL();
             }
 

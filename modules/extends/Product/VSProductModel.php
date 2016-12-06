@@ -151,7 +151,7 @@ class VSProductModel extends VSModelBackend
     {
         // Just process this when there is new bundle option
         if (empty($data['option_new'])
-            || $data[$this->_fieldPrefix . 'type'] != VSProductType::BUNDLE) {
+            || $data['type'] != VSProductType::BUNDLE) {
             return;
         }
 
@@ -306,20 +306,20 @@ class VSProductModel extends VSModelBackend
         $this->start();
         parent::setNoCommit();
 
-        $data[$this->_fieldPrefix . 'lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         // Simple product has no weight must be converted to virtual product
-        if ($data[$this->_fieldPrefix . 'type'] == VSProductType::SIMPLE
-            && $data[$this->_fieldPrefix . 'has_weight'] == 0) {
-            $data[$this->_fieldPrefix . 'type'] = VSProductType::VIRTUAL;
+        if ($data['type'] == VSProductType::SIMPLE
+            && $data['has_weight'] == 0) {
+            $data['type'] = VSProductType::VIRTUAL;
         }
 
         // Virtual product has weight must be converted to simple product
-        if ($data[$this->_fieldPrefix . 'type'] == VSProductType::VIRTUAL
-            && $data[$this->_fieldPrefix . 'has_weight'] == 1) {
-            $data[$this->_fieldPrefix . 'type'] = VSProductType::SIMPLE;
+        if ($data['type'] == VSProductType::VIRTUAL
+            && $data['has_weight'] == 1) {
+            $data['type'] = VSProductType::SIMPLE;
         }
 
-        $data[$this->_fieldPrefix . 'sku'] = $this->__validateSku($data[$this->_fieldPrefix . 'sku']);
+        $data['sku'] = $this->__validateSku($data['sku']);
         $productId                         = parent::add($data);
 
         // Product option processing
@@ -346,7 +346,7 @@ class VSProductModel extends VSModelBackend
         $this->start();
         parent::setNoCommit();
 
-        $data[$this->_fieldPrefix . 'sku'] = $this->__validateSku($data[$this->_fieldPrefix . 'sku'], $id);
+        $data['sku'] = $this->__validateSku($data['sku'], $id);
         parent::edit($id, $data);
 
         // Product option processing

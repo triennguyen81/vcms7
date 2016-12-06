@@ -321,8 +321,8 @@ class VSOrderModel extends VSModelBackend
         $this->start();
         parent::setNoCommit();
 
-        $data[$this->_fieldPrefix.'total'] = number_format($data[$this->_fieldPrefix.'total'],6,'.','');
-        $data[$this->_fieldPrefix.'shipping_fee'] = number_format($data[$this->_fieldPrefix.'shipping_fee'],6,'.','');
+        $data['total'] = number_format($data['total'],6,'.','');
+        $data['shipping_fee'] = number_format($data['shipping_fee'],6,'.','');
         $orderId = parent::add($data);
         $this->__addObjects($orderId, $data['items']);
 

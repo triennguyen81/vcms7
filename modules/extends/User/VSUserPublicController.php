@@ -46,7 +46,7 @@ class VSUserPublicController extends VSControllerPublic
     }
 
     /**
-     * Process password change.
+     * Process password change. For forgot password.
      */
     public function postChangePassword() {
         $postData = $this->request->post();
@@ -73,7 +73,7 @@ class VSUserPublicController extends VSControllerPublic
 
         if(empty($errors)) {
             try {
-                $data[$this->model->getFieldPrefix() . 'password'] = VSPassword::hash($postData['password']);
+                $data['password'] = VSPassword::hash($postData['password']);
 
                 $userId = $this->model->edit($user->getId(), $data);
 
@@ -245,7 +245,7 @@ class VSUserPublicController extends VSControllerPublic
             return;
         }
 
-        $data[$this->model->getFieldPrefix() . 'password'] = VSPassword::hash($postData['password']);
+        $data['password'] = VSPassword::hash($postData['password']);
 
         try {
             $userId = $this->model->edit($userLoggedIn->getId(), $data);
@@ -618,12 +618,8 @@ class VSUserPublicController extends VSControllerPublic
             $postData['last_name']  = VSString::removeLast($postData['name'], " ");
         }
 
-        foreach ($postData as $k => $v) {
-            $data[$this->model->getFieldPrefix() . $k] = $v;
-        }
-
         try {
-            $userId = $this->model->edit($userLoggedIn->getId(), $data);
+            $userId = $this->model->edit($userLoggedIn->getId(), $postData);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('User/account');
