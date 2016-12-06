@@ -96,12 +96,12 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         }
 
         $data['promotion_id'] = $data['id'];
-        $data['code'] = VSString::toUpper($data['promotion_coupon_code']);
+        $data['code'] = VSString::toUpper($data['coupon_code']);
 
         $codeId = parent::add($data);
         $this->addObjects($codeId,'Product',$data['product_ids']);
         // Add linked user if coupon code type is once
-        if($data['promotion_coupon_codes_type'] == VSPromotionCouponCodeType::ONCE) {
+        if($data['coupon_code_type'] == VSPromotionCouponCodeType::ONCE) {
             $this->addObjects($codeId,'User',$data['user_ids']);
         }
 

@@ -98,7 +98,7 @@
                 </div>
                 <div class="form-group col-md-6" id="coupon-code-type"{% if promotion.getType != constant("VSPromotionType::COUPON_CODE") and promotion is defined %} style="display:none;"{% endif %}>
                     <label>{% lang promotion_coupon_code_type = 'Loại mã khuyến mãi' %}</label>
-                    <select class="form-control" name="promotion_coupon_codes_type" id="promotion-coupon-code-type">
+                    <select class="form-control" name="coupon_code_type" id="promotion-coupon-code-type">
                         {% for value,text in constant("VSPromotionCouponCodeType::TYPE") %}
                         <option value="{{ value }}"{% if promotion.couponCode.getType==value %} selected{% endif %}>{{ LANG.t('promotion_coupon_code_type_'~value, text) }}</option>
                         {% endfor %}

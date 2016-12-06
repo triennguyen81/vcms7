@@ -159,6 +159,17 @@ class VSPromotionBackendController extends VSControllerBackend
             if (empty($productIds)) {
                 $errors[] = $this->lang->t('promotion_products_empty', "Bạn chưa chọn sản phẩm nào cho chương trình");
             }
+
+            if(empty($data['coupon_code'])) {
+                $errors[] = $this->lang->t('promotion_coupon_code_empty', "Bạn chưa tạo mã khuyến mãi");
+            }
+
+            if($data['coupon_code_type'] == VSPromotionCouponCodeType::ONCE) {
+                $userIds = $this->request->post('user_ids');
+                if(empty($userIds)) {
+                    $errors[] = $this->lang->t('promotion_user_empty',"Bạn chưa chọn thành viên nào");
+                }
+            }
         }
 
         if (empty($errors)) {
