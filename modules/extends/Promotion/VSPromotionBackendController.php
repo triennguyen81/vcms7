@@ -133,6 +133,7 @@ class VSPromotionBackendController extends VSControllerBackend
     public function postSave()
     {
         $data = $this->request->post();
+        $promotionId    = $this->request->vs(2);
 
         // Parse and validate time
         if (!empty($data['start_date'])) {
@@ -166,7 +167,7 @@ class VSPromotionBackendController extends VSControllerBackend
                 $errors[] = $this->lang->t('promotion_products_empty', "Bạn chưa chọn sản phẩm nào cho chương trình");
             }
 
-            if(empty($data['coupon_code'])) {
+            if(empty($promotionId) && empty($data['coupon_code'])) {
                 $errors[] = $this->lang->t('promotion_coupon_code_empty', "Bạn chưa tạo mã khuyến mãi");
             }
 
@@ -183,7 +184,6 @@ class VSPromotionBackendController extends VSControllerBackend
                 $data['start'] = $startTime->toDateTimeString();
                 $data['end']   = $endTime->toDateTimeString();
 
-                $promotionId    = $this->request->vs(2);
                 $title = $this->request->post('title');
 
                 if (empty($promotionId)) {
