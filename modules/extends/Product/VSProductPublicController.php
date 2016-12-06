@@ -317,6 +317,13 @@ class VSProductPublicController extends VSControllerPublic
                 if(empty($params['title'])) $params['title'] = $title;
                 if(empty($params['sku'])) $params['sku'] = $title;
 
+                if(!empty($params['category'])) {
+                    if(!isset($params['categories'])) $params['categories'] = array();
+
+                    $params['categories'] += array($params['category']);
+                }
+
+
                 $params['visibility'] = array(VSProductVisibility::SEARCH,VSProductVisibility::CATALOG_SEARCH);
                 $params['sort'] = array('updated_at' => 'DESC');
 
