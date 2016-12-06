@@ -612,8 +612,8 @@ class VSPathModel extends VSPath
         $this->__validate = true;
 
         $data = array(
-            $this->_fieldPrefix . 'real'  => $real,
-            $this->_fieldPrefix . 'alias' => $alias,
+            'real'  => $real,
+            'alias' => $alias,
         );
         return $data;
     }
