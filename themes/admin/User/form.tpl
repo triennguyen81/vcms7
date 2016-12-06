@@ -22,23 +22,23 @@
 	                <div class="row">
                         <div class="form-group col-md-7">
     	                    <label>{% lang user_lastname = "Họ" %}</label>
-    	                    <input tabindex=1 class="form-control" type="text" name="users_last_name" value="{{ data.getLastName }}" />
+    	                    <input tabindex=1 class="form-control" type="text" name="last_name" value="{{ data.getLastName }}" />
     	                </div>
                         <div class="form-group col-md-5">
     	                    <label>{% lang user_firstname = "Tên" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
-    	                    <input tabindex=1 class="form-control" type="text" name="users_first_name" value="{{ data.getFirstName }}" />
+    	                    <input tabindex=1 class="form-control" type="text" name="first_name" value="{{ data.getFirstName }}" />
     	                </div>
                         <div class="form-group col-md-12">
     	                    <label>{% lang users_email = "Email" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
-    	                    <input tabindex=2 class="form-control" type="email" name="users_email" value="{{ data.getEmail }}" />
+    	                    <input tabindex=2 class="form-control" type="email" name="email" value="{{ data.getEmail }}" />
     	                </div>
                         <div class="form-group col-md-6">
     	                    <label>{% lang users_password = "Mật khẩu" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
-    	                    <input tabindex=3 class="form-control" type="text" name="users_password" value="" />
+    	                    <input tabindex=3 class="form-control" type="text" name="password" value="" />
     	                </div>
     	                <div class="form-group col-md-6">
     	                    <label>{% lang users_confirm_password = "Nhập lại mật khẩu" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
-    	                    <input tabindex=3 class="form-control" type="text" name="users_confirm_password" value="" />
+    	                    <input tabindex=3 class="form-control" type="text" name="confirm_password" value="" />
     	                </div>
                     </div>
 	            </div>
@@ -75,11 +75,11 @@
     	                </div>
                         <div class="form-group col-md-6">
     	                    <label>{% lang users_phone = "Số điện thoại" %}</label>
-    	                    <input tabindex=5 class="form-control" type="text" name="users_phone" value="{{ data.getPhone }}" />
+    	                    <input tabindex=5 class="form-control" type="text" name="phone" value="{{ data.getPhone }}" />
     	                </div>
                         <div class="form-group col-md-6">
                             <label>{% lang users_gender = "Giới tính" %}</label>
-                            <select name="users_gender" class="form-control">
+                            <select name="gender" class="form-control">
                                 <option value="1"{{ data.getGender == 1 ? ' selected="selected"' }}>{% lang user_gender_male = 'Nam' %}</option>
                                 <option value="2"{{ data.getGender == 2 ? ' selected="selected"' }}>{% lang user_gender_female = 'Nữ' %}</option>
                                 <option value="3"{{ data.getGender == 3 ? ' selected="selected"' }}>{% lang user_gender_others = 'Khác' %}</option>
@@ -87,7 +87,7 @@
                         </div>
                         <div class="form-group col-md-12">
     	                    <label>{% lang users_address = "Địa chỉ" %}</label>
-    	                    <input tabindex=5 class="form-control" type="text" name="users_address" value="{{ data.getAddress }}" />
+    	                    <input tabindex=5 class="form-control" type="text" name="address" value="{{ data.getAddress }}" />
     	                </div>
                     </div>
             	</div>
