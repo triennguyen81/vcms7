@@ -38,22 +38,22 @@ class VSArticleModel extends VSModelBackend
 
         $this->start();
         // Check if modified slug duplicated with others
-        $slug = $data[$this->_fieldPrefix . 'slug'];
+        $slug = $data['slug'];
         if ($this->__hasSlug($slug, $itemId)) {
-            $data[$this->_fieldPrefix . 'slug'] = VSPath::getInstance()->doSlug($slug);
+            $data['slug'] = VSPath::getInstance()->doSlug($slug);
         }
 
-        if (!empty($data[$this->_fieldPrefix . 'publish'])) {
-            $inputDatetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data['hour'] . ":" . $data['minute'] . ":00";
+        if (!empty($data['publish'])) {
+            $inputDatetime = $data['start_date'] . " " . $data['hour'] . ":" . $data['minute'] . ":00";
             $datetime      = VSDatetime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
-            $data[$this->_fieldPrefix . 'published_at'] = $datetime;
+            $data['published_at'] = $datetime;
         }
 
         parent::edit($itemId, $data);
 
-        if (isset($data[$this->_fieldPrefix . 'tags'])) {
-            $this->__addTags($itemId, $data[$this->_fieldPrefix . 'tags']);
+        if (isset($data['tags'])) {
+            $this->__addTags($itemId, $data['tags']);
         }
 
         $this->__updateData($itemId, $data);

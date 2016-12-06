@@ -91,7 +91,7 @@ class VSArticleBackendController extends VSControllerBackend
     public function postNew()
     {
         // $this->validate->filterRules(array(
-        //     'articles_content' => 'basic_tags',
+        //     'content' => 'basic_tags',
         // ));
 
         $data = $this->validate->run($this->request->post(), array(
@@ -110,9 +110,9 @@ class VSArticleBackendController extends VSControllerBackend
             return;
         }
 
-        $categoryIds = $this->request->post('articles_categories');
+        $categoryIds = $this->request->post('categories');
         if (!empty($categoryIds)) {
-            $data['articles_categories'] = $categoryIds;
+            $data['categories'] = $categoryIds;
         }
 
         try {
@@ -216,17 +216,17 @@ class VSArticleBackendController extends VSControllerBackend
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
 
         // $this->validate->filterRules(array(
-        //     'articles_content' => 'basic_tags',
+        //     'content' => 'basic_tags',
         // ));
 
         $data = $this->validate->run($this->request->post(), array(
-            'articles_title' => 'required',
-            'articles_slug'  => 'required',
+            'title' => 'required',
+            'slug'  => 'required',
         ), false);
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('Article/form', array(
+            $this->view->renderWithFile('Article/form', array(
                 'data'       => $this->model->parseEntity($this->request->post()),
                 'list'       => $list,
                 'categories' => $categories,
@@ -235,16 +235,16 @@ class VSArticleBackendController extends VSControllerBackend
             return;
         }
 
-        $categoryIds = $this->request->post('articles_categories');
+        $categoryIds = $this->request->post('categories');
         if (!empty($categoryIds)) {
-            $data['articles_categories'] = $categoryIds;
+            $data['categories'] = $categoryIds;
         }
 
-        $id    = $this->request->post('articles_id');
-        $title = $this->request->post('articles_title');
+        $id    = $this->request->post('id');
+        $title = $this->request->post('title');
 
         try {
-            $data['articles_tags'] = $this->request->post('articles_tags');
+            $data['tags'] = $this->request->post('tags');
             $this->model->edit($id, $data);
 
             if ($id) {
@@ -270,7 +270,7 @@ class VSArticleBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->renderWithFile('Article/form', array(
-                'data'       => $data,
+                'data'       => $this->model->parseEntity($data),
                 'list'       => $list,
                 'categories' => $categories,
                 'edit'       => true,
