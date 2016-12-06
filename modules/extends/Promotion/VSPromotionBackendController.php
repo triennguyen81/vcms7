@@ -189,8 +189,11 @@ class VSPromotionBackendController extends VSControllerBackend
 
         if (!empty($errors)) {
             $this->setErrors($errors);
+
+            $promotion = $this->model->parseEntity($this->request->post(),'promotions_');
+
             $this->view->renderWithFile('Promotion/form', array(
-                'data' => $this->model->parseEntity($this->request->post(),'promotions_'),
+                'promotion' => $promotion
             ));
         }
     }

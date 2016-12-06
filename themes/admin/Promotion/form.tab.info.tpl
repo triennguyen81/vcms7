@@ -53,7 +53,7 @@
         <div class="form-group col-md-3">
             <label>{% lang promotion_min_value='Giá trị thấp nhất' %}</label>
             <div class="input-group">
-                <input type="text" value="{{ promotion.getValue }}" name="min_value" class="vsnumber form-control">
+                <input type="text" value="{{ promotion.getMinValue }}" name="min_value" class="vsnumber form-control">
                 <span class="input-group-addon" >{% lang product_currency_default = 'đ' %}</span>
             </div>
             <p class="help-block">{% lang promotion_min_value_help = "Giá trị thấp nhất áp dụng chương trình" %}.</p>
@@ -106,6 +106,8 @@
                 </div>
             </div>
         </div>
+        {% else %}
+        <input type="hidden" name="type" value="{{ promotion.getType }}" />
         {% endif %}
         <div class="col-md-6" id="coupon-code"{% if promotion.getType != constant("VSPromotionType::COUPON_CODE") and promotion is defined %} style="display:none;"{% endif %}>
             <div class="row">

@@ -29,7 +29,8 @@
 {% block body %}
 <div class="col-md-12">
     <!-- Default box -->
-    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save/{{ promotion.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" method="post" enctype="multipart/form-data">
+    <form id="frm-promotion" name="frm" role="form" action="{{ MODULE_URL }}save/{{ promotion.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="id" value="{{ promotion.getId }}" />
         <div class="box">
             <div class="box-header with-border">
                 {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i> {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
@@ -70,7 +71,7 @@
 {% block custom_js %}
 {% include 'partials/ajax.model.tpl' %}
 {% include 'partials/filer.tpl' %}
-{% if not edit %}
+{% if not promotion.getId %}
 {% include 'partials/slug.tpl' %}
 {% endif %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
@@ -84,6 +85,13 @@
 {% include 'User/list.users.js.tpl' %}
 
 <script type="text/javascript">
+$('#frm-promotion').submit(function(e){
+    // Reset the vsnumber input mask
+    $('.vsnumber').each(function(){
+        $(this).val($(this).autoNumeric('get'));
+    });
+});
+
 $('#product-list').on('click','.remove-product',function(){
     var $productItem = $(this).parents('.product-item');
     {% if promotion.couponCode.getId %}
