@@ -408,7 +408,7 @@ class VSOrderPublicController extends VSControllerPublic
     {
         $result = array();
         foreach ($data as $k => $v) {
-            $result[$this->model->getFieldPrefix() . $prefix . $k] = $v;
+            $result[$prefix . $k] = $v;
         }
 
         return $result;
