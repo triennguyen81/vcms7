@@ -91,12 +91,12 @@ class VSPromotionCouponCodeModel extends VSModelBackend
     public function add($data = array()) {
         if(empty($data)) return;
 
-        if(empty($data['promotions_id'])) {
+        if(empty($data['id'])) {
             throw new VSException(__METHOD__." - Promotion id is empty to add coupon code");
         }
 
-        $data[$this->_fieldPrefix.'promotion_id'] = $data['promotions_id'];
-        $data[$this->_fieldPrefix.'code'] = VSString::toUpper($data['promotion_coupon_code']);
+        $data['promotion_id'] = $data['id'];
+        $data['code'] = VSString::toUpper($data['promotion_coupon_code']);
 
         $codeId = parent::add($data);
         $this->addObjects($codeId,'Product',$data['product_ids']);

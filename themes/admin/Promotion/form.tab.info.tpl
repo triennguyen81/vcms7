@@ -3,7 +3,7 @@
         <div class="col-md-6">
             <!--md-6 title-->
             <div class="form-group">
-                <label for="promotions_title">{% lang promotion_title = 'Tiêu đề' %} <small class="label bg-red">{% lang promotion_required = 'Bắt buộc' %}</small></label>
+                <label for="promotions_title">{% lang promotion_title = 'Tiêu đề' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                 <input type="text" class="inputSlug form-control" id="promotions_title" name="title" placeholder="{% lang noedit promotion_title_placeholder = 'Nhập vào tên chương trình' %}" value="{{ promotion.getTitle }}">
                 <p class="help-block">{% lang promotion_title_help = "Ví dụ: Chương trình khuyến mãi 25% Noel 2016" %}.</p>
             </div>
@@ -11,7 +11,7 @@
         <div class="col-md-6">
             <div class="row picker-container">
                 <div class="form-group col-md-6">
-                    <label>{% lang promotion_start_day = "Thời gian bắt đầu" %}</label>
+                    <label>{% lang promotion_start_day = "Thời gian bắt đầu" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <div class="input-group">
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
@@ -20,7 +20,7 @@
                     </div>
                 </div>
                 <div class="form-group col-md-6">
-                    <label>{% lang promotion_end_day = "Thời gian kết thúc" %}</label>
+                    <label>{% lang promotion_end_day = "Thời gian kết thúc" %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                     <div class="input-group">
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
