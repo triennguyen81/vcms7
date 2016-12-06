@@ -288,6 +288,11 @@ class VSOrderPublicController extends VSControllerPublic
             $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
         }
 
+        // Trim all values
+        foreach($userInfo as $k => $v) {
+            $userInfo[$k] = trim($v);
+        }
+
         // Compile receiver info
         if (!empty($data['receiver_info'])) {
             $receiver = $this->__buildAddress($data['receiver']);
@@ -334,7 +339,11 @@ class VSOrderPublicController extends VSControllerPublic
             // For version 1.1
             if (!isset($data['first_name']) && !isset($data['last_name'])) {
                 $userData['first_name'] = VSString::getLast($userInfo['name'], " ");
-                $userData['last_name']  = VSString::getFirst($userInfo['name'], " ");
+                $userData['last_name']  = VSString::removeLast($userInfo['name'], " ");
+            }
+            else {
+                $userData['first_name'] = $data['first_name'];
+                $userData['last_name'] = $data['last_name'];
             }
 
             $valid = array(
