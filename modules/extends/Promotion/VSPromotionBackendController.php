@@ -130,7 +130,23 @@ class VSPromotionBackendController extends VSControllerBackend
 
     public function postSave()
     {
-        $data = $this->validate->run($this->request->post(), array(
+        $data = $this->request->post();
+
+        // Parse and validate time
+        if (!empty($data['start_date'])) {
+            $startTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
+                $data['start_date'] . " " . $data['start_time'] . ":00");
+        }
+        if(!empty($data['end_date'])) {
+            $endTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
+                $data['end_date'] . " " . $data['end_time'] . ":00");
+        }
+
+        if(isset($startTime) && isset($endTime) && $startTime->isLater($endTime)) {
+            $errors[] = $this->lang->t('promotion_datetime_error', "Thời gian kết thúc không được nhỏ hơn thời gian bắt đầu");
+        }
+
+        $data = $this->validate->run($data, array(
             'title'      => 'required',
             'start_date' => 'required',
             'end_date'   => 'required',
@@ -139,18 +155,6 @@ class VSPromotionBackendController extends VSControllerBackend
         $errors = array();
         if ($data === false) {
             $errors = $this->validate->getErrors($this);
-        }
-
-        if (!empty($data['start_date'])
-            && !empty($data['end_date'])) {
-            $startTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
-                $data['start_date'] . " " . $data['start_time'] . ":00");
-            $endTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
-                $data['end_date'] . " " . $data['end_time'] . ":00");
-
-            if ($startTime->isLater($endTime)) {
-                $errors[] = $this->lang->t('promotion_datetime_error', "Thời gian kết thúc không được nhỏ hơn thời gian bắt đầu");
-            }
         }
 
         // Only check if product's empty for coupon code type
@@ -202,6 +206,8 @@ class VSPromotionBackendController extends VSControllerBackend
             $this->setErrors($errors);
 
             $promotion = $this->model->parseEntity($this->request->post(),'promotions_');
+            if(isset($startTime)) $promotion->setStart($startTime->toDateTimeString());
+            if(isset($endTime)) $promotion->setEnd($endTime->toDateTimeString());
 
             $this->view->renderWithFile('Promotion/form', array(
                 'promotion' => $promotion

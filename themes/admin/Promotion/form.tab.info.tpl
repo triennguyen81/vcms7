@@ -16,7 +16,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input {% if promotion.getId %}value="{{ promotion.getStart|date('d/m/Y') }}" {% endif %}type="text" name="start_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format'," dd/mm/yyyy ") }}" />
+                        <input {% if promotion is defined %}value="{{ promotion.getStart|date('d/m/Y') }}" {% endif %}type="text" name="start_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format'," dd/mm/yyyy ") }}" />
                     </div>
                 </div>
                 <div class="form-group col-md-6">
@@ -25,7 +25,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-calendar"></i>
                         </div>
-                        <input {% if promotion.getId %}value="{{ promotion.getEnd|date('d/m/Y') }}" {%endif%}type="text" name="end_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format'," dd/mm/yyyy ") }}" />
+                        <input {% if promotion is defined %}value="{{ promotion.getEnd|date('d/m/Y') }}" {% endif %}type="text" name="end_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format'," dd/mm/yyyy ") }}" />
                     </div>
                 </div>
             </div>
@@ -117,7 +117,7 @@
                     </div>
                     <div class="col-md-6">
                         <div id="code-container">
-                            <input{% if promotion.getId %} disabled{% endif %} class="form-control" id="promotion-coupon-code" type="text" name="promotion_coupon_code" value="{{ promotion.couponCode.getCode }}" />
+                            <input{% if promotion.getId %} disabled{% endif %} class="form-control" id="promotion-coupon-code" type="text" name="coupon_code" value="{{ promotion.couponCode.getCode }}" />
                         </div>
                     </div>
                     {% if not promotion.getId %}

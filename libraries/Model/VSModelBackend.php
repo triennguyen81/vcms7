@@ -63,6 +63,14 @@ class VSModelBackend extends VSModel
 
         $this->_entity->init($data, $this->_fieldPrefix);
 
+        // Check if slug existed
+        if($this->_entity->hasField('slug')) {
+            $result = $this->count($this->_fieldPrefix."slug=".$this->doQuote($data['slug']));
+            if($result > 0) {
+                throw new VSException("SEO link mà bạn nhập đã tồn tại, vui lòng nhập vào giá trị khác",'global_slug_duplicated');
+            }
+        }
+
         $this->start();
         $itemId = $this->insert($this->_entity->getMappingData());
 

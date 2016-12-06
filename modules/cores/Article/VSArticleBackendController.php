@@ -140,7 +140,7 @@ class VSArticleBackendController extends VSControllerBackend
             VSRedirect::to('article' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->render('Article/form', array(
+            $this->view->renderWithFile('Article/form', array(
                 'data'       => $this->model->parseEntity($data),
                 'list'       => $list,
                 'categories' => $categories,
