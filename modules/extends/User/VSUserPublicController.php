@@ -384,12 +384,9 @@ class VSUserPublicController extends VSControllerPublic
 
         $postData['password'] = VSPassword::hash($postData['password']);
         $postData['status'] = 1;
-        foreach ($postData as $k => $v) {
-            $data[$this->model->getFieldPrefix() . $k] = $v;
-        }
 
         try {
-            $userId = $this->model->add($data);
+            $userId = $this->model->add($postData);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSSession::set('user_register_data', $this->request->post());

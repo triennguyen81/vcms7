@@ -33,8 +33,9 @@ class VSUserModel extends VSModelBackend
         parent::setNoCommit();
         $userId = parent::add($data);
 
-        if(!empty($data['user_groups']))
+        if(!empty($data['user_groups'])) {
             $this->addGroups($userId, $data['user_groups']);
+        }
 
         $this->end();
         return $userId;
