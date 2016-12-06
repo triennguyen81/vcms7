@@ -314,6 +314,24 @@ class VSProductPublicModel extends VSModelPublic
         $condition[] = "p." . $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) .
         " AND p." . $this->_fieldPrefix . "status=1";
 
+        // Sku & title search
+        if(!empty($filters['title']) && $filters['title'] == $filters['sku']) {
+            $condition[] = "MATCH(p.".$this->_fieldPrefix."title,p.".$this->_fieldPrefix."sku) AGAINST(".
+                $this->doQuote($filters['title'])." IN NATURAL LANGUAGE MODE)";
+        }
+        elseif(!empty($filters['title']) && !empty($filter['sku'])) {
+            $condition[] = "MATCH(p.".$this->_fieldPrefix."title,p.".$this->_fieldPrefix."sku) AGAINST(".
+                $this->doQuote($filters['title']." ".$filters['sku'])." IN NATURAL LANGUAGE MODE)";
+        }
+        elseif(!empty($filters['title'])) {
+            $condition[] = "MATCH(p.".$this->_fieldPrefix."title) AGAINST(".
+                $this->doQuote($filters['title'])." IN NATURAL LANGUAGE MODE)";
+        }
+        elseif(!empty($filters['sku'])) {
+            $condition[] = "MATCH(p.".$this->_fieldPrefix."sku) AGAINST(".
+                $this->doQuote($filters['sku'])." IN NATURAL LANGUAGE MODE)";
+        }
+
         // Add category filters
         if (!empty($filters['categories']) && $categoryIds = $filters['categories']) {
             $categoryIds = VSArray::removeEmpty($categoryIds);
