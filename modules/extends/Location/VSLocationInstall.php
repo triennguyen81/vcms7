@@ -62,11 +62,11 @@ class VSLocationInstall extends VSInstaller implements VSInstallerInterface
     public function createData() {
         $virtualModel = VSModel::getInstance()->load('Virtual');
         $virtualModel->add(array(
-            'virtuals_name' => "Tỉnh thành & Khu vực",
-            'virtuals_intro' => "",
-            'virtuals_class' => "area",
-            'virtuals_parent_class' => "Label",
-            'virtuals_status' => 1
+            'name' => "Tỉnh thành & Khu vực",
+            'intro' => "",
+            'class' => "area",
+            'parent_class' => "Label",
+            'status' => 1
         ),false);
     }
 }

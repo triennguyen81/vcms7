@@ -110,8 +110,8 @@ class VSTagModel extends VSTag
                 } else {
                     // Insert new tag
                     $tagData = array(
-                        $this->_fieldPrefix . 'name' => $tag,
-                        $this->_fieldPrefix . 'slug' => $path->doSlug($tag),
+                        'name' => $tag,
+                        'slug' => $path->doSlug($tag),
                     );
                     try {
                         $tagId = $this->add($tagData);

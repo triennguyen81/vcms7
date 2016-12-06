@@ -63,11 +63,11 @@ class VSVirtualBackendController extends VSControllerBackend
                 }
                 // Importing data
                 $data = array(
-                    'virtuals_name' => $module->name->__toString(),
-                    'virtuals_class' => $class,
-                    'virtuals_intro' => $module->intro->__toString(),
-                    'virtuals_parent_class' => $module->parentClass->__toString(),
-                    'virtuals_status' => $module->status->__toString()
+                    'name' => $module->name->__toString(),
+                    'class' => $class,
+                    'intro' => $module->intro->__toString(),
+                    'parent_class' => $module->parentClass->__toString(),
+                    'status' => $module->status->__toString()
                 );
                 $this->model->add($data);
             }
@@ -118,9 +118,9 @@ class VSVirtualBackendController extends VSControllerBackend
         $aliasModules = VSModule::getAlias();
 
         $data = $this->validate->run($this->request->post(), array(
-            'virtuals_name'         => 'required',
-            'virtuals_class'        => 'required',
-            'virtuals_parent_class' => 'required',
+            'name'         => 'required',
+            'class'        => 'required',
+            'parent_class' => 'required',
         ));
 
         if ($data === false) {
@@ -134,7 +134,7 @@ class VSVirtualBackendController extends VSControllerBackend
             return;
         }
 
-        $id = $this->request->post('virtuals_id');
+        $id = $this->request->post('id');
 
         try {
             $item = $this->model->getItem($id);
@@ -178,9 +178,9 @@ class VSVirtualBackendController extends VSControllerBackend
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'virtuals_name'         => 'required',
-            'virtuals_class'        => 'required',
-            'virtuals_parent_class' => 'required',
+            'name'         => 'required',
+            'class'        => 'required',
+            'parent_class' => 'required',
         ));
 
         $aliasModules = VSModule::getAlias();

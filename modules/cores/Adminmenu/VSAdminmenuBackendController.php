@@ -129,7 +129,7 @@ class VSAdminmenuBackendController extends VSControllerBackend
 
     public function postIndex() {
         $menuData = $this->validate->run($this->request->post(), array(
-			'admin_menus_title' => 'required',
+			'title' => 'required',
 		));
 
         $menus = $this->model->getAll();

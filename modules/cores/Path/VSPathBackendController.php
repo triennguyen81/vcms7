@@ -247,8 +247,8 @@ class VSPathBackendController extends VSControllerBackend
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'paths_real'  => 'required',
-            'paths_alias' => 'required',
+            'real'  => 'required',
+            'alias' => 'required',
         ));
 
         $list   = $this->model->getAll();
@@ -265,7 +265,7 @@ class VSPathBackendController extends VSControllerBackend
         }
 
         try {
-            $data = $this->model->validate($data['paths_real'], $data['paths_alias']);
+            $data = $this->model->validate($data['real'], $data['alias']);
             if ($data !== true) {
                 $this->model->add($data);
             }

@@ -68,7 +68,7 @@ class VSMenuModel extends VSMenu
 
     public function addCategories($menuId = 0, $categoryIds = array()) {
         if(empty($categoryIds)) return;
-        
+
         // Checking if chosen menu exist
         try {
             $menu = $this->_getNode($menuId);
@@ -123,7 +123,7 @@ class VSMenuModel extends VSMenu
             $id = $this->_appendChild($item->getParentId(), $item->getMappingData());
 
             if (!$id) {
-                throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu menu", 'menus_add_customlink_error');
+                throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu menu", 'menu_add_customlink_error');
             }
 
             $this->_entity->setId($id);
@@ -217,7 +217,7 @@ class VSMenuModel extends VSMenu
         {
             $result = $this->_updateNode($id, $item->getMappingData());
             if ($result === false) {
-                throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menus_update_error');
+                throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu menu", 'menu_update_error');
             }
         } catch (VSException $e) {
             throw $e;

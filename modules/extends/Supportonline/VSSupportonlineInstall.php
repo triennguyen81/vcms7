@@ -75,11 +75,11 @@ class VSSupportonlineInstall extends VSInstaller implements VSInstallerInterface
     {
         $virtualModel = VSModel::getInstance()->load('Virtual');
         $virtualModel->add(array(
-            'virtuals_name'         => "Bộ phận hỗ trợ",
-            'virtuals_into'         => "Chức năng phân chia nhóm/bộ phận hỗ trợ trực tuyến",
-            'virtuals_class'        => "spdepartment",
-            'virtuals_parent_class' => "Label",
-            'virtuals_status'       => 1,
+            'name'         => "Bộ phận hỗ trợ",
+            'into'         => "Chức năng phân chia nhóm/bộ phận hỗ trợ trực tuyến",
+            'class'        => "spdepartment",
+            'parent_class' => "Label",
+            'status'       => 1,
         ), false);
     }
 }

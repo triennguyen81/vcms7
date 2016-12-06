@@ -99,29 +99,29 @@ class VSFileInstall extends VSInstaller implements VSInstallerInterface
 
         $fileModel->add(
             array(
-                'file_types_name'      => 'Image jpg',
-                'file_types_icon'      => 'fa-file-image-o',
-                'file_types_extension' => 'jpg',
-                'file_types_mime_type' => 'image/jpeg',
-                'file_types_order'     => 1,
+                'name'      => 'Image jpg',
+                'icon'      => 'fa-file-image-o',
+                'extension' => 'jpg',
+                'mime_type' => 'image/jpeg',
+                'order'     => 1,
             )
         );
         $fileModel->add(
             array(
-                'file_types_name'      => 'Image png',
-                'file_types_icon'      => 'fa-file-image-o',
-                'file_types_extension' => 'png',
-                'file_types_mime_type' => 'image/png',
-                'file_types_order'     => 2,
+                'name'      => 'Image png',
+                'icon'      => 'fa-file-image-o',
+                'extension' => 'png',
+                'mime_type' => 'image/png',
+                'order'     => 2,
             )
         );
         $fileModel->add(
             array(
-                'file_types_name'      => 'Image gif',
-                'file_types_icon'      => 'fa-file-image-o',
-                'file_types_extension' => 'gif',
-                'file_types_mime_type' => 'image/gif',
-                'file_types_order'     => 3,
+                'name'      => 'Image gif',
+                'icon'      => 'fa-file-image-o',
+                'extension' => 'gif',
+                'mime_type' => 'image/gif',
+                'order'     => 3,
             )
         );
     }

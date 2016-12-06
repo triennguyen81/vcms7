@@ -32,17 +32,17 @@ class VSProductBundleOptionItemModel extends VSModelBackend {
          ));
 
          $data = array(
-             $this->_fieldPrefix.'option_id' => $optionId,
-             $this->_fieldPrefix.'default_quantity' => 1,
-             $this->_fieldPrefix.'user_define' => 0
+             'option_id' => $optionId,
+             'default_quantity' => 1,
+             'user_define' => 0
          );
 
          $itemIds = array();
          foreach($products as $product) {
              if(!$product instanceof VSProductEntity) continue;
              $maxOrder++;
-             $data[$this->_fieldPrefix.'product_id'] = $product->getId();
-             $data[$this->_fieldPrefix.'order'] = $maxOrder;
+             $data['product_id'] = $product->getId();
+             $data['order'] = $maxOrder;
 
              $itemIds[] = $this->add($data);
          }

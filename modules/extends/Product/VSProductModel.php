@@ -91,7 +91,7 @@ class VSProductModel extends VSModelBackend
         $optionItemPrefix = "product_option_items_";
 
         foreach ($data['product_option_new'] as $optionNewId) {
-            $optionData[$optionPrefix . 'product_id'] = $itemId;
+            $optionData['product_id'] = $itemId;
 
             // Ignore adding option if title is empty
             if (empty($data['product_option_new_title_' . $optionNewId])) {
@@ -103,14 +103,14 @@ class VSProductModel extends VSModelBackend
                 continue;
             }
 
-            $optionData[$optionPrefix . 'title'] = $data['product_option_new_title_' . $optionNewId];
-            $optionData[$optionPrefix . 'type']  = $data['product_option_new_input_type_' . $optionNewId];
+            $optionData['title'] = $data['product_option_new_title_' . $optionNewId];
+            $optionData['type']  = $data['product_option_new_input_type_' . $optionNewId];
 
             if (isset($data['product_option_new_require_' . $optionNewId])
                 && $data['product_option_new_require_' . $optionNewId] == "on") {
-                $optionData[$optionPrefix . 'required'] = 1;
+                $optionData['required'] = 1;
             } else {
-                $optionData[$optionPrefix . 'required'] = 0;
+                $optionData['required'] = 0;
             }
 
             $optionId = $optionModel->add($optionData);
@@ -120,14 +120,14 @@ class VSProductModel extends VSModelBackend
             $itemOrder  = 0;
             foreach ($data['product_option_new_item_' . $optionNewId] as $optionItemId) {
                 // Ignore duplicate product in option items
-                $itemData[$optionItemPrefix . 'option_id']  = $optionId;
-                $itemData[$optionItemPrefix . 'price']      = $data['product_option_new_item_price_' . $optionNewId . '_' . $optionItemId];
-                $itemData[$optionItemPrefix . 'price_type'] = $data['product_option_new_item_price_type_' . $optionNewId . '_' . $optionItemId];
-                $itemData[$optionItemPrefix . 'sku']        = $data['product_option_new_item_sku_' . $optionNewId . '_' . $optionItemId];
-                $itemData[$optionItemPrefix . 'order']      = $itemOrder;
+                $itemData['option_id']  = $optionId;
+                $itemData['price']      = $data['product_option_new_item_price_' . $optionNewId . '_' . $optionItemId];
+                $itemData['price_type'] = $data['product_option_new_item_price_type_' . $optionNewId . '_' . $optionItemId];
+                $itemData['sku']        = $data['product_option_new_item_sku_' . $optionNewId . '_' . $optionItemId];
+                $itemData['order']      = $itemOrder;
 
-                $itemData[$optionItemPrefix . 'group'] = VSProductOptionInputType::GROUP[$optionData[$optionPrefix . 'type']];
-                switch ($itemData[$optionItemPrefix . 'group']) {
+                $itemData['group'] = VSProductOptionInputType::GROUP[$optionData['type']];
+                switch ($itemData['group']) {
                     case 'text':
                         $itemData['max_characters'] = $data['product_option_new_item_max_characters_' . $optionNewId . '_' . $optionItemId];
                         break;
@@ -165,7 +165,7 @@ class VSProductModel extends VSModelBackend
         $bundleOptionItemPrefix = "product_bundle_items_";
 
         foreach ($data['option_new'] as $optionNewId) {
-            $optionData[$bundleOptionPrefix . 'product_id'] = $itemId;
+            $optionData['product_id'] = $itemId;
 
             // Ignore adding option if title is empty
             if (empty($data['option_new_title_' . $optionNewId])) {
@@ -177,18 +177,18 @@ class VSProductModel extends VSModelBackend
                 continue;
             }
 
-            $optionData[$bundleOptionPrefix . 'title']      = $data['option_new_title_' . $optionNewId];
-            $optionData[$bundleOptionPrefix . 'input_type'] = $data['option_new_input_type_' . $optionNewId];
+            $optionData['title']      = $data['option_new_title_' . $optionNewId];
+            $optionData['input_type'] = $data['option_new_input_type_' . $optionNewId];
 
             if (isset($data['option_new_require_' . $optionNewId])
                 && $data['option_new_require_' . $optionNewId] == "on") {
-                $optionData[$bundleOptionPrefix . 'required'] = 1;
+                $optionData['required'] = 1;
             } else {
-                $optionData[$bundleOptionPrefix . 'required'] = 0;
+                $optionData['required'] = 0;
             }
 
             if (isset($data['option_new_' . $optionNewId . '_default_item_id'])) {
-                $optionData[$bundleOptionPrefix . 'default_id'] = $data['option_new_' . $optionNewId . '_default_item_id'];
+                $optionData['default_id'] = $data['option_new_' . $optionNewId . '_default_item_id'];
             }
 
             $optionId = $bundleOptionModel->add($optionData);
@@ -202,18 +202,18 @@ class VSProductModel extends VSModelBackend
                     continue;
                 }
 
-                $itemData[$bundleOptionItemPrefix . 'option_id']        = $optionId;
-                $itemData[$bundleOptionItemPrefix . 'product_id']       = $optionItemId;
-                $itemData[$bundleOptionItemPrefix . 'default_quantity'] = $data['option_item_' . $optionId . '_' . $optionItemId . '_default_quantity'];
+                $itemData['option_id']        = $optionId;
+                $itemData['product_id']       = $optionItemId;
+                $itemData['default_quantity'] = $data['option_item_' . $optionId . '_' . $optionItemId . '_default_quantity'];
 
                 if (isset($data['option_item_' . $optionId . '_' . $optionItemId . '_user_define'])
                     && $data['option_item_' . $optionId . '_' . $optionItemId . '_user_define'] == "on") {
-                    $itemData[$bundleOptionItemPrefix . 'user_define'] = 1;
+                    $itemData['user_define'] = 1;
                 } else {
-                    $itemData[$bundleOptionItemPrefix . 'user_define'] = 0;
+                    $itemData['user_define'] = 0;
                 }
 
-                $itemData[$bundleOptionItemPrefix . 'order'] = $itemOrder;
+                $itemData['order'] = $itemOrder;
 
                 $bundleOptionItemModel->add($itemData);
                 $productIds[] = $optionItemId;

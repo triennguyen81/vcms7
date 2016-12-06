@@ -263,7 +263,7 @@ class VSOrderPublicController extends VSControllerPublic
                 $userInfo['address'] = $user->getAddress();
             }
 
-            $data['orders_user_id'] = $user->getId();
+            $data['user_id'] = $user->getId();
 
             $modelCoin       = VSModel::getInstance()->load("Coin");
             $modelCoinUsing  = VSModel::getInstance()->load($modelCoin, "CoinUsing");
@@ -307,18 +307,18 @@ class VSOrderPublicController extends VSControllerPublic
         $data += $this->__compileInfo("receiver_", $receiver);
 
         $valid = array(
-            'orders_name'             => 'required',
-            'orders_email'            => 'required|valid_email',
-            'orders_phone'            => 'required',
-            'orders_address'          => 'required',
-            'orders_billing_name'     => 'required',
-            'orders_billing_email'    => 'required|valid_email',
-            'orders_billing_phone'    => 'required',
-            'orders_billing_address'  => 'required',
-            'orders_receiver_name'    => 'required',
-            'orders_receiver_email'   => 'required|valid_email',
-            'orders_receiver_phone'   => 'required',
-            'orders_receiver_address' => 'required',
+            'name'             => 'required',
+            'email'            => 'required|valid_email',
+            'phone'            => 'required',
+            'address'          => 'required',
+            'billing_name'     => 'required',
+            'billing_email'    => 'required|valid_email',
+            'billing_phone'    => 'required',
+            'billing_address'  => 'required',
+            'receiver_name'    => 'required',
+            'receiver_email'   => 'required|valid_email',
+            'receiver_phone'   => 'required',
+            'receiver_address' => 'required',
         );
 
         $data   = $this->validate->run($data, $valid);
@@ -327,21 +327,21 @@ class VSOrderPublicController extends VSControllerPublic
         $userData = array();
         if (!empty($data['update_address']) && $user instanceof VSUserEntity) {
             $userData = array(
-                'users_phone'   => $userInfo['phone'],
-                'users_email'   => $userInfo['email'],
-                'users_address' => $userInfo['address'],
+                'phone'   => $userInfo['phone'],
+                'email'   => $userInfo['email'],
+                'address' => $userInfo['address'],
             );
             // For version 1.1
             if (!isset($data['first_name']) && !isset($data['last_name'])) {
-                $userData['users_first_name'] = VSString::getLast($userInfo['name'], " ");
-                $userData['users_last_name']  = VSString::getFirst($userInfo['name'], " ");
+                $userData['first_name'] = VSString::getLast($userInfo['name'], " ");
+                $userData['last_name']  = VSString::getFirst($userInfo['name'], " ");
             }
             $valid = array(
-                'users_first_name' => 'required',
-                'users_last_name'  => 'required',
-                'users_email'      => 'required|valid_email',
-                'users_phone'      => 'required',
-                'users_address'    => 'required',
+                'first_name' => 'required',
+                'last_name'  => 'required',
+                'email'      => 'required|valid_email',
+                'phone'      => 'required',
+                'address'    => 'required',
             );
 
             $userData = $this->validate->run($userData, $valid);
@@ -358,10 +358,10 @@ class VSOrderPublicController extends VSControllerPublic
                 }
 
                 // Build order items' data
-                $data['orders_items']        = $this->__buildOrderItems($cart);
-                $data['orders_status']       = VSOrderStatus::CHECKING_OUT;
-                $data['orders_total']        = $cart->total() - $usedCoinValue;
-                $data['orders_shipping_fee'] = $cart->shippingFee();
+                $data['items']        = $this->__buildOrderItems($cart);
+                $data['status']       = VSOrderStatus::CHECKING_OUT;
+                $data['total']        = $cart->total() - $usedCoinValue;
+                $data['shipping_fee'] = $cart->shippingFee();
                 $orderId                     = $this->model->add($data);
 
                 if ($user instanceof VSUserEntity) {

@@ -447,7 +447,7 @@ class VSProductBackendController extends VSControllerBackend
         $productIds   = array_keys($product->getRelatedProducts());
         $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
-        $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
+        $this->view->addNav($this->lang->t('create_title', 'Tạo Sản phẩm mới'));
         // Reset some data
         $product->setId('');
         $product->setSlug(VSPath::getInstance()->doSlug($product->getSlug()));
@@ -559,7 +559,7 @@ class VSProductBackendController extends VSControllerBackend
         $productIds   = array_keys($product->getRelatedProducts());
         $relatedFiles = $this->modelFile->getRepresentative('product', $productIds);
 
-        $this->view->addNav($this->lang->t('products_create_title', 'Tạo Sản phẩm mới'));
+        $this->view->addNav($this->lang->t('create_title', 'Tạo Sản phẩm mới'));
 
         $this->view->renderWithFile('Product/form', array(
             'categories'      => $categories,
@@ -698,7 +698,7 @@ class VSProductBackendController extends VSControllerBackend
         $message = "true";
         if(VSSetting::s('product_check_duplicate_sku',0)) {
             $productId = $this->request->vs(2);
-            $productSKU = $this->request->get('products_sku');
+            $productSKU = $this->request->get('sku');
 
             $result = $this->model->hasSKU($productSKU,$productId);
             if($result === true) $message = $this->lang->t('product_duplicated_sku',"Mã sản phẩm bị trùng lặp");
@@ -720,50 +720,50 @@ class VSProductBackendController extends VSControllerBackend
         $categories  = $this->modelCategory->getModuleCategories($this->request->vs(0));
 
         $this->validate->filterRules(array(
-            'products_title'            => 'sanitize_string',
-            'products_sku'              => 'sanitize_string',
-            'products_intro'            => 'sanitize_string',
-            'products_slug'             => 'sanitize_string',
-            'products_title_tag'        => 'sanitize_string',
-            'products_meta_keyword'     => 'sanitize_string',
-            'products_meta_description' => 'sanitize_string',
-            'products_status'           => 'sanitize_numbers',
+            'title'            => 'sanitize_string',
+            'sku'              => 'sanitize_string',
+            'intro'            => 'sanitize_string',
+            'slug'             => 'sanitize_string',
+            'title_tag'        => 'sanitize_string',
+            'meta_keyword'     => 'sanitize_string',
+            'meta_description' => 'sanitize_string',
+            'status'           => 'sanitize_numbers',
         ));
 
         $data = $this->validate->run($this->request->post(), array(
-            'products_title' => 'required',
-            'products_sku' => 'required',
-            'products_slug'  => 'required',
-            // 'products_title_tag'  => 'required',
+            'title' => 'required',
+            'sku' => 'required',
+            'slug'  => 'required',
+            // 'title_tag'  => 'required',
         ), false);
 
         $errors = $this->validate->getErrors($this);
         // Check duplicated sku
-        if(VSSetting::s('product_check_duplicate_sku',0) && $this->model->hasSKU($data['products_sku'],$productId)) {
+        if(VSSetting::s('product_check_duplicate_sku',0) && $this->model->hasSKU($data['sku'],$productId)) {
             $errors['sku'] = $this->lang->t('product_duplicated_sku',"Mã sản phẩm bị trùng lặp");
         }
 
         if(empty($errors)) {
             try {
                 // Make clean decimal input number
-                $data['products_price']         = VSString::cleanNumericInput($data['products_price']);
-                $data['products_special_price'] = VSString::cleanNumericInput($data['products_special_price']);
-                $data['products_weight']        = isset($data['products_weight'])?VSString::cleanNumericInput($data['products_weight']):0;
-                $data['products_quantity']      = VSString::cleanNumericInput($data['products_quantity']);
+                $data['price']         = VSString::cleanNumericInput($data['price']);
+                $data['special_price'] = VSString::cleanNumericInput($data['special_price']);
+                $data['weight']        = isset($data['weight'])?VSString::cleanNumericInput($data['weight']):0;
+                $data['quantity']      = VSString::cleanNumericInput($data['quantity']);
 
                 // Converting date
-                $data['products_new_from']     = VSDatetime::parseInputDate($data['products_new_from']);
-                $data['products_new_to']       = VSDatetime::parseInputDate($data['products_new_to']);
-                $data['products_special_from'] = VSDatetime::parseInputDate($data['products_special_from']);
-                $data['products_special_to']   = VSDatetime::parseInputDate($data['products_special_to']);
+                $data['new_from']     = VSDatetime::parseInputDate($data['new_from']);
+                $data['new_to']       = VSDatetime::parseInputDate($data['new_to']);
+                $data['special_from'] = VSDatetime::parseInputDate($data['special_from']);
+                $data['special_to']   = VSDatetime::parseInputDate($data['special_to']);
 
                 if ($product) {
                     $this->model->edit($productId, $data);
-                    $this->setMessage($this->lang->t('products_edit_success', "Sửa sản phẩm thành công!"));
+                    $this->setMessage($this->lang->t('edit_success', "Sửa sản phẩm thành công!"));
                 } else {
                     $productId = $this->model->add($data);
                     $this->modelFile->addData($fileIds, 'product', $productId);
-                    $this->setMessage($this->lang->t('products_add_success', "Thêm Sản phẩm mới thành công!"));
+                    $this->setMessage($this->lang->t('add_success', "Thêm Sản phẩm mới thành công!"));
                 }
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -798,7 +798,7 @@ class VSProductBackendController extends VSControllerBackend
         if ($submitType == 'duplicate') {
             $path = "/" . $submitType . "/" . $productId;
         } elseif ($submitType == 'add') {
-            $path = "/add/" . VSProductType::KEY[$data['products_type']];
+            $path = "/add/" . VSProductType::KEY[$data['type']];
         } elseif ($submitType == 'review') {
             $path = "/edit/" . $productId;
         }

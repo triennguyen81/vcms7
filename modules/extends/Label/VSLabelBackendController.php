@@ -57,10 +57,10 @@ class VSLabelBackendController extends VSControllerBackend
 
     public function postIndex()
     {
-        $arrValidate = array('labels_title' => 'required');
+        $arrValidate = array('title' => 'required');
 
         if (VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
-            $arrValidate['labels_parent_id'] = 'required';
+            $arrValidate['parent_id'] = 'required';
         }
 
         $data = $this->validate->run($this->request->post(), $arrValidate);
@@ -77,7 +77,7 @@ class VSLabelBackendController extends VSControllerBackend
         if (empty($listErrors)) {
             if (!VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
                 $labelRoot                = reset($list);
-                $data['labels_parent_id'] = $labelRoot->getId();
+                $data['parent_id'] = $labelRoot->getId();
             }
 
             try {
@@ -134,12 +134,12 @@ class VSLabelBackendController extends VSControllerBackend
         $list       = $this->model->getModuleLabels($moduleName);
 
         $arrValidate = array(
-            'labels_id'    => 'required',
-            'labels_title' => 'required',
+            'id'    => 'required',
+            'title' => 'required',
         );
 
         if (VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
-            $arrValidate['labels_parent_id'] = 'required';
+            $arrValidate['parent_id'] = 'required';
         }
 
         $data       = $this->validate->run(VSRequest::post(), $arrValidate);
@@ -148,11 +148,11 @@ class VSLabelBackendController extends VSControllerBackend
         if (empty($listErrors)) {
             if (!VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
                 $labelRoot                = reset($list);
-                $data['labels_parent_id'] = $labelRoot->getId();
+                $data['parent_id'] = $labelRoot->getId();
             }
 
             try {
-                $label = $this->model->getItem($data['labels_id']);
+                $label = $this->model->getItem($data['id']);
             } catch (VSException $e) {
                 $listErrors[] = $e->message();
             }
@@ -165,7 +165,7 @@ class VSLabelBackendController extends VSControllerBackend
         }
 
         if (empty($listErrors)) {
-            $title = $data['labels_title'];
+            $title = $data['title'];
 
             try {
                 $this->model->edit($label->getId(), $data);
@@ -220,10 +220,10 @@ class VSLabelBackendController extends VSControllerBackend
             $id    = $this->request->post('item_id');
             $value = $this->request->post('item_title');
             if (empty($value)) {
-                throw new VSException("Tiêu đề %s không được rỗng", 'labels_edit_title_empty', $module->getName());
+                throw new VSException("Tiêu đề %s không được rỗng", 'edit_title_empty', $module->getName());
             }
 
-            $result = $this->model->updateField($id, 'labels_title', $value);
+            $result = $this->model->updateField($id, 'title', $value);
             $item   = $this->model->getItem($id);
             $this->view->render('Label/itemhtml', array('item' => $item, 'ajax' => true));
         } catch (VSException $e) {

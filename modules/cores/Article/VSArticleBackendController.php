@@ -95,8 +95,8 @@ class VSArticleBackendController extends VSControllerBackend
         // ));
 
         $data = $this->validate->run($this->request->post(), array(
-            'articles_title' => 'required',
-            'articles_slug'  => 'required',
+            'title' => 'required',
+            'slug'  => 'required',
         ), false);
 
         $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));

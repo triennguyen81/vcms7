@@ -50,8 +50,8 @@ class VSCoinPublicController extends VSControllerPublic {
             }
             // Initialize data
             $data = array(
-                'coin_usings_user_id' => $user->getId(),
-                'coin_usings_amount' => intval($usingAmount)
+                'user_id' => $user->getId(),
+                'amount' => intval($usingAmount)
             );
             // Get coin using entity
             $modelCoinUsing = VSModel::getInstance()->load($this->model,"CoinUsing");

@@ -68,7 +68,7 @@ class VSMenuBackendController extends VSControllerBackend
                 'error_msg'   => '',
                 'success_msg' => '',
             );
-            $data['menus_target'] = $this->request->post('type');
+            $data['target'] = $this->request->post('type');
             $this->model->edit($id, $data);
         } catch (VSException $e) {
             $result['error_msg'] = $e->message();
@@ -95,9 +95,9 @@ class VSMenuBackendController extends VSControllerBackend
     private function postEditItem()
     {
         try {
-            $id                  = $this->request->post('menus_id');
-            $data['menus_title'] = $this->request->post('menus_title');
-            if (empty($data['menus_title'])) {
+            $id                  = $this->request->post('id');
+            $data['title'] = $this->request->post('title');
+            if (empty($data['title'])) {
                 throw new VSException("Tiêu đề menu không được rỗng", 'menu_edit_title_empty');
             }
 
@@ -144,8 +144,8 @@ class VSMenuBackendController extends VSControllerBackend
     private function postCustomLink()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'menus_title'            => 'required',
-            'menus_custom_links_url' => 'required',
+            'title'            => 'required',
+            'custom_links_url' => 'required',
         ));
 
         if ($data === false) {
@@ -237,7 +237,7 @@ class VSMenuBackendController extends VSControllerBackend
     private function postAdd()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'menus_title' => 'required',
+            'title' => 'required',
         ));
 
         if ($data === false) {
@@ -247,8 +247,8 @@ class VSMenuBackendController extends VSControllerBackend
 
         try {
             // Auto generate key & identify parent id
-            $data['menus_key']       = preg_replace('~[^a-z0-9]+~i', '', $data['menus_title']);
-            $data['menus_parent_id'] = $this->model->getRootId();
+            $data['key']       = preg_replace('~[^a-z0-9]+~i', '', $data['title']);
+            $data['parent_id'] = $this->model->getRootId();
             $menuId                  = $this->model->add($data);
             $msg                     = $this->lang->t('menu_add_success', "Thêm menu mới thành công!");
             $this->setMessage($msg);
@@ -267,7 +267,7 @@ class VSMenuBackendController extends VSControllerBackend
 
     public function postChoose()
     {
-        $menuId = $this->request->post('menus_id');
+        $menuId = $this->request->post('id');
         $this->__chooseMenu($menuId);
 
         VSRedirect::to('menu');

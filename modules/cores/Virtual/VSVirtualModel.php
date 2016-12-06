@@ -78,10 +78,10 @@ class VSVirtualModel extends VSVirtual
             if ($createMenu) {
                 $menuModel = VSModel::getInstance()->load('Adminmenu');
                 $menuData  = array(
-                    'admin_menus_title'  => $virtual->getName(),
-                    'admin_menus_path'   => strtolower($virtual->getClass()),
-                    'admin_menus_icon'   => 'fa-android',
-                    'admin_menus_status' => '1',
+                    'title'  => $virtual->getName(),
+                    'path'   => strtolower($virtual->getClass()),
+                    'icon'   => 'fa-android',
+                    'status' => '1',
                 );
 
                 $menuParentId = $menuModel->add($menuData);
@@ -91,20 +91,20 @@ class VSVirtualModel extends VSVirtual
                     $language = VSLanguageBackend::getInstance();
                     // Category menu
                     $menuData = array(
-                        'admin_menus_title'     => $language->t('global_category', "Danh mục"),
-                        'admin_menus_path'      => 'category/index/' . strtolower($virtual->getClass()),
-                        'admin_menus_icon'      => 'fa-bars',
-                        'admin_menus_status'    => '1',
-                        'admin_menus_parent_id' => $menuParentId,
+                        'title'     => $language->t('global_category', "Danh mục"),
+                        'path'      => 'category/index/' . strtolower($virtual->getClass()),
+                        'icon'      => 'fa-bars',
+                        'status'    => '1',
+                        'parent_id' => $menuParentId,
                     );
                     $menuModel->add($menuData);
                     // List menu
                     $menuData = array(
-                        'admin_menus_title'     => $language->t('global_list', "Danh sách"),
-                        'admin_menus_path'      => strtolower($virtual->getClass()) . '/index',
-                        'admin_menus_icon'      => 'fa-list',
-                        'admin_menus_status'    => 'on',
-                        'admin_menus_parent_id' => $menuParentId,
+                        'title'     => $language->t('global_list', "Danh sách"),
+                        'path'      => strtolower($virtual->getClass()) . '/index',
+                        'icon'      => 'fa-list',
+                        'status'    => 'on',
+                        'parent_id' => $menuParentId,
                     );
                     $menuModel->add($menuData);
                 }

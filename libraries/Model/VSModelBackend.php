@@ -61,7 +61,7 @@ class VSModelBackend extends VSModel
             $data['virtual'] = VSRequest::vs(0);
         }
 
-        $this->_entity->init($data, $this->_fieldPrefix,true);
+        $this->_entity->init($data, $this->_fieldPrefix);
 
         $this->start();
         $itemId = $this->insert($this->_entity->getMappingData());

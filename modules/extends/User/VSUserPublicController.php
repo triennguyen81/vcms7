@@ -177,9 +177,9 @@ class VSUserPublicController extends VSControllerPublic
             $user = $this->model->getByEmail($data['email']);
 
             $resetData = array(
-                'user_password_resets_user_id' => $user->getId(),
-                'user_password_resets_email' => $user->getEmail(),
-                'user_password_resets_token' => VSPassword::hash($token)
+                'user_id' => $user->getId(),
+                'email' => $user->getEmail(),
+                'token' => VSPassword::hash($token)
             );
 
             $modelPasswordReset = VSModel::getInstance()->load($this->model,"PasswordReset");
@@ -467,11 +467,11 @@ class VSUserPublicController extends VSControllerPublic
                 $gender = 3;
 
                 $data = array(
-                    'users_email'      => $profile['email'],
-                    'users_first_name' => $profile['given_name'],
-                    'users_last_name'  => $profile['family_name'],
-                    'users_gender'     => $gender,
-                    'users_status'     => 1
+                    'email'      => $profile['email'],
+                    'first_name' => $profile['given_name'],
+                    'last_name'  => $profile['family_name'],
+                    'gender'     => $gender,
+                    'status'     => 1
                 );
                 $userId = $this->model->add($data);
             } else {
@@ -510,11 +510,11 @@ class VSUserPublicController extends VSControllerPublic
                 }
 
                 $data = array(
-                    'users_email'      => $profile['email'],
-                    'users_first_name' => $profile['first_name'],
-                    'users_last_name'  => $profile['last_name'],
-                    'users_gender'     => $gender,
-                    'users_status'     => 1
+                    'email'      => $profile['email'],
+                    'first_name' => $profile['first_name'],
+                    'last_name'  => $profile['last_name'],
+                    'gender'     => $gender,
+                    'status'     => 1
                 );
 
                 $userId = $this->model->add($data);
