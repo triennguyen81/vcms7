@@ -186,6 +186,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         }
         return $codes;
     }
+
     public function loadForPromotion(VSPromotionEntity $promotion) {
         if($promotion->getType() != VSPromotionType::COUPON_CODE) return;
 

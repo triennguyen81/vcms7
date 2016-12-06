@@ -85,8 +85,10 @@ class VSPromotionBackendController extends VSControllerBackend
 
     public function index()
     {
+        $promotions = $this->model->getAll();
+
         $this->view->make(array(
-            'promotions'   => $this->model->getAll(),
+            'promotions'   => $promotions,
         ));
     }
 
