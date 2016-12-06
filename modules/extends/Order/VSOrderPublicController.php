@@ -375,7 +375,8 @@ class VSOrderPublicController extends VSControllerPublic
 
                 if (!empty($coinUsing)) {
                     $coinUsing->setOrderId($orderId);
-                    $modelCoinUsing->edit($coinUsing->getId(), $coinUsing->getMappingData());
+                    $coinUsingData = $modelCoinUsing->parseData($coinUsing);
+                    $modelCoinUsing->edit($coinUsing->getId(), $coinUsingData);
                 }
 
                 VSSession::set('order_email', $userInfo['email']);
