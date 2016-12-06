@@ -58,7 +58,8 @@ class VSCoinPublicController extends VSControllerPublic {
             $modelCoinUsing->add($data);
             // Update coin account
             $coinAccount->setAmount($coinAccount->getAmount()-$usingAmount);
-            $this->model->edit($coinAccount->getId(),$coinAccount->getMappingData());
+            $data = $this->model->parseData($coinAccount);
+            $this->model->edit($coinAccount->getId(),$data);
         } catch(VSException $e) {
             $this->setErrors($e->message());
         }

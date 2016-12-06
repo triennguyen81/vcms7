@@ -56,7 +56,7 @@ class VSCoinUsingModel extends VSModelBackend {
             " AND ".$this->_fieldPrefix."order_id IS NULL".
             " ORDER BY ".$this->_fieldPrefix."order_id LIMIT 0,1";
          $data = $this->query($sql);
-         
+
          if(empty($data)) return false;
 
          $coinUsing = $this->parseEntity(current($data));
@@ -69,7 +69,7 @@ class VSCoinUsingModel extends VSModelBackend {
       * @param  array $data
       */
      public function add($data = array()) {
-         $userId = $data[$this->_fieldPrefix.'user_id'];
+         $userId = $data['user_id'];
          if(empty($userId)) {
              throw new VSException(
                 "Không xác định được thông tin tài khoản của bạn để sử dụng xu",
@@ -79,8 +79,9 @@ class VSCoinUsingModel extends VSModelBackend {
 
          if($this->hasUsing($userId)) {
              $coinUsing = $this->getByUserId($userId);
-             $coinUsing->setAmount($coinUsing->getAmount()+$data[$this->_fieldPrefix.'amount']);
-             parent::edit($coinUsing->getId(),$coinUsing->getMappingData());
+             $coinUsing->setAmount($coinUsing->getAmount()+$data['amount']);
+             $data = $this->parseData($coinUsing);
+             parent::edit($coinUsing->getId(),$data);
 
              return $coinUsing->getId();
          }
