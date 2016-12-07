@@ -9,8 +9,8 @@
  */
 
 class VSPaymentGateway {
-    public function checkOrder(VSOrderPublicController $controller, $orderId = 0) {
-        $order = $controller->model->getItem($orderId);
+    public function checkOrder(VSOrderPublicController $controller, $orderCode = "") {
+        $order = $controller->model->getByCode($orderCode);
         if($order->getStatus() != VSOrderStatus::CHECKING_OUT) {
             throw new VSException(
                 "Đơn hàng mà bạn cần truy xuất đã được xử lý",

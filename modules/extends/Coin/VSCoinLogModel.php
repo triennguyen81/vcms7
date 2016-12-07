@@ -71,12 +71,12 @@ class VSCoinLogModel extends VSModelBackend {
             );
 
          $data = array(
-             $this->_fieldPrefix.'user_id' => $user->getId(),
-             $this->_fieldPrefix.'order_id' => $order->getId(),
-             $this->_fieldPrefix.'income' => $income,
-             $this->_fieldPrefix.'outcome' => $outcome,
-             $this->_fieldPrefix.'balance' => $account->getAmount(),
-             $this->_fieldPrefix.'message' => $message
+             'user_id' => $user->getId(),
+             'order_id' => $order->getId(),
+             'income' => $income,
+             'outcome' => $outcome,
+             'balance' => $account->getAmount(),
+             'message' => $message
 
          );
 

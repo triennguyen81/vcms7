@@ -10,8 +10,8 @@
 
 class VSCod extends VSPaymentGateway implements VSGatewayInterface {
     public function finalize(VSOrderPublicController $controller) {
-        $orderId = $controller->request->vs(3);
-        $order = $this->checkOrder($controller,$orderId);
+        $orderCode = $controller->request->vs(3);
+        $order = $this->checkOrder($controller, $orderCode);
 
         $data = array(
             'payment_type' => VSPaymentType::COD,
@@ -27,6 +27,6 @@ class VSCod extends VSPaymentGateway implements VSGatewayInterface {
 
     public function process(VSOrderPublicController $controller) {
         $order = $controller->model->getLastCheckingOut($controller->request->vs(2));
-        VSRedirect::to("order/paymentreturn/cod/".$order->getId());
+        VSRedirect::to("order/paymentreturn/cod/".$order->getCode());
     }
 }

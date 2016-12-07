@@ -236,6 +236,26 @@ class VSOrderPublicController extends VSControllerPublic
     }
 
     /**
+     * Build order code.
+     * @param  array  $data - Order data to build code.
+     * @return string       - Built code.
+     */
+    private function __buildCode($data = array()) {
+        // Get code prefix
+        $code = VSSetting::s('order_code_prefix','VSO');
+        // User address
+        if(empty($data['address'])) return $code;
+
+        $lastArea = $this->__getLastArea($data['address']);
+        if($lastArea instanceof VSCategoryEntity) $areaCode = VSSetting::s('order_area_code_'.$lastArea->getId(),$lastArea->getId());
+        else  $areaCode = VSSetting::s('order_default_area_code',1);
+
+        $code .= $areaCode;
+
+        return $code;
+    }
+
+    /**
      * Process posting order information.
      */
     public function postInfo()
@@ -369,6 +389,8 @@ class VSOrderPublicController extends VSControllerPublic
 
                 // Build order items' data
                 $data['items']        = $this->__buildOrderItems($cart);
+                // Build order code
+                $data['code'] = $this->__buildCode($data);
                 $data['status']       = VSOrderStatus::CHECKING_OUT;
                 $data['total']        = $cart->total() - $usedCoinValue;
                 $data['shipping_fee'] = $cart->shippingFee();
@@ -506,25 +528,7 @@ class VSOrderPublicController extends VSControllerPublic
             // Send by area
             if(VSSetting::s('order_mail_area_admin',0)) {
                 // Get last area
-                $lastAreaName = trim(VSString::getLast($order->getReceiverAddress(),","));
-                // Get root
-                $root = $this->modelCategory->getModuleRootCategory('location');
-                $areas = $this->modelCategory->search($lastAreaName,array(),array(
-                    'left >' => $root->getLeft(),
-                    'right <' => $root->getRight()
-                ));
-
-                $lastArea = null;
-                $area = current($areas);
-                if(!empty($areas) || $area->getParentId() != $root->getId()) {
-                    $paths = $this->modelCategory->getPath($area->getId());
-                    $paths = array_reverse($paths);
-                    foreach($paths as $item) {
-                        if($item->getId() == $area->getId()
-                        || $item->getId() == $root->getId()) continue;
-                        $lastArea = $item;
-                    }
-                }
+                $lastArea = $this->__getLastArea($order->getReceiverAddress());
 
                 $areaEmail = VSSetting::s('order_default_area_email','hcm@sapa.com.vn');
                 if($lastArea instanceof VSCategoryEntity) {
@@ -547,6 +551,34 @@ class VSOrderPublicController extends VSControllerPublic
         ));
     }
 
+    /**
+     * Get last area object from address.
+     * @param  string $address - Address to get last area.
+     * @return VSCategoryEntity
+     */
+    private function __getLastArea($address = "") {
+        $lastAreaName = trim(VSString::getLast($address,","));
+        // Get root
+        $root = $this->modelCategory->getModuleRootCategory('location');
+        $areas = $this->modelCategory->search($lastAreaName,array(),array(
+            'left >' => $root->getLeft(),
+            'right <' => $root->getRight()
+        ));
+
+        $lastArea = null;
+        $area = current($areas);
+        if(!empty($areas) || $area->getParentId() != $root->getId()) {
+            $paths = $this->modelCategory->getPath($area->getId());
+            $paths = array_reverse($paths);
+            foreach($paths as $item) {
+                if($item->getId() == $area->getId()
+                || $item->getId() == $root->getId()) continue;
+                $lastArea = $item;
+            }
+        }
+
+        return $lastArea;
+    }
     /**
      * Get payment getway.
      * @param  string $gatewayName - Gateway name.

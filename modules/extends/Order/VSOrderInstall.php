@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSOrderInstall
+ * @category Module
+ * @package Order
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSOrderInstall extends VSInstaller implements VSInstallerInterface
@@ -76,6 +81,9 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex(array('order_id', 'product_id'))->unique()
                 ->addForeignKey('order_id', 'id', 'orders')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('product_id', 'id', 'products')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+        ->setVersion("1.1")
+            ->addTable('orders')
+                ->addColumn('code')->setVarchar(32)->addComment("Mã đơn hàng")
         ;
         parent::_init();
     }

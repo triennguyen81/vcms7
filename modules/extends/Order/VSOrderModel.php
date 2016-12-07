@@ -40,6 +40,7 @@ class VSOrderModel extends VSModelBackend
                 $this->_fieldPrefix.'email' => $email,
                 $this->_fieldPrefix.'status' => VSOrderStatus::CHECKING_OUT
             );
+
         if(!empty($orderId)) $condition[$this->_primaryKey] = $orderId;
 
         $data = $this->get(array(),$condition,
@@ -315,6 +316,20 @@ class VSOrderModel extends VSModelBackend
         return true;
     }
 
+    /**
+     * Get order by code.
+     * @param  string $code
+     * @return VSOrderEntity
+     */
+    public function getByCode($code = "") {
+        $data = $this->get(array(),array($this->_fieldPrefix."code" => $code));
+        if(empty($data)) return false;
+
+        $order = $this->parseEntity(current($code));
+
+        return $order;
+    }
+
     public function add($data = array())
     {
         // Beginning transaction
@@ -324,6 +339,12 @@ class VSOrderModel extends VSModelBackend
         $data['total'] = number_format($data['total'],6,'.','');
         $data['shipping_fee'] = number_format($data['shipping_fee'],6,'.','');
         $orderId = parent::add($data);
+        // Edit order code
+        $order = $this->getItem($orderId);
+        // Combine code prefix with order id
+        $code = $order->getCode().$orderId;
+        parent::edit($orderId, array('code' => $code));
+
         $this->__addObjects($orderId, $data['items']);
 
         $this->end();

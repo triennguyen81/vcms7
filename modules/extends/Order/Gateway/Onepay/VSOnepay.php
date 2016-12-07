@@ -142,8 +142,8 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         }
 
         $orderInfo = $this->null2unknown($responseData["vpc_OrderInfo"]);
-        $orderId   = VSString::replace($orderInfo, VSSetting::s('order_code_prefix', "VSO"));
-        $order     = $this->checkOrder($controller, $orderId);
+        // $orderId   = VSString::replace($orderInfo, VSSetting::s('order_code_prefix', "VSO"));
+        $order     = $this->checkOrder($controller, $orderInfo);
         // Define Variables
         // ----------------
         // Extract the available receipt fields from the VPC Response
@@ -303,7 +303,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
             'vpc_Merchant'       => $this->__merchantId,
             'vpc_AccessCode'     => $this->__accessCode,
             'vpc_MerchTxnRef'    => $orderReference,
-            'vpc_OrderInfo'      => VSSetting::s('order_code_prefix', "VSO") . $order->getId(),
+            'vpc_OrderInfo'      => $order->code(),
             'vpc_Amount'         => intval($order->getTotal() * 100),
             'vpc_ReturnURL'      => VSUrl::base() . VSSetting::s('payment_gateway_onepay_return_url', "order/paymentreturn/onepay") . "/" . $type,
             'vpc_Version'        => VSSetting::s('payment_gateway_onepay_version', 2),

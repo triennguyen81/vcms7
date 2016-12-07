@@ -4,8 +4,9 @@
  */
 
 define('VERSION', '7.0');
-//VietSol prefix
+// VietSol prefix
 define('VS', 'VS');
+// Debug flags
 define('DEBUG_BAR', true);
 define('ERROR_LOG', true);
 define('SQL_DEBUG', true);
