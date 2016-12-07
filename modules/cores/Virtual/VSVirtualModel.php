@@ -38,7 +38,7 @@ class VSVirtualModel extends VSVirtual
     public function add($data = array(), $createMenu = true)
     {
         // Init virtual module
-        $virtual = $this->parseEntity($data);
+        $virtual = $this->parseEntity($data, $this->_fieldPrefix);
 
         if($this->hasModule($virtual->getClass())) {
             throw new VSException("Tên lớp module mà bạn muốn tạo đã tồn tại",'virtual_class_existed');
