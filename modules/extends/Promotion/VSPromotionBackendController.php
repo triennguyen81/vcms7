@@ -83,11 +83,14 @@ class VSPromotionBackendController extends VSControllerBackend
         VSJson::response($result);
     }
 
+    /**
+     * Index action.
+     */
     public function index()
     {
         $promotions = $this->model->getAll();
         $this->modelCouponCode->loadForPromotions($promotions);
-        
+
         $this->view->make(array(
             'promotions'   => $promotions,
         ));
