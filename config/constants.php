@@ -11,6 +11,7 @@ define('DEBUG_BAR', true);
 define('ERROR_LOG', true);
 define('SQL_DEBUG', true);
 define('TEMPLATE_DEBUG', true);
+define('DEBUG_TRACE',true);
 //PHP extension constant
 define('PHP_EXT', '.php');
 //Ini extension constant

@@ -29,6 +29,36 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    /**
+     * Load coupon code to list of promotions.
+     * @param  array  $promotions
+     * @return array - List or loaded coupon codes.
+     */
+    public function loadForPromotions($promotions = array()) {
+        $promotionIds = array();
+        foreach($promotions as $promotion) {
+            if(!$promotion instanceof VSPromotionEntity
+            || $promotion->getType() != VSPromotionType::COUPON_CODE) continue;
+
+            $promotionIds[] = $promotion->getId();
+        }
+
+        if(empty($promotionIds)) return;
+
+        $sql = "SELECT * FROM ".$this->_tableName.
+            " WHERE ".$this->_fieldPrefix."promotion_id IN (".VSString::implode(",",$promotionIds).")";
+        $data = $this->query($sql);
+
+        $couponCodes = array();
+        foreach($data as $row) {
+            $couponCode = $this->parseEntity($row);
+            $promotions[$couponCode->getPromotionId()]->setCouponCode($couponCode);
+            $couponCodes[$couponCode->getId()] = $couponCode;
+        }
+
+        return $couponCodes;
+    }
+
     public function loadForPromotion(VSPromotionEntity $promotion) {
         if($promotion->getType() != VSPromotionType::COUPON_CODE) return;
 
@@ -98,7 +128,7 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         $data['promotion_id'] = $data['id'];
         $data['code'] = VSString::toUpper($data['coupon_code']);
         $data['type'] = $data['coupon_code_type'];
-        
+
         $codeId = parent::add($data);
         $this->addObjects($codeId,'Product',$data['product_ids']);
         // Add linked user if coupon code type is once
