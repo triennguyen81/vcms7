@@ -40,9 +40,9 @@ class VSPermissionBackendController extends VSControllerBackend
             }
 
             $permissionData = array(
-                'permissions_title'  => $URL,
-                'permissions_path'   => $path ? $path : $URL,
-                'permissions_status' => 'on',
+                'title'  => $URL,
+                'path'   => $path ? $path : $URL,
+                'status' => 'on',
             );
 
             if ($this->model->checkExist($URL)) {
@@ -217,8 +217,8 @@ class VSPermissionBackendController extends VSControllerBackend
     {
         $groupId        = $this->request->post('group_id');
         $permissionData = $this->validate->run($this->request->post(), array(
-            'permissions_title' => 'required',
-            'permissions_path'  => 'required',
+            'title' => 'required',
+            'path'  => 'required',
         ));
 
         if ($permissionData === false) {
@@ -229,7 +229,7 @@ class VSPermissionBackendController extends VSControllerBackend
             return;
         }
 
-        $permissionData['permissions_status'] = 'on';
+        $permissionData['status'] = 'on';
 
         try {
             $permissionId = $this->model->add($permissionData);
@@ -328,7 +328,7 @@ class VSPermissionBackendController extends VSControllerBackend
 
         $groups    = $this->groupModel->getAll();
         $groupData = $this->validate->run($this->request->post(), array(
-            'groups_title' => 'required',
+            'title' => 'required',
         ));
         if ($groupData === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -340,7 +340,7 @@ class VSPermissionBackendController extends VSControllerBackend
             return;
         }
 
-        $groupId = $this->request->post('groups_id');
+        $groupId = $this->request->post('id');
         try {
             $group = $this->groupModel->getItem($groupId);
             $this->groupModel->edit($group->getId(), $groupData);
@@ -381,7 +381,7 @@ class VSPermissionBackendController extends VSControllerBackend
     public function postGroup()
     {
         $groupData = $this->validate->run($this->request->post(), array(
-            'groups_title' => 'required',
+            'title' => 'required',
         ));
 
         $groups = $this->groupModel->getAll();
@@ -487,8 +487,8 @@ class VSPermissionBackendController extends VSControllerBackend
 
         $permissions    = $this->model->getAll();
         $permissionData = $this->validate->run($this->request->post(), array(
-            'permissions_title' => 'required',
-            'permissions_path'  => 'required',
+            'title' => 'required',
+            'path'  => 'required',
         ));
         if ($permissionData === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -500,7 +500,7 @@ class VSPermissionBackendController extends VSControllerBackend
             return;
         }
 
-        $permissionId = $this->request->post('permissions_id');
+        $permissionId = $this->request->post('id');
         try {
             $permissionItem = $this->model->getItem($permissionId);
             $this->model->edit($permissionItem->getId(), $permissionData);
@@ -541,8 +541,8 @@ class VSPermissionBackendController extends VSControllerBackend
     public function postIndex()
     {
         $permissionData = $this->validate->run($this->request->post(), array(
-            'permissions_title' => 'required',
-            'permissions_path'  => 'required',
+            'title' => 'required',
+            'path'  => 'required',
         ));
 
         $permissions = $this->model->getAll();

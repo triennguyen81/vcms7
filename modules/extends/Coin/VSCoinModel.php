@@ -37,9 +37,9 @@ class VSCoinModel extends VSModelBackend {
          if($this->hasAccount($user)) return;
 
          $data = array(
-             $this->_fieldPrefix.'user_id' => $user->getId(),
-             $this->_fieldPrefix.'status' => 1,
-             $this->_fieldPrefix.'amount' => 0
+             'user_id' => $user->getId(),
+             'status' => 1,
+             'amount' => 0
          );
 
          $accountId = parent::add($data);
@@ -98,7 +98,8 @@ class VSCoinModel extends VSModelBackend {
 
          // Update coin account
          $account->addAmount($coinAmount);
-         parent::edit($account->getId(),$account->getMappingData());
+         $data = $this->parseData($account);
+         parent::edit($account->getId(),$data);
          // Get coin using of order
          $modelCoinUsing = VSModel::getInstance()->load($this,"CoinUsing");
          $coinUsing = $modelCoinUsing->getByOrderId($order->getId());

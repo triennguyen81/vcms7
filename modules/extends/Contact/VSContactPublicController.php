@@ -42,11 +42,11 @@ class VSContactPublicController extends VSControllerPublic
 
         $errors = array();
         $postData = $this->validate->run($this->request->post(), array(
-            'contacts_name'    => 'required',
-            'contacts_phone'   => 'required',
-            'contacts_email'   => 'required|valid_email',
-            'contacts_title'   => 'required',
-            'contacts_content' => 'required',
+            'name'    => 'required',
+            'phone'   => 'required',
+            'email'   => 'required|valid_email',
+            'title'   => 'required',
+            'content' => 'required',
         ));
 
         if($postData === false) {
@@ -61,9 +61,9 @@ class VSContactPublicController extends VSControllerPublic
                 $this->model->add($postData);
                 // Send email
                 $mail = VSMail::getInstance();
-                $mail->setTo($postData['contacts_email'], $postData['contacts_name']);
+                $mail->setTo($postData['email'], $postData['name']);
                 $mail->setTo(VSSetting::s('contact_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('contact_admin_name', 'BQT Website'));
-                $mail->setSubject($postData['contacts_title']);
+                $mail->setSubject($postData['title']);
                 $mail->setMessage($this->view->render('Contact/email', $postData, false));
                 $mail->send();
 

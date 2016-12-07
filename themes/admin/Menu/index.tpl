@@ -22,7 +22,7 @@
                     <div class="col-md-12">
                     <form id="frmch" name="frmch" role="form" action="{{ MODULE_URL }}choose" method="post">
                         <div class="input-group">
-                            <select class="form-control" name="menus_id">
+                            <select class="form-control" name="id">
                             {% for menu in menus %}
                                 <option value="{{ menu.getId }}"{% if menu.getId == chosenid %} selected{% endif %}>{{ menu.getTitle }} ({{ menu.getKey }})</option>
                             {% endfor %}
@@ -40,7 +40,7 @@
                     <div class="col-md-12">
                         <form id="frmam" name="frmam" role="form" class="form-horizontal" action="{{ MODULE_URL }}add" method="post">
                             <div class="input-group">
-                                <input placeholder="{% lang menu_new_placeholder = "Nhập vào tên menu" %}" class="form-control" type="text" id="c_menus_title" name="menus_title" />
+                                <input placeholder="{% lang menu_new_placeholder = "Nhập vào tên menu" %}" class="form-control" type="text" id="c_menus_title" name="title" />
                                 <span class="input-group-btn">
                                     <button type="submit" class="btn btn-primary">{% lang menu_btn_add = "Thêm" %}</button>
                                 </span>
@@ -81,7 +81,7 @@
                 <div class="form-group menu-edit">
                     <form id="frmam" name="frmam" role="form" class="form-horizontal" action="{{ MODULE_URL }}edit" method="post">
                     <div class="col-sm-6">
-                        <input class="form-control" type="text" id="c_menus_title" name="menus_title" value="{{ menus[chosenid].getTitle }}" />
+                        <input class="form-control" type="text" id="c_menus_title" name="title" value="{{ menus[chosenid].getTitle }}" />
                     </div>
                     <div class="col-sm-3"><label class="control-label">({{ menus[chosenid].getKey }})</label></div>
                     <div class="col-sm-3">

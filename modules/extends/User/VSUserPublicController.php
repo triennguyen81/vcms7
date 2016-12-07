@@ -46,7 +46,7 @@ class VSUserPublicController extends VSControllerPublic
     }
 
     /**
-     * Process password change.
+     * Process password change. For forgot password.
      */
     public function postChangePassword() {
         $postData = $this->request->post();
@@ -73,7 +73,7 @@ class VSUserPublicController extends VSControllerPublic
 
         if(empty($errors)) {
             try {
-                $data[$this->model->getFieldPrefix() . 'password'] = VSPassword::hash($postData['password']);
+                $data['password'] = VSPassword::hash($postData['password']);
 
                 $userId = $this->model->edit($user->getId(), $data);
 
@@ -177,9 +177,9 @@ class VSUserPublicController extends VSControllerPublic
             $user = $this->model->getByEmail($data['email']);
 
             $resetData = array(
-                'user_password_resets_user_id' => $user->getId(),
-                'user_password_resets_email' => $user->getEmail(),
-                'user_password_resets_token' => VSPassword::hash($token)
+                'user_id' => $user->getId(),
+                'email' => $user->getEmail(),
+                'token' => VSPassword::hash($token)
             );
 
             $modelPasswordReset = VSModel::getInstance()->load($this->model,"PasswordReset");
@@ -245,7 +245,7 @@ class VSUserPublicController extends VSControllerPublic
             return;
         }
 
-        $data[$this->model->getFieldPrefix() . 'password'] = VSPassword::hash($postData['password']);
+        $data['password'] = VSPassword::hash($postData['password']);
 
         try {
             $userId = $this->model->edit($userLoggedIn->getId(), $data);
@@ -384,12 +384,9 @@ class VSUserPublicController extends VSControllerPublic
 
         $postData['password'] = VSPassword::hash($postData['password']);
         $postData['status'] = 1;
-        foreach ($postData as $k => $v) {
-            $data[$this->model->getFieldPrefix() . $k] = $v;
-        }
 
         try {
-            $userId = $this->model->add($data);
+            $userId = $this->model->add($postData);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSSession::set('user_register_data', $this->request->post());
@@ -467,11 +464,11 @@ class VSUserPublicController extends VSControllerPublic
                 $gender = 3;
 
                 $data = array(
-                    'users_email'      => $profile['email'],
-                    'users_first_name' => $profile['given_name'],
-                    'users_last_name'  => $profile['family_name'],
-                    'users_gender'     => $gender,
-                    'users_status'     => 1
+                    'email'      => $profile['email'],
+                    'first_name' => $profile['given_name'],
+                    'last_name'  => $profile['family_name'],
+                    'gender'     => $gender,
+                    'status'     => 1
                 );
                 $userId = $this->model->add($data);
             } else {
@@ -510,11 +507,11 @@ class VSUserPublicController extends VSControllerPublic
                 }
 
                 $data = array(
-                    'users_email'      => $profile['email'],
-                    'users_first_name' => $profile['first_name'],
-                    'users_last_name'  => $profile['last_name'],
-                    'users_gender'     => $gender,
-                    'users_status'     => 1
+                    'email'      => $profile['email'],
+                    'first_name' => $profile['first_name'],
+                    'last_name'  => $profile['last_name'],
+                    'gender'     => $gender,
+                    'status'     => 1
                 );
 
                 $userId = $this->model->add($data);
@@ -621,12 +618,8 @@ class VSUserPublicController extends VSControllerPublic
             $postData['last_name']  = VSString::removeLast($postData['name'], " ");
         }
 
-        foreach ($postData as $k => $v) {
-            $data[$this->model->getFieldPrefix() . $k] = $v;
-        }
-
         try {
-            $userId = $this->model->edit($userLoggedIn->getId(), $data);
+            $userId = $this->model->edit($userLoggedIn->getId(), $postData);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $this->view->render('User/account');

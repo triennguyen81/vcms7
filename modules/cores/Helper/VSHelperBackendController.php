@@ -35,12 +35,12 @@ class VSHelperBackendController extends VSControllerBackend
 
         $helpers = $this->model->getAll();
         $this->validate->filterRules(array(
-            'helpers_content' => 'basic_tags',
+            'content' => 'basic_tags',
         ));
 
         $helperData = $this->validate->run($this->request->post(), array(
-            'helpers_title' => 'required',
-            'helpers_path'  => 'required',
+            'title' => 'required',
+            'path'  => 'required',
         ), false);
 
         if ($helperData === false) {
@@ -53,7 +53,7 @@ class VSHelperBackendController extends VSControllerBackend
             return;
         }
 
-        $helperId = $this->request->post('helpers_id');
+        $helperId = $this->request->post('id');
 
         try {
             $helper = $this->model->getItem($helperId);
@@ -103,12 +103,12 @@ class VSHelperBackendController extends VSControllerBackend
     public function postIndex()
     {
         $this->validate->filterRules(array(
-            'helpers_content' => 'html_purifier',
+            'content' => 'html_purifier',
         ));
 
         $helperData = $this->validate->run($this->request->post(), array(
-            'helpers_title' => 'required',
-            'helpers_path'  => 'required',
+            'title' => 'required',
+            'path'  => 'required',
         ), false);
 
         $helpers = $this->model->getAll();
@@ -123,8 +123,8 @@ class VSHelperBackendController extends VSControllerBackend
         }
 
         try {
-            $helperData['helpers_languages_id'] = $this->lang->getLanguage()->getId();
-            $helperData['helpers_status']       = 'on';
+            $helperData['languages_id'] = $this->lang->getLanguage()->getId();
+            $helperData['status']       = 'on';
 
             $this->model->add($helperData);
             $msg = $this->lang->t('helper_add_success', "Thêm hướng dẫn mới thành công");

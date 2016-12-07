@@ -45,7 +45,7 @@ class VSBannerBackendController extends VSControllerBackend
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'banners_title' => 'required',
+            'title' => 'required',
         ));
 
         $listFileIds = $this->request->post('hd_file_banner_ids');
@@ -107,11 +107,11 @@ class VSBannerBackendController extends VSControllerBackend
 
     public function postEdit()
     {
-        $id    = $this->request->post('banners_id');
-        $title = $this->request->post('banners_title');
+        $id    = $this->request->post('id');
+        $title = $this->request->post('title');
         $list  = $this->model->getAll();
         $data  = $this->validate->run($this->request->post(), array(
-            'banners_title' => 'required',
+            'title' => 'required',
         ));
 
         if ($data === false) {
@@ -168,7 +168,7 @@ class VSBannerBackendController extends VSControllerBackend
 
             $this->model->remove($id);
 
-            $msg = sprintf($this->lang->t('banners_delete_success', "Banner %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
+            $msg = sprintf($this->lang->t('delete_success', "Banner %s (#%d) đã được xoá thành công!"), $item->getTitle(), $id);
 
             $this->setMessage($msg);
 

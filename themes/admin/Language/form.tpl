@@ -9,26 +9,26 @@
         </div>
         <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit{% endif %}" method="post">
             <div class="box-body">
-                {% if languagedata.getId %}<input type="hidden" name="languages_id" value="{{ languagedata.getId }}" />{% endif %}
+                {% if languagedata.getId %}<input type="hidden" name="id" value="{{ languagedata.getId }}" />{% endif %}
                 <div class="form-group">
                     <label>{% lang language_name = "Ngôn ngữ" %}</label>
-                    <input type="text" class="form-control" name="languages_name" value="{{ languagedata.getName }}" />
+                    <input type="text" class="form-control" name="name" value="{{ languagedata.getName }}" />
                     <p class="help-block">{% lang language_name_help = "Tên ngôn ngữ bằng tiếng Anh. Ví dụ: English, Vietnamese,..." %}</p>
                 </div>
                 <div class="form-group">
                     <label>{% lang language_code = "Mã ngôn ngữ" %}</label>
-                    <input type="text" class="form-control" name="languages_code" value="{{ languagedata.getCode }}" />
+                    <input type="text" class="form-control" name="code" value="{{ languagedata.getCode }}" />
                     <p class="help-block">{% lang language_code_help = "Mã ngôn ngữ theo chuẩn quốc tế. Ví dụ: en, vi,..." %}</p>
                 </div>
                 <div class="form-group">
                     <label>{% lang language_native = "Tên theo ngôn ngữ" %}</label>
-                    <input type="text" class="form-control" name="languages_native" value="{{ languagedata.getNative }}" />
+                    <input type="text" class="form-control" name="native" value="{{ languagedata.getNative }}" />
                     <p class="help-block">{% lang language_native_help = "Tên ngôn ngữ theo ngôn ngữ đó. Ví dụ: Tiếng Việt,..." %}</p>
                 </div>
                 <div class="form-group">
                     <label>{% lang language_status = "Trạng thái" %}</label>
                         <div class="checkbox">
-                          <input class="minimal" type="checkbox" name="languages_status"{% if languagedata.getStatus %} checked{% endif %}> {% lang language_active = "Kích hoạt" %}
+                          <input class="minimal" type="checkbox" name="status"{% if languagedata.getStatus %} checked{% endif %}> {% lang language_active = "Kích hoạt" %}
                       </div>
                 </div>
             </div>

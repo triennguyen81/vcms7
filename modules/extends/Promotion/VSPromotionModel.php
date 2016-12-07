@@ -65,9 +65,9 @@ class VSPromotionModel extends VSModelBackend
         $this->start();
         parent::setNoCommit();
         $promotionId = parent::add($data);
-        $data[$this->_primaryKey] = $promotionId;
+        $data['id'] = $promotionId;
 
-        if($data[$this->_fieldPrefix.'type'] == VSPromotionType::COUPON_CODE) {
+        if($data['type'] == VSPromotionType::COUPON_CODE) {
             $this->__modelCouponCode->add($data);
         }
 

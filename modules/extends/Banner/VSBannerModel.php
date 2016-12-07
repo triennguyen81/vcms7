@@ -48,8 +48,8 @@ class VSBannerModel extends VSModelBackend
      */
     public function add($data = array())
     {
-        $data[$this->_fieldPrefix . 'lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-        $data[$this->_fieldPrefix . 'key']  = VSString::filterDataKey($data[$this->_fieldPrefix . 'title']);
+        $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        $data['key']  = VSString::filterDataKey($data['title']);
 
         return parent::add($data);
     }
@@ -75,10 +75,10 @@ class VSBannerModel extends VSModelBackend
         if(empty($data)) {
             try {
                 $newBannerId = $this->add(array(
-                    $this->_fieldPrefix . 'key'   => $key,
-                    $this->_fieldPrefix . 'lang'  => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
-                    $this->_fieldPrefix . 'title' => VSString::convertDataKey2Humanize($key),
-                    $this->_fieldPrefix . 'status' => 1,
+                    'key'   => $key,
+                    'lang'  => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
+                    'title' => VSString::convertDataKey2Humanize($key),
+                    'status' => 1,
                 ));
 
                 $banner = $this->getItem($newBannerId);
@@ -90,7 +90,7 @@ class VSBannerModel extends VSModelBackend
         else $banner = $this->parseEntity(current($data));
 
         if(!$banner->getStatus()) return array();
-        
+
         return $banner;
     }
 }

@@ -35,7 +35,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $moduleName = $this->request->vs(2);
         try {
             $this->model->reset($moduleName);
-            $msg = $this->lang->t('categories_reset_success', "Danh mục được thiết lập lại thành công!");
+            $msg = $this->lang->t('reset_success', "Danh mục được thiết lập lại thành công!");
             $this->setMessage($msg);
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -110,9 +110,9 @@ class VSCategoryBackendController extends VSControllerBackend
         }
 
         $data = $this->validate->run($this->request->post(), array(
-            'categories_title'     => 'required',
-            'categories_slug'      => 'required',
-            'categories_parent_id' => 'required',
+            'title'     => 'required',
+            'slug'      => 'required',
+            'parent_id' => 'required',
         ), $san);
 
         $list = $this->model->getModuleCategories($moduleName);
@@ -143,7 +143,7 @@ class VSCategoryBackendController extends VSControllerBackend
                 $this->__saveAttributeGroup($id);
             }
 
-            $msg = $this->lang->t('categories_add_success', "Thêm Danh mục mới thành công!");
+            $msg = $this->lang->t('add_success', "Thêm Danh mục mới thành công!");
             $this->setMessage($msg);
             VSRedirect::to('category/index/' . $moduleName);
         } catch (VSException $e) {
@@ -208,9 +208,9 @@ class VSCategoryBackendController extends VSControllerBackend
         }
 
         $data = $this->validate->run($this->request->post(), array(
-            'categories_title'     => 'required',
-            'categories_slug'      => 'required',
-            'categories_parent_id' => 'required',
+            'title'     => 'required',
+            'slug'      => 'required',
+            'parent_id' => 'required',
         ), $san);
 
         if ($data === false) {
@@ -221,14 +221,14 @@ class VSCategoryBackendController extends VSControllerBackend
                 'edit'          => true,
                 'module'        => $moduleName,
                 'datasetting'   => $this->__dataSetting,
-                'listFiles'     => $fileModel->getDataByListIds('category', intval(VSRequest::post('categories_id'))),
-                'listFilesIcon' => $fileModel->getDataByListIds('category_icon', intval(VSRequest::post('categories_id'))),
+                'listFiles'     => $fileModel->getDataByListIds('category', intval(VSRequest::post('id'))),
+                'listFilesIcon' => $fileModel->getDataByListIds('category_icon', intval(VSRequest::post('id'))),
             ));
             return;
         }
 
-        $id    = $data['categories_id'];
-        $title = $data['categories_title'];
+        $id    = $data['id'];
+        $title = $data['title'];
 
         try {
             $this->model->edit($id, $data);
@@ -242,7 +242,7 @@ class VSCategoryBackendController extends VSControllerBackend
             // Link attribute group to category
             $this->__saveAttributeGroup($id);
 
-            $msg = sprintf($this->lang->t('categories_edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
+            $msg = sprintf($this->lang->t('edit_success', "Danh mục %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
 
             VSRedirect::to('category/index/' . $moduleName);
@@ -277,7 +277,7 @@ class VSCategoryBackendController extends VSControllerBackend
             }
 
             $this->model->remove($id);
-            $msg = sprintf($this->lang->t('categories_delete_success', "Danh mục %s (#%d) được cập nhật thành công!"),
+            $msg = sprintf($this->lang->t('delete_success', "Danh mục %s (#%d) được cập nhật thành công!"),
                 $title, $item->getId());
             $this->setMessage($msg);
         } catch (VSException $e) {
@@ -315,10 +315,10 @@ class VSCategoryBackendController extends VSControllerBackend
             $id    = $this->request->post('item_id');
             $value = $this->request->post('item_title');
             if (empty($value)) {
-                throw new VSException("Tiêu đề Danh mục không được rỗng", 'categories_edit_title_empty');
+                throw new VSException("Tiêu đề Danh mục không được rỗng", 'edit_title_empty');
             }
 
-            $result = $this->model->updateField($id, 'categories_title', $value);
+            $result = $this->model->updateField($id, 'title', $value);
             $item   = $this->model->getItem($id);
             $this->view->render('Category/itemhtml', array('item' => $item));
         } catch (VSException $e) {

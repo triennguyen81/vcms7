@@ -55,13 +55,13 @@ class VSEmailBackendController extends VSControllerBackend
         $emails = $id ? $this->model->getItem($id) : array();
         // $listCategory  = $this->modelCategory->getModuleCategories($this);
         $this->validate->filterRules(array(
-            'emails_order'  => 'intval',
-            'emails_status' => 'intval',
+            'order'  => 'intval',
+            'status' => 'intval',
         ));
         $postData = $this->validate->run($this->request->post(),
             array(
-                'emails_title' => 'required',
-                'emails_email' => 'valid_email',
+                'title' => 'required',
+                'email' => 'valid_email',
             )
         );
 

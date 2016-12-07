@@ -140,12 +140,12 @@ class VSModuleModel extends VSModule
         $menuOrder = $menuModel->count() + 100;
 
         $menuData = array(
-            'admin_menus_title'     => $menuTitle,
-            'admin_menus_parent_id' => 0,
-            'admin_menus_path'      => $menuPath,
-            'admin_menus_icon'      => $menuIcon,
-            'admin_menus_order'     => $menuOrder,
-            'admin_menus_status'    => 1,
+            'title'     => $menuTitle,
+            'parent_id' => 0,
+            'path'      => $menuPath,
+            'icon'      => $menuIcon,
+            'order'     => $menuOrder,
+            'status'    => 1,
         );
 
         $menuModel->setNoCommit();
@@ -170,15 +170,15 @@ class VSModuleModel extends VSModule
             }
 
             $menuData = array(
-                'admin_menus_title'     => $title,
-                'admin_menus_parent_id' => $menuId,
-                'admin_menus_path'      => $menuItems['path'][$key],
-                'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key],
-                'admin_menus_order'     => ($count - 1),
-                'admin_menus_status'    => 1,
+                'title'     => $title,
+                'parent_id' => $menuId,
+                'path'      => $menuItems['path'][$key],
+                'icon'      => 'fa-' . $menuItems['icon'][$key],
+                'order'     => ($count - 1),
+                'status'    => 1,
             );
 
-            $menuResult = $menuModel->count("admin_menus_path='" . $menuData['admin_menus_path'] . "'");
+            $menuResult = $menuModel->count("admin_menus_path='" . $menuData['path'] . "'");
             if ($menuResult < 1) {
                 if (!$menuModel->add($menuData)) {
                     $installer->back();
@@ -268,12 +268,12 @@ class VSModuleModel extends VSModule
         $menuOrder = $menuModel->count() + 100;
 
         $menuData = array(
-            'admin_menus_title'     => $menuTitle,
-            'admin_menus_parent_id' => 0,
-            'admin_menus_path'      => $menuPath,
-            'admin_menus_icon'      => $menuIcon,
-            'admin_menus_order'     => $menuOrder,
-            'admin_menus_status'    => 1,
+            'title'     => $menuTitle,
+            'parent_id' => 0,
+            'path'      => $menuPath,
+            'icon'      => $menuIcon,
+            'order'     => $menuOrder,
+            'status'    => 1,
         );
 
         $menuId = $menuModel->add($menuData);
@@ -287,12 +287,12 @@ class VSModuleModel extends VSModule
 
         foreach (array_slice($menuItems['title'], 1) as $key => $title) {
             $menuData = array(
-                'admin_menus_title'     => $title,
-                'admin_menus_parent_id' => $menuId,
-                'admin_menus_path'      => $menuItems['path'][$key + 1],
-                'admin_menus_icon'      => 'fa-' . $menuItems['icon'][$key + 1],
-                'admin_menus_order'     => ($key - 1),
-                'admin_menus_status'    => 1,
+                'title'     => $title,
+                'parent_id' => $menuId,
+                'path'      => $menuItems['path'][$key + 1],
+                'icon'      => 'fa-' . $menuItems['icon'][$key + 1],
+                'order'     => ($key - 1),
+                'status'    => 1,
             );
 
             if (!$menuModel->add($menuData)) {
@@ -512,12 +512,12 @@ class VSModuleModel extends VSModule
         if (empty($parentMenu)) {
             // Creating it
             $parentMenuData = array(
-                'admin_menus_title'     => $this->__lang->t('adminmenu_vcmsother', "Chức năng khác"),
-                'admin_menus_parent_id' => 0,
-                'admin_menus_path'      => 'vcmsothers',
-                'admin_menus_icon'      => 'fa-chevron-circle-down',
-                'admin_menus_order'     => 1000,
-                'admin_menus_status'    => 1,
+                'title'     => $this->__lang->t('adminmenu_vcmsother', "Chức năng khác"),
+                'parent_id' => 0,
+                'path'      => 'vcmsothers',
+                'icon'      => 'fa-chevron-circle-down',
+                'order'     => 1000,
+                'status'    => 1,
             );
 
             if (!$parentMenuId = $menuModel->add($parentMenuData)) {
@@ -532,12 +532,12 @@ class VSModuleModel extends VSModule
 
         // Creating menu for this module
         $menuData = array(
-            'admin_menus_title'     => $menuTitle,
-            'admin_menus_parent_id' => $parentMenu->getId(),
-            'admin_menus_path'      => $menuPath,
-            'admin_menus_icon'      => 'fa-cube',
-            'admin_menus_order'     => $menuOrder,
-            'admin_menus_status'    => 1,
+            'title'     => $menuTitle,
+            'parent_id' => $parentMenu->getId(),
+            'path'      => $menuPath,
+            'icon'      => 'fa-cube',
+            'order'     => $menuOrder,
+            'status'    => 1,
         );
 
         if (!$menuModel->add($menuData)) {

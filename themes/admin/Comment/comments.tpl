@@ -23,8 +23,8 @@
 </div>
 <div class="box box-info">
     <form id="frm-comment" action="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=comment/send" method="post">
-    <input type="hidden" name="comments_item_id" value="{{ itemId }}" />
-    <input type="hidden" name="comments_object_type" value="{{ objectType }}" />
+    <input type="hidden" name="item_id" value="{{ itemId }}" />
+    <input type="hidden" name="object_type" value="{{ objectType }}" />
     <div class="box-header width-border">
         <i class="fa fa-wechat text-light-blue"></i>
         <h3 class="box-title">{% lang comment_send = "Gửi bình luận" %}</h3>
@@ -32,11 +32,11 @@
     <div class="box-body no-padding">
         <div class="form-group">
             <label>{% lang comment_title = "Tiêu đề" %}</label>
-            <input name="comments_title" type="text" class="form-control" />
+            <input name="title" type="text" class="form-control" />
         </div>
         <div class="form-group">
             <label>{% lang comment_content = "Nội dung" %}</label>
-            <textarea rows=5 class="form-control" name="comments_content"></textarea>
+            <textarea rows=5 class="form-control" name="content"></textarea>
         </div>
     </div>
     <div class="box-footer">

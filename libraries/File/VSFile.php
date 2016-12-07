@@ -186,7 +186,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v, $this->_dataFieldPrefix);
+            $data[$v[$this->_primaryKey]] = clone $this->_entity->init($v, "", $this->_dataFieldPrefix);
         }
 
         return $data;
@@ -209,7 +209,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[$v[$this->_dataFieldPrefix . 'item_id']] = clone $this->_entity->init($v, $this->_dataFieldPrefix);
+            $data[$v[$this->_dataFieldPrefix . 'item_id']] = clone $this->_entity->init($v, "", $this->_dataFieldPrefix);
         }
 
         return $data;
@@ -231,7 +231,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $data = array();
 
         foreach ($list as $k => $v) {
-            $data[$v[$this->_dataFieldPrefix . 'item_id']][] = clone $this->_entity->init($v, $this->_dataFieldPrefix);
+            $data[$v[$this->_dataFieldPrefix . 'item_id']][] = clone $this->_entity->init($v, "", $this->_dataFieldPrefix);
         }
 
         return $data;
@@ -674,7 +674,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         // Add header comlum
          $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValue('A1', $code)           
+            ->setCellValue('A1', $code)
         ;
 
         $objPHPExcel->setActiveSheetIndex(0)

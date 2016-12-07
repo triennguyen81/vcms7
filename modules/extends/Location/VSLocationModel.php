@@ -20,14 +20,14 @@ class VSLocationModel extends VSModelBackend {
          }
 
          $data = array(
-            $this->_fieldPrefix.'object_type'   => $objectType,
-            $this->_fieldPrefix.'item_id'       => $itemId
+            'object_type'   => $objectType,
+            'item_id'       => $itemId
         );
 
         $locationIds = array();
          foreach($addresses as $index => $address) {
-             $data[$this->_fieldPrefix.'address'] = $address;
-             $data[$this->_fieldPrefix.'area_id'] = $areas[$index];
+             $data['address'] = $address;
+             $data['area_id'] = $areas[$index];
              $locationIds[] = $this->add($data);
          }
 

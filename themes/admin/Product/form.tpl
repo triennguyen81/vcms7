@@ -16,7 +16,7 @@
 {% block body %}
 <div class="col-md-12">
     <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save/{{ product.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.get('back') ? '&back=' ~ REQUEST.get('back') }}" method="post" enctype="multipart/form-data">
-        <input type="hidden" name="products_type" value="{{ product.getType?product.getType:productType }}" />
+        <input type="hidden" name="type" value="{{ product.getType?product.getType:productType }}" />
     <div class="box box-info">
         <div class="box-header with-border">
         	{% if not product.getId %}<i class="fa fa-plus-circle text-light-blue"></i>

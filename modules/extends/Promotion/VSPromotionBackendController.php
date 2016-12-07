@@ -85,8 +85,10 @@ class VSPromotionBackendController extends VSControllerBackend
 
     public function index()
     {
+        $promotions = $this->model->getAll();
+
         $this->view->make(array(
-            'promotions'   => $this->model->getAll(),
+            'promotions'   => $promotions,
         ));
     }
 
@@ -130,10 +132,27 @@ class VSPromotionBackendController extends VSControllerBackend
 
     public function postSave()
     {
-        $data = $this->validate->run($this->request->post(), array(
-            'promotions_title'      => 'required',
-            'promotions_start_date' => 'required',
-            'promotions_end_date'   => 'required',
+        $data = $this->request->post();
+        $promotionId    = $this->request->vs(2);
+
+        // Parse and validate time
+        if (!empty($data['start_date'])) {
+            $startTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
+                $data['start_date'] . " " . $data['start_time'] . ":00");
+        }
+        if(!empty($data['end_date'])) {
+            $endTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
+                $data['end_date'] . " " . $data['end_time'] . ":00");
+        }
+
+        if(isset($startTime) && isset($endTime) && $startTime->isLater($endTime)) {
+            $errors[] = $this->lang->t('promotion_datetime_error', "Thời gian kết thúc không được nhỏ hơn thời gian bắt đầu");
+        }
+
+        $data = $this->validate->run($data, array(
+            'title'      => 'required',
+            'start_date' => 'required',
+            'end_date'   => 'required',
         ), false);
 
         $errors = array();
@@ -141,33 +160,31 @@ class VSPromotionBackendController extends VSControllerBackend
             $errors = $this->validate->getErrors($this);
         }
 
-        if (!empty($data['promotions_start_date'])
-            && !empty($data['promotions_end_date'])) {
-            $startTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
-                $data['promotions_start_date'] . " " . $data['promotions_start_time'] . ":00");
-            $endTime = VSDatetime::createFromFormat('d/m/Y H:i:s',
-                $data['promotions_end_date'] . " " . $data['promotions_end_time'] . ":00");
-
-            if ($startTime->isLater($endTime)) {
-                $errors[] = $this->lang->t('promotion_datetime_error', "Thời gian kết thúc không được nhỏ hơn thời gian bắt đầu");
-            }
-        }
-
         // Only check if product's empty for coupon code type
-        if ($data['promotions_type'] == VSPromotionType::COUPON_CODE) {
+        if ($data['type'] == VSPromotionType::COUPON_CODE) {
             $productIds = $this->request->post('product_ids');
             if (empty($productIds)) {
                 $errors[] = $this->lang->t('promotion_products_empty', "Bạn chưa chọn sản phẩm nào cho chương trình");
+            }
+
+            if(empty($promotionId) && empty($data['coupon_code'])) {
+                $errors[] = $this->lang->t('promotion_coupon_code_empty', "Bạn chưa tạo mã khuyến mãi");
+            }
+
+            if($data['coupon_code_type'] == VSPromotionCouponCodeType::ONCE) {
+                $userIds = $this->request->post('user_ids');
+                if(empty($userIds)) {
+                    $errors[] = $this->lang->t('promotion_user_empty',"Bạn chưa chọn thành viên nào");
+                }
             }
         }
 
         if (empty($errors)) {
             try {
-                $data['promotions_start'] = $startTime->toDateTimeString();
-                $data['promotions_end']   = $endTime->toDateTimeString();
+                $data['start'] = $startTime->toDateTimeString();
+                $data['end']   = $endTime->toDateTimeString();
 
-                $promotionId    = $this->request->vs(2);
-                $title = $this->request->post('promotions_title');
+                $title = $this->request->post('title');
 
                 if (empty($promotionId)) {
                     $promotionId = $this->model->add($data);
@@ -189,8 +206,13 @@ class VSPromotionBackendController extends VSControllerBackend
 
         if (!empty($errors)) {
             $this->setErrors($errors);
+
+            $promotion = $this->model->parseEntity($this->request->post(),'promotions_');
+            if(isset($startTime)) $promotion->setStart($startTime->toDateTimeString());
+            if(isset($endTime)) $promotion->setEnd($endTime->toDateTimeString());
+
             $this->view->renderWithFile('Promotion/form', array(
-                'data' => $this->model->parseEntity($data),
+                'promotion' => $promotion
             ));
         }
     }

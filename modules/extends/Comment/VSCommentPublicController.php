@@ -50,9 +50,9 @@ class VSCommentPublicController extends VSControllerPublic
             'success_msg' => '',
         );
         $data = $this->validate->run($this->request->post(), array(
-            'comments_title'   => 'required',
-            'comments_content' => 'required',
-            'comments_rate'    => 'required',
+            'title'   => 'required',
+            'content' => 'required',
+            'rate'    => 'required',
         ));
 
         if ($data === false) {
@@ -75,8 +75,8 @@ class VSCommentPublicController extends VSControllerPublic
             return;
         }
 
-        $data['comments_object_type'] = $moduleName;
-        $data['comments_item_id']     = intval(VSRequest::vs(3));
+        $data['object_type'] = $moduleName;
+        $data['item_id']     = intval(VSRequest::vs(3));
 
         try {
             $this->model->add($data);

@@ -18,14 +18,14 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="admin_email">{% lang admin_email = 'Email' %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small></label>
-                                    <input type="email" class="form-control" id="admin_email" name="admin_email" placeholder="" value="{{ data.getEmail }}">
+                                    <input type="email" class="form-control" id="admin_email" name="email" placeholder="" value="{{ data.getEmail }}">
                                     <p class="help-block">{% lang admin_email_help = "Nhập vào đúng địa chỉ email để thuận tiện cho việc lấy lại mật khẩu." %}</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="admin_languages_id">{% lang admin_language = 'Ngôn ngữ' %}</label>
-                                    <select style="width: 100%" class="form-control select2" name="admin_languages_id">
+                                    <select style="width: 100%" class="form-control select2" name="languages_id">
                                         {% for language in languages %}
                                         <option value="{{ language.getId }}"{% if language.getId == data.getLanguagesId %} selected{% endif %}>{{ language.getNative }}</option>
                                         {% endfor %}
@@ -38,14 +38,14 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="admin_first_name">{% lang admin_first_name = 'Tên' %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small></label>
-                                    <input type="text" class="form-control" id="admin_first_name" name="admin_first_name" placeholder="" value="{{ data.getFirstName }}" required>
+                                    <input type="text" class="form-control" id="admin_first_name" name="first_name" placeholder="" value="{{ data.getFirstName }}" required>
                                     <p class="help-block">{% lang admin_firstname_help = "Tên của bạn. Ví dụ: Tony." %}</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="admin_last_name">{% lang admin_last_name = 'Họ' %}</label>
-                                    <input type="text" class="form-control" id="admin_last_name" name="admin_last_name" placeholder="" value="{{ data.getLastName }}">
+                                    <input type="text" class="form-control" id="admin_last_name" name="last_name" placeholder="" value="{{ data.getLastName }}">
                                     <p class="help-block">{% lang admin_lastname_help = "Họ và chữ lót. Ví dụ: Nguyễn Văn." %}</p>
                                 </div>
                             </div>
@@ -54,14 +54,14 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="admin_password">{% lang admin_password = 'Mật khẩu' %}{% if not edit %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
-                                    <input type="password" class="form-control" id="admin_password" name="admin_password" placeholder="">
+                                    <input type="password" class="form-control" id="admin_password" name="password" placeholder="">
                                     <p class="help-block">{% lang admin_password_help = "Tối thiểu 6 ký tự." %}</p>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="admin_confirm_password">{% lang admin_confirm_password = 'Nhập lại Mật khẩu' %}{% if not edit %} <small class="label bg-red">{% lang admin_required = 'Bắt buộc' %}</small>{% endif %}</label>
-                                    <input type="password" class="form-control" id="admin_confirm_password" name="admin_confirm_password" placeholder="">
+                                    <input type="password" class="form-control" id="admin_confirm_password" name="confirm_password" placeholder="">
                                     <p class="help-block">{% lang admin_confirmpass_help = "Nhập mật khẩu bạn đã nhập trước đó." %}</p>
                                 </div>
                             </div>
@@ -91,14 +91,14 @@
                         <div class="row">
                             <div class="col-xs-4"><label>{% lang admin_status = 'Trạng thái' %}</label>
                                 <div class="checkbox">
-                                    <input type="hidden" name="admin_status" value="0">
-                                    <input type="checkbox" id="admin_status" name="admin_status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang admin_active = 'Kích hoạt' %}
+                                    <input type="hidden" name="status" value="0">
+                                    <input type="checkbox" id="admin_status" name="status" class="minimal" value="1" {% if not data or data.getStatus %} checked {% endif %}> {% lang admin_active = 'Kích hoạt' %}
                                 </div>
                             </div>
                         </div>
                     </div>
                     <!-- /.box-body -->
-                    {% if data.getId %}<input type="hidden" id="admin_id" name="admin_id" value="{{ data.getId }}" />{% endif %}
+                    {% if data.getId %}<input type="hidden" id="admin_id" name="id" value="{{ data.getId }}" />{% endif %}
                 <!-- /.box-footer-->
                 </div>
             </div>

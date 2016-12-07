@@ -38,8 +38,8 @@ class VSAdminPasswordResetModel extends VSModelBackend
     public function insertPasswordReset($email, $token)
     {
         $data = array(
-            $this->_fieldPrefix . 'email' => $email,
-            $this->_fieldPrefix . 'token' => $token,
+            'email' => $email,
+            'token' => $token,
         );
         return $this->add($data);
     }

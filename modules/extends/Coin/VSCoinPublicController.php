@@ -50,15 +50,16 @@ class VSCoinPublicController extends VSControllerPublic {
             }
             // Initialize data
             $data = array(
-                'coin_usings_user_id' => $user->getId(),
-                'coin_usings_amount' => intval($usingAmount)
+                'user_id' => $user->getId(),
+                'amount' => intval($usingAmount)
             );
             // Get coin using entity
             $modelCoinUsing = VSModel::getInstance()->load($this->model,"CoinUsing");
             $modelCoinUsing->add($data);
             // Update coin account
             $coinAccount->setAmount($coinAccount->getAmount()-$usingAmount);
-            $this->model->edit($coinAccount->getId(),$coinAccount->getMappingData());
+            $data = $this->model->parseData($coinAccount);
+            $this->model->edit($coinAccount->getId(),$data);
         } catch(VSException $e) {
             $this->setErrors($e->message());
         }

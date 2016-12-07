@@ -28,6 +28,8 @@ class VSCartItemEntity {
      * @return float
      */
     public function total($discount = 0) {
+        if(!$this->__product instanceof VSProductEntity) return 0;
+        
         $total = ($this->__product->sellPrice()-$discount)*$this->__quantity;
 
         return $total;

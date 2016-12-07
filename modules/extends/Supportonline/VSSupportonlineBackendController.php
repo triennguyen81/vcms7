@@ -63,13 +63,13 @@ class VSSupportonlineBackendController extends VSControllerBackend
         $id = intval(VSRequest::vs(2));
 
         $this->validate->filterRules(array(
-            'support_online_order'  => 'intval',
-            'support_online_status' => 'intval',
+            'order'  => 'intval',
+            'status' => 'intval',
         ));
         $data = $this->validate->run($this->request->post(),
             array(
-                'support_online_name'  => 'required',
-                'support_online_email' => 'valid_email',
+                'name'  => 'required',
+                'email' => 'valid_email',
 
             )
         );
@@ -87,7 +87,7 @@ class VSSupportonlineBackendController extends VSControllerBackend
             return;
         }
 
-        $data['support_online_labels'] = $this->request->post('support_online_labels');
+        $data['labels'] = $this->request->post('labels');
 
         // Add new
         if (empty($id)) {

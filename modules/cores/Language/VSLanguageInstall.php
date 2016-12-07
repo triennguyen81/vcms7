@@ -51,7 +51,7 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
             ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
             ->addIndex('code')->unique()
             ->addTable('lang_items')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('languages_id')->setTinyInt(3)->notNull()->unsigned()->addComment('Id language')
+            ->addColumn('id')->setTinyInt(3)->notNull()->unsigned()->addComment('Id language')
         // ->addColumn('module_class')->setVarchar(32)->notNull()->addComment('Module class')
             ->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm lang items')
             ->addColumn('type')->setTinyInt(4)->defaultValue(1)->notNull()->addComment('Loại lang items (0: admin | 1: public)')
@@ -61,9 +61,9 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
             ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
             ->addColumn('updated_at')->setDateTime()->notNull()
             ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
-            ->addIndex('languages_id')
+            ->addIndex('id')
             ->addIndex('value')->fullText()
-            ->addForeignKey('languages_id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE');
+            ->addForeignKey('id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE');
     }
 
     public function createData()
@@ -71,34 +71,34 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
         $language  = VSLanguage::getInstance();
         $languages = array(
             array(
-                'languages_code'   => 'vi',
-                'languages_name'   => 'Vietnamese',
-                'languages_native' => 'Tiếng Việt',
-                'languages_status' => 1,
+                'code'   => 'vi',
+                'name'   => 'Vietnamese',
+                'native' => 'Tiếng Việt',
+                'status' => 1,
             ),
             array(
-                'languages_code'   => 'en',
-                'languages_name'   => 'English',
-                'languages_native' => 'English',
-                'languages_status' => 0,
+                'code'   => 'en',
+                'name'   => 'English',
+                'native' => 'English',
+                'status' => 0,
             ),
             array(
-                'languages_code'   => 'ja',
-                'languages_name'   => 'Japanese',
-                'languages_native' => '日本語',
-                'languages_status' => 0,
+                'code'   => 'ja',
+                'name'   => 'Japanese',
+                'native' => '日本語',
+                'status' => 0,
             ),
             array(
-                'languages_code'   => 'ko',
-                'languages_name'   => 'Korean',
-                'languages_native' => '한국어',
-                'languages_status' => 0,
+                'code'   => 'ko',
+                'name'   => 'Korean',
+                'native' => '한국어',
+                'status' => 0,
             ),
             array(
-                'languages_code'   => 'zh',
-                'languages_name'   => 'Chinese',
-                'languages_native' => '简体中文',
-                'languages_status' => 0,
+                'code'   => 'zh',
+                'name'   => 'Chinese',
+                'native' => '简体中文',
+                'status' => 0,
             ),
         );
 

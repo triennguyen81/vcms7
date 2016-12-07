@@ -194,8 +194,13 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         $this->__init($type);
         $order = $this->__processResponse($controller, $type);
 
+        $data = array();
+        foreach($order->getMappingData() as $k => $v) {
+            $data[VSString::replace($k,"orders_")] = $v;
+        }
+
         // Update payment type
-        $controller->model->edit($order->getId(), $order->getMappingData());
+        $controller->model->edit($order->getId(), $data);
 
         return $order;
     }
@@ -212,10 +217,10 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         $type = $controller->request->vs(3);
         switch ($type) {
             case 'intl':
-                $data['orders_payment_type'] = VSPaymentType::ONEPAY_INTL;
+                $data['payment_type'] = VSPaymentType::ONEPAY_INTL;
                 break;
             case 'local':
-                $data['orders_payment_type'] = VSPaymentType::ONEPAY_LOCAL;
+                $data['payment_type'] = VSPaymentType::ONEPAY_LOCAL;
                 break;
             default:
                 throw new VSException("Không xác định được phương thức thanh toán Onepay", 'onepay_unidentify_type');
@@ -228,7 +233,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
 
         // Update payment type
         $controller->model->edit($order->getId(), $data);
-        $order->setPaymentType($data['orders_payment_type']);
+        $order->setPaymentType($data['payment_type']);
 
         return $order;
     }

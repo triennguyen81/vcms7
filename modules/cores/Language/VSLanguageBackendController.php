@@ -348,9 +348,9 @@ class VSLanguageBackendController extends VSControllerBackend
 
         $languages    = $this->model->getAll();
         $languageData = $this->validate->run($this->request->post(), array(
-            'languages_name'   => 'required',
-            'languages_code'   => 'required',
-            'languages_native' => 'required',
+            'name'   => 'required',
+            'code'   => 'required',
+            'native' => 'required',
         ));
         if ($languageData === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -362,7 +362,7 @@ class VSLanguageBackendController extends VSControllerBackend
             return;
         }
 
-        $languageId = $this->request->post('languages_id');
+        $languageId = $this->request->post('id');
         try {
             $languageItem = $this->model->getItem($languageId);
             $this->model->edit($languageItem->getId(), $languageData);
@@ -412,9 +412,9 @@ class VSLanguageBackendController extends VSControllerBackend
     public function postIndex()
     {
         $languageData = $this->validate->run($this->request->post(), array(
-            'languages_name'   => 'required',
-            'languages_code'   => 'required',
-            'languages_native' => 'required',
+            'name'   => 'required',
+            'code'   => 'required',
+            'native' => 'required',
         ));
 
         $languages = $this->model->getAll();

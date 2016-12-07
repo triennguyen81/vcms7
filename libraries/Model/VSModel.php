@@ -224,6 +224,17 @@ class VSModel
         return $item;
     }
 
+    public function parseData($entity = null) {
+        if(empty($entity)) return array();
+        
+        $data = array();
+        foreach($entity->getMappingData() as $k => $v) {
+            $data[VSString::replace($k,$this->_fieldPrefix)] = $v;
+        }
+
+        return $data;
+    }
+
     /**
      * Convert raw data to entity.
      * @param  array  $data

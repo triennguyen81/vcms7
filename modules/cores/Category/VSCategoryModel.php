@@ -366,14 +366,14 @@ class VSCategoryModel extends VSCategory
 
     public function add($data = array(), $addPath = true)
     {
-        $item = clone $this->_entity->init($data);
+        $item = clone $this->_entity->init($data,$this->_fieldPrefix);
         // Begin transaction
         $this->start();
         $id = $this->_appendChild($item->getParentId(), $item->getMappingData());
 
         if (!$id) {
             $this->back(); // Rollback
-            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu Danh mục", 'categories_insert_error');
+            throw new VSException("Có lỗi xảy ra trong quá trình thêm dữ liệu Danh mục", 'category_insert_error');
         }
 
         $this->_entity->setId($id);
@@ -400,7 +400,7 @@ class VSCategoryModel extends VSCategory
     public function edit($id = 0, $data = array())
     {
         $oldItem = $this->_getNode($id);
-        $item    = $this->_entity->init($data);
+        $item    = $this->_entity->init($data,$this->_fieldPrefix);
 
         // Check if admin choose itself as parent category
         if ($oldItem->getId() == $item->getParentId()) {

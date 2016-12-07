@@ -44,8 +44,8 @@ class VSAdminLoginModel extends VSAdminLogin
         $hashToken = VSPassword::hash($token);
 
         $this->add(array(
-            $this->_fieldPrefix . 'admin_id' => $adminId,
-            $this->_fieldPrefix . 'token'    => $hashToken,
+            'admin_id' => $adminId,
+            'token'    => $hashToken,
         ));
     }
 }

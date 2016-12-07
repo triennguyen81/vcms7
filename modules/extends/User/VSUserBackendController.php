@@ -165,7 +165,7 @@ class VSUserBackendController extends VSControllerBackend
         $postData = $this->request->post();
 
         $condValid = array(
-            'user_groups_title' => 'required',
+            'title' => 'required',
         );
 
         $postData = $this->validate->run($postData, $condValid);
@@ -254,46 +254,46 @@ class VSUserBackendController extends VSControllerBackend
                 $postData['month'] = "0{$postData['month']}";
             }
 
-            $postData['users_birthday'] = "{$postData['year']}-{$postData['month']}-{$postData['day']}";
+            $postData['birthday'] = "{$postData['year']}-{$postData['month']}-{$postData['day']}";
         }
 
         $this->validate->filterRules(array(
-            'users_gender' => 'sanitize_numbers',
-            // 'users_password' => 'password_encode',
-            // 'users_confirm_password' => 'password_encode'
+            'gender' => 'sanitize_numbers',
+            // 'password' => 'password_encode',
+            // 'confirm_password' => 'password_encode'
         ));
 
         $condValid = array(
-            'users_first_name' => 'required',
-            'users_email'      => 'required|valid_email',
-            'users_birthday'   => 'date',
+            'first_name' => 'required',
+            'email'      => 'required|valid_email',
+            'birthday'   => 'date',
         );
 
         if ($user) { // Editing account
             // Just check when user input password
-            if (!empty(VSRequest::post('users_password'))) {
-                $condValid['users_password']         = 'min_len,6';
-                $condValid['users_confirm_password'] = 'equalsfield,users_password';
+            if (!empty(VSRequest::post('password'))) {
+                $condValid['password']         = 'min_len,6';
+                $condValid['confirm_password'] = 'equalsfield,password';
             }
         } else { // Creating new account
-            $condValid['users_password']         = 'required|min_len,6';
-            $condValid['users_confirm_password'] = 'equalsfield,users_password';
+            $condValid['password']         = 'required|min_len,6';
+            $condValid['confirm_password'] = 'equalsfield,password';
         }
 
         // Phone number checking
-        if (!empty(VSRequest::post('users_phone'))) {
-            $condValid['users_phone'] = 'phone_number';
+        if (!empty(VSRequest::post('phone'))) {
+            $condValid['phone'] = 'phone_number';
         }
 
         $postData   = $this->validate->run($postData, $condValid);
         $listErrors = $this->validate->getErrors($this);
 
         if ($user) {
-            if ($user->getEmail() != VSRequest::post('users_email') && $this->model->checkExistEmail(VSRequest::post('users_email'), $user->getEmail())) {
+            if ($user->getEmail() != VSRequest::post('email') && $this->model->checkExistEmail(VSRequest::post('email'), $user->getEmail())) {
                 $listErrors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
             }
         } else {
-            if ($this->model->checkExistEmail(VSRequest::post('users_email'))) {
+            if ($this->model->checkExistEmail(VSRequest::post('email'))) {
                 $listErrors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
             }
         }
@@ -305,10 +305,10 @@ class VSUserBackendController extends VSControllerBackend
             ));
             return;
         }
-        if (empty($postData['users_password'])) {
-            unset($postData['users_password']);
+        if (empty($postData['password'])) {
+            unset($postData['password']);
         } else {
-            $postData['users_password'] = VSPassword::hash($postData['users_password']);
+            $postData['password'] = VSPassword::hash($postData['password']);
         }
         if ($user) {
 

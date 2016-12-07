@@ -8,21 +8,21 @@
     </div>
     <div class="box-body">
         <form action="{{ BASE_URL }}{{ BASE_ADMIN}}?vs=helper/{% if not edit %}index{% else %}edit{% endif %}" method="post">
-        {% if helperdata.getId %}<input type="hidden" name="helpers_id" value="{{ helperdata.getId }}" />{% endif %}
+        {% if helperdata.getId %}<input type="hidden" name="id" value="{{ helperdata.getId }}" />{% endif %}
         {% if helper_url %}<input type="hidden" name="helper_url" value="{{ helper_url }}" />{% endif %}
         <div class="form-group">
             <label>{% lang helper_title = "Tiêu đề" %}</label>
-            <input type="text" class="form-control" name="helpers_title" value="{{ helperdata.getTitle }}" />
+            <input type="text" class="form-control" name="title" value="{{ helperdata.getTitle }}" />
         </div>
         <div class="form-group">
             <label>{% lang helper_path = "Đường dẫn" %}</label>
-            {% if helper_url %}<input type="text" class="form-control" name="helpers_path" value="{{ helper_url }}" />
-            {% else %}<input type="text" class="form-control" name="helpers_path" value="{{ helperdata.getPath }}" />{% endif %}
+            {% if helper_url %}<input type="text" class="form-control" name="path" value="{{ helper_url }}" />
+            {% else %}<input type="text" class="form-control" name="path" value="{{ helperdata.getPath }}" />{% endif %}
             <p class="help-block">{% lang helper_path_help = "Nhập vào đường dẫn bắt đầu bằng tên Controller. Ví dụ: Adminmenu/index" %}</p>
         </div>
         <div class="form-group">
             <label>{% lang helper_content = "Nội dung" %}</label>
-            <textarea class="vcms-rte" name="helpers_content">{{ helperdata.getContent }}</textarea>
+            <textarea class="vcms-rte" name="content">{{ helperdata.getContent }}</textarea>
         </div>
     </div>
     <div class="box-footer">

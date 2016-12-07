@@ -38,22 +38,22 @@ class VSArticleModel extends VSModelBackend
 
         $this->start();
         // Check if modified slug duplicated with others
-        $slug = $data[$this->_fieldPrefix . 'slug'];
+        $slug = $data['slug'];
         if ($this->__hasSlug($slug, $itemId)) {
-            $data[$this->_fieldPrefix . 'slug'] = VSPath::getInstance()->doSlug($slug);
+            $data['slug'] = VSPath::getInstance()->doSlug($slug);
         }
 
-        if (!empty($data[$this->_fieldPrefix . 'publish'])) {
-            $inputDatetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data['hour'] . ":" . $data['minute'] . ":00";
+        if (!empty($data['publish'])) {
+            $inputDatetime = $data['start_date'] . " " . $data['hour'] . ":" . $data['minute'] . ":00";
             $datetime      = VSDatetime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
-            $data[$this->_fieldPrefix . 'published_at'] = $datetime;
+            $data['published_at'] = $datetime;
         }
 
         parent::edit($itemId, $data);
 
-        if (isset($data[$this->_fieldPrefix . 'tags'])) {
-            $this->__addTags($itemId, $data[$this->_fieldPrefix . 'tags']);
+        if (isset($data['tags'])) {
+            $this->__addTags($itemId, $data['tags']);
         }
 
         $this->__updateData($itemId, $data);
@@ -190,25 +190,25 @@ class VSArticleModel extends VSModelBackend
 
         $this->start();
         // Make sure slug won't be duplicated when user input manually
-        $data[$this->_fieldPrefix . 'slug'] = VSPath::getInstance()->doSlug($data[$this->_fieldPrefix . 'slug']);
+        $data['slug'] = VSPath::getInstance()->doSlug($data['slug']);
         // Determine author
         $posterId                                = VSAdmin::getInstance()->getAuthenticatedAdmin()->getId();
-        $data[$this->_fieldPrefix . 'author_id'] = intval($posterId);
+        $data['author_id'] = intval($posterId);
         // Proccess publishing time
-        if (empty($data[$this->_fieldPrefix . 'publish'])) {
+        if (empty($data['publish'])) {
             $datetime = date("Y-m-d H:i:s", time());
         } else {
-            $inputDatetime = $data[$this->_fieldPrefix . 'start_date'] . " " . $data['hour'] . ":" . $data['minute'] . ":00";
+            $inputDatetime = $data['start_date'] . " " . $data['hour'] . ":" . $data['minute'] . ":00";
             $datetime      = VSDatetime::getDateTimeString(
                 VSSetting::s('datetime_datetime_format', 'd/m/Y H:i:s'), $inputDatetime);
         }
 
-        $data[$this->_fieldPrefix . 'published_at'] = $datetime;
-        $data[$this->_fieldPrefix . 'lang']         = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        $data['published_at'] = $datetime;
+        $data['lang']         = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
 
         $itemId = parent::add($data);
 
-        $this->__addTags($itemId, $data[$this->_fieldPrefix . 'tags']);
+        $this->__addTags($itemId, $data['tags']);
         $this->__addData($itemId, $data);
 
         $this->end();

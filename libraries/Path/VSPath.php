@@ -189,6 +189,8 @@ class VSPath extends VSModelBackend
     {
         $this->checkLanguage();
 
+        if(empty($path)) return false;
+
         $result = $this->count(
             $this->_fieldPrefix . "alias=" . $this->doQuote($path) .
             " AND " . $this->_fieldPrefix . "languages_id=" . $this->_language->getId()
@@ -372,6 +374,7 @@ class VSPath extends VSModelBackend
             return;
         }
         $lastValue = VSString::getLast($slug, "-");
+        // Slug have no hyphen
         if ($lastValue == $slug) {
             return $slug;
         }

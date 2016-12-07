@@ -109,7 +109,7 @@ class VSBusinessBackendController extends VSControllerBackend
             }
 
             $this->setErrors($errors);
-            $this->view->render('Business/index', array(
+            $this->view->render('Business/form', array(
                 'items' => $this->model->getAll(),
                 'business'    => $this->model->parseEntity($this->request->post(),"businesses")
             ));

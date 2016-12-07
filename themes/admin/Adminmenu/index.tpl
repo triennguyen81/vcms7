@@ -13,52 +13,52 @@
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
             {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
             <h3 class="box-title">{% if not edit %}{% lang adminmenu_create = "Tạo Menu mới" %}
-                {% else %}{% lang adminmenu_edit = "Chỉnh Sửa Menu: " %}<b>{{ menudata.admin_menus_title }}</b>{% endif %}
+                {% else %}{% lang adminmenu_edit = "Chỉnh Sửa Menu: " %}<b>{{ menudata.title }}</b>{% endif %}
             </h3>
         </div>
         <div class="box-body">
-            {% if menudata.admin_menus_id %}<input type="hidden" name="admin_menus_id" value="{{ menudata.admin_menus_id }}" />{% endif %}
+            {% if menudata.id %}<input type="hidden" name="id" value="{{ menudata.id }}" />{% endif %}
             <div class="form-group">
                 <label>{% lang adminmenu_title = "Tiêu đề" %}</label>
-                <input type="text" class="form-control" name="admin_menus_title" value="{{ menudata.admin_menus_title }}" />
+                <input type="text" class="form-control" name="title" value="{{ menudata.title }}" />
             </div>
             <div class="form-group">
                 <label>{% lang adminmenu_parent = "Menu cha" %}</label>
-                <select class="form-control" name="admin_menus_parent_id">
+                <select class="form-control" name="parent_id">
                     <option value="0">{% lang adminmenu_root = "Root" %}</option>
                     {% for key, menu in items %}
-                    <option value="{{ menu.getId }}"{% if menu.getId == menudata.admin_menus_parent_id %} selected{% endif %}>{{ menu.getTitle('- ') }}</option>
+                    <option value="{{ menu.getId }}"{% if menu.getId == menudata.parent_id %} selected{% endif %}>{{ menu.getTitle('- ') }}</option>
                     {% endfor %}
                 </select>
                 <p class="help-block">{% lang adminmenu_parent_help = "Chọn menu cha" %}</p>
             </div>
             <div class="form-group">
                 <label>{% lang adminmenu_path = "Đường dẫn" %}</label>
-                <input type="text" class="form-control" name="admin_menus_path" value="{{ menudata.admin_menus_path }}" />
+                <input type="text" class="form-control" name="path" value="{{ menudata.path }}" />
                 <p class="help-block">{% lang adminmenu_path_help = "Nhập vào đường dẫn bắt đầu bằng tên Controller. Ví dụ: Adminmenu/index" %}</p>
             </div>
             <div class="form-group">
                 <label>{% lang adminmenu_icon = "Biểu tượng" %}</label>
                 <!-- Button tag -->
-                <!--<div id="admin_menus_icon" data-icon="{{ menudata.admin_menus_icon }}" role="iconpicker" data-footer="false" name="admin_menus_icon" data-iconset="fontawesome" data-rows="2" data-cols="12" data-unselected-class="btn-info">
+                <!--<div id="icon" data-icon="{{ menudata.icon }}" role="iconpicker" data-footer="false" name="icon" data-iconset="fontawesome" data-rows="2" data-cols="12" data-unselected-class="btn-info">
                 </div>-->
-                <div class="button"><button id="admin_menus_icon" class="btn btn-info" role="iconpicker" data-icon="" name="admin_menus_icon" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
+                <div class="button"><button id="icon" class="btn btn-info" role="iconpicker" data-icon="" name="icon" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
                 </div>
             </div>
             <div class="form-group">
                 <label>{% lang adminmenu_order = "Thứ tự" %}</label>
-                <input type="text" class="form-control" name="admin_menus_order" value="{{ menudata.admin_menus_order }}" />
+                <input type="text" class="form-control" name="order" value="{{ menudata.order }}" />
             </div>
             <div class="form-group">
                 <label>{% lang adminmenu_status = "Trạng thái" %}</label>
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="admin_menus_status" value="1"{{ menudata.admin_menus_status or menudata.admin_menus_status is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
+                        <input type="radio" name="status" value="1"{{ menudata.status or menudata.status is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
                     </label>
                 </div>
                 <div class="radio">
                     <label class="no-padding">
-                        <input type="radio" name="admin_menus_status" value="0"{{ menudata.admin_menus_status is defined and menudata.admin_menus_status == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
+                        <input type="radio" name="status" value="0"{{ menudata.status is defined and menudata.status == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
                     </label>
                 </div>
             </div>
@@ -146,7 +146,7 @@
 <script type="text/javascript">
 initCheckAll();
 
-$('#admin_menus_icon').iconpicker('setIcon', '{{ menudata.admin_menus_icon }}');
+$('#icon').iconpicker('setIcon', '{{ menudata.icon }}');
 </script>
 {% include 'partials/setStatus.tpl' %}
 {% endblock %}

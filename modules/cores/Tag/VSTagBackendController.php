@@ -37,7 +37,7 @@ class VSTagBackendController extends VSControllerBackend
     {
         $name = $this->request->post('name');
         // Normal text update, just pass to parent
-        if ($name != 'tags_slug') {
+        if ($name != 'slug') {
             parent::postUpdateField();
             return;
         }
@@ -63,8 +63,8 @@ class VSTagBackendController extends VSControllerBackend
     public function postIndex()
     {
         $data = $this->validate->run($this->request->post(), array(
-            'tags_name' => 'required',
-            'tags_slug' => 'required',
+            'name' => 'required',
+            'slug' => 'required',
         ));
 
         $list = $this->model->getAll();
@@ -81,7 +81,7 @@ class VSTagBackendController extends VSControllerBackend
 
         try {
             $id  = $this->model->add($data);
-            $msg = sprintf($this->lang->t('tags_add_success', "Thêm thẻ %s mới thành công!"), $data['tags_name']);
+            $msg = sprintf($this->lang->t('add_success', "Thêm thẻ %s mới thành công!"), $data['name']);
             $this->setMessage($msg);
             VSRedirect::to('tag');
         } catch (VSException $e) {
@@ -116,8 +116,8 @@ class VSTagBackendController extends VSControllerBackend
         $list = $this->model->getAll();
 
         $data = $this->validate->run($this->request->post(), array(
-            'tags_name' => 'required',
-            'tags_slug' => 'required',
+            'name' => 'required',
+            'slug' => 'required',
         ));
 
         if ($data === false) {
@@ -130,12 +130,12 @@ class VSTagBackendController extends VSControllerBackend
             return;
         }
 
-        $id    = $data['tags_id'];
-        $title = $data['tags_name'];
+        $id    = $data['id'];
+        $title = $data['name'];
 
         try {
             $this->model->edit($id, $data);
-            $msg = sprintf($this->lang->t('tags_edit_success', "Thẻ %s (#%d) được cập nhật thành công!"), $title, $id);
+            $msg = sprintf($this->lang->t('edit_success', "Thẻ %s (#%d) được cập nhật thành công!"), $title, $id);
             $this->setMessage($msg);
             VSRedirect::to('tag');
         } catch (VSException $e) {

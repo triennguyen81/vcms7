@@ -361,12 +361,12 @@ class VSPathModel extends VSPath
             $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
 
             $pathData = array(
-                $this->_fieldPrefix . 'languages_id'     => $languageId,
-                $this->_fieldPrefix . 'real'             => $realPath,
-                $this->_fieldPrefix . 'alias'            => $data[$this->_fieldPrefix . 'alias'],
-                $this->_fieldPrefix . 'item_slug'        => $this->__doInputSlug($itemSlug),
-                $this->_fieldPrefix . 'duplicated_count' => ($duplicatedCount + 1),
-                $this->_fieldPrefix . 'redirect'         => self::NON_REDIRECT,
+                'languages_id'     => $languageId,
+                'real'             => $realPath,
+                'alias'            => $data['alias'],
+                'item_slug'        => $this->__doInputSlug($itemSlug),
+                'duplicated_count' => ($duplicatedCount + 1),
+                'redirect'         => self::NON_REDIRECT,
             );
 
             parent::setNoCommit();
@@ -612,8 +612,8 @@ class VSPathModel extends VSPath
         $this->__validate = true;
 
         $data = array(
-            $this->_fieldPrefix . 'real'  => $real,
-            $this->_fieldPrefix . 'alias' => $alias,
+            'real'  => $real,
+            'alias' => $alias,
         );
         return $data;
     }
@@ -743,11 +743,11 @@ class VSPathModel extends VSPath
         $duplicatedCount = $this->_getDuplicatedCount($itemSlug);
 
         $data = array(
-            $this->_fieldPrefix . 'languages_id'     => $this->_language->getId(),
-            $this->_fieldPrefix . 'real'             => $real,
-            $this->_fieldPrefix . 'alias'            => $alias,
-            $this->_fieldPrefix . 'duplicated_count' => ($duplicatedCount + 1),
-            $this->_fieldPrefix . 'redirect'         => $redirectType,
+            'languages_id'     => $this->_language->getId(),
+            'real'             => $real,
+            'alias'            => $alias,
+            'duplicated_count' => ($duplicatedCount + 1),
+            'redirect'         => $redirectType,
         );
 
         parent::setNoCommit();

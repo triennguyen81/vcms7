@@ -28,7 +28,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
 
     protected $_tableUser = TABLE_PREFIX . 'users';
     protected $_userPrefix = 'users_';
-    
+
     public function __construct()
     {
         parent::__construct();
@@ -72,15 +72,15 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         $couponCodes = $cart->couponCodes();
 
         $data = array(
-            $couponCodeLogPrefix.'user_id' => $user->getId(),
-            $couponCodeLogPrefix.'order_id' => $order->getId()
+            'user_id' => $user->getId(),
+            'order_id' => $order->getId()
         );
 
         $lang = VSLanguagePublic::getInstance();
         $logFormat = $lang->t('promotion_coupon_code_log','%s sử dụng %s (%s) cho giao dịch số #%s');
         foreach($couponCodes as $couponCode) {
-            $data[$couponCodeLogPrefix.'code_id'] = $couponCode->getId();
-            $data[$couponCodeLogPrefix.'message'] = sprintf($logFormat,
+            $data['code_id'] = $couponCode->getId();
+            $data['message'] = sprintf($logFormat,
                 $user->getName(),
                 $lang->t('promotion_coupon_code_type_'.$couponCode->getType(),VSPromotionCouponCodeType::TYPE[$couponCode->getType()]),
                 $couponCode->getCode(),
@@ -186,6 +186,7 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         }
         return $codes;
     }
+
     public function loadForPromotion(VSPromotionEntity $promotion) {
         if($promotion->getType() != VSPromotionType::COUPON_CODE) return;
 

@@ -12,13 +12,13 @@
                 <div class="form-group">
                     <label for="menus_title" class="col-sm-2 control-label">{{ LANG.t('menus_title',"Tiêu đề") }}</label>
                     <div class="col-sm-10">
-                        <input type="text" class="form-control" id="menus_title" name="menus_title" placeholder="{{ LANG.t('menus_title_placeholder',"Nhập vào tiêu đề") }}">
+                        <input type="text" class="form-control" id="menus_title" name="title" placeholder="{{ LANG.t('menus_title_placeholder',"Nhập vào tiêu đề") }}">
                     </div>
                 </div>
                 <div class="form-group">
                     <label for="menus_custom_links_url" class="col-sm-2 control-label">{{ LANG.t('menus_url',"Link") }}</label>
                     <div class="col-sm-10">
-                        <input type="text" class="form-control" id="menus_custom_links_url" name="menus_custom_links_url" placeholder="{{ LANG.t('menus_url_placeholder',"http://") }}">
+                        <input type="text" class="form-control" id="menus_custom_links_url" name="custom_links_url" placeholder="{{ LANG.t('menus_url_placeholder',"http://") }}">
                     </div>
                 </div>
             </div>

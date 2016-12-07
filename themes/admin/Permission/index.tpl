@@ -12,24 +12,24 @@
     </div>
     <div class="box-body">
         <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit{% endif %}" method="post">
-        {% if permissiondata.getId %}<input type="hidden" name="permissions_id" value="{{ permissiondata.getId }}" />{% endif %}
+        {% if permissiondata.getId %}<input type="hidden" name="id" value="{{ permissiondata.getId }}" />{% endif %}
         <div class="form-group">
             <label>{% lang permission_title = "Tên phân quyền" %}</label>
-            <input type="text" class="form-control" name="permissions_title" value="{{ permissiondata.getTitle }}" />
+            <input type="text" class="form-control" name="title" value="{{ permissiondata.getTitle }}" />
         </div>
         <div class="form-group">
             <label>{% lang permission_desc = "Mô tả" %}</label>
-            <textarea name="permissions_description" class="form-control" row="5">{{ permissiondata.getDescription }}</textarea>
+            <textarea name="description" class="form-control" row="5">{{ permissiondata.getDescription }}</textarea>
         </div>
         <div class="form-group">
             <label>{% lang permission_path = "Đường dẫn" %}</label>
-            <input type="text" class="form-control" name="permissions_path" value="{{ permissiondata.getPath }}" />
+            <input type="text" class="form-control" name="path" value="{{ permissiondata.getPath }}" />
             <p class="help-block">{% lang permission_path_help = "Đường dẫn hệ thống. Ví dụ: controllername/action" %}</p>
         </div>
         <div class="form-group">
             <label>{% lang permission_status = "Trạng thái" %}</label>
                 <div class="checkbox">
-                  <input class="minimal" type="checkbox" name="permissions_status"{% if permissiondata.getStatus %} checked{% endif %}> {% lang permission_active = "Kích hoạt" %}
+                  <input class="minimal" type="checkbox" name="status"{% if permissiondata.getStatus %} checked{% endif %}> {% lang permission_active = "Kích hoạt" %}
               </div>
         </div>
     </div>
