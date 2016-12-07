@@ -60,11 +60,11 @@ class VSPermissionInstall extends VSInstaller implements VSInstallerInterface
         // Group & Permission relationship
             ->addTable('groups_permissions')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
             ->addColumn('groups_id')->setTinyInt(3)->unsigned()->addComment('Id group')
-            ->addColumn('id')->setSmallInt(6)->unsigned()->addComment('Id permission')
+            ->addColumn('permissions_id')->setSmallInt(6)->unsigned()->addComment('Id permission')
             ->addCreatedAt()->addUpdatedAt()
-            ->addIndex(array('groups_id', 'id'))
+            ->addIndex(array('groups_id', 'permissions_id'))
             ->addForeignKey('groups_id', 'id', 'groups')->fkDelete('CASCADE')->fkUpdate('CASCADE')
-            ->addForeignKey('id', 'id', 'permissions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addForeignKey('permissions_id', 'id', 'permissions')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         // Admin & Group relationship
             ->addTable('admin_groups')->setPrimaryKey('id')->setSmallInt(6)->unsigned()
             ->addColumn('admin_id')->setInt(11)->unsigned()->addComment('Id admin')

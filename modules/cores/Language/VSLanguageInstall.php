@@ -51,7 +51,7 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
             ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
             ->addIndex('code')->unique()
             ->addTable('lang_items')->setPrimaryKey('id')->setInt(11)->unsigned()
-            ->addColumn('id')->setTinyInt(3)->notNull()->unsigned()->addComment('Id language')
+            ->addColumn('languages_id')->setTinyInt(3)->notNull()->unsigned()->addComment('Id language')
         // ->addColumn('module_class')->setVarchar(32)->notNull()->addComment('Module class')
             ->addColumn('group')->setVarchar(32)->notNull()->addComment('Nhóm lang items')
             ->addColumn('type')->setTinyInt(4)->defaultValue(1)->notNull()->addComment('Loại lang items (0: admin | 1: public)')
@@ -61,9 +61,9 @@ class VSLanguageInstall extends VSInstaller implements VSInstallerInterface
             ->defaultValue('CURRENT_TIMESTAMP')->addComment('Thời gian tạo')
             ->addColumn('updated_at')->setDateTime()->notNull()
             ->defaultValue('CURRENT_TIMESTAMP')->onUpdate('CURRENT_TIMESTAMP')->addComment('Thời gian cập nhật')
-            ->addIndex('id')
+            ->addIndex('languages_id')
             ->addIndex('value')->fullText()
-            ->addForeignKey('id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE');
+            ->addForeignKey('languages_id', 'id', 'languages')->fkDelete('CASCADE')->fkUpdate('CASCADE');
     }
 
     public function createData()

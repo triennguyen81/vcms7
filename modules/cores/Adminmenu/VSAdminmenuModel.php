@@ -168,7 +168,7 @@ class VSAdminmenuModel extends VSModelBackend
         try {
             $menuId = parent::add($data);
             $menuItem->setId($menuId);
-            $menuItem->setTitle($data[$this->_fieldPrefix . 'title']);
+            $menuItem->setTitle($data['title']);
         } catch (VSException $e) {
             $this->back(); // Transaction rollback
             throw $e;
