@@ -148,9 +148,12 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         }
 
         // Add linked products
-        $this->addObjects($id,'Product',$data['product_ids']);
+        if(!empty($data['product_ids'])) {
+            $this->addObjects($id,'Product',$data['product_ids']);
+        }
         // Add linked users if coupon code type is once
-        if($data['coupon_code_type'] == VSPromotionCouponCodeType::ONCE) {
+        if($data['coupon_code_type'] == VSPromotionCouponCodeType::ONCE
+        || !empty($data['user_ids'])) {
             $this->addObjects($id,'User',$data['user_ids']);
         }
 

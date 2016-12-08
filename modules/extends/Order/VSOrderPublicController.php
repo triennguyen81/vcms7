@@ -125,7 +125,6 @@ class VSOrderPublicController extends VSControllerPublic
         // Getting shipping
         if (!empty($receiverAddress)) {
             $shipping = $this->model->getShipping($receiverAddress);
-            ddd($shipping);
             if ($shipping !== false) {
                 if ($cart->total() > VSSetting::s('order_free_shipping_amount', 300000)) {
                     $shipping->setPrice(0);

@@ -67,10 +67,13 @@ class VSCategoryPublicModel extends VSCategory
      * @param  array  $titles - List of title to get categories.
      * @return array         - List of VSCategoryEntity.
      */
-    public function getByTitle($titles = array()) {
+    public function getByTitle($titles = array(), $order = array()) {
+        $orderString = " ORDER BY ".$this->_fieldPrefix."left";
+        if(!empty($order)) $orderString = " ORDER BY ".VSString::implode(",",$order,$this->_fieldPrefix."%s");
+
         $sql = "SELECT * FROM ".$this->_tableName.
             " WHERE ".$this->_fieldPrefix."title IN(".VSString::implode(",",$titles,"'%s'").")".
-            " ORDER BY ".$this->_fieldPrefix."left";
+            $orderString;
         $data = $this->query($sql);
 
         return $this->parseEntities($data);
@@ -127,7 +130,7 @@ class VSCategoryPublicModel extends VSCategory
 
         return $categories;
     }
-    
+
     public function getItemCategories($object, $itemId = 0)
     {
         if (empty($itemId)) {

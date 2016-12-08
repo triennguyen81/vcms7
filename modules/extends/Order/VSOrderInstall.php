@@ -65,7 +65,7 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('receiver_address')->setVarchar(255)->notNull()->addComment('Địa chỉ người nhận, địa chỉ giao hàng')
                 ->addColumn('payment_type')->setTinyInt(1)->unsigned()->addComment('Hình thức thanh toán')
                 ->addColumn('status')->setTinyInt(2)->unsigned()->defaultValue(0)->addComment('Tình trạng đơn hàng')
-                ->addColumn('shipping_fee')->setDecimal()->unsigned()->addComment("Phí shipping")
+                ->addColumn('shipping_fee')->setDecimal()->addComment("Phí shipping")
                 ->addColumn('total')->setDecimal()->unsigned()->addComment("Tổng giá trị đơn hàng, chưa bao gồm ship")
                 ->addCreatedAt()->addUpdatedAt()
 

@@ -188,6 +188,7 @@ class VSUserModel extends VSModelBackend
             $needOrderJoin = true;
         }
         // Join orders table sql
+        $joinSql = "";
         if($needOrderJoin) {
             $joinSql .= "LEFT JOIN (SELECT ".$orderPrefix."user_id,COUNT(".$orderPrefix."user_id) AS order_time,SUM(".$orderPrefix."total) AS paid FROM ".$orderTable." GROUP BY ".$orderPrefix."user_id) ot ".
                 "ON ot.".$orderPrefix."user_id=u.".$this->_primaryKey;

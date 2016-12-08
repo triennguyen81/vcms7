@@ -68,6 +68,7 @@ class VSOrderModel extends VSModelBackend
         if(is_string($address)) {
             $areas = VSString::explode($address,",");
             array_shift($areas);
+            krsort($areas);
         }
         else {
             $areas = $address;
@@ -77,8 +78,8 @@ class VSOrderModel extends VSModelBackend
         if(empty($areas)) return false;
 
         $modelCategory = VSModel::getInstance()->load("Category");
-        $categories = $modelCategory->getByTitle($areas);
-        
+        $categories = $modelCategory->getByTitle($areas,array('left DESC'));
+
         if(empty($categories)) return false;
 
         $modelProduct = VSModel::getInstance()->load("Product");
