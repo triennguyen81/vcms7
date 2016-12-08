@@ -140,6 +140,7 @@ class VSModel
 
         $objects = array();
         foreach($data as $row) {
+            $this->_entity->setId(null);
             $object = clone $this->_entity->init($row);
             $objects[$object->getId()] = $object;
         }
@@ -226,7 +227,7 @@ class VSModel
 
     public function parseData($entity = null) {
         if(empty($entity)) return array();
-        
+
         $data = array();
         foreach($entity->getMappingData() as $k => $v) {
             $data[VSString::replace($k,$this->_fieldPrefix)] = $v;
@@ -242,6 +243,8 @@ class VSModel
      */
     public function parseEntity($data = array(), $fieldPrefix = "")
     {
+        // Reset entity
+        $this->_entity->setId(null);
         $item = clone $this->_entity->init($data, $fieldPrefix);
 
         if ($this->_entityHasParents) {

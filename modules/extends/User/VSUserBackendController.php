@@ -70,7 +70,7 @@ class VSUserBackendController extends VSControllerBackend
     {
         $containerId              = $this->request->get('containerId');
         $dataFilter               = $this->request->get();
-        $dataFilter['ignore_ids'] = $this->request->get('user_ids');
+        $dataFilter['ignore_ids'] = $this->request->get('ignore_user_ids');
 
         try {
             $users = $this->model->getAll($dataFilter);

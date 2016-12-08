@@ -73,7 +73,7 @@ class VSProductBackendController extends VSControllerBackend
         $containerId = $this->request->get('containerId');
 
         $dataFilter = $this->request->get();
-        $dataFilter['ignore_ids'] = $this->request->get('product_ids');
+        $dataFilter['ignore_ids'] = $this->request->get('ignore_product_ids');
 
         try {
             $products = $this->model->getAll($dataFilter);

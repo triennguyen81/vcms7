@@ -78,6 +78,7 @@ class VSOrderModel extends VSModelBackend
 
         $modelCategory = VSModel::getInstance()->load("Category");
         $categories = $modelCategory->getByTitle($areas);
+        
         if(empty($categories)) return false;
 
         $modelProduct = VSModel::getInstance()->load("Product");

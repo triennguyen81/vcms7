@@ -108,7 +108,7 @@ class VSOrderPublicController extends VSControllerPublic
         ));
     }
 
-    private function __loadCart($user = null)
+    private function __loadCart($receiverAddress = "")
     {
         $cart = $this->modelCart->get();
         // Check if cart is empty
@@ -123,8 +123,9 @@ class VSOrderPublicController extends VSControllerPublic
         $cart->calculateTotal();
 
         // Getting shipping
-        if (!empty($user) && !empty($user->getAddress())) {
-            $shipping = $this->model->getShipping($user->getAddress());
+        if (!empty($receiverAddress)) {
+            $shipping = $this->model->getShipping($receiverAddress);
+            ddd($shipping);
             if ($shipping !== false) {
                 if ($cart->total() > VSSetting::s('order_free_shipping_amount', 300000)) {
                     $shipping->setPrice(0);
@@ -222,6 +223,11 @@ class VSOrderPublicController extends VSControllerPublic
         return $user;
     }
 
+    /**
+     * Build address from partial data.
+     * @param  array  $data - Must have ward, district, province element.
+     * @return array - Data after built address.
+     */
     private function __buildAddress($data = array())
     {
         if (!empty($data['ward'])) {
@@ -267,9 +273,59 @@ class VSOrderPublicController extends VSControllerPublic
         $user = $this->checkLogin();
 
         $data = $this->request->post();
-        // Compile user info
-        $userInfo = $this->__buildAddress($data['user']);
 
+        $errors = array();
+        // Validate user input info when user choose province
+        $userInfo = array();
+        if(isset($data['user']['province']) && !empty($data['user']['province'])) {
+            if(empty($data['user']['district'])) {
+                $errors[] = $this->lang->t('order_empty_user_district',"Bạn chựa chọn Quận/Huyện cho thông tin đặt hàng");
+            }
+
+            if(empty($data['user']['ward'])) {
+                $errors[] = $this->lang->t('order_empty_user_ward',"Bạn chựa chọn Phường/Xã thông tin đặt hàng");
+            }
+
+            if(empty($data['user']['address'])) {
+                $errors[] = $this->lang->t('order_empty_user_address',"Bạn chưa nhập vào địa chỉ cho thông tin đặt hàng");
+            }
+
+            if(empty($errors)) {
+                // Compile user info
+                $userInfo = $this->__buildAddress($data['user']);
+            }
+        }
+        // Validate receiver input info when user choose receiver province
+        if(isset($data['receiver']['province']) && !empty($data['receiver']['province'])) {
+            if(empty($data['receiver']['district'])) {
+                $errors[] = $this->lang->t('order_empty_receiver_district',"Bạn chựa chọn Quận/Huyện cho thông tin người nhận");
+            }
+
+            if(empty($data['receiver']['ward'])) {
+                $errors[] = $this->lang->t('order_empty_receiver_ward',"Bạn chựa chọn Phường/Xã thông tin người nhận");
+            }
+
+            if(empty($data['receiver']['address'])) {
+                $errors[] = $this->lang->t('order_empty_receiver_address',"Bạn chưa nhập vào địa chỉ cho thông tin người nhận");
+            }
+        }
+
+        // Validate billing input info when user choose receiver province
+        if(isset($data['billing']['province']) && !empty($data['billing']['province'])) {
+            if(empty($data['billing']['district'])) {
+                $errors[] = $this->lang->t('order_empty_billing_district',"Bạn chựa chọn Quận/Huyện cho thông tin thanh toán");
+            }
+
+            if(empty($data['billing']['ward'])) {
+                $errors[] = $this->lang->t('order_empty_billing_ward',"Bạn chựa chọn Phường/Xã thông tin thanh toán");
+            }
+
+            if(empty($data['billing']['address'])) {
+                $errors[] = $this->lang->t('order_empty_billing_address',"Bạn chưa nhập vào địa chỉ cho thông tin thanh toán");
+            }
+        }
+
+        // Auto set user data if user is logged in
         if ($user instanceof VSUserEntity) {
             if (empty($userInfo['name'])) {
                 $userInfo['name'] = trim($user->getLastName() . " " . $user->getFirstName());
@@ -288,16 +344,17 @@ class VSOrderPublicController extends VSControllerPublic
             }
 
             $data['user_id'] = $user->getId();
-
+            // Coin using
             $modelCoin       = VSModel::getInstance()->load("Coin");
             $modelCoinUsing  = VSModel::getInstance()->load($modelCoin, "CoinUsing");
             $coinUsing       = $modelCoinUsing->getByUserId($user->getId());
             if($coinUsing !== false) $coinUsingAmount = $coinUsing->getAmount();
             else $coinUsingAmount = 0;
-
+            // Calculate coin value with promotion
             $modelPromotion = VSModel::getInstance()->load("Promotion");
             $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
             $promotion      = current($promotions);
+            // Default value
             $coinToValue    = VSSetting::s('coin_to_value', 5);
             if(!empty($promotion)) {
                 if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
@@ -310,11 +367,6 @@ class VSOrderPublicController extends VSControllerPublic
 
         } elseif (!VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
-        }
-
-        // Trim all values
-        foreach($userInfo as $k => $v) {
-            $userInfo[$k] = trim($v);
         }
 
         // Compile receiver info
@@ -330,6 +382,10 @@ class VSOrderPublicController extends VSControllerPublic
         } else {
             $billing = $userInfo;
         }
+
+        $userInfo = VSArray::trim($userInfo);
+        $receiver = VSArray::trim($receiver);
+        $billing = VSArray::trim($billing);
 
         $data += $this->__compileInfo("", $userInfo);
         $data += $this->__compileInfo("billing_", $billing);
@@ -383,7 +439,7 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         // Get cart
-        $cart = $this->__loadCart();
+        $cart = $this->__loadCart($receiver['address']);
         if (empty($errors)) {
             try {
                 // Update address

@@ -552,9 +552,10 @@ class VSProductPublicModel extends VSModelPublic
             $sql[] = "SELECT p.*,(" . $categoryId . ") as category_id FROM " . $this->_tableName . " p " .
             "LEFT JOIN " . $this->_tableCategory . " co " .
             "ON co." . $this->_categoryPrefix . "item_id=p." . $this->_primaryKey .
-            " WHERE p.".$this->_fieldPrefix."status=1 AND co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $categoryIds) . ") " .
+            " WHERE p.".$this->_fieldPrefix."status=1 AND co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $categoryIds) . ")" .
             " GROUP BY p." . $this->_primaryKey .
-                " LIMIT 0," . $limit;
+            " ORDER BY ".$this->_fieldPrefix."updated_at DESC, ".$this->_primaryKey." DESC ".
+            " LIMIT 0," . $limit;
         }
         $productSQL = "SELECT a.* FROM (" . VSString::implode(" UNION ALL ", $sql, "(%s)") . ") AS a";
         $data       = $this->query($productSQL);

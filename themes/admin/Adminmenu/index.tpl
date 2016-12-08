@@ -8,6 +8,7 @@
 {% if ADMIN.hasPermission('adminmenu/index') %}
 <div class="col-md-4">
     <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit{% endif %}" method="post">
+    {% if menudata.getId %}<input type="hidden" name="id" value="{{ menudata.id }}" />{% endif %}
     <div class="box box-info">
         <div class="box-header with-border">
             {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
@@ -17,9 +18,8 @@
             </h3>
         </div>
         <div class="box-body">
-            {% if menudata.id %}<input type="hidden" name="id" value="{{ menudata.id }}" />{% endif %}
             <div class="form-group">
-                <label>{% lang adminmenu_title = "Tiêu đề" %}</label>
+                <label>{% lang adminmenu_title = "Tiêu đề" %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
                 <input type="text" class="form-control" name="title" value="{{ menudata.title }}" />
             </div>
             <div class="form-group">

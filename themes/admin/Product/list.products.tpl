@@ -2,6 +2,7 @@
 {% for key,item in items %}
 <div class="col-md-4 product-item">
     {% if not objectId %}<input type="hidden" name="product_ids[]" value="{{ item.getId }}" />{% endif %}
+    <input type="hidden" name="ignore_product_ids[]" value="{{ item.getId }}" />
     <div class="product-item-border">
         <div class="row">
             <div class="col-md-5">

@@ -165,13 +165,14 @@ class VSPromotionBackendController extends VSControllerBackend
         }
 
         // Only check if product's empty for coupon code type
-        if ($data['type'] == VSPromotionType::COUPON_CODE) {
+        if ($data['type'] == VSPromotionType::COUPON_CODE
+        && empty($promotionId)) {
             $productIds = $this->request->post('product_ids');
             if (empty($productIds)) {
                 $errors[] = $this->lang->t('promotion_products_empty', "Bạn chưa chọn sản phẩm nào cho chương trình");
             }
 
-            if(empty($promotionId) && empty($data['coupon_code'])) {
+            if(empty($data['coupon_code'])) {
                 $errors[] = $this->lang->t('promotion_coupon_code_empty', "Bạn chưa tạo mã khuyến mãi");
             }
 
