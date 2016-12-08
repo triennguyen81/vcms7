@@ -106,6 +106,10 @@ class VSCartPublicController extends VSControllerPublic
 
         try {
             $this->model->remove($id);
+            $cart = $this->model->get();
+
+            // Clear all cart data if there is no item
+            if(empty($cart->items())) $this->model->clear();
         } catch (VSException $e) {
             VSDebug::logError($e->message());
             $this->setErrors($this->lang->t('cart_remove_product_fail', 'Xóa sản phẩm khỏi giỏ hàng thất bại.'));
