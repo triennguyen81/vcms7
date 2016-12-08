@@ -10,7 +10,7 @@ ul.check-list {
     padding: 5px 0px 0px 10px;
 }
 </style>
-<div class="category-container">
+<div class="category-container" style="height: {% if height is not empty %}{{ height }}{% else %}300{% endif %}px">
     <ul class="check-list">
     {% for row in categories %}
     {% set listyle = '' %}
