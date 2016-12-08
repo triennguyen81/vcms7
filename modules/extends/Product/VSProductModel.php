@@ -260,42 +260,6 @@ class VSProductModel extends VSModelBackend
         return $sku;
     }
 
-    private function __saveAttribute($productId = 0, $data = array())
-    {
-        // No need any other process if Attribute module is not installed
-        if (!VSModule::checkInstall('Attribute')) {
-            return;
-        }
-
-        // No need to save attribute in this case
-        if (empty($data['attribute_group_select'])) {
-            return;
-        }
-
-        $product = $this->getItem($productId);
-
-        $attributeGroupId    = $data['attribute_group_select'];
-        $attributeModel      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
-        $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
-
-        // Link product to group
-        $attributeGroupModel->addObject($attributeGroupId, $product);
-        // Get attributes of selected group
-        $attributes      = $attributeModel->getByGroupId($attributeGroupId);
-        $attributeValues = array();
-
-        foreach ($attributes as $attribute) {
-            if (empty($data['attribute_' . $attribute->getId()])) {
-                continue;
-            }
-
-            $attributeValues[$attribute->getId()] = $data['attribute_' . $attribute->getId()];
-        }
-
-        $attributeModel->addObjectValues($product, null, $attributeValues);
-    }
-
     /**
      * Add a product.
      * @param  array $data - Product data.
@@ -332,9 +296,6 @@ class VSProductModel extends VSModelBackend
             $this->addToObjects($this, $productId, $data['related_product_ids']);
         }
 
-        // Saving attributes process
-        $this->__saveAttribute($productId, $data);
-
         $this->end();
 
         return $productId;
@@ -354,8 +315,6 @@ class VSProductModel extends VSModelBackend
         // Bundle product processing
         // Add new bundle options & their items
         $this->__addNewBundleOptions($id, $data);
-
-        $this->__saveAttribute($id, $data);
 
         $this->end();
 

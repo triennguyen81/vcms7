@@ -446,7 +446,7 @@ class VSAttributeGroupModel extends VSModelBackend
             $this->_objectPrefix . 'object_id'   => $objectId,
             $this->_objectPrefix . 'group_id'    => $groupId,
         );
-
+        
         $id = $this->insert($data, $this->_tableObject);
         if($id === false) {
             throw new VSException(__METHOD__." - Add group to object error");

@@ -148,7 +148,7 @@ class VSProductPublicModel extends VSModelPublic
             unset($filters['attribute_groups']);
         }
 
-        $sql .= "WHERE p."$this->_fieldPrefix."status=1 AND ao." . $this->_attributeObjectPrefix . "attribute_id=" . $attributeId . " " .
+        $sql .= "WHERE p.".$this->_fieldPrefix."status=1 AND ao." . $this->_attributeObjectPrefix . "attribute_id=" . $attributeId . " " .
         "AND ao." . $this->_attributeObjectPrefix . "value=" . $this->doQuote($attributeValue) . " " .
         "AND ao." . $this->_attributeObjectPrefix . "object_type='Product' " . $condition;
 
