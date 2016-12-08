@@ -80,7 +80,7 @@ class VSProductPublicModel extends VSModelPublic
             unset($filters['attribute_groups']);
         }
 
-        $priceSql   = "WHERE ((p." . $this->_fieldPrefix . "price >= " . $range[0];
+        $priceSql   = "WHERE p.".$this->_fieldPrefix."status=1 AND ((p." . $this->_fieldPrefix . "price >= " . $range[0];
         $specialSql = "OR (p." . $this->_fieldPrefix . "special_from <= NOW() " .
         "AND (p." . $this->_fieldPrefix . "special_to >= NOW() " .
         "OR p." . $this->_fieldPrefix . "special_to = '0000-00-00 00:00:00') " .
@@ -148,7 +148,7 @@ class VSProductPublicModel extends VSModelPublic
             unset($filters['attribute_groups']);
         }
 
-        $sql .= "WHERE ao." . $this->_attributeObjectPrefix . "attribute_id=" . $attributeId . " " .
+        $sql .= "WHERE p."$this->_fieldPrefix."status=1 AND ao." . $this->_attributeObjectPrefix . "attribute_id=" . $attributeId . " " .
         "AND ao." . $this->_attributeObjectPrefix . "value=" . $this->doQuote($attributeValue) . " " .
         "AND ao." . $this->_attributeObjectPrefix . "object_type='Product' " . $condition;
 
@@ -189,7 +189,7 @@ class VSProductPublicModel extends VSModelPublic
         "(SELECT ao.attributes_objects_value,p.products_price FROM " . $this->_tableName . " p " .
         "LEFT JOIN " . TABLE_PREFIX . "attributes_objects ao " .
         "ON p." . $this->_primaryKey . "=ao." . $attributeObjectPrefix . "object_id " .
-        "WHERE ao." . $attributeObjectPrefix . "object_type='Product' " .
+        "WHERE p.".$this->_fieldPrefix."status=1 AND ao." . $attributeObjectPrefix . "object_type='Product' " .
         "AND ao." . $attributeObjectPrefix . "value IN(" . VSString::implode(",", $attributeItemIds) . ") " .
         "AND ao." . $attributeObjectPrefix . "attribute_id=" . intval($attributeId) . " " .
             ") ap " .
@@ -220,7 +220,7 @@ class VSProductPublicModel extends VSModelPublic
         $sql = "SELECT p.*,o." . $this->__objectPrefix . "object_id AS id FROM " . $this->_tableName . " p" .
         " LEFT JOIN " . $this->__tableObject . " o" .
         " ON p." . $this->_primaryKey . "=o." . $this->__objectPrefix . "product_id" .
-        " WHERE o." . $this->__objectPrefix . "object_type=" . $this->doQuote($moduleName) .
+        " WHERE p.".$this->_fieldPrefix."status=1 AND o." . $this->__objectPrefix . "object_type=" . $this->doQuote($moduleName) .
         " AND o." . $this->__objectPrefix . "object_id IN(" . VSString::implode(",", VSArray::keys($objects)) . ")" .
         " ORDER BY " . $this->_fieldPrefix . "updated_at DESC," . $this->_primaryKey . " DESC";
 
@@ -248,6 +248,9 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         $item = parent::getItem($id, $reload);
+        if($item->getStatus() == 0) {
+            throw new VSException("Không tìm thấy sản phẩm mà bạn yêu cầu",'product_not_exist');
+        }
 
         if ($item->getType() == VSProductType::BUNDLE) {
             // Loading bundle models
@@ -549,7 +552,7 @@ class VSProductPublicModel extends VSModelPublic
             $sql[] = "SELECT p.*,(" . $categoryId . ") as category_id FROM " . $this->_tableName . " p " .
             "LEFT JOIN " . $this->_tableCategory . " co " .
             "ON co." . $this->_categoryPrefix . "item_id=p." . $this->_primaryKey .
-            " WHERE co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $categoryIds) . ") " .
+            " WHERE p.".$this->_fieldPrefix."status=1 AND co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $categoryIds) . ") " .
             " GROUP BY p." . $this->_primaryKey .
                 " LIMIT 0," . $limit;
         }
@@ -598,7 +601,7 @@ class VSProductPublicModel extends VSModelPublic
         " ON co." . $this->_categoryPrefix . "item_id = p." . $this->_primaryKey;
 
         $condition   = array();
-        $condition[] = "co." . $this->_categoryPrefix . "object_type = " . $this->doQuote('Product') .
+        $condition[] = "p.".$this->_fieldPrefix."status=1 AND co." . $this->_categoryPrefix . "object_type = " . $this->doQuote('Product') .
         " AND co." . $this->_categoryPrefix . "categories_id IN (" . VSString::implode(",", $ids) . ")" .
         " AND p." . $this->_fieldPrefix . "visibility IN (" . VSProductVisibility::CATALOG . "," . VSProductVisibility::CATALOG_SEARCH . ")";
 

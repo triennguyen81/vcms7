@@ -171,6 +171,10 @@ class VSOrderPublicController extends VSControllerPublic
 
         $orderItems = array();
         foreach ($cart->items() as $productId => $item) {
+            // Prevent null errors
+            if(!$item instanceof VSCartItemEntity) continue;
+            if(!$item->product() instanceof VSProductEntity) continue;
+
             $productImgPath = $productImgs[$productId]->getPath();
             $orderImgName   = time() . '-' . VSString::getLast($productImgPath, DS);
             $orderImgPath   = self::ORDER_IMG_PATH . $orderImgName;
