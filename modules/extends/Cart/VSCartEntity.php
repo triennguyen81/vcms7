@@ -166,11 +166,22 @@ class VSCartEntity {
             $this->__couponCodes = array();
         }
 
-        if(!empty($productId)) {
-            $couponCode->addObjectId('Product', $productId);
+        $applyCouponCode = null;
+        if(isset($this->__couponCodes[$couponCode->getId()])) {
+            $applyCouponCode = $this->__couponCodes[$couponCode->getId()];
+        }
+        else $applyCouponCode = $couponCode;
+
+        // If there is different type, reset coupon codes.
+        if($applyCouponCode->getType() != $couponCode->getType()) {
+            $this->__couponCodes = array();
         }
 
-        $this->__couponCodes[$couponCode->getId()] = $couponCode;
+        if(!empty($productId)) {
+            $applyCouponCode->addObjectId('Product', $productId);
+        }
+
+        $this->__couponCodes[$applyCouponCode->getId()] = $applyCouponCode;
     }
 
     /**
@@ -289,8 +300,8 @@ class VSCartEntity {
 
     public function init($data = array()) {
         if(!empty($data['items'])) {
-            foreach($data['items'] as $itemId => $itemData) {
-                $item = new VSCartItemEntity($itemId, $itemData['quantity']);
+            foreach($data['items'] as $itemId => $quantity) {
+                $item = new VSCartItemEntity($itemId, $quantity);
                 $this->__items[$item->id()] = $item;
             }
         }
@@ -307,26 +318,28 @@ class VSCartEntity {
     }
 
     /**
-     * Get cart mapping data as array(id => amount)
+     * Get cart mapping data as array.
      * @return array - Cart mapping data.
      */
     public function getMappingData() {
         $data = array();
+        // Cart items (products) array
         foreach($this->__items as $item) {
-            $data['items'][$item->id()]['quantity'] = $item->quantity();
+            $data['items'][$item->id()] = $item->quantity();
         }
 
+        // Coupon codes array
         if(!empty($this->__couponCodes)) {
             foreach($this->__couponCodes as $couponCode) {
                 $data['couponCodes'][$couponCode->getId()] = $couponCode->objectIds();
             }
         }
 
-        if(!empty($this->__couponCodeData)) {
-            foreach($this->__couponCodeData as $couponCodeId => $objectType) {
-                $data['couponCodes'][$couponCodeId] = $objectType;
-            }
-        }
+        // if(!empty($this->__couponCodeData)) {
+        //     foreach($this->__couponCodeData as $couponCodeId => $objectType) {
+        //         $data['couponCodes'][$couponCodeId] = $objectType;
+        //     }
+        // }
 
         if(!empty($this->__shipping)) $data['shippingId'] = $this->__shipping->getId();
 

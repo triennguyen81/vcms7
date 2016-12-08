@@ -122,6 +122,11 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
 
         $couponCode = $this->parseEntity(current($data));
 
+        $this->loadProducts($couponCode);
+        if($couponCode->getType()==VSPromotionCouponCodeType::ONCE) {
+            $this->loadUsers($couponCode);
+        }
+
         return $couponCode;
     }
 
@@ -187,6 +192,10 @@ class VSPromotionCouponCodePublicModel extends VSModelPublic
         return $codes;
     }
 
+    /**
+     * Load coupon code for a prommotion.
+     * @param  VSPromotionEntity $promotion
+     */
     public function loadForPromotion(VSPromotionEntity $promotion) {
         if($promotion->getType() != VSPromotionType::COUPON_CODE) return;
 

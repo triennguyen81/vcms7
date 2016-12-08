@@ -201,7 +201,7 @@ class VSProductEntity extends VSEntity
             return false;
         }
 
-        $currentTime = VSDatetime::createFromFormat('U', time());
+        $currentTime = VSDatetime::create();
         // Special from is later than now
         if (VSDatetime::createFromFormat("Y-m-d H:i:s", self::getSpecialFrom())->isLater($currentTime)) {
             return false;

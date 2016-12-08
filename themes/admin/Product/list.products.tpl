@@ -9,7 +9,7 @@
             </div>
             <div class="col-md-7">
                 <div class="row">
-                <label class="product-item-title">{{ item.getTitle }}</label>
+                <label class="product-item-title"><a href="{{ ROOT_URL }}product/detail/{{ item.getId }}" target="_blank" title="{% lang noedit product_view_detail="Xem sản phẩm này ngoài public" %}">{{ item.getTitle }}</a></label>
                 - {% lang product_price = "Giá" %}: {{ item.getPrice|number_format('2','.',',') }}<br />
                 - {% lang product_quantity = "Số lượng" %}: {{ item.getQuantity }}<br />
                 <div class="pull-right">

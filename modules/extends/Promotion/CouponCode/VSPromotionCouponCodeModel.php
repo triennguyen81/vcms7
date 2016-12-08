@@ -139,6 +139,12 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         return $codeId;
     }
 
+    /**
+     * Add objects or coupon code to database.
+     * @param  integer $codeId
+     * @param  mixed  $object
+     * @param  array   $objectIds
+     */
     public function addObjects($codeId = 0, $object = null, $objectIds = array()) {
         if(empty($codeId) || empty($object) || empty($objectIds)) {
             return;
@@ -156,6 +162,12 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         }
     }
 
+    /**
+     * Remove an object link to coupon code.
+     * @param  integer $couponCodeId
+     * @param  mixed  $object       - Instance of object to identify module name or string of module name.
+     * @param  integer $objectId
+     */
     public function removeObject($couponCodeId = 0, $object = null, $objectId = 0) {
         if(empty($couponCodeId) || empty($object)) {
             throw new VSException(__METHOD__." - Coupon code id or object is empty");

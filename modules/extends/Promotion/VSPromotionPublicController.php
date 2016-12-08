@@ -36,6 +36,72 @@ class VSPromotionPublicController extends VSControllerPublic
         $this->modelFile     = VSFile::getInstance();
     }
 
+    public function postUse() {
+        $code = $this->request->post('coupon_code');
+
+        try {
+            // Empty coupon code
+            if (empty($code)) {
+                throw new VSException("Bạn phải nhập vào mã khuyến mãi",'promotion_coupon_code_empty');
+            }
+
+            // Get coupon code
+            $couponCode = $this->modelCouponCode->getByCode($code);
+            // Coupon code does not exist
+            if ($couponCode === false) {
+                throw new VSException("Mã khuyến mãi bạn nhập vào không đúng",'promotion_coupon_code_wrong');
+            }
+
+            // Check if coupon code is for current user
+            if($couponCode->getType() == VSPromotionCouponCodeType::ONCE) {
+                // User must login to for once coupon code
+                $user = $this->__checkLogin($this->request->referrer());
+
+                if(!$couponCode->hasUser($user)) {
+                    throw new VSException("Mã khuyến mãi mà bạn nhập không trùng khớp với mã mà bạn được cấp",'promotion_coupon_code_no_user');
+                }
+            }
+
+            // Check valid time
+            $promotion = $this->model->getItem($couponCode->getPromotionId());
+            $isValid = $promotion->isValidNow();
+            if($isValid !== true) {
+                if($isValid == 1) {
+                    throw new VSException(
+                        "Chương trình khuyến mãi với mã bạn nhập vào chưa đến. Thời gian áp dụng khuyến mãi bắt đầu từ lúc %s.",
+                        'promotion_not_come', $promotion->start()->format('d/m/Y H:i')
+                    );
+                }
+                if($isValid == 2) {
+                    throw new VSException(
+                        "Chương trình khuyến mãi với mã bạn nhập vào đã hết hạn. Thời gian kết thúc chương trình từ lúc %s.",
+                        'promotion_expired', $promotion->end()->format('d/m/Y H:i')
+                    );
+                }
+            }
+
+            $modelCart = VSModel::getInstance()->load("Cart");
+            $cart = $modelCart->get();
+
+            if($couponCode->getType() == VSPromotionCouponCodeType::ONCE) {
+                $this->modelCouponCode->loadProducts($couponCode);
+                foreach($couponCode->products() as $productId => $product) {
+                    $couponCode->addObjectId("Product",$productId);
+                }
+            }
+
+            $cart->applyCouponCode($couponCode);
+            $modelCart->save();
+
+            $this->setMessage(sprintf($this->lang->t('promotion_use_once_time_coupon_code',"Bạn đã sử dụng mã 1 lần %s cho giỏ hàng"),$couponCode->getCode()));
+            VSRedirect::to($this->request->referrer());
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to($this->request->referrer());
+        }
+    }
+
     private function __checkLogin($return = "") {
         if(!($user = $this->modelUser->getLoggedIn())) {
             $this->setErrors($this->lang->t('coin_require_login', "Bạn cần phải đăng nhập để sử dụng chức năng mà bạn thao tác"));
