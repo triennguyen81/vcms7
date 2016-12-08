@@ -55,6 +55,24 @@ class VSPromotionModel extends VSModelBackend
         return $promotions;
     }
 
+    public function edit($promotionId = 0, $data = array()) {
+        $this->start();
+        parent::setNoCommit();
+
+        $promotion = parent::edit($promotionId,$data);
+        if($promotion->getType() == VSPromotionType::COUPON_CODE) {
+            $couponCode = $this->__modelCouponCode->getByPromotionId($promotionId);
+
+            if($couponCode instanceof VSPromotionCouponCodeEntity) {
+                $this->__modelCouponCode->edit($couponCode->getId(),$data);
+            }
+        }
+
+        $this->end();
+
+        return $promotion;
+    }
+
     /**
      * Overwrite add method of parent.
      * @param  array $data - Data to add.

@@ -198,7 +198,7 @@ class VSModelBackend extends VSModel
             $pathModel->editPath($oldItem, $item);
         }
 
-        return true;
+        return $item;
     }
 
     /**

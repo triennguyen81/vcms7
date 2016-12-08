@@ -108,6 +108,9 @@
         </div>
         {% else %}
         <input type="hidden" name="type" value="{{ promotion.getType }}" />
+            {% if promotion.couponCode.getId %}
+            <input type="hidden" name="coupon_code_type" value="{{ promotion.couponCode.getType }}" />
+            {% endif %}
         {% endif %}
         <div class="col-md-6" id="coupon-code"{% if promotion.getType != constant("VSPromotionType::COUPON_CODE") and promotion is defined %} style="display:none;"{% endif %}>
             <div class="row">
@@ -142,6 +145,7 @@
             </div>
             <div class="col-md-12" id="user-list">
                 {% set items = promotion.couponCode.users %}
+                {% if promotion.couponCode.getId %}{% set objectId = promotion.couponCode.getId %}{% endif %}
                 {% include 'User/list.users.tpl' %}
             </div>
         </div>

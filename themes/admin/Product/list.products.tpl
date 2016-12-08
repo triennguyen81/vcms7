@@ -1,7 +1,7 @@
 {# Render items when select related products on pop up #}
 {% for key,item in items %}
 <div class="col-md-4 product-item">
-    <input type="hidden" name="product_ids[]" value="{{ item.getId }}" />
+    {% if not objectId %}<input type="hidden" name="product_ids[]" value="{{ item.getId }}" />{% endif %}
     <div class="product-item-border">
         <div class="row">
             <div class="col-md-5">

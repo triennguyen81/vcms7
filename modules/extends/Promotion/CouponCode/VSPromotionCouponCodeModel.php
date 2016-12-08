@@ -116,6 +116,48 @@ class VSPromotionCouponCodeModel extends VSModelBackend
     }
 
     /**
+     * Get coupon code by promotion id.
+     * @param  integer $promotionId
+     * @return VSPromotionCouponCodeEntity
+     */
+    public function getByPromotionId($promotionId = 0) {
+        if(!is_numeric($promotionId)) return false;
+
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix."promotion_id" => intval($promotionId)
+        ));
+
+        if(empty($data)) return false;
+
+        $couponCode = $this->parseEntity(current($data));
+
+        return $couponCode;
+    }
+
+    /**
+     * Override method of parent. This method just add users and products.
+     * @param  integer $id   - Coupon code id.
+     * @param  array   $data - Data to edit.
+     * @return VSPromotionCouponCodeEntity
+     */
+    public function edit($id = 0, $data = array()) {
+        if(empty($data)) return;
+
+        if(empty($id)) {
+            throw new VSException(__METHOD__." - Id is empty to edit coupon code");
+        }
+
+        // Add linked products
+        $this->addObjects($id,'Product',$data['product_ids']);
+        // Add linked users if coupon code type is once
+        if($data['coupon_code_type'] == VSPromotionCouponCodeType::ONCE) {
+            $this->addObjects($id,'User',$data['user_ids']);
+        }
+
+        return $this->getItem($id);
+    }
+
+    /**
      * Add coupon code data.
      */
     public function add($data = array()) {
@@ -130,8 +172,9 @@ class VSPromotionCouponCodeModel extends VSModelBackend
         $data['type'] = $data['coupon_code_type'];
 
         $codeId = parent::add($data);
+        // Add linked products
         $this->addObjects($codeId,'Product',$data['product_ids']);
-        // Add linked user if coupon code type is once
+        // Add linked users if coupon code type is once
         if($data['coupon_code_type'] == VSPromotionCouponCodeType::ONCE) {
             $this->addObjects($codeId,'User',$data['user_ids']);
         }
@@ -146,8 +189,12 @@ class VSPromotionCouponCodeModel extends VSModelBackend
      * @param  array   $objectIds
      */
     public function addObjects($codeId = 0, $object = null, $objectIds = array()) {
-        if(empty($codeId) || empty($object) || empty($objectIds)) {
+        if(empty($object) || empty($objectIds)) {
             return;
+        }
+
+        if(empty($codeId)) {
+            throw new VSException (__METHOD__." - Coupon code id is empty to add objects");
         }
 
         $moduleName = VSModule::parseModuleName($object);
