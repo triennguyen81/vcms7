@@ -32,7 +32,7 @@
                 </tr>
                 {% for row in list %}
                 <tr>
-                    <td>{{ row.getId }}</td>
+                    <td>{{ row.id }}</td>
                     <td>{{ row.getLastName }}</td>
                     <td>{{ row.getFirstName }}</td>
                     <td>{{ row.getEmail }}</td>
@@ -88,33 +88,45 @@ jQuery(function ($) {
         //$("#admin_email").inputmask("email");
         $("#frm").validate({
             rules: {
-                admin_email: {
+                email: {
                     required: true,
                     email: true
                 },
+                first_name: {
+                    required: true
+                },
                 {% if not edit %}
-                admin_password: {
+                password: {
                     required: true,
                     minlength: 6
                 },
-                admin_confirm_password: {
-                    required: true,
-                    minlength: 6,
-                    equalTo: "#admin_password"
+                confirm_password: {
+                    equalTo: "#password"
                 },
                 {% else %}
-                admin_password: {
+                password: {
                     minlength: 6
                 },
-                admin_confirm_password: {
-                    minlength: 6,
-                    equalTo: "#admin_password"
+                confirm_password: {
+                    equalTo: "#password"
                 },
                 {% endif %}
-                admin_first_name: {
-                    required: true,
-                    minlength: 3
+            },
+            messages: {
+                email: {
+                    required: "{% lang noedit admin_required_email = "Bạn chưa nhập vào địa chỉ mail "%}",
+                    email: "{% lang noedit admin_invalid_email = "Địa chỉ email không hợp lệ" %}"
                 },
+                first_name: {
+                    required: "{% lang noedit admin_required_firstname = "Bạn chưa nhập vào tên" %}"
+                },
+                password: {
+                    required: "{% lang noedit admin_require_password = "Bạn chưa nhập vào mật khẩu" %}",
+                    minlength: "{% lang noedit admin_password_length = "Mật khẩu phải có ít nhất 6 ký tự" %}"
+                },
+                confirm_password: {
+                    equalTo: "{% lang noedit admin_password_not_match = "Mật khẩu không trùng khớp" %}"
+                }
             }
         });
     });

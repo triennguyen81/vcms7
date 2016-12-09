@@ -59,6 +59,15 @@ class VSController
     }
 
     /**
+     * Generate captcha html.
+     */
+    public function captcha()
+    {
+        $captcha = VSCaptcha::create();
+        echo "<img src='" . $captcha->imageURL() . "'/>";
+    }
+
+    /**
      * Set a successfull message.
      * @param  string $msg   - Message.
      * @param  string $title - Title.

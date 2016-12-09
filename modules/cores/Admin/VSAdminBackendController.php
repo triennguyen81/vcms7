@@ -29,7 +29,6 @@ class VSAdminBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model               = VSModel::getInstance()->load($this);
-        $this->modelPasswordResets = VSModel::getInstance()->load($this->model, 'VSPasswordResetModel');
     }
 
     /**
@@ -82,92 +81,149 @@ class VSAdminBackendController extends VSControllerBackend
         VSRedirect::to('admin/login');
     }
 
-    public function forgotpass()
+    /**
+     * Forgot password form.
+     */
+    public function forgotPassword()
     {
-        $this->view->make(array());
+        $captcha = VSCaptcha::create();
+        $this->view->render('Admin/password.forgot',array(
+            'captcha' => $captcha->imageURL()
+        ));
     }
 
+    /**
+     * Remote checking for existing email.
+     */
     public function postExisted()
     {
+        $message = "true";
         $email  = $this->request->post('email');
-        $result = $this->model->existEmail($this->request->post('email'));
-        echo $result ? 'true' : 'false';
+        $result = $this->model->existEmail($email);
+
+        if($result === false) $message = $this->lang->t('admin_email_not_existed',"Tài khoản với email mà bạn nhập không tồn tại");
+        VSJson::response($message);
     }
 
-    public function postForgotpass()
+    /**
+     * Process forgot password.
+     */
+    public function postForgotPassword()
     {
-        $valid = $this->validate->run($this->request->post(), array(
+        $data = $this->validate->run($this->request->post(), array(
             'email' => 'required|valid_email',
         ));
-        if ($valid === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            VSRedirect::to('admin/forgotpass');
+
+        $errors = array();
+        if ($data === false) {
+            $errors = $this->validate->getErrors($this);
         }
 
-        $email = $this->request->post('email');
-        $token = VSString::random(64);
-
-        $result = $this->modelPasswordResets->insertPasswordReset($email, $token);
-        if (empty($result)) {
-            throw new VSException("Có lỗi xảy ra trong quá trình khôi phục mật khẩu!");
+        if(!VSCaptcha::verify($data['captcha'])) {
+            $errors[] = $this->lang->t('global_wrong_captcha',"Mã bảo mật bạn nhập vào không đúng");
         }
 
-        //Email template
-        $emailTemplate = VS_ADMIN_THEME_PATH . 'Admin' . DS . 'forgotpass' . EMAIL_TPL_EXT;
-        $emailHtml     = new VSMailTemplateParser($emailTemplate);
-        $emailHtml->setVar('baseURL', VSUrl::base() . BASE_ADMIN);
-        $emailHtml->setVar('email', $email);
-        $emailHtml->setVar('token', $token);
+        if(empty($errors)) {
+            try {
+                // Generate token
+                $data['token'] = VSString::random(64);
 
-        //Send email
-        $mail = new VSMail();
-        $mail->setTo($email)
-            ->setSubject($this->lang->t('admin_forgotpass_email_subject', 'Phục hồi mật khẩu'))
-            ->setMessage($emailHtml->output());
-        $mail->send();
-        $msg = $this->lang->t('admin_forgotpass_email_send_success', 'Bạn vui lòng kiểm tra email để phục hồi mật khẩu!');
-        $this->setMessage($msg);
+                $modelPasswordReset = VSModel::getInstance()->load($this->model, 'VSPasswordResetModel');
+                $modelPasswordReset->add($data);
 
-        VSRedirect::to('admin/login');
+                // Email template
+                $message = $this->view->render('Admin/password.forgot.email', array(
+                    'data' => $data
+                ), false);
+
+                // Send email
+                $mail = VSMail::getInstance();
+                $mail->setTo($data['email'])
+                    ->setSubject($this->lang->t('admin_forgotpass_email_subject', 'Phục hồi mật khẩu'))
+                    ->setMessage($message);
+                $mail->send();
+
+                $msg = $this->lang->t('admin_forgotpass_email_send_success', 'Bạn vui lòng kiểm tra email để phục hồi mật khẩu!');
+                $this->setMessage($msg);
+
+                VSRedirect::to('admin/login');
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+            $this->setErrors($errors);
+            VSRedirect::to('admin/forgotpassword');
+        }
     }
 
-    public function resetpass()
+    /**
+     * Reset password form.
+     */
+    public function resetPassword()
     {
-        $email  = $this->request->vs(2);
-        $token  = $this->request->vs(3);
-        $result = $this->modelPasswordResets->existPasswordReset($email, $token);
-        if ($result == false) {
-            $msg = $this->lang->t('admin_resetpass_not_exist_password_reset', 'Mật khẩu khôi phục không tồn tại, bạn vui lòng khôi phục lại!');
-            $this->setMessage($msg);
-            VSRedirect::to('admin/login');
-        }
+        $email  = $this->request->vs(3);
+        $token  = $this->request->vs(2);
 
-        $this->view->make(array(
-            'email' => $email,
-            'token' => $token,
-        ));
+        try {
+            $modelPasswordReset = VSModel::getInstance()->load($this->model, 'VSPasswordResetModel');
+            $reset = $modelPasswordReset->getByEmail($email);
+            if($reset->getToken() != $token) {
+                throw new VSException("Mã phục hồi mật khẩu không hợp lệ",'admin_forgot_password_invalid_token');
+            }
+
+            $captcha = VSCaptcha::create();
+
+            $this->view->render('Admin/password.reset', array(
+                'email' => $email,
+                'token' => $token,
+                'captcha' => $captcha->imageURL()
+            ));
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to("admin/forgotpassword");
+        }
     }
 
-    public function postResetpass()
+    /**
+     * Process change password.
+     */
+    public function postChangePassword()
     {
-        $valid = $this->validate->run($this->request->post(), array(
+        $errors = array();
+        $data = $this->validate->run($this->request->post(), array(
             'password'         => 'required|min_len,6',
-            'confirm_password' => 'required|min_len,6',
+            'confirm_password' => 'equalsfield|password',
         ));
-        if ($valid === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            VSRedirect::to('admin/resetpass');
+
+        if ($data === false) {
+            $errors = $this->validate->getErrors($this);
         }
 
-        $email    = $this->request->post('email');
-        $password = $this->request->post('password');
+        if(!VSCaptcha::verify($data['captcha'])) {
+            $errors[] = $this->lang->t('global_wrong_captcha',"Mã bảo mật bạn nhập vào không đúng");
+        }
 
-        $result = $this->model->updatePassword($email, $password);
-        if ($result) {
-            $this->modelPasswordResets->removePasswordReset($email);
-            $msg = $this->lang->t('admin_resetpass_password_success', 'Mật khẩu khôi phục thành công!');
-            $this->setMessage($msg);
-            VSRedirect::to('admin/login');
+        if(empty($errors)) {
+            try {
+                $this->model->updatePassword($email, $password);
+                $modelPasswordReset->removePasswordReset($email);
+
+                $msg = $this->lang->t('admin_change_password_success', 'Mật khẩu khôi phục thành công!');
+                $this->setMessage($msg);
+                VSRedirect::to('admin/login');
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+            $this->setErrors($errors);
+            VSRedirect::to("admin/resetpassword/".$data['token']."/".$data['email']);
         }
     }
 
@@ -226,41 +282,64 @@ class VSAdminBackendController extends VSControllerBackend
         return $groups;
     }
 
-    public function postIndex()
+    /**
+     * Save admin data process.
+     */
+    public function postSave()
     {
-        $data = $this->validate->run($this->request->post(), array(
-            'admin_email'            => 'required|valid_email',
-            'admin_first_name'       => 'required',
-            'admin_password'         => 'required|min_len,6',
-            'admin_confirm_password' => 'required|min_len,6',
-        ));
+        $admin = $this->_checkEditId();
+        $data = $this->request->post();
 
-        $list   = $this->model->getAll();
-        $groups = $this->__getGroups();
-        $roles  = $this->__getRoles();
+        $valid = array(
+            'email'            => 'required|valid_email',
+            'first_name'       => 'required',
+        );
 
-        if ($data === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->render('admin/index', array(
-                'data'   => $this->model->parseEntity($this->request->post()),
-                'list'   => $list,
-                'groups' => $groups,
-                'roles'  => $roles,
-            ));
-            return;
+        if(!$admin instanceof VSAdminEntity) {
+            $valid['password'] = 'required|min_len,6';
+            $valid['confirm_password'] = 'equalsfield|password';
+        }
+        elseif(!empty($data['password'])) {
+            $valid['password'] = 'min_len,6';
+            $valid['confirm_password'] = 'equalsfield|password';
         }
 
-        try {
-            $data['group_ids'] = $this->request->post('group_ids');
-            $data['role_ids']  = $this->request->post('role_ids');
-            $this->model->insertAdmin($data);
-            $msg = $this->lang->t('admin_add_success', "Thêm Admin mới thành công!");
-            $this->setMessage($msg);
-            VSRedirect::to('admin');
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
+        $errors = $this->validate->getErrors($this);
+
+        if(empty($errors)) {
+            try {
+                $data['group_ids'] = $this->request->post('group_ids');
+                $data['role_ids']  = $this->request->post('role_ids');
+                // Password encrypting
+                if(!empty($data['password'])) {
+                    $data['password'] = VSPassword::hash($data['password']);
+                }
+
+                if($admin instanceof VSAdminEntity) {
+                    $this->model->edit($admin->getId(),$data);
+                    $msg = sprintf($this->lang->t('admin_edit_success', "Admin %s (#%d) được cập nhật thành công"),
+                        $admin->getEmail(), $admin->getId());
+                }
+                else {
+                    $this->model->add($data);
+                    $msg = $this->lang->t('admin_add_success', "Thêm Admin mới thành công!");
+                }
+
+                $this->setMessage($msg);
+                VSRedirect::to('admin');
+            } catch (VSException $e) {
+                $errors = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+            $list   = $this->model->getAll();
+            $groups = $this->__getGroups();
+            $roles  = $this->__getRoles();
+
+            $this->setErrors($errors);
             $this->view->render('admin/index', array(
-                'data'   => $this->model->parseEntity($data),
+                'data'   => $this->model->parseEntity($this->request->post()),
                 'list'   => $list,
                 'groups' => $groups,
                 'roles'  => $roles,
@@ -290,52 +369,6 @@ class VSAdminBackendController extends VSControllerBackend
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to('admin');
-        }
-    }
-
-    public function postEdit()
-    {
-        $id   = $this->request->post('admin_id');
-        $list = $this->model->getAll();
-
-        try {
-            $item   = $this->model->getAdmin($id);
-            $groups = $this->__getGroups();
-            $roles  = $this->__getRoles();
-
-            $data = $this->validate->run($this->request->post(), array(
-                'admin_email'      => 'required|valid_email',
-                'admin_first_name' => 'required',
-            ));
-
-            if ($data === false) {
-                $this->setErrors($this->validate->getErrors($this));
-                $this->render('admin/index', array(
-                    'list'   => $list,
-                    'data'   => $this->model->parseEntity($this->request->post()),
-                    'edit'   => true,
-                    'groups' => $groups,
-                    'roles'  => $roles,
-                ));
-                return;
-            }
-
-            $data['group_ids'] = $this->request->post('group_ids');
-            $data['role_ids']  = $this->request->post('role_ids');
-            $this->model->updateAdmin($id, $data);
-            $msg = sprintf($this->lang->t('admin_edit_success', "Admin %s (#%d) được cập nhật thành công"),
-                $item->getEmail(), $item->getId());
-            $this->setMessage($msg);
-            VSRedirect::to('admin');
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->render('admin/index', array(
-                'list'   => $list,
-                'data'   => $item,
-                'edit'   => true,
-                'groups' => $groups,
-                'roles'  => $roles,
-            ));
         }
     }
 
