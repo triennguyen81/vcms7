@@ -75,7 +75,7 @@ class VSAdminModel extends VSAdmin
         }
 
         //Admin login
-        $admin = $this->getAdminByEmail($email);
+        $admin = $this->getByEmail($email);
         if (empty($admin)) {
             throw new VSException("Admin với email mà bạn cung cấp không tồn tại!", 'admin_email_not_exist');
         }
@@ -176,7 +176,7 @@ class VSAdminModel extends VSAdmin
      * @param  string $status
      * @return VSAdminEntity
      */
-    public function getAdminByEmail($email = "", $status = '')
+    public function getByEmail($email = "", $status = '')
     {
         if(empty($email)) return false;
 
@@ -227,7 +227,7 @@ class VSAdminModel extends VSAdmin
      */
     public function add($data = array())
     {
-        $item = $this->getAdminByEmail($data['email']);
+        $item = $this->getByEmail($data['email']);
         if ($item instanceof VSAdminEntity) {
             throw new VSException("Admin với email mà bạn nhập đã tồn tại!", 'admin_exist_error');
         }
@@ -412,10 +412,27 @@ class VSAdminModel extends VSAdmin
         return true;
     }
 
-    public function updatePassword($email, $password)
+    public function changePassword($data = array())
     {
-        $newPassword = VSPassword::hash($password);
-        $result      = $this->update(array('password' => $newPassword), array('email' => $email));
+        if(empty($data['email'])) {
+            throw new VSException("Không xác định được email để phụ hồi mật khẩu","admin_change_password_email_empty");
+        }
+
+        $admin = $this->getByEmail($data['email']);
+        if($admin === false) {
+            throw new VSException("Không tìm thấy tài khoản với email được cung cấp","admin_account_not_exist");
+        }
+
+        $this->start();
+        parent::setNoCommit();
+        parent::edit($admin->getId(),array(
+            'password' => VSPassword::hash($data['password'])
+        ));
+
+        $modelPasswordReset = VSModel::getInstance()->load($this, 'VSPasswordResetModel');
+        $modelPasswordReset->removePasswordReset($email);
+
+        $this->end();
 
         return $result;
     }

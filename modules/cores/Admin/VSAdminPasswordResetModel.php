@@ -68,17 +68,11 @@ class VSAdminPasswordResetModel extends VSModelBackend
         return $reset;
     }
 
-    public function existPasswordReset($email, $token)
-    {
-        $where  = $this->_fieldPrefix . "email='" . $email . "' AND " . $this->_fieldPrefix . "token='" . $token . "'";
-        $result = $this->count($where);
-        if ($result < 1) {
-            return false;
-        }
-
-        return true;
-    }
-
+    /**
+     * Remove all reset password information of an email.
+     * @param  string $email
+     * @return integer - Affected rows.
+     */
     public function removePasswordReset($email)
     {
         $where  = array($this->_fieldPrefix . "email" => $email);

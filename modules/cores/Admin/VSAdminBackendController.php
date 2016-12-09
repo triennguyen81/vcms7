@@ -209,8 +209,7 @@ class VSAdminBackendController extends VSControllerBackend
 
         if(empty($errors)) {
             try {
-                $this->model->updatePassword($email, $password);
-                $modelPasswordReset->removePasswordReset($email);
+                $this->model->changePassword($data);
 
                 $msg = $this->lang->t('admin_change_password_success', 'Mật khẩu khôi phục thành công!');
                 $this->setMessage($msg);
