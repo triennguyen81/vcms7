@@ -68,7 +68,7 @@ class VSAdminModel extends VSAdmin
 
     public function login($email, $password)
     {
-        //Root login
+        // Root login
         if (VSAuth::getInstance()->checkRoot($email, $password)) {
             $this->__createSession();
             return true;
@@ -178,7 +178,9 @@ class VSAdminModel extends VSAdmin
      */
     public function getByEmail($email = "", $status = '')
     {
-        if(empty($email)) return false;
+        if (empty($email)) {
+            return false;
+        }
 
         $where = array($this->_fieldPrefix . 'email' => $email);
         if ($status != '') {
@@ -206,11 +208,18 @@ class VSAdminModel extends VSAdmin
     public function existEmail($email = "", $ignoreId = 0, $status = '')
     {
         // Make empty email is existed.
-        if(empty($email)) return true;
+        if (empty($email)) {
+            return true;
+        }
 
-        $where = $this->_fieldPrefix."email=" .$this->doQuote($email);
-        if(!empty($ignoreId)) $where .= " AND ".$this->_primaryKey."<>". intval($ignoreId);
-        if ($status != '') $where .= " AND " . $this->_fieldPrefix."status=".intval($status);
+        $where = $this->_fieldPrefix . "email=" . $this->doQuote($email);
+        if (!empty($ignoreId)) {
+            $where .= " AND " . $this->_primaryKey . "<>" . intval($ignoreId);
+        }
+
+        if ($status != '') {
+            $where .= " AND " . $this->_fieldPrefix . "status=" . intval($status);
+        }
 
         $result = $this->count($where);
 
@@ -414,19 +423,19 @@ class VSAdminModel extends VSAdmin
 
     public function changePassword($data = array())
     {
-        if(empty($data['email'])) {
-            throw new VSException("Không xác định được email để phụ hồi mật khẩu","admin_change_password_email_empty");
+        if (empty($data['email'])) {
+            throw new VSException("Không xác định được email để phụ hồi mật khẩu", "admin_change_password_email_empty");
         }
 
         $admin = $this->getByEmail($data['email']);
-        if($admin === false) {
-            throw new VSException("Không tìm thấy tài khoản với email được cung cấp","admin_account_not_exist");
+        if ($admin === false) {
+            throw new VSException("Không tìm thấy tài khoản với email được cung cấp", "admin_account_not_exist");
         }
 
         $this->start();
         parent::setNoCommit();
-        parent::edit($admin->getId(),array(
-            'password' => VSPassword::hash($data['password'])
+        parent::edit($admin->getId(), array(
+            'password' => VSPassword::hash($data['password']),
         ));
 
         $modelPasswordReset = VSModel::getInstance()->load($this, 'VSPasswordResetModel');
