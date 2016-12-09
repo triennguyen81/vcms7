@@ -1,6 +1,11 @@
 <?php
 /**
- * Class VSAdminMenuModel
+ * Class VSAdminmenuModel
+ * @category Module
+ * @package Adminmenu
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSAdminmenuModel extends VSModelBackend
@@ -80,12 +85,18 @@ class VSAdminmenuModel extends VSModelBackend
         return $this->count($this->_fieldPrefix . 'parent_id=' . $menuId);
     }
 
+    /**
+     * Edit a menu.
+     * @param  integer $menuId
+     * @param  array   $data
+     * @return VSAdminMenuEntity
+     */
     public function edit($menuId = 0, $data = array())
     {
         $menuId   = intval($menuId);
-        $menuItem = $this->_entity->init($data);
-
-        if ($menuItem->getParentId() == $menuId) {
+        $menu = $this->_entity->init($data);
+        // Check if user choose itself as parent
+        if ($menu->getParentId() == $menuId) {
             throw new VSException(
                 "Menu id và parent id không thể trùng nhau",
                 'adminmenu_parent_error'
@@ -93,7 +104,7 @@ class VSAdminmenuModel extends VSModelBackend
         }
 
         // Check if this menu has children
-        if ($this->__countChildren($menuId) > 0 && $menuItem->getParentId() != 0) {
+        if ($this->__countChildren($menuId) > 0 && $menu->getParentId() != 0) {
             throw new VSException(
                 "Hệ thống menu hai cấp, chỉ menu không có con mới có thể làm con của menu khác",
                 'adminmenu_child_error'
@@ -101,9 +112,9 @@ class VSAdminmenuModel extends VSModelBackend
         }
 
         parent::edit($menuId, $data);
-        $menuItem->setTitle($data[$this->_fieldPrefix . 'title']);
+        $menu->setTitle($data['title']);
 
-        return true;
+        return $menu;
     }
 
     private function __deleteChildren($parentId = 0)
@@ -159,20 +170,19 @@ class VSAdminmenuModel extends VSModelBackend
         return $menuItem;
     }
 
+    /**
+     * Add an adminmenu. Override method of parent.
+     * @param  array $data
+     * @return integer - Admin menu id.
+     */
     public function add($data = array())
     {
-        $menuItem = clone $this->_entity->init($data);
-
         // Start transaction
         $this->start();
-        try {
-            $menuId = parent::add($data);
-            $menuItem->setId($menuId);
-            $menuItem->setTitle($data['title']);
-        } catch (VSException $e) {
-            $this->back(); // Transaction rollback
-            throw $e;
-        }
+
+        $menuId = parent::add($data);
+        $menu = $this->getItem($menuId);
+        $menu->setTitle($data['title']);
 
         $this->end(); // Commit transaction
         return $menuId;

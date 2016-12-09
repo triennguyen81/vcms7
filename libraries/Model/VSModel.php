@@ -25,6 +25,12 @@ class VSModel
     protected $_tableName = "";
 
     /**
+     * Table field prefix.
+     * @var string
+     */
+    protected $_fieldPrefix = "";
+
+    /**
      * Primary key field of schema.
      * @var string
      */

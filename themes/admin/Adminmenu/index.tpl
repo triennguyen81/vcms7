@@ -7,72 +7,7 @@
 {% block body %}
 {% if ADMIN.hasPermission('adminmenu/index') %}
 <div class="col-md-4">
-    <form action="{{ MODULE_URL }}{% if not edit %}index{% else %}edit{% endif %}" method="post">
-    {% if menudata.getId %}<input type="hidden" name="id" value="{{ menudata.id }}" />{% endif %}
-    <div class="box box-info">
-        <div class="box-header with-border">
-            {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
-            {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
-            <h3 class="box-title">{% if not edit %}{% lang adminmenu_create = "Tạo Menu mới" %}
-                {% else %}{% lang adminmenu_edit = "Chỉnh Sửa Menu: " %}<b>{{ menudata.title }}</b>{% endif %}
-            </h3>
-        </div>
-        <div class="box-body">
-            <div class="form-group">
-                <label>{% lang adminmenu_title = "Tiêu đề" %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                <input type="text" class="form-control" name="title" value="{{ menudata.title }}" />
-            </div>
-            <div class="form-group">
-                <label>{% lang adminmenu_parent = "Menu cha" %}</label>
-                <select class="form-control" name="parent_id">
-                    <option value="0">{% lang adminmenu_root = "Root" %}</option>
-                    {% for key, menu in items %}
-                    <option value="{{ menu.getId }}"{% if menu.getId == menudata.parent_id %} selected{% endif %}>{{ menu.getTitle('- ') }}</option>
-                    {% endfor %}
-                </select>
-                <p class="help-block">{% lang adminmenu_parent_help = "Chọn menu cha" %}</p>
-            </div>
-            <div class="form-group">
-                <label>{% lang adminmenu_path = "Đường dẫn" %}</label>
-                <input type="text" class="form-control" name="path" value="{{ menudata.path }}" />
-                <p class="help-block">{% lang adminmenu_path_help = "Nhập vào đường dẫn bắt đầu bằng tên Controller. Ví dụ: Adminmenu/index" %}</p>
-            </div>
-            <div class="form-group">
-                <label>{% lang adminmenu_icon = "Biểu tượng" %}</label>
-                <!-- Button tag -->
-                <!--<div id="icon" data-icon="{{ menudata.icon }}" role="iconpicker" data-footer="false" name="icon" data-iconset="fontawesome" data-rows="2" data-cols="12" data-unselected-class="btn-info">
-                </div>-->
-                <div class="button"><button id="icon" class="btn btn-info" role="iconpicker" data-icon="" name="icon" data-iconset="fontawesome" data-unselected-class="btn-info" data-cols="10"></button>
-                </div>
-            </div>
-            <div class="form-group">
-                <label>{% lang adminmenu_order = "Thứ tự" %}</label>
-                <input type="text" class="form-control" name="order" value="{{ menudata.order }}" />
-            </div>
-            <div class="form-group">
-                <label>{% lang adminmenu_status = "Trạng thái" %}</label>
-                <div class="radio">
-                    <label class="no-padding">
-                        <input type="radio" name="status" value="1"{{ menudata.status or menudata.status is not defined ? 'checked="checked"' }} class="minimal" /> {% lang global_enable = "Kích hoạt" %}
-                    </label>
-                </div>
-                <div class="radio">
-                    <label class="no-padding">
-                        <input type="radio" name="status" value="0"{{ menudata.status is defined and menudata.status == 0 ? 'checked="checked"' }} class="minimal" /> {% lang global_disable = "Vô hiệu hóa" %}
-                    </label>
-                </div>
-            </div>
-        </div><!-- .box-body -->
-        <div class="box-footer">
-            <button type="submit" name="submit" class="btn btn-primary">
-                {% if not edit %}{% lang adminmenu_add_btn = "Thêm mới" %}
-                {% else %}{% lang adminmenu_edit_btn = "Sửa" %}{% endif %}
-            </button>
-            {% if not edit %}<button type="reset" class="btn btn-default pull-right">{% lang adminmenu_cancel_btn = "Bỏ qua" %}</button>
-            {% else %}<a href="{{ MODULE_URL }}" class="btn btn-default pull-right" title="{% lang noedit global_cancel_button = "Bỏ qua" %}">{% lang global_cancel_button = "Bỏ qua" %}</a>{% endif %}
-        </div><!-- .box-footer -->
-    </div>
-    </form>
+    {% include 'Adminmenu/form.tpl' %}
 </div>
 {% endif %}
 <div class="col-md-8">
@@ -145,8 +80,20 @@
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}bootstrap-iconpicker/js/bootstrap-iconpicker.min.js"></script>
 <script type="text/javascript">
 initCheckAll();
+$('#icon').iconpicker('setIcon', '{{ adminmenu.getIcon }}');
 
-$('#icon').iconpicker('setIcon', '{{ menudata.icon }}');
+$("#frm").validate({
+    rules: {
+        title: {
+            required: true
+        },
+    },
+    messages: {
+        title: {
+            required: "{% lang noedit adminmenu_required_title = "Bạn chưa nhập vào tiêu đề "%}",
+        },
+    }
+});
 </script>
 {% include 'partials/setStatus.tpl' %}
 {% endblock %}

@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSAdminmenuBackendController
+ * @category Module
+ * @package Adminmenu
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSAdminmenuBackendController extends VSControllerBackend
@@ -24,136 +29,111 @@ class VSAdminmenuBackendController extends VSControllerBackend
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
 
-        $this->view->addNav($this->lang->t(VSRequest::vs(0)."_nav","Quản lý menu admin"),'adminmenu');
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", "Quản lý menu admin"), 'adminmenu');
     }
 
-    public function postEditTitle() {
+    public function postEditTitle()
+    {
         $name  = $this->request->post('name');
-        $id = $this->request->post('pk');
+        $id    = $this->request->post('pk');
         $value = $this->request->post('value');
 
         try {
             $item = $this->model->getItem($id);
             $item->setTitle($value);
-            VSJson::response(array('value'=> $value));
+            VSJson::response(array('value' => $value));
         } catch (VSException $e) {
             VSJson::response(array('status' => 'error', 'msg' => $e->message()));
         }
     }
 
-    public function changeMethod() {
+    public function changeMethod()
+    {
         $method = $this->request->get('method');
-        $url = $this->request->get('url');
-        VSSession::set('adminmenu_method',$method);
+        $url    = $this->request->get('url');
+        VSSession::set('adminmenu_method', $method);
         VSRedirect::to($url);
     }
 
-    public function postMove() {
-        $id = $this->request->post('item_id');
-        $order = $this->request->post('order');
+    public function postMove()
+    {
+        $id       = $this->request->post('item_id');
+        $order    = $this->request->post('order');
         $parentId = $this->request->post('parent_id');
 
         try {
-            $this->model->move($id,$parentId,$order);
+            $this->model->move($id, $parentId, $order);
             echo "true";
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             echo $e->message();
         }
     }
 
-    public function postEdit() {
-        if($this->request->post('cancel')) {
-            VSRedirect::to('adminmenu');
-            return;
-        }
-
-        $menus = $this->model->getAll();
-        $menuData = $this->validate->run($this->request->post(), array(
-            'admin_menus_title' => 'required',
-        ));
-        if($menuData === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            $this->view->render('adminmenu/index',array(
-                'menudata'  => $this->request->post(),
-                'items'     => $menus,
-                'edit'      => true
-            ));
-            return;
-        }
-
-        $menuId = $this->request->post('admin_menus_id');
-        $menuTitle = $this->request->post('admin_menus_title');
-
-        try {
-            $this->model->edit($menuId,$menuData);
-            $msg = sprintf($this->lang->t('adminmenu_edit_success',"Menu %s (#%d) được cập nhật thành công"),
-                    $menuTitle,$menuId);
-            $this->setMessage($msg);
-            VSRedirect::to('adminmenu');
-        }
-        catch(VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->render('adminmenu/index',array(
-                'menudata'  => $menuData,
-                'items'     => $menus,
-                'edit'      => true
-            ));
-        }
-    }
-
-    public function edit() {
-        $this->view->addNav($this->lang->t(VSRequest::vs(0).'_nav_edit',"Chỉnh sửa menu"));
+    /**
+     * Edit action.
+     */
+    public function edit()
+    {
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_nav_edit', "Chỉnh sửa menu"));
 
         $menuId = $this->request->vs(2);
 
         try {
-            $menuItem = $this->model->getItem($menuId);
+            $menu  = $this->model->getItem($menuId);
             $menus = $this->model->getAll();
-            $menuData = $menuItem->getMappingData();
-            $menuData['admin_menus_title'] = $menuItem->getTitle();
-            $menuData['admin_menus_id'] = $menuItem->getId();
 
-
-            $this->view->render('adminmenu/index',array(
+            $this->view->render('adminmenu/index', array(
                 'items'     => $menus,
-                'menudata'  => $menuData,
-                'edit'      => true
+                'adminmenu' => $menu,
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to('adminmenu');
         }
     }
 
-    public function postIndex() {
-        $menuData = $this->validate->run($this->request->post(), array(
-			'title' => 'required',
-		));
+    /**
+     * Saving process.
+     */
+    public function postSave()
+    {
+        $menu = $this->_checkEditId();
 
-        $menus = $this->model->getAll();
+        $data = $this->validate->run($this->request->post(), array(
+            'title' => 'required',
+        ));
 
-        if ($menuData === false) {
-            $this->setErrors($this->validate->getErrors($this));
-			$this->view->render('Adminmenu/index',array(
-                'menudata'  => $this->request->post(),
-                'items'     => $menus
-            ));
-            return;
+        $errors = array();
+        if ($data === false) {
+            $errors = $this->validate->getErrors($this);
+        } else {
+            try {
+                if ($menu === false) {
+                    $this->model->add($data);
+                    $msg = $this->lang->t('adminmenu_add_success', "Thêm menu mới thành công");
+                } else {
+                    $this->model->edit($menu->getId(), $data);
+                    $msg = sprintf($this->lang->t('adminmenu_edit_success', "Menu %s (#%d) được cập nhật thành công"),
+                        $menu->getTitle(), $menu->getId());
+                }
+
+                $this->setMessage($msg);
+                VSRedirect::to('adminmenu');
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
         }
 
-        try {
-            $this->model->add($menuData);
-            $msg = $this->lang->t('adminmenu_add_success',"Thêm menu mới thành công");
-            $this->setMessage($msg);
-            VSRedirect::to('adminmenu');
-        }
-        catch (VSException $e) {
-            $this->setErrors($e->message());
-            $this->view->render('Adminmenu/index',array(
-                'menudata'  => $menuData,
-                'items'     => $menus
+        if (!empty($errors)) {
+            $this->setErrors($errors);
+
+            $menus = $this->model->getAll();
+            $menu  = $this->model->parseEntity($this->request->post());
+
+            $this->view->render('Adminmenu/index', array(
+                'adminmenu' => $menu,
+                'items'     => $menus,
+                'title' => $this->request->post('title')
             ));
         }
     }
