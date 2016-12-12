@@ -1,6 +1,4 @@
 {% extends 'layout.tpl' %}
-{% block custom_css %}
-{% endblock custom_css %}
 {% block header %}
     {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Bài viết') }}
 {% endblock header %}
