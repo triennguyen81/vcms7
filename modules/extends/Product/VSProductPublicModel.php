@@ -474,10 +474,10 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         // Ordering
-        if (empty($sort)) {
-            $sql .= " ORDER BY p." . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
-        } else {
+        if (!empty($sort)) {
             $sql .= " " . $this->__buildSortQuery($sort);
+        } elseif(empty($filters['title']) && empty($filters['sku'])) {
+            $sql .= " ORDER BY p." . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
         }
 
         $data = $this->getPagingByCustomSQL($sql, $limit);
@@ -637,7 +637,7 @@ class VSProductPublicModel extends VSModelPublic
     {
         $filters = array(
             'visibility' => array(VSProductVisibility::SEARCH, VSProductVisibility::CATALOG_SEARCH),
-            'order'      => $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC',
+            // 'order'      => $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC',
             'status'     => 1,
             'lang'       => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
         );
