@@ -197,8 +197,7 @@ class VSMenuModel extends VSMenu
      */
     public function add($data = array())
     {
-        $item = clone $this->_entity->init($data);
-
+        $item = clone $this->_entity->init($data,$this->_fieldPrefix);
         $id = $this->_appendChild($item->getParentId(), $item->getMappingData());
 
         if (!$id) {
