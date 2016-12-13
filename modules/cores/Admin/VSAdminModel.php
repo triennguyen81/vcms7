@@ -244,6 +244,8 @@ class VSAdminModel extends VSAdmin
         // Starting transaction
         $this->start();
         parent::setNoCommit();
+        // Encrypt password
+        $data['password'] = VSPassword::hash($data['password']);
         $adminId = parent::add($data);
 
         if (!VSModule::checkInstall('Permission')) {
@@ -388,25 +390,20 @@ class VSAdminModel extends VSAdmin
     public function edit($id = 0, $data = array())
     {
         $id = intval($id);
-        if ($this->checkExist($data['email'], $id)) {
+        if ($this->existEmail($data['email'], $id)) {
             throw new VSException("Địa chỉ email mà bạn thay đổi trùng với một Admin khác đã tồn tại", 'admin_update_duplicate_email');
         }
 
         $item = $this->getAdmin($id);
         if (!empty($data['password'])) {
             $data['password'] = VSPassword::hash($data['password']);
-        } else {
-            unset($data['password']);
-        }
-        $item = $this->_entity->init($data);
-        // Starting transaction
-        $this->start();
-        $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
-        if ($result === false) {
-            $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Admin", 'admin_update_error');
         }
 
+        // Starting transaction
+        $this->start();
+        parent::setNoCommit();
+        parent::edit($id,$data);
+        
         if (!VSModule::checkInstall('Permission')) {
             $this->end();
             return true;

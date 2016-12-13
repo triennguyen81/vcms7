@@ -309,10 +309,6 @@ class VSAdminBackendController extends VSControllerBackend
             try {
                 $data['group_ids'] = $this->request->post('group_ids');
                 $data['role_ids']  = $this->request->post('role_ids');
-                // Password encrypting
-                if(!empty($data['password'])) {
-                    $data['password'] = VSPassword::hash($data['password']);
-                }
 
                 if($admin instanceof VSAdminEntity) {
                     $this->model->edit($admin->getId(),$data);

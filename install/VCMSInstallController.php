@@ -140,14 +140,14 @@ class VCMSInstallController
 
             // Creating admin user
             $adminData = array(
-                'admin_email'      => $this->session->get('admin_email'),
-                'admin_password'   => $this->session->get('admin_password'),
-                'admin_first_name' => 'Admin',
-                'admin_status'     => '1',
+                'email'      => $this->session->get('admin_email'),
+                'password'   => $this->session->get('admin_password'),
+                'first_name' => 'Admin',
+                'status'     => '1',
             );
             $adminModel = VSModel::getInstance()->load('VSAdminModel');
 
-            $adminModel->insertAdmin($adminData);
+            $adminModel->add($adminData);
 
             $this->setMessage('Tạo tài khoản admin thành công...');
 
