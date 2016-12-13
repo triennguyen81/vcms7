@@ -292,7 +292,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $id = $this->request->get('item_id');
         try {
             $item = $this->model->getItem($id);
-            $this->view->render('Category/itemhtml', array('item' => $item));
+            $this->view->render('Category/item.html', array('item' => $item));
         } catch (VSException $e) {
 
         }
@@ -320,7 +320,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
             $result = $this->model->updateField($id, 'title', $value);
             $item   = $this->model->getItem($id);
-            $this->view->render('Category/itemhtml', array('item' => $item));
+            $this->view->render('Category/item.html', array('item' => $item));
         } catch (VSException $e) {
             echo 'false';
         }

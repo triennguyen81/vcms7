@@ -1,6 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
-{% include 'Category/menuitem_css.tpl' %}
+{% include 'Category/category.item.css.tpl' %}
 <style type="text/css">
     .sticky-wrapper{
         width: 113px
@@ -92,7 +92,7 @@
                 </div>
             </div>
             {% if datasetting %}
-            {% include 'Category/categorydata.tpl' %}
+            {% include 'Category/category.data.tpl' %}
             {% endif %}
             </div><!-- .box-body -->
             {#<div class="box-footer">
@@ -114,7 +114,7 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body no-padding">
-            {% include 'Category/menu.tpl' %}
+            {% include 'Category/category.tpl' %}
         </div>
         <!-- /.box-body -->
     </div>
@@ -134,7 +134,7 @@
 {% if ADMIN.isRoot %}
 {% include 'partials/binarytree.reset.tpl' %}
 {% endif %}
-{% include 'Category/itemhtml_js.tpl' %}
+{% include 'Category/item.html.js.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 jQuery(function ($) {
