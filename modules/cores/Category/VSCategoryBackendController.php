@@ -303,7 +303,7 @@ class VSCategoryBackendController extends VSControllerBackend
         $id = $this->request->get('item_id');
         try {
             $item = $this->model->getItem($id);
-            $this->view->render('Category/itemform', array('item' => $item));
+            $this->view->render('Category/item.form', array('item' => $item));
         } catch (VSException $e) {
 
         }

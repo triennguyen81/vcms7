@@ -16,7 +16,13 @@ class VSOrderEntity extends VSEntity
         if(defined('VS_ADMIN')) $lang = VSLanguageBackend::getInstance();
         else $lang = VSLanguagePublic::getInstance();
 
-        $text = $lang->t('order_payment_'.$this->getPaymentType(), VSPaymentType::TYPE[$this->getPaymentType()]);
+        $types = VSPaymentType::TYPE;
+        if(!isset($types[$this->getPaymentType()])) {
+            $text = $lang->t('order_payment_unidentify',"Khách hàng chưa chọn phương thức");
+        }
+        else {
+            $text = $lang->t('order_payment_'.$this->getPaymentType(), VSPaymentType::TYPE[$this->getPaymentType()]);
+        }
 
         return $text;
     }

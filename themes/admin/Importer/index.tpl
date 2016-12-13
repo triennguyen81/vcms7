@@ -10,6 +10,11 @@
             <h3 class="box-title">{% lang importer_title = "Chuyển đổi dữ liệu" %}</h3>
         </div>
         <div class="box-body">
+            <div class="form-group">
+                <label>Bảng dữ liệu</label>
+                <input class="form-control" type="text" name="table_name" placeholder="Nhập vào tên bảng dữ liệu" />
+                <p class="help-block">Tên bảng dữ liệu mà bạn muốn chuyển đổi</p>
+            </div>
         </div>
     </div>
 </div>
