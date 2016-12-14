@@ -584,9 +584,6 @@ class VSOrderPublicController extends VSControllerPublic
             $mail = VSMail::getInstance();
             $mail->setTo($order->getEmail(), $order->getName());
             $mail->setTo(VSSetting::s('order_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
-            $mail->setSubject(VSSetting::s('order_email_title', 'Thông tin đặt hàng'));
-            $mail->setMessage($message);
-            $mail->send();
 
             // Send by area
             if(VSSetting::s('order_mail_area_admin',0)) {
@@ -599,12 +596,13 @@ class VSOrderPublicController extends VSControllerPublic
                     $areaEmail = VSSetting::s('order_area_email_'.$lastArea->getId(),'hcm@sapa.com.vn');
                 }
 
-                $mail = VSMail::getInstance();
                 $mail->setTo($areaEmail, 'Sapa Kitchen');
-                $mail->setSubject(VSSetting::s('order_email_title', 'Thông tin đặt hàng'));
-                $mail->setMessage($message);
-                $mail->send();
             }
+
+            $mail->setSubject(VSSetting::s('order_email_title', 'Thông tin đặt hàng'));
+            $mail->setMessage($message);
+            $mail->send();
+            
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
