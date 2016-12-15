@@ -269,7 +269,7 @@ class VSPathModel extends VSPath
      */
     private function __buildCategorySlug($entity)
     {
-        $slugFormat = VSSetting::s(VSRequest::vs(2) . '_category_slug_format', "%parent%/%category%");
+        $slugFormat = VSSetting::s('seo_'.VSRequest::vs(2) . '_category_slug_format', "%parent%/%category%");
 
         $moduleVar = "%modulename%";
         $parentVar = "%parent%";
@@ -278,11 +278,6 @@ class VSPathModel extends VSPath
 
         if ($this->__hasVar($slugFormat, $moduleVar)) {
             // Module name
-            // $moduleName = "";
-            // if(VSVirtual::getInstance()->isInVirtualApp()) {
-            //     $moduleName = VSVirtual::getInstance()->getModuleName();
-            // }
-            // else $moduleName = $entity->getModuleName();
             $moduleName = VSRequest::vs(2);
             $path       = $this->getByReal($moduleName, self::NON_REDIRECT);
             if ($path !== false) {
