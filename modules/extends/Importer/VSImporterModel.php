@@ -41,9 +41,21 @@ class VSImporterModel extends VSModelBackend
         }
         else $elements['pagesize'] = intval($data['size']);
 
-        $elements['order'] = $data['sort'];
+        if(!empty($data['sort'])) $elements['order'] = $data['sort'];
 
         $dataSet = $this->getPaging($elements);
+        $values = array();
+        $bindingArray = array();
+        foreach($dataSet as $row) {
+            foreach($row as $value) {
+                $values[] = $value;
+            }
+            $bindingArray[] = "(".trim(str_repeat("?,", count($row)), ",").")";
+        }
+
+        $insertSql = "INSERT INTO ".$data['desTableName']." (".VSDatabase::getColumnString('',$selectedDesColumns).") ".
+            "VALUES ".VSString::implode(",",$bindingArray);
+        ddd($insertSql);
     }
 
     public function setTableName($tableName = "") {

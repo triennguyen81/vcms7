@@ -554,7 +554,6 @@ class VSProductPublicModel extends VSModelPublic
         foreach ($data as $row) {
             $product                           = $this->parseEntity($row);
             $categories[$row['category_id']][] = $product;
-            $this->_items[$product->getId()]   = $product;
         }
 
         return $categories;

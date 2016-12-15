@@ -40,9 +40,12 @@ class VSImporterBackendController extends VSControllerBackend
         }
     }
 
+    /**
+     * Process selected columns and redirect to start converting.
+     */
     public function postColumns() {
         $data = $this->request->post();
-ddd($data);
+
         VSSession::set('import_data', $data);
         VSRedirect::to("importer/convert");
     }

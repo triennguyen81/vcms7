@@ -98,13 +98,14 @@ class VSAttributePublicModel extends VSModelPublic
             $object = $objects[$row[$this->_objectPrefix.'object_id']];
             $object->addAttribute($objectAttribute);
 
+            // If attribute type is having item type, save item ids
             if(in_array($attribute->getType(),VSAttributeType::HAS_ITEM)) {
                 $attributeItemIds[] = $row[$this->_objectPrefix.'value'];
             }
 
             $objectAttribute->setValue($row[$this->_objectPrefix.'value']);
         }
-
+        // Load attribute items
         if(!empty($attributeItemIds)) {
             $this->_modelItem->loadByIds($attributeItemIds,$attributes);
         }

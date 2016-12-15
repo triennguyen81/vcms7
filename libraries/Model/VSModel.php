@@ -155,8 +155,14 @@ class VSModel
 
         $objects = array();
         foreach($data as $row) {
-            $this->_entity->setId(null);
-            $object = clone $this->_entity->init($row);
+            if(isset($this->_items[$row[$this->_fieldPrefix.'id']])) {
+                $object = $this->_items[$row[$this->_fieldPrefix.'id']];
+            }
+            else {
+                $this->_entity->setId(null);
+                $object = clone $this->_entity->init($row);
+            }
+
             $objects[$object->getId()] = $object;
         }
 
@@ -258,16 +264,22 @@ class VSModel
      */
     public function parseEntity($data = array(), $fieldPrefix = "")
     {
-        // Reset entity
-        $this->_entity->setId(null);
-        $item = clone $this->_entity->init($data, $fieldPrefix);
+        if(isset($this->_items[$data[$this->_fieldPrefix.'id']])) {
+            $item = $this->_items[$data[$this->_fieldPrefix.'id']];
+        }
+        else {
+            // Reset entity
+            $this->_entity->setId(null);
+            $item = clone $this->_entity->init($data, $fieldPrefix);
+            $this->_items[$item->getId()] = $item;
+        }
 
         if ($this->_entityHasParents) {
             $categoryModel = VSModel::getInstance()->load('Category');
             $item->addParents($categoryModel->getByItem($this, $item->getId()));
         }
 
-        return $this->_items[$item->getId()] = $item;
+        return $item;
     }
 
     /**
@@ -345,7 +357,7 @@ class VSModel
         $altSql = VSString::replace($sql, $select, "COUNT(*) as numrows ");
         $altSql = VSString::removeLast($altSql, " ORDER BY");
         $altSql = VSString::removeLast($altSql," GROUP BY");
-        
+
         $this->_totalRows = current($this->query($altSql))['numrows'];
         if ($startRow > $this->_totalRows) {
             $startRow = $this->_totalRows - $pageSize;
