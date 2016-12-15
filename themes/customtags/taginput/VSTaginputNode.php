@@ -42,25 +42,25 @@ class VSTaginputNode extends \Twig_Node
 
         // Get language
         $lang = VSLanguageBackend::getInstance();
-        // Get tags
-        $Tag = VSTag::getInstance();
-        // Current tags of object
-        if (VSRequest::isPOST()) {
-            // For form submiting
-            $tagsString = VSRequest::post($fieldName);
-            $tagsArray  = VSRequest::post($fieldName);
-        } elseif(!empty($objectId)) {
-            // For editing
-            $tags       = $Tag->getByObject($moduleName, $objectId);
-        }
 
         $html = '
         <div class="form-group">
             <label for="' . $fieldName . '">' . $lang->t('tag_form_input', "Thẻ nội dung") . '</label>
             <select class="input-tags form-control" id="' . $fieldName . '" name="' . $fieldName . '[]" multiple>';
 
-        foreach ($tags as $tag) {
-            $html .= '<option value="' . $tag->getName() . '" selected>' . $tag->getName() . '</option>';
+        // Current tags of object
+        if (VSRequest::isPOST()) {
+            // For form submiting
+            $tags = VSRequest::post($fieldName);
+            foreach ($tags as $tag) {
+                $html .= '<option value="' . $tag . '" selected>' . $tag . '</option>';
+            }
+        } elseif(!empty($objectId)) {
+            // For editing
+            $tags       = VSTag::getInstance()->getByObject($moduleName, $objectId);
+            foreach ($tags as $tag) {
+                $html .= '<option value="' . $tag->getName() . '" selected>' . $tag->getName() . '</option>';
+            }
         }
 
         $html .= '

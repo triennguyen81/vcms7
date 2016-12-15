@@ -16,33 +16,10 @@ class VSTag extends VSModelBackend
     /**
      * Tag & object prefix
      */
-    protected $_toTable  = TABLE_PREFIX . 'tags_objects';
-    protected $_toPrefix = 'tags_objects_';
+    protected $_tableObject  = TABLE_PREFIX . 'tags_objects';
+    protected $_objectPrefix = 'tags_objects_';
 
     private static $__instance = null;
-
-    public function getTags($objectType = "", $itemId = "")
-    {
-        if (empty($objectType) || empty($itemId)) {
-            return array();
-        }
-
-        $sql = "SELECT `t`.* FROM `" . $this->_tableName . "` `t`" .
-        " RIGHT JOIN `" . $this->_toTable . "` `to`" .
-        " ON `to`.`" . $this->_toPrefix . $this->_primaryKey . "` = `t`.`" . $this->_primaryKey . "`" .
-        " WHERE `to`.`" . $this->_toPrefix . "item_id` = " . intval($itemId) .
-        " AND `to`.`" . $this->_toPrefix . "object_type` = " . $this->doQuote($objectType);
-
-        $result = $this->query($sql);
-
-        $tags = array();
-        foreach ($result as $data) {
-            $item                 = $this->parseEntity($data);
-            $tags[$item->getId()] = $item;
-        }
-
-        return $tags;
-    }
 
     public function getByObject($objectType = "", $itemId = "")
     {
@@ -50,11 +27,11 @@ class VSTag extends VSModelBackend
             return array();
         }
 
-        $sql = "SELECT t.* FROM `" . $this->_tableName . "` `t`" .
-        " RIGHT JOIN `" . $this->_toTable . "` `to`" .
-        " ON `to`.`" . $this->_toPrefix . $this->_primaryKey . "` = `t`.`" . $this->_primaryKey . "`" .
-        " WHERE `to`.`" . $this->_toPrefix . "item_id` = " . intval($itemId) .
-        " AND `to`.`" . $this->_toPrefix . "object_type` = " . $this->doQuote($objectType);
+        $sql = "SELECT t.* FROM " . $this->_tableName . " t" .
+        " RIGHT JOIN " . $this->_tableObject . " o" .
+        " ON o." . $this->_objectPrefix . $this->_primaryKey . " = t." . $this->_primaryKey . "" .
+        " WHERE o." . $this->_objectPrefix . "item_id = " . intval($itemId) .
+        " AND o." . $this->_objectPrefix . "object_type = " . $this->doQuote($objectType);
 
         $data = $this->query($sql);
         $tags = $this->parseEntities($data);
@@ -65,19 +42,37 @@ class VSTag extends VSModelBackend
     /**
      * Get most used tags.
      * @return array - Most used tags.
-     * @author BabyWolf (Tony Nguyen)
      */
-    public function getPopular()
+    public function getPopular($limit = 10)
     {
-        $sql = "SELECT `t`.`" . $this->_fieldPrefix . "name`, count(`to`.`" . $this->_toPrefix . "item_id`) as num_used FROM `" . $this->_tableName . "` `t`" .
-        " RIGHT JOIN `" . $this->_toTable . "` `to` ON `to`.`" . $this->_toPrefix . $this->_primaryKey . "` = `t`.`" . $this->_primaryKey . "`" .
-        " GROUP BY `to`.`" . $this->_toPrefix . $this->_primaryKey . "` ORDER BY num_used DESC LIMIT 0, 10";
+        if(empty($limit)) $limit = VSSetting::s('tag_popular_default_limit',10);
 
-        $result = $this->query($sql);
+        $sql = "SELECT t.*, count(o." . $this->_objectPrefix . "item_id) as quantity FROM " . $this->_tableName . " t" .
+        " RIGHT JOIN " . $this->_tableObject . " o ON o." . $this->_objectPrefix . $this->_primaryKey . " = t." . $this->_primaryKey . "" .
+        " GROUP BY o." . $this->_objectPrefix . $this->_primaryKey . " ORDER BY t.".$this->_fieldPrefix."name DESC LIMIT 0,".intval($limit);
 
+        $data = $this->query($sql);
         $tags = array();
-        foreach ($result as $tag) {
-            $tags[] = $tag[$this->_fieldPrefix . 'name'];
+        $maxQuantity = 0;
+        $minQuantity = 1000000;
+        foreach($data as $row) {
+            $tag = clone $this->_entity->init($row);
+            $tags[$tag->getId()] = $tag;
+
+            if($tag->quantity() < $minQuantity) $minQuantity = $tag->quantity();
+            if($tag->quantity() > $maxQuantity) $maxQuantity = $tag->quantity();
+        }
+
+        $this->_items += $tags;
+
+        $numberOfRange = 5;
+        $quantityRange = $maxQuantity - $minQuantity;
+        $sizeVolume = floor($quantityRange/$numberOfRange);
+        if($sizeVolume < $numberOfRange) $sizeVolume = 1;
+
+        foreach($tags as $tag) {
+            $size = floor(($tag->quantity()-$minQuantity+1)/$sizeVolume);
+            $tag->setSize($size);
         }
 
         return $tags;
