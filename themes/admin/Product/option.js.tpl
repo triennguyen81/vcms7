@@ -1,4 +1,3 @@
-<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/jQueryUI/jquery-ui.min.js"></script>
 {% include 'Product/bundle.option.item.sort.js.tpl' %}
 {% include 'Product/bundle.option.sort.js.tpl' %}
 <script type="text/javascript">
