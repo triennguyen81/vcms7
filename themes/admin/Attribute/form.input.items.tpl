@@ -24,7 +24,7 @@
 		{% endif %}
 
 		{% if types[attr.getType] == 'rte' %}
-			<textarea data-id="{{ attr.getId }}" class="attribute-autosave form-control vcms-rte">{{ attributeValues[attr.getId] }}</textarea>
+			<textarea id="rte-{{ attr.getId }}" data-id="{{ attr.getId }}" class="attribute-autosave form-control attribute-rte vcms-rte">{{ attributeValues[attr.getId] }}</textarea>
 		{% endif %}
 
 		{% if types[attr.getType] == 'boolean' %}

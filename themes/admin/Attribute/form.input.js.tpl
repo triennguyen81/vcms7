@@ -34,5 +34,12 @@ $('.attribute-autosave').change(function(){
         notie.alert(3, "Request failed: " + textStatus,3 );
     });
 });
+
+function rteChange(editor) {
+    content = editor.getContent();
+    var $textArea = $('#'+editor.id);
+    $textArea.val(content);
+    $textArea.change();
+}
 {% endif %}
 </script>
