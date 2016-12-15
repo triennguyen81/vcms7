@@ -45,7 +45,7 @@ class VSTag extends VSModelBackend
      */
     public function getPopular($limit = 0)
     {
-        if(empty($limit)) $limit = VSSetting::s('tag_popular_default_limit',10);
+        if(empty($limit)) $limit = VSSetting::s('tag_popular_default_limit',20);
 
         $sql = "SELECT t.*, count(o." . $this->_objectPrefix . "item_id) as quantity FROM " . $this->_tableName . " t" .
         " RIGHT JOIN " . $this->_tableObject . " o ON o." . $this->_objectPrefix . $this->_primaryKey . " = t." . $this->_primaryKey . "" .
@@ -65,13 +65,15 @@ class VSTag extends VSModelBackend
 
         $this->_items += $tags;
 
-        $numberOfRange = 5;
+        $numberOfRange = intval(VSSetting::s('tag_cloud_range_number',5));
         $quantityRange = $maxQuantity - $minQuantity;
-        $sizeVolume = floor($quantityRange/$numberOfRange);
-        if($sizeVolume < $numberOfRange) $sizeVolume = 1;
+        $sizeVolume = ceil($quantityRange/$numberOfRange);
+        if($quantityRange < $numberOfRange) $sizeVolume = 1;
 
         foreach($tags as $tag) {
-            $size = floor(($tag->quantity()-$minQuantity+1)/$sizeVolume);
+            $size = ceil(($tag->quantity()-$minQuantity)/$sizeVolume);
+            if(empty($size)) $size = 1;
+            
             $tag->setSize($size);
         }
 
