@@ -264,16 +264,22 @@ class VSModel
      */
     public function parseEntity($data = array(), $fieldPrefix = "")
     {
-        // Reset entity
-        $this->_entity->setId(null);
-        $item = clone $this->_entity->init($data, $fieldPrefix);
+        if(isset($this->_items[$data[$this->_fieldPrefix.'id']])) {
+            $item = $this->_items[$data[$this->_fieldPrefix.'id']];
+        }
+        else {
+            // Reset entity
+            $this->_entity->setId(null);
+            $item = clone $this->_entity->init($data, $fieldPrefix);
+            $this->_items[$item->getId()] = $item;
+        }
 
         if ($this->_entityHasParents) {
             $categoryModel = VSModel::getInstance()->load('Category');
             $item->addParents($categoryModel->getByItem($this, $item->getId()));
         }
 
-        return $this->_items[$item->getId()] = $item;
+        return $item;
     }
 
     /**
