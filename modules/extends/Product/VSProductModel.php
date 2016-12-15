@@ -228,9 +228,12 @@ class VSProductModel extends VSModelBackend
      * @param  integer $ignoreId - Product id ignore checking, use for edit.
      * @return boolean
      */
-    public function hasSKU($sku = "", $ignoreId = 0) {
+    public function hasSKU($sku = "", $ignoreId = 0)
+    {
         // Consider empty sku always existed
-        if(empty($sku)) return true;
+        if (empty($sku)) {
+            return true;
+        }
 
         $condition = $this->_fieldPrefix . "sku=" . $this->doQuote($sku);
 
@@ -241,7 +244,9 @@ class VSProductModel extends VSModelBackend
 
         $count = $this->count($condition);
 
-        if($count > 0) return true;
+        if ($count > 0) {
+            return true;
+        }
 
         return false;
     }
@@ -252,8 +257,7 @@ class VSProductModel extends VSModelBackend
             throw new VSException("Mã sản phẩm rỗng", 'product_sku_empty');
         }
 
-
-        if ($this->hasSKU($sku,$ignoreId)) {
+        if ($this->hasSKU($sku, $ignoreId)) {
             return $sku . "-1";
         }
 
@@ -284,7 +288,7 @@ class VSProductModel extends VSModelBackend
         }
 
         $data['sku'] = $this->__validateSku($data['sku']);
-        $productId                         = parent::add($data);
+        $productId   = parent::add($data);
 
         // Product option processing
         $this->__addOptions($productId, $data);
@@ -580,9 +584,9 @@ class VSProductModel extends VSModelBackend
         $condition   = array();
         $condition[] = "p." . $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
-        if(isset($dataFilter['search']) && !empty($dataFilter['search'])) {
-            $condition[] = "MATCH(p.".$this->_fieldPrefix."title,p.".$this->_fieldPrefix."sku) ".
-                "AGAINST(".$this->doQuote($dataFilter['search'])." IN NATURAL LANGUAGE MODE)";
+        if (isset($dataFilter['search']) && !empty($dataFilter['search'])) {
+            $condition[] = "MATCH(p." . $this->_fieldPrefix . "title,p." . $this->_fieldPrefix . "sku) " .
+            "AGAINST(" . $this->doQuote($dataFilter['search']) . " IN NATURAL LANGUAGE MODE)";
         }
 
         // Virtual filter
@@ -599,21 +603,21 @@ class VSProductModel extends VSModelBackend
             $condition[] = "p." . $this->_primaryKey . " NOT IN(" . VSString::implode(",", $dataFilter['ignore_ids']) . ")";
         }
         // Min price
-        if(isset($dataFilter['min_price']) && !empty($dataFilter['min_price'])) {
-            $condition[] = "p.".$this->_fieldPrefix."price >= ".$this->doQuote($dataFilter['min_price']);
+        if (isset($dataFilter['min_price']) && !empty($dataFilter['min_price'])) {
+            $condition[] = "p." . $this->_fieldPrefix . "price >= " . $this->doQuote($dataFilter['min_price']);
         }
         // Min quantity
-        if(isset($dataFilter['min_quantity']) && !empty($dataFilter['min_quantity'])) {
-            $condition[] = "p.".$this->_fieldPrefix."quantity >= ".$this->doQuote($dataFilter['min_quantity']);
+        if (isset($dataFilter['min_quantity']) && !empty($dataFilter['min_quantity'])) {
+            $condition[] = "p." . $this->_fieldPrefix . "quantity >= " . $this->doQuote($dataFilter['min_quantity']);
         }
         // Category filter
         $joinSql = "";
-        if(isset($dataFilter['categories']) && !empty($dataFilter['categories'])) {
+        if (isset($dataFilter['categories']) && !empty($dataFilter['categories'])) {
             $categoryIds = VSArray::removeEmpty($dataFilter['categories']);
-            if(!empty($categoryIds)) {
-                $joinSql .= "LEFT JOIN ".$this->_tableCategoryObject." co ".
-                    "ON co.".$this->_categoryObjectPrefix."item_id=p.".$this->_primaryKey;
-                $condition[] = "co.".$this->_categoryObjectPrefix."categories_id IN (".VSString::implode(",",$categoryIds).")";
+            if (!empty($categoryIds)) {
+                $joinSql .= "LEFT JOIN " . $this->_tableCategoryObject . " co " .
+                "ON co." . $this->_categoryObjectPrefix . "item_id=p." . $this->_primaryKey;
+                $condition[] = "co." . $this->_categoryObjectPrefix . "categories_id IN (" . VSString::implode(",", $categoryIds) . ")";
             }
         }
 
@@ -633,7 +637,7 @@ class VSProductModel extends VSModelBackend
             }
         }
 
-        $sql .= $joinSql." WHERE " . VSString::implode(" AND ", $condition) . " ORDER BY " . $order;
+        $sql .= $joinSql . " WHERE " . VSString::implode(" AND ", $condition) . " ORDER BY " . $order;
         if (empty($dataFilter['limit'])) {
             $pageSize = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
         } else {

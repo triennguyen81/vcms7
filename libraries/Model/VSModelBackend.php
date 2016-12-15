@@ -161,6 +161,7 @@ class VSModelBackend extends VSModel
         $oldItem = $this->getItem($itemId);
         $data[$this->_primaryKey] = $itemId; // Make sure id is exactly when get entity below
         // Create entity with new data
+        unset($this->_items[$itemId]);
         $item    = $this->parseEntity($data, $this->_fieldPrefix);
 
         $this->start();
