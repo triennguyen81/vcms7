@@ -843,15 +843,15 @@ class VSPathModel extends VSPath
             );
         }
 
-        $data[$this->_fieldPrefix . 'languages_id'] = $this->_language->getId();
+        $data['languages_id'] = $this->_language->getId();
 
         // Identify item slug field if this field value not passed
-        $itemSlug                                = VSString::getLast($data[$this->_fieldPrefix . 'alias']);
-        $data[$this->_fieldPrefix . 'item_slug'] = $itemSlug;
+        $itemSlug                                = VSString::getLast($data['alias']);
+        $data['item_slug'] = $itemSlug;
         // Get duplicated count for item slug
         $duplicatedCount                                = $this->_getDuplicatedCount($itemSlug);
-        $data[$this->_fieldPrefix . 'duplicated_count'] = $duplicatedCount + 1;
-        $data[$this->_fieldPrefix . 'redirect']         = self::NON_REDIRECT;
+        $data['duplicated_count'] = $duplicatedCount + 1;
+        $data['redirect']         = self::NON_REDIRECT;
 
         parent::add($data);
     }
