@@ -1,4 +1,17 @@
 {% extends 'layout.tpl' %}
+{% block custom_css %}
+<style type="text/css">
+.user-info dt, .user-info dd {
+    float: left;
+}
+.user-info dt {
+    width: 80px;
+    font-weight: normal;
+    font-style:italic;
+    clear: both;
+}
+</style>
+{% endblock %}
 {% block header %}{% lang order_index_header = "Quản lý đơn hàng" %} {% endblock %}
 {% block body %}
 <div class="col-md-12">
@@ -9,51 +22,62 @@
             </div>
             <div class="box-body">
                 <div class="table-responsive">
-                    <table class="table">
-                        <tr>
-                            <th>#</th>
-                            <th>{% lang order_user = "Người đặt" %}</th>
-                            <th>{% lang global_email = "Email" %}</th>
-                            <th>{% lang global_phone = "Số điện thoại" %}</th>
-                            <th>
-                                <a title="{% lang order_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=created_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                    {% lang order_date = "Ngày đặt hàng" %}
-                                </a>
-                            </th>
-                            <th style="width: 150px;">
-                                <a title="{% lang article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=status{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                    {% lang global_status = "Trạng thái" %}
-                                </a>
-                            </th>
-                            <th>{% lang order_action = "Tác vụ" %}</th>
-                        </tr>
-                        {% set orderStatuses = constant("VSOrderStatus::STATUS") %}
-                        {% for orderId,order in orders %}
-                        <tr>
-                            <td>{{ order.getId }}</td>
-                            <td>{{ order.getName }}</td>
-                            <td>{{ order.getEmail }}</td>
-                            <td>{{ order.getPhone }}</td>
-                            <td>{{ order.getCreatedAt|date('d/m/Y') }}</td>
-                            <td>
-                                <select data-id="{{ order.getId }}" class="order-status form-control">
-                                    {% for value,status in orderStatuses %}
-                                    <option value="{{ value }}"{% if order.getStatus == value %} selected{% endif %}{% if value < constant('VSOrderStatus::DELIVERY') or order.getStatus == constant('VSOrderStatus::CHECKING_OUT') %} disabled{% endif %}>{{ LANG.t('order_status_'~value,status) }}</option>
-                                    {% endfor %}
-                                </select>
-                            </td>
-                            <td>
-                                <button type="button" class="btn btn-warning" title="{% lang order_view_detail = "Xem chi tiết đơn hàng" %}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}detail/{{ order.getId }}" data-title="{% lang order_title = "Đơn đặt hàng" %} #{{ order.getId }}" data-width="1000">
-                                    <i class="fa fa-shopping-cart"></i>
-                                </button>
-                                {% if order.getStatus==constant("VSOrderStatus::PENDING_UNPAID") %}
-                                <button type="button" class="btn btn-info" title="{% lang order_query = "Quá trình thanh toán chưa hoàn tất, bạn cần kiểm tra lại tình trạng từ cổng thanh toán" %}">
-                                    <i class="fa fa-exclamation"></i>
-                                </button>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% endfor %}
+                    <table class="table table-hover table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>{% lang order_code = "Mã đơn hàng" %}</th>
+                                <th style="width: 300px;">{% lang order_user = "Người đặt" %}</th>
+                                <th>{% lang order_address = "Địa chỉ" %}</th>
+                                <td>{% lang order_total = "Tổng cộng" %}</th>
+                                <th>
+                                    <a title="{% lang order_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=created_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                        {% lang order_date = "Ngày đặt hàng" %}
+                                    </a>
+                                </th>
+                                <th style="width: 150px;">
+                                    <a title="{% lang article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=status{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                        {% lang global_status = "Trạng thái" %}
+                                    </a>
+                                </th>
+                                <th>{% lang order_action = "Tác vụ" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set orderStatuses = constant("VSOrderStatus::STATUS") %}
+                            {% for orderId,order in orders %}
+                            <tr>
+                                <td>{{ order.getId }}</td>
+                                <td>{{ order.getCode }}</td>
+                                <td><dl class="user-info">
+                                        <dt>{% lang order_user_name = "Tên" %}</dt><dd>: {{ order.getName }}</dd>
+                                        <dt>Email</dt><dd>: {{ order.getEmail }}</dd>
+                                        <dt>{% lang order_phone = "Điện thoại" %}</dt><dd>: {{ order.getPhone }}</dd>
+                                    </dl>
+                                </td>
+                                <td>{{ order.getAddress }}</td>
+                                <td style="text-align: right;">{{ order.getTotal|number_format }} đ</td>
+                                <td>{{ order.getCreatedAt|date('d/m/Y') }}</td>
+                                <td>
+                                    <select data-id="{{ order.getId }}" class="order-status form-control">
+                                        {% for value,status in orderStatuses %}
+                                        <option value="{{ value }}"{% if order.getStatus == value %} selected{% endif %}{% if value < constant('VSOrderStatus::DELIVERY') or order.getStatus == constant('VSOrderStatus::CHECKING_OUT') %} disabled{% endif %}>{{ LANG.t('order_status_'~value,status) }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-warning" title="{% lang order_view_detail = "Xem chi tiết đơn hàng" %}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}detail/{{ order.getId }}" data-title="{% lang order_title = "Đơn đặt hàng" %} #{{ order.getCode }}" data-width="1000">
+                                        <i class="fa fa-shopping-cart"></i>
+                                    </button>
+                                    {% if order.getStatus==constant("VSOrderStatus::PENDING_UNPAID") %}
+                                    <button type="button" class="btn btn-info" title="{% lang order_query = "Quá trình thanh toán chưa hoàn tất, bạn cần kiểm tra lại tình trạng từ cổng thanh toán" %}">
+                                        <i class="fa fa-exclamation"></i>
+                                    </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
                     </table>
                 </div><!-- .table-responsive -->
             </div><!-- .box-body -->

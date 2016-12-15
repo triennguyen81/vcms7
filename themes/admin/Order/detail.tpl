@@ -2,7 +2,8 @@
 /*.user-info {
 	margin-bottom: 20px;
 }*/
-.user-info h5 {
+.user-info h5,
+.more-info h5 {
 	padding: 5px;
 }
 .user-info dt {
@@ -33,32 +34,34 @@
 			<span class="label label-info">{{ order.paymentType }}</span>
 		</div>
 	</div>
-	<div class="user-info col-md-4">
-		<h5 class="bg-aqua-active">Người đặt hàng</h5>
-		<dl class="dl-horizontal">
-			<dt>Họ tên:</dt><dd>{{ order.getName }}</dd>
-			<dt>Email:</dt><dd>{{ order.getEmail }}</dd>
-			<dt>Điện thoại:</dt><dd>{{ order.getPhone }}</dd>
-			<dt>Địa chỉ:</dt><dd>{{ order.getAddress }}</dd>
-		</dl>
-	</div>
-	<div class="user-info col-md-4">
-		<h5 class="bg-aqua-active">Người nhận hàng</h5>
-		<dl class="dl-horizontal">
-			<dt>Họ tên:</dt><dd>{{ order.getReceiverName }}</dd>
-			<dt>Email:</dt><dd>{{ order.getReceiverEmail }}</dd>
-			<dt>Điện thoại:</dt><dd>{{ order.getReceiverPhone }}</dd>
-			<dt>Địa chỉ:</dt><dd>{{ order.getReceiverAddress }}</dd>
-		</dl>
-	</div>
-	<div class="user-info col-md-4">
-		<h5 class="bg-aqua-active">Thông tin thanh toán</h5>
-		<dl class="dl-horizontal">
-			<dt>Họ tên:</dt><dd>{{ order.getBillingName }}</dd>
-			<dt>Email:</dt><dd>{{ order.getBillingEmail }}</dd>
-			<dt>Điện thoại:</dt><dd>{{ order.getBillingPhone }}</dd>
-			<dt>Địa chỉ:</dt><dd>{{ order.getBillingAddress }}</dd>
-		</dl>
+	<div class="row">
+		<div class="user-info col-md-4">
+			<h5 class="bg-aqua-active">Người đặt hàng</h5>
+			<dl class="dl-horizontal">
+				<dt>Họ tên:</dt><dd>{{ order.getName }}</dd>
+				<dt>Email:</dt><dd>{{ order.getEmail }}</dd>
+				<dt>Điện thoại:</dt><dd>{{ order.getPhone }}</dd>
+				<dt>Địa chỉ:</dt><dd>{{ order.getAddress }}</dd>
+			</dl>
+		</div>
+		<div class="user-info col-md-4">
+			<h5 class="bg-aqua-active">Người nhận hàng</h5>
+			<dl class="dl-horizontal">
+				<dt>Họ tên:</dt><dd>{{ order.getReceiverName }}</dd>
+				<dt>Email:</dt><dd>{{ order.getReceiverEmail }}</dd>
+				<dt>Điện thoại:</dt><dd>{{ order.getReceiverPhone }}</dd>
+				<dt>Địa chỉ:</dt><dd>{{ order.getReceiverAddress }}</dd>
+			</dl>
+		</div>
+		<div class="user-info col-md-4">
+			<h5 class="bg-aqua-active">Thông tin thanh toán</h5>
+			<dl class="dl-horizontal">
+				<dt>Họ tên:</dt><dd>{{ order.getBillingName }}</dd>
+				<dt>Email:</dt><dd>{{ order.getBillingEmail }}</dd>
+				<dt>Điện thoại:</dt><dd>{{ order.getBillingPhone }}</dd>
+				<dt>Địa chỉ:</dt><dd>{{ order.getBillingAddress }}</dd>
+			</dl>
+		</div>
 	</div>
 	<table class="table table-bordered">
 		<thead>
@@ -104,4 +107,13 @@
 			</tr>
 		</tfoot>
 	</table>
+	<div class="row">
+		<div class="col-md-12 more-info">
+			<h5 class="bg-green">Thông tin thêm</h5>
+			<dl class="dl-horizontal">
+				<dt>{% lang order_need_invoice = "Yêu cầu xuất hoá đơn" %}:</dt><dd>{% if order.getNeedInvoice==1 %}{% lang global_yes = "Có" %}{% else%}{% lang global_no = "Không" %}{% endif %}</dd>
+				{% if order.getNote is not empty %}<dt>{% lang order_content = "Nội dung" %}:</dt><dd>{{ order.getNote }}</dd>{% endif %}
+			</dl>
+		</div>
+	</div>
 </div><!-- .table-responsive -->

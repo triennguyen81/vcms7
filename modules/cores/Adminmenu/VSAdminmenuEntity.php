@@ -1,6 +1,11 @@
 <?php
 /**
- * Class VSAdminMenuEntity
+ * Class VSAdminmenuEntity
+ * @category Module
+ * @package Adminmenu
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSAdminmenuEntity extends VSEntity {
@@ -10,7 +15,6 @@ class VSAdminmenuEntity extends VSEntity {
 
     protected $_parentId;
     protected $_title;
-    protected $_path;
 
     private static $__instance = null;
 
@@ -44,6 +48,11 @@ class VSAdminmenuEntity extends VSEntity {
         return $this->__lang->removeItem('adminmenu_item_'.$this->getId());
     }
 
+    /**
+     * Check if menu has children.
+     * @return boolean [description]
+     * @author BabyWolf (Tony Nguyen)
+     */
     public function hasChild() {
         if(empty($this->__children)) return false;
         return true;
@@ -75,14 +84,18 @@ class VSAdminmenuEntity extends VSEntity {
             );
         }
 
-        $this->__lang->set('adminmenu_item_'.$this->getId(),$title);
+        $this->__lang->set('adminmenu_item_'.$this->getId(), $title);
         $this->_title = $title;
 
         return true;
     }
 
+    /**
+     * Just make sure path is lower case string.
+     * @param  string $path
+     */
     public function setPath($path = "") {
-        $this->_path = strtolower($path);
+        parent::setPath(VSString::toLower($path));
     }
 
     public function getTitle($shiftChar='') {

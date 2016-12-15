@@ -37,9 +37,9 @@ class VSCoinPublicModel extends VSModelBackend {
          if($this->hasAccount($user)) return;
 
          $data = array(
-             $this->_fieldPrefix.'user_id' => $user->getId(),
-             $this->_fieldPrefix.'status' => 1,
-             $this->_fieldPrefix.'amount' => 0
+             'user_id' => $user->getId(),
+             'status' => 1,
+             'amount' => 0
          );
 
          $accountId = parent::add($data);

@@ -228,7 +228,7 @@ class VSModelBackend extends VSModel
     public function updateField($itemId = 0, $field = '', $value = '')
     {
         $item = $this->getItem($itemId);
-        $data = array($field => $value);
+        $data = array($this->_fieldPrefix.$field => $value);
         $item->init($data);
 
         $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));

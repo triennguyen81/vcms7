@@ -92,7 +92,7 @@
                     <label>&nbsp;</label>
                     <select{% if product.getId %} disabled{% endif %} id="has-weight" name="has_weight" class="form-control">
                         <option value="1">{% lang product_has_weight = "Sản phẩm có khối lượng" %}</option>
-                        <option value="0"{% if not hasWeight %} selected{% endif%}>{% lang product_no_weight = "Sản phẩm không khối lượng" %}</option>
+                        {% if SETTING.s('product_type_'~constant("VSProductType::VIRTUAL"),0)==1 %}<option value="0"{% if not hasWeight %} selected{% endif%}>{% lang product_no_weight = "Sản phẩm không khối lượng" %}</option>{% endif %}
                     </select>
                 </div>
                 <div class="form-group col-md-6">

@@ -80,6 +80,9 @@ class VSPromotionPublicModel extends VSModelPublic {
         $elements = array();
 
         $elements['order'] = $this->_fieldPrefix . 'created_at DESC';
+        $elements['where'] = array(
+            $this->_fieldPrefix."status" => 1
+        );
 
         $data     = $this->getPaging($elements);
 

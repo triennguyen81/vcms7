@@ -25,6 +25,12 @@ class VSModel
     protected $_tableName = "";
 
     /**
+     * Table field prefix.
+     * @var string
+     */
+    protected $_fieldPrefix = "";
+
+    /**
      * Primary key field of schema.
      * @var string
      */
@@ -338,7 +344,8 @@ class VSModel
         $select = VSString::removeFirst(VSString::getFirst($sql, "FROM "), " ");
         $altSql = VSString::replace($sql, $select, "COUNT(*) as numrows ");
         $altSql = VSString::removeLast($altSql, " ORDER BY");
-
+        $altSql = VSString::removeLast($altSql," GROUP BY");
+        
         $this->_totalRows = current($this->query($altSql))['numrows'];
         if ($startRow > $this->_totalRows) {
             $startRow = $this->_totalRows - $pageSize;

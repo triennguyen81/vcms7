@@ -627,7 +627,7 @@ class VSProductPublicModel extends VSModelPublic
     {
         $filters = array(
             'visibility' => array(VSProductVisibility::SEARCH, VSProductVisibility::CATALOG_SEARCH),
-            'order'      => $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC',
+            // 'order'      => $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC',
             'status'     => 1,
             'lang'       => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
         );

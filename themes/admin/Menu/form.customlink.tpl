@@ -18,7 +18,7 @@
                 <div class="form-group">
                     <label for="menus_custom_links_url" class="col-sm-2 control-label">{{ LANG.t('menus_url',"Link") }}</label>
                     <div class="col-sm-10">
-                        <input type="text" class="form-control" id="menus_custom_links_url" name="custom_links_url" placeholder="{{ LANG.t('menus_url_placeholder',"http://") }}">
+                        <input type="text" class="form-control" id="menus_custom_links_url" name="url" placeholder="{{ LANG.t('menus_url_placeholder',"http://") }}">
                     </div>
                 </div>
             </div>

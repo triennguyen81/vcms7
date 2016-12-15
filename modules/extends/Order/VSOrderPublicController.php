@@ -45,6 +45,10 @@ class VSOrderPublicController extends VSControllerPublic
         $this->modelUser     = VSModel::getInstance()->load('User');
     }
 
+    public function info() {
+        VSRedirect::to('order');
+    }
+
     /**
      * Detail action.
      */
@@ -121,7 +125,6 @@ class VSOrderPublicController extends VSControllerPublic
         $products = $this->modelProduct->getByIds($cart->productIds());
         $cart->addProducts($products);
         $cart->calculateTotal();
-
         // Getting shipping
         if (!empty($receiverAddress)) {
             $shipping = $this->model->getShipping($receiverAddress);
@@ -294,6 +297,7 @@ class VSOrderPublicController extends VSControllerPublic
                 $userInfo = $this->__buildAddress($data['user']);
             }
         }
+
         // Validate receiver input info when user choose receiver province
         if(isset($data['receiver']['province']) && !empty($data['receiver']['province'])) {
             if(empty($data['receiver']['district'])) {
@@ -406,7 +410,7 @@ class VSOrderPublicController extends VSControllerPublic
         );
 
         $data   = $this->validate->run($data, $valid);
-        $errors = $this->validate->getErrors($this);
+        $errors = VSArray::merge($errors,$this->validate->getErrors($this));
 
         $userData = array();
         if (!empty($data['update_address']) && $user instanceof VSUserEntity) {
@@ -580,9 +584,6 @@ class VSOrderPublicController extends VSControllerPublic
             $mail = VSMail::getInstance();
             $mail->setTo($order->getEmail(), $order->getName());
             $mail->setTo(VSSetting::s('order_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
-            $mail->setSubject(VSSetting::s('order_email_title', 'Thông tin đặt hàng'));
-            $mail->setMessage($message);
-            $mail->send();
 
             // Send by area
             if(VSSetting::s('order_mail_area_admin',0)) {
@@ -595,12 +596,13 @@ class VSOrderPublicController extends VSControllerPublic
                     $areaEmail = VSSetting::s('order_area_email_'.$lastArea->getId(),'hcm@sapa.com.vn');
                 }
 
-                $mail = VSMail::getInstance();
                 $mail->setTo($areaEmail, 'Sapa Kitchen');
-                $mail->setSubject(VSSetting::s('order_email_title', 'Thông tin đặt hàng'));
-                $mail->setMessage($message);
-                $mail->send();
             }
+
+            $mail->setSubject(VSSetting::s('order_email_title', 'Thông tin đặt hàng'));
+            $mail->setMessage($message);
+            $mail->send();
+            
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }

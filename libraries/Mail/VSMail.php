@@ -1,10 +1,12 @@
 <?php
 /**
  * Class VSMail
- * @version   1.5
- * @link      http://github.com/eoghanobrien/php-simple-mail
+ * @category Library
+ * @package Mail
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
-
 require_once VS_VENDOR_PATH . 'PHPMailer' . DS . 'PHPMailerAutoload' . PHP_EXT;
 
 class VSMail// implements VSInterfaceLibrary
@@ -477,6 +479,7 @@ class VSMail// implements VSInterfaceLibrary
         }
 
         $mail = new PHPMailer();
+        $mail->CharSet = "utf-8";
         $mail->isSMTP(); // Set mailer to use SMTP
         $mail->Host       = VSSetting::s('global_public_email_host', 'smtp.gmail.com'); // Specify main and backup SMTP servers
         $mail->SMTPAuth   = true; // Enable SMTP authentication

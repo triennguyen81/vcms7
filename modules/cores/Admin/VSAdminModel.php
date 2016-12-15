@@ -68,7 +68,7 @@ class VSAdminModel extends VSAdmin
 
     public function login($email, $password)
     {
-        //Root login
+        // Root login
         if (VSAuth::getInstance()->checkRoot($email, $password)) {
             $this->__createSession();
             return true;
@@ -178,7 +178,9 @@ class VSAdminModel extends VSAdmin
      */
     public function getByEmail($email = "", $status = '')
     {
-        if(empty($email)) return false;
+        if (empty($email)) {
+            return false;
+        }
 
         $where = array($this->_fieldPrefix . 'email' => $email);
         if ($status != '') {
@@ -206,11 +208,18 @@ class VSAdminModel extends VSAdmin
     public function existEmail($email = "", $ignoreId = 0, $status = '')
     {
         // Make empty email is existed.
-        if(empty($email)) return true;
+        if (empty($email)) {
+            return true;
+        }
 
-        $where = $this->_fieldPrefix."email=" .$this->doQuote($email);
-        if(!empty($ignoreId)) $where .= " AND ".$this->_primaryKey."<>". intval($ignoreId);
-        if ($status != '') $where .= " AND " . $this->_fieldPrefix."status=".intval($status);
+        $where = $this->_fieldPrefix . "email=" . $this->doQuote($email);
+        if (!empty($ignoreId)) {
+            $where .= " AND " . $this->_primaryKey . "<>" . intval($ignoreId);
+        }
+
+        if ($status != '') {
+            $where .= " AND " . $this->_fieldPrefix . "status=" . intval($status);
+        }
 
         $result = $this->count($where);
 
@@ -235,6 +244,8 @@ class VSAdminModel extends VSAdmin
         // Starting transaction
         $this->start();
         parent::setNoCommit();
+        // Encrypt password
+        $data['password'] = VSPassword::hash($data['password']);
         $adminId = parent::add($data);
 
         if (!VSModule::checkInstall('Permission')) {
@@ -379,25 +390,20 @@ class VSAdminModel extends VSAdmin
     public function edit($id = 0, $data = array())
     {
         $id = intval($id);
-        if ($this->checkExist($data['email'], $id)) {
+        if ($this->existEmail($data['email'], $id)) {
             throw new VSException("Địa chỉ email mà bạn thay đổi trùng với một Admin khác đã tồn tại", 'admin_update_duplicate_email');
         }
 
         $item = $this->getAdmin($id);
         if (!empty($data['password'])) {
             $data['password'] = VSPassword::hash($data['password']);
-        } else {
-            unset($data['password']);
-        }
-        $item = $this->_entity->init($data);
-        // Starting transaction
-        $this->start();
-        $result = $this->update($item->getMappingData(), array($this->_primaryKey => $item->getId()));
-        if ($result === false) {
-            $this->back();
-            throw new VSException("Có lỗi xảy ra trong quá trình cập nhật dữ liệu Admin", 'admin_update_error');
         }
 
+        // Starting transaction
+        $this->start();
+        parent::setNoCommit();
+        parent::edit($id,$data);
+        
         if (!VSModule::checkInstall('Permission')) {
             $this->end();
             return true;
@@ -414,19 +420,19 @@ class VSAdminModel extends VSAdmin
 
     public function changePassword($data = array())
     {
-        if(empty($data['email'])) {
-            throw new VSException("Không xác định được email để phụ hồi mật khẩu","admin_change_password_email_empty");
+        if (empty($data['email'])) {
+            throw new VSException("Không xác định được email để phụ hồi mật khẩu", "admin_change_password_email_empty");
         }
 
         $admin = $this->getByEmail($data['email']);
-        if($admin === false) {
-            throw new VSException("Không tìm thấy tài khoản với email được cung cấp","admin_account_not_exist");
+        if ($admin === false) {
+            throw new VSException("Không tìm thấy tài khoản với email được cung cấp", "admin_account_not_exist");
         }
 
         $this->start();
         parent::setNoCommit();
-        parent::edit($admin->getId(),array(
-            'password' => VSPassword::hash($data['password'])
+        parent::edit($admin->getId(), array(
+            'password' => VSPassword::hash($data['password']),
         ));
 
         $modelPasswordReset = VSModel::getInstance()->load($this, 'VSPasswordResetModel');
