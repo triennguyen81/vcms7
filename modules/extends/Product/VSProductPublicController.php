@@ -37,11 +37,6 @@ class VSProductPublicController extends VSControllerPublic
         $this->modelFile     = VSFile::getInstance();
 
         $this->modelCategory->setDataSetting(VSSetting::s('product_category_data', 1));
-
-        if(VSSetting::s($this->request->vs(0).'_show_module_breadcrumb',1)) {
-            $link = (!$this->request->vs(1) || $this->request->vs(1) == 'index') ? '' : $this->request->vs(0);
-            $this->view->addNav($this->lang->t($this->request->vs(0) . "_nav", ucfirst($this->request->vs(0))), $link);
-        }
     }
 
     /**
