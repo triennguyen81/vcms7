@@ -43,7 +43,7 @@ class VSTag extends VSModelBackend
      * Get most used tags.
      * @return array - Most used tags.
      */
-    public function getPopular($limit = 10)
+    public function getPopular($limit = 0)
     {
         if(empty($limit)) $limit = VSSetting::s('tag_popular_default_limit',10);
 
