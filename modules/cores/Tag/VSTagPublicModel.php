@@ -15,6 +15,40 @@ class VSTagPublicModel extends VSTag
     protected $_fieldPrefix    = 'tags_';
 
     /**
+     * Get tags with filters.
+     * @param  array  $filters
+     * @return array - List of VSTagEntity
+     */
+    public function getAll($filters = array()) {
+        $sql = "SELECT * FROM ".$this->_tableName;
+
+        // Assign sort
+        $sort = array();
+        if (!empty($filters['sort'])) {
+            $sort = $filters['sort'];
+            unset($filters['sort']);
+        }
+
+        $limit = VSSetting::s('tag_public_default_limit',20);
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+            unset($filters['limit']);
+        }
+
+        // Ordering
+        if (empty($sort)) {
+            $sql .= " ORDER BY " . $this->_fieldPrefix . "name";
+        } else {
+            $sql .= " " . $this->__buildSortQuery($sort);
+        }
+
+        $data = $this->getPagingByCustomSQL($sql, $limit);
+        $tags = $this->parseEntities($data);
+
+        return $tags;
+    }
+
+    /**
      * Check if slug is existed.
      * @param  string  $slug     - Slug to check. Slug must be unique.
      * @param  integer $ignoreId - Id to ignore checking. Usually used for edit item.

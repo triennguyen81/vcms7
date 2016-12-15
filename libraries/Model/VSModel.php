@@ -112,6 +112,15 @@ class VSModel
         return $this->_pagingElements;
     }
 
+    protected function _buildSortQuery($sort = array()) {
+        $sql = "ORDER BY ";
+        foreach ($sort as $key => $order) {
+            $sql .= $this->_fieldPrefix . $key . " " . $order . ", ";
+        }
+
+        return VSString::removeLast($sql, ", ");
+    }
+
     /**
      * GetInstance
      * @return $instance
@@ -656,6 +665,15 @@ class VSModel
             unset($extra['order']);
         }
 
+        $type = defined('VS_ADMIN') ? 'admin' : 'public';
+        if(!empty($extra['pagesize'])) {
+            $pageSize = intval($extra['pagesize']);
+            unset($extra['pagesize']);
+        }
+        else {
+            $pageSize = VSSetting::s('global_'.$type.'_default_pagesize', 15);
+        }
+
         if (!empty($extra)) {
             foreach ($extra as $field => $value) {
                 if (empty($value)) {
@@ -686,12 +704,6 @@ class VSModel
             $searchSql .= " ORDER BY " . $order;
         }
 
-        $type = defined('VS_ADMIN') ? 'admin' : 'public';
-        $pageSize = empty($extra['pagesize']) ? null : intval($extra['pagesize']);
-        if (empty($pageSize)) {
-            $pageSize = VSSetting::s('global_'.$type.'_default_pagesize', 15);
-        }
-
         $currentPage = intval(VSRequest::get('page'));
         if ($currentPage < 1) {
             $currentPage = 1;
@@ -716,13 +728,7 @@ class VSModel
 
         // ddd($searchSql);
         $results = $this->query($searchSql);
-        $data    = array();
-        foreach ($results as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $data[$item->getId()]         = $item;
-        }
-
-        $this->_items += $data;
+        $data    = $this->parseEntities($results);
 
         return $data;
     }

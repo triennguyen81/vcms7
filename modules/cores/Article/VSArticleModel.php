@@ -52,8 +52,8 @@ class VSArticleModel extends VSModelBackend
 
         parent::edit($itemId, $data);
 
-        if (isset($data['tags'])) {
-            $this->__addTags($itemId, $data['tags']);
+        if (isset($data['article_tags'])) {
+            $this->__addTags($itemId, $data['article_tags']);
         }
 
         $this->__updateData($itemId, $data);
@@ -208,7 +208,7 @@ class VSArticleModel extends VSModelBackend
 
         $itemId = parent::add($data);
 
-        $this->__addTags($itemId, $data['tags']);
+        $this->__addTags($itemId, $data['article_tags']);
         $this->__addData($itemId, $data);
 
         $this->end();

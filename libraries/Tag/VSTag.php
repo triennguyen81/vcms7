@@ -44,24 +44,20 @@ class VSTag extends VSModelBackend
         return $tags;
     }
 
-    public function getTagsInput($objectType = "", $itemId = "")
+    public function getByObject($objectType = "", $itemId = "")
     {
         if (empty($objectType) || empty($itemId)) {
             return array();
         }
 
-        $sql = "SELECT `t`.`" . $this->_fieldPrefix . "name` FROM `" . $this->_tableName . "` `t`" .
+        $sql = "SELECT t.* FROM `" . $this->_tableName . "` `t`" .
         " RIGHT JOIN `" . $this->_toTable . "` `to`" .
         " ON `to`.`" . $this->_toPrefix . $this->_primaryKey . "` = `t`.`" . $this->_primaryKey . "`" .
         " WHERE `to`.`" . $this->_toPrefix . "item_id` = " . intval($itemId) .
         " AND `to`.`" . $this->_toPrefix . "object_type` = " . $this->doQuote($objectType);
 
-        $result = $this->query($sql);
-
-        $tags = array();
-        foreach ($result as $data) {
-            $tags[] = $data[$this->_fieldPrefix . 'name'];
-        }
+        $data = $this->query($sql);
+        $tags = $this->parseEntities($data);
 
         return $tags;
     }

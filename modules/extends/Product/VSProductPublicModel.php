@@ -101,7 +101,7 @@ class VSProductPublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $sql .= "ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
         } else {
-            $sql .= $this->__buildSortQuery($filters['sort']);
+            $sql .= $this->_buildSortQuery($filters['sort']);
         }
 
         $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
@@ -110,16 +110,6 @@ class VSProductPublicModel extends VSModelPublic
         $products = $this->parseEntities($data);
 
         return $products;
-    }
-
-    public function __buildSortQuery($sort = array())
-    {
-        $sql = "ORDER BY ";
-        foreach ($sort as $key => $order) {
-            $sql .= $this->_fieldPrefix . $key . " " . $order . ", ";
-        }
-
-        return VSString::removeLast($sql, ", ");
     }
 
     /**
@@ -160,7 +150,7 @@ class VSProductPublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $sql .= "ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
         } else {
-            $sql .= $this->__buildSortQuery($filters['sort']);
+            $sql .= $this->_buildSortQuery($filters['sort']);
         }
 
         $limit = !empty($filters['limit']) ? $filters['limit'] : 12;
@@ -477,7 +467,7 @@ class VSProductPublicModel extends VSModelPublic
         if (empty($sort)) {
             $sql .= " ORDER BY p." . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
         } else {
-            $sql .= " " . $this->__buildSortQuery($sort);
+            $sql .= " " . $this->_buildSortQuery($sort);
         }
 
         $data = $this->getPagingByCustomSQL($sql, $limit);
@@ -617,7 +607,7 @@ class VSProductPublicModel extends VSModelPublic
         if (empty($filters['sort'])) {
             $sql .= " ORDER BY " . $this->_fieldPrefix . "updated_at DESC," . $this->_primaryKey . " DESC";
         } else {
-            $sql .= " " . $this->__buildSortQuery($filters['sort']);
+            $sql .= " " . $this->_buildSortQuery($filters['sort']);
         }
 
         $data     = $this->getPagingByCustomSQL($sql, $limit);
