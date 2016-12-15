@@ -155,8 +155,14 @@ class VSModel
 
         $objects = array();
         foreach($data as $row) {
-            $this->_entity->setId(null);
-            $object = clone $this->_entity->init($row);
+            if(isset($this->_items[$row[$this->_fieldPrefix.'id']])) {
+                $object = $this->_items[$row[$this->_fieldPrefix.'id']];
+            }
+            else {
+                $this->_entity->setId(null);
+                $object = clone $this->_entity->init($row);
+            }
+
             $objects[$object->getId()] = $object;
         }
 
@@ -345,7 +351,7 @@ class VSModel
         $altSql = VSString::replace($sql, $select, "COUNT(*) as numrows ");
         $altSql = VSString::removeLast($altSql, " ORDER BY");
         $altSql = VSString::removeLast($altSql," GROUP BY");
-        
+
         $this->_totalRows = current($this->query($altSql))['numrows'];
         if ($startRow > $this->_totalRows) {
             $startRow = $this->_totalRows - $pageSize;
