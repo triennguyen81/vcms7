@@ -194,10 +194,10 @@ class VSModelBackend extends VSModel
             $this->end();
         }
 
-        // if ($this->_entity->hasField('slug')) {
-        //     $pathModel = VSModel::getInstance()->load('Path');
-        //     $pathModel->editPath($oldItem, $item);
-        // }
+        if ($this->_entity->hasField('slug')) {
+            $pathModel = VSModel::getInstance()->load('Path');
+            $pathModel->editPath($oldItem, $item);
+        }
 
         return $item;
     }

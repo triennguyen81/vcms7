@@ -867,9 +867,11 @@ class VSPathModel extends VSPath
         $reals = array();
         foreach ($data as $k => $v) {
             $item = clone $this->_entity->init($v);
+            $items[$item->getId()] = $item;
             if ($item->getRedirect() == self::REDIRECT) {
                 if (!isset($reals[$item->getReal()])) {
                     $path                    = $this->getByReal($item->getReal(), self::NON_REDIRECT);
+                    if(!$path instanceof VSPathEntity) continue;
                     $reals[$item->getReal()] = clone $path;
                 } else {
                     $path = $reals[$item->getReal()];
@@ -878,10 +880,9 @@ class VSPathModel extends VSPath
                 $item->setAltReal($item->getAlias());
                 $item->setAltAlias($path->getAlias());
             }
-            $items[$item->getId()] = $item;
         }
 
-        $this->_items = array_merge($items, $this->_items);
+        $this->_items += $items;
 
         return $items;
     }
