@@ -204,6 +204,13 @@ class VSArticleBackendController extends VSControllerBackend
                 'edit'       => true,
                 'listFiles'  => VSFile::getInstance()->getDataByListIds('article', $id),
             );
+
+            if(VSSetting::s(VSRequest::vs(0)."_has_related_product",0)
+            && VSModule::checkInstall("Product")) {
+                // Get product images
+                $arrData['productImgs'] = VSFile::getInstance()->getRepresentative("Product", VSArray::keys($data->products()));
+            }
+
             $this->view->renderWithFile('Article/form', $arrData, $id);
         } catch (VSException $e) {
             $this->setErrors($e->message());

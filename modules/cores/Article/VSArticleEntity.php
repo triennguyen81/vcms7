@@ -11,6 +11,16 @@ class VSArticleEntity extends VSEntity
     private $__tagNames         = array();
     private $__data             = array();
 
+    protected $__products = array();
+
+    public function products() {
+        return $this->__products;
+    }
+
+    public function addRelatedProduct(VSProductEntity $product) {
+        $this->__products[$product->getId()] = $product;
+    }
+
     public function addData($key, $value)
     {
         $this->__data[$key] = $value;

@@ -111,6 +111,12 @@ class VSArticlePublicModel extends VSModelPublic
 
         $this->__addCategories($item);
 
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0)
+        && VSModule::checkInstall("Product")) {
+            $modelProduct = VSModel::getInstance()->load("Product");
+            $modelProduct->loadRelatedProducts(array($item->getId() => $item));
+        }
+
         return $item;
     }
 

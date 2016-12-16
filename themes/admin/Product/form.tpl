@@ -113,7 +113,7 @@ $('#frm').submit(function(){
     {% include 'Attribute/form.input.js.tpl' %}
 {% endif %}
 {% include 'Product/form.tab.related.js.tpl' %}
-{% include 'partials/ajax.model.tpl' %}
+{% include 'partials/ajax.modal.tpl' %}
 {% include 'partials/rte.tpl' %}
 {% include 'partials/filer.tpl' %}
 {% include 'partials/daterange.picker.tpl' %}

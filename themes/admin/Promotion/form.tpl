@@ -69,7 +69,7 @@
 </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'partials/ajax.model.tpl' %}
+{% include 'partials/ajax.modal.tpl' %}
 {% include 'partials/filer.tpl' %}
 {% if not promotion.getId %}
 {% include 'partials/slug.tpl' %}
