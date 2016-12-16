@@ -336,6 +336,12 @@ class VSProductPublicModel extends VSModelPublic
             $isSearch = true;
         }
 
+        // Ignore id
+        if (!empty($filters['ignore_ids'])) {
+            $condition[] = "AND p." . $this->_primaryKey . " NOT IN(" . VSString::implode(",", $filters['ignore_ids']) . ")";
+            unset($filters['ignore_ids']);
+        }
+
         // Add category filters
         if (!empty($filters['categories']) && $categoryIds = $filters['categories']) {
             $categoryIds = VSArray::removeEmpty($categoryIds);
@@ -490,41 +496,25 @@ class VSProductPublicModel extends VSModelPublic
         return $products;
     }
 
+    /**
+     * Get recently updated products.
+     * @param  integer $limit
+     * @param  integer $ignoreId
+     * @return array - List of VSProductEntity
+     */
     public function getRecent($limit = 0, $ignoreId = 0)
     {
-        if (empty($limit)) {
-            $limit = VSSetting::s('product_public_recent_limit', 16);
-        }
+        $filters = array(
+            'sort' => array('created_at' => 'DESC', 'updated_at' => 'DESC', 'order' => 'DESC'),
+            'visibility' => array(VSProductVisibility::CATALOG_SEARCH, VSProductVisibility::CATALOG),
+        );
 
-        $limit    = intval($limit);
-        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+        if(!empty($limit)) $filters['limit'] = $limit;
+        if(!empty($ignoreId)) $filters['ignore_ids'] = array($ignoreId);
 
-        $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' .
-        $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) .
-        ' AND ' . $this->_fieldPrefix . 'status = 1 ';
+        $products = $this->getAll($filters);
 
-        if (!empty($this->__virtualFilters)) {
-            $sql .= 'AND ' . $this->_fieldPrefix . 'virtual IN (' . VSString::implode(',', $this->__virtualFilters, "'%s'") . ')';
-            $this->__virtualFilters = array();
-        } elseif ($this->_entity->hasField('virtual')) {
-            $sql .= 'AND ' . $this->_fieldPrefix . 'virtual = ' . $this->doQuote(VSRequest::vs(0) ? VSRequest::vs(0) : VSModule::parse(get_class($this)));
-        }
-
-        if (!empty($ignoreId)) {
-            $sql .= ' AND ' . $this->_primaryKey . ' != ' . intval($ignoreId);
-        }
-
-        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
-
-        $list = $this->getPagingByCustomSQL($sql, $limit);
-        $data = array();
-
-        foreach ($list as $v) {
-            $item                 = clone $this->_entity->init($v);
-            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
-        }
-
-        return $data;
+        return $products;
     }
 
     /**
