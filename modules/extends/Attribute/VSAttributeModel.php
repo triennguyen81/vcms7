@@ -334,7 +334,7 @@ class VSAttributeModel extends VSModelBackend
 
         $moduleName = VSModule::parseModuleName($object);
         if(empty($moduleName)) $moduleName = ucfirst(VSRequest::vs(0));
-        
+
         $objectId   = intval($objectId);
 
         $joinSql = "SELECT * FROM `" . $this->_tableObject . "` " .

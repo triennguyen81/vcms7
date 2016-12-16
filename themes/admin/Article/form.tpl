@@ -147,7 +147,7 @@
                     </div>
                 {% endif %}
                 {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 1) %}
-                    {% taginput tags = data.getId %}
+                    {% taginput article = data.getId %}
                 {% endif %}
                 {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                     {% include 'File/data.tpl' %}
@@ -210,7 +210,7 @@
 {% include 'partials/filer.tpl' %}
 {% include 'partials/rte.tpl' %}
 {% if SETTING.s(REQUEST.vs(0) ~ '_show_tags', 1) %}
-    {% include 'Tag/taginput_js.tpl' %}
+    {% include 'Tag/input.js.tpl' %}
 {% endif %}
 <script src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js" type="text/javascript"></script>
 <script src="{{ VENDOR_THEME_URL }}bootstrap-number-input/bootstrap-number-input.js" type="text/javascript"></script>

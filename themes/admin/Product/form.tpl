@@ -93,7 +93,6 @@
 {% block custom_js %}
 {# Load jQuery UI if product is not grouped type #}
 {% if productType != 4 %}
-<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/jQueryUI/jquery-ui.min.js"></script>
     {% include 'Product/option.js.tpl' %}
 <script type="text/javascript">
 // Process before sumitting

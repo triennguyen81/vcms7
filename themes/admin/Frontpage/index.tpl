@@ -120,7 +120,6 @@
 </section>
 {% endblock %}
 {% block custom_js %}
-<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/jQueryUI/jquery-ui.min.js"></script>
 <!-- daterangepicker -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/daterangepicker/moment.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/daterangepicker/daterangepicker.js"></script>

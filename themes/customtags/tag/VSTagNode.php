@@ -41,7 +41,7 @@ class VSTagNode extends \Twig_Node
         // Get tags
         $tag = VSTag::getInstance();
         // Current tags of object
-        $tags = $tag->getTags($key, $value);
+        $tags = $tag->getByObject($key, $value);
 
         if (empty($tags)) {
             echo '';

@@ -129,13 +129,13 @@ class VSModelBackend extends VSModel
         $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
 
         // Link product to group
-        $attributeGroupModel->addObject($attributeGroupId, $item);
+        $attributeGroupModel->addObject($attributeGroupId, $item);ddd($attributeGroupId);
         // Get attributes of selected group
         $attributes      = $attributeModel->getByGroupId($attributeGroupId);
         $attributeValues = array();
 
         foreach ($attributes as $attribute) {
-            if (empty($data['attribute_' . $attribute->getId()])) {
+            if (!isset($data['attribute_' . $attribute->getId()])) {
                 continue;
             }
 
@@ -161,6 +161,7 @@ class VSModelBackend extends VSModel
         $oldItem = $this->getItem($itemId);
         $data[$this->_primaryKey] = $itemId; // Make sure id is exactly when get entity below
         // Create entity with new data
+        unset($this->_items[$itemId]);
         $item    = $this->parseEntity($data, $this->_fieldPrefix);
 
         $this->start();

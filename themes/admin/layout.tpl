@@ -58,7 +58,7 @@
     </div>
     <!-- ./wrapper -->
     {% include 'partials/footer.tpl' %}
-    {% include 'Helper/helperview.tpl' %}
     {% block custom_js %}{% endblock %}
+    {% include 'Helper/helperview.tpl' %}
 </body>
 </html>

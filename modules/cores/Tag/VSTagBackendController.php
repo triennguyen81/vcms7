@@ -33,6 +33,32 @@ class VSTagBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('tag_index_header', 'Quản lý thẻ nội dung'), $link);
     }
 
+    /**
+     * Tag suggestion from remote data.
+     * Called from themes/Admin/input.js.tpl
+     */
+    public function suggest() {
+        $result = array();
+        try {
+            $keyword = $this->request->get('keyword');
+
+            $tags = $this->model->suggest($keyword);
+
+            foreach($tags as $tag) {
+                $item['id'] = $tag->getName();
+                $item['text'] = $tag->getName();
+                $result['items'][] = $item;
+            }
+        }
+        catch(VSException $e) {
+
+        }
+
+        $result['total'] = $this->model->getTotalRows();
+
+        VSJson::response($result);
+    }
+
     public function postUpdateField($model = '')
     {
         $name = $this->request->post('name');

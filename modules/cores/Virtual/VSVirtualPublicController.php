@@ -9,7 +9,7 @@
  * @version 1.0
  */
 
-class VSVirtualPublicController extends VSControllerPublic
+class VSVirtualPublicController
 {
     private static $__instance = null;
     /**
@@ -31,13 +31,13 @@ class VSVirtualPublicController extends VSControllerPublic
     public function __construct()
     {
 
-        parent::__construct();
+        // parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
 
-        $requestModule = $this->request->vs(0);
+        $requestModule = VSRequest::vs(0);
 
         if ($requestModule != 'virtual') {
-            $this->init();
+            // $this->init();
             $this->__loadModule();
             return;
         }
@@ -45,6 +45,9 @@ class VSVirtualPublicController extends VSControllerPublic
         $this->error404();
     }
 
+    public function init() {
+        
+    }
     /**
      * Get controller name by module name.
      * @param  string $moduleName - Module name to get its controller.
@@ -61,7 +64,7 @@ class VSVirtualPublicController extends VSControllerPublic
     private function __loadModule()
     {
         // Getting real module
-        $requestModule = $this->request->vs(0);
+        $requestModule = VSRequest::vs(0);
         $virtualModule    = $this->model->getByClass($requestModule);
         // Including it
         // $modulePath      = VSModule::getPath($virtualModule->getParentClass());

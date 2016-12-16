@@ -160,8 +160,8 @@ class VSController
         $controllerName = self::parse($className);
         $controller     = VSLoad::getInstance()->load($controllerName, $path);
         // Call pre-module process
-        $controller->init();
-        $controller->$functionName();
+        if(method_exists($controller,'init'))$controller->init();
+        if(method_exists($controller,$functionName)) $controller->$functionName();
 
         return $controller;
     }

@@ -31,6 +31,13 @@ class VSPathEntity extends VSEntity {
         $this->_itemSlug = trim($itemSlug,"/");
     }
 
+    public function getAlias() {
+        $alias = parent::getAlias();
+        if($alias == "home") $alias = "";
+
+        return $alias;
+    }
+
     public function setAlias($alias = "") {
         $this->_alias = trim($alias,"/");
     }

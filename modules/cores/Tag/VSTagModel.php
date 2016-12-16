@@ -14,6 +14,17 @@ class VSTagModel extends VSTag
     protected $_primaryKey     = 'tags_id';
     protected $_fieldPrefix    = 'tags_';
 
+    /**
+     * Get suggest tags.
+     * @param  string $keyword
+     * @return array - List of VSTagEntity
+     */
+    public function suggest($keyword = "") {
+        $tags = $this->search($keyword,array(),array('pagesize' => VSSetting::s('tag_suggest_pagesize',30)));
+
+        return $tags;
+    }
+
     private function __has($name = "")
     {
         if (empty($name)) {
@@ -35,7 +46,7 @@ class VSTagModel extends VSTag
      * @param strin $name keyword to get keyword entity.
      * @return object instance of VSEntity.
      */
-    public function getTagEntity($name = "")
+    public function getByName($name = "")
     {
         if (empty($name)) {
             return false;
@@ -106,7 +117,7 @@ class VSTagModel extends VSTag
                 // Get tag id, first check if tag existed
                 if ($this->__has($tag)) {
                     // Just getting entity and return id
-                    $tagId = $this->getTagEntity($tag)->getId();
+                    $tagId = $this->getByName($tag)->getId();
                 } else {
                     // Insert new tag
                     $tagData = array(

@@ -37,15 +37,6 @@ class VSProductPublicController extends VSControllerPublic
         $this->modelFile     = VSFile::getInstance();
 
         $this->modelCategory->setDataSetting(VSSetting::s('product_category_data', 1));
-
-        $link = (!$this->request->vs(1) || $this->request->vs(1) == 'index') ? '' : $this->request->vs(0);
-        $this->view->addNav($this->lang->t($this->request->vs(0) . "_nav", ucfirst($this->request->vs(0))), $link);
-
-        if (VSModule::checkInstall('Attribute')) {
-            $this->modelAttribute      = VSModel::getInstance()->load('Attribute');
-            $this->modelAttributeItem  = VSModel::getInstance()->load($this->modelAttribute, 'Item');
-            $this->modelAttributeGroup = VSModel::getInstance()->load($this->modelAttribute, 'Group');
-        }
     }
 
     /**
@@ -137,45 +128,40 @@ class VSProductPublicController extends VSControllerPublic
         ));
     }
 
+    /**
+     * Category action.
+     */
     public function category()
     {
         $id = intval($this->request->vs(2));
-
+        // Get category
         try {
             $category = $this->modelCategory->getItem($id);
         } catch (VSException $e) {
             $this->error404();
         }
 
-        // $catePath = $this->modelCategory->getPath($id);
+        // Get category path to build breadcrumb
+        $categoryPath = $this->modelCategory->getPath($id);
+        if(!empty($categoryPath)) VSArray::shift($categoryPath);
+        if(!empty($categoryPath)) VSArray::pop($categoryPath);
+        // Build breadcrumb
+        foreach ($categoryPath as $pathItem) {
+            $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
+        }
 
-        // $this->view->setTitleTag($category->getTitleTag() . $this->lang->t('global_title_tag_suffix', ' | Vina Rèm'));
-        // $this->view->setMetaDescription($category->getDescription());
-        // $this->view->setMetaKeyword($category->getKeyword());
 
-        // if (count($catePath) > 1) {
-        //     array_shift($catePath);
-        //     array_pop($catePath);
-        // }
-        //
-        // foreach ($catePath as $c) {
-        //     $this->view->addNav($c->getTitle(), $c->getPath());
-        // }
-
-        // if ($category->isLeaf()) {
+        // Set meta information
+        $this->view->setTitleTag($category->getTitleTag());
+        $this->view->setMetaDescription($category->getDescription());
+        $this->view->setMetaKeyword($category->getKeyword());
+        // Get products
         $products    = $this->model->getByCategoryIds(array($id), VSSetting::s($this->request->vs(0) . '_category_limit', 24));
         $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
-        // } else {
-        //     $listCateDescendantIds = $this->modelCategory->getDescendantIds($id);
-        //     $listProducts          = $this->model->getByCategory($listCateDescendantIds, VSSetting::s($this->request->vs(0) . '_category_limit', 24));
-        //     $listProductImgs       = VSFile::getInstance()->getRepresentative('Product', array_keys($listProducts));
-        // }
-
+        // Get attribute
         if (VSModule::checkInstall('Attribute')) {
-            $this->modelAttribute->loadForObjects($products);
-            // if ($groupSelected = $this->modelAttributeGroup->getByObject($this->modelCategory, $category->getId())) {
-            //     $this->view->addGlobal('productAttributes', $this->modelAttribute->getByGroupId($groupSelected->getId(), false));
-            // }
+            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $modelAttribute->loadForObjects($products);
         }
 
         $this->view->make(array(
@@ -191,36 +177,34 @@ class VSProductPublicController extends VSControllerPublic
     public function detail()
     {
         $id = intval($this->request->vs(2));
-
+        // Get product
         try {
             $product = $this->model->getItem($id, true);
         } catch (VSException $e) {
             $this->error404();
         }
-
+        // Set viewed
         $this->model->setViewed($product->getId());
 
         // Load attribute & group
-        if (isset($this->modelAttribute)) {
-            $this->modelAttribute->loadForObjects(array($product->getId() => $product));
-            $this->modelAttributeGroup->loadForObjects(array($product->getId() => $product));
-        }
-
-        if (VSModule::checkInstall('Comment')) {
-            $commentModel = VSModel::getInstance()->load('Comment');
-
-            $this->view->addGlobal('productComments', $commentModel->getByObject($this, $product->getId()));
+        // Get attribute
+        if (VSModule::checkInstall('Attribute')) {
+            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $modelAttribute->loadForObjects(array($product->getId() => $product));
         }
 
         try {
-            $modelFile               = VSFile::getInstance();
-            $categories              = $this->modelCategory->getByItem($this, $id);
-            // Get product in same category
-            $filters = array(
-                'limit' => VSSetting::s('product_related_limit', 24),
-                'ignore_ids' =>  array($id)
-            );
-            $productInSameCategories = $this->model->getByCategoryIds(VSArray::keys($categories));
+            // Build breadcrumb
+            $lastCategory = $product->lastParent();
+            if($lastCategory instanceof VSCategoryEntity) {
+                // Get category path to build breadcrumb
+                $categoryPath = $this->modelCategory->getPath($lastCategory->getId());
+                if(!empty($categoryPath)) VSArray::shift($categoryPath);
+                // Build breadcrumb
+                foreach ($categoryPath as $pathItem) {
+                    $this->view->addNav($pathItem->getTitle(), $pathItem->getPath());
+                }
+            }
 
             $this->view->setTitle($product->getTitle());
             $this->view->setTitleTag($product->getTitleTag() ? $product->getTitleTag() : $product->getTitle());
@@ -229,10 +213,8 @@ class VSProductPublicController extends VSControllerPublic
 
             $this->view->make(array(
                 'product'                 => $product,
-                'productImages'           => $modelFile->getDataByListIds('Product', $id),
-                'productInSameCategories' => $productInSameCategories,
+                'productImages'           => VSFile::getInstance()->getDataByListIds('Product', $id),
             ));
-
         } catch (VSException $e) {
             VSRedirect::to($this->request->vs(0));
         }

@@ -116,7 +116,7 @@ class VSArticleBackendController extends VSControllerBackend
         }
 
         try {
-            $data['tags'] = $this->request->post('tags');
+            $data['article_tags'] = $this->request->post('article_tags');
             $articleId = $this->model->add($data);
 
             if ($articleId) {

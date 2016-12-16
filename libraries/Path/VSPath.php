@@ -129,6 +129,9 @@ class VSPath extends VSModelBackend
 
         // Getting pure url without language code element
         $vs = $this->pure();
+        // Get page parameter
+        $page = intval(VSRequest::get('page'));
+        
         // Redirect from real url to alias
         // Check if this request path has real
         if ($this->__hasReal($vs) === true) {
@@ -136,7 +139,9 @@ class VSPath extends VSModelBackend
             $requestPath = $this->getByReal($vs, self::NON_REDIRECT);
             // Redirect to alias
             if ($requestPath !== false) {
-                VSRedirect::r301($requestPath->getAlias());
+                $redirectPath = $requestPath->getAlias();
+                if(!empty($page)) $redirectPath .= "?page=".$page;
+                VSRedirect::r301($redirectPath);
                 return;
             }
         }
@@ -161,8 +166,10 @@ class VSPath extends VSModelBackend
                 return;
             }
 
+            $redirectPath = $path->getAlias();
+            if(!empty($page)) $redirectPath .= "?page=".$page;
             // Redirect to non redirect destination
-            VSRedirect::r301($path->getAlias());
+            VSRedirect::r301($redirectPath);
         }
     }
 
