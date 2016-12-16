@@ -308,21 +308,32 @@ class VSProductPublicModel extends VSModelPublic
         " AND p." . $this->_fieldPrefix . "status=1";
 
         // Sku & title search
+        $isSearch = false;
         if(!empty($filters['title']) && $filters['title'] == $filters['sku']) {
             $condition[] = "MATCH(p.".$this->_fieldPrefix."title,p.".$this->_fieldPrefix."sku) AGAINST(".
                 $this->doQuote($filters['title'])." IN NATURAL LANGUAGE MODE)";
+            unset($filters['title']);
+            unset($filters['sku']);
+            $isSearch = true;
         }
         elseif(!empty($filters['title']) && !empty($filter['sku'])) {
             $condition[] = "MATCH(p.".$this->_fieldPrefix."title,p.".$this->_fieldPrefix."sku) AGAINST(".
                 $this->doQuote($filters['title']." ".$filters['sku'])." IN NATURAL LANGUAGE MODE)";
+            unset($filters['title']);
+            unset($filters['sku']);
+            $isSearch = true;
         }
         elseif(!empty($filters['title'])) {
             $condition[] = "MATCH(p.".$this->_fieldPrefix."title) AGAINST(".
                 $this->doQuote($filters['title'])." IN NATURAL LANGUAGE MODE)";
+            unset($filters['title']);
+            $isSearch = true;
         }
         elseif(!empty($filters['sku'])) {
             $condition[] = "MATCH(p.".$this->_fieldPrefix."sku) AGAINST(".
                 $this->doQuote($filters['sku'])." IN NATURAL LANGUAGE MODE)";
+            unset($filters['sku']);
+            $isSearch = true;
         }
 
         // Add category filters
@@ -464,10 +475,12 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         // Ordering
-        if (empty($sort)) {
-            $sql .= " ORDER BY p." . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
-        } else {
-            $sql .= " " . $this->_buildSortQuery($sort);
+        if($isSearch === false) {
+            if (empty($sort)) {
+                $sql .= " ORDER BY p." . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
+            } else {
+                $sql .= " " . $this->_buildSortQuery($sort);
+            }
         }
 
         $data = $this->getPagingByCustomSQL($sql, $limit);
@@ -626,7 +639,6 @@ class VSProductPublicModel extends VSModelPublic
     {
         $filters = array(
             'visibility' => array(VSProductVisibility::SEARCH, VSProductVisibility::CATALOG_SEARCH),
-            // 'order'      => $this->_fieldPrefix . 'updated_at DESC,' . $this->_primaryKey . ' DESC',
             'status'     => 1,
             'lang'       => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
         );
