@@ -241,7 +241,8 @@ class VSUserPublicController extends VSControllerPublic
 
         if (!empty($errors)) {
             $this->setErrors($errors);
-            $this->view->render('User/password');
+            // $this->view->render('User/password');
+            $this->view->render('User/account');
             return;
         }
 
@@ -251,12 +252,14 @@ class VSUserPublicController extends VSControllerPublic
             $userId = $this->model->edit($userLoggedIn->getId(), $data);
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->render('User/password');
+            // $this->view->render('User/password');
+            $this->view->render('User/account');
             return;
         }
 
         $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-        VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+        // VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+        $this->view->render('User/account');
     }
 
     /**
@@ -535,14 +538,14 @@ class VSUserPublicController extends VSControllerPublic
         $postData     = $this->request->post();
         $userLoggedIn = $this->model->getLoggedIn();
 
-        $birth = explode('/', $postData['birthday']);
-        if (is_array($birth)) {
-            $postData['day']   = $birth[0];
-            $postData['month'] = $birth[1];
-            $postData['year']  = $birth[2];
-        }
-
+        // $birth = explode('/', $postData['birthday']);
+        // if (is_array($birth)) {
+        //     $postData['day']   = $birth[0];
+        //     $postData['month'] = $birth[1];
+        //     $postData['year']  = $birth[2];
+        // }
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
+            
             if ($postData['day'] < 10) {
                 $postData['day'] = "0{$postData['day']}";
             }
@@ -565,7 +568,7 @@ class VSUserPublicController extends VSControllerPublic
 
         $condValid = array(
             'name'  => 'required',
-            'email' => 'required|valid_email',
+            // 'email' => 'required|valid_email',
         );
 
         // Just validate when birthday is set
