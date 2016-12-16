@@ -33,6 +33,13 @@ tinymce.init({
             window : win,
             input : field_name
         });
+    },
+    setup: function (ed) {
+        ed.on('change', function(args) {
+            if (typeof rteChange !== 'undefined' && $.isFunction(rteChange)) {
+                rteChange(args.target);
+            }
+        });
     }
 });
 </script>

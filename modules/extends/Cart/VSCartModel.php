@@ -70,7 +70,13 @@ class VSCartModel
      */
     public function load()
     {
-        $data = VSSession::get(self::CART);
+        if(VSSetting::s('cart_store_by','session') == 'cookie') {
+            $data = VSCookie::get(self::CART);
+        }
+        else {
+            $data = VSSession::get(self::CART);
+        }
+
         $this->__entity->init($data);
         $cart = $this->__entity;
 
@@ -126,7 +132,13 @@ class VSCartModel
     public function save()
     {
         $data = $this->__entity->getMappingData();
-        VSSession::set(self::CART, $data);
+        if(VSSetting::s('cart_store_by','session') == 'cookie') {
+            $mins = intval(VSSetting::s('cart_store_expired',30*1440)); // 30 days
+            VSCookie::set(self::CART, $data, $mins);
+        }
+        else {
+            VSSession::set(self::CART, $data);
+        }
 
         return $this->__entity;
     }
@@ -136,8 +148,13 @@ class VSCartModel
      */
     public static function clear()
     {
-        if (VSSession::get(self::CART)) {
-            return VSSession::forget(self::CART);
+        if(VSSetting::s('cart_store_by','session') == 'cookie') {
+            VSCookie::destroy(self::CART);
+        }
+        else {
+            if (VSSession::get(self::CART)) {
+                return VSSession::forget(self::CART);
+            }
         }
     }
 }

@@ -52,6 +52,8 @@ class VSControllerPublic extends VSController
             $aliasPath = $aliasPath->getAlias();
         }
         $this->view->setCanonical(VSUrl::base() . $aliasPath);
+        // Adding breadcrumb
+        $this->view->addNav($this->lang->t('home_page_link_title',"Trang chủ"),'');
     }
 
     /**

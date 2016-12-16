@@ -37,6 +37,28 @@ class VSArray
     }
 
     /**
+     * Pop the element off the end of array.
+     * Same as php array_pop but don't reset they key.
+     * @param  array $array
+     * @return mixed       - Returns the last value of array. If array is empty (or is not an array), NULL will be returned.
+     * @see http://php.net/manual/en/function.array-pop.php
+     */
+    public static function pop(&$array = array()) {
+        if(empty($array) || !is_array($array)) return null;
+
+        $total = count($array);
+        $count = 1;
+        foreach($array as $key => $value) {
+            if($count == $total) {
+                unset($array[$key]);
+                return $value;
+            }
+
+            $count++;
+        }
+    }
+
+    /**
      * Shift an element off the beginning of array.
      * Same as php array_shift but don't reset they key.
      * @param  array $array

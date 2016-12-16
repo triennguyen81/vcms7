@@ -15,6 +15,40 @@ class VSTagPublicModel extends VSTag
     protected $_fieldPrefix    = 'tags_';
 
     /**
+     * Get tags with filters.
+     * @param  array  $filters
+     * @return array - List of VSTagEntity
+     */
+    public function getAll($filters = array()) {
+        $sql = "SELECT * FROM ".$this->_tableName;
+
+        // Assign sort
+        $sort = array();
+        if (!empty($filters['sort'])) {
+            $sort = $filters['sort'];
+            unset($filters['sort']);
+        }
+
+        $limit = VSSetting::s('tag_public_default_limit',20);
+        if (!empty($filters['limit'])) {
+            $limit = $filters['limit'];
+            unset($filters['limit']);
+        }
+
+        // Ordering
+        if (empty($sort)) {
+            $sql .= " ORDER BY " . $this->_fieldPrefix . "name";
+        } else {
+            $sql .= " " . $this->__buildSortQuery($sort);
+        }
+
+        $data = $this->getPagingByCustomSQL($sql, $limit);
+        $tags = $this->parseEntities($data);
+
+        return $tags;
+    }
+
+    /**
      * Check if slug is existed.
      * @param  string  $slug     - Slug to check. Slug must be unique.
      * @param  integer $ignoreId - Id to ignore checking. Usually used for edit item.
@@ -70,10 +104,10 @@ class VSTagPublicModel extends VSTag
         $tblName    = $objModel->getTableName();
         $primaryKey = $objModel->getPrimaryKey();
 
-        $sql = "SELECT `c`.* FROM `" . $this->_toTable . "` `to` " .
-        "LEFT JOIN `" . $tblName . "` `c` ON `c`.`" . $primaryKey . "`=`to`.`" . $this->_toPrefix . "item_id` " .
-        "WHERE `to`.`" . $this->_toPrefix . "tags_id`=" . $tag->getId() . " " .
-        "AND `to`.`" . $this->_toPrefix . "object_type`=" . $this->doQuote($moduleName);
+        $sql = "SELECT `c`.* FROM `" . $this->_tableObject . "` `to` " .
+        "LEFT JOIN `" . $tblName . "` `c` ON `c`.`" . $primaryKey . "`=`to`.`" . $this->_objectPrefix . "item_id` " .
+        "WHERE `to`.`" . $this->_objectPrefix . "tags_id`=" . $tag->getId() . " " .
+        "AND `to`.`" . $this->_objectPrefix . "object_type`=" . $this->doQuote($moduleName);
 
         $data     = $this->getPagingByCustomSQL($sql, $pageSize);
         $contents = array();

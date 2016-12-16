@@ -269,7 +269,7 @@ class VSPathModel extends VSPath
      */
     private function __buildCategorySlug($entity)
     {
-        $slugFormat = VSSetting::s(VSRequest::vs(2) . '_category_slug_format', "%parent%/%category%");
+        $slugFormat = VSSetting::s('seo_'.VSRequest::vs(2) . '_category_slug_format', "%parent%/%category%");
 
         $moduleVar = "%modulename%";
         $parentVar = "%parent%";
@@ -278,11 +278,6 @@ class VSPathModel extends VSPath
 
         if ($this->__hasVar($slugFormat, $moduleVar)) {
             // Module name
-            // $moduleName = "";
-            // if(VSVirtual::getInstance()->isInVirtualApp()) {
-            //     $moduleName = VSVirtual::getInstance()->getModuleName();
-            // }
-            // else $moduleName = $entity->getModuleName();
             $moduleName = VSRequest::vs(2);
             $path       = $this->getByReal($moduleName, self::NON_REDIRECT);
             if ($path !== false) {
@@ -843,15 +838,15 @@ class VSPathModel extends VSPath
             );
         }
 
-        $data[$this->_fieldPrefix . 'languages_id'] = $this->_language->getId();
+        $data['languages_id'] = $this->_language->getId();
 
         // Identify item slug field if this field value not passed
-        $itemSlug                                = VSString::getLast($data[$this->_fieldPrefix . 'alias']);
-        $data[$this->_fieldPrefix . 'item_slug'] = $itemSlug;
+        $itemSlug                                = VSString::getLast($data['alias']);
+        $data['item_slug'] = $itemSlug;
         // Get duplicated count for item slug
         $duplicatedCount                                = $this->_getDuplicatedCount($itemSlug);
-        $data[$this->_fieldPrefix . 'duplicated_count'] = $duplicatedCount + 1;
-        $data[$this->_fieldPrefix . 'redirect']         = self::NON_REDIRECT;
+        $data['duplicated_count'] = $duplicatedCount + 1;
+        $data['redirect']         = self::NON_REDIRECT;
 
         parent::add($data);
     }
@@ -872,9 +867,11 @@ class VSPathModel extends VSPath
         $reals = array();
         foreach ($data as $k => $v) {
             $item = clone $this->_entity->init($v);
+            $items[$item->getId()] = $item;
             if ($item->getRedirect() == self::REDIRECT) {
                 if (!isset($reals[$item->getReal()])) {
                     $path                    = $this->getByReal($item->getReal(), self::NON_REDIRECT);
+                    if(!$path instanceof VSPathEntity) continue;
                     $reals[$item->getReal()] = clone $path;
                 } else {
                     $path = $reals[$item->getReal()];
@@ -883,10 +880,9 @@ class VSPathModel extends VSPath
                 $item->setAltReal($item->getAlias());
                 $item->setAltAlias($path->getAlias());
             }
-            $items[$item->getId()] = $item;
         }
 
-        $this->_items = array_merge($items, $this->_items);
+        $this->_items += $items;
 
         return $items;
     }

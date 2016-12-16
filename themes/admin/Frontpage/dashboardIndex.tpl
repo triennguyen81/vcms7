@@ -9,7 +9,7 @@
 {% block body %}
 <section class="content">
     <div class="row">
-      
+
       <div class="col-md-3 col-sm-6 col-xs-12">
           <div class="info-box">
             <span class="info-box-icon bg-aqua"><i class="ion ion-ios-gear-outline"></i></span>
@@ -67,7 +67,6 @@
 </section>
 {% endblock %}
 {% block custom_js %}
-<script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/jQueryUI/jquery-ui.min.js"></script>
 <!-- daterangepicker -->
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/daterangepicker/moment.min.js"></script>
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/daterangepicker/daterangepicker.js"></script>

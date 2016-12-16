@@ -162,11 +162,11 @@ class VSControllerBackend extends VSController
 
     public function init()
     {
-        if(VSString::has($this->request->vs(1),"add")) {
+        if($this->request->vs(1) == "add") {
             $this->__addInitAttribute();
         }
 
-        if(VSString::has($this->request->vs(1),"edit")) {
+        if($this->request->vs(1) == "edit") {
             $item = $this->_checkEditId();
             $this->__editInitAttribute($item);
         }

@@ -118,6 +118,15 @@ class VSModel
         return $this->_pagingElements;
     }
 
+    protected function _buildSortQuery($sort = array()) {
+        $sql = "ORDER BY ";
+        foreach ($sort as $key => $order) {
+            $sql .= $this->_fieldPrefix . $key . " " . $order . ", ";
+        }
+
+        return VSString::removeLast($sql, ", ");
+    }
+
     /**
      * GetInstance
      * @return $instance
@@ -146,8 +155,14 @@ class VSModel
 
         $objects = array();
         foreach($data as $row) {
-            $this->_entity->setId(null);
-            $object = clone $this->_entity->init($row);
+            if(isset($this->_items[$row[$this->_fieldPrefix.'id']])) {
+                $object = $this->_items[$row[$this->_fieldPrefix.'id']];
+            }
+            else {
+                $this->_entity->setId(null);
+                $object = clone $this->_entity->init($row);
+            }
+
             $objects[$object->getId()] = $object;
         }
 
@@ -249,16 +264,22 @@ class VSModel
      */
     public function parseEntity($data = array(), $fieldPrefix = "")
     {
-        // Reset entity
-        $this->_entity->setId(null);
-        $item = clone $this->_entity->init($data, $fieldPrefix);
+        if(isset($this->_items[$data[$this->_fieldPrefix.'id']])) {
+            $item = $this->_items[$data[$this->_fieldPrefix.'id']];
+        }
+        else {
+            // Reset entity
+            $this->_entity->setId(null);
+            $item = clone $this->_entity->init($data, $fieldPrefix);
+            $this->_items[$item->getId()] = $item;
+        }
 
         if ($this->_entityHasParents) {
             $categoryModel = VSModel::getInstance()->load('Category');
             $item->addParents($categoryModel->getByItem($this, $item->getId()));
         }
 
-        return $this->_items[$item->getId()] = $item;
+        return $item;
     }
 
     /**
@@ -336,7 +357,7 @@ class VSModel
         $altSql = VSString::replace($sql, $select, "COUNT(*) as numrows ");
         $altSql = VSString::removeLast($altSql, " ORDER BY");
         $altSql = VSString::removeLast($altSql," GROUP BY");
-        
+
         $this->_totalRows = current($this->query($altSql))['numrows'];
         if ($startRow > $this->_totalRows) {
             $startRow = $this->_totalRows - $pageSize;
@@ -663,6 +684,15 @@ class VSModel
             unset($extra['order']);
         }
 
+        $type = defined('VS_ADMIN') ? 'admin' : 'public';
+        if(!empty($extra['pagesize'])) {
+            $pageSize = intval($extra['pagesize']);
+            unset($extra['pagesize']);
+        }
+        else {
+            $pageSize = VSSetting::s('global_'.$type.'_default_pagesize', 15);
+        }
+
         if (!empty($extra)) {
             foreach ($extra as $field => $value) {
                 if (empty($value)) {
@@ -693,12 +723,6 @@ class VSModel
             $searchSql .= " ORDER BY " . $order;
         }
 
-        $type = defined('VS_ADMIN') ? 'admin' : 'public';
-        $pageSize = empty($extra['pagesize']) ? null : intval($extra['pagesize']);
-        if (empty($pageSize)) {
-            $pageSize = VSSetting::s('global_'.$type.'_default_pagesize', 15);
-        }
-
         $currentPage = intval(VSRequest::get('page'));
         if ($currentPage < 1) {
             $currentPage = 1;
@@ -723,13 +747,7 @@ class VSModel
 
         // ddd($searchSql);
         $results = $this->query($searchSql);
-        $data    = array();
-        foreach ($results as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $data[$item->getId()]         = $item;
-        }
-
-        $this->_items += $data;
+        $data    = $this->parseEntities($results);
 
         return $data;
     }

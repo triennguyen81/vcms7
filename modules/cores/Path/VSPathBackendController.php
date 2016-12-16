@@ -265,6 +265,9 @@ class VSPathBackendController extends VSControllerBackend
         }
 
         try {
+            $data['alias'] = trim($data['alias'],"/ \t\n\r\0\x0B");
+            if(empty($data['alias'])) $data['alias'] = "home";
+
             $data = $this->model->validate($data['real'], $data['alias']);
             if ($data !== true) {
                 $this->model->add($data);
