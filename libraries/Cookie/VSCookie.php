@@ -18,8 +18,8 @@ class VSCookie
      */
     public static function get($cookieName = '')
     {
-        if(isset($_COOKIE[$cookieName])) return $_COOKIE[$cookieName];
         if(isset($_COOKIE['VSA_'.$cookieName])) return unserialize($_COOKIE['VSA_'.$cookieName]);
+        if(isset($_COOKIE[$cookieName])) return $_COOKIE[$cookieName];
 
         return null;
     }
