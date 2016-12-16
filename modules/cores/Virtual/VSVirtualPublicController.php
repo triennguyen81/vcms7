@@ -30,8 +30,6 @@ class VSVirtualPublicController
      */
     public function __construct()
     {
-
-        // parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
 
         $requestModule = VSRequest::vs(0);
@@ -45,9 +43,6 @@ class VSVirtualPublicController
         $this->error404();
     }
 
-    public function init() {
-        
-    }
     /**
      * Get controller name by module name.
      * @param  string $moduleName - Module name to get its controller.
@@ -67,9 +62,7 @@ class VSVirtualPublicController
         $requestModule = VSRequest::vs(0);
         $virtualModule    = $this->model->getByClass($requestModule);
         // Including it
-        // $modulePath      = VSModule::getPath($virtualModule->getParentClass());
         $controllerClass = $this->__getController($virtualModule->getParentClass());
-        // require_once $modulePath . $controllerClass . PHP_EXT;
 
         $actionName = VSRequest::getInstance()->getActionName();
         $actionName = $actionName ? $actionName : 'index';

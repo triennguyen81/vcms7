@@ -177,6 +177,10 @@ class VSAdminmenuModel extends VSModelBackend
      */
     public function add($data = array())
     {
+        if(empty($data['title']) && empty($data['path'])) {
+            throw new VSException(__METHOD__." - Title and path are empty");
+        }
+        
         // Start transaction
         $this->start();
 
