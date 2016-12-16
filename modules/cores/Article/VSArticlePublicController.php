@@ -34,6 +34,12 @@ class VSArticlePublicController extends VSControllerPublic
 
         $this->modelFile     = VSFile::getInstance();
         $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+
+        // Module breadcrumb
+        if(!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0).'_show_module_breadcrumb',1)) {
+            $link = (!$this->request->vs(1) || $this->request->vs(1) == 'index') ? '' : $this->request->vs(0);
+            $this->view->addNav($this->lang->t($this->request->vs(0) . "_nav", ucfirst($this->request->vs(0))), $link);
+        }
     }
 
     /**

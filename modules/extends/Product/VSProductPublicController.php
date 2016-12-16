@@ -37,6 +37,12 @@ class VSProductPublicController extends VSControllerPublic
         $this->modelFile     = VSFile::getInstance();
 
         $this->modelCategory->setDataSetting(VSSetting::s('product_category_data', 1));
+
+        // Module breadcrumb
+        if(!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0).'_show_module_breadcrumb',1)) {
+            $link = (!$this->request->vs(1) || $this->request->vs(1) == 'index') ? '' : $this->request->vs(0);
+            $this->view->addNav($this->lang->t($this->request->vs(0) . "_nav", ucfirst($this->request->vs(0))), $link);
+        }
     }
 
     /**
@@ -73,7 +79,10 @@ class VSProductPublicController extends VSControllerPublic
             $products    = $this->model->getByPriceRange($range, $filters);
             $productImgs = $this->modelFile->getRepresentative('Product', array_keys($products));
 
-            $this->modelAttribute->loadForObjects($products);
+            if(VSModule::checkInstall("Attribute")) {
+                $modelAttribute = VSModel::getInstance()->load("Attribute");
+                $modelAttribute->loadForObjects($products);
+            }
 
             $this->view->make(array(
                 'products'    => $products,
@@ -411,8 +420,9 @@ class VSProductPublicController extends VSControllerPublic
         // Get attributes that allow filters
         $attributes = array();
         if (VSModule::checkInstall('Attribute')) {
-            $this->modelAttribute->loadForObjects($products);
-            $this->modelAttribute->getByFilter();
+            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $modelAttribute->loadForObjects($products);
+            $attributes = $modelAttribute->getByFilter();
         }
 
         // Build filter path
@@ -438,13 +448,16 @@ class VSProductPublicController extends VSControllerPublic
         $attributeGroupValue = $this->request->vs(2);
 
         try {
+            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute,"Group");
+
             if (is_numeric($attributeGroupValue)) {
                 $attributeSetId = $attributeGroupValue;
-            } elseif (!($attributeSetId = $this->modelAttributeGroup->getByKey($attributeGroupValue)->getId())) {
+            } elseif (!($attributeSetId = $modelAttributeGroup->getByKey($attributeGroupValue)->getId())) {
                 throw new VSExcepion("Attribute group key not exist");
             }
 
-            $productIds  = $this->modelAttributeGroup->getObjectIdsById($attributeSetId, $this);
+            $productIds  = $modelAttributeGroup->getObjectIdsById($attributeSetId, $this);
             $products    = $this->model->getByIds($productIds);
             $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($products));
 
@@ -471,18 +484,18 @@ class VSProductPublicController extends VSControllerPublic
         $groupParam     = $this->request->vs(3);
         $path           = $this->request->get('vs');
 
+        $modelAttribute = VSModel::getInstance()->load("Attribute");
+        $modelAttributeItem = VSModel::getInstance()->load($modelAttribute,"Item");
+
         if (is_numeric($attributeParam)) {
             $attributeId = intval($attributeParam);
-        } elseif (!($attributeId = $this->modelAttribute->getByKey($attributeParam)->getId())) {
+        } elseif (!($attributeId = $modelAttribute->getByKey($attributeParam)->getId())) {
             VSDebug::logError('attribute key not exist');
             VSRedirect::to('product');
         }
 
-        $attributeItems = $this->modelAttributeItem->getByAttributeId($attributeId, "title");
-        $topItems       = $this->modelAttributeItem->getByAttributeId($attributeId, "order DESC", VSSetting::s('product_attribute_top_limit', 20));
-
-        // $listProduct     = $this->model->getByIds($productIds, VSSetting::s($this->request->vs(0) . '_attribute_pagesize', 16));
-        // $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
+        $attributeItems = $modelAttributeItem->getByAttributeId($attributeId, "title");
+        $topItems       = $modelAttributeItem->getByAttributeId($attributeId, "order DESC", VSSetting::s('product_attribute_top_limit', 20));
 
         $this->view->render('Product/attribute.items', array(
             'attributeItems' => $attributeItems,
@@ -490,7 +503,6 @@ class VSProductPublicController extends VSControllerPublic
             'attributeParam' => $attributeParam,
             'groupParam'     => $groupParam,
             'path'           => $path,
-            // 'listProductImgs' => $listProductImgs,
         ));
     }
 
@@ -503,18 +515,20 @@ class VSProductPublicController extends VSControllerPublic
         $attributeParam = $this->request->vs(2);
         $attributeParam = $this->request->vs(3);
 
+        $modelAttribute = VSModel::getInstance()->load("Attribute");
+
         if (is_numeric($attributeParam)) {
             $attributeId = $attributeParam;
-        } elseif (!($attributeId = $this->modelAttribute->getByKey($attributeParam)->getId())) {
+        } elseif (!($attributeId = $modelAttribute->getByKey($attributeParam)->getId())) {
             VSDebug::logError('attribute key not exist');
             VSRedirect::to('product');
         }
 
-        $productIds  = $this->modelAttribute->getObjectIdsById($attributeId, $this, $attributeValue);
+        $productIds  = $modelAttribute->getObjectIdsById($attributeId, $this, $attributeValue);
         $products    = $this->model->getByIds($productIds, VSSetting::s($this->request->vs(0) . '_attribute_pagesize', 16));
         $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($products));
 
-        $this->modelAttribute->loadForObjects($products);
+        $modelAttribute->loadForObjects($products);
 
         $this->view->make(array(
             'products'    => $products,
@@ -533,22 +547,25 @@ class VSProductPublicController extends VSControllerPublic
         $groupParam     = $this->request->vs(4);
 
         try {
+            $modelAttribute = VSModel::getInstance()->load("Attribute");
+            $modelAttributeGroup = VSModel::getInstance()->load($modelAttribute,"Group");
+
             $groupId = 0;
             if (!empty($groupParam)) {
                 if (is_numeric($groupParam)) {
                     $groupId = intval($groupParam);
-                } elseif ($group = $this->modelAttributeGroup->getByKey($groupParam)) {
+                } elseif ($group = $modelAttribute->getByKey($groupParam)) {
                     $groupId = $group->getId();
                 }
             }
 
             // Get attributes that allow filters
-            $attributes = $this->modelAttribute->getByFilter($groupId);
+            $attributes = $modelAttribute->getByFilter($groupId);
 
             if (is_numeric($attributeParam)) {
-                $attribute = $this->modelAttribute->getItem($attributeParam);
+                $attribute = $modelAttribute->getItem($attributeParam);
             } else {
-                $attribute = $this->modelAttribute->getByKey($attributeParam);
+                $attribute = $modelAttribute->getByKey($attributeParam);
             }
 
             if($attribute===false)
@@ -556,8 +573,6 @@ class VSProductPublicController extends VSControllerPublic
                     "Không xác định được thuộc tính sản phẩm để hiển thị sản phẩm",
                     'product_attribute_undefined'
                 );
-
-            // $item = $this->modelAttributeItem->getItem($id);
 
             $dataFilters = array(
                 'visibility'       => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
@@ -569,7 +584,7 @@ class VSProductPublicController extends VSControllerPublic
             }
 
             $products = $this->model->getByAttributeValue($attribute->getId(), $id, $dataFilters);
-            $this->modelAttribute->loadForObjects($products);
+            $modelAttribute->loadForObjects($products);
             $productImgs = $this->modelFile->getRepresentative('Product', array_keys($products));
 
             $this->view->render('Product/attribute.item', array(
