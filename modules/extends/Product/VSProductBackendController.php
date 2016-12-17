@@ -229,12 +229,14 @@ class VSProductBackendController extends VSControllerBackend
 
     public function deleteRelated()
     {
-        $productId = $this->request->vs(2);
-        $relatedId = $this->request->get('itemid');
+        $objectId = $this->request->vs(2);
+        $objectType = $this->request->get('type');
+        $relatedId = $this->request->get('item_id');
+
         $response  = array('result' => true, 'message' => '');
 
         try {
-            $this->model->deleteRelated('Product', $productId, array($relatedId));
+            $this->model->deleteRelated($objectType, $objectId, array($relatedId));
             $response['message'] = $this->lang->t('product_delete_related_success', "Xoá sản phẩm liên quan thành công!");
         } catch (VSException $e) {
             $response['result']  = false;
@@ -253,7 +255,7 @@ class VSProductBackendController extends VSControllerBackend
 
         // Add related products to saved product
         if ($addType == 'edit') {
-            $this->model->addToObjects($this, $productId, $itemIds);
+            $this->model->addToObject($this, $productId, $itemIds);
         }
 
         $listFiles = $this->modelFile->getRepresentative('product', array_keys($items));

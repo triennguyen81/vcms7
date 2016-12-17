@@ -58,6 +58,12 @@ class VSArticleModel extends VSModelBackend
 
         $this->__updateData($itemId, $data);
 
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0) && VSModule::checkInstall("Product")
+        && !empty($data['product_ids'])) {
+            $modelProduct = VSModel::getInstance()->load("Product");
+            $modelProduct->addToObject('Article',$itemId,$data['product_ids']);
+        }
+        
         $this->end();
 
         return true;
@@ -181,7 +187,6 @@ class VSArticleModel extends VSModelBackend
     /**
      * Overwrite add method of parent.
      * @param  array $data - Data to add.
-     * @author BabyWolf (Tony Nguyen)
      */
     public function add($data = array())
     {
@@ -210,6 +215,12 @@ class VSArticleModel extends VSModelBackend
 
         $this->__addTags($itemId, $data['article_tags']);
         $this->__addData($itemId, $data);
+
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0) && VSModule::checkInstall("Product")
+        && !empty($data['product_ids'])) {
+            $modelProduct = VSModel::getInstance()->load("Product");
+            $modelProduct->addToObject('Article',$itemId,$data['product_ids']);
+        }
 
         $this->end();
 
@@ -492,6 +503,13 @@ class VSArticleModel extends VSModelBackend
 
             foreach ($result as $v) {
                 $article->addData($v[$this->_dataFieldPrefix . 'key'], $v[$this->_dataFieldPrefix . 'value']);
+            }
+
+            if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0)
+            && VSModule::checkInstall("Product")) {
+                $modelProduct = VSModel::getInstance()->load("Product");
+                $products = $modelProduct->getRelatedProducts("Article",$article->getId());
+                $article->addProducts($products);
             }
         }
 

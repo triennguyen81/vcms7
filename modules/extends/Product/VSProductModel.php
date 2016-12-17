@@ -297,7 +297,7 @@ class VSProductModel extends VSModelBackend
         $this->__addNewBundleOptions($productId, $data);
         // Adding related product processing
         if (!empty($data['related_product_ids'])) {
-            $this->addToObjects($this, $productId, $data['related_product_ids']);
+            $this->addToObject($this, $productId, $data['related_product_ids']);
         }
 
         $this->end();
@@ -376,7 +376,7 @@ class VSProductModel extends VSModelBackend
      * @param  integer $itemId     - Object id.
      * @param  array   $productIds - List id of products.
      */
-    public function addToObjects($object = null, $objectId = 0, $productIds = array())
+    public function addToObject($object = null, $objectId = 0, $productIds = array())
     {
         // No need to do anything if there is no id.
         if (empty($productIds)) {
@@ -447,12 +447,7 @@ class VSProductModel extends VSModelBackend
 
         $data = $this->query($sql, array($moduleName, $objectId));
 
-        $products = array();
-        foreach ($data as $row) {
-            $product                     = clone $this->_entity->init($row);
-            $products[$product->getId()] = $product;
-        }
-        $this->_items += $products;
+        $products = $this->parseEntities($data);
 
         return $products;
     }
