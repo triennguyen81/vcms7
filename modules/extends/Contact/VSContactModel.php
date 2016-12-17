@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSContactModel
+ * @category Module
+ * @package Contact
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSContactModel extends VSModelBackend
@@ -20,19 +25,19 @@ class VSContactModel extends VSModelBackend
 
     public function getAll()
     {
-        $list = $this->getPaging(array(
+        $elements = array(
             'pagesize' => VSSetting::s('contact_admin_pagesize', 20),
             'order'    => $this->_primaryKey . ' DESC',
-        ));
-        $data = array();
+        );
 
-        foreach ($list as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $data[$item->getId()]         = $item;
-            $this->_items[$item->getId()] = $item;
+        if($this->_entity->hasField('virtual') && !empty(VSRequest::vs(0))) {
+            $elements['where'] = array($this->_fieldPrefix.'virtual' => VSRequest::vs(0));
         }
 
-        return $data;
+        $data = $this->getPaging($elements);
+        $contacts = $this->parseEntities($data);
+
+        return $contacts;
     }
 
     public function countByStatus($status = self::NOT_VIEW)

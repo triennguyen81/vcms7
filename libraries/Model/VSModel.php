@@ -408,8 +408,6 @@ class VSModel
                 } else {
                     $whereSQL .= ' ' . $f[0] . ' `' . $f[1] . '`' . $f[2];
                 }
-
-                $customSQL = true;
             } else {
                 if ($count > 1) {
                     $whereSQL .= ' AND ';
@@ -419,19 +417,6 @@ class VSModel
 
             $whereSQL .= is_numeric($value) ? $value : $this->doQuote($value);
             $count++;
-        }
-
-        // Virtual data filter
-        if ($count > 1 && $this->_entity->hasField('virtual')) {
-            // Adding for conditions
-            if ($customSQL) {
-                $where['AND ' . $this->_fieldPrefix . 'virtual ='] = VSRequest::vs(0);
-            } else {
-                $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
-            }
-
-            // For counting
-            $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
         }
 
         $table = empty($elms['table'])?null:$elms['table'];
