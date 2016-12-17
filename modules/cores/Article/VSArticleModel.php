@@ -376,10 +376,6 @@ class VSArticleModel extends VSModelBackend
         $categories    = array();
         if (!empty($requestModule)) {
             $categories = $categoryModel->getModuleCategories($requestModule);
-
-            if($this->_entity->hasField('virtual')) {
-                $where['virtual'] = VSRequest::vs(0);
-            }
         }
 
         if (isset($dataFilter['author'])) {

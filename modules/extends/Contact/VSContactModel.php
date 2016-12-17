@@ -30,10 +30,6 @@ class VSContactModel extends VSModelBackend
             'order'    => $this->_primaryKey . ' DESC',
         );
 
-        if($this->_entity->hasField('virtual') && !empty(VSRequest::vs(0))) {
-            $elements['where'] = array($this->_fieldPrefix.'virtual' => VSRequest::vs(0));
-        }
-
         $data = $this->getPaging($elements);
         $contacts = $this->parseEntities($data);
 
