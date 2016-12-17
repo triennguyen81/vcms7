@@ -63,7 +63,7 @@ class VSArticleModel extends VSModelBackend
             $modelProduct = VSModel::getInstance()->load("Product");
             $modelProduct->addToObject('Article',$itemId,$data['product_ids']);
         }
-        
+
         $this->end();
 
         return true;
@@ -376,6 +376,10 @@ class VSArticleModel extends VSModelBackend
         $categories    = array();
         if (!empty($requestModule)) {
             $categories = $categoryModel->getModuleCategories($requestModule);
+
+            if($this->_entity->hasField('virtual')) {
+                $where['virtual'] = VSRequest::vs(0);
+            }
         }
 
         if (isset($dataFilter['author'])) {
