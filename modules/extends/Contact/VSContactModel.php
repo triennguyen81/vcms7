@@ -37,7 +37,7 @@ class VSContactModel extends VSModelBackend
         $data = $this->getPaging($elements);
         $contacts = $this->parseEntities($data);
 
-        return $data;
+        return $contacts;
     }
 
     public function countByStatus($status = self::NOT_VIEW)
