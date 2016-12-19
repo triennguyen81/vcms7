@@ -112,7 +112,12 @@
 			<h5 class="bg-green">Thông tin thêm</h5>
 			<dl class="dl-horizontal">
 				<dt>{% lang order_need_invoice = "Yêu cầu xuất hoá đơn" %}:</dt><dd>{% if order.getNeedInvoice==1 %}{% lang global_yes = "Có" %}{% else%}{% lang global_no = "Không" %}{% endif %}</dd>
-				{% if order.getNote is not empty %}<dt>{% lang order_content = "Nội dung" %}:</dt><dd>{{ order.getNote }}</dd>{% endif %}
+				{% if order.getNeedInvoice==1 %}
+				<dt>{% lang order_company_name = "Tên công ty" %}:</dt><dd>{{ order.getCompanyName }}</dd>
+				<dt>{% lang order_company_address = "Địa chỉ công ty" %}:</dt><dd>{{ order.getCompanyAddress }}</dd>
+				<dt>{% lang order_company_tax_code = "Mã số thuế" %}:</dt><dd>{{ order.getCompanyTaxCode }}</dd>
+				{% endif %}
+				{% if order.getNote is not empty %}<dt>{% lang order_note = "Ghi chú" %}:</dt><dd>{{ order.getNote }}</dd>{% endif %}
 			</dl>
 		</div>
 	</div>

@@ -409,6 +409,15 @@ class VSOrderPublicController extends VSControllerPublic
             'receiver_address' => 'required',
         );
 
+        if (!empty($data['need_invoice'])) {
+            $data += $this->__compileInfo("company_",$data['company']);
+            $valid += array(
+                'company_name' => 'required',
+                'company_address' => 'required',
+                'company_tax_code' => 'required'
+            );
+        }
+
         $data   = $this->validate->run($data, $valid);
         $errors = VSArray::merge($errors,$this->validate->getErrors($this));
 
@@ -602,7 +611,7 @@ class VSOrderPublicController extends VSControllerPublic
             $mail->setSubject(VSSetting::s('order_email_title', 'Thông tin đặt hàng'));
             $mail->setMessage($message);
             $mail->send();
-            
+
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
