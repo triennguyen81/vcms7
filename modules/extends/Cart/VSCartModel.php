@@ -146,8 +146,10 @@ class VSCartModel
     /**
      * Clear the cart in session.
      */
-    public static function clear()
+    public function clear()
     {
+        $this->__entity->reset();
+
         if(VSSetting::s('cart_store_by','session') == 'cookie') {
             VSCookie::destroy(self::CART);
         }

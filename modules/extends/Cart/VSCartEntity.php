@@ -26,6 +26,19 @@ class VSCartEntity {
 
     private $__coinUsing = null;
 
+    /**
+     * Reset cart.
+     */
+    public function reset() {
+        $this->__items = array();
+        $this->__couponCodes = array();
+        $this->__couponCodeData = array();
+        $this->__total = 0;
+        $this->__shipping = null;
+        $this->__shippingId = 0;
+        $this->__coinUsing = null;
+    }
+
     public function coinUsing() {
         return $this->__coinUsing;
     }
