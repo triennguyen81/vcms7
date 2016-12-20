@@ -25,6 +25,23 @@ class VSOrderModel extends VSModelBackend
     }
 
     /**
+     * Clean all checking out order (unfinised order).
+     * @return integer - Deletion result
+     */
+    public function cleanCheckingOut() {
+        $token = VSCookie::system();
+        if(empty($token)) return;
+
+        $condition = array(
+                $this->_fieldPrefix.'token' => $token,
+                $this->_fieldPrefix.'status' => VSOrderStatus::CHECKING_OUT
+            );
+
+        $result = $this->massDelete($condition);
+
+        return $result;
+    }
+    /**
      * Get last order that is in status checking out.
      * @return VSOrderEntity
      */

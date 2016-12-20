@@ -29,10 +29,10 @@ class VSCartPublicController extends VSControllerPublic
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
         $this->modelProduct = VSModel::getInstance()->load('Product');
-        $this->modelOrder = VSModel::getInstance()->load("Order");
-        $this->modelOrderItem = VSModel::getInstance()->load($this->modelOrder,"Item");
+        // $this->modelOrder = VSModel::getInstance()->load("Order");
+        // $this->modelOrderItem = VSModel::getInstance()->load($this->modelOrder,"Item");
 
-        $this->__combineFromOrder();
+        // $this->__combineFromOrder();
     }
 
     /**

@@ -118,7 +118,7 @@ class VSOrderPublicController extends VSControllerPublic
         $cart = $this->modelCart->get();
         // Check if cart is empty
         if (empty($cart->items())) {
-            $this->setErrors($this->lang->t('order_cart_empty', "Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
+            // $this->setErrors($this->lang->t('order_cart_empty', "Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
             VSRedirect::to('cart');
         }
 
@@ -156,6 +156,8 @@ class VSOrderPublicController extends VSControllerPublic
 
         // Get locations
         $provinces = $this->modelCategory->getModuleTopLevelCategories("Location");
+        // Clean all checking out cart
+        $this->model->cleanCheckingOut();
 
         $this->view->make(array(
             'cart'      => $cart,
@@ -499,7 +501,7 @@ class VSOrderPublicController extends VSControllerPublic
                     $modelCoinUsing->edit($coinUsing->getId(), $coinUsingData);
                 }
 
-                $this->modelCart->clear();
+                // $this->modelCart->clear();
                 VSRedirect::to('order/payment');
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -595,6 +597,8 @@ class VSOrderPublicController extends VSControllerPublic
             $order       = $gateway->finalize($this);
             $items       = $this->modelItem->getByOrderId($order->getId());
             $order->addItems($items);
+            // Clearing cart
+            $this->modelCart->clear();
 
             if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
                 $this->setMessage($this->lang->t('order_paid_success', "Bạn đã hoàn tất việc đặt hàng và thanh toán thành công. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
