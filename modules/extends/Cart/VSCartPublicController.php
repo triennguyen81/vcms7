@@ -29,6 +29,29 @@ class VSCartPublicController extends VSControllerPublic
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
         $this->modelProduct = VSModel::getInstance()->load('Product');
+        $this->modelOrder = VSModel::getInstance()->load("Order");
+        $this->modelOrderItem = VSModel::getInstance()->load($this->modelOrder,"Item");
+
+        $this->__combineFromOrder();
+    }
+
+    /**
+     * Combine products from unfinished order.
+     */
+    private function __combineFromOrder() {
+        try {
+            $order = $this->modelOrder->getLastCheckingOut();
+            $items = $this->modelOrderItem->getByOrderId($order->getId());
+
+            foreach($items as $item) {
+                $this->model->add($item->product(),$item->getQuantity());
+            }
+
+            $this->modelOrder->remove($order->getId());
+        }
+        catch(VSException $e) {
+            // Do nothing if no checking out order
+        }
     }
 
     public function index()

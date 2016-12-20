@@ -29,15 +29,15 @@ class VSOrderModel extends VSModelBackend
      * @return VSOrderEntity
      */
     public function getLastCheckingOut($orderId = 0) {
-        $email = VSSession::get('order_email');
-        if(empty($email)) {
+        $token = VSCookie::system();
+        if(empty($token)) {
             throw new VSException(
                 "Không xác định được đơn hàng để xử lý giao dịch",
-                'order_checking_out_email_empty'
+                'order_checking_out_token_empty'
             );
         }
         $condition = array(
-                $this->_fieldPrefix.'email' => $email,
+                $this->_fieldPrefix.'token' => $token,
                 $this->_fieldPrefix.'status' => VSOrderStatus::CHECKING_OUT
             );
 
@@ -50,7 +50,7 @@ class VSOrderModel extends VSModelBackend
         if(empty($data)) {
             throw new VSException(
                 "Không xác định được đơn hàng để xử lý giao dịch",
-                'order_checking_out_email_empty'
+                'order_checking_out_token_empty'
             );
         }
 
