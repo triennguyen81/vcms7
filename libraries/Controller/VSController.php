@@ -160,8 +160,10 @@ class VSController
         $controllerName = self::parse($className);
         $controller     = VSLoad::getInstance()->load($controllerName, $path);
         // Call pre-module process
-        if(method_exists($controller,'init'))$controller->init();
+        if(method_exists($controller,'init')) $controller->init();
         // Remove method exists to let VSController::processCall invoke
+        if($controller instanceof VSVirtualPublicController) return $controller;
+
         $controller->$functionName();
 
         return $controller;
