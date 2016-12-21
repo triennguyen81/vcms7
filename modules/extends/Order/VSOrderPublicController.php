@@ -45,9 +45,35 @@ class VSOrderPublicController extends VSControllerPublic
         $this->modelUser     = VSModel::getInstance()->load('User');
     }
 
+    /**
+     * Just using when order not required login and there is a submit form that input email.
+     */
+    public function postEmail() {
+        $email = $this->request->post('email');
+        VSRedirect::to('order/info/'.$email);
+    }
+
     public function info()
     {
-        VSRedirect::to('order');
+        $user = $this->checkLogin();
+        $cart = $this->__loadCart();
+
+        // Make captcha
+        $captchaImg = "";
+        if (empty($user)) {
+            $captchaImg = VSCaptcha::create()->imageURL();
+        }
+
+        // Get locations
+        $provinces = $this->modelCategory->getModuleTopLevelCategories("Location");
+        // Clean all checking out cart
+        $this->model->cleanCheckingOut();
+
+        $this->view->make(array(
+            'cart'      => $cart,
+            'provinces' => $provinces,
+            'captcha'   => $captchaImg,
+        ));
     }
 
     /**
@@ -145,25 +171,7 @@ class VSOrderPublicController extends VSControllerPublic
      */
     public function index()
     {
-        $user = $this->checkLogin();
-        $cart = $this->__loadCart();
-
-        // Make captcha
-        $captchaImg = "";
-        if (empty($user)) {
-            $captchaImg = VSCaptcha::create()->imageURL();
-        }
-
-        // Get locations
-        $provinces = $this->modelCategory->getModuleTopLevelCategories("Location");
-        // Clean all checking out cart
-        $this->model->cleanCheckingOut();
-
-        $this->view->make(array(
-            'cart'      => $cart,
-            'provinces' => $provinces,
-            'captcha'   => $captchaImg,
-        ));
+        VSRedirect::to('order/info');
     }
 
     /**
