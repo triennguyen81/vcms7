@@ -514,15 +514,20 @@ class VSOrderPublicController extends VSControllerPublic
                 $captchaImg = VSCaptcha::create()->imageURL();
             }
 
-            // Get locations
-            $provinces = $this->modelCategory->getModuleTopLevelCategories("Location");
+            $vars = array(
+                'cart'      => $cart,
+                'captcha'   => $captchaImg
+            );
+
+            if(VSSetting::s('order_use_location_module')) {
+                // Get locations
+                $provinces = $this->modelCategory->getModuleTopLevelCategories("Location");
+                $vars['provinces'] = $provinces;
+            }
+
 
             $this->setErrors($errors);
-            $this->view->render('Order/info', array(
-                'cart'      => $cart,
-                'provinces' => $provinces,
-                'captcha'   => $captchaImg,
-            ));
+            $this->view->render('Order/info', $vars);
             return;
         }
     }
