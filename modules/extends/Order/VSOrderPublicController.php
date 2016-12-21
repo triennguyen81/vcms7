@@ -477,6 +477,8 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         // Get cart
+        if(empty($receiver['address'])) $receiver['address'] = "";
+        
         $cart = $this->__loadCart($receiver['address']);
         if (empty($errors)) {
             try {
@@ -527,7 +529,7 @@ class VSOrderPublicController extends VSControllerPublic
                 'captcha'   => $captchaImg
             );
 
-            if(VSSetting::s('order_use_location_module')) {
+            if(VSSetting::s('order_use_location_module',0)==1) {
                 // Get locations
                 $provinces = $this->modelCategory->getModuleTopLevelCategories("Location");
                 $vars['provinces'] = $provinces;

@@ -17,6 +17,12 @@ class VSArticleEntity extends VSEntity
         return $this->__products;
     }
 
+    public function addProducts($products = array()) {
+        if(empty($products)) return;
+
+        $this->__products += $products;
+    }
+
     public function addRelatedProduct(VSProductEntity $product) {
         $this->__products[$product->getId()] = $product;
     }
