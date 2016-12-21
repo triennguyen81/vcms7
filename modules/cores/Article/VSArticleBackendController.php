@@ -127,13 +127,6 @@ class VSArticleBackendController extends VSControllerBackend
                 if ($listFileIds = $this->request->post('hd_file_article_docs_ids')) {
                     VSFile::getInstance()->addData($listFileIds, 'article_docs', $articleId);
                 }
-
-                if (VSModule::checkInstall('product') && VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
-                    $listProductIds = VSRequest::post('list_products');
-                    $productModel   = VSModel::getInstance()->load('Product');
-
-                    $productModel->addObjects($this, $articleId, $listProductIds);
-                }
             }
 
             $msg = $this->lang->t('article_add_success', "Thêm Bài viết mới thành công!");
@@ -262,13 +255,6 @@ class VSArticleBackendController extends VSControllerBackend
 
                 if ($listFileIds = $this->request->post('hd_file_article_docs_ids')) {
                     VSFile::getInstance()->addData($listFileIds, 'article_docs', $id);
-                }
-
-                if (VSModule::checkInstall('product') && VSSetting::s(VSRequest::vs(0) . '_link_to_product', 0)) {
-                    $listProductIds = VSRequest::post('list_products');
-                    $productModel   = VSModel::getInstance()->load('Product');
-
-                    $productModel->addObjects($this, $articleId, $listProductIds);
                 }
             }
 
