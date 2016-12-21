@@ -254,7 +254,7 @@ class VSProductPublicModel extends VSModelPublic
         return $item;
     }
 
-    public function getByIds($productIds = array(), $dataFilter = array())
+    public function getByIds($productIds = array(), $filters = array())
     {
         $productIds = VSArray::parseInt($productIds);
 
@@ -267,27 +267,27 @@ class VSProductPublicModel extends VSModelPublic
         'AND ' . $this->_fieldPrefix . 'lang=' . $this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()) . ' ' .
         'AND ' . $this->_primaryKey . ' IN (' . VSString::implode(',', $productIds) . ') ';
 
-        if (isset($dataFilter['visibility'])) {
-            $sql .= "AND " . $this->_fieldPrefix . "visibility IN (" . VSString::implode(",", $dataFilter['visibility']) . ") ";
+        if (isset($filters['visibility'])) {
+            $sql .= "AND " . $this->_fieldPrefix . "visibility IN (" . VSString::implode(",", $filters['visibility']) . ") ";
         }
 
         /**
          * For sorting
          */
-        if (isset($dataFilter['sort']) && $this->_entity->hasField($dataFilter['sort'])) {
-            $sql .= 'ORDER BY ' . $this->_fieldPrefix . $dataFilter['sort'];
+        if (isset($filters['sort']) && $this->_entity->hasField($filters['sort'])) {
+            $sql .= 'ORDER BY ' . $this->_fieldPrefix . $filters['sort'];
 
-            if (!empty($dataFilter['order'])) {
-                $sql .= ' ' . $dataFilter['order'];
+            if (!empty($filters['order'])) {
+                $sql .= ' ' . $filters['order'];
             }
         } else {
             $sql .= 'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
         }
 
-        if (empty($dataFilter['pagesize'])) {
+        if (empty($filters['pagesize'])) {
             $data = $this->query($sql);
         } else {
-            $data = $this->getPagingByCustomSQL($sql, $dataFilter['pagesize']);
+            $data = $this->getPagingByCustomSQL($sql, $filters['pagesize']);
         }
 
         $products = $this->parseEntities($data);
@@ -647,7 +647,10 @@ class VSProductPublicModel extends VSModelPublic
             $limit = VSSetting::s('product_viewed_limit', 16);
         }
 
-        $products = $this->getByIds(VSCookie::get(self::VIEWED), array('pagesize' => $limit));
+        $products = $this->getByIds(VSCookie::get(self::VIEWED), array(
+            'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
+            'pagesize' => $limit
+        ));
 
         if (empty($products)) {
             return array();

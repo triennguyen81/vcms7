@@ -303,7 +303,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
             'vpc_Merchant'       => $this->__merchantId,
             'vpc_AccessCode'     => $this->__accessCode,
             'vpc_MerchTxnRef'    => $orderReference,
-            'vpc_OrderInfo'      => $order->code(),
+            'vpc_OrderInfo'      => $order->getCode(),
             'vpc_Amount'         => intval($order->getTotal() * 100),
             'vpc_ReturnURL'      => VSUrl::base() . VSSetting::s('payment_gateway_onepay_return_url', "order/paymentreturn/onepay") . "/" . $type,
             'vpc_Version'        => VSSetting::s('payment_gateway_onepay_version', 2),
