@@ -36,6 +36,8 @@ class VSVirtualPublicModel extends VSVirtual
             $this->_fieldPrefix.'status' => 1
         ));
 
+        if(empty($data)) return false;
+        
         $virtual = $this->parseEntity(current($data));
 
         return $virtual;

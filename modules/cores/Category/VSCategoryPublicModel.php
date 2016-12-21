@@ -224,7 +224,8 @@ class VSCategoryPublicModel extends VSCategory
             $virtualModel = VSModel::getInstance()->load('Virtual');
             try {
                 $module      = $virtualModel->getByClass($moduleName);
-                $moduleTitle = $module->getName();
+                if($module === false) $moduleTitle = $moduleName;
+                else $moduleTitle = $module->getName();
             } catch (VSException $e) {
                 $moduleTitle = $moduleName;
             }
