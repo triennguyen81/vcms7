@@ -84,6 +84,12 @@ class VSOrderInstall extends VSInstaller implements VSInstallerInterface
         ->setVersion("1.1")
             ->addTable('orders')
                 ->addColumn('code')->setVarchar(32)->addComment("Mã đơn hàng")
+                ->addColumn('need_invoice')->setTinyInt(1)->unsigned()->addComment("Yêu cầu xuất hoá đơn")
+                ->addColumn('company_name')->setVarchar(255)->addComment("Tên công ty")
+                ->addColumn('company_address')->setVarchar(255)->addComment("Địa chỉ công ty")
+                ->addColumn('company_tax_code')->setVarchar(12)->addComment("Mã số thuế")
+                ->addColumn('note')->setVarchar(512)->addComment("Ghi chú thêm từ Khách hàng")
+                ->addColumn('token')->setVarchar(60)->addComment("Token liên kết với system cookie")
         ;
         parent::_init();
     }

@@ -10,6 +10,29 @@
 
 class VSCookie
 {
+    const VS_COOKIE_NAME = "VSTC"; // Viet Solution Tracking Cookie
+
+    /**
+     * Get system cookie value.
+     * @return string
+     */
+    public static function system() {
+        return self::get(self::VS_COOKIE_NAME);
+    }
+
+    /**
+     * Starting system cookie for tracking.
+     */
+    public static function start() {
+        // First get cookie
+        $token = self::system();
+        if(empty($token)) {
+            $token = VSPassword::hash(VSString::random());
+        }
+
+        self::set(self::VS_COOKIE_NAME, $token, 60*24*30);
+    }
+
     /**
      * Retrieve cookie.
      * @param  string $cookieName   - Name of cookie to retrieve.

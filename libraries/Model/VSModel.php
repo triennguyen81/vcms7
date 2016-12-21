@@ -272,7 +272,7 @@ class VSModel
      */
     public function parseEntity($data = array(), $fieldPrefix = "")
     {
-        if (isset($this->_items[$data[$this->_fieldPrefix . 'id']])) {
+        if (isset($data[$this->_fieldPrefix.'id']) && isset($this->_items[$data[$this->_fieldPrefix . 'id']])) {
             $item = $this->_items[$data[$this->_fieldPrefix . 'id']];
         } else {
             // Reset entity

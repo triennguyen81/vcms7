@@ -45,7 +45,8 @@ class VSOrderPublicController extends VSControllerPublic
         $this->modelUser     = VSModel::getInstance()->load('User');
     }
 
-    public function info() {
+    public function info()
+    {
         VSRedirect::to('order');
     }
 
@@ -117,7 +118,7 @@ class VSOrderPublicController extends VSControllerPublic
         $cart = $this->modelCart->get();
         // Check if cart is empty
         if (empty($cart->items())) {
-            $this->setErrors($this->lang->t('order_cart_empty', "Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
+            // $this->setErrors($this->lang->t('order_cart_empty', "Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
             VSRedirect::to('cart');
         }
 
@@ -155,6 +156,8 @@ class VSOrderPublicController extends VSControllerPublic
 
         // Get locations
         $provinces = $this->modelCategory->getModuleTopLevelCategories("Location");
+        // Clean all checking out cart
+        $this->model->cleanCheckingOut();
 
         $this->view->make(array(
             'cart'      => $cart,
@@ -175,8 +178,13 @@ class VSOrderPublicController extends VSControllerPublic
         $orderItems = array();
         foreach ($cart->items() as $productId => $item) {
             // Prevent null errors
-            if(!$item instanceof VSCartItemEntity) continue;
-            if(!$item->product() instanceof VSProductEntity) continue;
+            if (!$item instanceof VSCartItemEntity) {
+                continue;
+            }
+
+            if (!$item->product() instanceof VSProductEntity) {
+                continue;
+            }
 
             $productImgPath = $productImgs[$productId]->getPath();
             $orderImgName   = time() . '-' . VSString::getLast($productImgPath, DS);
@@ -193,7 +201,7 @@ class VSOrderPublicController extends VSControllerPublic
             if ($couponCode !== false) {
                 $discount = $cart->couponCodeDiscount($couponCode->getId(), $productId);
             }
-            $sellPrice = $item->product()->sellPrice()-$discount;
+            $sellPrice = $item->product()->sellPrice() - $discount;
 
             $orderItems[] = array(
                 'product_id'  => $productId,
@@ -252,15 +260,21 @@ class VSOrderPublicController extends VSControllerPublic
      * @param  array  $data - Order data to build code.
      * @return string       - Built code.
      */
-    private function __buildCode($data = array()) {
+    private function __buildCode($data = array())
+    {
         // Get code prefix
-        $code = VSSetting::s('order_code_prefix','VSO');
+        $code = VSSetting::s('order_code_prefix', 'VSO');
         // User address
-        if(empty($data['address'])) return $code;
+        if (empty($data['address'])) {
+            return $code;
+        }
 
         $lastArea = $this->__getLastArea($data['address']);
-        if($lastArea instanceof VSCategoryEntity) $areaCode = VSSetting::s('order_area_code_'.$lastArea->getId(),$lastArea->getId());
-        else  $areaCode = VSSetting::s('order_default_area_code',1);
+        if ($lastArea instanceof VSCategoryEntity) {
+            $areaCode = VSSetting::s('order_area_code_' . $lastArea->getId(), $lastArea->getId());
+        } else {
+            $areaCode = VSSetting::s('order_default_area_code', 1);
+        }
 
         $code .= $areaCode;
 
@@ -279,52 +293,52 @@ class VSOrderPublicController extends VSControllerPublic
         $errors = array();
         // Validate user input info when user choose province
         $userInfo = array();
-        if(isset($data['user']['province']) && !empty($data['user']['province'])) {
-            if(empty($data['user']['district'])) {
-                $errors[] = $this->lang->t('order_empty_user_district',"Bạn chựa chọn Quận/Huyện cho thông tin đặt hàng");
+        if (isset($data['user']['province']) && !empty($data['user']['province'])) {
+            if (empty($data['user']['district'])) {
+                $errors[] = $this->lang->t('order_empty_user_district', "Bạn chựa chọn Quận/Huyện cho thông tin đặt hàng");
             }
 
-            if(empty($data['user']['ward'])) {
-                $errors[] = $this->lang->t('order_empty_user_ward',"Bạn chựa chọn Phường/Xã thông tin đặt hàng");
+            if (empty($data['user']['ward'])) {
+                $errors[] = $this->lang->t('order_empty_user_ward', "Bạn chựa chọn Phường/Xã thông tin đặt hàng");
             }
 
-            if(empty($data['user']['address'])) {
-                $errors[] = $this->lang->t('order_empty_user_address',"Bạn chưa nhập vào địa chỉ cho thông tin đặt hàng");
+            if (empty($data['user']['address'])) {
+                $errors[] = $this->lang->t('order_empty_user_address', "Bạn chưa nhập vào địa chỉ cho thông tin đặt hàng");
             }
 
-            if(empty($errors)) {
+            if (empty($errors)) {
                 // Compile user info
                 $userInfo = $this->__buildAddress($data['user']);
             }
         }
 
         // Validate receiver input info when user choose receiver province
-        if(isset($data['receiver']['province']) && !empty($data['receiver']['province'])) {
-            if(empty($data['receiver']['district'])) {
-                $errors[] = $this->lang->t('order_empty_receiver_district',"Bạn chựa chọn Quận/Huyện cho thông tin người nhận");
+        if (isset($data['receiver']['province']) && !empty($data['receiver']['province'])) {
+            if (empty($data['receiver']['district'])) {
+                $errors[] = $this->lang->t('order_empty_receiver_district', "Bạn chựa chọn Quận/Huyện cho thông tin người nhận");
             }
 
-            if(empty($data['receiver']['ward'])) {
-                $errors[] = $this->lang->t('order_empty_receiver_ward',"Bạn chựa chọn Phường/Xã thông tin người nhận");
+            if (empty($data['receiver']['ward'])) {
+                $errors[] = $this->lang->t('order_empty_receiver_ward', "Bạn chựa chọn Phường/Xã thông tin người nhận");
             }
 
-            if(empty($data['receiver']['address'])) {
-                $errors[] = $this->lang->t('order_empty_receiver_address',"Bạn chưa nhập vào địa chỉ cho thông tin người nhận");
+            if (empty($data['receiver']['address'])) {
+                $errors[] = $this->lang->t('order_empty_receiver_address', "Bạn chưa nhập vào địa chỉ cho thông tin người nhận");
             }
         }
 
         // Validate billing input info when user choose receiver province
-        if(isset($data['billing']['province']) && !empty($data['billing']['province'])) {
-            if(empty($data['billing']['district'])) {
-                $errors[] = $this->lang->t('order_empty_billing_district',"Bạn chựa chọn Quận/Huyện cho thông tin thanh toán");
+        if (isset($data['billing']['province']) && !empty($data['billing']['province'])) {
+            if (empty($data['billing']['district'])) {
+                $errors[] = $this->lang->t('order_empty_billing_district', "Bạn chựa chọn Quận/Huyện cho thông tin thanh toán");
             }
 
-            if(empty($data['billing']['ward'])) {
-                $errors[] = $this->lang->t('order_empty_billing_ward',"Bạn chựa chọn Phường/Xã thông tin thanh toán");
+            if (empty($data['billing']['ward'])) {
+                $errors[] = $this->lang->t('order_empty_billing_ward', "Bạn chựa chọn Phường/Xã thông tin thanh toán");
             }
 
-            if(empty($data['billing']['address'])) {
-                $errors[] = $this->lang->t('order_empty_billing_address',"Bạn chưa nhập vào địa chỉ cho thông tin thanh toán");
+            if (empty($data['billing']['address'])) {
+                $errors[] = $this->lang->t('order_empty_billing_address', "Bạn chưa nhập vào địa chỉ cho thông tin thanh toán");
             }
         }
 
@@ -348,25 +362,30 @@ class VSOrderPublicController extends VSControllerPublic
 
             $data['user_id'] = $user->getId();
             // Coin using
-            $modelCoin       = VSModel::getInstance()->load("Coin");
-            $modelCoinUsing  = VSModel::getInstance()->load($modelCoin, "CoinUsing");
-            $coinUsing       = $modelCoinUsing->getByUserId($user->getId());
-            if($coinUsing !== false) $coinUsingAmount = $coinUsing->getAmount();
-            else $coinUsingAmount = 0;
+            $modelCoin      = VSModel::getInstance()->load("Coin");
+            $modelCoinUsing = VSModel::getInstance()->load($modelCoin, "CoinUsing");
+            $coinUsing      = $modelCoinUsing->getByUserId($user->getId());
+            if ($coinUsing !== false) {
+                $coinUsingAmount = $coinUsing->getAmount();
+            } else {
+                $coinUsingAmount = 0;
+            }
+
             // Calculate coin value with promotion
             $modelPromotion = VSModel::getInstance()->load("Promotion");
             $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
             $promotion      = current($promotions);
             // Default value
-            $coinToValue    = VSSetting::s('coin_to_value', 5);
-            if(!empty($promotion)) {
+            $coinToValue = VSSetting::s('coin_to_value', 5);
+            if (!empty($promotion)) {
                 if ($promotion->getValueType() == VSPromotionValueType::FIXED) {
                     $usedCoinValue = $coinUsingAmount * ($coinToValue + $promotion->getValue());
                 } else {
                     $usedCoinValue = $coinUsingAmount * ($coinToValue * $promotion->getValue() / 100);
                 }
+            } else {
+                $usedCoinValue = $coinUsingAmount * $coinToValue;
             }
-            else $usedCoinValue = $coinUsingAmount*$coinToValue;
 
         } elseif (!VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
@@ -388,7 +407,7 @@ class VSOrderPublicController extends VSControllerPublic
 
         $userInfo = VSArray::trim($userInfo);
         $receiver = VSArray::trim($receiver);
-        $billing = VSArray::trim($billing);
+        $billing  = VSArray::trim($billing);
 
         $data += $this->__compileInfo("", $userInfo);
         $data += $this->__compileInfo("billing_", $billing);
@@ -409,8 +428,17 @@ class VSOrderPublicController extends VSControllerPublic
             'receiver_address' => 'required',
         );
 
+        if (!empty($data['need_invoice'])) {
+            $data += $this->__compileInfo("company_", $data['company']);
+            $valid += array(
+                'company_name'     => 'required',
+                'company_address'  => 'required',
+                'company_tax_code' => 'required',
+            );
+        }
+
         $data   = $this->validate->run($data, $valid);
-        $errors = VSArray::merge($errors,$this->validate->getErrors($this));
+        $errors = VSArray::merge($errors, $this->validate->getErrors($this));
 
         $userData = array();
         if (!empty($data['update_address']) && $user instanceof VSUserEntity) {
@@ -423,10 +451,9 @@ class VSOrderPublicController extends VSControllerPublic
             if (!isset($data['first_name']) && !isset($data['last_name'])) {
                 $userData['first_name'] = VSString::getLast($userInfo['name'], " ");
                 $userData['last_name']  = VSString::removeLast($userInfo['name'], " ");
-            }
-            else {
+            } else {
                 $userData['first_name'] = $data['first_name'];
-                $userData['last_name'] = $data['last_name'];
+                $userData['last_name']  = $data['last_name'];
             }
 
             $valid = array(
@@ -451,13 +478,14 @@ class VSOrderPublicController extends VSControllerPublic
                 }
 
                 // Build order items' data
-                $data['items']        = $this->__buildOrderItems($cart);
+                $data['items'] = $this->__buildOrderItems($cart);
                 // Build order code
-                $data['code'] = $this->__buildCode($data);
+                $data['code']         = $this->__buildCode($data);
                 $data['status']       = VSOrderStatus::CHECKING_OUT;
                 $data['total']        = $cart->total() - $usedCoinValue;
                 $data['shipping_fee'] = $cart->shippingFee();
-                $orderId                     = $this->model->add($data);
+                $data['token']        = VSCookie::system();
+                $orderId              = $this->model->add($data);
 
                 if ($user instanceof VSUserEntity) {
                     $order = $this->model->getItem($orderId);
@@ -473,8 +501,7 @@ class VSOrderPublicController extends VSControllerPublic
                     $modelCoinUsing->edit($coinUsing->getId(), $coinUsingData);
                 }
 
-                VSSession::set('order_email', $userInfo['email']);
-                $this->modelCart->clear();
+                // $this->modelCart->clear();
                 VSRedirect::to('order/payment');
             } catch (VSException $e) {
                 $errors[] = $e->message();
@@ -543,7 +570,7 @@ class VSOrderPublicController extends VSControllerPublic
             $gateway     = $this->__getGateway($gatewayName);
             $order       = $gateway->ipnProcess($this);
 
-            if($order->getStatus() == VSOrderStatus::PENDING_PAID) {
+            if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
                 echo "responsecode=1&desc=confirm-success";
                 exit();
             }
@@ -570,6 +597,8 @@ class VSOrderPublicController extends VSControllerPublic
             $order       = $gateway->finalize($this);
             $items       = $this->modelItem->getByOrderId($order->getId());
             $order->addItems($items);
+            // Clearing cart
+            $this->modelCart->clear();
 
             if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
                 $this->setMessage($this->lang->t('order_paid_success', "Bạn đã hoàn tất việc đặt hàng và thanh toán thành công. Chúng tôi sẽ xử lý đơn hàng và phản hồi trong thời gian sớm nhất."));
@@ -578,7 +607,7 @@ class VSOrderPublicController extends VSControllerPublic
             }
 
             $message = $this->view->render('Order/email', array(
-                'order' => $order
+                'order' => $order,
             ), false);
 
             $mail = VSMail::getInstance();
@@ -586,14 +615,14 @@ class VSOrderPublicController extends VSControllerPublic
             $mail->setTo(VSSetting::s('order_admin_email', 'tung.lct@vietsol.net'), VSSetting::s('order_admin_name', 'Ban quản lý Đơn hàng'));
 
             // Send by area
-            if(VSSetting::s('order_mail_area_admin',0)) {
+            if (VSSetting::s('order_mail_area_admin', 0)) {
                 // Get last area
                 $lastArea = $this->__getLastArea($order->getReceiverAddress());
 
-                $areaEmail = VSSetting::s('order_default_area_email','hcm@sapa.com.vn');
-                if($lastArea instanceof VSCategoryEntity) {
+                $areaEmail = VSSetting::s('order_default_area_email', 'hcm@sapa.com.vn');
+                if ($lastArea instanceof VSCategoryEntity) {
                     // Send mail with specific area
-                    $areaEmail = VSSetting::s('order_area_email_'.$lastArea->getId(),'hcm@sapa.com.vn');
+                    $areaEmail = VSSetting::s('order_area_email_' . $lastArea->getId(), 'hcm@sapa.com.vn');
                 }
 
                 $mail->setTo($areaEmail, 'Sapa Kitchen');
@@ -602,13 +631,13 @@ class VSOrderPublicController extends VSControllerPublic
             $mail->setSubject(VSSetting::s('order_email_title', 'Thông tin đặt hàng'));
             $mail->setMessage($message);
             $mail->send();
-            
+
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
 
         $this->view->render('order/return', array(
-            'order' => $order
+            'order' => $order,
         ));
     }
 
@@ -617,23 +646,27 @@ class VSOrderPublicController extends VSControllerPublic
      * @param  string $address - Address to get last area.
      * @return VSCategoryEntity
      */
-    private function __getLastArea($address = "") {
-        $lastAreaName = trim(VSString::getLast($address,","));
+    private function __getLastArea($address = "")
+    {
+        $lastAreaName = trim(VSString::getLast($address, ","));
         // Get root
-        $root = $this->modelCategory->getModuleRootCategory('location');
-        $areas = $this->modelCategory->search($lastAreaName,array(),array(
-            'left >' => $root->getLeft(),
-            'right <' => $root->getRight()
+        $root  = $this->modelCategory->getModuleRootCategory('location');
+        $areas = $this->modelCategory->search($lastAreaName, array(), array(
+            'left >'  => $root->getLeft(),
+            'right <' => $root->getRight(),
         ));
 
         $lastArea = null;
-        $area = current($areas);
-        if(!empty($areas) || $area->getParentId() != $root->getId()) {
+        $area     = current($areas);
+        if (!empty($areas) || $area->getParentId() != $root->getId()) {
             $paths = $this->modelCategory->getPath($area->getId());
             $paths = array_reverse($paths);
-            foreach($paths as $item) {
-                if($item->getId() == $area->getId()
-                || $item->getId() == $root->getId()) continue;
+            foreach ($paths as $item) {
+                if ($item->getId() == $area->getId()
+                    || $item->getId() == $root->getId()) {
+                    continue;
+                }
+
                 $lastArea = $item;
             }
         }

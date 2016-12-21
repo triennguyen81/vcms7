@@ -269,7 +269,9 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
     private function __buildURL(VSOrderPublicController $controller, $type = "", $vpcURL = "")
     {
         // Get order
-        $order = $controller->model->getLastCheckingOut($controller->request->vs(2));
+        // Get order id from url
+        $orderId = intval($controller->request->vs(2));
+        $order = $controller->model->getLastCheckingOut($orderId);
         //Version 2.0
 
         // *********************
@@ -297,6 +299,11 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         $billingDistrict = array_shift($billingAddresses);
         krsort($billingAddresses);
 
+        // Amount calculating with shipping fee
+        $amount = $order->getTotal();
+        if($order->getShippingFee() > 0) $amount += $order->getShippingFee();
+        $amount = intval($amount*100); // Convert for onepay
+
         $postData = array(
             'AgainLink'          => urlencode(VSRequest::referrer()),
             'Title'              => VSSetting::s('payment_gateway_onepay_title', "VPC 3-Party"),
@@ -304,7 +311,7 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
             'vpc_AccessCode'     => $this->__accessCode,
             'vpc_MerchTxnRef'    => $orderReference,
             'vpc_OrderInfo'      => $order->getCode(),
-            'vpc_Amount'         => intval($order->getTotal() * 100),
+            'vpc_Amount'         => $amount,
             'vpc_ReturnURL'      => VSUrl::base() . VSSetting::s('payment_gateway_onepay_return_url', "order/paymentreturn/onepay") . "/" . $type,
             'vpc_Version'        => VSSetting::s('payment_gateway_onepay_version', 2),
             'vpc_Command'        => 'pay',
