@@ -128,24 +128,32 @@ class VSProductPublicModel extends VSModelPublic
         $attributeId = intval($attributeId);
 
         $sql = "SELECT p.* FROM " . $this->_tableName . " p " .
-        "LEFT JOIN " . $this->_tableAttributeObject . " ao ON p." . $this->_primaryKey . "=ao." . $this->_attributeObjectPrefix . "object_id ";
+            "LEFT JOIN " . $this->_tableAttributeObject . " ao ON p." . $this->_primaryKey . "=ao." . $this->_attributeObjectPrefix . "object_id ";
 
-        $condition = "";
+        $condition = array();
+        // Main condition filter
+        $condition[] = "p.".$this->_fieldPrefix."lang=".$this->doQuote(VSLanguagePublic::getInstance()->getLanguage()->getCode()).
+            " AND p.".$this->_fieldPrefix."status=1 AND ao." . $this->_attributeObjectPrefix . "attribute_id=" . $attributeId .
+            " AND ao." . $this->_attributeObjectPrefix . "value=" . $this->doQuote($attributeValue) .
+            " AND ao." . $this->_attributeObjectPrefix . "object_type='Product'";
+
+        // Attribute groups filter
         if (!empty($filters['attribute_groups']) && $groupIds = $filters['attribute_groups']) {
             $sql .= "LEFT JOIN " . $this->_tableAttributeGroupObject . " gr " .
             "ON gr." . $this->_attributeGroupObjectPrefix . "object_id=ao." . $this->_attributeObjectPrefix . "object_id ";
-            $condition = " AND " . $this->_attributeGroupObjectPrefix . "group_id IN (" . VSString::implode(",", $groupIds) . ") ";
+
+            $condition[] = $this->_attributeGroupObjectPrefix . "group_id IN (" . VSString::implode(",", $groupIds) . ")";
             unset($filters['attribute_groups']);
         }
 
-        $sql .= "WHERE p.".$this->_fieldPrefix."status=1 AND ao." . $this->_attributeObjectPrefix . "attribute_id=" . $attributeId . " " .
-        "AND ao." . $this->_attributeObjectPrefix . "value=" . $this->doQuote($attributeValue) . " " .
-        "AND ao." . $this->_attributeObjectPrefix . "object_type='Product' " . $condition;
-
         // Visibility filters
         if (!empty($filters['visibility'])) {
-            $sql .= "AND p." . $this->_fieldPrefix . "visibility IN(" . VSString::implode(",", $filters['visibility']) . ")";
+            $condition[] = "p." . $this->_fieldPrefix . "visibility IN(" . VSString::implode(",", $filters['visibility']) . ")";
         }
+
+        $sql .= "WHERE ".VSString::implode(" AND ",$condition);
+
+
         // Ordering
         if (empty($filters['sort'])) {
             $sql .= "ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_primaryKey . " DESC";
