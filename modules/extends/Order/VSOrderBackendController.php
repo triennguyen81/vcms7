@@ -107,7 +107,9 @@ class VSOrderBackendController extends VSControllerBackend
 
         try {
             $order = $this->model->getItem($orderId);
-            if($newStatus == VSOrderStatus::FINISHED && VSModule::checkInstall('Coin')) {
+            if(!empty($order->getUserId())
+            && $newStatus == VSOrderStatus::FINISHED
+            && VSModule::checkInstall('Coin')) {
                 // Get order user
                 $modelUser = VSModel::getInstance()->load("User");
                 $user = $modelUser->getItem($order->getUserId());
