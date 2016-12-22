@@ -478,7 +478,13 @@ class VSUserPublicController extends VSControllerPublic
 
             $this->model->createLoggedInSession($userId);
             $this->setMessage($this->lang->t('user_login_gl_success', "Bạn đã đăng nhập thành công thông qua Google"));
-            VSRedirect::to($google->getCalledPath());
+
+            if($returnURL = VSSessionFlash::get('login_return')) {
+                VSRedirect::to($returnURL);
+            }
+            else {
+                VSRedirect::to($google->getCalledPath());
+            }
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to($google->getCalledPath());
@@ -522,7 +528,13 @@ class VSUserPublicController extends VSControllerPublic
 
             $this->model->createLoggedInSession($userId);
             $this->setMessage($this->lang->t('user_login_fb_success', "Bạn đã đăng nhập thành công thông qua Facebook"));
-            VSRedirect::to($fb->getCalledPath());
+
+            if($returnURL = VSSessionFlash::get('login_return')) {
+                VSRedirect::to($returnURL);
+            }
+            else {
+                VSRedirect::to($fb->getCalledPath());
+            }
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to($fb->getCalledPath());
