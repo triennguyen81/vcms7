@@ -58,12 +58,12 @@ class VSOrderPublicController extends VSControllerPublic
         $user = $this->checkLogin();
         $email = $this->request->vs(2);
 
-        if(VSSetting::s('order_info_require_email',0)==1
+        if(VSSetting::s('order_info_require_email', 0) == 1
         && empty($email) && empty($this->modelUser->getLoggedIn())) {
             VSSession::set('login_return','order/info');
             VSRedirect::to('user/login');
         }
-        
+
         $cart = $this->__loadCart();
 
         // Make captcha
