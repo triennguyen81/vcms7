@@ -1,6 +1,11 @@
 <?php
 /**
- * Class VSAttributeModel
+ * Class VSAttributeItemModel
+ * @category Module
+ * @package Attribute
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSAttributeItemModel extends VSModelBackend
@@ -63,21 +68,15 @@ class VSAttributeItemModel extends VSModelBackend
             return array();
         }
 
-        $list = $this->get(
-            array(),
-            array(
-                $this->_fieldPrefix . 'attribute_id' => intval($attributeId),
+        $data = $this->get(array(),array(
+                $this->_fieldPrefix . 'attribute_id' => intval($attributeId)
             ),
             'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC'
         );
-        $data = array();
 
-        foreach ($list as $v) {
-            $item                 = clone $this->_entity->init($v);
-            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
-        }
+        $items = $this->parseEntities($data);
 
-        return $data;
+        return $items;
     }
 
     public function getIdsByObject($object = '', $objectId = 0)
