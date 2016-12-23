@@ -25,7 +25,7 @@
                     {% endfor %}
                     </ul>
                 </li>
-                {% if ADMIN.isRoot %}
+                {% if ADMIN.hasPermission('admin/changemode') %}
                 <li class="dropdown tasks-menu"><a data-toggle="dropdown" href="#" title="{{ LANG.t('admin_mode_swicth',"Chọn chế độ quản trị") }}" class="dropdown-toggle">{{ LANG.t('admin_mode',"Mode") }}</a>
                     <ul class="dropdown-menu">
                     <li class="header">{{ LANG.t('admin_mode_choose',"Chọn chế độ quản trị") }}:</li>
