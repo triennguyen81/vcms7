@@ -579,9 +579,11 @@ class VSProductModel extends VSModelBackend
         $condition   = array();
         $condition[] = "p." . $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
 
+        $isSearch = false;
         if (isset($dataFilter['search']) && !empty($dataFilter['search'])) {
             $condition[] = "MATCH(p." . $this->_fieldPrefix . "title,p." . $this->_fieldPrefix . "sku) " .
             "AGAINST(" . $this->doQuote($dataFilter['search']) . " IN NATURAL LANGUAGE MODE)";
+            $isSearch = true;
         }
 
         // Virtual filter
@@ -618,21 +620,24 @@ class VSProductModel extends VSModelBackend
 
         // Sorting
         // Default sort
-        $order = "p." . $this->_fieldPrefix . "order DESC, p." . $this->_primaryKey . " DESC";
-        if (!empty($dataFilter['sort'])) {
-            $orderString = "";
-            foreach ($dataFilter['sort'] as $field => $type) {
-                if ($this->_entity->hasField($field)) {
-                    $orderString .= "p." . $this->_fieldPrefix . $field . " " . $type . ",";
+        $order = "";
+        if($isSearch === false) {
+            $order = "ORDER BY p." . $this->_fieldPrefix . "order DESC, p." . $this->_primaryKey . " DESC";
+            if (!empty($dataFilter['sort'])) {
+                $orderString = "";
+                foreach ($dataFilter['sort'] as $field => $type) {
+                    if ($this->_entity->hasField($field)) {
+                        $orderString .= "p." . $this->_fieldPrefix . $field . " " . $type . ",";
+                    }
                 }
-            }
 
-            if (!empty($orderString)) {
-                $order = trim($orderString, ",");
+                if (!empty($orderString)) {
+                    $order = "ORDER BY ".trim($orderString, ",");
+                }
             }
         }
 
-        $sql .= $joinSql . " WHERE " . VSString::implode(" AND ", $condition) . " ORDER BY " . $order;
+        $sql .= $joinSql . " WHERE " . VSString::implode(" AND ", $condition) . $order;
         if (empty($dataFilter['limit'])) {
             $pageSize = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
         } else {

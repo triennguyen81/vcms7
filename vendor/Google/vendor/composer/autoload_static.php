@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitf5204d5e7ac09e34d5ad9f126654b0cf
+class ComposerStaticInit6cd190fb3527b170cd0dcb1221e323f7
 {
     public static $files = array (
         'a0edc8309cc5e1d60e3047b5df6b7052' => __DIR__ . '/..' . '/guzzlehttp/psr7/src/functions_include.php',
@@ -20,6 +20,7 @@ class ComposerStaticInitf5204d5e7ac09e34d5ad9f126654b0cf
         ),
         'P' => 
         array (
+            'Psr\\Log\\' => 8,
             'Psr\\Http\\Message\\' => 17,
             'Psr\\Cache\\' => 10,
         ),
@@ -44,6 +45,10 @@ class ComposerStaticInitf5204d5e7ac09e34d5ad9f126654b0cf
         'phpseclib\\' => 
         array (
             0 => __DIR__ . '/..' . '/phpseclib/phpseclib/phpseclib',
+        ),
+        'Psr\\Log\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/psr/log/Psr/Log',
         ),
         'Psr\\Http\\Message\\' => 
         array (
@@ -80,18 +85,11 @@ class ComposerStaticInitf5204d5e7ac09e34d5ad9f126654b0cf
     );
 
     public static $prefixesPsr0 = array (
-        'P' => 
-        array (
-            'Psr\\Log\\' => 
-            array (
-                0 => __DIR__ . '/..' . '/psr/log',
-            ),
-        ),
         'G' => 
         array (
             'Google_Service_' => 
             array (
-                0 => __DIR__ . '/..' . '/google/apiclient-services',
+                0 => __DIR__ . '/..' . '/google/apiclient-services/src',
             ),
             'Google_' => 
             array (
@@ -103,6 +101,9 @@ class ComposerStaticInitf5204d5e7ac09e34d5ad9f126654b0cf
     public static $classMap = array (
         'Google\\Auth\\ApplicationDefaultCredentials' => __DIR__ . '/..' . '/google/auth/src/ApplicationDefaultCredentials.php',
         'Google\\Auth\\CacheTrait' => __DIR__ . '/..' . '/google/auth/src/CacheTrait.php',
+        'Google\\Auth\\Cache\\InvalidArgumentException' => __DIR__ . '/..' . '/google/auth/src/Cache/InvalidArgumentException.php',
+        'Google\\Auth\\Cache\\Item' => __DIR__ . '/..' . '/google/auth/src/Cache/Item.php',
+        'Google\\Auth\\Cache\\MemoryCacheItemPool' => __DIR__ . '/..' . '/google/auth/src/Cache/MemoryCacheItemPool.php',
         'Google\\Auth\\CredentialsLoader' => __DIR__ . '/..' . '/google/auth/src/CredentialsLoader.php',
         'Google\\Auth\\Credentials\\AppIdentityCredentials' => __DIR__ . '/..' . '/google/auth/src/Credentials/AppIdentityCredentials.php',
         'Google\\Auth\\Credentials\\GCECredentials' => __DIR__ . '/..' . '/google/auth/src/Credentials/GCECredentials.php',
@@ -110,6 +111,7 @@ class ComposerStaticInitf5204d5e7ac09e34d5ad9f126654b0cf
         'Google\\Auth\\Credentials\\ServiceAccountCredentials' => __DIR__ . '/..' . '/google/auth/src/Credentials/ServiceAccountCredentials.php',
         'Google\\Auth\\Credentials\\ServiceAccountJwtAccessCredentials' => __DIR__ . '/..' . '/google/auth/src/Credentials/ServiceAccountJwtAccessCredentials.php',
         'Google\\Auth\\Credentials\\UserRefreshCredentials' => __DIR__ . '/..' . '/google/auth/src/Credentials/UserRefreshCredentials.php',
+        'Google\\Auth\\FetchAuthTokenCache' => __DIR__ . '/..' . '/google/auth/src/FetchAuthTokenCache.php',
         'Google\\Auth\\FetchAuthTokenInterface' => __DIR__ . '/..' . '/google/auth/src/FetchAuthTokenInterface.php',
         'Google\\Auth\\HttpHandler\\Guzzle5HttpHandler' => __DIR__ . '/..' . '/google/auth/src/HttpHandler/Guzzle5HttpHandler.php',
         'Google\\Auth\\HttpHandler\\Guzzle6HttpHandler' => __DIR__ . '/..' . '/google/auth/src/HttpHandler/Guzzle6HttpHandler.php',
@@ -128,10 +130,10 @@ class ComposerStaticInitf5204d5e7ac09e34d5ad9f126654b0cf
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitf5204d5e7ac09e34d5ad9f126654b0cf::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitf5204d5e7ac09e34d5ad9f126654b0cf::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInitf5204d5e7ac09e34d5ad9f126654b0cf::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInitf5204d5e7ac09e34d5ad9f126654b0cf::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit6cd190fb3527b170cd0dcb1221e323f7::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit6cd190fb3527b170cd0dcb1221e323f7::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInit6cd190fb3527b170cd0dcb1221e323f7::$prefixesPsr0;
+            $loader->classMap = ComposerStaticInit6cd190fb3527b170cd0dcb1221e323f7::$classMap;
 
         }, null, ClassLoader::class);
     }

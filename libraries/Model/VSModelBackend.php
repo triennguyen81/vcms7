@@ -129,7 +129,7 @@ class VSModelBackend extends VSModel
         $attributeItemModel  = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
 
         // Link product to group
-        $attributeGroupModel->addObject($attributeGroupId, $item);ddd($attributeGroupId);
+        $attributeGroupModel->addObject($attributeGroupId, $item);
         // Get attributes of selected group
         $attributes      = $attributeModel->getByGroupId($attributeGroupId);
         $attributeValues = array();

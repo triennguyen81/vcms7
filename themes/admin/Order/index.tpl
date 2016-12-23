@@ -74,6 +74,9 @@
                                         <i class="fa fa-exclamation"></i>
                                     </button>
                                     {% endif %}
+                                    {% if ADMIN.isRoot %}
+                                    <button type="button" class="btn btn-danger" title="{% lang order_btn_delete_hint = "Xoá bài đơn hàng này" %}" data-objact="delete" data-objname="{% lang noedit order_of = "Đơn hàng của" %} [{{ order.getName }}]" data-objid="{{ order.getId }}" data-toggle="modal" data-target="#modal-confirm"><i class="fa fa-close"></i></button>
+                                    {% endif %}
                                 </td>
                             </tr>
                             {% endfor %}
@@ -91,6 +94,7 @@
 {% endblock %}
 
 {% block custom_js %}
+{% include 'partials/confirm.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}x-editable/dist/bootstrap3-editable/js/bootstrap-editable.min.js"></script>
 <script type="text/javascript">
 $('.order-status').change(function(){

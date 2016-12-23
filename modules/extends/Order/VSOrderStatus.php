@@ -1,5 +1,12 @@
 <?php
-
+/**
+ * Class VSOrderStatus
+ * @category Module
+ * @package Order
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
 class VSOrderStatus {
     const CHECKING_OUT = 0; // Checking out
     const PENDING_COD = 1; // Pending, charge on delivery
@@ -34,9 +41,9 @@ class VSOrderStatus {
 }
 
 class VSPaymentType {
-    const COD = 0;
-    const ONEPAY_LOCAL = 1;
-    const ONEPAY_INTL = 2;
+    const COD = 1;
+    const ONEPAY_LOCAL = 2;
+    const ONEPAY_INTL = 3;
 
     const TYPE = array(
         self::COD => "Thanh toán khi nhận hàng",

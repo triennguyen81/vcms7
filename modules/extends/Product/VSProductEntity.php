@@ -190,6 +190,9 @@ class VSProductEntity extends VSEntity
     {
     }
 
+    public function discountPercent() {
+        return (1-$this->getSpecialPrice()/$this->getPrice())*100;
+    }
     /**
      * Check if product has special price now.
      * @return boolean

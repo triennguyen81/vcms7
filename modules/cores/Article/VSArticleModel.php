@@ -63,7 +63,7 @@ class VSArticleModel extends VSModelBackend
             $modelProduct = VSModel::getInstance()->load("Product");
             $modelProduct->addToObject('Article',$itemId,$data['product_ids']);
         }
-        
+
         $this->end();
 
         return true;
