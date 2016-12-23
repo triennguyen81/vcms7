@@ -660,26 +660,7 @@ class VSUserPublicController extends VSControllerPublic
         ));
     }
 
-    public function order()
-    {
-        if (VSRequest::vs(2)) {
-            $this->__orderDetail(intval(VSRequest::vs(2)));
-            return;
-        }
-
-        $userLoggedIn = $this->__checkLogin();
-        $orderModel   = VSModel::getInstance()->load('Order');
-        $listOrders   = array();
-
-        if (VSModule::checkInstall('product')) {
-            $listOrders = $orderModel->getByUser('Product', $userLoggedIn->getId());
-        }
-
-        $this->view->addNav($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'), VSRequest::vs(0));
-        $this->view->make(array(
-            'listOrders' => $listOrders,
-        ));
-    }
+    
 
     public function object()
     {
