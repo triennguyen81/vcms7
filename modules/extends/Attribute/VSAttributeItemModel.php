@@ -23,6 +23,38 @@ class VSAttributeItemModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this, 'VSAttributeItemEntity');
     }
 
+    /**
+     * Load item by list of id to a list of attributes.
+     * @param  array  $ids - List of id.
+     * @param array $attributes - List of VSAttributeEntity.
+     * @return array - List of VSAttributeItemEntity.
+     */
+    public function loadByIds($ids = array(), $attributes = array()) {
+        if (empty($ids)) {
+            return array();
+        }
+
+        $ids = VSArray::unique($ids);
+        $sql = "SELECT * FROM ".$this->_tableName.
+            " WHERE ".$this->_primaryKey." IN (".VSString::implode(",", $ids) . ")";
+
+        $data = $this->query($sql);
+
+        $items = array();
+        foreach ($data as $row) {
+            $item                  = clone $this->_entity->init($row);
+            $items[$item->getId()] = $item;
+
+            if(isset($attributes[$item->getAttributeId()])) {
+                $attributes[$item->getAttributeId()]->addItem($item);
+            }
+        }
+
+        $this->_items += $items;
+
+        return $items;
+    }
+    
     public function getAll()
     {
         $list = $this->get();

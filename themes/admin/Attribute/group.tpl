@@ -43,8 +43,6 @@
     </div>
 {% endblock %}
 {% block custom_js %}
-{% include 'Tag/input.js.tpl' %}
-{% include 'partials/filer.tpl' %}
 {% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}

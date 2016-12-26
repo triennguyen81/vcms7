@@ -149,27 +149,16 @@ class VSVirtualModel extends VSVirtual
         if($all) $data = $this->get(array(),$where, $elms['order']);
         else $data  = $this->getPaging($elms);
 
-        $items = array();
-        foreach ($data as $k => $v) {
-            $item                  = clone $this->_entity->init($v);
-            $items[$item->getId()] = $item;
-        }
+        $modules = $this->parseEntities($data);
 
-        $this->_items += $items;
-
-        return $items;
+        return $modules;
     }
 
     public function all()
     {
-        $list = parent::all();
-        $data = array();
+        $data = parent::all();
 
-        foreach ($list as $k => $v) {
-            $item                 = clone $this->_entity->init($v);
-            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
-        }
-
-        return $data;
+        $modules = $this->parseEntities($data);
+        return $modules;
     }
 }

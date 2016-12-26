@@ -15,7 +15,7 @@
 {% endblock custom_css %}
 {% block body %}
 <div class="col-md-12">
-    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}save/{{ product.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.get('back') ? '&back=' ~ REQUEST.get('back') }}" method="post" enctype="multipart/form-data">
+    <form id="frm-product" name="frm-product" role="form" action="{{ MODULE_URL }}save/{{ product.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}{{ REQUEST.get('back') ? '&back=' ~ REQUEST.get('back') }}" method="post" enctype="multipart/form-data">
         <input type="hidden" name="type" value="{{ product.getType?product.getType:productType }}" />
     <div class="box box-info">
         <div class="box-header with-border">
@@ -41,11 +41,16 @@
             <div class="nav-tabs-custom">
                 <ul class="nav nav-tabs">
                     <li class="active">
-                        <a href="#product_info" data-toggle="tab">{% lang global_info = 'Thông tin' %}</a>
+                        <a id="tab-product-info" href="#product-info" data-toggle="tab">{% lang global_info = 'Thông tin' %}</a>
                     </li>
+                    {% if productType == 3 %}
+                    <li>
+                        <a href="#product-configurable" data-toggle="tab">{% lang product_configurable = 'Sản phẩm cấu hình' %}</a>
+                    </li>
+                    {% endif %}
                     {% if productType == 5 %}
                     <li>
-                        <a href="#product_bundle" data-toggle="tab">{% lang product_bundle = 'Sản phẩm con' %}</a>
+                        <a href="#product-bundle" data-toggle="tab">{% lang product_bundle = 'Sản phẩm con' %}</a>
                     </li>
                     {% endif %}
                     <li>
@@ -76,6 +81,9 @@
                     {% if productType == 5 %}
                         {% include 'Product/form.tab.bundle.tpl' %}
                     {% endif %}
+                    {% if productType == 3 %}
+                        {% include 'Product/form.tab.configurable.tpl' %}
+                    {% endif %}
                     {% include 'Product/form.tab.attribute.tpl' %}
                     {% include 'Product/form.tab.option.tpl' %}
                     {% include 'Product/form.tab.content.tpl' %}
@@ -91,21 +99,23 @@
 </div><!-- .col-md-12 -->
 {% endblock body %}
 {% block custom_js %}
-{# Load jQuery UI if product is not grouped type #}
-{% if productType != 4 %}
+{% if productType == constant('VSProductType::CONFIGURABLE') %}
+    {% include 'Product/configurable.js.tpl' %}
+{% endif %}
+{% if productType != constant('VSProductType::GROUPED') %}
     {% include 'Product/option.js.tpl' %}
 <script type="text/javascript">
 // Process before sumitting
-$('#frm').submit(function(){
+$('#frm-product').submit(function(){
     // Remove template
     $('#product-option-template,#product-option-input-type-template').remove();
-    {% if productType == 5 or product.getType == 5 %}
+    {% if productType == constant('VSProductType::BUNDLE') or product.getType == constant('VSProductType::BUNDLE') %}
     $('#bundle-option-template').remove();
     {% endif %}
 });
 </script>
     {# Bundle functions #}
-    {% if productType == 5 or product.getType == 5 %}
+    {% if productType == constant('VSProductType::BUNDLE') or product.getType == constant('VSProductType::BUNDLE') %}
         {% include 'Product/bundle.js.tpl' %}
     {% endif %}
 {% endif %}
@@ -137,31 +147,30 @@ $(document).ready(function() {
             $('#weight').prop('disabled',false);
         }
     });
-    $("#frm").validate({
+    $("#frm-product").validate({
         rules: {
-            products_title: {
+            title: {
                 required: true
             },
-            products_sku: {
+            sku: {
                 required: true,
                 remote: "{{ MODULE_URL }}checksku/{{ product.getId }}"
             },
-            products_slug: {
+            slug: {
                 required: true
             },
-            products_categories_id: {
+            categories_id: {
                 required: true
             }
         },
         messages: {
-            products_title: {
+            title: {
                 required: "Vui lòng nhập tên sản phẩm"
             },
-            products_sku: {
+            sku: {
                 required: "Vui lòng nhập mã sản phẩm"
             }
         },
-
     });
 
     $("#sticker").sticky({topSpacing: 60, zIndex: 999});

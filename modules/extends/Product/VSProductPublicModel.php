@@ -233,6 +233,40 @@ class VSProductPublicModel extends VSModelPublic
         return $objects;
     }
 
+    public function loadConfigurableData(VSProductEntity $product) {
+        if($product->getType() != VSProductType::CONFIGURABLE) return;
+
+        // Load attributes
+        $caPrefix = "product_configurable_attributes_";
+        $sql = "SELECT * FROM ".TABLE_PREFIX."product_configurable_attributes ca ".
+            "WHERE ".$caPrefix."product_id=".$product->getId();
+        $data = $this->query($sql);
+        $attributeIds = array();
+        foreach($data as $row) {
+            $attributeIds[] = $row[$caPrefix."attribute_id"];
+        }
+        if(empty($attributeIds)) return;
+
+        $modelAttribute = VSModel::getInstance()->load("Attribute");
+        $attributes = $modelAttribute->getByIds($attributeIds);
+        if(empty($attributes)) return;
+
+        $product->addConfigurableAttributes($attributes);
+        // Load configurable products
+        $cpPrefix = "product_configurable_products_";
+        $sql = "SELECT p.* FROM ".TABLE_PREFIX."product_configurable_products cp ".
+            "LEFT JOIN ".$this->_tableName." p ".
+            "ON cp.".$cpPrefix."item_id=p.".$this->_primaryKey.
+            " WHERE cp.".$cpPrefix."product_id=".$product->getId();
+        $data = $this->query($sql);
+        $products = $this->parseEntities($data);
+        $product->addConfigurableProducts($products);
+
+        $modelAttribute->loadForObjects($products);
+
+        return $product;
+    }
+
     /**
      * Get a product by id.
      * @param  integer $id     - Id of product.
@@ -255,6 +289,8 @@ class VSProductPublicModel extends VSModelPublic
             $bundleOptionModel = VSModel::getInstance()->load($this, 'Bundle/BundleOption');
             $item->addBundleOptions($bundleOptionModel->getByProductId($item->getId()));
         }
+
+        $this->loadConfigurableData($item);
 
         // Get related products
         $this->loadRelatedProducts(array($item->getId() => $item));

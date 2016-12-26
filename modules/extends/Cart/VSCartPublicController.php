@@ -71,6 +71,10 @@ class VSCartPublicController extends VSControllerPublic
         ));
     }
 
+    public function postAdd() {
+        ddd($this->request->post());
+    }
+
     public function add()
     {
         $productId = intval($this->request->vs(2));
