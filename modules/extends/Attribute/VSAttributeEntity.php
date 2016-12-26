@@ -12,6 +12,12 @@ class VSAttributeEntity extends VSEntity
 {
     private $__items = array();
 
+    public function publicTitle() {
+        if(empty($this->getPublicTitle())) return $this->getTitle();
+
+        return $this->getPublicTitle();
+    }
+
     public function getItems() {
         return $this->__items;
     }

@@ -84,7 +84,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->render('Attribute/form.group', array(
             'attributes' => $this->model->getAll(),
             'modules'    => $modelModule->getPublic(),
-            'virtuals'   => $modelVirtual->all(),
+            'virtuals'   => $modelVirtual->getAll(true,true),
         ));
     }
 

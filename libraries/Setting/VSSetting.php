@@ -72,7 +72,7 @@ class VSSetting extends VSModelBackend
         // $module    = VSRequest::vs(0) ? VSRequest::vs(0) : 'admin';
 
         if(empty($groupKey)) {
-            throw new VSException(__METHOD__." - Group key is empty");
+            return $value;
         }
 
         // Check if setting exists in array cache

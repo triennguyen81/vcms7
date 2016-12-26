@@ -98,24 +98,33 @@
                 <label>{% lang attribute_group_select_module = 'Chọn module' %}</label>
                 <p class="help-block">{% lang attribute_module_help = "Chọn module sử dụng nhóm thuộc tính này. Lưu ý: chỉ những module được kích hoạt cho public mới xuất hiện ở đây." %}</p>
                 <div class="row">
-                    {% for module in modules %}
-                    <div class="col-md-3">
-                        <div class="checkbox">
-                            <label>
-                                <input{{ group.hasModuleClass(module.getClass)?' checked':'' }} name="modules[]" value="{{ module.getClass }}" type="checkbox" {% if group.getId %}data-id="{{ group.getId }}" class="minimal module-autosave"{% else %}class="minimal"{% endif %} /> {{ module.getTitle }}
-                            </label>
+                    {% if modules is empty and virtuals is empty %}
+                    <div class="col-md-12">
+                        <div class="callout callout-danger">
+                            <h4>{% lang attribute_no_module = "Không có module nào để áp dụng nhóm thuộc tính" %}</h4>
+                            <p>{% lang attribute_no_module_hint = "Các module áp dụng phải được <strong>kích hoạt public</strong> đối với <a href='%s%s?vs=module' target='_blank'>module gốc</a> và <strong>trạng thái kích hoạt</strong> đối với <a href='%s%s?vs=virtual' target='_blank'>module ảo</a>" BASE_URL BASE_ADMIN BASE_URL BASE_ADMIN %}.</p>
                         </div>
                     </div>
-                    {% endfor %}
-                    {% for module in virtuals %}
-                    <div class="col-md-3">
-                        <div class="checkbox">
-                            <label>
-                                <input{{ group.hasModuleClass(module.getClass)?' checked':'' }}  name="modules[]" value="{{ module.getClass }}" type="checkbox" {% if group.getId %}data-id="{{ group.getId }}" class="minimal module-autosave"{% else %}class="minimal"{% endif %} /> {{ module.getName }}
-                            </label>
+                    {% else %}
+                        {% for module in modules %}
+                        <div class="col-md-3">
+                            <div class="checkbox">
+                                <label>
+                                    <input{{ group.hasModuleClass(module.getClass)?' checked':'' }} name="modules[]" value="{{ module.getClass }}" type="checkbox" {% if group.getId %}data-id="{{ group.getId }}" class="minimal module-autosave"{% else %}class="minimal"{% endif %} /> {{ module.getTitle }}
+                                </label>
+                            </div>
                         </div>
-                    </div>
-                    {% endfor %}
+                        {% endfor %}
+                        {% for module in virtuals %}
+                        <div class="col-md-3">
+                            <div class="checkbox">
+                                <label>
+                                    <input{{ group.hasModuleClass(module.getClass)?' checked':'' }}  name="modules[]" value="{{ module.getClass }}" type="checkbox" {% if group.getId %}data-id="{{ group.getId }}" class="minimal module-autosave"{% else %}class="minimal"{% endif %} /> {{ module.getName }}
+                                </label>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
                 </div>
             </div>
         </div><!-- .box-body -->

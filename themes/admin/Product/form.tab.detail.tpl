@@ -1,4 +1,4 @@
-<div id="product_info" class="tab-pane active">
+<div id="product-info" class="tab-pane active">
     <div class="row">
         <div class="form-group col-md-6">
             <label for="products_title">{% lang product_title = 'Tên sản phẩm' %} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
@@ -49,11 +49,6 @@
         </div>
     {% endif %}
     </div><!-- .row -->
-    <div class="row">
-
-
-
-    </div>
     <div class="row">
         <div class="col-md-6">
             <div class="row">
@@ -127,18 +122,4 @@
             </div>
         {% endif %}
     </div>
-    <div class="row">
-        {% if SETTING.s(REQUEST.vs(0) ~ '_link_to_product', 0) %}
-            <div class="form-group col-md-6">
-                <label for="list_products">{{ LANG.t(REQUEST.vs(0) ~ '_select_product_link', 'Chọn sản phẩm liên kết') }}</label>
-                <select id="list_products" name="list_products[]" class="form-control" multiple="multiple">
-                {% for productLink in listProductsLink %}
-                    <option value="{{ productLink.getId }}" selected="selected" title="{{ productLink.getTitle }}">
-                        {{ productLink.getTitle }}
-                    </option>
-                {% endfor %}
-                </select>
-            </div>
-        {% endif %}
-    </div><!-- .row -->
 </div><!-- #product_content -->

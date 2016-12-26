@@ -147,6 +147,11 @@ class VSProductModel extends VSModelBackend
         }
     }
 
+    /**
+     * Add new bundle options.
+     * @param  integer $itemId - Bundle product id.
+     * @param  array  $data   - Data with bundle product options.
+     */
     private function __addNewBundleOptions($itemId, $data = array())
     {
         // Just process this when there is new bundle option
@@ -264,6 +269,58 @@ class VSProductModel extends VSModelBackend
         return $sku;
     }
 
+    private function __addConfigurableProducts($productId, $data = array()) {
+        if($data['type'] != VSProductType::CONFIGURABLE
+        || empty($data['configurable_attributes'])
+        || empty($data['configurable_product_ids'])) return;
+
+        // Start building mass insert query for configurable product & attributes
+        $attributePrefix = 'product_configurable_attributes_';
+        $attributeData = array($attributePrefix.'product_id' => $productId);
+
+        $arrValues = $arrBind = array();
+        foreach ($data['configurable_attributes'] as $attributeId) {
+            $attributeData[$attributePrefix.'attribute_id'] = intval($attributeId);
+
+            $arrValues = VSArray::merge(array_values($attributeData), $arrValues);
+            $arrBind[] = '(?,?)';
+        }
+
+        $insertSql = "INSERT INTO ".TABLE_PREFIX."product_configurable_attributes ".
+            "(" . VSDatabase::getColumnString('', VSArray::keys($attributeData)) . ")" .
+            " VALUES ". VSString::implode(",", $arrBind);
+
+        $result = $this->query($insertSql, $arrValues);
+
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__ . " - Add attribute linked to configurable product error. SQL: " . $insertSql);
+        }
+
+        // Start building mass insert query for configurable product & its items
+        $itemPrefix = 'product_configurable_products_';
+        $productData = array($itemPrefix.'product_id' => $productId);
+
+        $arrValues = $arrBind = array();
+        foreach($data['configurable_product_ids'] as $itemId) {
+            $productData[$itemPrefix.'item_id'] = intval($itemId);
+
+            $arrValues = VSArray::merge(array_values($productData), $arrValues);
+            $arrBind[] = '(?,?)';
+        }
+
+        $insertSql = "INSERT INTO ".TABLE_PREFIX."product_configurable_products ".
+            "(" . VSDatabase::getColumnString('', VSArray::keys($productData)) . ")" .
+            " VALUES ". VSString::implode(",", $arrBind);
+
+        $result = $this->query($insertSql, $arrValues);
+
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__ . " - Add products linked to configurable product error. SQL: " . $insertSql);
+        }
+    }
+
     /**
      * Add a product.
      * @param  array $data - Product data.
@@ -273,7 +330,7 @@ class VSProductModel extends VSModelBackend
         // Beginning transaction
         $this->start();
         parent::setNoCommit();
-
+        // Auto set language with admin's current content language selection
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         // Simple product has no weight must be converted to virtual product
         if ($data['type'] == VSProductType::SIMPLE
@@ -292,6 +349,8 @@ class VSProductModel extends VSModelBackend
 
         // Product option processing
         $this->__addOptions($productId, $data);
+        // Configurable product processing
+        $this->__addConfigurableProducts($productId,$data);
         // Bundle product processing
         // Add new bundle options & their items
         $this->__addNewBundleOptions($productId, $data);

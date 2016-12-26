@@ -3,7 +3,7 @@
     cursor: move;
 }
 </style>
-<div id="product_bundle" class="tab-pane">
+<div id="product-bundle" class="tab-pane">
     <div class="row">
         <div class="col-md-12 form-group">
             <div class="pull-right">

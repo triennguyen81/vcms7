@@ -36,7 +36,7 @@ $('#bundle-add-option').click(function(){
     count++;
 });
 // Trigger add product function
-$('#product_bundle').on('click','.add-product',function(){
+$('#product-bundle').on('click','.add-product',function(){
     if($(this).data('newid') > 0) {
         var itemIds = $('#bundle-option-'+$(this).data('newid'))
         .find('input[name="option_item_'+$(this).data('newid')+'[]"]');
@@ -53,7 +53,7 @@ $('#product_bundle').on('click','.add-product',function(){
     }
 });
 // Remove an item in option
-$('#product_bundle').on('click','.remove-item',function(){
+$('#product-bundle').on('click','.remove-item',function(){
     var removable = true;
     // If item is not new one, make ajax delete
     if($(this).data('id') > 0) {
@@ -75,7 +75,7 @@ $('#product_bundle').on('click','.remove-item',function(){
 });
 
 // Remove a bundle option
-$('#product_bundle').on('click','.remove-option',function() {
+$('#product-bundle').on('click','.remove-option',function() {
     var removable = true;
     // If option is not new one, make ajax delete
     if($(this).data('id') > 0) {
