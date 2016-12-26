@@ -18,7 +18,7 @@
                 {% if SETTING.s(REQUEST.vs(0) ~ '_search_box', 1) %}
                     <div class="col-md-4">
                         <input id="search_title" name="search_title" type="text" class="form-control"
-                        placeholder="{% lang noedit promotions_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
+                        placeholder="{% lang noedit promotion_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ REQUEST.get('title') }}" />
                     </div>
                     <div class="col-md-2">
                         <div class="input-group">
