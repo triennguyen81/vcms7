@@ -13,7 +13,6 @@ class VSCartItemEntity {
     private $__product = null;
     private $__quantity = 0;
     private $__description = "";
-    private $__detail = "";
     private $__attribute = array();
 
     /**
@@ -29,18 +28,10 @@ class VSCartItemEntity {
      */
     public function total($discount = 0) {
         if(!$this->__product instanceof VSProductEntity) return 0;
-        
+
         $total = ($this->__product->sellPrice()-$discount)*$this->__quantity;
 
         return $total;
-    }
-
-    public function addAttribute($name = "",$value = "") {
-        if(empty($name)) return false;
-
-        $this->__attribute[] = array('name' => $name, $value => $value);
-
-        return true;
     }
 
     public function id() {

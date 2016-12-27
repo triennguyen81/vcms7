@@ -16,8 +16,15 @@ class VSProductEntity extends VSEntity
      * @var array( key => value )
      */
     private $__attributes    = array();
-
+    /**
+     * Attributes of configurable product.
+     * @var array - List of VSAttributeEntity.
+     */
     private $__configurableAttributes = array();
+    /**
+     * List of configurable products.
+     * @var array - List of VSProductEntity
+     */
     private $__configurableProducts = array();
     /**
      * Attribute group that product belong to.
