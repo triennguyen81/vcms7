@@ -1023,11 +1023,11 @@ class VSInstallerData
             // Check if there are two foreign keys point to same table
             $refTable = $this->__foreignKeys[$table]['table'][$kFK];
 
-            if (in_array($refTable, $refTables)) {
-                $this->__errorMsgs[] = $this->__buildMessage('install_ref_table_duplicate', "Không thể có hơn 1 khoá ngoại (Foreign Key) tham chiếu đến cùng 1 bảng (Table) %s", $refTable);
-                $result              = false;
-                continue;
-            }
+            // if (in_array($refTable, $refTables)) {
+            //     $this->__errorMsgs[] = $this->__buildMessage('install_ref_table_duplicate', "Không thể có hơn 1 khoá ngoại (Foreign Key) tham chiếu đến cùng 1 bảng (Table) %s", $refTable);
+            //     $result              = false;
+            //     continue;
+            // }
 
             $refTables[] = $refTable;
 

@@ -33,7 +33,7 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
         $this->_setTitle("Sản phẩm");
         $this->_setDescription("Module quản lý Sản phẩm dành cho quản trị viên VCMS");
         $this->_setClass($this);
-        $this->_setVersion("1.1"); // Declare current version of module, this should be version of module source code package
+        $this->_setVersion("1.2"); // Declare current version of module, this should be version of module source code package
         $this->_setCMSVersion("7.0"); // Compatible version of CMS
         $this->_setDependencies('Category');
         // ->_setParentClass('SampleClass');
@@ -141,6 +141,16 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('item_id')->setInt(11)->unsigned()->addComment("Id tuỳ chọn")
                 ->addColumn('title')->setVarchar(32)->notNull()->addComment('Tiêu đề tuỳ chọn')
                 ->addForeignKey('item_id','id','product_option_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        ->setVersion("1.2")
+            ->addTable('product_configurable_attributes')
+                ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id sản phẩm configurable")
+                ->addColumn('attribute_id')->setInt(11)->unsigned()->addComment("Thuộc tính sử dụng")
+                ->addForeignKey('product_id','id','products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('product_configurable_products')
+                ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id sản phẩm configurable")
+                ->addColumn('item_id')->setInt(11)->unsigned()->addComment("Id sản phẩm con")
+                ->addForeignKey('product_id','id','products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+                ->addForeignKey('item_id','id','products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }

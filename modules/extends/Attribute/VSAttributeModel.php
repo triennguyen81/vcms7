@@ -11,7 +11,7 @@
 
 require_once 'VSAttributeTrait.php';
 require_once __DIR__ . DS . "VSAttributeType" . PHP_EXT;
-
+require_once 'VSAttribute.php';
 
 class VSAttributeModel extends VSModelBackend
 {
@@ -26,6 +26,76 @@ class VSAttributeModel extends VSModelBackend
         parent::__construct();
         $this->_entity    = VSEntity::getInstance()->load($this);
         $this->_modelItem = VSModel::getInstance()->load($this, "VSAttributeItemModel");
+    }
+
+    /**
+     * Get attributes by object type.
+     * @param  mixed $object - String of object name or an instance of object.
+     * @return array - List of VSAttributeEntity.
+     */
+    public function getByObjectType($object = null) {
+        if(empty($object)) return array();
+
+        $moduleName = VSModule::parseModuleName($object);
+        if(isset($this->__objects[$moduleName])) return $this->__objects[$moduleName];
+
+        $sql = "SELECT a.* FROM ".$this->_tableName." a ".
+            "WHERE ".$this->_primaryKey." IN (".
+                "SELECT DISTINCT(".$this->_objectPrefix."attribute_id) FROM ".$this->_tableObject.
+                " WHERE ".$this->_objectPrefix."object_type=?)";
+        $data = $this->query($sql,array($moduleName));
+
+        $attributes = $this->parseEntities($data);
+
+        $this->_items += $attributes;
+        $this->__objects[$moduleName] = $attributes;
+
+        return $attributes;
+    }
+
+    /**
+     * Load attributes and theirs value for list of objects.
+     * @param  array  $objects - List of VSEntity objects.
+     * @return array          - VSEntity objects with loaded attributes and their values.
+     */
+    public function loadForObjects($objects = array())
+    {
+        if (empty($objects)) {
+            return;
+        }
+
+        $moduleName = VSModule::parseModuleName(current($objects));
+        $objectIds  = VSArray::keys($objects);
+
+        // If attributes of object type not loaded. Load it.
+        $attributes = $this->getByObjectType($moduleName);
+
+        $sql = "SELECT * FROM ".$this->_tableObject." ".
+            "WHERE ".$this->_objectPrefix."object_type=? ".
+            "AND ".$this->_objectPrefix."object_id IN (".implode(",", $objectIds).")";
+
+        $data = $this->query($sql,array($moduleName));
+
+        $attributeItemIds = array();
+        foreach ($data as $row) {
+            $attribute = $attributes[$row[$this->_objectPrefix.'attribute_id']];
+            $objectAttribute = new VSAttribute();
+            $objectAttribute->setEntity($attribute);
+
+            $object = $objects[$row[$this->_objectPrefix.'object_id']];
+            $object->addAttribute($objectAttribute);
+
+            // If attribute type is having item type, save item ids
+            if(in_array($attribute->getType(),VSAttributeType::HAS_ITEM)) {
+                $attributeItemIds[] = $row[$this->_objectPrefix.'value'];
+            }
+
+            $objectAttribute->setValue($row[$this->_objectPrefix.'value']);
+        }
+        // Load attribute items
+        if(!empty($attributeItemIds)) {
+            $this->_modelItem->loadByIds($attributeItemIds,$attributes);
+        }
     }
 
     /**
@@ -192,27 +262,30 @@ class VSAttributeModel extends VSModelBackend
      * @param  integer $groupId group attribute id
      * @return array             return array object attribute entity, empty array if group attribute id empty
      */
-    public function getByGroupId($groupId = 0)
+    public function getByGroupId($groupId = 0, $filters = array())
     {
         if (empty($groupId)) {
             VSDebug::logError('Get attributes by group id error: group id is empty');
             return array();
         }
 
-        $sql = 'SELECT a.* FROM `' . $this->_tableName . '` a ' .
-        'LEFT JOIN ' . $this->_tableAttributeGroup . ' ag ON a.' . $this->_primaryKey . '=ag.' . $this->_attributeGroupPrefix . 'attribute_id ' .
-        'WHERE ag.' . $this->_attributeGroupPrefix . "group_id = " . intval($groupId);
+        $sql = "SELECT a.* FROM `" . $this->_tableName . "` a " .
+        "LEFT JOIN " . $this->_tableAttributeGroup . " ag ON a." . $this->_primaryKey . "=ag." . $this->_attributeGroupPrefix . "attribute_id ";
 
-        $data = $this->query($sql);
-
-        $attributes = array();
-        foreach ($data as $k => $row) {
-            $item                         = clone $this->_entity->init($row);
-            $this->_items[$item->getId()] = $item;
-            $attributes[$item->getId()]         = $item;
+        $condition = array();
+        $condition[] = "ag." . $this->_attributeGroupPrefix . "group_id = " . intval($groupId);
+        if(!empty($filters['types'])) {
+            $condition[] = "a.".$this->_fieldPrefix."type IN (".VSString::implode(",",$filters['types']).")";
         }
 
-        $this->_modelItem->loadForAttributes($attributes);
+        $sql .= "WHERE ".VSString::implode(" AND ", $condition);
+        $data = $this->query($sql);
+
+        $attributes = $this->parseEntities($data);
+
+        if(!isset($filters['load_item']) || $filters['load_item'] !== false) {
+            $this->_modelItem->loadForAttributes($attributes);
+        }
 
         return $attributes;
     }

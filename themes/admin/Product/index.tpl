@@ -22,7 +22,7 @@
     <div class="box box-info">
         <div class="box-body">
             <form action="{{ MODULE_URL }}search" method="post" class="pull-left form-inline">
-                <input id="search_title" name="search" type="text" class="form-control" placeholder="{% lang noedit products_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ searchKeyword }}" />
+                <input id="search_title" name="search" type="text" class="form-control" placeholder="{% lang noedit product_search_title_placeholder = 'Nhập vào tiêu đề' %}" value="{{ searchKeyword }}" />
                 {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                     <select style="width: 200px;" name="categories[]" class="select2 form-control">
                         <option value="">{% lang global_search_all_category = 'Tất cả danh mục' %}</option>

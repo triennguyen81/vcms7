@@ -16,6 +16,9 @@ class VSProductEntity extends VSEntity
      * @var array( key => value )
      */
     private $__attributes    = array();
+
+    private $__configurableAttributes = array();
+    private $__configurableProducts = array();
     /**
      * Attribute group that product belong to.
      * @var VSAttributeGroupEntity
@@ -95,6 +98,27 @@ class VSProductEntity extends VSEntity
     public function addAttributeItem($key = "", $item)
     {
         $this->__attributes[$key][$item->getId()] = $item;
+    }
+
+    public function configurableProducts() {
+        return $this->__configurableProducts;
+    }
+    public function addConfigurableProducts($products = array()) {
+        $this->__configurableProducts = $products;
+    }
+    /**
+     * Retrieve configurable attributes of an configurable product.
+     * @return array - List of VSAttributeEntity.
+     */
+    public function configurableAttributes() {
+        return $this->__configurableAttributes;
+    }
+    /**
+     * Add configurable attributes of an configurable product.
+     * @param  array $attributes
+     */
+    public function addConfigurableAttributes($attributes = array()) {
+        $this->__configurableAttributes = $attributes;
     }
 
     public function addAttributes($attributes = array())

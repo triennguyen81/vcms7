@@ -100,16 +100,20 @@ class VSProductPublicController extends VSControllerPublic
 
     public function index()
     {
-        $listProduct     = $this->model->getAll();
-        $listProductImgs = $this->modelFile->getRepresentative('Product', array_keys($listProduct));
-        $titleTagSuffix  = $this->request->get('page') ? ' - ' . $this->lang->t('global_page', 'trang') . $this->request->get('page') : '';
+        $filters = array(
+            'visibility' => array(VSProductVisibility::CATALOG, VSProductVisibility::CATALOG_SEARCH),
+            'limit' => VSSetting::s(VSRequest::vs(0)."_pagesize",12)
+        );
+
+        $products     = $this->model->getAll($filters);
+        $titleTagSuffix  = ($this->request->get('page') > 1)? ' - ' . $this->lang->t('global_page', 'Trang')." ".$this->request->get('page') : '';
 
         $this->view->setTitle($this->lang->t($this->request->vs(0) . "_page_title", 'Sản phẩm'));
         $this->view->setTitleTag($this->lang->t($this->request->vs(0) . "_page_title_tag", 'Sản phẩm') . $titleTagSuffix);
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_meta_description', 'Sản phẩm'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_meta_keyword', 'sản phẩm, san pham, shop online'));
         $this->view->make(array(
-            'listProducts'    => $listProduct,
+            'listProducts'    => $products,
             'listProductImgs' => $listProductImgs,
         ));
     }

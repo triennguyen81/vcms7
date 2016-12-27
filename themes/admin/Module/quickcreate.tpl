@@ -20,7 +20,7 @@
                     <div class="row">
                         <label class="col-sm-2 control-label">{{ LANG.t('module_title',"Tên") }}</label>
                     <div class="col-sm-10">
-                        <input name="title" value="{{ moduledata.modules_title }}" type="text" class="form-control" />
+                        <input name="modules_title" value="{{ moduledata.modules_title }}" type="text" class="form-control" />
                         <p class="help-block">{{ LANG.t('module_title_help',"Ví dụ: Quản lý sản phẩm.") }}</p>
                     </div>
                 </div>
@@ -29,7 +29,7 @@
                     <div class="row">
                     <label class="col-sm-2 control-label">{{ LANG.t('module_class',"Lớp") }}</label>
                     <div class="col-sm-10">
-                        <input name="class" value="{{ moduledata.modules_class }}" type="text" class="form-control"{% if edit %} disabled{% endif %} />
+                        <input name="modules_class" value="{{ moduledata.modules_class }}" type="text" class="form-control"{% if edit %} disabled{% endif %} />
                         <p class="help-block">{{ LANG.t('module_class_help',"Ví dụ: product. Chỉ cho phép chữ cái và số.") }}</p>
                     </div>
                 </div>
