@@ -8,7 +8,7 @@ class VSStoreModel extends VSModelBackend
     protected $_tableName  = TABLE_PREFIX . 'stores';
     protected $_primaryKey = 'stores_id';
     protected $_stores = array();
-
+    
     public function __construct()
     {
         parent::__construct();

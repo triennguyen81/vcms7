@@ -86,7 +86,7 @@
                 {% endif %}
                 {% if REQUEST.vs(0)=='showroom' %}
                     <div class="form-group col-md-12">
-                        <label for="title">{% lang article_address = 'Địa chỉ cửa hàng' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
+                        <label for="title">{% lang article_address = 'Địa chỉ' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
                         <input type="text" class="form-control inputSlug" id="address" name="address" placeholder="{% lang noedit article_address_placeholder = "Nhập vào địa chỉ" %}" value="{{ data.getAddress }}">
                     </div>
                     <div class="form-group col-md-6">
@@ -158,6 +158,7 @@
                     {% set listFiles = listArticleDocs %}
                     {% include 'File/data.tpl' %}
                 {% endif %}
+
                 {% if SETTING.s(REQUEST.vs(0) ~ '_show_url', 0) %}
                     <div class="form-group">
                         <label>{{ LANG.t(REQUEST.vs(0) ~ '_url', 'Link URL') }}</label>
