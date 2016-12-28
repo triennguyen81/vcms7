@@ -592,11 +592,6 @@ class VSOrderPublicController extends VSControllerPublic
             $gatewayName = $this->request->vs(2);
             $gateway     = $this->__getGateway($gatewayName);
             $order       = $gateway->ipnProcess($this);
-
-            if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
-                echo "responsecode=1&desc=confirm-success";
-                exit();
-            }
         } catch (VSException $e) {
             VSDebug::logError($e->message());
         }

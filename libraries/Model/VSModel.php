@@ -230,14 +230,14 @@ class VSModel
             return $this->_items[$itemId];
         }
 
-        $itemData = $this->get(array(), array($this->_primaryKey => $itemId));
-        if (empty($itemData)) {
+        $data = $this->get(array(), array($this->_primaryKey => $itemId));
+        if (empty($data)) {
             $key     = $this->_entity->getModuleName() . "_item_not_exist";
             $message = "Không tìm thấy đối tượng " . $this->_entity->getModuleName() . " với id được cung cấp";
             throw new VSException($message, $key);
         }
 
-        $item = clone $this->_entity->init(current($itemData));
+        $item = clone $this->_entity->init(current($data));
 
         if ($this->_entityHasParents) {
             $categoryModel = VSModel::getInstance()->load('Category');
