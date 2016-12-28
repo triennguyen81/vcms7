@@ -110,10 +110,9 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
         }
 
         // Transaction fail
-        // Need more info from Baokim
-        // if ($txnResponseCode !== "0") {
-        //     throw new VSException($this->__getResponseDescription($type, $txnResponseCode) . ": " . $message);
-        // }
+        if ($txnResponseCode !== "4" && $txtResponseCode !== "13") {
+            throw new VSException($this->__getResponseDescription($txnResponseCode));
+        }
 
         $orderId = $this->null2unknown($responseData["order_id"]);
         $order     = $this->checkOrder($controller, $orderId);
@@ -139,16 +138,8 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
         // unset($responseData["vpc_SecureHash"]);
         // ksort($responseData);
 
-        // Build hash data
-        // $md5HashData = $this->__buildHashData($responseData);
-        // // Hash compare
-        // if (strtoupper($vpc_Txn_Secure_Hash) != $this->__makeHash($md5HashData)) {
-            // Secure Hash validation failed, add a data field to be displayed later.
-            // $hashValidated = "INVALID HASH";
-            // $order->setStatus(VSOrderStatus::PENDING_UNPAID);
-        // } else {
-            $order->setStatus(VSOrderStatus::PENDING_PAID);
-        // }
+        // No exception?
+        $order->setStatus(VSOrderStatus::PENDING_PAID);
 
         // Transaction id on payment gateway
         if(!empty($responseData["transaction_id"])) {
