@@ -29,6 +29,7 @@ class VSStoreBackendController extends VSControllerBackend
         $listStore=$this->model->getAll();
         $outputData = array(
             'list' => $listStore,
+            'listFiles' => VSFile::getInstance()->getRepresentative('store', array_keys($listStore)),
         );
         $this->view->make($outputData);
     }
@@ -38,9 +39,19 @@ class VSStoreBackendController extends VSControllerBackend
     }
     public function postNew(){
         $data=$this->request->post();
-         $postData = $this->validate->run($data, array(
+        $postData = $this->validate->run($data, array(
             'stores_name' => 'required',
+            'stores_address' => 'required',
         ), false);
+
+        if ($postData === false) {
+            $this->setErrors($this->validate->getErrors($this));
+            $this->view->renderWithFile('Store/form', array(
+                'data'       => $this->model->parseEntity($this->request->post())
+            ));
+            return;
+        }
+
         try {
             $articleId = $this->model->add($data);           
 
@@ -55,6 +66,8 @@ class VSStoreBackendController extends VSControllerBackend
             ));
         }
     }
+
+    
     public function edit()
     {
         $id = intval($this->request->vs(2));
@@ -64,7 +77,7 @@ class VSStoreBackendController extends VSControllerBackend
             $arrData    = array(
                 'data'       => $data,
                 'edit'       => true,
-                // 'listFiles'  => VSFile::getInstance()->getDataByListIds('article', $id),
+                'listFiles'  => VSFile::getInstance()->getDataByListIds('store', $id),
             );           
 
             $this->view->renderWithFile('Store/form', $arrData, $id);
@@ -78,12 +91,9 @@ class VSStoreBackendController extends VSControllerBackend
     {
         $list       = $this->model->getAll();
 
-        // $this->validate->filterRules(array(
-        //     'content' => 'basic_tags',
-        // ));
-
         $data = $this->validate->run($this->request->post(), array(
             'stores_name' => 'required',
+            'stores_address' => 'required',
         ), false);
 
         if ($data === false) {
@@ -96,10 +106,11 @@ class VSStoreBackendController extends VSControllerBackend
             return;
         }
         $id  = $this->request->post('id');
+        $name  = $this->request->post('stores_name');
         try {
             $this->model->edit($id, $data);
             
-            $msg = sprintf($this->lang->t('store_edit_success', "Cửa hàng %s (#%d) được cập nhật thành công!"), $title, $id);
+            $msg = sprintf($this->lang->t('store_edit_success', "Cửa hàng %s (#%d) được cập nhật thành công!"), $name, $id);
             $this->setMessage($msg);
             VSRedirect::to('store' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
         } catch (VSException $e) {
