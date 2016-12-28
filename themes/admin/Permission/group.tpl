@@ -15,16 +15,16 @@
             {% if groupdata.getId %}<input type="hidden" name="groups_id" value="{{ groupdata.getId }}" />{% endif %}
             <div class="form-group">
                 <label>{% lang permission_group_title = "Tên nhóm" %}</label>
-                <input type="text" class="form-control" name="groups_title" value="{{ groupdata.getTitle }}" />
+                <input type="text" class="form-control" name="title" value="{{ groupdata.getTitle }}" />
             </div>
             <div class="form-group">
                 <label>{% lang permission_group_desc = "Mô tả" %}</label>
-                <textarea name="groups_description" class="form-control" row="5">{{ groupdata.getDescription }}</textarea>
+                <textarea name="description" class="form-control" row="5">{{ groupdata.getDescription }}</textarea>
             </div>
             <div class="form-group">
                 <label>{% lang permission_group_status = "Trạng thái" %}</label>
                     <div class="checkbox">
-                      <input class="minimal" type="checkbox" name="groups_status"{% if groupdata.getStatus %} checked{% endif %}> {% lang permission_group_active = "Kích hoạt" %}
+                      <input class="minimal" type="checkbox" name="status"{% if groupdata.getStatus %} checked{% endif %}> {% lang permission_group_active = "Kích hoạt" %}
                   </div>
             </div>
         </div>

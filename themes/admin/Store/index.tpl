@@ -36,27 +36,20 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
                             <th>ID</th>
                         {% endif %}
+                        <th>{% lang store_name='Tên cửa hàng' %}</th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <th style="width: 120px">{% lang store_picture = 'Hình' %}</th>
                         {% endif %}
-                        <th>{% lang store_name='Tên cửa hàng' %}</th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
                             <th>
-                                <a title="{% lang article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=published_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                    {% lang article_createat = 'Ngày tạo' %}
+                                <a title="{% lang store_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=created_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                    {% lang s_createat = 'Ngày tạo' %}
                                 </a>
                             </th>
                         {% endif %}
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                        <th style="width: 100px">
-                            <a title="{% lang article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">
-                                {% lang global_order = 'Thứ tự' %}
-                            </a>
-                        </th>
-                        {% endif %}
                         <th style="width: 80px">{% lang article_status = 'Trạng thái' %}</th>
-                        <th style="width: 40px">{% lang article_edit = 'Sửa' %}</th>
-                        <th style="width: 40px">{% lang article_delete = 'Xoá' %}</th>
+                        <th style="width: 40px">{% lang store_edit = 'Sửa' %}</th>
+                        <th style="width: 40px">{% lang store_delete = 'Xoá' %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -68,6 +61,9 @@
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_id', 1) %}
                             <td>{{ row.getId }}</td>
                         {% endif %}
+                         <td>
+                            {{ row.getName }}
+                        </td>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_image', 1) %}
                             <td>
                                 {% if listFiles[key].getImageUrl %}
@@ -77,20 +73,11 @@
                                 {% endif %}
                             </td>
                         {% endif %}
-                        
-                        <td>
-                            {{ row.getName }}
-                        </td>
-                       
+                      
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_publish_datetime', 1) %}
-                            <td>{{ row.getPublishedAt|date('d/m/Y H:i:s') }}</td>
+                            <td>{{ row.getCreatedAt|date('d/m/Y H:i:s') }}</td>
                         {% endif %}
-                        {% if SETTING.s(REQUEST.vs(0) ~ '_order_by', 'published_at') == 'order' %}
-                        <td>
-                            <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />
-                            <input name="hdId[]" type="hidden" class="form-control" value="{{ row.getId }}" />
-                        </td>
-                        {% endif %}
+                        
                         <td id="td-{{ row.getId }}">
                             {% if row.getStatus %}
                             <a href="javascript:setStatus({{ row.getId }},'disable')" title="{% lang noedit global_btn_enable = 'Trạng thái đang bật, bấm vào đây để TẮT' %}"><i class="fa fa-2x fa-toggle-on"></i></a>
@@ -98,6 +85,7 @@
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
                         </td>
+
                         <td><a title="{% lang article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
                         <td><a title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
