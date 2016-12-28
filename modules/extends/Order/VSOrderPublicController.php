@@ -581,6 +581,13 @@ class VSOrderPublicController extends VSControllerPublic
     }
 
     /**
+     * Same as ipn but post method.
+     */
+    public function postIpn() {
+        $this->ipn();
+    }
+
+    /**
      * Instant payment notification response to payment gateway.
      */
     public function ipn()
