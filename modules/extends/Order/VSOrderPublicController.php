@@ -591,13 +591,12 @@ class VSOrderPublicController extends VSControllerPublic
             // Payment gateway
             $gatewayName = $this->request->vs(2);
             $gateway     = $this->__getGateway($gatewayName);
-            $order       = $gateway->ipnProcess($this);
+            $gateway->ipnProcess($this);
         } catch (VSException $e) {
             VSDebug::logError($e->message());
         }
 
-        echo "responsecode=0";
-        exit();
+        $gateway->ipnError($this);
     }
 
     /**

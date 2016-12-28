@@ -187,6 +187,15 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
     }
 
     /**
+     * IPN response error.
+     * @param  VSOrderPublicController $controller
+     */
+    public function ipnError(VSOrderPublicController $controller) {
+        echo "responsecode=0";
+        exit();
+    }
+
+    /**
      * IPN response data process from payment gateway.
      * @param  VSOrderPublicController $controller
      * @return VSOrderEntity
@@ -209,8 +218,6 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
             echo "responsecode=1&desc=confirm-success";
             exit();
         }
-
-        return $order;
     }
 
     /**
