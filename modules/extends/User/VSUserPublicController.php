@@ -29,7 +29,7 @@ class VSUserPublicController extends VSControllerPublic
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-
+        $this->modelCategory=VSModel::getInstance()->load('Category');
         $this->view->setTitleTag($this->lang->t('user_page_title', 'Tài khoản của tôi'));
     }
 
@@ -372,6 +372,25 @@ class VSUserPublicController extends VSControllerPublic
             $errors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
         }
 
+        if (isset($postData['province']) && !empty($postData['province'])) {
+            if (empty($postData['district'])) {
+                $errors[] = $this->lang->t('order_empty_user_district', "Bạn chựa chọn Quận/Huyện");
+            }
+
+            if (empty($postData['address'])) {
+                $errors[] = $this->lang->t('user_empty_user_address', "Bạn chưa nhập vào địa chỉ");
+            }
+            if (empty($errors)) {
+                // Compile user info
+                // $postData = $this->__buildAddress($postData);
+                if (!empty($postData['district'])) {
+                    $postData['address'] .= ", " . $this->modelCategory->getItem($postData['district'])->getTitle();
+                }
+                if (!empty($postData['province'])) {
+                    $postData['address'] .= ", " . $this->modelCategory->getItem($postData['province'])->getTitle();
+                }
+            }
+        }
         if (!empty($errors)) {
             $this->setErrors($errors);
             VSSessionFlash::set('register_data', $this->request->post());
@@ -414,7 +433,22 @@ class VSUserPublicController extends VSControllerPublic
 
         VSRedirect::to(VSRequest::referrer());
     }
+    private function __buildAddress($data = array())
+    {
+        if (!empty($data['ward'])) {
+            $data['address'] .= ", " . $this->modelCategory->getItem($data['ward'])->getTitle();
+        }
 
+        if (!empty($data['district'])) {
+            $data['address'] .= ", " . $this->modelCategory->getItem($data['district'])->getTitle();
+        }
+
+        if (!empty($data['province'])) {
+            $data['address'] .= ", " . $this->modelCategory->getItem($data['province'])->getTitle();
+        }
+
+        return $data;
+    }
     public function postLogin()
     {
         $data = $this->request->post();
@@ -445,6 +479,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
+            $this->setErrors($errors);
             VSSessionFlash::set('login_error_messages', $errors);
             VSSessionFlash::set('login_data', $this->request->post());
             VSRedirect::to(VSRequest::referrer());
