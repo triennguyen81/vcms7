@@ -93,7 +93,7 @@ class VSPermissionBackendController extends VSControllerBackend
         $groups = $this->groupModel->getAll(true);
 
         $roleData = $this->validate->run($this->request->post(), array(
-            'roles_title' => 'required',
+            'title' => 'required',
         ));
         if ($roleData === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -173,7 +173,7 @@ class VSPermissionBackendController extends VSControllerBackend
     public function postRole()
     {
         $roleData = $this->validate->run($this->request->post(), array(
-            'roles_title' => 'required',
+            'title' => 'required',
         ));
 
         $roles  = $this->roleModel->getAll();

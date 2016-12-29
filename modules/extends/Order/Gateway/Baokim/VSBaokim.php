@@ -47,6 +47,7 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
         "12" => "Giao dịch bị đóng băng",
         "13" => "Giao dịch bị tạm giữ (Thanh toán an toàn)",
         "X" => "Các trạng thái giao dịch khác",
+        "NA" => "Không xác định được trạng thái giao dịch"
     );
 
     public function __construct()
@@ -74,15 +75,15 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
      * @param  string $code - Response code.
      * @return string       - Status message.
      */
-    private function __getResponseDescription($type, $code)
+    private function __getResponseDescription($code)
     {
         $lang = VSLanguagePublic::getInstance();
 
-        if (isset($this->__responseCode[$type][$code])) {
-            return $lang->t('baokim_code_' . $type . '_' . $code, $this->__responseCode[$type][$code]);
+        if (isset($this->__responseCode[$code])) {
+            return $lang->t('baokim_code_' . '_' . $code, $this->__responseCode[$code]);
         }
 
-        return $lang->t('baokim_code_' . $type . '_na', $this->__responseCode[$type]['NA']);
+        return $lang->t('baokim_code_' . '_na', $this->__responseCode['NA']);
     }
 
     /**
@@ -98,58 +99,46 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
         }
 
         // Get response data
-        $responseData = $controller->request->get();
-        $this->verifyResponseURL($responseData);
-
-        // If response code not returned
-        $txnResponseCode = $this->null2unknown($responseData["transaction_status"]);
-        if ($txnResponseCode == "No Value Returned") {
-            $lang    = VSLanguagePublic::getInstance();
-            $message = $lang->t('baokim_no_status_return', "Không xác định được trạng thái giao dịch");
-            throw new VSException($message);
+        $responseData = $controller->request->post();
+        //Lay thong tin tu Baokim POST sang
+        $request = '';
+        foreach($responseData as $key => $value) {
+        	$value = urlencode(stripslashes($value));
+        	$request .= "&$key=$value";
         }
 
-        // Transaction fail
-        // Need more info from Baokim
-        // if ($txnResponseCode !== "0") {
-        //     throw new VSException($this->__getResponseDescription($type, $txnResponseCode) . ": " . $message);
-        // }
+        // curl_setopt($ch, CURLOPT_URL,'http://sandbox.baokim.vn/bpn/verify');
+        // Dia chi chay BPN that
+        curl_setopt($ch, CURLOPT_URL,VSSetting::s('payment_gateway_baokim_bpn_verify_url','http://sandbox.baokim.vn/bpn/verify'));
+        curl_setopt($ch, CURLOPT_VERBOSE, 1);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, FALSE);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($ch, CURLOPT_POST, 1);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $request);
+        $result = curl_exec($ch);
+        $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $error = curl_error($ch);
 
-        $orderId = $this->null2unknown($responseData["order_id"]);
+        if($error || $result = '' || !strstr($result,'VERIFIED') || $status != 200) {
+            throw new VSException("Baokim BPN verify error: ".$error);
+        }
+
+        $transactionStatus = $responseData['transaction_status'];
+        if($transactionStatus != 4 && $transactionStatus != 13) {
+            throw new VSException($this->__getResponseDescription($transactionStatus));
+        }
+
+    	// Thuc hien update hoa don
+    	$orderId = $responseData['order_id'];
         $order     = $this->checkOrder($controller, $orderId);
-        // Define Variables
-        // ----------------
-        // Extract the available receipt fields from the VPC Response
-        // If not present then let the value be equal to 'No Value Returned'
-        // Standard Receipt Data
-        // $amount = $this->null2unknown($responseData["vpc_Amount"]);
-        // if (intval($order->getTotal() * 100) != $amount) {
-        //     throw new VSException("Số tiền bạn đã thanh toán không trùng khớp với hoá đơn", 'order_paid_amount_not_match');
-        // }
 
-        // $receiptNo = $this->null2unknown($responseData["vpc_ReceiptNo"]);
-        // $merchTxnRef = $this->null2unknown($responseData["vpc_MerchTxnRef"]);
-        // if ($merchTxnRef != VSSession::get('vpc_MerchTxnRef')) {
-        //     throw new VSException("Mã tham chiếu hoá đơn không hợp lệ", 'order_invalid_merchref');
-        // }
+    	if($order->getTotal() != $responseData['total_amount']) {
+            throw new VSException(__METHOD__." - Total amount is not valid");
+        }
 
-        // get and remove the vpc_TxnResponseCode code from the response fields as we
-        // do not want to include this field in the hash calculation
-        // $vpc_Txn_Secure_Hash = $responseData["vpc_SecureHash"];
-        // unset($responseData["vpc_SecureHash"]);
-        // ksort($responseData);
-
-        // Build hash data
-        // $md5HashData = $this->__buildHashData($responseData);
-        // // Hash compare
-        // if (strtoupper($vpc_Txn_Secure_Hash) != $this->__makeHash($md5HashData)) {
-            // Secure Hash validation failed, add a data field to be displayed later.
-            // $hashValidated = "INVALID HASH";
-            // $order->setStatus(VSOrderStatus::PENDING_UNPAID);
-        // } else {
-            $order->setStatus(VSOrderStatus::PENDING_PAID);
-        // }
-
+        // No exception?
+        $order->setStatus(VSOrderStatus::PENDING_PAID);
         // Transaction id on payment gateway
         if(!empty($responseData["transaction_id"])) {
             $order->setTransactionId($responseData["transaction_id"]);
@@ -157,26 +146,6 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
 
         return $order;
     }
-
-    /**
-	 * Hàm thực hiện xác minh tính chính xác thông tin trả về từ BaoKim.vn
-	 * @param $url_params chứa tham số trả về trên url
-	 * @return true nếu thông tin là chính xác, false nếu thông tin không chính xác
-	 */
-	public function verifyResponseURL($params = array())
-	{
-		if(empty($params['checksum'])){
-			throw new VSException("Dữ liệu trả về từ cổng thanh toán không hợp lệ",'order_baokim_invalid_checksim');
-		}
-
-		$checksum = $params['checksum'];
-		unset($params['checksum']);
-		ksort($params);
-
-		if(strcasecmp($checksum,hash_hmac('SHA1',implode('',$params),SECURE_PASS))!==0) {
-            throw new VSException("Dữ liệu trả về từ cổng thanh toán không hợp lệ",'order_baokim_invalid_checksim');
-        }
-	}
 
     /**
      * IPN response data process from payment gateway.
@@ -195,8 +164,28 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
         // Update payment type
         $controller->model->edit($order->getId(), $data);
 
-        return $order;
+        exit();
     }
+
+    /**
+	 * Hàm thực hiện xác minh tính chính xác thông tin trả về từ BaoKim.vn
+	 * @param $url_params chứa tham số trả về trên url
+	 * @return true nếu thông tin là chính xác, false nếu thông tin không chính xác
+	 */
+	public function verifyResponseURL($params = array())
+	{
+		if(empty($params['checksum'])){
+			throw new VSException("Dữ liệu trả về từ cổng thanh toán không hợp lệ",'order_baokim_invalid_checksum');
+		}
+
+		$checksum = $params['checksum'];
+		unset($params['checksum']);
+		ksort($params);
+
+		if(strcasecmp($checksum,$this->__makeHash($params))!==0) {
+            throw new VSException("Dữ liệu trả về từ cổng thanh toán không hợp lệ",'order_baokim_invalid_checksum');
+        }
+	}
 
     /**
      * Process response data from Baokim and response to end-users.
@@ -205,38 +194,24 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
      */
     public function finalize(VSOrderPublicController $controller)
     {
+        // Get response data
+        $responseData = $controller->request->get();
+        // Verify checksum
+        $this->verifyResponseURL($responseData);
+
+        $orderId = $this->null2unknown($responseData["order_id"]);
+        $order     = $this->checkOrder($controller, $orderId);
         // Set baokim payment type
         $data = array();
         $data['payment_type'] = VSPaymentType::BAOKIM;
-        // Processing response data and return order if success
-        $order = $this->__processResponse($controller);
+        $data['transaction_id'] = $responseData['transaction_id'];
 
         // Update payment type
         $controller->model->edit($order->getId(), $data);
         $order->setPaymentType($data['payment_type']);
+        $order->setTransactionId($data['transaction_id']);
 
         return $order;
-    }
-
-    /**
-     * Build has data from Baokim response data.
-     * @param  array  $responseData
-     * @return array - Hash data.
-     */
-    private function __buildHashData($responseData = array())
-    {
-        $md5HashData = "";
-        // Sort all the incoming vpc response fields and leave out any with no value
-        foreach ($responseData as $key => $value) {
-            // Chỉ lấy các tham số bắt đầu bằng "vpc_" hoặc "user_" và khác trống và không phải chuỗi hash code trả về
-            if ($key != "vpc_SecureHash" && (strlen($value) > 0) && ((substr($key, 0, 4) == "vpc_") || (substr($key, 0, 5) == "user_"))) {
-                $md5HashData .= $key . "=" . $value . "&";
-            }
-        }
-        // Xóa dấu & thừa cuối chuỗi dữ liệu
-        $md5HashData = rtrim($md5HashData, "&");
-
-        return $md5HashData;
     }
 
     /**
@@ -286,7 +261,7 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
         );
         ksort($params);
 
-        $params['checksum']=$this->__makeHash($params);
+        $params['checksum'] = $this->__makeHash($params);
 
         //Kiểm tra  biến $redirectURL xem có '?' không, nếu không có thì bổ sung vào
 		$redirectURL = $this->__URL;// . BAOKIM_API_PAYMENT;
@@ -351,10 +326,17 @@ class VSBaokim extends VSPaymentGateway implements VSGatewayInterface
 
     private function __init()
     {
-        $this->__secureSecret = VSSetting::s('payment_gateway_baokim_secret_', "6D0870CDE5F24F34F3915FB0045120DB");
-        $this->__merchantId   = VSSetting::s('payment_gateway_baokim_merchant_', "TESTONEPAY");
-        $this->__accessCode   = VSSetting::s('payment_gateway_baokim_accesscode_', "6BEB2546");
-        $this->__email = VSSetting::s('payment_gateway_baokim_email','');
+        // Mật khẩu website được cung cấp bởi Bảo Kim sau khi đăng ký website
+        $this->__secureSecret = VSSetting::s('payment_gateway_baokim_secret', "abcdef0123456789");
+        // Mã website
+        $this->__merchantId   = VSSetting::s('payment_gateway_baokim_merchant', "12345");
+        // Bảo Kim API Username
+        // $this->__username   = VSSetting::s('payment_gateway_baokim_username', "tenwebsite");
+        // Bảo Kim API Password
+        // $this->__password = VSSetting::s('payment_gateway_baokim_password','password');
+        // Email đăng ký Bảo Kim
+        $this->__email = VSSetting::s('payment_gateway_baokim_email','abc@abc.com');
+        // Live url: https://www.baokim.vn/payment/order/version11
         $this->__URL = VSSetting::s('payment_gateway_baokim_url','https://www.baokim.vn/payment/order/version11');
     }
 }

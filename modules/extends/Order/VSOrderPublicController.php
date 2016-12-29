@@ -581,6 +581,13 @@ class VSOrderPublicController extends VSControllerPublic
     }
 
     /**
+     * Same as ipn but post method.
+     */
+    public function postIpn() {
+        $this->ipn();
+    }
+
+    /**
      * Instant payment notification response to payment gateway.
      */
     public function ipn()
@@ -591,13 +598,12 @@ class VSOrderPublicController extends VSControllerPublic
             // Payment gateway
             $gatewayName = $this->request->vs(2);
             $gateway     = $this->__getGateway($gatewayName);
-            $order       = $gateway->ipnProcess($this);
+            $gateway->ipnProcess($this);
         } catch (VSException $e) {
             VSDebug::logError($e->message());
         }
 
-        echo "responsecode=0";
-        exit();
+        $gateway->ipnError($this);
     }
 
     /**
