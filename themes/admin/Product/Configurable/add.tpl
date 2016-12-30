@@ -19,14 +19,14 @@
     <input type="hidden" name="product_sku" value="{{ productSku }}"/>
     <div class="row">
         <div class="col-md-12 form-group">
-            <label>Nhóm thuộc tính</label>
+            <label>{% lang attribute_group = "Nhóm thuộc tính" %}</label>
             <select data-select=0 id="attribute-group" class="form-control select2" name="attribute_group">
-            <option class="not-selected">--Chọn nhóm thuộc tính--</option>
+            <option class="not-selected">--{% lang noedit attribute_group_choose = "Chọn nhóm thuộc tính" %}--</option>
             {% for attributeGroup in attributeGroups %}
             <option value="{{ attributeGroup.getId }}">{{ attributeGroup.getTitle }}</option>
             {% endfor %}
             </select>
-            <p class="help-block">Chọn nhóm thuộc tính để bắt đầu thiết lập sản phẩm cấu hình</p>
+            <p class="help-block">{% lang attribute_group_choose_help = "Chọn nhóm thuộc tính để bắt đầu thiết lập sản phẩm cấu hình" %}</p>
         </div>
         <div id="configurable-attributes" class="col-md-12 form-group">
         </div>

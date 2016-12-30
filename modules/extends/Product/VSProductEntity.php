@@ -11,6 +11,8 @@
 class VSProductEntity extends VSEntity
 {
     private static $__instance = null;
+
+    private $__userGroupPrices = array();
     /**
      * Store custom attributes and theirs values
      * @var array( key => value )
@@ -36,6 +38,14 @@ class VSProductEntity extends VSEntity
     private $__relatedProducts = array();
     private $__lowestPrice = 1000000000000;
     private $__highestPrice = 0;
+
+    public function userGroupPrice() {
+        return current($this->__userGroupPrices);
+    }
+
+    public function addUserGroupPrices($prices = array()) {
+        $this->__userGroupPrices = $prices;
+    }
 
     public function attributeGroup() {
         return $this->__attributeGroup;
@@ -254,11 +264,6 @@ class VSProductEntity extends VSEntity
         return true;
     }
 
-    public function quantity()
-    {
-        return number_format(self::getQuantity());
-    }
-
     public function specialFrom()
     {
         return VSDatetime::parseOutputDate($this->getSpecialFrom());
@@ -292,46 +297,5 @@ class VSProductEntity extends VSEntity
         $typeName = $lang->t('product_type_' . $type, VSProductType::TYPE[self::getType()]);
 
         return $typeName;
-    }
-
-    public function getDate()
-    {
-        $arr = explode(" ", $this->getCreatedAt());
-        return !empty($arr[0]) ? $arr[0] : '';
-    }
-
-    public function getAttributeItemIds()
-    {
-        if (!is_null($this->__attributeItemIds)) {
-            return $this->__attributeItemIds;
-        }
-
-        $attributeModel     = VSModel::getInstance()->load('Attribute');
-        $attributeItemModel = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
-
-        return $this->__attributeItemIds = $attributeItemModel->getIdsByObject($this, $this->getId());
-    }
-
-    public function getAttributeValues()
-    {
-        if (!is_null($this->__attributeValues)) {
-            return $this->__attributeValues;
-        }
-
-        $attributeModel = VSModel::getInstance()->load('Attribute');
-
-        return $this->__attributeValues = $attributeModel->getValuesByObject($this, $this->getId());
-    }
-
-    public function getAttributeItemValues()
-    {
-        if (!is_null($this->__attributeItemValues)) {
-            return $this->__attributeItemValues;
-        }
-
-        $attributeModel     = VSModel::getInstance()->load('Attribute');
-        $attributeItemModel = VSModel::getInstance()->load($attributeModel, 'AttributeItem');
-
-        return $this->__attributeItemValues = $attributeItemModel->getValuesByObject($this, $this->getId());
     }
 }

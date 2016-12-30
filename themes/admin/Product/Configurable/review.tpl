@@ -6,8 +6,8 @@
     <table class="table table-hover table-striped">
         <thead>
             <tr>
-                <th>Name</th>
-                <th>SKU</th>
+                <th>{% lang product_name = "Tên sản phẩm" %}</th>
+                <th>{% lang product_sku = "Mã sản phẩn" %}</th>
                 {% for attribute in attributes %}
                 <th>{{ attribute.getTitle }}</th>
                 {% endfor %}
@@ -51,7 +51,14 @@ $('#frm-create-configurable-product').submit(function(e){
     var $url = $(this).attr('action');
     $.post($url, $(this).serialize())
     .done(function(data) {
-        $('#configurable-products').append(data);
+        if($('#configurable-products').children().length > 0) {
+            var $row = $(data).find('tbody').children();
+            $('#table-configurable-product-body').append($row);
+        }
+        else {
+            $('#configurable-products').append(data);
+        }
+
         // Turn off model
         $('#modal-ajax').modal('toggle');
     })
