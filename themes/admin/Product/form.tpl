@@ -79,10 +79,10 @@
                 <div class="tab-content">
                     {% include 'Product/form.tab.detail.tpl' %}
                     {% if productType == 5 %}
-                        {% include 'Product/form.tab.bundle.tpl' %}
+                        {% include 'Product/Bundle/form.tab.tpl' %}
                     {% endif %}
                     {% if productType == 3 %}
-                        {% include 'Product/form.tab.configurable.tpl' %}
+                        {% include 'Product/Configurable/form.tab.tpl' %}
                     {% endif %}
                     {% include 'Product/form.tab.attribute.tpl' %}
                     {% include 'Product/form.tab.option.tpl' %}
@@ -100,7 +100,7 @@
 {% endblock body %}
 {% block custom_js %}
 {% if productType == constant('VSProductType::CONFIGURABLE') %}
-    {% include 'Product/configurable.js.tpl' %}
+    {% include 'Product/Configurable/js.tpl' %}
 {% endif %}
 {% if productType != constant('VSProductType::GROUPED') %}
     {% include 'Product/option.js.tpl' %}
@@ -116,7 +116,7 @@ $('#frm-product').submit(function(){
 </script>
     {# Bundle functions #}
     {% if productType == constant('VSProductType::BUNDLE') or product.getType == constant('VSProductType::BUNDLE') %}
-        {% include 'Product/bundle.js.tpl' %}
+        {% include 'Product/Bundle/bundle.js.tpl' %}
     {% endif %}
 {% endif %}
 {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
@@ -131,6 +131,11 @@ $('#frm-product').submit(function(){
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}autonumeric/autoNumeric-min.js"></script>
 <script type="text/javascript">
 $(document).ready(function() {
+    $('#frm-product').submit(function(){
+        $('.vsnumber').each(function(){
+            $(this).val($(this).autoNumeric('get'));
+        });
+    });
     // Submit types
     $('.save-function').click(function(){
         $('#submit-btn').val($(this).data('type')).click();
@@ -158,17 +163,17 @@ $(document).ready(function() {
             },
             slug: {
                 required: true
-            },
-            categories_id: {
-                required: true
             }
         },
         messages: {
             title: {
-                required: "Vui lòng nhập tên sản phẩm"
+                required: "{% lang product_input_title = "Vui lòng nhập tên sản phẩm" %}"
             },
             sku: {
-                required: "Vui lòng nhập mã sản phẩm"
+                required: "{% lang noedit product_input_sku = "Vui lòng nhập mã sản phẩm" %}"
+            },
+            slug: {
+                required: "{% lang noedit product_input_slug = "Vui lòng nhập đường dẫn SEO" %}"
             }
         },
     });
@@ -181,13 +186,13 @@ $(document).ready(function() {
 <script type="text/javascript">
     // Make sku auto input
     var triggerSkuInput = false;
-    $('#products_title').change(function(){
+    $('#product-title').change(function(){
         if(triggerSkuInput === false) {
-            $('#products_sku').val($(this).val());
+            $('#product-sku').val($(this).val());
         }
     });
     // If sku has been modified, remove auto input from title
-    $('#products_sku').keydown(function(){
+    $('#product-sku').keydown(function(){
         triggerSkuInput = true;
     });
 </script>

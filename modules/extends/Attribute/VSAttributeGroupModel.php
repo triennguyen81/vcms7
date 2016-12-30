@@ -186,23 +186,6 @@ class VSAttributeGroupModel extends VSModelBackend
         return $data;
     }
 
-    public function getAllSet()
-    {
-        $list = $this->get(array(),
-            array($this->_fieldPrefix . 'parent_id' => 0),
-            'ORDER BY ' . $this->_fieldPrefix . 'order DESC,' .
-            $this->_primaryKey . ' DESC'
-        );
-        $data = array();
-
-        foreach ($list as $k => $v) {
-            $item                 = clone $this->_entity->init($v);
-            $data[$item->getId()] = $this->_items[$item->getId()] = $item;
-        }
-
-        return $data;
-    }
-
     public function getByModule($object = '')
     {
         if (empty($object)) {
@@ -446,7 +429,7 @@ class VSAttributeGroupModel extends VSModelBackend
             $this->_objectPrefix . 'object_id'   => $objectId,
             $this->_objectPrefix . 'group_id'    => $groupId,
         );
-        
+
         $id = $this->insert($data, $this->_tableObject);
         if($id === false) {
             throw new VSException(__METHOD__." - Add group to object error");

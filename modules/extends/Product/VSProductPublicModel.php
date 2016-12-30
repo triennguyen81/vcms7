@@ -9,6 +9,7 @@
  * @version 1.0
  */
 
+require_once "ModelTrait.php";
 require_once __DIR__ . DS . "Type" . DS . "VSLoader" . PHP_EXT;
 
 class VSProductPublicModel extends VSModelPublic
@@ -231,40 +232,6 @@ class VSProductPublicModel extends VSModelPublic
         }
 
         return $objects;
-    }
-
-    public function loadConfigurableData(VSProductEntity $product) {
-        if($product->getType() != VSProductType::CONFIGURABLE) return;
-
-        // Load attributes
-        $caPrefix = "product_configurable_attributes_";
-        $sql = "SELECT * FROM ".TABLE_PREFIX."product_configurable_attributes ca ".
-            "WHERE ".$caPrefix."product_id=".$product->getId();
-        $data = $this->query($sql);
-        $attributeIds = array();
-        foreach($data as $row) {
-            $attributeIds[] = $row[$caPrefix."attribute_id"];
-        }
-        if(empty($attributeIds)) return;
-
-        $modelAttribute = VSModel::getInstance()->load("Attribute");
-        $attributes = $modelAttribute->getByIds($attributeIds);
-        if(empty($attributes)) return;
-
-        $product->addConfigurableAttributes($attributes);
-        // Load configurable products
-        $cpPrefix = "product_configurable_products_";
-        $sql = "SELECT p.* FROM ".TABLE_PREFIX."product_configurable_products cp ".
-            "LEFT JOIN ".$this->_tableName." p ".
-            "ON cp.".$cpPrefix."item_id=p.".$this->_primaryKey.
-            " WHERE cp.".$cpPrefix."product_id=".$product->getId();
-        $data = $this->query($sql);
-        $products = $this->parseEntities($data);
-        $product->addConfigurableProducts($products);
-
-        $modelAttribute->loadForObjects($products);
-
-        return $product;
     }
 
     /**
@@ -722,4 +689,6 @@ class VSProductPublicModel extends VSModelPublic
         $expireTime = 1 * 365 * 24 * 60; // One year
         VSCookie::set(self::VIEWED, $viewedProducts, $expireTime);
     }
+
+    use VSProductModelTrait;
 }
