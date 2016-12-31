@@ -34,7 +34,7 @@ class VSCoinPublicController extends VSControllerPublic {
     }
 
     public function postUse() {
-        $usingAmount = $this->request->post('coin');
+        $usingAmount = intval($this->request->post('coin'));
 
         try{
             // Check user login and get coin account
@@ -45,13 +45,17 @@ class VSCoinPublicController extends VSControllerPublic {
                 throw new VSException("Tài khoản điểm của bạn đang bị khoá, không thể sử dụng khi đặt hàng",'coin_use_account_disabled');
             }
 
+            if($coinAccount->getAmount() < VSSetting::s('coin_min_to_use',0)) {
+                throw new VSException("Bạn phải có ít nhất %s để sử dụng cho giỏ hàng",'coin_min_to_use',VSSetting::s('coin_min_to_use',0));
+            }
+
             if($usingAmount > $coinAccount->getAmount()) {
                 throw new VSException("Bạn đang sử dụng Sapa Xu quá giới hạn đang có!",'coin_over_use');
             }
             // Initialize data
             $data = array(
                 'user_id' => $user->getId(),
-                'amount' => intval($usingAmount)
+                'amount' => $usingAmount
             );
             // Get coin using entity
             $modelCoinUsing = VSModel::getInstance()->load($this->model,"CoinUsing");
