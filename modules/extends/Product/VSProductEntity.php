@@ -43,6 +43,10 @@ class VSProductEntity extends VSEntity
         return current($this->__userGroupPrices);
     }
 
+    public function addUserGroupPrice(VSEntity $price) {
+        $this->__userGroupPrices[$price->getId()] = $price;
+    }
+
     public function addUserGroupPrices($prices = array()) {
         $this->__userGroupPrices = $prices;
     }
@@ -61,6 +65,8 @@ class VSProductEntity extends VSEntity
      */
     public function sellPrice() {
         if($this->hasSpecialPriceNow()) return $this->getSpecialPrice();
+
+        if(!empty($this->userGroupPrice())) return $this->userGroupPrice()->getPrice();
 
         return $this->getPrice();
     }

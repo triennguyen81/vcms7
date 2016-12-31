@@ -7,6 +7,7 @@
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */
+require_once "Trait/VSUserGroupPrice.php";
 
 class VSProductUserGroupPriceModel extends VSModelBackend {
      private static $__instance = null;
@@ -14,20 +15,6 @@ class VSProductUserGroupPriceModel extends VSModelBackend {
      protected $_primaryKey     = 'product_user_group_price_id';
      protected $_fieldPrefix    = 'product_user_group_price_';
      //protected $_multipleCategory = true;
-
-     public function getByProduct(VSProductEntity $product) {
-         if(empty($product->getId())) return false;
-
-         $data = $this->get(array(),array(
-             $this->_fieldPrefix.'product_id' => $product->getId()
-         ));
-
-         if(empty($data)) return false;
-
-         $prices = $this->parseEntities($data);
-
-         return $prices;
-     }
 
      /**
       * Get instance of object for Singleton.
@@ -50,4 +37,6 @@ class VSProductUserGroupPriceModel extends VSModelBackend {
          parent::__construct();
          $this->_entity = VSEntity::getInstance()->load($this);
      }
+
+     use VSUserGroupPriceModelTrait;
 }

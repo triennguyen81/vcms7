@@ -8,7 +8,7 @@
  * @version 1.0
  */
 
-require_once "ModelTrait.php";
+require_once "Trait/VSModel.php";
 require_once __DIR__ . DS . "Type" . DS . "VSLoader" . PHP_EXT;
 
 class VSProductModel extends VSModelBackend
@@ -641,10 +641,12 @@ class VSProductModel extends VSModelBackend
         $item->addRelatedProducts($this->getRelatedProducts($this, $item->getId()));
 
         $this->loadConfigurableData($item);
-
-        $prices = $this->__modelUserGroupPrice->getByProduct($item);
-        if($prices !== false) {
-            $item->addUserGroupPrices($prices);
+        // Get user price
+        if(VSSetting::s('product_use_user_group_price',0)) {
+            $prices = $this->__modelUserGroupPrice->getByProduct($item);
+            if($prices !== false) {
+                $item->addUserGroupPrices($prices);
+            }
         }
 
         return $item;

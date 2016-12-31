@@ -8,8 +8,7 @@
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */
-
-require_once "ModelTrait.php";
+require_once "Trait/VSModel.php";
 require_once __DIR__ . DS . "Type" . DS . "VSLoader" . PHP_EXT;
 
 class VSProductPublicModel extends VSModelPublic
