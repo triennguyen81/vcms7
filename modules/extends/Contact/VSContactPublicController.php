@@ -46,7 +46,6 @@ class VSContactPublicController extends VSControllerPublic
             'phone'   => 'required',
             'email'   => 'required|valid_email',
             'title'   => 'required',
-            'content' => 'required',
         ));
 
         if($postData === false) {
