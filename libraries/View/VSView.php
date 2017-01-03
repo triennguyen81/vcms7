@@ -202,9 +202,10 @@ class VSView
      */
     public function render($viewFile, $viewData = array(), $output = true)
     {
-        $views = explode("/", $viewFile);
+        $path = VSString::removeLast($viewFile,"/");
+        $fileName = VSString::getLast($viewFile);
 
-        return $this->__doOutput($views[0], $views[1], $viewData, $output);
+        return $this->__doOutput($path, $fileName, $viewData, $output);
     }
 
     /**

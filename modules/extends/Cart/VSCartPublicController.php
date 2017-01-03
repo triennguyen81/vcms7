@@ -29,29 +29,6 @@ class VSCartPublicController extends VSControllerPublic
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
         $this->modelProduct = VSModel::getInstance()->load('Product');
-        // $this->modelOrder = VSModel::getInstance()->load("Order");
-        // $this->modelOrderItem = VSModel::getInstance()->load($this->modelOrder,"Item");
-
-        // $this->__combineFromOrder();
-    }
-
-    /**
-     * Combine products from unfinished order.
-     */
-    private function __combineFromOrder() {
-        try {
-            $order = $this->modelOrder->getLastCheckingOut();
-            $items = $this->modelOrderItem->getByOrderId($order->getId());
-
-            foreach($items as $item) {
-                $this->model->add($item->product(),$item->getQuantity());
-            }
-
-            $this->modelOrder->remove($order->getId());
-        }
-        catch(VSException $e) {
-            // Do nothing if no checking out order
-        }
     }
 
     public function index()
@@ -72,14 +49,64 @@ class VSCartPublicController extends VSControllerPublic
     }
 
     public function postAdd() {
-        ddd($this->request->post());
+        $productId = $this->request->post('product_id');
+        // Check if current request is from ajax
+        $isAjax = empty($this->request->get('ajax'))?false:true;
+        if($isAjax) $result    = array('status' => true, 'message' => '');
+
+        try {
+            $product =$this->modelProduct->getItem($productId);
+            if($product->getType() == VSProductType::CONFIGURABLE) {
+                $productId = $this->request->post('configurable_product_id');
+                $product = $this->modelProduct->getItem($productId);
+            }
+
+            $quantity = intval($this->request->post('quantity'));
+            $quantity = empty($quantity)?1:$quantity;
+
+            // Add to cart
+            $cartItem = $this->model->add($product,$quantity);
+
+            $successMsg = $this->lang->t('cart_add_product_success', 'Thêm sản phẩm vào giỏ hàng thành công.');
+
+            // If request is not ajax calling, make redirection
+            if (!$isAjax) {
+                $this->setMessage($successMsg);
+                // If return parameter is not passed
+                if(empty($this->request->get('return'))) VSRedirect::to($this->request->vs(0));
+
+                VSRedirect::to(VSRequest::referrer());
+            }
+
+            $cart = $this->model->get();
+            // If request is ajax calling
+            $result['message'] = $successMsg;
+            $result['quantity']   = $cart->quantity();
+            $result['totalitems'] = $cart->totalItems();
+            VSJson::response($result);
+        } catch (VSException $e) {
+            VSDebug::logError($e->message());
+
+            $errorMsg = $this->lang->t('cart_add_product_fail', 'Thêm sản phẩm vào giỏ hàng thất bại.');
+            if(!$isAjax) {
+                $this->setErrors($errorMsg);
+                // If return parameter is not passed
+                if(empty($this->request->get('return'))) VSRedirect::to($this->request->vs(0));
+
+                VSRedirect::to(VSRequest::referrer());
+            }
+
+            $result['status'] = false;
+            $result['message'] = $errorMsg;
+            VSJson::response($result);
+        }
     }
 
     public function add()
     {
         $productId = intval($this->request->vs(2));
+        // Check if current request is from ajax
         $isAjax = empty($this->request->get('ajax'))?false:true;
-
         if($isAjax) $result    = array('status' => true, 'message' => '');
 
         try {

@@ -15,7 +15,7 @@
 				</a>
 			</li>
 			<li class="list-group-item{{ REQUEST.vs(1) == 'order' ? ' active' }}">
-				<a href="{{ MODULE_URL }}order" title="{% lang user_order_management = 'Quản lý đơn hàng' %}">
+				<a href="{{ BASE_URL }}order/history" title="{% lang user_order_management = 'Quản lý đơn hàng' %}">
 					<i class="fa fa-shopping-cart" aria-hidden="true"></i> {% lang user_order_management = 'Quản lý đơn hàng' %}
 				</a>
 			</li>

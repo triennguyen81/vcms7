@@ -280,6 +280,9 @@ class VSOrderPublicController extends VSControllerPublic
     {
         // Get code prefix
         $code = VSSetting::s('order_code_prefix', 'VSO');
+        if(VSSetting::s('order_use_area_code',0)==0){
+            return $code;
+        }
         // User address
         if (empty($data['address'])) {
             return $code;
@@ -581,6 +584,13 @@ class VSOrderPublicController extends VSControllerPublic
     }
 
     /**
+     * Same as ipn but post method.
+     */
+    public function postIpn() {
+        $this->ipn();
+    }
+
+    /**
      * Instant payment notification response to payment gateway.
      */
     public function ipn()
@@ -591,18 +601,12 @@ class VSOrderPublicController extends VSControllerPublic
             // Payment gateway
             $gatewayName = $this->request->vs(2);
             $gateway     = $this->__getGateway($gatewayName);
-            $order       = $gateway->ipnProcess($this);
-
-            if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
-                echo "responsecode=1&desc=confirm-success";
-                exit();
-            }
+            $gateway->ipnProcess($this);
         } catch (VSException $e) {
             VSDebug::logError($e->message());
         }
 
-        echo "responsecode=0";
-        exit();
+        $gateway->ipnError($this);
     }
 
     /**

@@ -49,5 +49,5 @@ $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
     radioClass: 'iradio_minimal-blue'
 });
 </script>
-{% include 'Product/bundle.option.item.sort.js.tpl' %}
+{% include 'Product/Bundle/bundle.option.item.sort.js.tpl' %}
 {% endif %}

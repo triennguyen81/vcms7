@@ -1,5 +1,5 @@
-{% include 'Product/bundle.option.item.sort.js.tpl' %}
-{% include 'Product/bundle.option.sort.js.tpl' %}
+{% include 'Product/Bundle/bundle.option.item.sort.js.tpl' %}
+{% include 'Product/Bundle/bundle.option.sort.js.tpl' %}
 <script type="text/javascript">
 // Add product option
 var productOptionCount = 1;

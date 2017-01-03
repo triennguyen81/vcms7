@@ -142,6 +142,8 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('title')->setVarchar(32)->notNull()->addComment('Tiêu đề tuỳ chọn')
                 ->addForeignKey('item_id','id','product_option_items')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ->setVersion("1.2")
+            ->addTable('products')
+                ->addColumn('bought')->setInt(11)->unsigned()->addComment("Số lần được mua")
             ->addTable('product_configurable_attributes')
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id sản phẩm configurable")
                 ->addColumn('attribute_id')->setInt(11)->unsigned()->addComment("Thuộc tính sử dụng")
@@ -151,6 +153,12 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('item_id')->setInt(11)->unsigned()->addComment("Id sản phẩm con")
                 ->addForeignKey('product_id','id','products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
                 ->addForeignKey('item_id','id','products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('product_user_group_price')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id sản phẩm")
+                ->addColumn('user_group_id')->setSmallInt(5)->unsigned()->addComment("Id nhóm thành viên")
+                ->addColumn('price')->setDecimal()->unsigned()->addComment("Giá bán")
+                ->addIndex(array('product_id','user_group_id'))
+                ->addForeignKey('product_id','id','products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
         ;
         parent::_init();
     }

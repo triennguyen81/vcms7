@@ -175,12 +175,24 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
             $order->setStatus(VSOrderStatus::PENDING_UNPAID);
         } else {
             $order->setStatus(VSOrderStatus::PENDING_PAID);
+
         }
 
         // Transaction id on payment gateway
-        // $transactionNo = $this->null2unknown($responseData["vpc_TransactionNo"]);
+        if(!empty($responseData["vpc_TransactionNo"])) {
+            $order->setTransactionId($responseData["vpc_TransactionNo"]);
+        }
 
         return $order;
+    }
+
+    /**
+     * IPN response error.
+     * @param  VSOrderPublicController $controller
+     */
+    public function ipnError(VSOrderPublicController $controller) {
+        echo "responsecode=0";
+        exit();
     }
 
     /**
@@ -202,7 +214,10 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         // Update payment type
         $controller->model->edit($order->getId(), $data);
 
-        return $order;
+        if ($order->getStatus() == VSOrderStatus::PENDING_PAID) {
+            echo "responsecode=1&desc=confirm-success";
+            exit();
+        }
     }
 
     /**

@@ -29,7 +29,7 @@ class VSUserPublicController extends VSControllerPublic
     {
         parent::__construct();
         $this->model = VSModel::getInstance()->load($this);
-
+        $this->modelCategory=VSModel::getInstance()->load('Category');
         $this->view->setTitleTag($this->lang->t('user_page_title', 'Tài khoản của tôi'));
     }
 
@@ -241,7 +241,8 @@ class VSUserPublicController extends VSControllerPublic
 
         if (!empty($errors)) {
             $this->setErrors($errors);
-            $this->view->render('User/password');
+            // $this->view->render('User/password');
+            $this->view->render('User/account');
             return;
         }
 
@@ -251,12 +252,14 @@ class VSUserPublicController extends VSControllerPublic
             $userId = $this->model->edit($userLoggedIn->getId(), $data);
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->render('User/password');
+            // $this->view->render('User/password');
+            $this->view->render('User/account');
             return;
         }
 
         $this->setMessage($this->lang->t('user_change_password_success', 'Thay đổi mật khẩu thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-        VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+        // VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+        $this->view->render('User/account');
     }
 
     /**
@@ -369,6 +372,25 @@ class VSUserPublicController extends VSControllerPublic
             $errors[] = $this->lang->t('user_register_error_email_duplicated', 'Email này đã được sử dụng.');
         }
 
+        if (isset($postData['province']) && !empty($postData['province'])) {
+            if (empty($postData['district'])) {
+                $errors[] = $this->lang->t('order_empty_user_district', "Bạn chựa chọn Quận/Huyện");
+            }
+
+            if (empty($postData['address'])) {
+                $errors[] = $this->lang->t('user_empty_user_address', "Bạn chưa nhập vào địa chỉ");
+            }
+            if (empty($errors)) {
+                // Compile user info
+                // $postData = $this->__buildAddress($postData);
+                if (!empty($postData['district'])) {
+                    $postData['address'] .= ", " . $this->modelCategory->getItem($postData['district'])->getTitle();
+                }
+                if (!empty($postData['province'])) {
+                    $postData['address'] .= ", " . $this->modelCategory->getItem($postData['province'])->getTitle();
+                }
+            }
+        }
         if (!empty($errors)) {
             $this->setErrors($errors);
             VSSessionFlash::set('register_data', $this->request->post());
@@ -411,7 +433,22 @@ class VSUserPublicController extends VSControllerPublic
 
         VSRedirect::to(VSRequest::referrer());
     }
+    private function __buildAddress($data = array())
+    {
+        if (!empty($data['ward'])) {
+            $data['address'] .= ", " . $this->modelCategory->getItem($data['ward'])->getTitle();
+        }
 
+        if (!empty($data['district'])) {
+            $data['address'] .= ", " . $this->modelCategory->getItem($data['district'])->getTitle();
+        }
+
+        if (!empty($data['province'])) {
+            $data['address'] .= ", " . $this->modelCategory->getItem($data['province'])->getTitle();
+        }
+
+        return $data;
+    }
     public function postLogin()
     {
         $data = $this->request->post();
@@ -442,6 +479,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
+            $this->setErrors($errors);
             VSSessionFlash::set('login_error_messages', $errors);
             VSSessionFlash::set('login_data', $this->request->post());
             VSRedirect::to(VSRequest::referrer());
@@ -547,14 +585,14 @@ class VSUserPublicController extends VSControllerPublic
         $postData     = $this->request->post();
         $userLoggedIn = $this->model->getLoggedIn();
 
-        $birth = explode('/', $postData['birthday']);
-        if (is_array($birth)) {
-            $postData['day']   = $birth[0];
-            $postData['month'] = $birth[1];
-            $postData['year']  = $birth[2];
-        }
-
+        // $birth = explode('/', $postData['birthday']);
+        // if (is_array($birth)) {
+        //     $postData['day']   = $birth[0];
+        //     $postData['month'] = $birth[1];
+        //     $postData['year']  = $birth[2];
+        // }
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
+            
             if ($postData['day'] < 10) {
                 $postData['day'] = "0{$postData['day']}";
             }
@@ -577,7 +615,7 @@ class VSUserPublicController extends VSControllerPublic
 
         $condValid = array(
             'name'  => 'required',
-            'email' => 'required|valid_email',
+            // 'email' => 'required|valid_email',
         );
 
         // Just validate when birthday is set
@@ -669,26 +707,7 @@ class VSUserPublicController extends VSControllerPublic
         ));
     }
 
-    public function order()
-    {
-        if (VSRequest::vs(2)) {
-            $this->__orderDetail(intval(VSRequest::vs(2)));
-            return;
-        }
-
-        $userLoggedIn = $this->__checkLogin();
-        $orderModel   = VSModel::getInstance()->load('Order');
-        $listOrders   = array();
-
-        if (VSModule::checkInstall('product')) {
-            $listOrders = $orderModel->getByUser('Product', $userLoggedIn->getId());
-        }
-
-        $this->view->addNav($this->lang->t('user_account_management', 'Quản lý tài khoản thành viên'), VSRequest::vs(0));
-        $this->view->make(array(
-            'listOrders' => $listOrders,
-        ));
-    }
+    
 
     public function object()
     {

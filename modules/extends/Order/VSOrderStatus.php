@@ -44,16 +44,19 @@ class VSPaymentType {
     const COD = 1;
     const ONEPAY_LOCAL = 2;
     const ONEPAY_INTL = 3;
+    const BAOKIM = 20;
 
     const TYPE = array(
         self::COD => "Thanh toán khi nhận hàng",
         self::ONEPAY_LOCAL => "Thẻ nội địa Onepay",
-        self::ONEPAY_INTL => "Thẻ quốc tế Onepay"
+        self::ONEPAY_INTL => "Thẻ quốc tế Onepay",
+        self::BAOKIM => "Thanh toán Bảo Kim",
     );
 
     const GATEWAY = array(
         self::COD => 'Cod',
         self::ONEPAY_LOCAL => 'Onepay',
-        self::ONEPAY_INTL => 'Onepay'
+        self::ONEPAY_INTL => 'Onepay',
+        self::BAOKIM => 'Baokim'
     );
 }
