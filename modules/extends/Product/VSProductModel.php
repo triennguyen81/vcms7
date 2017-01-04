@@ -8,6 +8,7 @@
  * @version 1.0
  */
 
+require_once "Trait/VSModel.php";
 require_once __DIR__ . DS . "Type" . DS . "VSLoader" . PHP_EXT;
 
 class VSProductModel extends VSModelBackend
@@ -23,7 +24,6 @@ class VSProductModel extends VSModelBackend
 
     private $__tableObject  = TABLE_PREFIX . 'products_objects';
     private $__objectPrefix = 'products_objects_';
-    private $__data         = array();
 
     /**
      * GetInstance
@@ -69,6 +69,8 @@ class VSProductModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
+
+        $this->__modelUserGroupPrice = VSModel::getInstance()->load($this,"UserGroupPrice");
     }
     private function __getJoinOnObjects()
     {
@@ -359,6 +361,18 @@ class VSProductModel extends VSModelBackend
             $this->addToObject($this, $productId, $data['related_product_ids']);
         }
 
+        // User price processing
+        if(VSSetting::s('product_use_user_group_price',0) == 1
+        && !empty($data['user_group_price'])) {
+            $userGroupPriceData = array(
+                'product_id' => $productId,
+                'user_group_id' => 0,
+                'price' => $data['user_group_price']['price']
+            );
+
+            $this->__modelUserGroupPrice->add($userGroupPriceData);
+        }
+
         $this->end();
 
         return $productId;
@@ -378,6 +392,22 @@ class VSProductModel extends VSModelBackend
         // Bundle product processing
         // Add new bundle options & their items
         $this->__addNewBundleOptions($id, $data);
+
+        if(VSSetting::s('product_use_user_group_price',0) == 1 && !empty($data['user_group_price'])) {
+            $priceData = $data['user_group_price'];
+            if(empty($priceData['id'])) {
+                $userGroupPriceData = array(
+                    'product_id' => $productId,
+                    'user_group_id' => 0,
+                    'price' => $data['user_group_price']['price']
+                );
+
+                $this->__modelUserGroupPrice->add($userGroupPriceData);
+            }
+            else {
+                $this->__modelUserGroupPrice->edit($priceData['id'], $priceData);
+            }
+        }
 
         $this->end();
 
@@ -621,6 +651,15 @@ class VSProductModel extends VSModelBackend
 
         $item->addRelatedProducts($this->getRelatedProducts($this, $item->getId()));
 
+        $this->loadConfigurableData($item);
+        // Get user price
+        if(VSSetting::s('product_use_user_group_price',0)) {
+            $prices = $this->__modelUserGroupPrice->getByProduct($item);
+            if($prices !== false) {
+                $item->addUserGroupPrices($prices);
+            }
+        }
+
         return $item;
     }
 
@@ -858,4 +897,6 @@ class VSProductModel extends VSModelBackend
 
         return $data;
     }
+
+    use VSProductModelTrait;
 }

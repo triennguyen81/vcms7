@@ -51,9 +51,9 @@ class BaoKimPayment
 		$currency = 'VND'; // USD
 		// Mảng các tham số chuyển tới baokim.vn
 		$params = array(
-			'merchant_id'		=>	strval($this->__merchantId),
+			'merchant_id'		=>	strval(MERCHANT_ID),
 			'order_id'			=>	strval($order_id),
-			'business'			=>	strval($this->__email),
+			'business'			=>	strval(EMAIL_BUSINESS),
 			'total_amount'		=>	strval($total_amount),
 			'shipping_fee'		=>  strval('0'),
 			'tax_fee'			=>  strval('0'),

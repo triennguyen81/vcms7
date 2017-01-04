@@ -1,11 +1,11 @@
 <div class="row form-group">
     <div class="col-md-12">
-        <label>Danh sách thuộc tính</label>
-        <p class="help-block">Chọn danh sách thuộc tính dưới đây cho sản phẩm cấu hình</p>
+        <label>{% lang attribute_list = "Danh sách thuộc tính" %}</label>
+        <p class="help-block">{% lang product_configurable_choose_attribute = "Chọn danh sách thuộc tính dưới đây cho sản phẩm cấu hình" %}</p>
     </div>
     {% for attribute in attributes %}
     <div class="col-md-3">
-        <input type="checkbox" name="attributes[]" class="attribute minimal" value="{{ attribute.getId }}" /> {{ attribute.getTitle }}
+        <input type="{{ allowMultiple?'checkbox':'radio' }}" name="attributes[]" class="attribute minimal" value="{{ attribute.getId }}" /> {{ attribute.getTitle }}
     </div>
     {% endfor %}
 </div>
@@ -14,7 +14,7 @@
 <div class="row">
     <div class="col-md-12">
         <div class="pull-right">
-            <button type="submit" class="btn btn-info">Tiếp tục</button>
+            <button type="submit" class="btn btn-info">{% lang global_btn_continue = "Tiếp tục" %}</button>
         </div>
     </div>
 </div>

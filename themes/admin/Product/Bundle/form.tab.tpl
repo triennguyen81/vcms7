@@ -12,11 +12,11 @@
         </div>
     </div>
     <div class="option-draggable connected-option">
-        {% include 'Product/bundle.option.template.tpl' %}
+        {% include 'Product/Bundle/bundle.option.template.tpl' %}
         {% if product.getId %}
-        {% include 'Product/bundle.option.saved.tpl' %}
+        {% include 'Product/Bundle/bundle.option.saved.tpl' %}
         {% else %}
-        {% include 'Product/bundle.option.duplicate.tpl' %}
+        {% include 'Product/Bundle/bundle.option.duplicate.tpl' %}
         {% endif %}
     </div>
 </div>

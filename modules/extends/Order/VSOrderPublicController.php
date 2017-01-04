@@ -280,6 +280,9 @@ class VSOrderPublicController extends VSControllerPublic
     {
         // Get code prefix
         $code = VSSetting::s('order_code_prefix', 'VSO');
+        if(VSSetting::s('order_use_area_code',0)==0){
+            return $code;
+        }
         // User address
         if (empty($data['address'])) {
             return $code;
@@ -578,6 +581,13 @@ class VSOrderPublicController extends VSControllerPublic
             $this->setErrors($e->message());
             VSRedirect::to('order');
         }
+    }
+
+    /**
+     * Same as ipn but post method.
+     */
+    public function postIpn() {
+        $this->ipn();
     }
 
     /**

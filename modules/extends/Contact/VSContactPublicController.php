@@ -39,22 +39,21 @@ class VSContactPublicController extends VSControllerPublic
     public function postIndex()
     {
         $data = $this->request->post();
-
         $errors = array();
         $postData = $this->validate->run($this->request->post(), array(
             'name'    => 'required',
             'phone'   => 'required',
             'email'   => 'required|valid_email',
             'title'   => 'required',
-            'content' => 'required',
         ));
 
         if($postData === false) {
             $errors = $this->validate->getErrors($this);
         }
-        if (!VSCaptcha::verify($data['captcha'])) {
-            $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
-        }
+        
+        // if (!VSCaptcha::verify($data['captcha'])) {
+        //     $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
+        // }
 
         if(empty($errors)) {
             try {
