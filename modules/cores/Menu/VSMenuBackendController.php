@@ -100,8 +100,9 @@ class VSMenuBackendController extends VSControllerBackend
     private function postEditItem()
     {
         try {
-            $id            = $this->request->post('id');
-            $data['title'] = $this->request->post('title');
+            $id            = $this->request->post('menus_id');
+            $data['title'] = $this->request->post('menus_title');
+            
             if (empty($data['title'])) {
                 throw new VSException("Tiêu đề menu không được rỗng", 'menu_edit_title_empty');
             }
