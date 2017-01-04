@@ -1,9 +1,9 @@
 <script type="text/javascript">
 $('.btn-save').click(function() {
-    var id = $(this).attr('data-id');
+    var id = $(this).data('id');
     var value = $('#input-'+id).val();
     var url = "{{ MODULE_URL }}edititem";
-    $.post( url, { menus_id: id, menus_title: value }, function(data) {
+    $.post( url, { id: id, title: value }, function(data) {
         if(data == 'false') {
             var msg = '{{ LANG.t('menu_title_save_error',"Quá trình lưu bị lỗi, vui lòng thử lại!") }}';
             notie.alert(3,msg,3);
