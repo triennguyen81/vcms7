@@ -405,7 +405,6 @@ class VSUserModel extends VSModelBackend
         try {
             return $this->getItem($userId);
         } catch (VSException $e) {
-            VSDebug::logError('Get user logined error: ' . $e->message());
             VSSession::forget($this->_primaryKey);
             return false;
         }

@@ -235,12 +235,13 @@ class VSOrderPublicController extends VSControllerPublic
 
     public function checkLogin()
     {
-        // Check if order require login
+        $user = $this->modelUser->getLoggedIn();
+        // Check if order not require login
         if (empty(VSSetting::s('order_require_login', 1))) {
-            return false;
+            return $user;
         }
 
-        if (!($user = $this->modelUser->getLoggedIn())) {
+        if ($user === false) {
             $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
             VSSession::set('login_return', 'order');
             VSRedirect::to('user/login');
