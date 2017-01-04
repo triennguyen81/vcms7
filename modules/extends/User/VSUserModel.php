@@ -110,7 +110,6 @@ class VSUserModel extends VSModelBackend
 
     public function getAll($filters = array())
     {
-        $sql = "SELECT u.* FROM " . $this->_tableName . " u ";
         /**
          * Build condition
          */
@@ -157,7 +156,7 @@ class VSUserModel extends VSModelBackend
         $orderTable = TABLE_PREFIX."orders";
         $orderPrefix = "orders_";
         // Join flag
-        $needOrderJoin = false;
+        $needOrderJoin = empty($filters['all'])?false:true;
         // Order from
         if(!empty($filters['order_time_from'])) {
             $condition[] = "ot.order_time>=".intval($filters['order_time_from']);
@@ -171,27 +170,27 @@ class VSUserModel extends VSModelBackend
         }
         // Paid from
         if(!empty($filters['paid_from'])) {
-            $condition[] = "ot.paid>=".intval($filters['paid_from']);
+            $condition[] = "ot.total_pad>=".intval($filters['paid_from']);
             $needOrderJoin = true;
         }
         // Paid to
         if(!empty($filters['paid_to'])
         && intval($filters['paid_to']) > intval($filters['paid_from'])) {
-            $condition[] = "ot.paid<=".intval($filters['paid_to']);
+            $condition[] = "ot.total_pad<=".intval($filters['paid_to']);
             $needOrderJoin = true;
         }
 
         // Join orders table sql
         $joinSql = "";
         if($needOrderJoin) {
-            $joinSql .= "LEFT JOIN (SELECT ".$orderPrefix."user_id,COUNT(".$orderPrefix."user_id) AS order_time,SUM(".$orderPrefix."total) AS paid FROM ".$orderTable." GROUP BY ".$orderPrefix."user_id) ot ".
+            $joinSql .= " LEFT JOIN (SELECT ".$orderPrefix."user_id,COUNT(".$orderPrefix."user_id) AS order_time,SUM(".$orderPrefix."total) AS total_paid FROM ".$orderTable." GROUP BY ".$orderPrefix."user_id) ot ".
                 "ON ot.".$orderPrefix."user_id=u.".$this->_primaryKey;
         }
 
         // Coin join
         $coinTable = TABLE_PREFIX."coins";
         $coinPrefix = "coins_";
-        $needCoinJoin = false;
+        $needCoinJoin = empty($filters['all'])?false:true;
         if(!empty($filters['current_coin_from'])) {
             $condition[] = "c.".$coinPrefix."amount>=".intval($filters['current_coin_from']);
             $needCoinJoin = true;
@@ -202,25 +201,25 @@ class VSUserModel extends VSModelBackend
             $needCoinJoin = false;
         }
         if($needCoinJoin) {
-            $joinSql .= "LEFT JOIN ".$coinTable." c ".
+            $joinSql .= " LEFT JOIN ".$coinTable." c ".
                 "ON c.".$coinPrefix."user_id=u.".$this->_primaryKey;
         }
 
         // Coin logs join
         $coinLogTable = TABLE_PREFIX."coin_logs";
         $coinLogPrefix = "coin_logs_";
-        $needCoinLogJoin = false;
+        $needCoinLogJoin = empty($filters['all'])?false:true;
         if(!empty($filters['coin_earned_from'])) {
-            $condition[] = "cl.".$coinLogPrefix."total>=".intval($filters['coin_earned_from']);
+            $condition[] = "cl.".$coinLogPrefix."coin_earned>=".intval($filters['coin_earned_from']);
             $needCoinLogJoin = true;
         }
         if(!empty($filters['coin_earned_to'])
         && intval($filters['coin_earned_from']) < intval($filters['coin_earned_to'])) {
-            $condition[] = "cl.".$coinLogPrefix."total<=".intval($filters['coin_earned_to']);
+            $condition[] = "cl.".$coinLogPrefix."coin_earned<=".intval($filters['coin_earned_to']);
             $needCoinLogJoin = true;
         }
         if($needCoinLogJoin) {
-            $joinSql .= "LEFT JOIN (SELECT ".$coinLogPrefix."user_id,SUM(".$coinLogPrefix."income) AS total FROM ".$coinLogTable." GROUP BY ".$coinLogPrefix."user_id) as cl ".
+            $joinSql .= " LEFT JOIN (SELECT ".$coinLogPrefix."user_id,SUM(".$coinLogPrefix."income) AS coin_earned FROM ".$coinLogTable." GROUP BY ".$coinLogPrefix."user_id) as cl ".
                 "ON cl.".$coinLogPrefix."user_id=u.".$this->_primaryKey;
         }
 
@@ -271,18 +270,29 @@ class VSUserModel extends VSModelBackend
             $where = " WHERE " . VSString::implode(" AND ", $condition);
         }
 
-        $sql .= $joinSql.$where. " ORDER BY " . $order;
-        // echo $sql;exit();
-        if (empty($filters['limit'])) {
-            $pageSize = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
-        } else {
-            $pageSize = $filters['limit'];
+        $select = "u.*";
+        if(!empty($filters['all'])) {
+            $select .= ",ot.*,cl.*";
         }
 
-        $data     = $this->getPagingByCustomSQL($sql, $pageSize);
-        $users = $this->parseEntities($data);
+        $sql = "SELECT ".$select." FROM " . $this->_tableName . " u ";
+        $sql .= $joinSql.$where. " ORDER BY " . $order;
 
-        return $users;
+        if(empty($filters['unlimit'])) {
+            if (empty($filters['limit'])) {
+                $pageSize = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
+            } else {
+                $pageSize = $filters['limit'];
+            }
+
+            $data     = $this->getPagingByCustomSQL($sql, $pageSize);
+            $users = $this->parseEntities($data);
+
+            return $users;
+        }
+
+        $data = $this->query($sql);
+        return $data;
     }
 
     private function __buildTimeCondition(&$condition,$filters,$rules=array()) {

@@ -81,6 +81,8 @@ class VSArray
      * @return array
      */
     public static function removeKeys($array, $keys = array()) {
+        if(empty($keys)) return $array;
+        
         foreach($keys as $key) {
             if(isset($array[$key])) unset($array[$key]);
         }

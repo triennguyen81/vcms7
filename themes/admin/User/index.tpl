@@ -8,6 +8,9 @@
             <div class="box-header with-border">
                 <h3 class="box-title">{{ LANG.t('user_title',"Danh sách thành viên") }}</h3>
                 <div class="box-tools pull-right">
+                    <a class="btn btn-info" href="{{ MODULE_URL }}export&{{ exportVars }}">
+                        <i class="fa fa-download"></i>
+                    </a>
                     <a class="btn btn-info" href="{{ MODULE_URL }}add" title="{% lang user_add = 'Thêm mới' %}">
                         <i class="fa fa-plus" aria-hidden="true"></i>
                     </a>
