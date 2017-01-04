@@ -636,10 +636,10 @@ class VSOrderPublicController extends VSControllerPublic
                 // Get last area
                 $lastArea = $this->__getLastArea($order->getReceiverAddress());
 
-                $areaEmail = VSSetting::s('order_default_area_email', 'hcm@sapa.com.vn');
+                $areaEmail = VSSetting::s('order_default_area_email', 'tuananh@vietsol.net');
                 if ($lastArea instanceof VSCategoryEntity) {
                     // Send mail with specific area
-                    $areaEmail = VSSetting::s('order_area_email_' . $lastArea->getId(), 'hcm@sapa.com.vn');
+                    $areaEmail = VSSetting::s('order_area_email_' . $lastArea->getId(), 'tuananh@vietsol.net');
                 }
 
                 $mail->setTo($areaEmail, 'Sapa Kitchen');

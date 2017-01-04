@@ -1,7 +1,7 @@
 {% extends 'layout.tpl' %}
 {% block header %}{{ LANG.t('user_index_header', "Quản lý thành viên") }} {% endblock %}
 {% block body %}
-
+{% include 'User/filter.tpl' %}
 <div class="col-md-12">
     <form id="form_multi_update_users" action="{{ MODULE_URL }}MultiUpdate" method="post">
         <div class="box box-info">
