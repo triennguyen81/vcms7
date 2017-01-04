@@ -393,9 +393,20 @@ class VSProductModel extends VSModelBackend
         // Add new bundle options & their items
         $this->__addNewBundleOptions($id, $data);
 
-        if(VSSetting::s('product_use_user_group_price',0) == 1) {
+        if(VSSetting::s('product_use_user_group_price',0) == 1 && !empty($data['user_group_price'])) {
             $priceData = $data['user_group_price'];
-            $this->__modelUserGroupPrice->edit($priceData['id'], $priceData);
+            if(empty($priceData['id'])) {
+                $userGroupPriceData = array(
+                    'product_id' => $productId,
+                    'user_group_id' => 0,
+                    'price' => $data['user_group_price']['price']
+                );
+
+                $this->__modelUserGroupPrice->add($userGroupPriceData);
+            }
+            else {
+                $this->__modelUserGroupPrice->edit($priceData['id'], $priceData);
+            }
         }
 
         $this->end();

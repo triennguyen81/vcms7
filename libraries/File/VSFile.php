@@ -652,6 +652,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         exit;
 
     }
+
     /**
      * [downloadExcel description]
      * @param  [type] $emails [description]
