@@ -36,6 +36,24 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    public function postTierUpdate() {
+        $id = $this->request->post('id');
+        $type = $this->request->post('type');
+        $value = $this->request->post('value');
+        $result = array('status' => true, 'message' => '');
+
+         try {
+             $modelTierPrice = VSModel::getInstance()->load($this->model,"TierPrice/");
+             $modelTierPrice->updateField($id, $type, $value);
+         }
+         catch(VSException $e) {
+             $result['status'] = false;
+             $result['message'] = $e->message();
+         }
+
+         VSJson::response($result);
+    }
+
     /**
      * Configurable process.
      */
@@ -784,11 +802,9 @@ class VSProductBackendController extends VSControllerBackend
 
         if (empty($errors)) {
             try {
-                // Make clean decimal input number
-                $data['price']         = VSString::cleanNumericInput($data['price']);
-                $data['special_price'] = VSString::cleanNumericInput($data['special_price']);
-                $data['weight']        = isset($data['weight']) ? VSString::cleanNumericInput($data['weight']) : 0;
-                $data['quantity']      = VSString::cleanNumericInput($data['quantity']);
+                // Get back some lost data after validated
+                $data['tier_quantities'] = $this->request->post('tier_quantities');
+                $data['tier_prices'] = $this->request->post('tier_prices');
 
                 // Converting date
                 $data['new_from']     = VSDatetime::parseInputDate($data['new_from']);

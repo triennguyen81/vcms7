@@ -69,8 +69,6 @@ class VSProductModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
-
-        $this->__modelUserGroupPrice = VSModel::getInstance()->load($this,"UserGroupPrice");
     }
     private function __getJoinOnObjects()
     {
@@ -334,20 +332,29 @@ class VSProductModel extends VSModelBackend
         parent::setNoCommit();
         // Auto set language with admin's current content language selection
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-        // Simple product has no weight must be converted to virtual product
-        if ($data['type'] == VSProductType::SIMPLE
-            && $data['has_weight'] == 0) {
-            $data['type'] = VSProductType::VIRTUAL;
-        }
+        // Product type switching
+        if(isset($data['has_weight'])) {
+            // Simple product has no weight must be converted to virtual product
+            if ($data['type'] == VSProductType::SIMPLE
+                && $data['has_weight'] == 0) {
+                $data['type'] = VSProductType::VIRTUAL;
+            }
 
-        // Virtual product has weight must be converted to simple product
-        if ($data['type'] == VSProductType::VIRTUAL
-            && $data['has_weight'] == 1) {
-            $data['type'] = VSProductType::SIMPLE;
+            // Virtual product has weight must be converted to simple product
+            if ($data['type'] == VSProductType::VIRTUAL
+                && $data['has_weight'] == 1) {
+                $data['type'] = VSProductType::SIMPLE;
+            }
         }
 
         $data['sku'] = $this->__validateSku($data['sku']);
         $productId   = parent::add($data);
+
+        // Tier pricing
+        if(VSSetting::s(VSRequest::vs(0).'_use_tier_price',0)) {
+            $modelTierPrice = VSModel::getInstance()->load($this,'TierPrice/');
+            $modelTierPrice->addToProduct($productId, $data);
+        }
 
         // Product option processing
         $this->__addOptions($productId, $data);
@@ -370,7 +377,8 @@ class VSProductModel extends VSModelBackend
                 'price' => $data['user_group_price']['price']
             );
 
-            $this->__modelUserGroupPrice->add($userGroupPriceData);
+            $modelUserGroupPrice = VSModel::getInstance()->load($this,"UserGroupPrice");
+            $modelUserGroupPrice->add($userGroupPriceData);
         }
 
         $this->end();
@@ -387,6 +395,12 @@ class VSProductModel extends VSModelBackend
         $data['sku'] = $this->__validateSku($data['sku'], $id);
         parent::edit($id, $data);
 
+        // Tier pricing
+        if(VSSetting::s(VSRequest::vs(0).'_use_tier_price',0)) {
+            $modelTierPrice = VSModel::getInstance()->load($this,'TierPrice/');
+            $modelTierPrice->addToProduct($productId, $data);
+        }
+        
         // Product option processing
         $this->__addOptions($id, $data);
         // Bundle product processing
@@ -394,6 +408,8 @@ class VSProductModel extends VSModelBackend
         $this->__addNewBundleOptions($id, $data);
 
         if(VSSetting::s('product_use_user_group_price',0) == 1 && !empty($data['user_group_price'])) {
+            $modelUserGroupPrice = VSModel::getInstance()->load($this,"UserGroupPrice");
+
             $priceData = $data['user_group_price'];
             if(empty($priceData['id'])) {
                 $userGroupPriceData = array(
@@ -402,10 +418,10 @@ class VSProductModel extends VSModelBackend
                     'price' => $data['user_group_price']['price']
                 );
 
-                $this->__modelUserGroupPrice->add($userGroupPriceData);
+                $modelUserGroupPrice->add($userGroupPriceData);
             }
             else {
-                $this->__modelUserGroupPrice->edit($priceData['id'], $priceData);
+                $modelUserGroupPrice->edit($priceData['id'], $priceData);
             }
         }
 
@@ -652,6 +668,12 @@ class VSProductModel extends VSModelBackend
         $item->addRelatedProducts($this->getRelatedProducts($this, $item->getId()));
 
         $this->loadConfigurableData($item);
+        // Get tier price
+        if(VSSetting::s(VSRequest::vs(0).'_use_tier_price',0)) {
+            $modelTierPrice = VSModel::getInstance()->load($this,'TierPrice/');
+            $modelTierPrice->loadForProduct($item);
+        }
+
         // Get user price
         if(VSSetting::s('product_use_user_group_price',0)) {
             $prices = $this->__modelUserGroupPrice->getByProduct($item);

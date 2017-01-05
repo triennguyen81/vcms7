@@ -161,8 +161,8 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addForeignKey('product_id','id','products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
             ->addTable('product_tier_prices')->setPrimaryKey('id')->setInt(11)->unsigned()
                 ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id sản phẩm")
-                ->addColumn('quantity')->setInt(11)->unsigned()->notNull()->zerofill()->addComment("Số lượng áp dụng")
-                ->addColumn('price')->setDecimal()->unsigned()->notNull()->zerofill()->addComment("Giá áp dụng")
+                ->addColumn('quantity')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số lượng áp dụng")
+                ->addColumn('price')->setDecimal()->unsigned()->notNull()->defaultValue(0)->addComment("Giá áp dụng")
         ;
         parent::_init();
     }

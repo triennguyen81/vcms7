@@ -110,6 +110,9 @@ class VSOrderModel extends VSModelBackend
         $product = current($modelProduct->getByCategoryIds(VSArray::keys($categories), $filters));
         if(empty($product)) return false;
 
+        $modelTierPrice = VSModel::getInstance()->load($modelProduct,"TierPrice/");
+        $modelTierPrice->loadForProduct($product);
+        
         return $product;
     }
 
