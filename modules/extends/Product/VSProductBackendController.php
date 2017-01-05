@@ -603,7 +603,15 @@ class VSProductBackendController extends VSControllerBackend
     public function edit()
     {
         $product    = $this->__checkEditId();
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+
+        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+        if($rootCategory->size() > 100) {
+            $categories = $this->modelCategory->getChildren($rootCategory->getId());
+        }
+        else {
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        }
+
 
         $this->__editInitAttribute($product);
 
@@ -616,6 +624,7 @@ class VSProductBackendController extends VSControllerBackend
 
         $this->view->renderWithFile('Product/form', array(
             'categories'      => $categories,
+            'categorySize' => $rootCategory->size(),
             'product'         => $product,
             'listFiles'       => $listFiles,
             'relatedFiles'    => $relatedFiles,

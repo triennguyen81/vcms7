@@ -30,6 +30,27 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
+    public function children() {
+        $parentId = $this->request->get('id');
+        $level = intval($this->request->get('level'))+1;
+
+        $result = array('status' => true);
+
+        try {
+            $categories = $this->model->getChildren($parentId);
+            $result['html'] = $this->view->render('Category/checklist.children', array(
+                'categories' => $categories,
+                'level' => $level
+            ),false);
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
     public function reset()
     {
         $moduleName = $this->request->vs(2);

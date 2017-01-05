@@ -7,7 +7,7 @@
  * @author Nguyen Nguyen Dinh
  * @author Binh Dang Quang
  * @copyright 2004-2016 VCMS Group
- * @version 1.1
+ * @version 1.2
  */
 
 class VSProductInstall extends VSInstaller implements VSInstallerInterface

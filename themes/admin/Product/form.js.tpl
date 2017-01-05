@@ -1,3 +1,6 @@
+{% if categorySize > 100 %}
+{% include 'Category/checklist.js.tpl' %}
+{% endif %}
 {% if productType == constant('VSProductType::CONFIGURABLE') %}
     {% include 'Product/Configurable/js.tpl' %}
 {% endif %}

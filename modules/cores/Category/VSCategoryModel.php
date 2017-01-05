@@ -53,6 +53,10 @@ class VSCategoryModel extends VSCategory
         }
     }
 
+    public function getSize($id = null) {
+        return $this->_getSize($id);
+    }
+
     public function setDataSetting($setting)
     {
         $this->dataSetting = $setting;

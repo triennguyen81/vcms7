@@ -9,19 +9,24 @@ ul.check-list {
     border: 1px solid #ccc;
     padding: 5px 0px 0px 10px;
 }
+.category-expand {
+    cursor: pointer;
+}
 </style>
 <div class="category-container" style="height: {% if height is not empty %}{{ height }}{% else %}300{% endif %}px">
     <ul class="check-list">
     {% for row in categories %}
     {% set listyle = '' %}
         {% if row.getLevel > 0 %}{% set listyle = ' style="padding-left: ' ~ (row.getLevel*19) ~ 'px;"' %}{% endif %}
-        <li{{ listyle | raw }}>
+        <li{{ listyle | raw }} id="category-{{ row.getId }}">
             <input{{ data.childOf(row.getId) or row.isRoot ? ' checked="checked"' }} name="{{ catprefix }}categories[]" value="{{ row.getId }}" type="checkbox" class="minimal" /> &nbsp; {{ row.getCategoryTitle(0,'') }}
+            {% if categorySize > 100 %}<i data-level="{{ row.getLevel }}" data-id="{{ row.getId }}" class="text-green category-expand fa fa-plus-circle"></i>{% endif %}
         </li>
     {% endfor %}
     </ul>
 </div>
-{% if ajax %}<script type="text/javascript">
+<script type="text/javascript">
+{% if ajax %}
 jQuery(function ($) {
     //iCheck for checkbox and radio inputs
     $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
@@ -29,5 +34,5 @@ jQuery(function ($) {
         radioClass: 'iradio_minimal-blue'
     });
 });
-</script>
 {% endif %}
+</script>
