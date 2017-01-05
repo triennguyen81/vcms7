@@ -82,9 +82,11 @@ class VSOrderModel extends VSModelBackend
      * @return VSProductEntity          - Product instance as shipping object.
      */
     public function getShipping($address = null) {
+        // Partialize address string
         if(is_string($address)) {
             $areas = VSString::explode($address,",");
-            array_shift($areas);
+            // Remove the number and street
+            VSArray::shift($areas);
             krsort($areas);
         }
         else {
