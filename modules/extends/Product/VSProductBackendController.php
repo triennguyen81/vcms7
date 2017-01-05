@@ -536,12 +536,19 @@ class VSProductBackendController extends VSControllerBackend
 
         $this->__addInitAttribute();
 
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+        if($rootCategory->size() > 100) {
+            $categories = $this->modelCategory->getChildren($rootCategory->getId());
+        }
+        else {
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        }
 
         $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
         // $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
             'categories'      => $categories,
+            'categorySize' => $rootCategory->size(),
             'productType'     => $productTypeValue,
             'hasWeight'       => $hasWeight,
             'optionInputType' => VSProductOptionInputType::getInstance(),
@@ -611,7 +618,6 @@ class VSProductBackendController extends VSControllerBackend
         else {
             $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
         }
-
 
         $this->__editInitAttribute($product);
 
@@ -783,7 +789,14 @@ class VSProductBackendController extends VSControllerBackend
 
         $fileIds    = $this->request->post('hd_file_product_ids');
         $files      = $this->modelFile->getByListIds($fileIds);
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+
+        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+        if($rootCategory->size() > 100) {
+            $categories = $this->modelCategory->getChildren($rootCategory->getId());
+        }
+        else {
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        }
 
         $this->validate->filterRules(array(
             'title'            => 'sanitize_string',
@@ -847,6 +860,7 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->renderWithFile('Product/form', array(
                 'product'    => $this->model->parseEntity($this->request->post()),
                 'categories' => $categories,
+                'categorySize' => $rootCategory->size(),
                 'listFiles'  => $files,
             ));
             return;
