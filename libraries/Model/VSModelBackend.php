@@ -88,7 +88,7 @@ class VSModelBackend extends VSModel
         if ($this->_entity->isMultipleParents() && isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
             try {
                 $modelCategory = VSModel::getInstance()->load('Category');
-                $modelCategoryObject = VSModel::getInstance()->load($categoryModel,"Object");
+                $modelCategoryObject = VSModel::getInstance()->load($modelCategory,"Object");
 
                 $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
                 $this->_entity->addParentIds($categoryIds);

@@ -781,7 +781,14 @@ class VSUserPublicController extends VSControllerPublic
 
     public function logout()
     {
+        $to = $this->request->get('to');
         $this->model->removeLoggedIn();
+
+        if(!empty($to)) {
+            if($to == 'home') VSRedirect::to('');
+            VSRedirect::to($to);
+        }
+        
         VSRedirect::to(VSRequest::referrer());
     }
 }
