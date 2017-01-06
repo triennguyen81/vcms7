@@ -18,6 +18,10 @@ $('body').on('ifChecked ifUnchecked','.category-autosave',function(e){
     });
 });
 {% endif %}
+$('body').on('click','.category-check', function() {
+    var $id = $(this).data('id');
+    $('.parent-'+$id).iCheck('check');
+});
 $('body').on('click','.category-expand', function(){
     var $id = $(this).data('id');
     var $level = $(this).data('level');
@@ -33,6 +37,8 @@ $('body').on('click','.category-expand', function(){
     .done(function(data){
         if(data.status == true) {
             $('#category-'+$id).after(data.html);
+            var $check = $button.next();
+            $check.toggle('on');
             $button.remove();
         }
         else {

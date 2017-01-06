@@ -9,7 +9,8 @@ ul.check-list {
     border: 1px solid #ccc;
     padding: 5px 0px 0px 10px;
 }
-.category-expand {
+.category-expand,
+.category-check {
     cursor: pointer;
 }
 </style>
@@ -20,7 +21,10 @@ ul.check-list {
         {% if row.getLevel > 0 %}{% set listyle = ' style="padding-left: ' ~ (row.getLevel*19) ~ 'px;"' %}{% endif %}
         <li{{ listyle | raw }} id="category-{{ row.getId }}">
             <input{{ data.childOf(row.getId) or row.isRoot ? ' checked="checked"' }} {% if data.getId %}data-id="{{ row.getId }}"{% else %}name="{{ catprefix }}categories[]"{% endif %} value="{{ row.getId }}" type="checkbox" class="{{ data.getId?'category-autosave ':''}}minimal" /> &nbsp; {{ row.getCategoryTitle(0,'') }}
-            {% if categorySize > 100 %}<i data-level="{{ row.getLevel }}" data-id="{{ row.getId }}" class="text-green category-expand fa fa-plus-circle"></i>{% endif %}
+            {% if categorySize > 100 %}
+            <i data-level="{{ row.getLevel }}" data-id="{{ row.getId }}" class="text-green category-expand fa fa-plus-circle"></i>
+            <i style="display:none;" data-id="{{ row.getId }}" class="text-green category-check fa fa-check-circle"></i>
+            {% endif %}
         </li>
     {% endfor %}
     </ul>

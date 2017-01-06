@@ -74,12 +74,13 @@ class VSCategoryBackendController extends VSControllerBackend
         $categoryIds = VSArray::parseInt($this->request->get('categoryIds'));
         $itemId = $this->request->get('itemId');
         $catPrefix = $this->request->get('catprefix');
-        
+
         $result = array('status' => true);
 
         try {
             $categories = $this->model->getChildren($parentId);
             $result['html'] = $this->view->render('Category/checklist.children', array(
+                'parentId' => $parentId,
                 'catprefix' => $catPrefix,
                 'categories' => $categories,
                 'level' => $level,
