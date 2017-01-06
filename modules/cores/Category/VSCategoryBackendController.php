@@ -30,17 +30,61 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
+    public function postRemoveObject() {
+        $type = $this->request->post('type');
+        $categoryId = $this->request->post('categoryId');
+        $id = $this->request->post('id');
+
+        $result = array('status' => true);
+
+        try {
+            $modelCategoryObject = VSModel::getInstance()->load($this->model,"Object");
+            $modelCategoryObject->removeFromItem($type,$id,$categoryId);
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postAddObject() {
+        $type = $this->request->post('type');
+        $categoryId = $this->request->post('categoryId');
+        $id = $this->request->post('id');
+
+        $result = array('status' => true);
+
+        try {
+            $modelCategoryObject = VSModel::getInstance()->load($this->model,"Object");
+            $modelCategoryObject->addToItems($type,$id,array($categoryId));
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
     public function children() {
         $parentId = $this->request->get('id');
         $level = intval($this->request->get('level'))+1;
-
+        $categoryIds = VSArray::parseInt($this->request->get('categoryIds'));
+        $itemId = $this->request->get('itemId');
+        $catPrefix = $this->request->get('catprefix');
+        
         $result = array('status' => true);
 
         try {
             $categories = $this->model->getChildren($parentId);
             $result['html'] = $this->view->render('Category/checklist.children', array(
+                'catprefix' => $catPrefix,
                 'categories' => $categories,
-                'level' => $level
+                'level' => $level,
+                'categoryIds' => $categoryIds,
+                'itemId' => $itemId
             ),false);
         }
         catch(VSException $e) {

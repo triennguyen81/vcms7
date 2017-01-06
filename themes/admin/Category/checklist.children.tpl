@@ -1,7 +1,7 @@
 {% for row in categories %}
 <li style="padding-left: {{ level*19 }}px" id="category-{{ row.getId }}">
-    <input{{ data.childOf(row.getId) or row.isRoot ? ' checked="checked"' }} name="{{ catprefix }}categories[]" value="{{ row.getId }}" type="checkbox" class="minimal" /> &nbsp; {{ row.getCategoryTitle(0,'') }}
-    {% if not row.isLeaf %}<i data-id="{{ row.getId }}" class="text-green category-expand fa fa-plus-circle"></i>{% endif %}
+    <input{% if row.getId in categoryIds %} checked="checked"{% endif %} {% if itemId %}data-id="{{ row.getId }}"{% else %}name="{{ catprefix }}categories[]"{% endif %} value="{{ row.getId }}" type="checkbox" class="{{ itemId?'category-autosave ':''}}minimal" /> &nbsp; {{ row.getCategoryTitle(0,'') }}
+    {% if not row.isLeaf %}<i data-level="{{ level }}" data-id="{{ row.getId }}" class="text-green category-expand fa fa-plus-circle"></i>{% endif %}
 </li>
 {% endfor %}
 <script type="text/javascript">

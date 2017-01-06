@@ -14,12 +14,12 @@ ul.check-list {
 }
 </style>
 <div class="category-container" style="height: {% if height is not empty %}{{ height }}{% else %}300{% endif %}px">
-    <ul class="check-list">
+    <ul class="check-list"{% if categorySize > 100 %} id="check-list-container"{% endif %}>
     {% for row in categories %}
     {% set listyle = '' %}
         {% if row.getLevel > 0 %}{% set listyle = ' style="padding-left: ' ~ (row.getLevel*19) ~ 'px;"' %}{% endif %}
         <li{{ listyle | raw }} id="category-{{ row.getId }}">
-            <input{{ data.childOf(row.getId) or row.isRoot ? ' checked="checked"' }} name="{{ catprefix }}categories[]" value="{{ row.getId }}" type="checkbox" class="minimal" /> &nbsp; {{ row.getCategoryTitle(0,'') }}
+            <input{{ data.childOf(row.getId) or row.isRoot ? ' checked="checked"' }} {% if data.getId %}data-id="{{ row.getId }}"{% else %}name="{{ catprefix }}categories[]"{% endif %} value="{{ row.getId }}" type="checkbox" class="{{ data.getId?'category-autosave ':''}}minimal" /> &nbsp; {{ row.getCategoryTitle(0,'') }}
             {% if categorySize > 100 %}<i data-level="{{ row.getLevel }}" data-id="{{ row.getId }}" class="text-green category-expand fa fa-plus-circle"></i>{% endif %}
         </li>
     {% endfor %}

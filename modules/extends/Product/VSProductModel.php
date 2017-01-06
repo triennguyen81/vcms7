@@ -398,9 +398,9 @@ class VSProductModel extends VSModelBackend
         // Tier pricing
         if(VSSetting::s(VSRequest::vs(0).'_use_tier_price',0)) {
             $modelTierPrice = VSModel::getInstance()->load($this,'TierPrice/');
-            $modelTierPrice->addToProduct($productId, $data);
+            $modelTierPrice->addToProduct($id, $data);
         }
-        
+
         // Product option processing
         $this->__addOptions($id, $data);
         // Bundle product processing
