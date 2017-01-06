@@ -1,4 +1,8 @@
 <script type="text/javascript">
+$('body').on('click','.remove-price',function(){
+    var $html = $(this).parents("div.tier-price");
+    $html.remove();
+});
 $('body').on('click','.more-price',function(){
     var $html = $('#tier-price-container .row:last-child').clone();
     $html.find('.vsnumber').autoNumeric('init');
