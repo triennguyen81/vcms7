@@ -29,6 +29,7 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
         if(empty($data)) return array();
 
         $objectIds = array();
+        $favoriteItems = array();
         foreach($data as $row) {
             $favoriteItem = $this->parseEntity($row);
             $favoriteItems[$favoriteItem->getId()] = $favoriteItem;
@@ -43,7 +44,12 @@ class VSFavoriteItemPublicModel extends VSModelBackend {
             $objects[$moduleName] = $model->getByIds($ids);
         }
 
-        foreach($favoriteItems as $favoriteItem) {
+        foreach($favoriteItems as $key => $favoriteItem) {
+            if(!isset($objects[$favoriteItem->getObjectType()][$favoriteItem->getObjectId()])) {
+                unset($favoriteItems[$key]);
+                continue;
+            }
+
             $favoriteItem->addObject($objects[$favoriteItem->getObjectType()][$favoriteItem->getObjectId()]);
         }
 

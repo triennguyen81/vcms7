@@ -284,14 +284,23 @@ class VSUserPublicController extends VSControllerPublic
      */
     public function login()
     {
+        // Login return URL
+        $loginReturnURL = VSSession::get('login_return');
         // If user already login, redirect to user control panel
         $user = $this->model->getLoggedIn();
         if($user instanceof VSUserEntity) {
-            VSRedirect::to('user');
+            if(empty($loginReturnURL)) VSRedirect::to('user');
+            else VSRedirect::to($loginReturnURL);
         }
 
-        // Login return URL
-        $loginReturnURL = VSSession::get('login_return');
+        if(VSSetting::s('user_use_modal_login',1)) {
+            if(!empty($loginReturnURL)) {
+                VSSessionFlash::set('login_return',$loginReturnURL);
+                VSSessionFlash::set('login_error_messages', array($this->lang->t('user_must_login',"Bạn phải đăng nhập để thực hiện chức năng yêu cầu")));
+            }
+            VSSessionFlash::set('force_login',true);
+            VSRedirect::to('');
+        }
 
         // Make captcha, just in case login form combined with register
         $captcha = VSCaptcha::getInstance()->create();
@@ -592,7 +601,7 @@ class VSUserPublicController extends VSControllerPublic
         //     $postData['year']  = $birth[2];
         // }
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
-            
+
             if ($postData['day'] < 10) {
                 $postData['day'] = "0{$postData['day']}";
             }
@@ -707,7 +716,7 @@ class VSUserPublicController extends VSControllerPublic
         ));
     }
 
-    
+
 
     public function object()
     {
