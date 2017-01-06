@@ -19,6 +19,8 @@
         <div class="col-md-2">
         </div>
         {% endfor %}
+    </div>
+    <div class="row">
         <div class="col-md-5 form-group">
             <input name="tier_quantities[]" style="text-align: right;" data-v-min="0" data-v-max="1000000000000" type="text" class="vsnumber form-control">
         </div>
