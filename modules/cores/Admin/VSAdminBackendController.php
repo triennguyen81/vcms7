@@ -65,9 +65,11 @@ class VSAdminBackendController extends VSControllerBackend
 
         try {
             // If login successfully
-            $this->model->login($email, $password);
-            $currentURL = VSSession::get('current_url');
-            VSSession::forget('current_url');
+            $admin = $this->model->login($email, $password);
+            // Set the admin language
+            VSSession::set('admin_language_id',$admin->getLanguagesId());
+            // Redirect to url that session time out
+            $currentURL = VSSessionFlash::get('current_url');
             VSRedirect::to($currentURL);
         } catch (VSException $e) {
             $this->setErrors($e->message());
