@@ -198,14 +198,17 @@ class VSOrderPublicController extends VSControllerPublic
                 continue;
             }
 
-            $productImgPath = $productImgs[$productId]->getPath();
-            $orderImgName   = time() . '-' . VSString::getLast($productImgPath, DS);
-            $orderImgPath   = self::ORDER_IMG_PATH . $orderImgName;
+            $orderImgName = "";
+            if(isset($productImgs[$productId])) {
+                $productImgPath = $productImgs[$productId]->getPath();
+                $orderImgName   = time() . '-' . VSString::getLast($productImgPath, DS);
+                $orderImgPath   = self::ORDER_IMG_PATH . $orderImgName;
 
-            if (!copy($productImgPath, $orderImgPath)) {
-                VSDebug::logError("Lỗi copy file [$productImg] của sản phẩm [{$item->product()->getName()}] khi lưu đơn hàng.");
-                $this->setErrors($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
-                VSRedirect::to(VSRequest::vs(0));
+                if (!copy($productImgPath, $orderImgPath)) {
+                    VSDebug::logError("Lỗi copy file [$productImg] của sản phẩm [{$item->product()->getName()}] khi lưu đơn hàng.");
+                    $this->setErrors($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
+                    VSRedirect::to(VSRequest::vs(0));
+                }
             }
 
             $couponCode = $cart->couponCodeForProductId($productId);
@@ -388,9 +391,12 @@ class VSOrderPublicController extends VSControllerPublic
             }
 
             // Calculate coin value with promotion
-            $modelPromotion = VSModel::getInstance()->load("Promotion");
-            $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
-            $promotion      = current($promotions);
+            if(VSModule::checkInstall('Promotion')) {
+                $modelPromotion = VSModel::getInstance()->load("Promotion");
+                $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
+                $promotion      = current($promotions);
+            }
+
             // Default value
             $coinToValue = VSSetting::s('coin_to_value', 5);
             if (!empty($promotion)) {
@@ -508,9 +514,11 @@ class VSOrderPublicController extends VSControllerPublic
                 if ($user instanceof VSUserEntity) {
                     $order = $this->model->getItem($orderId);
                     // Adding promotion logs
-                    $modelPromotion           = VSModel::getInstance()->load("Promotion");
-                    $modelPromotionCouponCode = VSModel::getInstance()->load($modelPromotion, "CouponCode/");
-                    $modelPromotionCouponCode->log($user, $order, $cart);
+                    if(VSModule::checkInstall('Promotion')) {
+                        $modelPromotion           = VSModel::getInstance()->load("Promotion");
+                        $modelPromotionCouponCode = VSModel::getInstance()->load($modelPromotion, "CouponCode/");
+                        $modelPromotionCouponCode->log($user, $order, $cart);
+                    }
                 }
 
                 if (!empty($coinUsing)) {
