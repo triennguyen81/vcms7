@@ -150,7 +150,7 @@ class VSArticlePublicModel extends VSModelPublic
 
         $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' .
         $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) .
-        ' AND ' . $this->_fieldPrefix . 'status = 1' .
+        ' AND ' . $this->_fieldPrefix . 'status > 0' .
         ' AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s'));
 
         if (!empty($this->__virtualFilters)) {
@@ -164,6 +164,45 @@ class VSArticlePublicModel extends VSModelPublic
 
         $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
 
+        $data     = $this->getPagingByCustomSQL($sql, $limit);
+        $articles = array();
+        foreach ($data as $k => $v) {
+            $item                         = clone $this->_entity->init($v);
+            $articles[$item->getId()]     = $item;
+            $this->_items[$item->getId()] = $item;
+        }
+
+        return $articles;
+    }
+    /**
+     * Get article by status()
+     * @param  array $virtual           - list virtuals 
+     * @param  integer $limit        - Quantity of articles.
+     * @param  integer $status        - Status of articles.
+     * @return array of VSArticleEntity.
+     * @author Spider (Thanh Tung) <tuananh@vietsol.net>
+     */
+    public function getByStatus($virtual=array(), $limit = 0, $status = 1)
+    {
+        if (empty($limit)) {
+            $limit = VSSetting::s('article_status_limit', 15);
+        }
+
+        $limit    = intval($limit);
+        $langCode = VSLanguagePublic::getInstance()->getLanguage()->getCode();
+
+        $sql = 'SELECT * FROM ' . $this->_tableName . ' WHERE ' .
+        $this->_fieldPrefix . 'lang = ' . $this->doQuote($langCode) .
+        ' AND ' . $this->_fieldPrefix . 'status = ' .$status.
+        ' AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s'));
+
+        if (empty($virtual)) {
+            $virtual=array('article');
+        }
+
+        $sql .= ' AND ' . $this->_fieldPrefix . 'virtual IN (' . VSString::implode(',', $virtual, "'%s'") . ')';
+
+        $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
         $data     = $this->getPagingByCustomSQL($sql, $limit);
         $articles = array();
         foreach ($data as $k => $v) {
@@ -206,7 +245,7 @@ class VSArticlePublicModel extends VSModelPublic
         'AND co.' . $this->_categoryPrefix . 'object_type = ' . $this->doQuote('Article') . ' ' .
         'WHERE co.' . $this->_categoryPrefix . 'categories_id IN (' . implode(',', $ids) . ') ' .
         'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s')).' '.
-        'AND ' . $this->_fieldPrefix . 'status = 1';
+        'AND ' . $this->_fieldPrefix . 'status > 0';
 
         if (!empty($ignoreId)) {
             $sql .= ' AND a.' . $this->_primaryKey . ' != ' . intval($ignoreId);
