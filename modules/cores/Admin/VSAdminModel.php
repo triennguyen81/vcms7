@@ -108,6 +108,8 @@ class VSAdminModel extends VSAdmin
         $this->__createSession($admin->getId());
         $failedLoginModel->deleteFailedLogin($admin->getId());
         $this->__updateLastLogin($admin->getId());
+
+        return $admin;
     }
 
     private function __updateLastLogin($adminId = 0)
@@ -403,7 +405,7 @@ class VSAdminModel extends VSAdmin
         $this->start();
         parent::setNoCommit();
         parent::edit($id,$data);
-        
+
         if (!VSModule::checkInstall('Permission')) {
             $this->end();
             return true;

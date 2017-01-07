@@ -676,7 +676,8 @@ class VSProductModel extends VSModelBackend
 
         // Get user price
         if(VSSetting::s('product_use_user_group_price',0)) {
-            $prices = $this->__modelUserGroupPrice->getByProduct($item);
+            $modelUserGroupPrice = VSModel::getInstance()->load($this,"UserGroupPrice");
+            $prices = $modelUserGroupPrice->getByProduct($item);
             if($prices !== false) {
                 $item->addUserGroupPrices($prices);
             }
