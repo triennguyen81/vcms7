@@ -105,15 +105,15 @@
                 <thead>
                     <tr>
                         <th>&nbsp;</th>
-                        <th>ID</th>
+                        <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">ID</a></th>
                         <th>{% lang global_image = 'Hình ảnh' %}</th>
-                        <th>{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</th>
+                        <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=title{{ REQUEST.get('order') == '' ? '&order=desc' }}">{{ LANG.t(REQUEST.vs(0) ~ '_title', 'Tiêu đề') }}</a></th>
                         <th>{{ LANG.t(REQUEST.vs(0) ~ '_type', "Loại") }}</th>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_categories', 1) %}
                             <th>{% lang global_category = 'Danh mục' %}</th>
                         {% endif %}
                         {% hasperm 'product/edit' %}
-                        <th style="width: 100px"><hasperm>{% lang global_order = 'Thứ tự' %}</hasperm></th>
+                        <th style="width: 100px"><hasperm><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}&sort=order{{ REQUEST.get('order') == '' ? '&order=desc' }}">{% lang global_order = 'Thứ tự' %}</a></hasperm></th>
                         <th style="width: 80px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_status', 'Trạng thái') }}</hasperm></th>
                         <th style="width: 40px"><hasperm>{{ LANG.t(REQUEST.vs(0) ~ '_edit', 'Sửa') }}</hasperm></th>
                         {% endperm %}

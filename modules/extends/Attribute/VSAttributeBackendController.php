@@ -82,26 +82,11 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t('attribute_add_group_title', 'Thêm nhóm thuộc tính'));
 
         $this->view->render('Attribute/form.group', array(
-            'attributes' => $this->model->getAll(),
+            'attributes' => $this->model->getAll(array('unlimit' => true)),
             'modules'    => $modelModule->getPublic(),
             'virtuals'   => $modelVirtual->getAll(true,true),
         ));
     }
-
-    // private function __validateModule($moduleName = "")
-    // {
-    //     // Check if module is installed
-    //     $moduleModel  = VSModel::getInstance()->load('Module');
-    //     $virtualModel = VSModel::getInstance()->load('Virtual');
-    //     if ($moduleModel->checkInstall($moduleName) === false
-    //         && $virtualModel->hasModule($moduleName) === false) {
-    //         $msg = sprintf(
-    //             $this->lang->t('attribute_module_not_install', "Module %s chưa được cài đặt để quản lý thuộc tính"),
-    //             ucfirst($moduleName));
-    //         $this->setErrors($msg);
-    //         VSRedirect::to('attribute');
-    //     }
-    // }
 
     private function __checkEditId()
     {
@@ -325,7 +310,7 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->render('Attribute/form.group', array(
             'group'                 => $group,
             'groups'            => $group->children(),
-            'attributes'        => $this->model->getAll(),
+            'attributes'        => $this->model->getAll(array('unlimit' => true)),
             'modules'           => $modelModule->getAll(false),
             'virtuals'          => $modelVirtual->all(),
         ));
