@@ -314,7 +314,7 @@ class VSProductPublicModel extends VSModelPublic
          * Build condition
          */
         $condition   = array();
-        $condition[] = "p." . $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) .
+        $condition[] = "p." . $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguagePublic::getInstance()->getContentLanguage()->getCode()) .
         " AND p." . $this->_fieldPrefix . "status=1";
 
         // Sku & title search
