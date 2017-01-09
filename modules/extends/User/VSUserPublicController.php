@@ -339,6 +339,22 @@ class VSUserPublicController extends VSControllerPublic
             $postData['birthday'] = "{$postData['year']}-{$postData['month']}-{$postData['day']}";
         }
 
+        // Custom validation
+        if(isset($postData['day'])
+        && (intval($postData['day']) < 1 || intval($postData['day']) > 31)) {
+            $errors[] = $this->lang->t('user_register_invalid_day',"Ngày bạn nhập vào không hợp lệ");
+        }
+        if(isset($postData['month'])
+        && (intval($postData['month']) < 1 || intval($postData['month']) > 12)) {
+            $errors[] = $this->lang->t('user_register_invalid_month',"Tháng bạn nhập vào không hợp lệ");
+        }
+        if(isset($postData['year'])) {
+            $currentYear = intval(date('Y'));
+            if(intval($postData['year']) < ($currentYear-100) || intval($postData['year']) > ($currentYear-13)) {
+                $errors[] = $this->lang->t('user_register_day_error',"Năm bạn nhập vào không hợp lệ");
+            }
+        }
+
         // Set to female
         if ($postData['gender'] != 1) {
             $postData['gender'] = 2;
@@ -371,7 +387,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         $postData = $this->validate->run($postData, $valid);
-        $errors   = $this->validate->getErrors($this);
+        $errors   = VSArray::merge($errors,$this->validate->getErrors($this));
 
         if (!VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
@@ -400,6 +416,7 @@ class VSUserPublicController extends VSControllerPublic
                 }
             }
         }
+
         if (!empty($errors)) {
             $this->setErrors($errors);
             VSSessionFlash::set('register_data', $this->request->post());
@@ -788,7 +805,7 @@ class VSUserPublicController extends VSControllerPublic
             if($to == 'home') VSRedirect::to('');
             VSRedirect::to($to);
         }
-        
+
         VSRedirect::to(VSRequest::referrer());
     }
 }
