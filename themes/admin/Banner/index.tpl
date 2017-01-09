@@ -135,7 +135,7 @@
                                 </a>
                             {% endif %}
                         </td>
-                        <td><a href="#" id="banners_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                        <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
                         {% hasperm 'nolock' 'banner/edit' %}
                         <td>
                             <input name="chkOrder[]" type="text" class="form-control" value="{{ row.getOrder }}" />

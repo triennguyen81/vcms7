@@ -47,18 +47,18 @@
                             </td>
                             <td>{{ item.getId }}</td>
                             <td>
-                                <a id="users_lastname" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getLastName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                <a data-name="lastname" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getLastName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                     {{ item.getLastName }}
                                 </a>
                             </td>
                             <td>
-                                <a id="users_firstname" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getFirstName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                <a data-name="firstname" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getFirstName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                     {{ item.getFirstName }}
                                 </a>
                             </td>
                             <td>{{ item.getEmail }}</td>
                             <td>
-                                <a id="users_phone" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getPhone }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                <a data-name="phone" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getPhone }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                     {{ item.getPhone }}
                                 </a>
                             </td>

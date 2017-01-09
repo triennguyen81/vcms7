@@ -87,15 +87,6 @@ class VSProductBackendController extends VSControllerBackend
         }
 
         $productImgs = $this->modelFile->getRepresentative('product', array_keys($items));
-        // $optionId = $this->request->post('option_id');
-        // $addType  = $this->request->post('add_type');
-
-        // Add items to saved option
-        // if ($addType == 'edit') {
-        //     $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
-        //     $itemIds         = $optionItemModel->addByProducts($optionId, $items);
-        //     $items           = $optionItemModel->getByIds($itemIds);
-        // }
 
         $this->view->render($template, array(
             'items'       => $items,
@@ -534,7 +525,7 @@ class VSProductBackendController extends VSControllerBackend
             $hasWeight = 1;
         }
 
-        $this->__addInitAttribute();
+        // $this->__addInitAttribute();
 
         $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
         if($rootCategory->size() > 100) {

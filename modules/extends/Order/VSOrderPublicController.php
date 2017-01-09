@@ -652,7 +652,8 @@ class VSOrderPublicController extends VSControllerPublic
                 $mail->setTo($areaEmail, 'Sapa Kitchen');
             }
 
-            $mail->setSubject(VSSetting::s('order_email_title', 'Thông tin đặt hàng'));
+            $subject = VSSetting::s('order_email_title', 'Thông tin đặt hàng').": ".$order->getCode();
+            $mail->setSubject($subject);
             $mail->setMessage($message);
             $mail->send();
 
