@@ -322,6 +322,10 @@ class VSAdminBackendController extends VSControllerBackend
                     $this->model->edit($admin->getId(),$data);
                     $msg = sprintf($this->lang->t('admin_edit_success', "Admin %s (#%d) được cập nhật thành công"),
                         $admin->getEmail(), $admin->getId());
+                        $loggedInAdmin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+                        if($admin->getId() == $loggedInAdmin->getId()) {
+                            VSSession::set('admin_language_id',$data['languages_id']);
+                        }
                 }
                 else {
                     $this->model->add($data);
