@@ -88,7 +88,7 @@
                                 {% endif %}
                             </td>
                         {% endif %}
-                        <td><a title="{% lang article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
+                        <td><a title="{% lang article_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">{{ row.getTitle }}</a></td>
                         {% if SETTING.s(REQUEST.vs(0) ~ '_show_author', 1) %}
                             <td>
                                 <a title="{% lang article_view_author = "Xem bài viết gửi bởi" %} {% if row.getAuthorId == 0 %}Root{% else %}{{ authors[row.getAuthorId].getFirstName }}{% endif %}" href="{{MODULE_URL}}&author={{ row.getAuthorId }}">

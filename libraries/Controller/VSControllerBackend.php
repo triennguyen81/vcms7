@@ -82,7 +82,7 @@ class VSControllerBackend extends VSController
         if($this->__attributeInit() === false) return;
 
         $attributeModel      = VSModel::getInstance()->load('Attribute');
-        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'AttributeGroup');
+        $attributeGroupModel = VSModel::getInstance()->load($attributeModel, 'Group');
 
         // In case the add form submited
         $data = $this->request->post();
@@ -160,15 +160,25 @@ class VSControllerBackend extends VSController
         }
     }
 
+    private function __addProcess() {
+        $this->__addInitAttribute();
+    }
+
+    private function __editProcess() {
+        $item = $this->_checkEditId();
+        $this->__editInitAttribute($item);
+    }
+
     public function init()
     {
-        if($this->request->vs(1) == "add") {
-            $this->__addInitAttribute();
-        }
-
-        if($this->request->vs(1) == "edit") {
-            $item = $this->_checkEditId();
-            $this->__editInitAttribute($item);
+        $action = $this->request->vs(1);
+        switch($action) {
+            case 'add':
+                $this->__addProcess();
+                break;
+            case 'edit':
+                $this->__editProcess();
+                break;
         }
     }
 

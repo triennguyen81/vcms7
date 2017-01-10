@@ -105,7 +105,7 @@
 
                         <td>
                             <a title="{% lang noedit promotion_edit_hint = "Bấm vào đây để chỉnh sửa tiêu đề" %}"
-                            id="articles_title" class="editableText" data-type="text" data-pk="{{ row.getId }}"
+                            data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}"
                             data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                             {{ row.getTitle }}</a>
                         </td>

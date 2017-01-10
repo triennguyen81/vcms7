@@ -120,6 +120,12 @@ class VSAttributeModel extends VSModelBackend
         }
     }
 
+    /**
+     * Remove an attribute from group.
+     * @param  integer $id
+     * @param  integer $groupId
+     * @return boolean
+     */
     public function removeGroup($id = 0, $groupId = 0)
     {
         $sql = "DELETE FROM " . $this->_tableAttributeGroup . " " .
@@ -134,6 +140,8 @@ class VSAttributeModel extends VSModelBackend
                 'attribute_remove_group_err'
             );
         }
+
+        return true;
     }
 
     /**
@@ -207,23 +215,21 @@ class VSAttributeModel extends VSModelBackend
         return true;
     }
 
-    public function getAll()
+    public function getAll($filters = array())
     {
-        $elements             = array();
-        $arrWhere             = array();
-        $elements['order']    = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
-        $elements['pagesize'] = VSSetting::s('attribute_admin_default_pagesize', 30);
-        $elements['where']    = $arrWhere;
-        $list                 = $this->getPaging($elements);
-        $data                 = array();
-
-        foreach ($list as $k => $v) {
-            $item                         = clone $this->_entity->init($v);
-            $this->_items[$item->getId()] = $item;
-            $data[$item->getId()]         = $item;
+        if(isset($filters['unlimit']) && $filters['unlimit'] === true) {
+            $data = $this->get(array(),array(),"ORDER BY ".$this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC');
+        }
+        else {
+            $elements             = array();
+            $elements['order']    = $this->_fieldPrefix . 'order DESC,' . $this->_primaryKey . ' DESC';
+            $elements['pagesize'] = VSSetting::s('attribute_admin_default_pagesize', 30);
+            $data                 = $this->getPaging($elements);
         }
 
-        return $data;
+        $attributes = $this->parseEntities($data);
+
+        return $attributes;
     }
 
     public function searchTitle($keyword)

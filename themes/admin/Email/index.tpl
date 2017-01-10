@@ -37,13 +37,13 @@
                             <input name="chkId[]" class="minimal chkEmail" type="checkbox" value="{{ row.getId }}">
                         </td>
                         <td>
-                            <a id="emails_name" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                            <a data-name="name" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                 {{ row.getName }}
                             </a>
                         </td>
                         <td>{{ row.getEmail }}</td>
                         <td>
-                            <a id="emails_phone" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getPhone }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                            <a data-name="phone" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getPhone }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                 {{ row.getPhone }}
                             </a>
                         </td>

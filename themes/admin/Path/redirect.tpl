@@ -3,7 +3,7 @@
     <td>{{ item.getId }}</td>
     <td>{{ item.getReal }}</td>
     {% if item.getRedirect == nonredirect %}
-    <td><a href="#" id="paths_alias" class="editableText" data-type="textarea" data-pk="{{ item.getId }}" data-value="{{ item.getAlias }}" data-url="{{ MODULE_URL }}updateField">{{ item.getAlias }}</a></td>
+    <td><a href="#" data-name="alias" class="editable-text" data-type="textarea" data-pk="{{ item.getId }}" data-value="{{ item.getAlias }}" data-url="{{ MODULE_URL }}updateField">{{ item.getAlias }}</a></td>
     {% else %}
     <td>{{ item.getAlias }}</td>
     {% endif %}

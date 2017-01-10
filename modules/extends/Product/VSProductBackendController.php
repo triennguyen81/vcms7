@@ -87,15 +87,6 @@ class VSProductBackendController extends VSControllerBackend
         }
 
         $productImgs = $this->modelFile->getRepresentative('product', array_keys($items));
-        // $optionId = $this->request->post('option_id');
-        // $addType  = $this->request->post('add_type');
-
-        // Add items to saved option
-        // if ($addType == 'edit') {
-        //     $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
-        //     $itemIds         = $optionItemModel->addByProducts($optionId, $items);
-        //     $items           = $optionItemModel->getByIds($itemIds);
-        // }
 
         $this->view->render($template, array(
             'items'       => $items,
@@ -387,16 +378,17 @@ class VSProductBackendController extends VSControllerBackend
     public function index()
     {
         $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        $dataFilter = $this->request->get();
+        $filters = $this->request->get();
 
         try {
-            $list = $this->model->getAll($dataFilter);
+            if(!empty($filters['sort'])) $filters['sort'] = array($filters['sort'] => empty($filters['order'])?'asc':$filters['order']);
+            $list = $this->model->getAll($filters);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $list = array();
         }
 
-        $this->view->renderWithFile('Product/index', array(
+        $this->view->render('Product/index', array(
             'list'       => $list,
             'categories' => $categories,
             'paging'     => $this->model->getPagingElements(),
@@ -534,7 +526,7 @@ class VSProductBackendController extends VSControllerBackend
             $hasWeight = 1;
         }
 
-        $this->__addInitAttribute();
+        // $this->__addInitAttribute();
 
         $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
         if($rootCategory->size() > 100) {
@@ -849,10 +841,10 @@ class VSProductBackendController extends VSControllerBackend
 
         if (!empty($errors)) {
             if ($product) {
-                $this->__editInitAttribute();
+                // $this->__editInitAttribute();
                 $this->view->addNav($this->lang->t('product_edit_title', 'Cập nhật sản phẩm'));
             } else {
-                $this->__addInitAttribute();
+                // $this->__addInitAttribute();
                 $this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
             }
 

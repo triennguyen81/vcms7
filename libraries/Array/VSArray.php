@@ -82,7 +82,7 @@ class VSArray
      */
     public static function removeKeys($array, $keys = array()) {
         if(empty($keys)) return $array;
-        
+
         foreach($keys as $key) {
             if(isset($array[$key])) unset($array[$key]);
         }
@@ -143,7 +143,15 @@ class VSArray
         if(!is_array($array)) return $array;
 
         foreach($array as $key => $element) {
-            if($recursive && is_array($element)) $element = self::removeNull($element,$recursive);
+            if($recursive && is_array($element)) {
+                $element = self::removeNull($element,$recursive);
+                if(empty($element)) unset($array[$key]);
+                continue;
+
+                $array[$key] = $element;
+                continue;
+            }
+
             if(is_null($element) || $element == '') unset($array[$key]);
         }
 

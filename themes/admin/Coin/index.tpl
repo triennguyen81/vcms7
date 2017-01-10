@@ -37,7 +37,7 @@
                             <td>{{ account.firstParent.getName }}</td>
                             <td>{{ account.firstParent.getEmail }}</td>
                             <td>{{ account.firstParent.getPhone }}</td>
-                            <td><a title="{% lang coin_edit_amount_title = "Bấm vào để sửa điểm" %}" id="coins_amount" class="editableText" data-type="number" data-pk="{{ account.getId }}" data-value="{{ item.getAmount }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                            <td><a title="{% lang coin_edit_amount_title = "Bấm vào để sửa điểm" %}" data-name="amount" class="editable-text" data-type="number" data-pk="{{ account.getId }}" data-value="{{ item.getAmount }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                 {{ account.getAmount }}</a></td>
                             <td>{{ account.getCreatedDate|date('d/m/Y H:i:s') }}</td>
                             <td id="td-{{ account.getId }}">

@@ -114,6 +114,10 @@ class VSProductEntity extends VSEntity
         $this->__relatedProducts += $products;
     }
 
+    public function attributes() {
+        return $this->__attributes;
+    }
+    
     public function attribute($key = "")
     {
         if (empty($key) || !isset($this->__attributes[$key])) {
