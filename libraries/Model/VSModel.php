@@ -436,7 +436,10 @@ class VSModel
                 $where[$this->_fieldPrefix . 'virtual'] = VSRequest::vs(0);
             }
             // For counting
-            $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+           if($count>1)
+                $whereSQL .= ' AND `' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
+            else
+                $whereSQL .= '`' . $this->_fieldPrefix . 'virtual`=' . $this->doQuote(VSRequest::vs(0));
         }
 
         $table            = empty($elms['table']) ? null : $elms['table'];
