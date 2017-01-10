@@ -120,6 +120,12 @@ class VSAttributeModel extends VSModelBackend
         }
     }
 
+    /**
+     * Remove an attribute from group.
+     * @param  integer $id
+     * @param  integer $groupId
+     * @return boolean
+     */
     public function removeGroup($id = 0, $groupId = 0)
     {
         $sql = "DELETE FROM " . $this->_tableAttributeGroup . " " .
@@ -134,6 +140,8 @@ class VSAttributeModel extends VSModelBackend
                 'attribute_remove_group_err'
             );
         }
+
+        return true;
     }
 
     /**

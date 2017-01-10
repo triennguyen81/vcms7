@@ -18,7 +18,7 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang attribute_group_list = 'Danh sách nhóm thuộc tính' %}</h3>
             <div class="pull-right">
-                <a href="{{ MODULE_URL }}addgroup" class="btn btn-primary" title="{% lang attribute_group_add = 'Thêm nhóm thuộc tính' %}">
+                <a href="{{ MODULE_URL }}creategroup" class="btn btn-primary" title="{% lang attribute_group_add = 'Thêm nhóm thuộc tính' %}">
                     <i class="fa fa-plus"></i> {% lang attribute_group_add = 'Thêm nhóm thuộc tính' %}
                 </a>
             </div>

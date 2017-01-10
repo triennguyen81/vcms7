@@ -37,6 +37,9 @@ class VSAttributeBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý thuộc tính'), $link);
     }
 
+    /**
+     * Remove group from an attribute.
+     */
     public function removeGroup()
     {
         $id      = $this->request->get('id');
@@ -56,7 +59,10 @@ class VSAttributeBackendController extends VSControllerBackend
         VSJson::response($data);
     }
 
-    public function addAttributeToGroup() {
+    /**
+     * Add an attribute to a group.
+     */
+    public function addGroup() {
         $id      = $this->request->get('id');
         $groupId = $this->request->get('groupId');
         $data    = array(
@@ -74,7 +80,10 @@ class VSAttributeBackendController extends VSControllerBackend
         VSJson::response($data);
     }
 
-    public function addGroup()
+    /**
+     * Add new group to database.
+     */
+    public function createGroup()
     {
         $modelModule  = VSModel::getInstance()->load('Module');
         $modelVirtual = VSModel::getInstance()->load('Virtual');
@@ -368,6 +377,29 @@ class VSAttributeBackendController extends VSControllerBackend
         }
     }
 
+    public function postUnplugGroup() {
+        $groupId = $this->request->post('groupId');
+        $objectType = $this->request->post('objectType');
+        $objectId = $this->request->post('objectId');
+
+        $result = array('status' => true,'message' => '');
+
+        try {
+            $this->modelGroup->unplug($groupId, $objectType, $objectId);
+
+            $attributeGroups = $this->modelGroup->getByModule($objectType);
+
+            $result['html'] = $this->view->render('Attribute/form.input',array(
+                'attributeSets' => $attributeGroups
+            ),false);
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
     /**
      * Save group action.
      */
