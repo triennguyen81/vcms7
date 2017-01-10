@@ -357,11 +357,16 @@ class VSProductPublicController extends VSControllerPublic
     public function postFilter()
     {
         $data = $this->request->post();
-        $filters = VSArray::removeNull($this->__buildFiltersFromUrl(2),true);
+        $filters = $this->__buildFiltersFromUrl(2);
         $filters = VSArray::add($filters,$data);
+        $filters = VSArray::removeNull($filters,true);
 
         if(isset($filters['special_price']) && isset($filters['no_special_price'])) {
             $filters = VSArray::removeKeys($filters,array('special_price','no_special_price'));
+        }
+        if(isset($filters['price_range'])
+        && $filters['price_range'] == VSSetting::s('product_filter_price_min',1000).",".VSSetting::s('product_filter_price_max',5000000)) {
+            $filters = VSArray::removeKeys($filters,array('price_range'));
         }
 
         $filterPath = $this->__buildFilterPath($filters);
@@ -416,7 +421,7 @@ class VSProductPublicController extends VSControllerPublic
         else $filters['sort']       = array('updated_at' => 'DESC');
 
         if($limit = $this->request->get('pagesize')) $filters['limit'] = $limit;
-        else $filters['limit']      = VSSetting::s($this->request->vs(0) . "_pricerange_limit", 12);
+        else $filters['limit']      = VSSetting::s($this->request->vs(0) . "_filter_limit", 12);
 
         $products = $this->model->getAll($filters);
         $productImgs = $this->modelFile->getRepresentative('Product', VSArray::keys($products));
