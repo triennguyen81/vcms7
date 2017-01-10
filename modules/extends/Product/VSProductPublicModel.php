@@ -386,6 +386,12 @@ class VSProductPublicModel extends VSModelPublic
             "OR p." . $this->_fieldPrefix . "special_to > NOW())";
             unset($filters['special_price']);
         }
+        // Discount range
+        if(!empty($filters['discount_range'])) {
+            $condition[] = "(100-p." . $this->_fieldPrefix . "special_price/p.".$this->_fieldPrefix."price*100)>=" .$filters['discount_range'][0].
+            " AND (100-p." . $this->_fieldPrefix . "special_price/p.".$this->_fieldPrefix."price*100)<=" .$filters['discount_range'][1];
+            unset($filters['discount_range']);
+        }
 
         // No special price
         if (!empty($filters['no_special_price'])) {
