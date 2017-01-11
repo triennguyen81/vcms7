@@ -677,7 +677,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         $this->setMessage($this->lang->t('user_update_account_success', 'Cập nhật thông tin tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-        VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
+        VSRedirect::to(VSRequest::referrer());
     }
 
     public function account()
@@ -773,6 +773,6 @@ class VSUserPublicController extends VSControllerPublic
     public function logout()
     {
         $this->model->removeLoggedIn();
-        VSRedirect::to(VSRequest::referrer());
+        VSRedirect::to('/');
     }
 }

@@ -12,7 +12,7 @@ class VSCod extends VSPaymentGateway implements VSGatewayInterface {
     public function finalize(VSOrderPublicController $controller) {
         $orderCode = $controller->request->vs(3);
         $order = $this->checkOrder($controller, $orderCode);
-        ddd($order);
+       
         $data = array(
             'payment_type' => VSPaymentType::COD,
             'status' => VSOrderStatus::PENDING_COD
