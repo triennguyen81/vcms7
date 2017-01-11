@@ -57,12 +57,11 @@ class VSLabelBackendController extends VSControllerBackend
 
     public function postIndex()
     {
-        $arrValidate = array('title' => 'required');
+        $arrValidate = array('labels_title' => 'required');
 
         if (VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
-            $arrValidate['parent_id'] = 'required';
+            $arrValidate['labels_parent_id'] = 'required';
         }
-
         $data = $this->validate->run($this->request->post(), $arrValidate);
 
         $moduleName = trim($this->request->vs(0), "/");
@@ -134,25 +133,24 @@ class VSLabelBackendController extends VSControllerBackend
         $list       = $this->model->getModuleLabels($moduleName);
 
         $arrValidate = array(
-            'id'    => 'required',
-            'title' => 'required',
+            'labels_id'    => 'required',
+            'labels_title' => 'required',
         );
 
         if (VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
-            $arrValidate['parent_id'] = 'required';
+            $arrValidate['labels_parent_id'] = 'required';
         }
 
         $data       = $this->validate->run(VSRequest::post(), $arrValidate);
         $listErrors = $this->validate->getErrors($this);
-
         if (empty($listErrors)) {
             if (!VSSetting::s(VSRequest::vs(0) . '_show_parent', 1)) {
                 $labelRoot                = reset($list);
-                $data['parent_id'] = $labelRoot->getId();
+                $data['labels_parent_id'] = $labelRoot->getId();
             }
 
             try {
-                $label = $this->model->getItem($data['id']);
+                $label = $this->model->getItem($data['labels_id']);
             } catch (VSException $e) {
                 $listErrors[] = $e->message();
             }
@@ -165,7 +163,7 @@ class VSLabelBackendController extends VSControllerBackend
         }
 
         if (empty($listErrors)) {
-            $title = $data['title'];
+            $title = $data['labels_title'];
 
             try {
                 $this->model->edit($label->getId(), $data);

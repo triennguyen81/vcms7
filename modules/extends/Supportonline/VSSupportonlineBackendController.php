@@ -70,7 +70,6 @@ class VSSupportonlineBackendController extends VSControllerBackend
             array(
                 'name'  => 'required',
                 'email' => 'valid_email',
-
             )
         );
 
@@ -87,7 +86,8 @@ class VSSupportonlineBackendController extends VSControllerBackend
             return;
         }
 
-        $data['labels'] = $this->request->post('labels');
+        $data['lang']=VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        $data['labels'] = $this->request->post('support_online_labels');
 
         // Add new
         if (empty($id)) {
