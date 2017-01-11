@@ -15,14 +15,78 @@ class VSArticleModel extends VSModelBackend
     protected $_primaryKey     = 'articles_id';
     protected $_fieldPrefix    = 'articles_';
 
-    protected $_coTable  = TABLE_PREFIX . 'categories_objects';
-    protected $_coPrefix = "categories_objects_";
+    protected $_categoryObjectTable  = TABLE_PREFIX . 'categories_objects';
+    protected $_categoryObjectPrefix = "categories_objects_";
 
     protected $_dataTableName   = TABLE_PREFIX . 'article_data';
     protected $_dataFieldPrefix = 'article_data_';
 
+    protected $_tableObject = TABLE_PREFIX.'articles_objects';
+    protected $_objectPrefix = 'articles_objects_';
+
     private $__lang;
     protected $_entityHasParents = true;
+
+    /**
+     * Get related articles of an object.
+     * @param  mixed  $object   - String of object name or instance of object.
+     * @param  integer $objectId
+     * @return array - List of VSArticleEntity
+     */
+    public function getRelatedArticles($object = null, $objectId = 0)
+    {
+        if (empty($object) || empty($objectId)) {
+            throw new VSExeption(__METHOD__ . " - Object or object id is empty");
+        }
+
+        $moduleName = VSModule::parseModuleName($object);
+        $objectId   = intval($objectId);
+
+        $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
+        "LEFT JOIN " . $this->_tableObject . " o " .
+        "ON a." . $this->_primaryKey . "=o." . $this->_objectPrefix . "article_id " .
+        "WHERE o." . $this->_objectPrefix . "object_type=? " .
+        "AND o." . $this->_objectPrefix . "object_id=? " .
+        "ORDER BY a." . $this->_fieldPrefix . "published_at DESC," . $this->_primaryKey . " DESC";
+
+        $data = $this->query($sql, array($moduleName, $objectId));
+
+        $articles = $this->parseEntities($data);
+
+        return $articles;
+    }
+
+    /**
+     * Delete related products with specified list of id of an object.
+     * @param  mixed  $object     - String of object name or instance of object.
+     * @param  integer $objectId   - Id of object that has related products.
+     * @param  array   $productIds - List of related product's id to delete.
+     * @return boolean             - Result of deleting.
+     */
+    public function deleteRelated($object = null, $objectId = 0, $articleIds = array()) {
+        if (empty($object) || empty($objectId)) {
+            throw new VSException(__METHOD__ . " - Object or object id is empty");
+        }
+
+        $moduleName = VSModule::parseModuleName($object);
+        $objectId   = intval($objectId);
+
+        $sql = "DELETE FROM " . $this->_tableObject . " " .
+        "WHERE " . $this->_objectPrefix . "object_type=? " .
+        "AND " . $this->_objectPrefix . "object_id=? ";
+
+        if (!empty($articleIds)) {
+            $sql .= "AND " . $this->_objectPrefix . "article_id IN (" . VSString::implode(",", $articleIds) . ")";
+        }
+
+        $result = $this->query($sql, array($moduleName, $objectId));
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__ . " - Deleting related products error. Query: " . $sql);
+        }
+
+        return true;
+    }
 
     /**
      * Overwite edit method of parent.
@@ -226,6 +290,61 @@ class VSArticleModel extends VSModelBackend
 
         return $itemId;
     }
+
+    /**
+     * Add list of products to an object.
+     * @param  mixed  $object     - String of object name or instance of object.
+     * @param  integer $itemId     - Object id.
+     * @param  array   $productIds - List id of products.
+     */
+    public function addToObject($object = null, $objectId = 0, $articleIds = array())
+    {
+        // No need to do anything if there is no id.
+        if (empty($articleIds)) {
+            return;
+        }
+
+        if (empty($object) || empty($objectId)) {
+            throw new VSException(__METHOD__ . " - Object or item id is empty.");
+        }
+
+        $moduleName = VSModule::parseModuleName($object);
+        $objectId   = intval($objectId);
+
+        // Beginning transaction
+        $this->start();
+
+        // Start building mass insert query
+        $data = array(
+            $this->_objectPrefix . 'object_id'   => $objectId,
+            $this->_objectPrefix . 'object_type' => $moduleName,
+        );
+
+        $arrValues = $arrBind = array();
+        foreach ($articleIds as $articleId) {
+            $data[$this->_objectPrefix . 'article_id'] = intval($articleId);
+
+            $arrValues = array_merge(array_values($data), $arrValues);
+            $arrBind[] = '(?,?,?)';
+        }
+
+        $insertSql = 'INSERT INTO `' . $this->_tableObject . '` ' .
+        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+        ' VALUES ' . implode(',', $arrBind);
+
+        $result = $this->query($insertSql, $arrValues);
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__ . " - Add article to object error. SQL: " . $insertSql);
+        }
+
+        if ($this->_noCommit === false) {
+            $this->end();
+        }
+
+        return true;
+    }
+
     /**
      * GetInstance
      * @return $__instance
@@ -343,22 +462,16 @@ class VSArticleModel extends VSModelBackend
         );
 
         $data     = $this->get(array(), $where, "ORDER BY " . $this->_fieldPrefix . 'created_at DESC LIMIT 0,15');
-        $articles = array();
-        foreach ($data as $k => $v) {
-            $item                     = clone $this->_entity->init($v);
-            $articles[$item->getId()] = $item;
-        }
-
-        $this->_items = array_merge($articles, $this->_items);
+        $articles = $this->parseEntities($data);
 
         return $articles;
     }
 
-    public function getAll($dataFilter = array())
+    public function getAll($filters = array())
     {
-        if (isset($dataFilter['category'])) {
-            if (is_numeric($dataFilter['category'])) {
-                return $this->getByCategory($dataFilter['category']);
+        if (isset($filters['category'])) {
+            if (is_numeric($filters['category'])) {
+                return $this->getByCategory($filters['category']);
             }
         }
 
@@ -378,9 +491,9 @@ class VSArticleModel extends VSModelBackend
             $categories = $categoryModel->getModuleCategories($requestModule);
         }
 
-        if (isset($dataFilter['author'])) {
-            if (is_numeric($dataFilter['author'])) {
-                $where[$this->_fieldPrefix . 'author_id'] = intval($dataFilter['author']);
+        if (isset($filters['author'])) {
+            if (is_numeric($filters['author'])) {
+                $where[$this->_fieldPrefix . 'author_id'] = intval($filters['author']);
             }
         }
 
@@ -391,18 +504,18 @@ class VSArticleModel extends VSModelBackend
          */
         $orderBy = "";
         $sc      = "";
-        if (empty($dataFilter['sort'])) {
+        if (empty($filters['sort'])) {
             // Default sorting
             $elements['order'] = $this->_fieldPrefix . 'order DESC,'
             . $this->_fieldPrefix . 'published_at DESC';
         } else {
-            if ($this->_entity->hasField($dataFilter['sort'])) {
-                $orderBy = $this->_fieldPrefix . $dataFilter['sort'];
+            if ($this->_entity->hasField($filters['sort'])) {
+                $orderBy = $this->_fieldPrefix . $filters['sort'];
             } else {
                 $orderBy = $this->_fieldPrefix . 'published_at';
             }
 
-            $order = strtoupper(empty($dataFilter['order']) ? ' ASC' : $dataFilter['order']);
+            $order = strtoupper(empty($filters['order']) ? ' ASC' : $filters['order']);
             if ($order == 'DESC') {
                 $sc = ' DESC';
             }
@@ -443,10 +556,10 @@ class VSArticleModel extends VSModelBackend
         }
 
         $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
-        "LEFT JOIN " . $this->_coTable . " co " .
-        "ON co." . $this->_coPrefix . "item_id = a." . $this->_primaryKey . " " .
-        "AND co." . $this->_coPrefix . "object_type=" . $this->doQuote('Article') . " " .
-        "WHERE co." . $this->_coPrefix . "categories_id=" . intval($id) . ' ' .
+        "LEFT JOIN " . $this->_categoryObjectTable . " co " .
+        "ON co." . $this->_categoryObjectPrefix . "item_id = a." . $this->_primaryKey . " " .
+        "AND co." . $this->_categoryObjectPrefix . "object_type=" . $this->doQuote('Article') . " " .
+        "WHERE co." . $this->_categoryObjectPrefix . "categories_id=" . intval($id) . ' ' .
         'ORDER BY a.' . $this->_fieldPrefix . 'order DESC,a.' . $this->_fieldPrefix . 'published_at DESC';
 
         $data     = $this->getPagingByCustomSQL($sql);

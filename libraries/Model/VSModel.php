@@ -36,6 +36,7 @@ class VSModel
      */
     protected $_primaryKey = "";
 
+    public $virtualFilter = true;
     protected $_variables;
     protected static $loadPath = '';
 
@@ -428,7 +429,7 @@ class VSModel
         }
 
         // Virtual data filter
-        if($this->_entity->hasField('virtual') && !empty(VSRequest::vs(0))) {
+        if($this->virtualFilter == true && $this->_entity->hasField('virtual') && !empty(VSRequest::vs(0))) {
             // Adding for conditions
             if ($customSQL) {
                 $where['AND ' . $this->_fieldPrefix . 'virtual ='] = VSRequest::vs(0);

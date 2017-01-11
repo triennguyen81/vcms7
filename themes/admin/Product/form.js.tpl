@@ -1,3 +1,29 @@
+{% if SETTING.s(REQUEST.vs(0)~'_has_related_article',0) %}
+    {% include 'partials/ajax.modal.tpl'%}
+    {# List articles javascript #}
+    {% set articleContainerId = "article-list" %}
+    {% include 'Article/list.articles.js.tpl' %}
+
+<script type="text/javascript">
+$('#article-list').on('click','.remove-article',function(){
+    var $articleItem = $(this).parents('.article-item');
+    {% if product.getId %}
+    var $url = "{{ BASE_URL }}{{ BASE_ADMIN }}?vs=article/deleterelated/{{ product.getId }}";
+    var $articleId = $(this).data('id');
+    $.get($url, { article_id: $articleId, type: 'Product' })
+    .done(function(data){
+        if(data.status == false) notie.alert(3, data.message, 3);
+        else $articleItem.remove();
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+    {% else %} $articleItem.remove();
+    {% endif %}
+});
+</script>
+{% endif %}
+
 {% if categorySize > 100 %}
 {% set catprefix = 'products_' %}
 {% set data = product %}

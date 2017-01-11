@@ -66,12 +66,12 @@
                         <p class="help-block">{% lang article_description_help = "Mô tả cho meta description, xuất hiện trên Search Engine" %}.</p>
                     </div>
                 </div>
-                {% if hasProduct and SETTING.s(REQUEST.vs(0) ~ '_link_to_product', 0) %}
+                {% if hasProduct and SETTING.s(REQUEST.vs(0) ~ '_link_to_article', 0) %}
                     <div class="form-group">
-                        <label for="list_products">{% lang article_select_product = 'Chọn sản phẩm' %}</label>
-                        <select id="list_products" name="list_products[]" class="form-control" multiple="multiple">
-                        {% for key, product in listProducts %}
-                            <option value="{{ product.getId }}" selected="selected" title="{{ product.getTitle }}">{{ product.getTitle }}</option>
+                        <label for="list_articles">{% lang article_select_article = 'Chọn sản phẩm' %}</label>
+                        <select id="list_articles" name="list_articles[]" class="form-control" multiple="multiple">
+                        {% for key, article in listArticles %}
+                            <option value="{{ article.getId }}" selected="selected" title="{{ article.getTitle }}">{{ article.getTitle }}</option>
                         {% endfor %}
                         </select>
                     </div>
@@ -213,10 +213,10 @@
             {% if SETTING.s(REQUEST.vs(0)~'_has_related_product',0) %}
             <div class="col-md-12">
                 <div class="form-group">
-                    <label>Sản phẩm liên quan</label>
-                    <button id="add-products" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=product/selectList&containerId=product-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang promotion_choose_product_btn = "Chọn sản phẩm" %}</button>
+                    <label>{% lang article_related_product = "Sản phẩm liên quan" %}</label>
+                    <button id="add-products" data-url="{{ BASE_URL }}{{ BASE_ADMIN }}?vs=product/selectList&containerId=product-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="btn btn-info">{% lang article_choose_product_btn = "Chọn sản phẩm" %}</button>
                 </div>
-                <div class="form-group" id="product-list">
+                <div class="form-group" id="article-list">
                     {% set items = data.products %}
                     {% if data.getId %}{% set objectId = data.getId %}{% endif %}
                     {% include 'Product/list.products.tpl' %}
@@ -239,11 +239,11 @@
 
 <script type="text/javascript">
 $('#product-list').on('click','.remove-product',function(){
-    var $productItem = $(this).parents('.product-item');
+    var $articleItem = $(this).parents('.product-item');
     {% if data.getId %}
     var $url = "{{ BASE_URL }}{{ BASE_ADMIN }}?vs=product/deleterelated/{{ data.getId }}";
     var $productId = $(this).data('id');
-    $.get($url, { item_id: $productId, type: 'Article' })
+    $.get($url, { product_id: $productId, type: 'Article' })
     .done(function(data){
         if(data.status == false) notie.alert(3, data.message, 3);
         else $productItem.remove();

@@ -31,7 +31,7 @@ class VSPromotionPublicController extends VSControllerPublic
         $this->model = VSModel::getInstance()->load($this);
         $this->modelCouponCode = VSModel::getInstance()->load($this->model,'CouponCode/');
         $this->modelUser = VSModel::getInstance()->load("User");
-        $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        $this->modelCategory = VSModel::getInstance()->load("VSCategoryModel");
         $this->modelProduct = VSModel::getInstance()->load('Product');
         $this->modelFile     = VSFile::getInstance();
     }

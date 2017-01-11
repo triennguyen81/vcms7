@@ -29,12 +29,88 @@ class VSArticleBackendController extends VSControllerBackend
     {
         parent::__construct();
         $this->model                      = VSModel::getInstance()->load($this);
-        $this->categoryModel              = VSModel::getInstance()->load("VSCategoryModel");
-        $this->categoryModel->dataSetting = VSSetting::s('article_category_data', 0);
+        $this->modelCategory              = VSModel::getInstance()->load("VSCategoryModel");
+        $this->modelCategory->dataSetting = VSSetting::s('article_category_data', 0);
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý bài viết'), $link);
         $this->view->addGlobal('hasProduct', VSModule::checkInstall('product'));
+    }
+
+    /**
+     * Delete a related article from an object.
+     */
+    public function deleteRelated()
+    {
+        $objectId   = $this->request->vs(2);
+        $objectType = $this->request->get('type');
+        $relatedId  = $this->request->get('article_id');
+
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $this->model->deleteRelated($objectType, $objectId, array($relatedId));
+            $response['message'] = $this->lang->t('article_delete_related_success', "Xoá bài viết liên quan thành công!");
+        } catch (VSException $e) {
+            $response['status']  = false;
+            $response['message'] = $e->message();
+        }
+
+        VSJson::response($response);
+    }
+
+    /**
+     * Action called when select product to add to a bundle option.
+     */
+    public function postSelectList()
+    {
+        $itemIds = $this->request->post('chkId');
+        $items   = $this->model->getByIds($itemIds);
+
+        $customTemplate = $this->request->post('template');
+        if (empty($customTemplate)) {
+            $template = 'Article/list.articles';
+        } else {
+            $template = $customTemplate;
+        }
+
+        $articleImgs = VSFile::getInstance()->getRepresentative('Article', array_keys($items));
+
+        $this->view->render($template, array(
+            'items'       => $items,
+            'articleImgs' => $articleImgs,
+            'ajax'        => true,
+        ));
+    }
+
+    /**
+     * Listing products action to add to somewhere (an HTML container).
+     */
+    public function selectList()
+    {
+        $containerId = $this->request->get('containerId');
+
+        $filters               = $this->request->get();
+        $filters['ignore_ids'] = $this->request->get('ignore_article_ids');
+
+        try {
+            // Flag to get all article, no virtual module filter
+            $this->model->virtualFilter = false;
+            $articles   = $this->model->getAll($filters);
+            // $categories = $this->modelCategory->getModuleCategories('Article');
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $articleImgs = VSFile::getInstance()->getRepresentative('Article', array_keys($articles));
+
+        $this->view->render('Article/list.select', array(
+            'articles'    => $articles,
+            'articleImgs' => $articleImgs,
+            'containerId' => $containerId,
+            // 'categories'  => $categories,
+            'filters'     => $filters,
+        ));
     }
 
     public function postUpdateFieldCategory()
@@ -44,7 +120,7 @@ class VSArticleBackendController extends VSControllerBackend
         $value = $this->request->post('value');
 
         try {
-            $this->categoryModel->updateField($id, $name, $value);
+            $this->modelCategory->updateField($id, $name, $value);
             echo 'true';
         } catch (VSException $e) {
             echo $e->message();
@@ -53,7 +129,7 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function create()
     {
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
 
         $this->view->renderWithFile('Article/form', array(
             'categories' => $categories,
@@ -62,14 +138,14 @@ class VSArticleBackendController extends VSControllerBackend
 
     public function index()
     {
-        $dataFilter = array(
+        $filters = array(
             'author'   => $this->request->get('author'),
             'sort'     => $this->request->get('sort'),
             'order'    => $this->request->get('order'),
             'category' => $this->request->get('category'),
         );
 
-        $list   = $this->model->getAll($dataFilter);
+        $list   = $this->model->getAll($filters);
 
         $authorIds = array();
         foreach ($list as $article) {
@@ -99,7 +175,7 @@ class VSArticleBackendController extends VSControllerBackend
             'slug'  => 'required',
         ), false);
 
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
 
         if ($data === false) {
             $this->setErrors($this->validate->getErrors($this));
@@ -190,7 +266,7 @@ class VSArticleBackendController extends VSControllerBackend
 
         try {
             $data       = $this->model->getItem($id);
-            $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
             $arrData    = array(
                 'categories' => $categories,
                 'data'       => $data,
@@ -214,7 +290,7 @@ class VSArticleBackendController extends VSControllerBackend
     public function postEdit()
     {
         $list       = $this->model->getAll();
-        $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
 
         // $this->validate->filterRules(array(
         //     'content' => 'basic_tags',
