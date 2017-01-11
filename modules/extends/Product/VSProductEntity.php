@@ -32,6 +32,7 @@ class VSProductEntity extends VSEntity
      * @var array - List of VSProductEntity
      */
     private $__configurableProducts = array();
+
     /**
      * Attribute group that product belong to.
      * @var VSAttributeGroupEntity
@@ -46,7 +47,7 @@ class VSProductEntity extends VSEntity
     public function addArticle(VSArticleEntity $article) {
         $this->__articles[$article->getId] = $article;
     }
-    
+
     public function articles() {
         return $this->__articles;
     }
