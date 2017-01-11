@@ -261,7 +261,7 @@ class VSProductBackendController extends VSControllerBackend
     {
         $objectId   = $this->request->vs(2);
         $objectType = $this->request->get('type');
-        $relatedId  = $this->request->get('item_id');
+        $relatedId  = $this->request->get('product_id');
 
         $response = array('result' => true, 'message' => '');
 

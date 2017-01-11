@@ -12,6 +12,7 @@ class VSAttributeType {
     private static $__instance = null;
 
     const TEXT = 1;
+    const NUMBER = 2;
     const TEXTAREA = 5;
     const RTE = 10;
     const YESNO = 15;

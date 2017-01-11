@@ -1,0 +1,134 @@
+{# Template called when click add related article button #}
+{% if articles %}
+{% include 'partials/paging.tpl' %}
+<form id="frm-add-articles" action="{{ MODULE_URL }}selectlist" method="post">
+<div class="row">
+    <div class="col-md-12 form-group">
+        <div class="pull-right">
+            <button class="btn btn-info" type="submit">{% lang article_add_selected_article = "Thêm bài viết đã chọn" %}</button>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="row">
+            <div class="col-md-4">
+                <input value="{{ filters['search'] }}" name="search" type="text" class="filter-input form-control" placeholder="{% lang noedit article_filter_title_placeholder="Nhập vào tiêu đề bài viết" %}" />
+            </div>
+            <div class="col-md-1">
+                <button id="btn-filter" type="button" class="btn btn-default">{% lang article_filter_btn = "Tìm" %}</button>
+            </div>
+        </div>
+        <table id="treetable" class="table table-hover table-striped">
+            <thead>
+                <tr>
+                    <th><input id="chkAllArticles" name="chkAll" class="minimal" type="checkbox" /></th>
+                    <th>ID</th>
+                    <th>{% lang global_image = 'Hình ảnh' %}</th>
+                    <th>{% lang article_title = "Tên bài viết" %}</th>
+                    <th>{% lang article_published = 'Thời gian đăng' %}</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for key, row in articles %}
+                <tr>
+                    {% hasperm 'nolock' 'article/edit' %}
+                    <td>
+                        <input name="chkId[]" class="minimal chkArticle" type="checkbox" value="{{ row.getId }}">
+                    </td>
+                    {% endperm %}
+                    <td>{{ row.getId }}</td>
+                    <td>
+                        {% if articleImgs[key].getImageUrl %}
+                            <a href="{{ articleImgs[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ articleImgs[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                <img src="{{ articleImgs[key].getImageThumbUrl(100, 90) }}" alt="{{ articleImgs[key].getName }}" />
+                            </a>
+                        {% endif %}
+                    </td>
+                    <td><a href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField" href="javascript:;">{{ row.getTitle }}</a></td>
+                    <td>{{ row.getPublishedAt|date('d/m/Y H:i:s') }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</form>
+<div class="row">
+    <div class="col-md-12 form-group">
+        <div class="pull-right">
+            <button class="btn btn-info" type="submit">{% lang article_add_selected_article = "Thêm bài viết đã chọn" %}</button>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        {% include 'partials/paging.tpl' %}
+    </div>
+</div>
+<style type="text/css">
+.modal-dialog {
+    width: 80% !important;
+}
+</style>
+<script type="text/javascript">
+// Filter button process
+$('#btn-filter').click(function(){
+    var $filterInput = $('#frm-add-articles').find('.filter-input');
+    var $url = "{{ MODULE_URL }}selectlist&containerId={{ containerId }}&"+$filterInput.serialize();
+
+    $.get($url)
+    .done(function(data){
+        $('#modal-ajax .modal-body').html(data);
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+
+    return false;
+});
+
+// Pagination trigger
+$('.paginate_button a').on('click',function(){
+    var url = $(this).attr('href');
+    $.get(url)
+    .done(function(data){
+        $('#modal-ajax .modal-body').html(data);
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });;
+
+    return false;
+});
+
+$('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
+    checkboxClass: 'icheckbox_minimal-blue',
+    radioClass: 'iradio_minimal-blue'
+});
+
+// Add check all function while add related articles
+initCheckAll('#frm-add-articles','#chkAllArticles','.chkArticle');
+initVSSelect();
+
+// Add selected related articles
+$('#frm-add-articles').submit(function(e){
+    var url = $(this).attr('action');
+    $.post(url, $(this).serialize())
+    .done(function(data) {
+        $('#{{ containerId }}').append(data);
+        // Turn off model
+        $('#modal-ajax').modal('toggle');
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+    e.preventDefault();
+});
+</script>
+{% else %}
+<div class="callout callout-info">
+    <h4>{% lang article_select_list_empty = "Không có bài viết nào để thực hiện yêu cầu của bạn" %}</h4>
+    <p>{% lang article_select_list_hint = "Có thể bạn chưa thêm bài viết nào vào hệ thống trước đó, hoặc bạn đã thêm hết toàn bộ bài viết" %}.</p>
+</div>
+{% endif %}

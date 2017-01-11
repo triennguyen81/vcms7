@@ -33,7 +33,7 @@ class VSArticlePublicController extends VSControllerPublic
         $this->modelBackend = VSModelBackend::getInstance()->load('VSArticleModel');
 
         $this->modelFile     = VSFile::getInstance();
-        $this->categoryModel = VSModel::getInstance()->load("VSCategoryModel");
+        $this->modelCategory = VSModel::getInstance()->load("VSCategoryModel");
 
         // Module breadcrumb
         if(!empty($this->request->vs(0)) && VSSetting::s($this->request->vs(0).'_show_module_breadcrumb',1)) {
@@ -50,7 +50,7 @@ class VSArticlePublicController extends VSControllerPublic
         $categories = array();
         $limit = VSSetting::s($this->request->vs(0) . '_public_index_limit', 10);
         if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'category') {
-            $categories = $this->categoryModel->getModuleCategories($this->request->vs(0));
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
             // Remove root category
             VSArray::shift($categories);
             $articles = $this->model->loadForCategories($categories,$limit);
@@ -77,7 +77,7 @@ class VSArticlePublicController extends VSControllerPublic
     public function category()
     {
         $id        = intval($this->request->vs(2));
-        $category  = $this->categoryModel->getItem($id);
+        $category  = $this->modelCategory->getItem($id);
         $articles  = $this->model->getByCategories(array($id), VSSetting::s($this->request->vs(0) . '_public_category_limit', 8));
         $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
 

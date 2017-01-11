@@ -18,7 +18,41 @@ class VSArticlePublicModel extends VSModelPublic
     protected $_tableCategory  = TABLE_PREFIX . 'categories_objects';
     protected $_categoryPrefix = "categories_objects_";
 
+    protected $_tableObject = TABLE_PREFIX.'articles_objects';
+    protected $_objectPrefix = 'articles_objects_';
+
     private $__virtualFilters = array();
+
+    /**
+     * Load related products for objects.
+     * @param array $objects
+     * @return array - List of objects after loaded related products.
+     */
+    public function loadRelatedArticles($objects = array())
+    {
+        if (empty($objects)) {
+            return;
+        }
+
+        $moduleName = VSModule::parseModuleName(current($objects));
+
+        $sql = "SELECT a.*,o." . $this->_objectPrefix . "object_id AS id FROM " . $this->_tableName . " a" .
+        " LEFT JOIN " . $this->_tableObject . " o" .
+        " ON a." . $this->_primaryKey . "=o." . $this->_objectPrefix . "article_id" .
+        " WHERE a.".$this->_fieldPrefix."status=1 AND o." . $this->_objectPrefix . "object_type=" . $this->doQuote($moduleName) .
+        " AND o." . $this->_objectPrefix . "object_id IN(" . VSString::implode(",", VSArray::keys($objects)) . ")" .
+        " ORDER BY a." . $this->_fieldPrefix . "publised_at DESC," . $this->_primaryKey . " DESC";
+
+        $data = $this->query($sql);
+
+        foreach ($data as $row) {
+            $article = clone $this->_entity->init($row);
+            $objects[$row['id']]->addArticle($article);
+            $this->_items[$product->getId()] = $article;
+        }
+
+        return $objects;
+    }
 
     /**
      * GetInstance
@@ -176,7 +210,7 @@ class VSArticlePublicModel extends VSModelPublic
     }
     /**
      * Get article by status()
-     * @param  array $virtual           - list virtuals 
+     * @param  array $virtual           - list virtuals
      * @param  integer $limit        - Quantity of articles.
      * @param  integer $status        - Status of articles.
      * @return array of VSArticleEntity.

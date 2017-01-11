@@ -75,6 +75,11 @@
                     <li>
                         <a href="#product_related" data-toggle="tab">{% lang product_related = 'Sản phẩm liên quan' %}</a>
                     </li>
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_has_related_article',0) %}
+                    <li>
+                        <a href="#article_related" data-toggle="tab">{% lang product_related_article = 'Bài viết liên quan' %}</a>
+                    </li>
+                    {% endif %}
                 </ul><!-- .nav nav-tabs -->
                 <div class="tab-content">
                     {% include 'Product/form.tab.detail.tpl' %}
@@ -90,6 +95,7 @@
                     {% include 'Product/form.tab.image.tpl' %}
                     {% include 'Product/form.tab.seo.tpl' %}
                     {% include 'Product/form.tab.related.tpl' %}
+                    {% include 'Product/form.tab.article.tpl' %}
                 </div><!-- .tab-content -->
             </div><!-- .nav-tabs-custom -->
         </div><!-- .box-body -->

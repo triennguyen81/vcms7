@@ -381,6 +381,12 @@ class VSProductModel extends VSModelBackend
             $modelUserGroupPrice->add($userGroupPriceData);
         }
 
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)
+        && !empty($data['article_ids'])) {
+            $modelArticle = VSModel::getInstance()->load("Article");
+            $modelArticle->addToObject('Product',$productId,$data['article_ids']);
+        }
+
         $this->end();
 
         return $productId;
@@ -413,7 +419,7 @@ class VSProductModel extends VSModelBackend
             $priceData = $data['user_group_price'];
             if(empty($priceData['id'])) {
                 $userGroupPriceData = array(
-                    'product_id' => $productId,
+                    'product_id' => $id,
                     'user_group_id' => 0,
                     'price' => $data['user_group_price']['price']
                 );
@@ -425,6 +431,12 @@ class VSProductModel extends VSModelBackend
             }
         }
 
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)
+        && !empty($data['article_ids'])) {
+            $modelArticle = VSModel::getInstance()->load("Article");
+            $modelArticle->addToObject('Product',$id,$data['article_ids']);
+        }
+
         $this->end();
 
         return true;
@@ -433,8 +445,8 @@ class VSProductModel extends VSModelBackend
     /**
      * Delete related products with specified list of id of an object.
      * @param  mixed  $object     - String of object name or instance of object.
-     * @param  integer $objectId   - Id of object.
-     * @param  array   $productIds - List of product id to delete.
+     * @param  integer $objectId   - Id of object that has related products.
+     * @param  array   $productIds - List of related product's id to delete.
      * @return boolean             - Result of deleting.
      */
     public function deleteRelated($object = null, $objectId = 0, $productIds = array())
@@ -681,6 +693,12 @@ class VSProductModel extends VSModelBackend
             if($prices !== false) {
                 $item->addUserGroupPrices($prices);
             }
+        }
+
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)) {
+            $modelArticle = VSModel::getInstance()->load("Article");
+            $articles = $modelArticle->getRelatedArticles("Product",$item->getId());
+            $item->addArticles($articles);
         }
 
         return $item;

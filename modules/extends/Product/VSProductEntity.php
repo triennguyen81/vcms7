@@ -12,6 +12,8 @@ class VSProductEntity extends VSEntity
 {
     private static $__instance = null;
 
+    private $__articles = array();
+
     private $__tierPrices = array();
 
     private $__userGroupPrices = array();
@@ -30,6 +32,7 @@ class VSProductEntity extends VSEntity
      * @var array - List of VSProductEntity
      */
     private $__configurableProducts = array();
+
     /**
      * Attribute group that product belong to.
      * @var VSAttributeGroupEntity
@@ -40,6 +43,18 @@ class VSProductEntity extends VSEntity
     private $__relatedProducts = array();
     private $__lowestPrice = 1000000000000;
     private $__highestPrice = 0;
+
+    public function addArticle(VSArticleEntity $article) {
+        $this->__articles[$article->getId] = $article;
+    }
+
+    public function articles() {
+        return $this->__articles;
+    }
+
+    public function addArticles($articles = array()) {
+        $this->__articles = $articles;
+    }
 
     public function tierPrices() {
         return $this->__tierPrices;
@@ -117,7 +132,7 @@ class VSProductEntity extends VSEntity
     public function attributes() {
         return $this->__attributes;
     }
-    
+
     public function attribute($key = "")
     {
         if (empty($key) || !isset($this->__attributes[$key])) {
