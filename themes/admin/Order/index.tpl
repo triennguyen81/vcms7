@@ -19,24 +19,29 @@
         <div class="box box-info">
             <div class="box-header with-border">
                 <h3 class="box-title">{% lang order_list_title = "Danh sách đơn hàng" %}</h3>
+                <div class="pull-right">
+                    <label>Thời gian</label>
+
+                </div>
             </div>
             <div class="box-body">
                 <div class="table-responsive">
                     <table class="table table-hover table-striped">
                         <thead>
                             <tr>
-                                <th>#</th>
+                                <th><a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=id{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                    #</a></th>
                                 <th>{% lang order_code = "Mã đơn hàng" %}</th>
                                 <th style="width: 300px;">{% lang order_user = "Người đặt" %}</th>
                                 <th>{% lang order_address = "Địa chỉ" %}</th>
                                 <td>{% lang order_total = "Tổng cộng" %}</th>
                                 <th>
-                                    <a title="{% lang order_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=created_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                    <a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=created_at{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                         {% lang order_date = "Ngày đặt hàng" %}
                                     </a>
                                 </th>
                                 <th style="width: 150px;">
-                                    <a title="{% lang article_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=status{{ REQUEST.get('order') == '' ? '&order=desc' }}">
+                                    <a title="{% lang global_sort = "Sắp xếp theo cột này" %}" href="{{ MODULE_URL }}index&sort=status{{ REQUEST.get('order') == '' ? '&order=desc' }}">
                                         {% lang global_status = "Trạng thái" %}
                                     </a>
                                 </th>

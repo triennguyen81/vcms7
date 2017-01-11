@@ -342,4 +342,31 @@ class VSUserBackendController extends VSControllerBackend
         VSRedirect::to(VSRequest::vs(0));
     }
 
+    public function export() {
+        $filters = $this->request->get();
+        $filters['all'] = true;
+        $filters['unlimit'] = true;
+
+        $data = $this->model->getAll($filters);
+        if(!empty($data)) {
+            $first = current($data);
+            $columns = VSArray::keys($first);
+
+            VSFile::getInstance()->exportUsers($columns,$data);
+        }
+    }
+
+    public function postIndex() {
+        $filters = VSArray::removeEmpty($this->request->post());
+        VSRedirect::to("user&".VSUrl::serialize($filters));
+    }
+
+    public function index() {
+        $filters = $this->request->get();
+        $users = $this->model->getAll($filters);
+        $this->view->make(array(
+            'items' => $users,
+            'exportVars' => VSUrl::serialize(VSArray::removeKeys($filters,array('vs','page')))
+        ));
+    }
 }

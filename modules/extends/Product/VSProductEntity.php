@@ -12,6 +12,8 @@ class VSProductEntity extends VSEntity
 {
     private static $__instance = null;
 
+    private $__tierPrices = array();
+
     private $__userGroupPrices = array();
     /**
      * Store custom attributes and theirs values
@@ -38,6 +40,14 @@ class VSProductEntity extends VSEntity
     private $__relatedProducts = array();
     private $__lowestPrice = 1000000000000;
     private $__highestPrice = 0;
+
+    public function tierPrices() {
+        return $this->__tierPrices;
+    }
+
+    public function addTierPrices($prices = array()) {
+        $this->__tierPrices = $prices;
+    }
 
     public function userGroupPrice() {
         return current($this->__userGroupPrices);
@@ -104,6 +114,10 @@ class VSProductEntity extends VSEntity
         $this->__relatedProducts += $products;
     }
 
+    public function attributes() {
+        return $this->__attributes;
+    }
+    
     public function attribute($key = "")
     {
         if (empty($key) || !isset($this->__attributes[$key])) {

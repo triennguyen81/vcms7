@@ -65,9 +65,13 @@ class VSAdminBackendController extends VSControllerBackend
 
         try {
             // If login successfully
-            $this->model->login($email, $password);
-            $currentURL = VSSession::get('current_url');
-            VSSession::forget('current_url');
+            $admin = $this->model->login($email, $password);
+            if($admin instanceof VSAdminEntity) {
+                // Set the admin language
+                VSSession::set('admin_language_id',$admin->getLanguagesId());
+            }
+            // Redirect to url that session time out
+            $currentURL = VSSessionFlash::get('current_url');
             VSRedirect::to($currentURL);
         } catch (VSException $e) {
             $this->setErrors($e->message());
@@ -318,6 +322,10 @@ class VSAdminBackendController extends VSControllerBackend
                     $this->model->edit($admin->getId(),$data);
                     $msg = sprintf($this->lang->t('admin_edit_success', "Admin %s (#%d) được cập nhật thành công"),
                         $admin->getEmail(), $admin->getId());
+                        $loggedInAdmin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+                        if($admin->getId() == $loggedInAdmin->getId()) {
+                            VSSession::set('admin_language_id',$data['languages_id']);
+                        }
                 }
                 else {
                     $this->model->add($data);

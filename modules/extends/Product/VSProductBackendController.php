@@ -36,6 +36,24 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    public function postTierUpdate() {
+        $id = $this->request->post('id');
+        $type = $this->request->post('type');
+        $value = $this->request->post('value');
+        $result = array('status' => true, 'message' => '');
+
+         try {
+             $modelTierPrice = VSModel::getInstance()->load($this->model,"TierPrice/");
+             $modelTierPrice->updateField($id, $type, $value);
+         }
+         catch(VSException $e) {
+             $result['status'] = false;
+             $result['message'] = $e->message();
+         }
+
+         VSJson::response($result);
+    }
+
     /**
      * Configurable process.
      */
@@ -69,15 +87,6 @@ class VSProductBackendController extends VSControllerBackend
         }
 
         $productImgs = $this->modelFile->getRepresentative('product', array_keys($items));
-        // $optionId = $this->request->post('option_id');
-        // $addType  = $this->request->post('add_type');
-
-        // Add items to saved option
-        // if ($addType == 'edit') {
-        //     $optionItemModel = VSModel::getInstance()->load($this->model, 'Bundle/BundleOptionItem');
-        //     $itemIds         = $optionItemModel->addByProducts($optionId, $items);
-        //     $items           = $optionItemModel->getByIds($itemIds);
-        // }
 
         $this->view->render($template, array(
             'items'       => $items,
@@ -369,16 +378,17 @@ class VSProductBackendController extends VSControllerBackend
     public function index()
     {
         $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
-        $dataFilter = $this->request->get();
+        $filters = $this->request->get();
 
         try {
-            $list = $this->model->getAll($dataFilter);
+            if(!empty($filters['sort'])) $filters['sort'] = array($filters['sort'] => empty($filters['order'])?'asc':$filters['order']);
+            $list = $this->model->getAll($filters);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             $list = array();
         }
 
-        $this->view->renderWithFile('Product/index', array(
+        $this->view->render('Product/index', array(
             'list'       => $list,
             'categories' => $categories,
             'paging'     => $this->model->getPagingElements(),
@@ -516,14 +526,21 @@ class VSProductBackendController extends VSControllerBackend
             $hasWeight = 1;
         }
 
-        $this->__addInitAttribute();
+        // $this->__addInitAttribute();
 
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+        if($rootCategory->size() > 100) {
+            $categories = $this->modelCategory->getChildren($rootCategory->getId());
+        }
+        else {
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        }
 
         $this->view->addNav($this->lang->t('product_create_title', 'Tạo Sản phẩm mới'));
         // $this->view->addGlobal('showFileResponsive', 1);
         $this->view->renderWithFile('Product/form', array(
             'categories'      => $categories,
+            'categorySize' => $rootCategory->size(),
             'productType'     => $productTypeValue,
             'hasWeight'       => $hasWeight,
             'optionInputType' => VSProductOptionInputType::getInstance(),
@@ -585,7 +602,14 @@ class VSProductBackendController extends VSControllerBackend
     public function edit()
     {
         $product    = $this->__checkEditId();
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+
+        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+        if($rootCategory->size() > 100) {
+            $categories = $this->modelCategory->getChildren($rootCategory->getId());
+        }
+        else {
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        }
 
         $this->__editInitAttribute($product);
 
@@ -598,6 +622,7 @@ class VSProductBackendController extends VSControllerBackend
 
         $this->view->renderWithFile('Product/form', array(
             'categories'      => $categories,
+            'categorySize' => $rootCategory->size(),
             'product'         => $product,
             'listFiles'       => $listFiles,
             'relatedFiles'    => $relatedFiles,
@@ -756,7 +781,14 @@ class VSProductBackendController extends VSControllerBackend
 
         $fileIds    = $this->request->post('hd_file_product_ids');
         $files      = $this->modelFile->getByListIds($fileIds);
-        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+
+        $rootCategory = $this->modelCategory->getModuleRootCategory($this->request->vs(0));
+        if($rootCategory->size() > 100) {
+            $categories = $this->modelCategory->getChildren($rootCategory->getId());
+        }
+        else {
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        }
 
         $this->validate->filterRules(array(
             'title'            => 'sanitize_string',
@@ -784,11 +816,9 @@ class VSProductBackendController extends VSControllerBackend
 
         if (empty($errors)) {
             try {
-                // Make clean decimal input number
-                $data['price']         = VSString::cleanNumericInput($data['price']);
-                $data['special_price'] = VSString::cleanNumericInput($data['special_price']);
-                $data['weight']        = isset($data['weight']) ? VSString::cleanNumericInput($data['weight']) : 0;
-                $data['quantity']      = VSString::cleanNumericInput($data['quantity']);
+                // Get back some lost data after validated
+                $data['tier_quantities'] = $this->request->post('tier_quantities');
+                $data['tier_prices'] = $this->request->post('tier_prices');
 
                 // Converting date
                 $data['new_from']     = VSDatetime::parseInputDate($data['new_from']);
@@ -811,10 +841,10 @@ class VSProductBackendController extends VSControllerBackend
 
         if (!empty($errors)) {
             if ($product) {
-                $this->__editInitAttribute();
+                // $this->__editInitAttribute();
                 $this->view->addNav($this->lang->t('product_edit_title', 'Cập nhật sản phẩm'));
             } else {
-                $this->__addInitAttribute();
+                // $this->__addInitAttribute();
                 $this->view->addNav($this->lang->t('product_create_title', 'Tạo sản phẩm mới'));
             }
 
@@ -822,6 +852,7 @@ class VSProductBackendController extends VSControllerBackend
             $this->view->renderWithFile('Product/form', array(
                 'product'    => $this->model->parseEntity($this->request->post()),
                 'categories' => $categories,
+                'categorySize' => $rootCategory->size(),
                 'listFiles'  => $files,
             ));
             return;

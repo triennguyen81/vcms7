@@ -32,6 +32,34 @@ class VSAttributeGroupModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this, 'VSAttributeGroupEntity');
     }
 
+    public function unplug($groupId = 0, $objectType = '', $objectId = 0) {
+        $groupId = intval($groupId);
+        $objectId = intval($objectId);
+
+        if(empty($groupId) || empty($objectType) || empty($objectId)) {
+            throw new VSException(__METHOD__." - Group id, object type or object id is empty");
+        }
+
+        $this->start();
+        $result = $this->massDelete(array(
+            $this->_objectPrefix."group_id" => $groupId,
+            $this->_objectPrefix."object_type" => $objectType,
+            $this->_objectPrefix."object_id" => $objectId
+        ), $this->_tableObject);
+
+        if($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__." - There was an error while unpluging group from object");
+        }
+
+        $modelAttribute = VSModel::getInstance()->load("Attribute");
+        $modelAttribute->removeObject($objectType,$objectId);
+
+        $this->end();
+
+        return true;
+    }
+
     /**
      * Load all groups that an attribute belong to.
      * @param  VSAttributeEntity $attribute - Attribute.

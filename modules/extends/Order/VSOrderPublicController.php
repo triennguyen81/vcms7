@@ -164,14 +164,10 @@ class VSOrderPublicController extends VSControllerPublic
         if (!empty($receiverAddress)) {
             $shipping = $this->model->getShipping($receiverAddress);
             if ($shipping !== false) {
-                if ($cart->total() > VSSetting::s('order_free_shipping_amount', 300000)) {
-                    $shipping->setPrice(0);
-                }
-
                 $cart->applyShipping($shipping);
             }
         }
-
+// ddd($cart->shippingFee());
         return $cart;
     }
     /**
@@ -202,14 +198,17 @@ class VSOrderPublicController extends VSControllerPublic
                 continue;
             }
 
-            $productImgPath = $productImgs[$productId]->getPath();
-            $orderImgName   = time() . '-' . VSString::getLast($productImgPath, DS);
-            $orderImgPath   = self::ORDER_IMG_PATH . $orderImgName;
+            $orderImgName = "";
+            if(isset($productImgs[$productId])) {
+                $productImgPath = $productImgs[$productId]->getPath();
+                $orderImgName   = time() . '-' . VSString::getLast($productImgPath, DS);
+                $orderImgPath   = self::ORDER_IMG_PATH . $orderImgName;
 
-            if (!copy($productImgPath, $orderImgPath)) {
-                VSDebug::logError("Lỗi copy file [$productImg] của sản phẩm [{$item->product()->getName()}] khi lưu đơn hàng.");
-                $this->setErrors($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
-                VSRedirect::to(VSRequest::vs(0));
+                if (!copy($productImgPath, $orderImgPath)) {
+                    VSDebug::logError("Lỗi copy file [$productImg] của sản phẩm [{$item->product()->getName()}] khi lưu đơn hàng.");
+                    $this->setErrors($this->lang->t('order_add_fail', 'Lưu đơn hàng thất bại.'));
+                    VSRedirect::to(VSRequest::vs(0));
+                }
             }
 
             $couponCode = $cart->couponCodeForProductId($productId);
@@ -235,12 +234,13 @@ class VSOrderPublicController extends VSControllerPublic
 
     public function checkLogin()
     {
-        // Check if order require login
+        $user = $this->modelUser->getLoggedIn();
+        // Check if order not require login
         if (empty(VSSetting::s('order_require_login', 1))) {
-            return false;
+            return $user;
         }
 
-        if (!($user = $this->modelUser->getLoggedIn())) {
+        if ($user === false) {
             $this->setErrors($this->lang->t('order_require_login', "Bạn cần phải đăng nhập để hoàn tất quá trình mua hàng"));
             VSSession::set('login_return', 'order');
             VSRedirect::to('user/login');
@@ -391,9 +391,12 @@ class VSOrderPublicController extends VSControllerPublic
             }
 
             // Calculate coin value with promotion
-            $modelPromotion = VSModel::getInstance()->load("Promotion");
-            $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
-            $promotion      = current($promotions);
+            if(VSModule::checkInstall('Promotion')) {
+                $modelPromotion = VSModel::getInstance()->load("Promotion");
+                $promotions     = $modelPromotion->getActiveCoinPromotionsByTime(VSDatetime::create()->toDateTimeString());
+                $promotion      = current($promotions);
+            }
+
             // Default value
             $coinToValue = VSSetting::s('coin_to_value', 5);
             if (!empty($promotion)) {
@@ -511,9 +514,11 @@ class VSOrderPublicController extends VSControllerPublic
                 if ($user instanceof VSUserEntity) {
                     $order = $this->model->getItem($orderId);
                     // Adding promotion logs
-                    $modelPromotion           = VSModel::getInstance()->load("Promotion");
-                    $modelPromotionCouponCode = VSModel::getInstance()->load($modelPromotion, "CouponCode/");
-                    $modelPromotionCouponCode->log($user, $order, $cart);
+                    if(VSModule::checkInstall('Promotion')) {
+                        $modelPromotion           = VSModel::getInstance()->load("Promotion");
+                        $modelPromotionCouponCode = VSModel::getInstance()->load($modelPromotion, "CouponCode/");
+                        $modelPromotionCouponCode->log($user, $order, $cart);
+                    }
                 }
 
                 if (!empty($coinUsing)) {
@@ -646,16 +651,17 @@ class VSOrderPublicController extends VSControllerPublic
                 // Get last area
                 $lastArea = $this->__getLastArea($order->getReceiverAddress());
 
-                $areaEmail = VSSetting::s('order_default_area_email', 'hcm@sapa.com.vn');
+                $areaEmail = VSSetting::s('order_default_area_email', 'tuananh@vietsol.net');
                 if ($lastArea instanceof VSCategoryEntity) {
                     // Send mail with specific area
-                    $areaEmail = VSSetting::s('order_area_email_' . $lastArea->getId(), 'hcm@sapa.com.vn');
+                    $areaEmail = VSSetting::s('order_area_email_' . $lastArea->getId(), 'tuananh@vietsol.net');
                 }
 
                 $mail->setTo($areaEmail, 'Sapa Kitchen');
             }
 
-            $mail->setSubject(VSSetting::s('order_email_title', 'Thông tin đặt hàng'));
+            $subject = VSSetting::s('order_email_title', 'Thông tin đặt hàng').": ".$order->getCode();
+            $mail->setSubject($subject);
             $mail->setMessage($message);
             $mail->send();
 

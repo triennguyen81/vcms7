@@ -1,13 +1,16 @@
 {% extends 'layout.tpl' %}
 {% block header %}{{ LANG.t('user_index_header', "Quản lý thành viên") }} {% endblock %}
 {% block body %}
-
+{% include 'User/filter.tpl' %}
 <div class="col-md-12">
     <form id="form_multi_update_users" action="{{ MODULE_URL }}MultiUpdate" method="post">
         <div class="box box-info">
             <div class="box-header with-border">
                 <h3 class="box-title">{{ LANG.t('user_title',"Danh sách thành viên") }}</h3>
                 <div class="box-tools pull-right">
+                    <a class="btn btn-info" href="{{ MODULE_URL }}export&{{ exportVars }}">
+                        <i class="fa fa-download"></i>
+                    </a>
                     <a class="btn btn-info" href="{{ MODULE_URL }}add" title="{% lang user_add = 'Thêm mới' %}">
                         <i class="fa fa-plus" aria-hidden="true"></i>
                     </a>
@@ -44,18 +47,18 @@
                             </td>
                             <td>{{ item.getId }}</td>
                             <td>
-                                <a id="users_lastname" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getLastName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                <a data-name="lastname" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getLastName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                     {{ item.getLastName }}
                                 </a>
                             </td>
                             <td>
-                                <a id="users_firstname" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getFirstName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                <a data-name="firstname" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getFirstName }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                     {{ item.getFirstName }}
                                 </a>
                             </td>
                             <td>{{ item.getEmail }}</td>
                             <td>
-                                <a id="users_phone" class="editableText" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getPhone }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
+                                <a data-name="phone" class="editable-text" data-type="text" data-pk="{{ item.getId }}" data-value="{{ item.getPhone }}" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);">
                                     {{ item.getPhone }}
                                 </a>
                             </td>

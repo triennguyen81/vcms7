@@ -7,7 +7,7 @@
  * @author Nguyen Nguyen Dinh
  * @author Binh Dang Quang
  * @copyright 2004-2016 VCMS Group
- * @version 1.1
+ * @version 1.2
  */
 
 class VSProductInstall extends VSInstaller implements VSInstallerInterface
@@ -159,6 +159,10 @@ class VSProductInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('price')->setDecimal()->unsigned()->addComment("Giá bán")
                 ->addIndex(array('product_id','user_group_id'))
                 ->addForeignKey('product_id','id','products')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+            ->addTable('product_tier_prices')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('product_id')->setInt(11)->unsigned()->addComment("Id sản phẩm")
+                ->addColumn('quantity')->setInt(11)->unsigned()->notNull()->defaultValue(0)->addComment("Số lượng áp dụng")
+                ->addColumn('price')->setDecimal()->unsigned()->notNull()->defaultValue(0)->addComment("Giá áp dụng")
         ;
         parent::_init();
     }

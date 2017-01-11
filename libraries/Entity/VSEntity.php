@@ -93,6 +93,14 @@ class VSEntity
     }
 
     /**
+     * Retrieve all parents of entity.
+     * @return array
+     */
+    public function parents() {
+        return $this->_parents;
+    }
+
+    /**
      * Add an object as parent of this entity.
      * @param  VSEntity $parent - Object to add as parent.
      */

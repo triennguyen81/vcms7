@@ -18,7 +18,7 @@
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang attribute_group_list = 'Danh sách nhóm thuộc tính' %}</h3>
             <div class="pull-right">
-                <a href="{{ MODULE_URL }}addgroup" class="btn btn-primary" title="{% lang attribute_group_add = 'Thêm nhóm thuộc tính' %}">
+                <a href="{{ MODULE_URL }}creategroup" class="btn btn-primary" title="{% lang attribute_group_add = 'Thêm nhóm thuộc tính' %}">
                     <i class="fa fa-plus"></i> {% lang attribute_group_add = 'Thêm nhóm thuộc tính' %}
                 </a>
             </div>
@@ -28,7 +28,7 @@
         <div class="box-body">
             {% for group in groups %}
             <div class="col-md-3 group-item">
-                <label><a id="attribute_groups_title" data-pk="{{ group.getId }}" data-value="{{ group.getTitle }}" data-type="text" data-url="{{ MODULE_URL }}updateField" href="javascript:void(0);" class="editableText">{{ group.getTitle }}</a></label>
+                <label><a data-name="title" data-pk="{{ group.getId }}" data-value="{{ group.getTitle }}" data-type="text" data-url="{{ MODULE_URL }}updateGroupField" href="javascript:void(0);" class="editable-text">{{ group.getTitle }}</a></label>
                 <div class="pull-right">
                     <a href="{{ MODULE_URL }}editgroup/{{ group.getId }}" type="button" class="btn btn-xs btn-info"><i class="fa fa-edit"></i></a>
                     <a href="#" title="{% lang noedit attribute_group_delete_btn = "Xoá nhóm thuộc tính này" %}" data-objact="deletegroup" data-objname="{{ group.getTitle }}" data-objid="{{ group.getId }}" data-toggle="modal" data-target="#modal-confirm" class="btn btn-xs btn-danger"><i class="fa fa-trash"></i></a>

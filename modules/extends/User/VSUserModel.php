@@ -110,88 +110,143 @@ class VSUserModel extends VSModelBackend
 
     public function getAll($filters = array())
     {
-        $sql = "SELECT u.* FROM " . $this->_tableName . " u ";
         /**
          * Build condition
          */
         $condition   = array();
         // First name and last name
-        if(isset($filters['search']) && !empty($filters['search'])) {
+        if(!empty($filters['search'])) {
             $condition[] = "MATCH(u.".$this->_fieldPrefix."first_name,u.".$this->_fieldPrefix."last_name) ".
                 "AGAINST(".$this->doQuote($filters['search'])." IN NATURAL LANGUAGE MODE)";
         }
+        // Address fulltext search
+        if(!empty($filters['address'])) {
+            $condition[] = "MATCH(u.".$this->_fieldPrefix."address) ".
+                "AGAINST(".$this->doQuote($filters['address'])." IN NATURAL LANGUAGE MODE)";
+        }
+        // Other info
+        if(!empty($filters['email'])) {
+            $condition[] = "u.".$this->_fieldPrefix."email=".$this->doQuote($filters['email']);
+        }
+        if(!empty($filters['phone'])) {
+            $condition[] = "u.".$this->_fieldPrefix."phone=".$this->doQuote($filters['phone']);
+        }
+        if(!empty($filters['gender'])) {
+            $condition[] = "u.".$this->_fieldPrefix."gender=".$this->doQuote($filters['gender']);
+        }
         // Ignore ids
-        if (isset($filters['ignore_ids']) && !empty($filters['ignore_ids'])) {
+        if (!empty($filters['ignore_ids'])) {
             $condition[] = "u." . $this->_primaryKey . " NOT IN(" . VSString::implode(",", $filters['ignore_ids']) . ")";
         }
         // From date filter
-        if(isset($filters['from_day']) && !empty($filters['from_day'])
-        && isset($filters['from_month']) && !empty($filters['from_month'])) {
-            $fromBirthday = VSDatetime::createFromFormat("d/m",$filters['from_day']."/".$filters['from_month']);
-            $condition[] = "DATE_FORMAT(".$this->_fieldPrefix."birthday,'%m-%d')>=".$this->doQuote($fromBirthday->format("m-d"));
-        }
-        elseif(isset($filters['from_day']) && !empty($filters['from_day'])) {
-            $fromBirthday = VSDatetime::createFromFormat("d",$filters['from_day']);
-            $condition[] = "DATE_FORMAT(".$this->_fieldPrefix."birthday,'%d')>=".$this->doQuote($fromBirthday->format("d"));
-        }
-        elseif(isset($filters['from_month']) && !empty($filters['from_month'])) {
-            $fromBirthday = VSDatetime::createFromFormat("m",$filters['from_month']);
-            $condition[] = "DATE_FORMAT(".$this->_fieldPrefix."birthday,'%m')>=".$this->doQuote($fromBirthday->format("m"));
-        }
+        $this->__buildTimeCondition($condition,$filters,array(
+            'prefix' => "from",
+            'field' => "u.".$this->_fieldPrefix.'birthday',
+            'operator' => ">="
+        ));
+
         // To date filter
-        if(isset($filters['to_day']) && !empty($filters['to_day'])
-        && isset($filters['to_month']) && !empty($filters['to_month'])) {
-            $toBirthday = VSDatetime::createFromFormat("d/m",$filters['to_day']."/".$filters['to_month']);
-            $condition[] = "DATE_FORMAT(".$this->_fieldPrefix."birthday,'%m-%d')<=".$this->doQuote($toBirthday->format("m-d"));
-        }
-        elseif(isset($filters['to_day']) && !empty($filters['to_day'])) {
-            $toBirthday = VSDatetime::createFromFormat("d",$filters['to_day']);
-            $condition[] = "DATE_FORMAT(".$this->_fieldPrefix."birthday,'%d')<=".$this->doQuote($toBirthday->format("d"));
-        }
-        elseif(isset($filters['to_month']) && !empty($filters['to_month'])) {
-            $toBirthday = VSDatetime::createFromFormat("m",$filters['to_month']);
-            $condition[] = "DATE_FORMAT(".$this->_fieldPrefix."birthday,'%m')<=".$this->doQuote($toBirthday->format("m"));
-        }
+        $this->__buildTimeCondition($condition, $filters, array(
+            'prefix' => 'to',
+            'field' => "u.".$this->_fieldPrefix.'birthday',
+            'operator' => "<="
+        ));
+
         // Order filters
         $orderTable = TABLE_PREFIX."orders";
         $orderPrefix = "orders_";
+        // Join flag
+        $needOrderJoin = empty($filters['all'])?false:true;
         // Order from
-        $needOrderJoin = false;
-        if(isset($filters['order_time_from']) && !empty($filters['order_time_from'])) {
-            $condition[] = "ot.order_time>=".$filters['order_time_from'];
+        if(!empty($filters['order_time_from'])) {
+            $condition[] = "ot.order_time>=".intval($filters['order_time_from']);
             $needOrderJoin = true;
         }
-        // Order from
-        if(isset($filters['order_time_to']) && !empty($filters['order_time_to'])) {
-            if($filters['order_time_to'] > intval($filters['order_time_from'])) {
-                $condition[] = "ot.order_time<=".$filters['order_time_to'];
-            }
-            // Order time to less than from, then ignore this condition
+        // Order to
+        if(!empty($filters['order_time_to'])
+        && intval($filters['order_time_to']) > intval($filters['order_time_from'])) {
+            $condition[] = "ot.order_time<=".intval($filters['order_time_to']);
             $needOrderJoin = true;
         }
         // Paid from
-        if(isset($filters['paid_from']) && !empty($filters['paid_from'])) {
-            $condition[] = "ot.paid>=".$filters['paid_from'];
+        if(!empty($filters['paid_from'])) {
+            $condition[] = "ot.total_pad>=".intval($filters['paid_from']);
             $needOrderJoin = true;
         }
         // Paid to
-        if(isset($filters['paid_to']) && !empty($filters['paid_to'])) {
-            if($filters['paid_to'] > intval($filters['paid_from'])) {
-                $condition[] = "ot.paid<=".$filters['paid_to'];
-            }
-            // Order time to less than from, then ignore this condition
+        if(!empty($filters['paid_to'])
+        && intval($filters['paid_to']) > intval($filters['paid_from'])) {
+            $condition[] = "ot.total_pad<=".intval($filters['paid_to']);
             $needOrderJoin = true;
         }
-        // Paid to
-        if(isset($filters['order_within_month']) && !empty($filters['order_within_month'])) {
-            $condition[] = "ot.".$orderPrefix."created_at>=(NOW() - INTERVAL ".$filters['order_within_month']." MONTH)";
-            $needOrderJoin = true;
-        }
+
         // Join orders table sql
         $joinSql = "";
         if($needOrderJoin) {
-            $joinSql .= "LEFT JOIN (SELECT ".$orderPrefix."user_id,COUNT(".$orderPrefix."user_id) AS order_time,SUM(".$orderPrefix."total) AS paid FROM ".$orderTable." GROUP BY ".$orderPrefix."user_id) ot ".
+            $joinSql .= " LEFT JOIN (SELECT ".$orderPrefix."user_id,COUNT(".$orderPrefix."user_id) AS order_time,SUM(".$orderPrefix."total) AS total_paid FROM ".$orderTable." GROUP BY ".$orderPrefix."user_id) ot ".
                 "ON ot.".$orderPrefix."user_id=u.".$this->_primaryKey;
+        }
+
+        // Coin join
+        $coinTable = TABLE_PREFIX."coins";
+        $coinPrefix = "coins_";
+        $needCoinJoin = empty($filters['all'])?false:true;
+        if(!empty($filters['current_coin_from'])) {
+            $condition[] = "c.".$coinPrefix."amount>=".intval($filters['current_coin_from']);
+            $needCoinJoin = true;
+        }
+        if(!empty($filters['current_coin_to'])
+        && intval($filters['current_coin_from']) < intval($filters['current_coin_to'])) {
+            $condition[] = "c.".$coinPrefix."amount<=".intval($filters['current_coin_to']);
+            $needCoinJoin = false;
+        }
+        if($needCoinJoin) {
+            $joinSql .= " LEFT JOIN ".$coinTable." c ".
+                "ON c.".$coinPrefix."user_id=u.".$this->_primaryKey;
+        }
+
+        // Coin logs join
+        $coinLogTable = TABLE_PREFIX."coin_logs";
+        $coinLogPrefix = "coin_logs_";
+        $needCoinLogJoin = empty($filters['all'])?false:true;
+        if(!empty($filters['coin_earned_from'])) {
+            $condition[] = "cl.".$coinLogPrefix."coin_earned>=".intval($filters['coin_earned_from']);
+            $needCoinLogJoin = true;
+        }
+        if(!empty($filters['coin_earned_to'])
+        && intval($filters['coin_earned_from']) < intval($filters['coin_earned_to'])) {
+            $condition[] = "cl.".$coinLogPrefix."coin_earned<=".intval($filters['coin_earned_to']);
+            $needCoinLogJoin = true;
+        }
+        if($needCoinLogJoin) {
+            $joinSql .= " LEFT JOIN (SELECT ".$coinLogPrefix."user_id,SUM(".$coinLogPrefix."income) AS coin_earned FROM ".$coinLogTable." GROUP BY ".$coinLogPrefix."user_id) as cl ".
+                "ON cl.".$coinLogPrefix."user_id=u.".$this->_primaryKey;
+        }
+
+        // Time range
+        $alias = "";
+        if($needOrderJoin) {
+            $alias = "ot.";
+        }
+        elseif($needCoinLogJoin) {
+            $alias = "cl.";
+        }
+
+        if(!empty($filters['within_month'])) {
+            $condition[] = $alias.$orderPrefix."created_at>=(NOW() - INTERVAL ".$filters['within_month']." MONTH)";
+        }
+        else {
+            if(!empty($filters['date_from'])) {
+                $dateFrom = VSDatetime::createFromFormat('d/m/Y',$filters['date_from']);
+                $condition[] = $alias.$orderPrefix."created_at>=".$this->doQuote($dateFrom->format('Y-m-d H:i:s'));
+            } else $dateFrom = VSDatetime::create();
+
+            if(!empty($filters['date_to'])) {
+                $dateTo = VSDatetime::createFromFormat('d/m/Y',$filters['date_to']);
+                if($dateFrom->isEarlier($dateTo)) {
+                    $condition[] = $alias.$orderPrefix."created_at<=".$this->doQuote($dateTo->format('Y-m-d H:i:s'));
+                }
+            }
         }
 
         // Sorting
@@ -215,18 +270,51 @@ class VSUserModel extends VSModelBackend
             $where = " WHERE " . VSString::implode(" AND ", $condition);
         }
 
-        $sql .= $joinSql.$where. " ORDER BY " . $order;
-        // echo $sql;exit();
-        if (empty($filters['limit'])) {
-            $pageSize = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
-        } else {
-            $pageSize = $filters['limit'];
+        $select = "u.*";
+        if(!empty($filters['all'])) {
+            $select .= ",ot.*,cl.*";
         }
 
-        $data     = $this->getPagingByCustomSQL($sql, $pageSize);
-        $users = $this->parseEntities($data);
+        $sql = "SELECT ".$select." FROM " . $this->_tableName . " u ";
+        $sql .= $joinSql.$where. " ORDER BY " . $order;
 
-        return $users;
+        if(empty($filters['unlimit'])) {
+            if (empty($filters['limit'])) {
+                $pageSize = VSSetting::s(VSRequest::vs(0) . '_admin_default_pagesize', 15);
+            } else {
+                $pageSize = $filters['limit'];
+            }
+
+            $data     = $this->getPagingByCustomSQL($sql, $pageSize);
+            $users = $this->parseEntities($data);
+
+            return $users;
+        }
+
+        $data = $this->query($sql);
+        return $data;
+    }
+
+    private function __buildTimeCondition(&$condition,$filters,$rules=array()) {
+        if(empty($filters) || empty($rules)) return;
+
+        $dateArray = array('d' => 'day','m' => 'month','Y' => 'year');
+        $format = array();
+        $mysqlFormat = array();
+        $value = array();
+        foreach($dateArray as $fm => $type) {
+            $key = $rules['prefix'].'_'.$type;
+            if(!isset($filters[$key]) || empty($filters[$key])) continue;
+            $format[] = $fm;
+            $mysqlFormat[] = $fm;
+            $value[] = $filters[$key];
+        }
+
+        if(empty($format) || empty($value)) return;
+
+        $mysqlFormat = array_reverse($mysqlFormat);
+        $date = VSDatetime::createFromFormat(VSString::implode("/",$format),VSString::implode("/",$value));
+        $condition[] = "DATE_FORMAT(".$rules['field'].",".$this->doQuote(VSString::implode("-",$mysqlFormat,"%%%s")).")".$rules['operator'].$this->doQuote($date->format(VSString::implode("-",$mysqlFormat)));
     }
 
     public function checkExistEmail($email = '', $except = '')
@@ -317,7 +405,6 @@ class VSUserModel extends VSModelBackend
         try {
             return $this->getItem($userId);
         } catch (VSException $e) {
-            VSDebug::logError('Get user logined error: ' . $e->message());
             VSSession::forget($this->_primaryKey);
             return false;
         }

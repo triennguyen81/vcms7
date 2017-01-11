@@ -1,6 +1,11 @@
 <?php
 /**
  * Class VSBinaryTreeEntity
+ * @category Library
+ * @package BinaryTree
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
  */
 
 class VSBinaryTreeEntity extends VSEntity
@@ -23,6 +28,10 @@ class VSBinaryTreeEntity extends VSEntity
 
     public function __construct()
     {
+    }
+
+    public function size() {
+        return ($this->getRight() - $this->getLeft() + 1) / 2;
     }
 
     public function hasChildren() {

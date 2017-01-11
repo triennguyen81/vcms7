@@ -3,3 +3,6 @@ Allow: /
 Disallow: /*/search*
 Disallow: /product/filter*
 Disallow: /favorite*
+Disallow: /cart*
+Disallow: /order*
+Disallow: /user*

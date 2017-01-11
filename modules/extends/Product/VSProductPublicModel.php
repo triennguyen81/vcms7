@@ -314,7 +314,7 @@ class VSProductPublicModel extends VSModelPublic
          * Build condition
          */
         $condition   = array();
-        $condition[] = "p." . $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) .
+        $condition[] = "p." . $this->_fieldPrefix . "lang=" . $this->doQuote( VSLanguagePublic::getInstance()->getLanguage()->getCode()) .
         " AND p." . $this->_fieldPrefix . "status=1";
 
         // Sku & title search
@@ -385,6 +385,12 @@ class VSProductPublicModel extends VSModelPublic
             "AND (p." . $this->_fieldPrefix . "special_to='00-00-0000 00:00:00' " .
             "OR p." . $this->_fieldPrefix . "special_to > NOW())";
             unset($filters['special_price']);
+        }
+        // Discount range
+        if(!empty($filters['discount_range'])) {
+            $condition[] = "(100-p." . $this->_fieldPrefix . "special_price/p.".$this->_fieldPrefix."price*100)>=" .$filters['discount_range'][0].
+            " AND (100-p." . $this->_fieldPrefix . "special_price/p.".$this->_fieldPrefix."price*100)<=" .$filters['discount_range'][1];
+            unset($filters['discount_range']);
         }
 
         // No special price

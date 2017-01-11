@@ -214,7 +214,7 @@ class VSMenuModel extends VSMenu
      */
     public function edit($id = 0, $data = array())
     {
-        $item = clone $this->_entity->init($data);
+        $item = clone $this->_entity->init($data,$this->_fieldPrefix);
 
         try
         {

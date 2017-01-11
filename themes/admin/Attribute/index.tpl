@@ -68,8 +68,8 @@
                         </td>
                         {% endperm %}
                         <td>{{ row.getId }}</td>
-                        <td><a title="{{ row.getIntro }}" href="#" id="attributes_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField">{{ row.getTitle }}</a></td>
-                        <td><a title="{{ row.getIntro }}" href="#" id="attributes_public_title" class="editableText" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getPublicTitle }}" data-url="{{ MODULE_URL }}updateField">{{ row.getPublicTitle }}</a></td>
+                        <td><a title="{{ row.getIntro }}" href="#" data-name="title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getTitle }}" data-url="{{ MODULE_URL }}updateField">{{ row.getTitle }}</a></td>
+                        <td><a title="{{ row.getIntro }}" href="#" data-name="public_title" class="editable-text" data-type="text" data-pk="{{ row.getId }}" data-value="{{ row.getPublicTitle }}" data-url="{{ MODULE_URL }}updateField">{{ row.getPublicTitle }}</a></td>
                         {% if SETTING.s('attribute_show_image', 0) %}
                             <td>
                                 {% if listFiles[key].getImageUrl %}

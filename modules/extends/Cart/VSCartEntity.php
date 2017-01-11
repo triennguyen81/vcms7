@@ -48,9 +48,18 @@ class VSCartEntity {
     }
 
     public function shippingFee() {
+        // Unidentify shipping fee
         if(empty($this->__shipping)) return -1;
+        // Free shipping
+        if($this->total() >= VSSetting::s('order_free_shipping_amount', 300000)) return 0;
+        $fee = $this->__shipping->sellPrice();
+        foreach($this->__shipping->tierPrices() as $price) {
+            if($this->total() >= $price->getQuantity()) {
+                $fee = $price->getPrice();
+            }
+        }
 
-        return $this->__shipping->sellPrice();
+        return $fee;
     }
 
     public function shipping() {

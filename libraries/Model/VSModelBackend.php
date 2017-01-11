@@ -87,10 +87,12 @@ class VSModelBackend extends VSModel
         // Processing categories
         if ($this->_entity->isMultipleParents() && isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
             try {
-                $categoryModel = VSModel::getInstance()->load('Category');
+                $modelCategory = VSModel::getInstance()->load('Category');
+                $modelCategoryObject = VSModel::getInstance()->load($modelCategory,"Object");
+
                 $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
                 $this->_entity->addParentIds($categoryIds);
-                $categoryModel->addCategories($this, $itemId, $categoryIds);
+                $modelCategoryObject->addToItems($this, $itemId, $categoryIds);
             } catch (VSException $e) {
                 $this->back();
                 throw $e;
@@ -169,21 +171,6 @@ class VSModelBackend extends VSModel
         if ($result === false) {
             $this->back();
             throw new VSException("Có lỗi xảy ra trong quá trình cập nhật đối tượng", 'global_update_item_error');
-        }
-
-        // Processing categories
-        if ($this->_entity->isMultipleParents()
-        && !empty($data[$this->_fieldPrefix . 'categories'])) {
-            try {
-                $categoryModel = VSModel::getInstance()->load('Category');
-                $categoryIds   = $data[$this->_fieldPrefix . 'categories'];
-
-                $this->_entity->addParentIds($categoryIds);
-                $categoryModel->addCategories($this, $itemId, $categoryIds);
-            } catch (VSException $e) {
-                $this->back();
-                throw $e;
-            }
         }
 
         // Save attribute

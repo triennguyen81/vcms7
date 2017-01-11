@@ -191,19 +191,19 @@
                             </td>
                         {% endif %}
                         <td>
-                            <input type="text" class="form-control item-autosave" data-field="attribute_items_title" data-id="{{ row.getId }}" value="{{ row.getTitle }}" />
+                            <input type="text" class="form-control item-autosave" data-field="title" data-id="{{ row.getId }}" value="{{ row.getTitle }}" />
                         </td>
                         {% if listType[attribute.getType] in ['color', 'image'] %}
                             <td>
                                 {% if listType[attribute.getType] == 'color' %}
                                     <p class="input-group attribute-colorpicker">
-                                        <input type="text" class="form-control attribute_color item-autosave" data-field="attribute_items_value" data-id="{{ row.getId }}" value="{{ row.getValue }}">
+                                        <input type="text" class="form-control attribute_color item-autosave" data-field="value" data-id="{{ row.getId }}" value="{{ row.getValue }}">
                                         <span class="input-group-addon"><i></i></span>
                                     </p><!-- .input-group -->
                                 {% endif %}
                                 {% if listType[attribute.getType] == 'image' %}
                                     <div class="input-group">
-                                        <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control item-autosave" data-field="attribute_items_value" data-id="{{ row.getId }}">
+                                        <input id="attr_item_{{ row.getId }}" type="text" value="{{ row.getValue }}" class="form-control item-autosave" data-field="value" data-id="{{ row.getId }}">
                                         <span class="input-group-btn">
                                             <a href="{{ REQUEST.r }}file/index/&call-from=attribute&type=image&setting=attr_item_{{ row.getId }}&limit=1" class="btn btn-default" data-popup="vsbox" data-type="iframe" data-title="{% lang noedit file_list = 'Danh sách file' %}" title="{% lang noedit file_list = 'Danh sách file' %}">
                                                 <i class="fa fa-file"></i>
@@ -214,7 +214,7 @@
                             </td>
                         {% endif %}
                         <td>
-                            <input type="text" class="form-control item-autosave" data-field="attribute_items_order" data-id="{{ row.getId }}" value="{{ row.getOrder }}" />
+                            <input type="text" class="form-control item-autosave" data-field="order" data-id="{{ row.getId }}" value="{{ row.getOrder }}" />
                         </td>
                         <td>
                             <button class="btn btn-danger ajax_remove_item" data-item-id="{{ row.getId }}" type="button">

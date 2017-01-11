@@ -284,14 +284,23 @@ class VSUserPublicController extends VSControllerPublic
      */
     public function login()
     {
+        // Login return URL
+        $loginReturnURL = VSSession::get('login_return');
         // If user already login, redirect to user control panel
         $user = $this->model->getLoggedIn();
         if($user instanceof VSUserEntity) {
-            VSRedirect::to('user');
+            if(empty($loginReturnURL)) VSRedirect::to('user');
+            else VSRedirect::to($loginReturnURL);
         }
 
-        // Login return URL
-        $loginReturnURL = VSSession::get('login_return');
+        if(VSSetting::s('user_use_modal_login',1)) {
+            if(!empty($loginReturnURL)) {
+                VSSessionFlash::set('login_return',$loginReturnURL);
+                VSSessionFlash::set('login_error_messages', array($this->lang->t('user_must_login',"Bạn phải đăng nhập để thực hiện chức năng yêu cầu")));
+            }
+            VSSessionFlash::set('force_login',true);
+            VSRedirect::to('');
+        }
 
         // Make captcha, just in case login form combined with register
         $captcha = VSCaptcha::getInstance()->create();
@@ -330,6 +339,22 @@ class VSUserPublicController extends VSControllerPublic
             $postData['birthday'] = "{$postData['year']}-{$postData['month']}-{$postData['day']}";
         }
 
+        // Custom validation
+        if(isset($postData['day'])
+        && (intval($postData['day']) < 1 || intval($postData['day']) > 31)) {
+            $errors[] = $this->lang->t('user_register_invalid_day',"Ngày bạn nhập vào không hợp lệ");
+        }
+        if(isset($postData['month'])
+        && (intval($postData['month']) < 1 || intval($postData['month']) > 12)) {
+            $errors[] = $this->lang->t('user_register_invalid_month',"Tháng bạn nhập vào không hợp lệ");
+        }
+        if(isset($postData['year'])) {
+            $currentYear = intval(date('Y'));
+            if(intval($postData['year']) < ($currentYear-100) || intval($postData['year']) > ($currentYear-13)) {
+                $errors[] = $this->lang->t('user_register_day_error',"Năm bạn nhập vào không hợp lệ");
+            }
+        }
+
         // Set to female
         if ($postData['gender'] != 1) {
             $postData['gender'] = 2;
@@ -362,7 +387,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         $postData = $this->validate->run($postData, $valid);
-        $errors   = $this->validate->getErrors($this);
+        $errors   = VSArray::merge($errors,$this->validate->getErrors($this));
 
         if (!VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
@@ -391,6 +416,7 @@ class VSUserPublicController extends VSControllerPublic
                 }
             }
         }
+
         if (!empty($errors)) {
             $this->setErrors($errors);
             VSSessionFlash::set('register_data', $this->request->post());
@@ -592,7 +618,7 @@ class VSUserPublicController extends VSControllerPublic
         //     $postData['year']  = $birth[2];
         // }
         if (!empty($postData['day']) && !empty($postData['month']) && !empty($postData['year'])) {
-            
+
             if ($postData['day'] < 10) {
                 $postData['day'] = "0{$postData['day']}";
             }
@@ -677,7 +703,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         $this->setMessage($this->lang->t('user_update_account_success', 'Cập nhật thông tin tài khoản thành công.'), $this->lang->t('global_congratulation', 'Xin chúc mừng!'));
-        VSRedirect::to(VSRequest::referrer());
+        VSRedirect::to(VSRequest::vs(0) . SLASH . VSRequest::vs(1));
     }
 
     public function account()
@@ -707,7 +733,7 @@ class VSUserPublicController extends VSControllerPublic
         ));
     }
 
-    
+
 
     public function object()
     {
@@ -772,7 +798,14 @@ class VSUserPublicController extends VSControllerPublic
 
     public function logout()
     {
+        $to = $this->request->get('to');
         $this->model->removeLoggedIn();
-        VSRedirect::to('/');
+
+        if(!empty($to)) {
+            if($to == 'home') VSRedirect::to('');
+            VSRedirect::to($to);
+        }
+
+        VSRedirect::to(VSRequest::referrer());
     }
 }
