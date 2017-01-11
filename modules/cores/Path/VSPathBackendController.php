@@ -277,7 +277,7 @@ class VSPathBackendController extends VSControllerBackend
             VSRedirect::to('path');
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->make(array(
+            $this->view->render('Path/index',array(
                 'data'        => $this->model->parseEntity($data),
                 'list'        => $list,
                 'edit'        => true,
