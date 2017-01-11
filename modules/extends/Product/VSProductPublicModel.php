@@ -464,7 +464,7 @@ class VSProductPublicModel extends VSModelPublic
                 }
 
                 // Get attribute id
-                if (!$attributeId = VSString::has($attr, "attribute_")) {
+                if (!$attributeId = VSString::removeFirst($attr, "_")) {
                     // Using key
                     if ($attribute = $modelAttribute->getByKey($attr)) {
                         $attributeId = $attribute->getId();
