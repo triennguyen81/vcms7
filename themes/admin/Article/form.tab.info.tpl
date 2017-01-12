@@ -106,7 +106,7 @@
                 <div class="row">
                     <div class="form-group col-md-6">
                         <label>{% lang article_order = "Thứ tự" %}</label>
-                        <input id="order" type="text" name="order" class="form-control" />
+                        <input type="number" name="order" class="form-control" />
                     </div>
                 </div>
             {% endif %}
