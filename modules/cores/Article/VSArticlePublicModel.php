@@ -39,12 +39,11 @@ class VSArticlePublicModel extends VSModelPublic
         $sql = "SELECT a.*,o." . $this->_objectPrefix . "object_id AS id FROM " . $this->_tableName . " a" .
         " LEFT JOIN " . $this->_tableObject . " o" .
         " ON a." . $this->_primaryKey . "=o." . $this->_objectPrefix . "article_id" .
-        " WHERE a.".$this->_fieldPrefix."status=1 AND o." . $this->_objectPrefix . "object_type=" . $this->doQuote($moduleName) .
+        " WHERE a.".$this->_fieldPrefix."status>0 AND o." . $this->_objectPrefix . "object_type=" . $this->doQuote($moduleName) .
         " AND o." . $this->_objectPrefix . "object_id IN(" . VSString::implode(",", VSArray::keys($objects)) . ")" .
         " ORDER BY a." . $this->_fieldPrefix . "published_at DESC," . $this->_primaryKey . " DESC";
 
         $data = $this->query($sql);
-
         foreach ($data as $row) {
             $article = clone $this->_entity->init($row);
             $objects[$row['id']]->addArticle($article);

@@ -45,7 +45,7 @@ class VSProductEntity extends VSEntity
     private $__highestPrice = 0;
 
     public function addArticle(VSArticleEntity $article) {
-        $this->__articles[$article->getId] = $article;
+        $this->__articles[$article->getId()] = $article;
     }
 
     public function articles() {
