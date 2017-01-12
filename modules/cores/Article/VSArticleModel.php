@@ -128,6 +128,11 @@ class VSArticleModel extends VSModelBackend
             $modelProduct->addToObject('Article',$itemId,$data['product_ids']);
         }
 
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)
+        && !empty($data['article_ids'])) {
+            $this->addToObject('Article',$itemId,$data['article_ids']);
+        }
+
         $this->end();
 
         return true;
@@ -284,6 +289,11 @@ class VSArticleModel extends VSModelBackend
         && !empty($data['product_ids'])) {
             $modelProduct = VSModel::getInstance()->load("Product");
             $modelProduct->addToObject('Article',$itemId,$data['product_ids']);
+        }
+
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)
+        && !empty($data['article_ids'])) {
+            $this->addToObject('Article',$itemId,$data['article_ids']);
         }
 
         $this->end();
@@ -606,24 +616,27 @@ class VSArticleModel extends VSModelBackend
      */
     public function getItem($itemId = 0, $reload = false)
     {
-        // Add data extension
-        if ($article = parent::getItem($itemId, $reload)) {
-            $result = $this->get(
-                array(),
-                array($this->_dataFieldPrefix . 'articles_id' => $article->getId()),
-                '', $this->_dataTableName
-            );
+        $article = parent::getItem($itemId, $reload);
+        $result = $this->get(
+            array(),
+            array($this->_dataFieldPrefix . 'articles_id' => $article->getId()),
+            '', $this->_dataTableName
+        );
 
-            foreach ($result as $v) {
-                $article->addData($v[$this->_dataFieldPrefix . 'key'], $v[$this->_dataFieldPrefix . 'value']);
-            }
+        foreach ($result as $v) {
+            $article->addData($v[$this->_dataFieldPrefix . 'key'], $v[$this->_dataFieldPrefix . 'value']);
+        }
 
-            if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0)
-            && VSModule::checkInstall("Product")) {
-                $modelProduct = VSModel::getInstance()->load("Product");
-                $products = $modelProduct->getRelatedProducts("Article",$article->getId());
-                $article->addProducts($products);
-            }
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0)
+        && VSModule::checkInstall("Product")) {
+            $modelProduct = VSModel::getInstance()->load("Product");
+            $products = $modelProduct->getRelatedProducts("Article",$article->getId());
+            $article->addProducts($products);
+        }
+
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)) {
+            $articles = $this->getRelatedArticles("Article",$article->getId());
+            $article->addArticles($articles);
         }
 
         return $article;

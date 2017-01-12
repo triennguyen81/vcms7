@@ -41,14 +41,14 @@ class VSArticlePublicModel extends VSModelPublic
         " ON a." . $this->_primaryKey . "=o." . $this->_objectPrefix . "article_id" .
         " WHERE a.".$this->_fieldPrefix."status=1 AND o." . $this->_objectPrefix . "object_type=" . $this->doQuote($moduleName) .
         " AND o." . $this->_objectPrefix . "object_id IN(" . VSString::implode(",", VSArray::keys($objects)) . ")" .
-        " ORDER BY a." . $this->_fieldPrefix . "publised_at DESC," . $this->_primaryKey . " DESC";
+        " ORDER BY a." . $this->_fieldPrefix . "published_at DESC," . $this->_primaryKey . " DESC";
 
         $data = $this->query($sql);
 
         foreach ($data as $row) {
             $article = clone $this->_entity->init($row);
             $objects[$row['id']]->addArticle($article);
-            $this->_items[$product->getId()] = $article;
+            $this->_items[$article->getId()] = $article;
         }
 
         return $objects;
@@ -267,7 +267,7 @@ class VSArticlePublicModel extends VSModelPublic
      * @param  array  $ids - Id of categories.
      * @return array of VSArticleEntitty
      */
-    public function getByCategories($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
+    public function getByCategories($ids = array(), $filters = array())
     {
         if (empty($ids)) {
             throw new VSException(__METHOD__ . ' - No specified categories to get articles');
@@ -281,17 +281,19 @@ class VSArticlePublicModel extends VSModelPublic
         'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s')).' '.
         'AND ' . $this->_fieldPrefix . 'status > 0';
 
-        if (!empty($ignoreId)) {
-            $sql .= ' AND a.' . $this->_primaryKey . ' != ' . intval($ignoreId);
+        if (!empty($filters['ignore_id'])) {
+            $sql .= ' AND a.' . $this->_primaryKey . ' != ' . intval($filters['ignore_id']);
         }
 
-        if (!empty(VSRequest::vs(0))) {
-            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
+        if (empty($filters['sort'])) {
+            $sql .= " ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_fieldPrefix . "published_at DESC";
         } else {
-            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'published_at DESC';
+            $sql .= " " . $this->_buildSortQuery($filters['sort']);
         }
 
-        $data     = $this->getPagingByCustomSQL($sql, $limit);
+        if(empty($filters['limit'])) $filters['limit'] = 12;
+
+        $data     = $this->getPagingByCustomSQL($sql, $filters['limit']);
         $articles = array();
         foreach ($data as $k => $v) {
             $item                         = clone $this->_entity->init($v);
@@ -299,7 +301,7 @@ class VSArticlePublicModel extends VSModelPublic
             $this->_items[$item->getId()] = $item;
         }
 
-        if (!empty($loadCategory)) {
+        if (isset($filters['load_category']) && $filters['load_category']===true) {
             $categoryModel = VSModel::getInstance()->load('Category');
             $rootCategory  = current($categoryModel->getPath(array_shift($ids)));
             $categories    = $categoryModel->getModuleCategories($rootCategory->getKey());

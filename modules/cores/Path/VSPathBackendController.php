@@ -193,23 +193,23 @@ class VSPathBackendController extends VSControllerBackend
         ));
     }
 
-    public function postUpdateField($model = '')
-    {
-        if (empty($model) || !($model instanceof VSModelBackend)) {
-            $model = $this->model;
-        }
-
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
-
-        try {
-            $value = $model->editField($id, $name, $value);
-            VSJson::response(array('value' => $value));
-        } catch (VSException $e) {
-            VSJson::response(array('status' => 'error', 'msg' => $e->message()));
-        }
-    }
+    // public function postUpdateField($model = '')
+    // {
+    //     if (empty($model) || !($model instanceof VSModelBackend)) {
+    //         $model = $this->model;
+    //     }
+    //
+    //     $id    = $this->request->post('pk');
+    //     $name  = $this->request->post('name');
+    //     $value = $this->request->post('value');
+    //
+    //     try {
+    //         $value = $model->editField($id, $name, $value);
+    //         VSJson::response(array('value' => $value));
+    //     } catch (VSException $e) {
+    //         VSJson::response(array('status' => 'error', 'msg' => $e->message()));
+    //     }
+    // }
 
     public function postSearch()
     {

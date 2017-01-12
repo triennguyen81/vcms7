@@ -36,6 +36,10 @@ class VSArray
         parent::__construct();
     }
 
+    public static function slice($array, $offset, $length = null, $preserveKeys = false) {
+        return array_slice($array, $offset, $length, $preserveKeys);
+    }
+
     /**
      * Pop the element off the end of array.
      * Same as php array_pop but don't reset they key.

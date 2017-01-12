@@ -46,7 +46,7 @@ class VSLabelPublicModel extends VSBinaryTree
      * @param  string $moduleName - Module name
      * @return array             - List of VSLabelEntity
      */
-    public function getModuleTopLevelModels($moduleName = "") {
+    public function getModuleTopLevelLabels($moduleName = "") {
         $rootLabel = $this->getModuleRootLabel($moduleName);
         return $this->getChildren($rootLabel->getId());
     }
