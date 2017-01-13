@@ -76,6 +76,8 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function category()
     {
+        $this->modelCategory->setDataSetting(VSSetting::s(VSRequest::vs(0).'_category_data',0));
+
         $id        = intval($this->request->vs(2));
         $category  = $this->modelCategory->getItem($id);
         $articles  = $this->model->getByCategories(array($id), VSSetting::s($this->request->vs(0) . '_public_category_limit', 8));
@@ -120,11 +122,11 @@ class VSArticlePublicController extends VSControllerPublic
             }
 
             $arrData = array(
-                'data' => $article,
+                'article' => $article,
             );
 
-            $arrData['listFiles']        = $this->modelFile->getRepresentative('article', $articleIds);
-            $arrData['listArticleFiles'] = $this->modelFile->getDataByListIds('article', $article->getId());
+            $arrData['articleImgs']        = $this->modelFile->getRepresentative('article', $articleIds);
+            $arrData['articleFiles'] = $this->modelFile->getDataByListIds('article', $article->getId());
 
             // Setting title & title tag
             $this->view->setTitle($article->getTitle());

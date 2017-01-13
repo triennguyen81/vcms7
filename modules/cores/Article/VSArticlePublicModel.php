@@ -24,6 +24,36 @@ class VSArticlePublicModel extends VSModelPublic
     private $__virtualFilters = array();
 
     /**
+     * Get related articles of an object.
+     * @param  mixed  $object   - String of object name or instance of object.
+     * @param  integer $objectId
+     * @return array - List of VSArticleEntity
+     */
+    public function getRelatedArticles($object = null, $objectId = 0)
+    {
+        if (empty($object) || empty($objectId)) {
+            throw new VSExeption(__METHOD__ . " - Object or object id is empty");
+        }
+
+        $moduleName = VSModule::parseModuleName($object);
+        $objectId   = intval($objectId);
+
+        $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
+        "LEFT JOIN " . $this->_tableObject . " o " .
+        "ON a." . $this->_primaryKey . "=o." . $this->_objectPrefix . "article_id " .
+        "WHERE a.".$this->_fieldPrefix."status > 0 ".
+        "AND o." . $this->_objectPrefix . "object_type=? " .
+        "AND o." . $this->_objectPrefix . "object_id=? " .
+        "ORDER BY a." . $this->_fieldPrefix . "published_at DESC," . $this->_primaryKey . " DESC";
+
+        $data = $this->query($sql, array($moduleName, $objectId));
+
+        $articles = $this->parseEntities($data);
+
+        return $articles;
+    }
+
+    /**
      * Load related products for objects.
      * @param array $objects
      * @return array - List of objects after loaded related products.
@@ -148,6 +178,11 @@ class VSArticlePublicModel extends VSModelPublic
         && VSModule::checkInstall("Product")) {
             $modelProduct = VSModel::getInstance()->load("Product");
             $modelProduct->loadRelatedProducts(array($item->getId() => $item));
+        }
+
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)) {
+            $articles = $this->getRelatedArticles("Article",$item->getId());
+            $item->addArticles($articles);
         }
 
         return $item;
