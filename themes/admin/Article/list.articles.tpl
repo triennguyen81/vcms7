@@ -11,6 +11,7 @@
             <div class="col-md-7">
                 <div class="row">
                 <label class="article-item-title"><a href="{{ ROOT_URL }}article/detail/{{ item.getId }}" target="_blank" title="{% lang noedit article_view_detail="Xem sản phẩm này ngoài public" %}">{{ item.getTitle }}</a></label>
+                {{ item.getPublishedAt|date('d/m/Y H:i:s') }}
                 <div class="pull-right">
                     <button data-id="{{ item.getId }}" type="button" class="remove-article btn btn-xs btn-danger"><i class="fa fa-trash"></i></button>
                 </div>

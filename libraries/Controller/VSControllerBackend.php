@@ -173,6 +173,7 @@ class VSControllerBackend extends VSController
     {
         $action = $this->request->vs(1);
         switch($action) {
+            case 'create':
             case 'add':
                 $this->__addProcess();
                 break;

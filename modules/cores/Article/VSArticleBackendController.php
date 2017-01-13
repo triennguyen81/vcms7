@@ -74,7 +74,7 @@ class VSArticleBackendController extends VSControllerBackend
             $template = $customTemplate;
         }
 
-        $articleImgs = VSFile::getInstance()->getRepresentative('Article', array_keys($items));
+        $articleImgs = VSFile::getInstance()->getRepresentative('Article', VSArray::keys($items));
 
         $this->view->render($template, array(
             'items'       => $items,

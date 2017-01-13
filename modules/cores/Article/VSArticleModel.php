@@ -372,14 +372,13 @@ class VSArticleModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->__lang  = VSLanguageBackend::getInstance();
     }
 
     public function search($title = "", $columns = array(), $extra = array())
     {
         $result = array();
         // Adding language filter to extra conditions
-        $languageCode = $this->__lang->getContentLanguage()->getCode();
+        $languageCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         // Converting datetime input value
         if (isset($extra['from'])) {
             $from = VSDatetime::getDateTimeString(
@@ -422,7 +421,7 @@ class VSArticleModel extends VSModelBackend
             }
 
             $sql = "SELECT * FROM " . $this->_tableName . " WHERE " .
-            $this->_fieldPrefix . "lang=" . $this->doQuote($this->__lang->getContentLanguage()->getCode()) . " ";
+            $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) . " ";
 
             if ($this->_entity->hasField('virtual')) {
                 $sql .= "AND " . $this->_fieldPrefix . 'virtual=' . $this->doQuote(VSRequest::vs(0)) . " ";
@@ -467,7 +466,7 @@ class VSArticleModel extends VSModelBackend
     public function getRecent()
     {
         $where = array(
-            $this->_fieldPrefix . 'lang'   => $this->__lang->getContentLanguage()->getCode(),
+            $this->_fieldPrefix . 'lang'   => VSLanguageBackend::getInstance()->getContentLanguage()->getCode(),
             $this->_fieldPrefix . 'status' => 1,
         );
 
@@ -485,7 +484,8 @@ class VSArticleModel extends VSModelBackend
             }
         }
 
-        $elements = array();
+        $isSearch = false;
+        $sql = "SELECT a.* FROM ".$this->_tableName." a ";
         // Get categories
         $categoryModel       = VSModel::getInstance()->load('Category');
         $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
@@ -493,47 +493,37 @@ class VSArticleModel extends VSModelBackend
         /**
          * Determine condition
          */
-        $where = array($this->_fieldPrefix . 'lang' => $this->__lang->getContentLanguage()->getCode());
-
+        $condition = array();
+        $condition[] = "a.".$this->_fieldPrefix."lang=".$this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        // Get modules category
         $requestModule = VSRequest::vs(0);
         $categories    = array();
         if (!empty($requestModule)) {
             $categories = $categoryModel->getModuleCategories($requestModule);
         }
 
-        if (isset($filters['author'])) {
-            if (is_numeric($filters['author'])) {
-                $where[$this->_fieldPrefix . 'author_id'] = intval($filters['author']);
-            }
+        if(!empty($filters['ignore_ids'])) {
+            $condition[] = "a.".$this->_primaryKey." NOT IN (".VSString::implode(",",$filters['ignore_ids']).")";
         }
 
-        $elements['where'] = $where;
+        if(!empty($filters['author'])) {
+            $condition[] = "a.".$this->_fieldPrefix."author_id=".intval($filters['author']);
+        }
 
         /**
          * For sorting
          */
-        $orderBy = "";
-        $sc      = "";
-        if (empty($filters['sort'])) {
-            // Default sorting
-            $elements['order'] = $this->_fieldPrefix . 'order DESC,'
-            . $this->_fieldPrefix . 'published_at DESC';
-        } else {
-            if ($this->_entity->hasField($filters['sort'])) {
-                $orderBy = $this->_fieldPrefix . $filters['sort'];
-            } else {
-                $orderBy = $this->_fieldPrefix . 'published_at';
-            }
+         $order = "";
+         if($isSearch === false) {
+             // Default sorting
+             $order = "ORDER BY a." . $this->_fieldPrefix . "order DESC, a." . $this->_fieldPrefix . "published_at DESC";
+             if (!empty($filters['sort'])) {
+                 $order = $this->_buildSortQuery();
+             }
+         }
 
-            $order = strtoupper(empty($filters['order']) ? ' ASC' : $filters['order']);
-            if ($order == 'DESC') {
-                $sc = ' DESC';
-            }
-
-            $elements['order'] = $orderBy . $sc;
-        }
-
-        $data     = $this->getPaging($elements);
+         $sql .= "WHERE ".VSString::implode(" AND ", $condition)." ".$order;
+         $data = $this->getPagingByCustomSQL($sql);
         $articles = $this->parseEntities($data);
 
         // Add data extension
