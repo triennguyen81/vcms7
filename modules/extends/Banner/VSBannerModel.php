@@ -49,7 +49,8 @@ class VSBannerModel extends VSModelBackend
     public function add($data = array())
     {
         $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
-        $data['key']  = VSString::filterDataKey($data['title']);
+        if(empty($data['key']));
+            $data['key']  = VSString::filterDataKey($data['title']);
 
         return parent::add($data);
     }
@@ -69,9 +70,10 @@ class VSBannerModel extends VSModelBackend
         $key = VSString::filterDataKey($key);
 
         $data = $this->get(array(), array(
-            $this->_fieldPrefix . 'key'    => $key
-        ));
+            $this->_fieldPrefix . 'key'    => $key,
+            $this->_fieldPrefix . 'lang'    => VSLanguagePublic::getInstance()->getLanguage()->getCode(),
 
+        ));
         if(empty($data)) {
             try {
                 $newBannerId = $this->add(array(
