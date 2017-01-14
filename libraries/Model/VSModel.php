@@ -364,9 +364,12 @@ class VSModel
         $select = VSString::removeFirst(VSString::getFirst($sql, "FROM "), " ");
         $altSql = VSString::replace($sql, $select, "COUNT(*) as numrows ");
         $altSql = VSString::removeLast($altSql, " ORDER BY");
-        $altSql = VSString::removeLast($altSql, " GROUP BY");
+        // $altSql = VSString::removeLast($altSql, " GROUP BY");
 
-        $this->_totalRows = current($this->query($altSql))['numrows'];
+        $result = $this->query($altSql);
+        if(count($result) > 1) $this->_totalRows = count($result);
+        else $this->_totalRows = current($result)['numrows'];
+
         if ($startRow > $this->_totalRows) {
             $startRow = $this->_totalRows - $pageSize;
         }

@@ -170,20 +170,20 @@ class VSUserModel extends VSModelBackend
         }
         // Paid from
         if(!empty($filters['paid_from'])) {
-            $condition[] = "ot.total_pad>=".intval($filters['paid_from']);
+            $condition[] = "ot.total_paid>=".intval($filters['paid_from']);
             $needOrderJoin = true;
         }
         // Paid to
         if(!empty($filters['paid_to'])
         && intval($filters['paid_to']) > intval($filters['paid_from'])) {
-            $condition[] = "ot.total_pad<=".intval($filters['paid_to']);
+            $condition[] = "ot.total_paid<=".intval($filters['paid_to']);
             $needOrderJoin = true;
         }
 
         // Join orders table sql
         $joinSql = "";
         if($needOrderJoin) {
-            $joinSql .= " LEFT JOIN (SELECT ".$orderPrefix."user_id,COUNT(".$orderPrefix."user_id) AS order_time,SUM(".$orderPrefix."total) AS total_paid FROM ".$orderTable." GROUP BY ".$orderPrefix."user_id) ot ".
+            $joinSql .= " LEFT JOIN (SELECT ".$orderPrefix."created_at,".$orderPrefix."user_id,COUNT(".$orderPrefix."user_id) AS order_time,SUM(".$orderPrefix."total) AS total_paid FROM ".$orderTable." GROUP BY ".$orderPrefix."user_id) ot ".
                 "ON ot.".$orderPrefix."user_id=u.".$this->_primaryKey;
         }
 
@@ -198,7 +198,7 @@ class VSUserModel extends VSModelBackend
         if(!empty($filters['current_coin_to'])
         && intval($filters['current_coin_from']) < intval($filters['current_coin_to'])) {
             $condition[] = "c.".$coinPrefix."amount<=".intval($filters['current_coin_to']);
-            $needCoinJoin = false;
+            $needCoinJoin = true;
         }
         if($needCoinJoin) {
             $joinSql .= " LEFT JOIN ".$coinTable." c ".
@@ -210,16 +210,16 @@ class VSUserModel extends VSModelBackend
         $coinLogPrefix = "coin_logs_";
         $needCoinLogJoin = empty($filters['all'])?false:true;
         if(!empty($filters['coin_earned_from'])) {
-            $condition[] = "cl.".$coinLogPrefix."coin_earned>=".intval($filters['coin_earned_from']);
+            $condition[] = "cl.coin_earned>=".intval($filters['coin_earned_from']);
             $needCoinLogJoin = true;
         }
         if(!empty($filters['coin_earned_to'])
         && intval($filters['coin_earned_from']) < intval($filters['coin_earned_to'])) {
-            $condition[] = "cl.".$coinLogPrefix."coin_earned<=".intval($filters['coin_earned_to']);
+            $condition[] = "cl.coin_earned<=".intval($filters['coin_earned_to']);
             $needCoinLogJoin = true;
         }
         if($needCoinLogJoin) {
-            $joinSql .= " LEFT JOIN (SELECT ".$coinLogPrefix."user_id,SUM(".$coinLogPrefix."income) AS coin_earned FROM ".$coinLogTable." GROUP BY ".$coinLogPrefix."user_id) as cl ".
+            $joinSql .= " LEFT JOIN (SELECT ".$coinLogPrefix."created_at,".$coinLogPrefix."user_id,SUM(".$coinLogPrefix."income) AS coin_earned FROM ".$coinLogTable." GROUP BY ".$coinLogPrefix."user_id) as cl ".
                 "ON cl.".$coinLogPrefix."user_id=u.".$this->_primaryKey;
         }
 
