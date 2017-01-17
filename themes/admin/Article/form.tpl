@@ -6,6 +6,9 @@
         width: 113px
     }
 </style>
+{% if SETTING.s(REQUEST.vs(0)~'_has_related_product',0) %}
+{% include 'Product/list.products.css.tpl' %}
+{% endif %}
 {% endblock %}
 {% block header %}
     {{ LANG.t(REQUEST.vs(0) ~ '_header', 'Quản lý Bài viết') }}
@@ -34,7 +37,7 @@
                     <li class="active">
                         <a id="tab-article-info" href="#article-info" data-toggle="tab">{% lang article_tab_detail = "Nội dung chính" %}</a>
                     </li>
-                    {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 1) %}
+                    {% if SETTING.s(REQUEST.vs(0) ~ '_allow_select_attribute', 0) %}
                     <li>
                         <a id="tab-article-attributes" href="#article-attributes" data-toggle="tab">{% lang article_tab_attribute = "Thuộc tính"%}</a>
                     </li>
