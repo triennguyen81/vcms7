@@ -502,6 +502,11 @@ class VSArticleModel extends VSModelBackend
             $categories = $categoryModel->getModuleCategories($requestModule);
         }
 
+        // Virtual filter
+        if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
+            $condition[] = "a." . $this->_fieldPrefix . "virtual = " . $this->doQuote($requestModule);
+        }
+
         if(!empty($filters['ignore_ids'])) {
             $condition[] = "a.".$this->_primaryKey." NOT IN (".VSString::implode(",",$filters['ignore_ids']).")";
         }

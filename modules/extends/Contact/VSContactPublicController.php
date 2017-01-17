@@ -40,20 +40,25 @@ class VSContactPublicController extends VSControllerPublic
     {
         $data = $this->request->post();
         $errors = array();
-        $postData = $this->validate->run($this->request->post(), array(
+        $valid = array(
             'name'    => 'required',
-            'phone'   => 'required',
             'email'   => 'required|valid_email',
             'title'   => 'required',
-        ));
+        );
+
+        if(VSSetting::s('contact_require_phone',0)) {
+            $valid['phone']   = 'required';
+        }
+
+        $postData = $this->validate->run($this->request->post(), $valid);
 
         if($postData === false) {
             $errors = $this->validate->getErrors($this);
         }
-        
-        // if (!VSCaptcha::verify($data['captcha'])) {
-        //     $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
-        // }
+
+        if (VSSetting::s('contact_require_captcha',1) && !VSCaptcha::verify($data['captcha'])) {
+            $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
+        }
 
         if(empty($errors)) {
             try {

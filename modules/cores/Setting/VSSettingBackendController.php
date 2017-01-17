@@ -131,13 +131,13 @@ class VSSettingBackendController extends VSControllerBackend
         $id  = VSRequest::vs(2);
         $url = VSRequest::vs(0) . ($id ? "/edit/$id" : '/add');
 
-        $this->validate->filterRules(array(
-            'settings_value' => 'html_purifier',
-        ));
+        // $this->validate->filterRules(array(
+        //     'settings_value' => 'html_purifier',
+        // ));
 
         $postData = $this->validate->run($this->request->post(), array(
             'settings_key'   => 'required',
-            'settings_value' => 'required',
+            // 'settings_value' => 'required',
             'settings_title' => 'required',
         ), false);
 
@@ -148,6 +148,7 @@ class VSSettingBackendController extends VSControllerBackend
         }
 
         if ($id) {
+            $postData['settings_value'] = htmlentities($postData['settings_value']);
             $settingEditing = $this->model->findById($id);
 
             if ($settingEditing['settings_key'] != $postData['settings_key'] && $this->model->checkKeyExist($postData['settings_key'])) {
@@ -324,6 +325,9 @@ class VSSettingBackendController extends VSControllerBackend
                 switch ($item->getFieldType()) {
                     case 'rte':
                         $value = VSString::htmlEncode(VSValidate::filterHTML($value));
+                        break;
+                    case 'textarea':
+                        $value = VSString::htmlEncode($value);
                         break;
                     case 'number':
                     case 'boolean':

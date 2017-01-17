@@ -14,6 +14,7 @@
             <h3 class="box-title">{% lang email_list = 'Danh sách email nhận tin' %}</h3>
 
             <div class="pull-right">
+                {% if SETTING.s('email_send_tool',0) %}<a href="{{ MODULE_URL }}send" class="btn btn-primary" title="{% lang email_send_btn_title = "Gửi email"%}">{% lang email_send = "Gửi email"%}</a>{% endif %}
                 <a href="{{ MODULE_URL }}export" class="btn btn-primary" title="{% lang email_export = 'Xuất file excel' %}">
                     <i class="fa fa-file-excel-o"></i> {% lang email_export = 'Xuất danh sách ra file excel' %}
                 </a>

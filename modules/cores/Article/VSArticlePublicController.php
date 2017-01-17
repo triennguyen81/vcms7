@@ -106,23 +106,23 @@ class VSArticlePublicController extends VSControllerPublic
 
             $categories  = $article->getParents();
 
-            // // Getting related article
-            // if (VSSetting::s($this->request->vs(0) . '_public_show_related', 1)) {
-            //     $limit = VSSetting::s($this->request->vs(0) . '_public_related_limit', 6);
-            //
-            //     if (!empty($categories)) {
-            //         $relatedArticles = $this->model->getSameCategory($id, false, $limit);
-            //     } else {
-            //         $relatedArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit);
-            //     }
-            //
-            //     $articleIds = array_merge(array_keys($relatedArticles), $articleIds);
-            //
-            //     $this->view->addGlobal('relatedArticles', $relatedArticles);
-            // }
+            // Getting related article
+            $sameCategoryArticles = array();
+            if (VSSetting::s($this->request->vs(0) . '_detial_show_same_category', 1)) {
+                $limit = VSSetting::s($this->request->vs(0) . '_public_same_category_limit', 10);
+                $sameCategoryArticles = $this->model->getSameCategory($id, false, $limit);
+            }
+
+            // Get recent articles
+            $recentArticles = array();
+            if (VSSetting::s($this->request->vs(0) . '_detail_show_recent_article', 1)) {
+                $recentArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit);
+            }
 
             $arrData = array(
                 'article' => $article,
+                'sameCategoryArticles' => $sameCategoryArticles,
+                'recentArticles' => $recentArticles
             );
 
             // $arrData['articleImgs']        = $this->modelFile->getRepresentative('article', $articleIds);
