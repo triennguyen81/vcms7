@@ -10,7 +10,7 @@
                 <div class="form-group col-md-6">
                     <label for="title_tag">{% lang article_title_tag = 'Thẻ tiêu đề' %}</label>
                     <input type="text" class="form-control" id="title_tag" name="title_tag" placeholder="" value="{{ data.getTitleTag }}"/>
-                    <p class="help-block">{% lang article_titletag_help = "Thẻ tiêu đề &lt;title&gt; hiển thị trên trình duyệt"%}.</p>
+                    <p class="help-block">{% lang article_titletag_help = "Thẻ tiêu đề &lt;title&gt; hiển thị trên trình duyệt hoặc trên Google"%}.</p>
                 </div>
             </div>
             <div class="row">
@@ -37,16 +37,6 @@
                     <p class="help-block">{% lang article_description_help = "Mô tả cho meta description, xuất hiện trên Search Engine" %}.</p>
                 </div>
             </div>
-            {% if hasProduct and SETTING.s(REQUEST.vs(0) ~ '_link_to_article', 0) %}
-                <div class="form-group">
-                    <label for="list_articles">{% lang article_select_article = 'Chọn sản phẩm' %}</label>
-                    <select id="list_articles" name="list_articles[]" class="form-control" multiple="multiple">
-                    {% for key, article in listArticles %}
-                        <option value="{{ article.getId }}" selected="selected" title="{{ article.getTitle }}">{{ article.getTitle }}</option>
-                    {% endfor %}
-                    </select>
-                </div>
-            {% endif %}
             {% if SETTING.s(REQUEST.vs(0) ~ '_show_content', 1) %}
             <div class="row">
                 <div class="col-md-12 form-group">
@@ -54,20 +44,6 @@
                     <textarea rows="3" class="form-control vcms-rte" id="content" name="content" placeholder="">{{ data.getContent }}</textarea>
                 </div>
             </div>
-            {% endif %}
-            {% if REQUEST.vs(0)=='showroom' %}
-                <div class="form-group col-md-12">
-                    <label for="title">{% lang article_address = 'Địa chỉ' %} <small class="label bg-red">{% lang article_required = 'Bắt buộc' %}</small></label>
-                    <input type="text" class="form-control inputSlug" id="address" name="address" placeholder="{% lang noedit article_address_placeholder = "Nhập vào địa chỉ" %}" value="{{ data.getAddress }}">
-                </div>
-                <div class="form-group col-md-6">
-                    <label for="title">{% lang article_phone = 'Điện thoại' %}</label>
-                    <input type="text" class="form-control inputSlug" id="phone" name="phone" placeholder="{% lang noedit article_phone_placeholder = "Nhập vào số điện thoại" %}" value="{{ data.getPhone }}">
-                </div>
-                <div class="form-group col-md-6">
-                    <label for="title">{% lang article_email = 'Email cửa hàng' %}</label>
-                    <input type="text" class="form-control inputSlug" id="email" name="email" placeholder="{% lang noedit article_email_placeholder = "Nhập vào email" %}" value="{{ data.getEmail }}">
-                </div>
             {% endif %}
         </div>
         <div class="col-md-3">

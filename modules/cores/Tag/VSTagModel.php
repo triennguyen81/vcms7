@@ -10,9 +10,6 @@
 class VSTagModel extends VSTag
 {
     private static $__instance = null;
-    protected $_tableName      = TABLE_PREFIX . 'tags';
-    protected $_primaryKey     = 'tags_id';
-    protected $_fieldPrefix    = 'tags_';
 
     /**
      * Get suggest tags.
@@ -84,8 +81,8 @@ class VSTagModel extends VSTag
         // Beginning transaction
         $this->start();
         // First deleting current relationship
-        $deleteString = "DELETE FROM " . $this->_toTable . " WHERE " .
-        "`" . $this->_toPrefix . "object_type`= ? AND `" . $this->_toPrefix . "item_id`= ?";
+        $deleteString = "DELETE FROM " . $this->_tableObject . " WHERE " .
+        "`" . $this->_objectPrefix . "object_type`= ? AND `" . $this->_objectPrefix . "item_id`= ?";
 
         $result = $this->query($deleteString, array($moduleName, $itemId));
 
@@ -101,8 +98,8 @@ class VSTagModel extends VSTag
             $path = VSPath::getInstance();
 
             $data = array(
-                $this->_toPrefix . 'object_type' => $moduleName,
-                $this->_toPrefix . 'item_id'     => $itemId,
+                $this->_objectPrefix . 'object_type' => $moduleName,
+                $this->_objectPrefix . 'item_id'     => $itemId,
             );
 
             $vlString = array();
@@ -132,12 +129,12 @@ class VSTagModel extends VSTag
                     }
                 }
 
-                $data[$this->_toPrefix . $this->_primaryKey] = $tagId;
+                $data[$this->_objectPrefix . $this->_primaryKey] = $tagId;
                 $values                                      = array_merge(array_values($data), $values);
                 $vlString[]                                  = "(?,?,?)";
             }
 
-            $sqlString = "INSERT INTO " . $this->_toTable . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
+            $sqlString = "INSERT INTO " . $this->_tableObject . " (" . VSDatabase::getColumnString('', array_keys($data)) . ")";
             $sqlString .= " VALUES " . implode(",", $vlString);
 
             $result = $this->query($sqlString, $values);
@@ -240,13 +237,13 @@ class VSTagModel extends VSTag
     public function add($data = array())
     {
         // First checking if tag is duplicated
-        if ($this->__isExisted($data[$this->_fieldPrefix . 'name'])) {
+        if ($this->__isExisted($data['name'])) {
             throw new VSException("Tag này đã tồn tại", 'tag_add_existed');
         }
 
         // Parsing slug in case user input slug directly
-        $data[$this->_fieldPrefix . 'slug'] = VSString::slugify($data[$this->_fieldPrefix . 'slug']);
-        if ($this->__isSlugExisted($data[$this->_fieldPrefix . 'slug'])) {
+        $data['slug'] = VSString::slugify($data['slug']);
+        if ($this->__isSlugExisted($data['slug'])) {
             throw new VSException("Slug bị trùng lặp", 'tag_slug_duplicated');
         }
 
