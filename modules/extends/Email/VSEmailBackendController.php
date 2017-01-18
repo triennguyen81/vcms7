@@ -29,6 +29,52 @@ class VSEmailBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . "_nav", ucfirst(VSRequest::vs(0))), $link);
     }
 
+    public function postSend()
+    {
+        $result = array('status' => true);
+        $vars = array('status' => true);
+
+        try {
+            $valid = array(
+                'to'      => 'required|valid_email',
+                'title'   => 'required',
+                'content' => 'required'
+            );
+
+            $data = $this->validate->run($this->request->post(), $valid, false);
+
+            if($data === false) {
+                $vars['status'] = false;
+                $vars['messages'] = $this->validate->getErrors($this);
+            }
+            else {
+                $mail = VSMail::getInstance();
+                $mail->notSetFrom();
+                $mail->setFrom($data['from'], $data['from_name']);
+                $mail->setTo($data['to'], $data['to_name']);
+                $mail->setSubject($data['title']);
+
+                $content = $data['use_html'] == 1 ? $data['content'] : nl2br($data['content']);
+                $mail->setMessage($content);
+
+                $mail->send();
+            }
+        } catch (VSException $e) {
+            $vars['status']   = false;
+            $vars['messages']  = array($e->message());
+            $result['status'] = false;
+        }
+
+        $result['html'] = $this->view->render('Email/send.message', $vars, false);
+
+        VSJson::response($result);
+    }
+
+    public function send()
+    {
+        $this->view->make();
+    }
+
     public function index()
     {
         $this->view->make(array(

@@ -17,13 +17,19 @@ class VSAttribute {
     }
 
     public function name() {
-        return $this->__entity->getItem($this->__value)->getTitle();
+        if($this->__entity->hasItems()) {
+            $item = $this->__entity->getItem($this->__value);
+            if($item === false) return '';
+        }
+
+        return $item->getTitle();
     }
 
     public function value() {
         if($this->__entity->hasItems()) {
             return $this->__entity->getItem($this->__value)->getValue();
         }
+
         return $this->__value;
     }
 
