@@ -76,11 +76,9 @@ class VSArticlePublicController extends VSControllerPublic
 
     public function category()
     {
-        $this->modelCategory->setDataSetting(VSSetting::s(VSRequest::vs(0).'_category_data',0));
-
         $id        = intval($this->request->vs(2));
         $category  = $this->modelCategory->getItem($id);
-        $articles  = $this->model->getByCategories(array($id), VSSetting::s($this->request->vs(0) . '_public_category_limit', 8));
+        $articles  = $this->model->getByCategories(array($id), array('limit'=>VSSetting::s($this->request->vs(0) . '_public_category_paging_limit', 20)));
         $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
 
         $this->view->setTitle($category->getTitle());
@@ -106,27 +104,27 @@ class VSArticlePublicController extends VSControllerPublic
 
             $categories  = $article->getParents();
 
-            // // Getting related article
-            // if (VSSetting::s($this->request->vs(0) . '_public_show_related', 1)) {
-            //     $limit = VSSetting::s($this->request->vs(0) . '_public_related_limit', 6);
-            //
-            //     if (!empty($categories)) {
-            //         $relatedArticles = $this->model->getSameCategory($id, false, $limit);
-            //     } else {
-            //         $relatedArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit);
-            //     }
-            //
-            //     $articleIds = array_merge(array_keys($relatedArticles), $articleIds);
-            //
-            //     $this->view->addGlobal('relatedArticles', $relatedArticles);
-            // }
+            // Getting related article
+            if (VSSetting::s($this->request->vs(0) . '_public_show_related', 1)) {
+                $limit = VSSetting::s($this->request->vs(0) . '_public_related_limit', 6);
+
+                if (!empty($categories)) {
+                    $relatedArticles = $this->model->getSameCategory($id, false, $limit);
+                } else {
+                    $relatedArticles = $this->model->virtualFilters(array($this->request->vs(0)))->getRecent($limit);
+                }
+
+                $articleIds = array_merge(array_keys($relatedArticles), $articleIds);
+
+                $this->view->addGlobal('relatedArticles', $relatedArticles);
+            }
 
             $arrData = array(
-                'article' => $article,
+                'data' => $article,
             );
 
-            // $arrData['articleImgs']        = $this->modelFile->getRepresentative('article', $articleIds);
-            $arrData['articleFiles'] = $this->modelFile->getDataByListIds('article', $article->getId());
+            $arrData['listFiles']        = $this->modelFile->getRepresentative('article', $articleIds);
+            $arrData['listArticleFiles'] = $this->modelFile->getDataByListIds('article', $article->getId());
 
             // Setting title & title tag
             $this->view->setTitle($article->getTitle());

@@ -793,7 +793,7 @@ class VSProductBackendController extends VSControllerBackend
         $this->validate->filterRules(array(
             'title'            => 'sanitize_string',
             'sku'              => 'sanitize_string',
-            'intro'            => 'sanitize_string',
+            // 'intro'            => 'sanitize_string',
             'slug'             => 'sanitize_string',
             'title_tag'        => 'sanitize_string',
             'meta_keyword'     => 'sanitize_string',
