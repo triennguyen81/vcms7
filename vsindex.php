@@ -33,8 +33,7 @@ $controllerName = $controllerName ? $controllerName : 'Frontpage';
 $actionName     = $actionName ? $actionName : 'home';
 
 // Check admin login
-$admin            = VSAdmin::getInstance();
-$adminLoginStatus = $admin->authenticate();
+VSAdmin::getInstance()->authenticate();
 
 // Check if module is installed
 $moduleName = VSRequest::vs(0);
