@@ -15,6 +15,16 @@
             <div class="col-md-4">
                 <input value="{{ filters['search'] }}" name="search" type="text" class="filter-input form-control" placeholder="{% lang noedit article_filter_title_placeholder="Nhập vào tiêu đề bài viết" %}" />
             </div>
+            {% if modules|length > 0 %}
+            <div class="col-md-2">
+                <select name="module" class="filter-input form-control select2">
+                    <option value="0">{% lang article_module_all = "Tất cả nội dung" %}</option>
+                    {% for module in modules %}
+                    <option value="{{ module.getClass }}"{% if filters['module']==module.getClass %} selected{% endif %}>{{ module.getName }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
             <div class="col-md-1">
                 <button id="btn-filter" type="button" class="btn btn-default">{% lang article_filter_btn = "Tìm" %}</button>
             </div>

@@ -379,7 +379,6 @@ class VSModel
         }
 
         $sql .= " LIMIT " . $startRow . "," . $pageSize;
-        // $paging                = VSPaging::getInstance();
         $this->_pagingElements = VSPaging::build($this->_totalRows, $pageSize);
 
         return $this->query($sql);

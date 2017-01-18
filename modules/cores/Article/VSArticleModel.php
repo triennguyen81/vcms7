@@ -503,7 +503,13 @@ class VSArticleModel extends VSModelBackend
         }
 
         // Virtual filter
-        if ($this->_entity->hasField('virtual') && !empty($requestModule)) {
+        // Custom filter
+        if(!empty($filters['module'])) {
+            $condition[] = "a." . $this->_fieldPrefix . "virtual = " . $this->doQuote($filters['module']);
+        }
+        // Auto filter
+        if ($this->_entity->hasField('virtual')
+        && !empty($requestModule) && $this->virtualFilter) {
             $condition[] = "a." . $this->_fieldPrefix . "virtual = " . $this->doQuote($requestModule);
         }
 
