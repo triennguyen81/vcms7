@@ -299,6 +299,8 @@ class VSArticlePublicModel extends VSModelPublic
             'load_category' => $loadCategory
         );
 
+        if(empty($item->getParents())) return array();
+
         return $this->getByCategories(array_keys($item->getParents()), $filters, $item->getId(), $loadCategory);
     }
 
