@@ -80,7 +80,12 @@ class VSArticlePublicController extends VSControllerPublic
 
         $id        = intval($this->request->vs(2));
         $category  = $this->modelCategory->getItem($id);
-        $articles  = $this->model->getByCategories(array($id), VSSetting::s($this->request->vs(0) . '_public_category_limit', 8));
+
+        $filters = array(
+            'limit' => VSSetting::s($this->request->vs(0) . '_public_category_limit',8)
+        );
+        
+        $articles  = $this->model->getByCategories(array($id), $filters);
         $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
 
         $this->view->setTitle($category->getTitle());
@@ -104,12 +109,10 @@ class VSArticlePublicController extends VSControllerPublic
             $article            = $this->model->getItem($id);
             $articleIds      = array($article->getId());
 
-            $categories  = $article->getParents();
-
+            $limit = VSSetting::s($this->request->vs(0) . '_detail_other_limit', 5);
             // Getting related article
             $sameCategoryArticles = array();
-            if (VSSetting::s($this->request->vs(0) . '_detial_show_same_category', 1)) {
-                $limit = VSSetting::s($this->request->vs(0) . '_public_same_category_limit', 10);
+            if (VSSetting::s($this->request->vs(0) . '_detail_show_same_category', 1)) {
                 $sameCategoryArticles = $this->model->getSameCategory($id, false, $limit);
             }
 
@@ -133,16 +136,24 @@ class VSArticlePublicController extends VSControllerPublic
             $this->view->setTitleTag($article->getTitleTag() ? $article->getTitleTag() : $article->getTitle());
             $this->view->setMetaDescription($article->getDescription());
             $this->view->setMetaKeyword($article->getKeyword());
+            // Set category nav
+            if(VSSetting::s($this->request->vs(0).'_detail_show_category_breadcrumb',1)) {
+                $categories  = $article->getParents();
+                // Get first not root parents
+                $firstParent = null;
+                foreach($categories as $category) {
+                    if(!$category->isRoot()) {
+                        $firstParent = $category;
+                        break;
+                    }
+                }
 
-            // if(VSSetting::s($this->request->vs(0).'_detail_show_category_breadcrumb',1)) {
-            //     if ($categories) {
-            //         if (!$articleCategory->isRoot()) {
-            //             $this->view->addNav($articleCategory->getTitle(), $articleCategory->getItemSlug());
-            //         }
-            //     }
-            // }
+                if ($firstParent instanceof VSCategoryEntity) {
+                    $this->view->addNav($firstParent->getTitle(), $firstParent->getItemSlug());
+                }
+            }
 
-            $this->view->addNav($article->getTitle(), $article->getItemSlug());
+            $this->view->addNav($article->getTitle());
 
             $this->view->make($arrData);
         } catch (VSException $e) {

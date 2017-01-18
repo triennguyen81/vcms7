@@ -114,8 +114,10 @@ class VSArticlePublicModel extends VSModelPublic
                 "LEFT JOIN ".$this->_tableCategory." co ".
                 "ON co.".$this->_categoryPrefix."item_id=a.".$this->_primaryKey.
                 " WHERE co.".$this->_categoryPrefix."categories_id=".$categoryId.
+                " ORDER BY a.".$this->_fieldPrefix."published_at DESC".
                 " LIMIT 0,".$limit;
         }
+
         $articleSQL = "SELECT l.* FROM (".VSString::implode(" UNION ALL ",$sql,"(%s)").") AS l";
         $data = $this->query($articleSQL);
 
@@ -292,8 +294,12 @@ class VSArticlePublicModel extends VSModelPublic
     public function getSameCategory($id = 0, $loadCategory = false, $limit = 0)
     {
         $item = $this->getItem($id);
+        $filters = array(
+            'limit' => $limit,
+            'load_category' => $loadCategory
+        );
 
-        return $this->getByCategories(array_keys($item->getParents()), $limit, $item->getId(), $loadCategory);
+        return $this->getByCategories(array_keys($item->getParents()), $filters, $item->getId(), $loadCategory);
     }
 
     /**
