@@ -48,19 +48,21 @@ class VSArticlePublicController extends VSControllerPublic
     public function index()
     {
         $categories = array();
+        $articles = array();
         $limit = VSSetting::s($this->request->vs(0) . '_public_index_limit', 10);
+
         if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'category') {
             $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
             // Remove root category
             VSArray::shift($categories);
             $articles = $this->model->loadForCategories($categories,$limit);
-        } else {
+        }
+
+        if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'recent') {
             // Getting recent articles
             $articles = $this->model->virtualFilters(array($this->request->vs(0)))
                 ->getRecent($limit);
         }
-
-        $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
 
         $this->view->setTitle($this->lang->t($this->request->vs(0) . '_public_title', 'Bài viết'));
         $this->view->setTitleTag($this->lang->t($this->request->vs(0) . '_public_title_tag', 'Bài viết'));
@@ -68,7 +70,6 @@ class VSArticlePublicController extends VSControllerPublic
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
         $this->view->render('Article/home', array(
             "articles"    => $articles,
-            "articleImgs" => $articleImgs,
             'categories'  => $categories
         ));
 
@@ -84,7 +85,7 @@ class VSArticlePublicController extends VSControllerPublic
         $filters = array(
             'limit' => VSSetting::s($this->request->vs(0) . '_public_category_limit',8)
         );
-        
+
         $articles  = $this->model->getByCategories(array($id), $filters);
         $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
 
