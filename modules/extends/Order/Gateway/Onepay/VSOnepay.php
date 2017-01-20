@@ -251,6 +251,11 @@ class VSOnepay extends VSPaymentGateway implements VSGatewayInterface
         // Processing response data and return order if success
         $order = $this->__processResponse($controller, $type);
 
+        if($order->getStatus()==VSOrderStatus::PENDING_PAID) {
+            // Change status from checking out to avoid order cleaning checking out later
+            $data['status'] = VSOrderStatus::PENDING_UNPAID;
+        }
+        
         // Update payment type
         $controller->model->edit($order->getId(), $data);
         $order->setPaymentType($data['payment_type']);
