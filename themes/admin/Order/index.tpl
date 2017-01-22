@@ -62,7 +62,7 @@
                                 </td>
                                 <td>{{ order.getAddress }}</td>
                                 <td style="text-align: right;">{{ order.getTotal|number_format }} đ</td>
-                                <td>{{ order.getCreatedAt|date('d/m/Y') }}</td>
+                                <td>{{ order.getCreatedAt|date('d/m/Y H:i:s') }}</td>
                                 <td>
                                     <select data-id="{{ order.getId }}" class="order-status form-control">
                                         {% for value,status in orderStatuses %}

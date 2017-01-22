@@ -16,6 +16,7 @@ class VSOrderStatus {
     const RECEIVED = 5;
     const FINISHED = 6;
     const CANCELED = 9;
+    const UNDEFINED = 100; // This is for developer modified to update avoid checking out status
 
     const STATUS = array(
         self::CHECKING_OUT => "Đang đặt hàng",
@@ -25,7 +26,8 @@ class VSOrderStatus {
         self::DELIVERY => "Đang giao hàng",
         self::RECEIVED => "Đã nhận hàng",
         self::FINISHED => "Hoàn tất giao dịch",
-        self::CANCELED => "Huỷ"
+        self::CANCELED => "Huỷ",
+        self::UNDEFINED => "Chưa xác định"
     );
 
     const LABEL_CLASS = array(
@@ -34,6 +36,7 @@ class VSOrderStatus {
         self::PENDING_UNPAID => "danger",
         self::PENDING_PAID => "danger",
         self::DELIVERY => "warning",
+        self::UNDEFINED => "warning",
         self::RECEIVED => "info",
         self::FINISHED => "success",
         self::CANCELED => "gray"
