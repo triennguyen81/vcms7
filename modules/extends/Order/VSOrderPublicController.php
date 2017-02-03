@@ -381,15 +381,16 @@ class VSOrderPublicController extends VSControllerPublic
 
             $data['user_id'] = $user->getId();
             // Coin using
-            $modelCoin      = VSModel::getInstance()->load("Coin");
-            $modelCoinUsing = VSModel::getInstance()->load($modelCoin, "CoinUsing");
-            $coinUsing      = $modelCoinUsing->getByUserId($user->getId());
-            if ($coinUsing !== false) {
-                $coinUsingAmount = $coinUsing->getAmount();
-            } else {
-                $coinUsingAmount = 0;
+            if(VSModule::checkInstall('Coin')){
+                $modelCoin      = VSModel::getInstance()->load("Coin");
+                $modelCoinUsing = VSModel::getInstance()->load($modelCoin, "CoinUsing");
+                $coinUsing      = $modelCoinUsing->getByUserId($user->getId());
+                if ($coinUsing !== false) {
+                    $coinUsingAmount = $coinUsing->getAmount();
+                } else {
+                    $coinUsingAmount = 0;
+                }
             }
-
             // Calculate coin value with promotion
             if(VSModule::checkInstall('Promotion')) {
                 $modelPromotion = VSModel::getInstance()->load("Promotion");

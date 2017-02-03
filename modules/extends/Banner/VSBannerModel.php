@@ -48,7 +48,7 @@ class VSBannerModel extends VSModelBackend
      */
     public function add($data = array())
     {
-        $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
+        // $data['lang'] = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         if(empty($data['key']));
             $data['key']  = VSString::filterDataKey($data['title']);
 
