@@ -70,11 +70,11 @@
                         </div>
                         <input id="datepicker" value="" type="text" name="start_date" class="datepicker form-control" placeholder="{{ SETTING.s('datetime_date_format',"dd/mm/yyyy") }}" />
                     </div>
-                    <div class="input-group bootstrap-timepicker timepicker">
+                    <div class="input-group bootstrap-timepicker">
                         <div class="input-group-addon">
                             <i class="fa fa-clock-o"></i>
                         </div>
-                        <input id="timepicker" value="" type="text" name="start_time" class="form-control" />
+                        <input value="" type="text" name="start_time" class="form-control timepicker" />
                     </div>
                 </div>
             {% endif %}

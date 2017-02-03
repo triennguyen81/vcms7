@@ -18,9 +18,6 @@ class VSArticleModel extends VSModelBackend
     protected $_categoryObjectTable  = TABLE_PREFIX . 'categories_objects';
     protected $_categoryObjectPrefix = "categories_objects_";
 
-    protected $_dataTableName   = TABLE_PREFIX . 'article_data';
-    protected $_dataFieldPrefix = 'article_data_';
-
     protected $_tableObject = TABLE_PREFIX.'articles_objects';
     protected $_objectPrefix = 'articles_objects_';
 
@@ -154,85 +151,6 @@ class VSArticleModel extends VSModelBackend
         $tagModel = VSModel::getInstance()->load('Tag');
         $tagModel->setNoCommit();
         $tagModel->addTags($this, $itemId, $tags);
-    }
-
-    /**
-     * add data extension into article
-     * @param  integer $articleId article id
-     * @param  array   $data      array of data
-     * @return void
-     */
-    private function __addData($articleId = 0, $data = array())
-    {
-        if (empty($articleId) || empty($data) || !is_array($data)) {
-            return;
-        }
-
-        // Start building mass insert query
-        $fields = array(
-            $this->_dataFieldPrefix . 'articles_id' => intval($articleId),
-        );
-        $vlString = array();
-        $values   = array();
-
-        foreach ($data as $k => $v) {
-            $arrTmp = explode('_', $k);
-            if (count($arrTmp) > 1) {
-                if ($arrTmp[0] == 'articledata' && !empty($arrTmp[1])) {
-                    $fields[$this->_dataFieldPrefix . 'key']   = $arrTmp[1];
-                    $fields[$this->_dataFieldPrefix . 'value'] = $v;
-                    $values                                    = array_merge(array_values($fields), $values);
-                    $vlString[]                                = '(?,?,?)';
-                }
-            }
-        }
-
-        if (empty($vlString)) {
-            return;
-        }
-
-        $sql = 'INSERT INTO `' . $this->_dataTableName . '` (' . VSDatabase::getColumnString('', array_keys($fields)) . ') ' .
-        'VALUES ' . implode(',', $vlString);
-
-        try {
-            $this->query($sql, $values);
-        } catch (VSException $e) {
-            VSDebug::logError(__CLASS__ . '::' . __METHOD__ . ' - ' . $e->message());
-        }
-    }
-
-    /**
-     * update data extension into article
-     * @param  integer $articleId article id
-     * @param  array   $data      array of data
-     * @return void
-     */
-    private function __updateData($articleId = 0, $data = array())
-    {
-        if (empty($articleId) || empty($data) || !is_array($data)) {
-            return;
-        }
-
-        $articleId = intval($articleId);
-
-        foreach ($data as $k => $v) {
-            $arrTmp = explode('_', $k);
-            if (count($arrTmp) > 1) {
-                if ($arrTmp[0] == 'articledata' && !empty($arrTmp[1])) {
-                    try {
-                        $this->update(
-                            array($this->_dataFieldPrefix . 'value' => $v),
-                            array(
-                                $this->_dataFieldPrefix . 'articles_id' => $articleId,
-                                $this->_dataFieldPrefix . 'key'         => $arrTmp[1],
-                            ), '', $this->_dataTableName
-                        );
-                    } catch (VSException $e) {
-                        VSDebug::logError(__CLASS__ . '::' . __METHOD__ . ' - ' . $e->message());
-                    }
-                }
-            }
-        }
     }
 
     private function __hasSlug($slug = "", $ignoreId = 0)

@@ -35,7 +35,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-clock-o"></i>
                         </div>
-                        <input id="timepicker" {% if promotion.getId %}value="{{ promotion.getStart|date('H:i') }}" {% endif %}type="text" name="start_time" class="form-control" />
+                        <input {% if promotion.getId %}value="{{ promotion.getStart|date('H:i') }}" {% endif %}type="text" name="start_time" class="timepicker form-control" />
                     </div>
                 </div>
                 <div class="form-group col-md-6">
@@ -43,7 +43,7 @@
                         <div class="input-group-addon">
                             <i class="fa fa-clock-o"></i>
                         </div>
-                        <input id="timepicker2" {% if promotion.getId %}value="{{ promotion.getEnd|date('H:i') }}" {% endif %}type="text" name="end_time" class="form-control" />
+                        <input {% if promotion.getId %}value="{{ promotion.getEnd|date('H:i') }}" {% endif %}type="text" name="end_time" class="timepicker form-control" />
                     </div>
                 </div>
             </div>
