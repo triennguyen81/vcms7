@@ -34,7 +34,7 @@
         {% include 'partials/footer_js.tpl' %}
 
         {% block custom_js %}{% endblock %}
-
+        
         {% include 'partials/notification.tpl' %}
         {% include 'partials/ga.tpl' %}
     </body>
