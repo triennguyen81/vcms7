@@ -87,15 +87,19 @@ class VSArticlePublicController extends VSControllerPublic
         );
 
         $articles  = $this->model->getByCategories(array($id), $filters);
-        $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
+        $vars = array(
+            'category'  => $category,
+            'articles'  => $articles
+        );
+
+        if(VSSetting::s(VSRequest::vs(0).'_category_load_first_article_data',0) && !empty($articles)) {
+            $article = current($articles);
+            $vars['articleFiles'] = $this->modelFile->getDataByListIds('Article', $article->getId());
+        }
 
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
-        $this->view->make(array(
-            'category'  => $category,
-            'articles'  => $articles,
-            'articleImgs' => $articleImgs,
-        ));
+        $this->view->make($vars);
     }
 
     /**
