@@ -229,7 +229,7 @@ class VSCategoryModel extends VSCategory
         foreach ($levels as $id => $level) {
             $node = $this->_items[$id];
 
-            if ((!$this->_items[$node->getParentId()]->getStatus() || !$node->getStatus()) && !$getDisable) {
+            if (!$getDisable && (!$this->_items[$node->getParentId()]->getStatus() || !$node->getStatus())) {
                 $node->setStatus(0);
                 continue;
             }

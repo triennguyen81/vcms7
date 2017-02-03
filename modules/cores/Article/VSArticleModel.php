@@ -117,8 +117,6 @@ class VSArticleModel extends VSModelBackend
             $this->__addTags($itemId, $data['article_tags']);
         }
 
-        $this->__updateData($itemId, $data);
-
         if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0) && VSModule::checkInstall("Product")
         && !empty($data['product_ids'])) {
             $modelProduct = VSModel::getInstance()->load("Product");
@@ -201,7 +199,6 @@ class VSArticleModel extends VSModelBackend
         $itemId = parent::add($data);
 
         $this->__addTags($itemId, $data['article_tags']);
-        $this->__addData($itemId, $data);
 
         if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0) && VSModule::checkInstall("Product")
         && !empty($data['product_ids'])) {
@@ -454,19 +451,6 @@ class VSArticleModel extends VSModelBackend
          $sql .= "WHERE ".VSString::implode(" AND ", $condition)." ".$order;
          $data = $this->getPagingByCustomSQL($sql);
         $articles = $this->parseEntities($data);
-
-        // Add data extension
-        if (!empty($articles)) {
-            $sql = 'SELECT * FROM `' . $this->_dataTableName . '` ' .
-            'WHERE ' . $this->_dataFieldPrefix . 'articles_id IN (' . implode(',', array_keys($articles)) . ')';
-            $result = $this->query($sql);
-
-            foreach ($result as $v) {
-                $item = $articles[$v[$this->_dataFieldPrefix . 'articles_id']];
-                $item->addData($v[$this->_dataFieldPrefix . 'key'], $v[$this->_dataFieldPrefix . 'value']);
-                $this->_items[$item->getId()] = $articles[$item->getId()] = $item;
-            }
-        }
 
         $categoryObjectModel->loadCategoriesForItems($articles, $categories);
 
