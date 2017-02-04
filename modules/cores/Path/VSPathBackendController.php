@@ -193,23 +193,23 @@ class VSPathBackendController extends VSControllerBackend
         ));
     }
 
-    public function postUpdateField($model = '')
-    {
-        if (empty($model) || !($model instanceof VSModelBackend)) {
-            $model = $this->model;
-        }
-
-        $id    = $this->request->post('pk');
-        $name  = $this->request->post('name');
-        $value = $this->request->post('value');
-
-        try {
-            $value = $model->editField($id, $name, $value);
-            VSJson::response(array('value' => $value));
-        } catch (VSException $e) {
-            VSJson::response(array('status' => 'error', 'msg' => $e->message()));
-        }
-    }
+    // public function postUpdateField($model = '')
+    // {
+    //     if (empty($model) || !($model instanceof VSModelBackend)) {
+    //         $model = $this->model;
+    //     }
+    //
+    //     $id    = $this->request->post('pk');
+    //     $name  = $this->request->post('name');
+    //     $value = $this->request->post('value');
+    //
+    //     try {
+    //         $value = $model->editField($id, $name, $value);
+    //         VSJson::response(array('value' => $value));
+    //     } catch (VSException $e) {
+    //         VSJson::response(array('status' => 'error', 'msg' => $e->message()));
+    //     }
+    // }
 
     public function postSearch()
     {
@@ -277,7 +277,7 @@ class VSPathBackendController extends VSControllerBackend
             VSRedirect::to('path');
         } catch (VSException $e) {
             $this->setErrors($e->message());
-            $this->view->make(array(
+            $this->view->render('Path/index',array(
                 'data'        => $this->model->parseEntity($data),
                 'list'        => $list,
                 'edit'        => true,

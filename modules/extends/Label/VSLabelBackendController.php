@@ -49,7 +49,7 @@ class VSLabelBackendController extends VSControllerBackend
         $moduleName = $this->__getModuleName();
         $module     = VSVirtual::getInstance()->getByClass($moduleName);
         $list       = $this->model->getModuleLabels($moduleName);
-        $this->view->render('Label/index', array(
+        $this->view->renderWithFile('Label/index', array(
             'list'   => $list,
             'module' => $module,
         ));
@@ -81,6 +81,9 @@ class VSLabelBackendController extends VSControllerBackend
 
             try {
                 $id = $this->model->add($data);
+
+                $fileIds = $this->request->post('hd_file_category_ids');
+                VSFile::getInstance()->addData($fileIds, 'Label', $id);;
             } catch (VSException $e) {
                 $listErrors[] = $e->message();
             }
@@ -109,12 +112,15 @@ class VSLabelBackendController extends VSControllerBackend
         try {
             $data = $this->model->getItem($id);
             $list = $this->model->getModuleLabels($moduleName);
-            $this->view->render('Label/index', array(
+
+            $files = VSFile::getInstance()->getDataByListIds('Label', $id);
+            $this->view->renderWithFile('Label/index', array(
                 'list'   => $list,
                 'data'   => $data,
                 'module' => $module,
                 'edit'   => true,
-            ));
+                'listFiles' => $files
+            ),$id);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to($moduleName . '/index');
@@ -167,6 +173,9 @@ class VSLabelBackendController extends VSControllerBackend
 
             try {
                 $this->model->edit($label->getId(), $data);
+                // Insert images categories to file data
+                $fileIds = $this->request->post('hd_file_label_ids');
+                VSFile::getInstance()->addData($fileIds, 'Label', $label->getId());
             } catch (VSException $e) {
                 $listErrors[] = $e->message();
             }

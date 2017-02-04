@@ -24,6 +24,36 @@ class VSArticlePublicModel extends VSModelPublic
     private $__virtualFilters = array();
 
     /**
+     * Get related articles of an object.
+     * @param  mixed  $object   - String of object name or instance of object.
+     * @param  integer $objectId
+     * @return array - List of VSArticleEntity
+     */
+    public function getRelatedArticles($object = null, $objectId = 0)
+    {
+        if (empty($object) || empty($objectId)) {
+            throw new VSExeption(__METHOD__ . " - Object or object id is empty");
+        }
+
+        $moduleName = VSModule::parseModuleName($object);
+        $objectId   = intval($objectId);
+
+        $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
+        "LEFT JOIN " . $this->_tableObject . " o " .
+        "ON a." . $this->_primaryKey . "=o." . $this->_objectPrefix . "article_id " .
+        "WHERE a.".$this->_fieldPrefix."status > 0 ".
+        "AND o." . $this->_objectPrefix . "object_type=? " .
+        "AND o." . $this->_objectPrefix . "object_id=? " .
+        "ORDER BY a." . $this->_fieldPrefix . "published_at DESC," . $this->_primaryKey . " DESC";
+
+        $data = $this->query($sql, array($moduleName, $objectId));
+
+        $articles = $this->parseEntities($data);
+
+        return $articles;
+    }
+
+    /**
      * Load related products for objects.
      * @param array $objects
      * @return array - List of objects after loaded related products.
@@ -39,16 +69,15 @@ class VSArticlePublicModel extends VSModelPublic
         $sql = "SELECT a.*,o." . $this->_objectPrefix . "object_id AS id FROM " . $this->_tableName . " a" .
         " LEFT JOIN " . $this->_tableObject . " o" .
         " ON a." . $this->_primaryKey . "=o." . $this->_objectPrefix . "article_id" .
-        " WHERE a.".$this->_fieldPrefix."status=1 AND o." . $this->_objectPrefix . "object_type=" . $this->doQuote($moduleName) .
+        " WHERE a.".$this->_fieldPrefix."status>0 AND o." . $this->_objectPrefix . "object_type=" . $this->doQuote($moduleName) .
         " AND o." . $this->_objectPrefix . "object_id IN(" . VSString::implode(",", VSArray::keys($objects)) . ")" .
-        " ORDER BY a." . $this->_fieldPrefix . "publised_at DESC," . $this->_primaryKey . " DESC";
+        " ORDER BY a." . $this->_fieldPrefix . "published_at DESC," . $this->_primaryKey . " DESC";
 
         $data = $this->query($sql);
-
         foreach ($data as $row) {
             $article = clone $this->_entity->init($row);
             $objects[$row['id']]->addArticle($article);
-            $this->_items[$product->getId()] = $article;
+            $this->_items[$article->getId()] = $article;
         }
 
         return $objects;
@@ -85,8 +114,10 @@ class VSArticlePublicModel extends VSModelPublic
                 "LEFT JOIN ".$this->_tableCategory." co ".
                 "ON co.".$this->_categoryPrefix."item_id=a.".$this->_primaryKey.
                 " WHERE co.".$this->_categoryPrefix."categories_id=".$categoryId.
+                " ORDER BY a.".$this->_fieldPrefix."published_at DESC".
                 " LIMIT 0,".$limit;
         }
+
         $articleSQL = "SELECT l.* FROM (".VSString::implode(" UNION ALL ",$sql,"(%s)").") AS l";
         $data = $this->query($articleSQL);
 
@@ -149,6 +180,11 @@ class VSArticlePublicModel extends VSModelPublic
         && VSModule::checkInstall("Product")) {
             $modelProduct = VSModel::getInstance()->load("Product");
             $modelProduct->loadRelatedProducts(array($item->getId() => $item));
+        }
+
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)) {
+            $articles = $this->getRelatedArticles("Article",$item->getId());
+            $item->addArticles($articles);
         }
 
         return $item;
@@ -258,8 +294,14 @@ class VSArticlePublicModel extends VSModelPublic
     public function getSameCategory($id = 0, $loadCategory = false, $limit = 0)
     {
         $item = $this->getItem($id);
+        $filters = array(
+            'limit' => $limit,
+            'load_category' => $loadCategory
+        );
 
-        return $this->getByCategories(array_keys($item->getParents()), $limit, $item->getId(), $loadCategory);
+        if(empty($item->getParents())) return array();
+
+        return $this->getByCategories(array_keys($item->getParents()), $filters, $item->getId(), $loadCategory);
     }
 
     /**
@@ -267,7 +309,7 @@ class VSArticlePublicModel extends VSModelPublic
      * @param  array  $ids - Id of categories.
      * @return array of VSArticleEntitty
      */
-    public function getByCategories($ids = array(), $limit = 0, $ignoreId = 0, $loadCategory = false)
+    public function getByCategories($ids = array(), $filters = array())
     {
         if (empty($ids)) {
             throw new VSException(__METHOD__ . ' - No specified categories to get articles');
@@ -281,17 +323,19 @@ class VSArticlePublicModel extends VSModelPublic
         'AND ' . $this->_fieldPrefix . 'published_at <= ' . $this->doQuote(date('Y-m-d H:i:s')).' '.
         'AND ' . $this->_fieldPrefix . 'status > 0';
 
-        if (!empty($ignoreId)) {
-            $sql .= ' AND a.' . $this->_primaryKey . ' != ' . intval($ignoreId);
+        if (!empty($filters['ignore_id'])) {
+            $sql .= ' AND a.' . $this->_primaryKey . ' != ' . intval($filters['ignore_id']);
         }
 
-        if (!empty(VSRequest::vs(0))) {
-            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'order DESC,' . $this->_fieldPrefix . 'published_at DESC';
+        if (empty($filters['sort'])) {
+            $sql .= " ORDER BY " . $this->_fieldPrefix . "order DESC," . $this->_fieldPrefix . "published_at DESC";
         } else {
-            $sql .= ' ORDER BY ' . $this->_fieldPrefix . 'published_at DESC';
+            $sql .= " " . $this->_buildSortQuery($filters['sort']);
         }
 
-        $data     = $this->getPagingByCustomSQL($sql, $limit);
+        if(empty($filters['limit'])) $filters['limit'] = 12;
+
+        $data     = $this->getPagingByCustomSQL($sql, $filters['limit']);
         $articles = array();
         foreach ($data as $k => $v) {
             $item                         = clone $this->_entity->init($v);
@@ -299,7 +343,7 @@ class VSArticlePublicModel extends VSModelPublic
             $this->_items[$item->getId()] = $item;
         }
 
-        if (!empty($loadCategory)) {
+        if (isset($filters['load_category']) && $filters['load_category']===true) {
             $categoryModel = VSModel::getInstance()->load('Category');
             $rootCategory  = current($categoryModel->getPath(array_shift($ids)));
             $categories    = $categoryModel->getModuleCategories($rootCategory->getKey());

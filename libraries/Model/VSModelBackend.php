@@ -85,7 +85,7 @@ class VSModelBackend extends VSModel
         $this->_entity->setId($itemId);
 
         // Processing categories
-        if ($this->_entity->isMultipleParents() && isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
+        if ($this->_entityHasParents && isset($data[$this->_fieldPrefix . 'categories']) && !empty($data[$this->_fieldPrefix . 'categories'])) {
             try {
                 $modelCategory = VSModel::getInstance()->load('Category');
                 $modelCategoryObject = VSModel::getInstance()->load($modelCategory,"Object");

@@ -46,7 +46,7 @@
 	                </div>
 	                <div class="form-group">
 	                    <label for="settings_value">{{ LANG.t(REQUEST.vs(0) ~ '_value', "Nội dung cấu hình") }} <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-	                    <textarea name="settings_value" class="form-control" id="settings_value">{{ setting.settings_value }}</textarea>
+	                    <textarea name="settings_value" class="form-control" id="settings_value">{{ setting.settings_value|raw }}</textarea>
 	                </div>
 	                <div class="form-group">
 	                    <label for="settings_value">{{ LANG.t(REQUEST.vs(0) ~ '_type', "Loại cấu hình") }}</label>

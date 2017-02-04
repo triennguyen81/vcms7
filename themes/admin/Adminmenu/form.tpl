@@ -18,7 +18,7 @@
             <select class="form-control" name="parent_id">
                 <option value="0">{% lang adminmenu_root = "Root" %}</option>
                 {% for key, menu in items %}
-                <option value="{{ menu.getId }}"{% if menu.getId == adminmenu.parent_id %} selected{% endif %}>{{ menu.getTitle('- ') }}</option>
+                <option value="{{ menu.getId }}"{% if menu.getId == adminmenu.getParentId %} selected{% endif %}>{{ menu.getTitle('- ') }}</option>
                 {% endfor %}
             </select>
             <p class="help-block">{% lang adminmenu_parent_help = "Chọn menu cha" %}</p>

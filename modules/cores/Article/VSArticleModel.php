@@ -18,9 +18,6 @@ class VSArticleModel extends VSModelBackend
     protected $_categoryObjectTable  = TABLE_PREFIX . 'categories_objects';
     protected $_categoryObjectPrefix = "categories_objects_";
 
-    protected $_dataTableName   = TABLE_PREFIX . 'article_data';
-    protected $_dataFieldPrefix = 'article_data_';
-
     protected $_tableObject = TABLE_PREFIX.'articles_objects';
     protected $_objectPrefix = 'articles_objects_';
 
@@ -120,12 +117,15 @@ class VSArticleModel extends VSModelBackend
             $this->__addTags($itemId, $data['article_tags']);
         }
 
-        $this->__updateData($itemId, $data);
-
         if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0) && VSModule::checkInstall("Product")
         && !empty($data['product_ids'])) {
             $modelProduct = VSModel::getInstance()->load("Product");
             $modelProduct->addToObject('Article',$itemId,$data['product_ids']);
+        }
+
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)
+        && !empty($data['article_ids'])) {
+            $this->addToObject('Article',$itemId,$data['article_ids']);
         }
 
         $this->end();
@@ -149,85 +149,6 @@ class VSArticleModel extends VSModelBackend
         $tagModel = VSModel::getInstance()->load('Tag');
         $tagModel->setNoCommit();
         $tagModel->addTags($this, $itemId, $tags);
-    }
-
-    /**
-     * add data extension into article
-     * @param  integer $articleId article id
-     * @param  array   $data      array of data
-     * @return void
-     */
-    private function __addData($articleId = 0, $data = array())
-    {
-        if (empty($articleId) || empty($data) || !is_array($data)) {
-            return;
-        }
-
-        // Start building mass insert query
-        $fields = array(
-            $this->_dataFieldPrefix . 'articles_id' => intval($articleId),
-        );
-        $vlString = array();
-        $values   = array();
-
-        foreach ($data as $k => $v) {
-            $arrTmp = explode('_', $k);
-            if (count($arrTmp) > 1) {
-                if ($arrTmp[0] == 'articledata' && !empty($arrTmp[1])) {
-                    $fields[$this->_dataFieldPrefix . 'key']   = $arrTmp[1];
-                    $fields[$this->_dataFieldPrefix . 'value'] = $v;
-                    $values                                    = array_merge(array_values($fields), $values);
-                    $vlString[]                                = '(?,?,?)';
-                }
-            }
-        }
-
-        if (empty($vlString)) {
-            return;
-        }
-
-        $sql = 'INSERT INTO `' . $this->_dataTableName . '` (' . VSDatabase::getColumnString('', array_keys($fields)) . ') ' .
-        'VALUES ' . implode(',', $vlString);
-
-        try {
-            $this->query($sql, $values);
-        } catch (VSException $e) {
-            VSDebug::logError(__CLASS__ . '::' . __METHOD__ . ' - ' . $e->message());
-        }
-    }
-
-    /**
-     * update data extension into article
-     * @param  integer $articleId article id
-     * @param  array   $data      array of data
-     * @return void
-     */
-    private function __updateData($articleId = 0, $data = array())
-    {
-        if (empty($articleId) || empty($data) || !is_array($data)) {
-            return;
-        }
-
-        $articleId = intval($articleId);
-
-        foreach ($data as $k => $v) {
-            $arrTmp = explode('_', $k);
-            if (count($arrTmp) > 1) {
-                if ($arrTmp[0] == 'articledata' && !empty($arrTmp[1])) {
-                    try {
-                        $this->update(
-                            array($this->_dataFieldPrefix . 'value' => $v),
-                            array(
-                                $this->_dataFieldPrefix . 'articles_id' => $articleId,
-                                $this->_dataFieldPrefix . 'key'         => $arrTmp[1],
-                            ), '', $this->_dataTableName
-                        );
-                    } catch (VSException $e) {
-                        VSDebug::logError(__CLASS__ . '::' . __METHOD__ . ' - ' . $e->message());
-                    }
-                }
-            }
-        }
     }
 
     private function __hasSlug($slug = "", $ignoreId = 0)
@@ -278,12 +199,16 @@ class VSArticleModel extends VSModelBackend
         $itemId = parent::add($data);
 
         $this->__addTags($itemId, $data['article_tags']);
-        $this->__addData($itemId, $data);
 
         if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0) && VSModule::checkInstall("Product")
         && !empty($data['product_ids'])) {
             $modelProduct = VSModel::getInstance()->load("Product");
             $modelProduct->addToObject('Article',$itemId,$data['product_ids']);
+        }
+
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)
+        && !empty($data['article_ids'])) {
+            $this->addToObject('Article',$itemId,$data['article_ids']);
         }
 
         $this->end();
@@ -362,14 +287,13 @@ class VSArticleModel extends VSModelBackend
     {
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
-        $this->__lang  = VSLanguageBackend::getInstance();
     }
 
     public function search($title = "", $columns = array(), $extra = array())
     {
         $result = array();
         // Adding language filter to extra conditions
-        $languageCode = $this->__lang->getContentLanguage()->getCode();
+        $languageCode = VSLanguageBackend::getInstance()->getContentLanguage()->getCode();
         // Converting datetime input value
         if (isset($extra['from'])) {
             $from = VSDatetime::getDateTimeString(
@@ -412,7 +336,7 @@ class VSArticleModel extends VSModelBackend
             }
 
             $sql = "SELECT * FROM " . $this->_tableName . " WHERE " .
-            $this->_fieldPrefix . "lang=" . $this->doQuote($this->__lang->getContentLanguage()->getCode()) . " ";
+            $this->_fieldPrefix . "lang=" . $this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode()) . " ";
 
             if ($this->_entity->hasField('virtual')) {
                 $sql .= "AND " . $this->_fieldPrefix . 'virtual=' . $this->doQuote(VSRequest::vs(0)) . " ";
@@ -457,7 +381,7 @@ class VSArticleModel extends VSModelBackend
     public function getRecent()
     {
         $where = array(
-            $this->_fieldPrefix . 'lang'   => $this->__lang->getContentLanguage()->getCode(),
+            $this->_fieldPrefix . 'lang'   => VSLanguageBackend::getInstance()->getContentLanguage()->getCode(),
             $this->_fieldPrefix . 'status' => 1,
         );
 
@@ -475,7 +399,8 @@ class VSArticleModel extends VSModelBackend
             }
         }
 
-        $elements = array();
+        $isSearch = false;
+        $sql = "SELECT a.* FROM ".$this->_tableName." a ";
         // Get categories
         $categoryModel       = VSModel::getInstance()->load('Category');
         $categoryObjectModel = VSModel::getInstance()->load($categoryModel, "Object");
@@ -483,61 +408,49 @@ class VSArticleModel extends VSModelBackend
         /**
          * Determine condition
          */
-        $where = array($this->_fieldPrefix . 'lang' => $this->__lang->getContentLanguage()->getCode());
-
+        $condition = array();
+        $condition[] = "a.".$this->_fieldPrefix."lang=".$this->doQuote(VSLanguageBackend::getInstance()->getContentLanguage()->getCode());
+        // Get modules category
         $requestModule = VSRequest::vs(0);
         $categories    = array();
         if (!empty($requestModule)) {
             $categories = $categoryModel->getModuleCategories($requestModule);
         }
 
-        if (isset($filters['author'])) {
-            if (is_numeric($filters['author'])) {
-                $where[$this->_fieldPrefix . 'author_id'] = intval($filters['author']);
-            }
+        // Virtual filter
+        // Custom filter
+        if(!empty($filters['module'])) {
+            $condition[] = "a." . $this->_fieldPrefix . "virtual = " . $this->doQuote($filters['module']);
+        }
+        // Auto filter
+        if ($this->_entity->hasField('virtual')
+        && !empty($requestModule) && $this->virtualFilter) {
+            $condition[] = "a." . $this->_fieldPrefix . "virtual = " . $this->doQuote($requestModule);
         }
 
-        $elements['where'] = $where;
+        if(!empty($filters['ignore_ids'])) {
+            $condition[] = "a.".$this->_primaryKey." NOT IN (".VSString::implode(",",$filters['ignore_ids']).")";
+        }
+
+        if(!empty($filters['author'])) {
+            $condition[] = "a.".$this->_fieldPrefix."author_id=".intval($filters['author']);
+        }
 
         /**
          * For sorting
          */
-        $orderBy = "";
-        $sc      = "";
-        if (empty($filters['sort'])) {
-            // Default sorting
-            $elements['order'] = $this->_fieldPrefix . 'order DESC,'
-            . $this->_fieldPrefix . 'published_at DESC';
-        } else {
-            if ($this->_entity->hasField($filters['sort'])) {
-                $orderBy = $this->_fieldPrefix . $filters['sort'];
-            } else {
-                $orderBy = $this->_fieldPrefix . 'published_at';
-            }
+         $order = "";
+         if($isSearch === false) {
+             // Default sorting
+             $order = "ORDER BY a." . $this->_fieldPrefix . "order DESC, a." . $this->_fieldPrefix . "published_at DESC";
+             if (!empty($filters['sort'])) {
+                 $order = $this->_buildSortQuery();
+             }
+         }
 
-            $order = strtoupper(empty($filters['order']) ? ' ASC' : $filters['order']);
-            if ($order == 'DESC') {
-                $sc = ' DESC';
-            }
-
-            $elements['order'] = $orderBy . $sc;
-        }
-
-        $data     = $this->getPaging($elements);
+         $sql .= "WHERE ".VSString::implode(" AND ", $condition)." ".$order;
+         $data = $this->getPagingByCustomSQL($sql);
         $articles = $this->parseEntities($data);
-
-        // Add data extension
-        if (!empty($articles)) {
-            $sql = 'SELECT * FROM `' . $this->_dataTableName . '` ' .
-            'WHERE ' . $this->_dataFieldPrefix . 'articles_id IN (' . implode(',', array_keys($articles)) . ')';
-            $result = $this->query($sql);
-
-            foreach ($result as $v) {
-                $item = $articles[$v[$this->_dataFieldPrefix . 'articles_id']];
-                $item->addData($v[$this->_dataFieldPrefix . 'key'], $v[$this->_dataFieldPrefix . 'value']);
-                $this->_items[$item->getId()] = $articles[$item->getId()] = $item;
-            }
-        }
 
         $categoryObjectModel->loadCategoriesForItems($articles, $categories);
 
@@ -606,24 +519,27 @@ class VSArticleModel extends VSModelBackend
      */
     public function getItem($itemId = 0, $reload = false)
     {
-        // Add data extension
-        if ($article = parent::getItem($itemId, $reload)) {
-            $result = $this->get(
-                array(),
-                array($this->_dataFieldPrefix . 'articles_id' => $article->getId()),
-                '', $this->_dataTableName
-            );
+        $article = parent::getItem($itemId, $reload);
+        $result = $this->get(
+            array(),
+            array($this->_dataFieldPrefix . 'articles_id' => $article->getId()),
+            '', $this->_dataTableName
+        );
 
-            foreach ($result as $v) {
-                $article->addData($v[$this->_dataFieldPrefix . 'key'], $v[$this->_dataFieldPrefix . 'value']);
-            }
+        foreach ($result as $v) {
+            $article->addData($v[$this->_dataFieldPrefix . 'key'], $v[$this->_dataFieldPrefix . 'value']);
+        }
 
-            if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0)
-            && VSModule::checkInstall("Product")) {
-                $modelProduct = VSModel::getInstance()->load("Product");
-                $products = $modelProduct->getRelatedProducts("Article",$article->getId());
-                $article->addProducts($products);
-            }
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0)
+        && VSModule::checkInstall("Product")) {
+            $modelProduct = VSModel::getInstance()->load("Product");
+            $products = $modelProduct->getRelatedProducts("Article",$article->getId());
+            $article->addProducts($products);
+        }
+
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_article',0)) {
+            $articles = $this->getRelatedArticles("Article",$article->getId());
+            $article->addArticles($articles);
         }
 
         return $article;

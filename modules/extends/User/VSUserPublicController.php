@@ -387,8 +387,9 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         $postData = $this->validate->run($postData, $valid);
-        $errors   = VSArray::merge($errors,$this->validate->getErrors($this));
-
+        // $errors   = VSArray::merge($errors,$this->validate->getErrors($this));
+        $errors   = $this->validate->getErrors($this);
+        
         if (!VSCaptcha::verify($this->request->post('captcha'))) {
             $errors[] = $this->lang->t('error_wrong_captcha', "Mã bảo mật bạn nhập không đúng");
         }
@@ -418,6 +419,7 @@ class VSUserPublicController extends VSControllerPublic
         }
 
         if (!empty($errors)) {
+
             $this->setErrors($errors);
             VSSessionFlash::set('register_data', $this->request->post());
             VSSessionFlash::set('register_error_message', $errors);

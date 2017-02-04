@@ -30,6 +30,23 @@ class VSVirtualModel extends VSVirtual
     }
 
     /**
+     * Get list of virtual modules by parent class.
+     * @param  string $class
+     * @return array of VSVirtualEntity
+     */
+    public function getByParentClass($class = "") {
+        if(empty($class))  return array();
+
+        $data = $this->get(array(),array(
+            $this->_fieldPrefix.'parent_class' => $class
+        ));
+
+        $modules = $this->parseEntities($data);
+
+        return $modules;
+    }
+    
+    /**
      * Overwrite add method of VSModel (parent).
      * @param array $data - Data to add.
      * @param boolean $createMenu - Create menu or not.

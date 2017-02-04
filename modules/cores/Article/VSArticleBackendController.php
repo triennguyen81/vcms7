@@ -74,7 +74,7 @@ class VSArticleBackendController extends VSControllerBackend
             $template = $customTemplate;
         }
 
-        $articleImgs = VSFile::getInstance()->getRepresentative('Article', array_keys($items));
+        $articleImgs = VSFile::getInstance()->getRepresentative('Article', VSArray::keys($items));
 
         $this->view->render($template, array(
             'items'       => $items,
@@ -104,10 +104,15 @@ class VSArticleBackendController extends VSControllerBackend
 
         $articleImgs = VSFile::getInstance()->getRepresentative('Article', array_keys($articles));
 
+        // Get virtual modules to filter
+        $modelVirtual = VSModel::getInstance()->load("Virtual");
+        $modules = $modelVirtual->getByParentClass('Article');
+
         $this->view->render('Article/list.select', array(
             'articles'    => $articles,
             'articleImgs' => $articleImgs,
             'containerId' => $containerId,
+            'modules' => $modules,
             // 'categories'  => $categories,
             'filters'     => $filters,
         ));

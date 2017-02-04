@@ -173,6 +173,7 @@ class VSControllerBackend extends VSController
     {
         $action = $this->request->vs(1);
         switch($action) {
+            case 'create':
             case 'add':
                 $this->__addProcess();
                 break;
@@ -311,15 +312,17 @@ class VSControllerBackend extends VSController
      * Check if requested of object id for editing existed.
      * @return mixed - false if item not found, child instance of VSEntity.
      */
-    protected function _checkEditId() {
+    protected function _checkEditId($model = null) {
         $id = intval($this->request->vs(2));
 
         if (empty($id)) {
             return false;
         }
 
+        if(empty($model)) $model = $this->model;
+
         try {
-            $item = $this->model->getItem($id);
+            $item = $model->getItem($id);
         } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to($this->request->vs(0));

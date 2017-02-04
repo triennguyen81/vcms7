@@ -1,0 +1,342 @@
+<?php
+/**
+ * Class VSElearningBackendController
+ * @category Module
+ * @package Elearning
+ * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @copyright 2004-2016 VCMS Group
+ * @version 1.0
+ */
+
+class VSElearningBackendController extends VSControllerBackend
+{
+    private static $__instance = null;
+
+    /**
+     * GetInstance
+     * @return $__instance
+     */
+    public static function getInstance()
+    {
+        if (null === self::$__instance) {
+            self::$__instance = new self();
+        }
+
+        return self::$__instance;
+    }
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->model                      = VSModel::getInstance()->load($this);
+        $this->modelCategory              = VSModel::getInstance()->load("VSCategoryModel");
+        $this->modelCategory->dataSetting = VSSetting::s('elearning_category_data', 0);
+
+        $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
+        $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Đào tạo trực tuyến'), $link);
+    }
+
+    /**
+     * Action called when select product to add to a bundle option.
+     */
+    public function postSelectList()
+    {
+        $itemIds = $this->request->post('chkId');
+        $items   = $this->model->getByIds($itemIds);
+
+        $customTemplate = $this->request->post('template');
+        if (empty($customTemplate)) {
+            $template = 'Elearning/list.lessons';
+        } else {
+            $template = $customTemplate;
+        }
+
+        $articleImgs = VSFile::getInstance()->getRepresentative('Article', VSArray::keys($items));
+
+        $this->view->render($template, array(
+            'items'       => $items,
+            'articleImgs' => $articleImgs,
+            'ajax'        => true,
+        ));
+    }
+
+    /**
+     * Listing products action to add to somewhere (an HTML container).
+     */
+    public function selectList()
+    {
+        $containerId = $this->request->get('containerId');
+
+        $filters               = $this->request->get();
+        $filters['ignore_ids'] = $this->request->get('ignore_lesson_ids');
+
+        try {
+            $lessons   = $this->model->getAll($filters);
+            // $categories = $this->modelCategory->getModuleCategories('Article');
+
+            $teacherIds = array();
+            foreach ($lessons as $lesson) {
+                $teacherIds[] = intval($lesson->getTeacherId());
+            }
+            $teacherIds  = VSArray::unique($teacherIds);
+            $userModel = VSModel::getInstance()->load('User');
+            $teachers    = $userModel->getByIds($teacherIds);
+
+            $categories = $this->modelCategory->getModuleCategories('Elearning');
+            $modelCategoryObject = VSModel::getInstance()->load($this->modelCategory,"Object");
+            $modelCategoryObject->loadCategoriesForItems($lessons,$categories);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $lessonImgs = VSFile::getInstance()->getRepresentative('Elearning', array_keys($lessons));
+
+        $this->view->render('Elearning/list.select', array(
+            'lessons'    => $lessons,
+            'lessonImgs' => $lessonImgs,
+            'teachers' => $teachers,
+            'containerId' => $containerId,
+            // 'categories'  => $categories,
+            'filters'     => $filters,
+        ));
+    }
+
+    public function postSaveClass() {
+        $modelClass = VSModel::getInstance()->load($this->model,"Class");
+        $class = $this->_checkEditId($modelClass);
+
+        $data = $this->validate->run($this->request->post(), array(
+            'title' => 'required',
+            'teachers' => 'required',
+            'lesson_ids' => 'required'
+        ), false);
+
+        $errors = array();
+        if($data === false) $errors = $this->validate->getErrors($this);
+
+        if(empty($errors)) {
+            try {
+                // Date & time parsing
+                // If register date is empty, set it ten days after current day
+                if(empty($data['register_date'])) $data['register_date'] = date('Y-m-d',time()+10*86400);
+                $data['register_time'] = $data['register_date']." ".$data['register_time'].":00";
+
+                // If start date is empty, set it fifteen days after current day
+                if(empty($data['start_date'])) $data['start_date'] = date('Y-m-d',time()+15*86400);
+                $data['start_time'] = $data['start_date']." ".$data['start_time'].":00";
+
+                // If end date is zero, make end time zero, mean no closed time
+                if(empty($data['end_date'])) {
+                    $data['end_time'] = date('Y-m-d',0)." 00:00:00";
+                }
+                else {
+                    $data['end_time'] = $data['end_date']." ".$data['register_time'].":00";
+                }
+ddd($data);
+                if($class === false) {
+                    $modelClass->add($data);
+                    $msg = $this->lang->t('elearning_add_class_success', "Lớp học được thêm thành công");
+                }
+                else {
+                    $modelClass->edit($class->getId(), $data);
+                    $msg = sprintf($this->lang->t('elearning_edit_class_success', "Lớp học %s (#%d) được cập nhật thành công!"), $class->getTitle(), $class->getId());
+                }
+
+                $this->setMessage($msg);
+                VSRedirect::to('elearning/class' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            }
+            catch(VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if(!empty($errors)) {
+
+        }
+    }
+
+    public function createClass() {
+        // Get teachers
+        $modelUser = VSModel::getInstance()->load("User");
+        $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
+
+        $this->view->render('Elearning/class.form',array(
+            'teachers' => $users
+        ));
+    }
+
+    public function classes() {
+        $modelClass = VSModel::getInstance()->load($this->model,"Class");
+
+        $classes = $modelClass->getAll();
+        $this->view->make(array(
+            'classes' => $classes
+        ));
+    }
+
+    public function postUpdateFieldCategory()
+    {
+        $id    = $this->request->post('pk');
+        $name  = $this->request->post('name');
+        $value = $this->request->post('value');
+
+        try {
+            $this->modelCategory->updateField($id, $name, $value);
+            echo 'true';
+        } catch (VSException $e) {
+            echo $e->message();
+        }
+    }
+
+    /**
+     * Creating lesson form.
+     */
+    public function create()
+    {
+        $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+        // Get teachers
+        $modelUser = VSModel::getInstance()->load("User");
+        $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
+
+        $this->view->renderWithFile('Elearning/form', array(
+            'teachers'   => $users,
+            'categories' => $categories,
+        ));
+    }
+
+    public function index()
+    {
+        $filters = VSArray::removeKeys($this->request->get(),array('page','vs'));
+
+        $lessons = $this->model->getAll($filters);
+
+        $teacherIds = array();
+        foreach ($lessons as $lesson) {
+            $teacherIds[] = intval($lesson->getTeacherId());
+        }
+        $teacherIds  = VSArray::unique($teacherIds);
+        $userModel = VSModel::getInstance()->load('User');
+        $teachers    = $userModel->getByIds($teacherIds);
+
+        $categories = $this->modelCategory->getModuleCategories('Elearning');
+        $modelCategoryObject = VSModel::getInstance()->load($this->modelCategory,"Object");
+        $modelCategoryObject->loadCategoriesForItems($lessons,$categories);
+
+        $this->view->make(array(
+            'lessons'      => $lessons,
+            'filters' => $filters,
+            'teachers'   => $teachers,
+            'listFiles' => VSFile::getInstance()->getRepresentative('elearning', VSArray::keys($lessons)),
+        ));
+    }
+
+    public function postSave()
+    {
+        $lesson = $this->_checkEditId();
+
+        $data = $this->validate->run($this->request->post(), array(
+            'title' => 'required',
+        ), false);
+
+        $errors = $this->validate->getErrors($this);
+
+        if (empty($errors)) {
+            try {
+                if ($lesson instanceof VSEntity) {
+                    $this->model->edit($lesson->getId(), $data);
+                    $elearningId = $lesson->getId();
+                    $msg         = sprintf($this->lang->t('elearning_edit_success', "Bài giảng %s (#%d) được cập nhật thành công!"), $title, $id);
+                } else {
+                    $elearningId = $this->model->add($data);
+                    $msg         = $this->lang->t('elearning_add_success', "Thêm Bài giảng mới thành công!");
+                }
+
+                if ($elearningId) {
+                    if ($fileIds = $this->request->post('hd_file_elearning_ids')) {
+                        VSFile::getInstance()->addData($fileIds, 'elearning', $elearningId);
+                    }
+                }
+
+                $this->setMessage($msg);
+                VSRedirect::to('elearning' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if (!empty($errors)) {
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+            $this->setErrors($errors);
+            $this->view->renderWithFile('Elearning/form', array(
+                'lesson'     => $this->model->parseEntity($data),
+                'categories' => $categories,
+            ));
+        }
+    }
+
+    public function search()
+    {
+        $title = $this->request->get('title');
+        // Other filters
+        $extra = array(
+            'author' => $this->request->get('author'),
+            'from'   => $this->request->get('from'),
+            'to'     => $this->request->get('to'),
+        );
+
+        try {
+            if (VSSetting::s('elearning_separated_virtual_search', 1)) {
+                $extra['virtual'] = $this->request->vs(0);
+            }
+
+            $list = $this->model->search($title, array(), $extra);
+
+            $adminModel = VSModel::getInstance()->load('Admin');
+            if (!empty($list)) {
+                // Get authors
+                $authorIds = array();
+                foreach ($list as $elearning) {
+                    $authorIds[] = intval($elearning->getAuthorId());
+                }
+                $authorIds = array_unique($authorIds);
+                $authors   = $adminModel->getAdmins($authorIds);
+            }
+
+            $users = $adminModel->getAll(true);
+
+            $this->view->renderWithFile('elearning/index', array(
+                'list'      => $list,
+                'authors'   => $authors,
+                'users'     => $users,
+                'listFiles' => VSFile::getInstance()->getRepresentative('elearning', array_keys($list)),
+            ));
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to('elearning');
+        }
+    }
+
+    public function edit()
+    {
+        $lesson = $this->_checkEditId();
+
+        try {
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+            // Get teachers
+            $modelUser = VSModel::getInstance()->load("User");
+            $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
+
+            $arrData = array(
+                'categories' => $categories,
+                'lesson'     => $lesson,
+                'teachers'   => $users,
+                'listFiles'  => VSFile::getInstance()->getDataByListIds('elearning', $lesson->getId()),
+            );
+
+            $this->view->renderWithFile('Elearning/form', $arrData, $lesson->getId());
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+    }
+}

@@ -182,13 +182,10 @@ class VSLanguage extends VSModelBackend
             $condition = array($this->_fieldPrefix . 'status' => 1);
         }
 
-        $languagesData = $this->get(array(), $condition, "ORDER BY " . $this->_primaryKey);
-        foreach ($languagesData as $k => $v) {
-            $languageItem                         = clone $this->_entity->init($v);
-            $this->_items[$languageItem->getId()] = $languageItem;
-        }
+        $data = $this->get(array(), $condition, "ORDER BY " . $this->_primaryKey);
+        $languages = $this->parseEntities($data);
 
-        return $this->_items;
+        return $languages;
     }
 
     /**

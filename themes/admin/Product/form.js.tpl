@@ -24,11 +24,10 @@ $('#article-list').on('click','.remove-article',function(){
 </script>
 {% endif %}
 
-{% if categorySize > 100 %}
 {% set catprefix = 'products_' %}
 {% set data = product %}
 {% include 'Category/checklist.js.tpl' %}
-{% endif %}
+
 {% if productType == constant('VSProductType::CONFIGURABLE') %}
     {% include 'Product/Configurable/js.tpl' %}
 {% endif %}

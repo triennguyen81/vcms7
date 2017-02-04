@@ -340,6 +340,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
     public function insertDataInfo($listFileIds, $objectType, $itemId)
     {
+        if(empty($listFileIds)) return;
 
         foreach ($listFileIds as $fid) {
 

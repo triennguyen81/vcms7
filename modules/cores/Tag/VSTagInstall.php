@@ -53,6 +53,7 @@ class VSTagInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('description')->setVarchar(512)->notNull()->addComment('Mô tả thẻ')
                 ->addColumn('meta_title')->setVarchar(64)->addComment('HTML title tag')
                 ->addColumn('meta_description')->setVarchar(200)->addComment('Meta description')
+                // ->addIndex(array('name'))->fullText()
                 ->addIndex(array('name','meta_title'))->fullText()
                 ->addIndex('name')->unique()
                 ->addIndex('slug')->unique()

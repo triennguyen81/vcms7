@@ -180,7 +180,7 @@ class VSAdminmenuModel extends VSModelBackend
         if(empty($data['title']) && empty($data['path'])) {
             throw new VSException(__METHOD__." - Title and path are empty");
         }
-        
+
         // Start transaction
         $this->start();
 
@@ -205,11 +205,11 @@ class VSAdminmenuModel extends VSModelBackend
             $requestPath = VSRequest::getInstance()->vs();
         }
 
-        $menuData = $this->get(array(), $condition,
-            'ORDER BY ' . $this->_fieldPrefix . 'order DESC');
+        $data = $this->get(array(), $condition,
+            "ORDER BY ".$this->_fieldPrefix."parent_id," . $this->_fieldPrefix . "order DESC");
 
         $menus = array();
-        foreach ($menuData as $k => $v) {
+        foreach ($data as $k => $v) {
             $menuItem = clone $this->_entity->init($v);
             if ($requestPath !== null && $requestPath == $menuItem->getPath()) {
                 $menuItem->setActive();

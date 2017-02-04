@@ -421,6 +421,7 @@ class VSModuleModel extends VSModule
         $coreModules = $this->getCores();
         // Getting extends modules
         $moduleDirs = VSDir::all($this->__extendPath);
+        // ddd("go here");
         $modules    = array_diff(array_merge($coreModules, $moduleDirs), $installedClass);
 
         $uninstalledModules = array();
@@ -432,10 +433,9 @@ class VSModuleModel extends VSModule
 
             $installerClass = VSInstaller::parse($moduleName);
             $installerPath  = $path . $installerClass . PHP_EXT;
-            if (file_exists($installerPath)) {
-                $uninstalledModules[] = VSInstaller::getInstance()->load($installerClass);
-            }
+            if (!file_exists($installerPath)) continue;
 
+            $uninstalledModules[] = VSInstaller::getInstance()->load($installerClass);
         }
 
         return $uninstalledModules;

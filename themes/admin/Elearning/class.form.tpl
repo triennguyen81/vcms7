@@ -1,0 +1,170 @@
+{% extends 'layout.tpl' %}
+{% block custom_css %}
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.css">
+<style type="text/css">
+    .sticky-wrapper{
+        width: 113px;
+    }
+</style>
+{% endblock %}
+{% block header %}
+    {% lang class_header = "Quản lý lớp học" %}
+{% endblock %}
+{% block body %}
+<div class="col-md-12">
+    <!-- Default box -->
+    <form id="frm" name="frm" role="form" action="{{ MODULE_URL }}saveclass{{ class.getId?'/'~class.getId:'' }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}" method="post" enctype="multipart/form-data">
+    <div class="box box-info">
+        <div class="box-header with-border">
+            {% if not edit %}<i class="fa fa-plus-circle text-light-blue"></i>
+            {% else %}<i class="fa fa-edit text-light-blue"></i>{% endif %}
+            <h3 class="box-title">
+                {% if not class.getId %}{% lang elearning_create_class_title = "Tạo Lớp học mới" %}
+                {% else %}{% lang elearning_edit_class_title = "Chỉnh sửa Lớp học: " %} <b>{{ class.getTitle }}</b>{% endif %}
+            </h3>
+            <div id="sticker" class="btn-group pull-right">
+                <button type="submit" class="btn btn-primary">{% lang global_save = 'Lưu' %}</button>
+                <button type="button" name="cancel" class="btn btn-default pull-right" onclick="location.href='{{ MODULE_URL ~ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) }}'">{% lang global_cancel = "Bỏ qua" %}</button>
+            </div>
+        </div><!-- .box-header -->
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>{% lang elarning_class_title = "Tiêu đề" %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
+                        <input name="title" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label>{% lang elarning_class_intro = "Mô tả" %}</label>
+                        <textarea name="intro" class="form-control"></textarea>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="row form-group">
+                        <div class="col-md-12">
+                            <label>{% lang elarning_class_register_time = "Thời hạn đăng ký" %}</label>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="input-group">
+                                <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+                                <input name="register_date" class="datepicker form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="input-group bootstrap-timepicker">
+                                <div class="input-group-addon"><i class="fa fa-clock-o"></i></div>
+                                <input name="register_time" class="timepicker form-control" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row form-group">
+                        <div class="col-md-12">
+                            <label>{% lang elarning_class_start_time = "Thời gian bắt đầu" %}</label>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="input-group">
+                                <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+                                <input name="start_date" class="datepicker form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="input-group bootstrap-timepicker">
+                                <div class="input-group-addon"><i class="fa fa-clock-o"></i></div>
+                                <input name="start_time" class="timepicker form-control" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row form-group">
+                        <div class="col-md-12">
+                            <label>{% lang elarning_class_end_time = "Thời gian kết thúc" %}</label>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="input-group">
+                                <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+                                <input name="end_date" class="datepicker form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="input-group bootstrap-timepicker">
+                                <div class="input-group-addon"><i class="fa fa-clock-o"></i></div>
+                                <input name="end_time" class="timepicker form-control" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label>{% lang elarning_class_duration = "Thời lượng" %}</label>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <input name="duration" type="number" class="form-control" />
+                            </div>
+                            <div class="col-md-8">
+                                <select name="duration_type1" class="select2" style="width: 80px;">
+                                    <option value="1">Giờ</option>
+                                    <option value="2">Tiết</option>
+                                    <option value="3">Buổi</option>
+                                </select> /
+                                <select name="duration_type2" class="select2" style="width: 80px;">
+                                    <option value="1">Ngày</option>
+                                    <option value="2">Tuần</option>
+                                    <option value="3">Tháng</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>{% lang elarning_class_total_duration = "Tổng thời lượng" %}</label>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <input name="total_duration" type="number" class="form-control" />
+                            </div>
+                            <div class="col-md-8">
+                                <select name="total_duration_type" class="select2" style="width: 80px;">
+                                    <option value="1">Ngày</option>
+                                    <option value="2">Tuần</option>
+                                    <option value="3">Tháng</option>
+                                    <option value="4">Năm</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div><!-- /.box-body -->
+    </div><!-- /.box -->
+    <div class="box box-danger">
+        <div class="box-header with-border">
+            <i class="fa fa-edit text-light-blue"></i>
+            <h3 class="box-title">{% lang class_teachers = "Giảng viên lớp học" %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></h3>
+        </div>
+        <div class="box-body">
+            {% for teacher in teachers %}
+            <div class="col-md-3">
+                <input name="teacher_ids[]" type="checkbox" class="minimal" value="{{ teacher.getId }}" /> {{ teacher.getName }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="box box-success">
+        <div class="box-header with-border">
+            <i class="fa fa-edit text-light-blue"></i>
+            <h3 class="box-title">{% lang class_lessons = "Bài giảng cho lớp học" %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></h3>
+            <div class="pull-right">
+                <button data-url="{{ MODULE_URL }}selectList&containerId=lesson-list" data-toggle="modal" data-target="#modal-ajax" type="button" class="add-lessons btn btn-info">{% lang class_add_lessons = "Thêm bài giảng cho lớp học" %}</button>
+            </div>
+        </div><!-- .box-header -->
+        <div class="box-body">
+            <div class="row">
+                <div class="col-md-12" id="lesson-list">
+                </div>
+            </div>
+        </div><!-- /.box-body -->
+    </div><!-- /.box -->
+    </form>
+</div>
+{% endblock %}
+{% block custom_js %}
+{% include 'Elearning/class.form.js.tpl' %}
+{% include 'partials/ajax.modal.tpl' %}
+{% endblock %}
