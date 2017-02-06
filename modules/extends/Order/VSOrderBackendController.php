@@ -33,6 +33,45 @@ class VSOrderBackendController extends VSControllerBackend
     }
 
     /**
+     * Get last update of order list
+     */
+    public function last() {
+        $result = array('status' => true,'message' => '');
+
+        $filters = array(
+            'sort'     => $this->request->get('sort'),
+            'order'    => $this->request->get('order')
+        );
+
+        $orders = array();
+        try {
+            $orders        = $this->model->getAll($filters);
+            $html = $this->view->render('Order/list',array(
+                'orders'           => $orders,
+                // 'ordersUsers'     => $ordersUsers,
+                // 'users'           => $users,
+            ),false);
+
+            $result['html'] = $html;
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        // $ordersUsers = array();
+        // $users       = array();
+
+        // if (VSModule::checkInstall('User')) {
+        //     $userModel   = VSModel::getInstance()->load('User');
+        //     $ordersUsers = $this->model->getObjectId('User', array_keys($list));
+        //     $users       = $userModel->getByIds(array_values($ordersUsers));
+        // }
+
+        VSJson::response($result);
+    }
+
+    /**
      * Instant payment notification response to payment gateway.
      */
     public function queryDr()

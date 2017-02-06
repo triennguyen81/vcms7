@@ -1,5 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
+<link rel="stylesheet" href="{{ VENDOR_THEME_URL }}AdminLTE/plugins/datatables/dataTables.bootstrap.css">
 <style type="text/css">
 .user-info dt, .user-info dd {
     float: left;
@@ -20,8 +21,9 @@
             <div class="box-header with-border">
                 <h3 class="box-title">{% lang order_list_title = "Danh sách đơn hàng" %}</h3>
                 <div class="pull-right">
-                    <label>Thời gian</label>
-
+                    <div class="form-inline dataTables_length">
+                        <label>{% lang order_time_to_refresh = "Thời gian cập nhật đơn hàng" %} <input id="refresh" style="width: 70px;" class="form-control" type="number" value="{{ SETTING.s('order_list_refresh_time',60) }}" /> {% lang order_refresh_second = "giây" %}</label>
+                    </div>
                 </div>
             </div>
             <div class="box-body">
@@ -48,43 +50,8 @@
                                 <th>{% lang order_action = "Tác vụ" %}</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            {% set orderStatuses = constant("VSOrderStatus::STATUS") %}
-                            {% for orderId,order in orders %}
-                            <tr>
-                                <td>{{ order.getId }}</td>
-                                <td>{{ order.getCode }}</td>
-                                <td><dl class="user-info">
-                                        <dt>{% lang order_user_name = "Tên" %}</dt><dd>: {{ order.getName }}</dd>
-                                        <dt>Email</dt><dd>: {{ order.getEmail }}</dd>
-                                        <dt>{% lang order_phone = "Điện thoại" %}</dt><dd>: {{ order.getPhone }}</dd>
-                                    </dl>
-                                </td>
-                                <td>{{ order.getAddress }}</td>
-                                <td style="text-align: right;">{{ order.getTotal|number_format }} đ</td>
-                                <td>{{ order.getCreatedAt|date('d/m/Y H:i:s') }}</td>
-                                <td>
-                                    <select data-id="{{ order.getId }}" class="order-status form-control">
-                                        {% for value,status in orderStatuses %}
-                                        <option value="{{ value }}"{% if order.getStatus == value %} selected{% endif %}{% if value < constant('VSOrderStatus::DELIVERY') or order.getStatus == constant('VSOrderStatus::CHECKING_OUT') %} disabled{% endif %}>{{ LANG.t('order_status_'~value,status) }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </td>
-                                <td>
-                                    <button type="button" class="btn btn-warning" title="{% lang order_view_detail = "Xem chi tiết đơn hàng" %}" data-toggle="lightbox" data-remote="{{ MODULE_URL }}detail/{{ order.getId }}" data-title="{% lang order_title = "Đơn đặt hàng" %} #{{ order.getCode }}" data-width="1000">
-                                        <i class="fa fa-shopping-cart"></i>
-                                    </button>
-                                    {% if order.getStatus==constant("VSOrderStatus::PENDING_UNPAID") %}
-                                    <button type="button" class="btn btn-info" title="{% lang order_query = "Quá trình thanh toán chưa hoàn tất, bạn cần kiểm tra lại tình trạng từ cổng thanh toán" %}">
-                                        <i class="fa fa-exclamation"></i>
-                                    </button>
-                                    {% endif %}
-                                    {% if ADMIN.isRoot %}
-                                    <button type="button" class="btn btn-danger" title="{% lang order_btn_delete_hint = "Xoá bài đơn hàng này" %}" data-objact="delete" data-objname="{% lang noedit order_of = "Đơn hàng của" %} [{{ order.getName }}]" data-objid="{{ order.getId }}" data-toggle="modal" data-target="#modal-confirm"><i class="fa fa-close"></i></button>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                            {% endfor %}
+                        <tbody id="order-data">
+                            {% include 'Order/list.tpl' %}
                         </tbody>
                     </table>
                 </div><!-- .table-responsive -->
@@ -102,7 +69,30 @@
 {% include 'partials/confirm.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}x-editable/dist/bootstrap3-editable/js/bootstrap-editable.min.js"></script>
 <script type="text/javascript">
-$('.order-status').change(function(){
+{% if REQUEST.get('page') is empty or REQUEST.get('page') < 2 %}
+var $timer = setInterval(function(){ refreshOrder(); },$('#refresh').val()*1000);
+$('#refresh').change(function(){
+    clearInterval($timer);
+    $timer = setInterval(function(){ refreshOrder(); },$('#refresh').val()*1000);
+});
+function refreshOrder() {
+    console.log($('#refresh').val());
+    var $url = "{{ MODULE_URL }}last";
+    var $sort = "{{ REQUEST.get('sort') }}";
+    var $order = "{{ REQUEST.get('order') }}";
+    $.get($url,{ sort: $sort, order: $order })
+    .done(function(data) {
+        if(data.status == true) {
+            $('#order-data').html(data.html);
+        }
+        else notie.alert(3, data.message,3 );
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+}
+{% endif %}
+$('#order-data').on('change','.order-status',function(){
     var url = "{{ MODULE_URL }}updatestatus";
     var status = $(this).val();
     $.post(url,{ orderId: $(this).data('id'), value: $(this).val() })
