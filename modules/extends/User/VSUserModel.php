@@ -108,6 +108,25 @@ class VSUserModel extends VSModelBackend
         return $this->_fieldPrefix;
     }
 
+    /**
+     * Get list of users by their group id.
+     * @param  integer $groupId
+     * @return array           - List of VSUserEntity
+     */
+    public function getByGroupId($groupId = 0) {
+        $groupId = intval($groupId);
+        if(empty($groupId)) return array();
+
+        $sql = "SELECT u.* FROM ".$this->_tableName." u ".
+            "LEFT JOIN ".$this->_tableGroup." ug ".
+            "ON ug.".$this->_groupPrefix."user_id=u.".$this->_primaryKey.
+            " WHERE ug.".$this->_groupPrefix."group_id=".$groupId;
+        $data = $this->query($sql);
+        $users = $this->parseEntities($data);
+
+        return $users;
+    }
+
     public function getAll($filters = array())
     {
         /**

@@ -63,13 +63,16 @@ class VSArticlePublicController extends VSControllerPublic
             $articles = $this->model->virtualFilters(array($this->request->vs(0)))
                 ->getRecent($limit);
         }
-
+        $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
+        
         $this->view->setTitle($this->lang->t($this->request->vs(0) . '_public_title', 'Bài viết'));
         $this->view->setTitleTag($this->lang->t($this->request->vs(0) . '_public_title_tag', 'Bài viết'));
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_public_meta_description', 'Bài viết'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
+        
         $this->view->render('Article/home', array(
             "articles"    => $articles,
+            "articleImgs"    => $articleImgs,
             'categories'  => $categories
         ));
 
@@ -87,15 +90,19 @@ class VSArticlePublicController extends VSControllerPublic
         );
 
         $articles  = $this->model->getByCategories(array($id), $filters);
-        $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
+        $vars = array(
+            'category'  => $category,
+            'articles'  => $articles
+        );
+
+        if(VSSetting::s(VSRequest::vs(0).'_category_load_first_article_data',0) && !empty($articles)) {
+            $article = current($articles);
+            $vars['articleFiles'] = $this->modelFile->getDataByListIds('Article', $article->getId());
+        }
 
         $this->view->setTitle($category->getTitle());
         $this->view->setTitleTag($category->getTitleTag());
-        $this->view->make(array(
-            'category'  => $category,
-            'articles'  => $articles,
-            'articleImgs' => $articleImgs,
-        ));
+        $this->view->make($vars);
     }
 
     /**

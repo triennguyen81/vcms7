@@ -34,7 +34,8 @@
                 <th style="width: 40px;">{% lang path_id = "ID" %}</th>
                 <th>{% lang path_real %}</th>
                 <th>{% lang path_alias %}</th>
-                <th style="width: 100px;">{% lang path_type = "Loại" %}</th>
+                <th style="width: 40px;">{% lang path_type = "Loại" %}</th>
+                <th style="width: 40px;">{% lang path_view = "Xem" %}</th>
                 <th style="width: 40px">{% lang path_delete_action = "Xoá" %}</th>
             </tr>
 

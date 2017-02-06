@@ -5,10 +5,11 @@
 </style>
 <script src="{{ VENDOR_THEME_URL }}AdminLTE/plugins/timepicker/bootstrap-timepicker.min.js"></script>
 <script type="text/javascript">
-$("#timepicker").timepicker({
-	showMeridian: false
-});
-$("#timepicker2").timepicker({
-	showMeridian: false
+jQuery(function ($) {
+    $(document).ready(function() {
+		$(".timepicker").timepicker({
+			showMeridian: false
+		});
+	});
 });
 </script>

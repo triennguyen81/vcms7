@@ -33,11 +33,11 @@
     	                    <input tabindex=2 class="form-control" type="email" name="email" value="{{ data.getEmail }}" />
     	                </div>
                         <div class="form-group col-md-6">
-    	                    <label>{% lang users_password = "Mật khẩu" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
+    	                    <label>{% lang users_password = "Mật khẩu" %}{% if not data.getId %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small>{% endif %}</label>
     	                    <input tabindex=3 class="form-control" type="text" name="password" value="" />
     	                </div>
     	                <div class="form-group col-md-6">
-    	                    <label>{% lang users_confirm_password = "Nhập lại mật khẩu" %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small></label>
+    	                    <label>{% lang users_confirm_password = "Nhập lại mật khẩu" %}{% if not data.getId %} <small class="label bg-red">{% lang global_required = "Bắt buộc" %}</small>{% endif %}</label>
     	                    <input tabindex=3 class="form-control" type="text" name="confirm_password" value="" />
     	                </div>
                     </div>

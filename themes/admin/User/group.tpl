@@ -14,16 +14,16 @@
             <form action="{{ MODULE_URL }}savegroup/{{ groupdata.getId }}" method="post">
             <div class="form-group">
                 <label>{% lang user_group_title = "Tên nhóm" %}  <small class="label bg-red">{% lang global_required = 'Bắt buộc' %}</small></label>
-                <input type="text" class="form-control" name="user_groups_title" value="{{ groupdata.getTitle }}" />
+                <input type="text" class="form-control" name="title" value="{{ groupdata.getTitle }}" />
             </div>
             <div class="form-group">
                 <label>{% lang user_group_desc = "Mô tả" %}</label>
-                <textarea name="user_groups_description" class="form-control" row="5">{{ groupdata.getDescription }}</textarea>
+                <textarea name="description" class="form-control" row="5">{{ groupdata.getDescription }}</textarea>
             </div>
             <div class="form-group">
                 <label>{% lang user_group_status = "Trạng thái" %}</label>
                     <div class="checkbox">
-                      <input value="1" class="minimal" type="checkbox" name="user_groups_status"{% if groupdata.getStatus %} checked{% endif %} /> {% lang user_group_active = "Kích hoạt" %}
+                      <input value="1" class="minimal" type="checkbox" name="status"{% if groupdata.getStatus %} checked{% endif %} /> {% lang user_group_active = "Kích hoạt" %}
                   </div>
             </div>
         </div>
