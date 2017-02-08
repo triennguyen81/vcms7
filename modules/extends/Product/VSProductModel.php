@@ -25,9 +25,44 @@ class VSProductModel extends VSModelBackend
     private $__tableObject  = TABLE_PREFIX . 'products_objects';
     private $__objectPrefix = 'products_objects_';
 
+    public function importRow($id = 0, $data = array(),$attributes = array(), $attr = array()) {
+        if(empty($data)) return;
+
+        $this->update($data, array(
+            $this->_primaryKey => $id
+        ));
+
+        if(empty($attr)) return;
+
+        foreach($attr as $key => $attrValue) {
+            if(!isset($attributes[$key])) continue;
+            
+            $attribute = $attributes[$key];
+            if(in_array($attribute->getType(),VSAttributeType::HAS_ITEM)) {
+                $attributeItem = $this->get(array('attribute_items_id'),array(
+                    'attribute_items_title' => $attrValue
+                ),"",TABLE_PREFIX."attribute_items");
+
+                if(empty($attributeItem)) continue;
+                $attrValue = current(current($attributeItem));
+            }
+
+            $this->update(array(
+                    'attributes_objects_value' => $attrValue
+                ),
+                array(
+                    'attributes_objects_object_type' => 'Product',
+                    'attributes_objects_object_id' => $id,
+                    'attributes_objects_attribute_id' => $attribute->getId()
+                ),
+                "",TABLE_PREFIX."attributes_objects"
+            );
+        }
+    }
+
     public function export() {
         // Core fields
-        $fields = array('id','title','sku','price','special_price','special_from','special_to');
+        $fields = array('id','title','sku','price','special_price','special_from','special_to','slug','title_tag','meta_keyword','meta_description');
         // Attribute fields
         $aFields = array('orgin','brand','in_stock');
 

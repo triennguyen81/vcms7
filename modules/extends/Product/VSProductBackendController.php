@@ -36,6 +36,78 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    public function postImport() {
+        // Getting submit data
+        $file         = $this->request->files('import_file');
+
+        try {
+            $excel         = VSFile::loadExcel($file['tmp_name']);
+            $modelAttribute = VSModel::getInstance()->load("Attribute");
+
+            $fields = array();
+            $fieldCount = 0;
+            $aFields = array();
+            $products = array();
+            $attributes = array();
+            // Worksheet loop
+            foreach($excel->getWorksheetIterator() as $worksheet) {
+                foreach($worksheet->getRowIterator() as $row) {
+                    // Product data
+                    $product = array();
+                    // Attribute data of product
+                    $attr = array();
+                    // For tracking column => value of each row
+                    $cellIndex = 0;
+
+                    $cellInterator = $row->getCellIterator();
+                    $cellInterator->setIterateOnlyExistingCells(false);
+                    foreach($cellInterator as $cell) {
+                        // First row, assign to field name
+                        if($row->getRowIndex() == 1) {
+                            $fieldName = $cell->getCalculatedValue();
+                            // Product fields
+                            if(VSString::has($fieldName,"products_")) {
+                                $fields[$cellIndex] = $fieldName;
+                                continue;
+                            }
+                            // Attribute fields
+                            $aFields[$cellIndex] = $fieldName;
+                            $attribute = $modelAttribute->getByKey($fieldName);
+                            $attributes[$fieldName] = $attribute;
+                            continue;
+                        }
+                        // Produt data
+                        if($cellIndex < $fieldCount) $product[$fields[$cellIndex]] = "".$cell->getCalculatedValue();
+                        else {
+                            if(!isset($aFields[$cellIndex])) break;
+
+                            $attr[$aFields[$cellIndex]] = "".$cell->getCalculatedValue();
+                        }
+                        $cellIndex++;
+                    }
+
+                    if($row->getRowIndex() == 1) {
+                        $fieldCount = count($fields);
+                    }
+
+                    // Editing product
+                    if($row->getRowIndex() > 1) {
+                        // $products[] = $product;
+                        // $attributes[] = $attribute;
+                        $this->model->importRow(VSArray::shift($product),$product,$attributes,$attr);
+                    }
+                }
+            }
+
+            $msg = $this->lang->t('product_import_success', "Sản phẩm đã được cập nhật dữ liệu thành công");
+            $this->setMessage($msg);
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to('product');
+    }
+
     public function export() {
         $data = $this->model->export();
         VSFile::exportExcel($data);

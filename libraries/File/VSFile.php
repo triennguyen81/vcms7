@@ -654,6 +654,13 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
     }
 
+    public static function loadExcel($file = "") {
+        // Create new PHPExcel object
+        $objPHPExcel = new PHPExcel();
+        
+        return PHPExcel_IOFactory::load($file);
+    }
+
     public static function exportExcel($data = array()) {
         if(empty($data)) return true;
 
