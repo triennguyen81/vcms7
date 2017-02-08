@@ -25,6 +25,38 @@ class VSProductModel extends VSModelBackend
     private $__tableObject  = TABLE_PREFIX . 'products_objects';
     private $__objectPrefix = 'products_objects_';
 
+    public function export() {
+        // Core fields
+        $fields = array('id','title','sku','price','special_price','special_from','special_to');
+        // Attribute fields
+        $aFields = array('orgin','brand','in_stock');
+
+        $sqlProduct = "SELECT ".VSDatabase::getColumnString($this->_fieldPrefix,$fields)." FROM ".$this->_tableName;
+
+        $productData = $this->query($sqlProduct);
+
+        $sqlAttributeValue = "SELECT ao.".VSDatabase::getColumnString('attributes_objects_',array('object_id','value')).",a.attributes_key, ai.attribute_items_title FROM ".TABLE_PREFIX."attributes_objects ao ".
+            "LEFT JOIN ".TABLE_PREFIX."attribute_items ai ".
+                "ON ai.attribute_items_id=ao.attributes_objects_value ".
+            "LEFT JOIN ".TABLE_PREFIX."attributes a ".
+                "ON a.attributes_id=ao.attributes_objects_attribute_id ".
+            "WHERE ao.attributes_objects_object_type='Product' AND a.attributes_key IN (".VSString::implode(",",$aFields,"'%s'").")";
+        $attributeValueData = $this->query($sqlAttributeValue);
+
+        $products = array();
+        foreach($productData as $row) {
+            $products[$row['products_id']] = $row;
+        }
+
+        foreach($attributeValueData as $row) {
+            $value = $row['attribute_items_title'];
+            if(empty($value)) $value = $row['attributes_objects_value'];
+            $products[$row['attributes_objects_object_id']][$row['attributes_key']] = $value;
+        }
+
+        return $products;
+    }
+
     /**
      * GetInstance
      * @return $__instance

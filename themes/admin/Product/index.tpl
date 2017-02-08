@@ -95,6 +95,7 @@
                     {% if SETTING.s('product_type_'~productTypeKey[productType],0) %}<li><a href="{{ MODULE_URL }}add/{{ productTypeKey[productType] }}">{{ LANG.t('product_type_'~productTypeKey[productType],productTypeLabel) }}</a></li>{% endif %}
                     {% endfor %}
                 </ul>
+                {% if SETTING.s('porduct_allow_export',0) %}<a class="btn btn-info" title="{% lang product_export_excel = "Xuất sản phẩm ra file Excel" %}" href="{{ MODULE_URL }}export"><i class="fa fa-download"></i></a>{% endif %}
             </div>
 
             <div class="clearfix"></div>

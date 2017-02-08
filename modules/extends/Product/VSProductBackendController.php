@@ -36,6 +36,11 @@ class VSProductBackendController extends VSControllerBackend
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Quản lý Sản phẩm'), $link);
     }
 
+    public function export() {
+        $data = $this->model->export();
+        VSFile::exportExcel($data);
+    }
+
     public function postTierUpdate() {
         $id = $this->request->post('id');
         $type = $this->request->post('type');
