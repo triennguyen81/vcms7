@@ -107,10 +107,9 @@ class VSElearningBackendController extends VSControllerBackend
 
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
-            'teachers' => 'required',
+            'teacher_ids' => 'required',
             'lesson_ids' => 'required'
         ), false);
-
         $errors = array();
         if($data === false) $errors = $this->validate->getErrors($this);
 
@@ -132,7 +131,6 @@ class VSElearningBackendController extends VSControllerBackend
                 else {
                     $data['end_time'] = $data['end_date']." ".$data['register_time'].":00";
                 }
-ddd($data);
                 if($class === false) {
                     $modelClass->add($data);
                     $msg = $this->lang->t('elearning_add_class_success', "Lớp học được thêm thành công");
@@ -143,7 +141,7 @@ ddd($data);
                 }
 
                 $this->setMessage($msg);
-                VSRedirect::to('elearning/class' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+                VSRedirect::to('elearning/classes' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
             }
             catch(VSException $e) {
                 $errors[] = $e->message();
@@ -151,7 +149,14 @@ ddd($data);
         }
 
         if(!empty($errors)) {
+            $this->setErrors($errors);
+            $modelUser = VSModel::getInstance()->load("User");
+            $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
 
+            $this->view->render('Elearning/class.form',array(
+                'teachers' => $users
+            ));
+           
         }
     }
 

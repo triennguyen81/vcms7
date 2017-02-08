@@ -13,6 +13,14 @@ class VSElearningClassModel extends VSModelBackend {
      protected $_tableName      = TABLE_PREFIX . 'classes';
      protected $_primaryKey     = 'classes_id';
      protected $_fieldPrefix    = 'classes_';
+
+     protected $_tcTableName      = TABLE_PREFIX . 'teachers_classes';     
+     protected $_tcPrefix    = 'teachers_classes_';
+
+     protected $_clTableName      = TABLE_PREFIX . 'classes_lessons';     
+     protected $_clPrefix    = 'classes_lessons_';
+
+
      //protected $_multipleCategory = true;
 
      public function add($data = array()) {
@@ -64,6 +72,69 @@ class VSElearningClassModel extends VSModelBackend {
          $data     = $this->getPaging($elements);
          $classes = $this->parseEntities($data);
 
-         return $items;
+         return $classes;
      }
+     private function __addTeachers($classId, $teacher_ids=array()){
+
+        if(empty($classId)) {
+            $this->back();
+            throw new VSException(__METHOD__." - Class id is empty");
+        }
+
+        // Start building mass insert query
+        $data = array(
+            $this->_tcPrefix . 'class_id' => $classId,
+        );
+
+        $arrValues = $arrBind = array();
+        foreach ($teacher_ids as $id) {
+            $data[$this->_tcPrefix . 'teacher_id']        = $id;
+
+            $arrValues = array_merge(array_values($data), $arrValues);
+            $arrBind[] = '(?,?)';
+        }
+       
+        $insertSql = 'INSERT INTO `' . $this->_tcTableName . '` ' .
+        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+        ' VALUES ' . implode(',', $arrBind);
+        $result = $this->query($insertSql, $arrValues);
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__." - Add groups to user error");
+        }
+
+        return true;
+    }
+    private function __addLessons($classId, $lesson_ids=array()){
+
+
+        if(empty($classId)) {
+            $this->back();
+            throw new VSException(__METHOD__." - Class id is empty");
+        }
+
+        // Start building mass insert query
+        $data = array(
+            $this->_clPrefix . 'class_id' => $classId,
+        );
+
+        $arrValues = $arrBind = array();
+        foreach ($teacher_ids as $id) {
+            $data[$this->_clPrefix . 'lesson_id']        = $id;
+
+            $arrValues = array_merge(array_values($data), $arrValues);
+            $arrBind[] = '(?,?)';
+        }
+
+        $insertSql = 'INSERT INTO `' . $this->_clTableName . '` ' .
+        '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
+        ' VALUES ' . implode(',', $arrBind);
+        $result = $this->query($insertSql, $arrValues);
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__." - Add groups to user error");
+        }
+
+        return true;
+    }
 }
