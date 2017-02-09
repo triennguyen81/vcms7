@@ -24,6 +24,26 @@ class VSOrderModel extends VSModelBackend
         $this->_entity = VSEntity::getInstance()->load($this);
     }
 
+    public function export(Datetime $dtFrom, Datetime $dtTo) {
+        $fields = array('code','name','phone','email','address','total','shipping_fee','created_at','status','payment_type');
+        $sql = "SELECT ".VSDatabase::getColumnString($this->_fieldPrefix,$fields).",u.users_email,c.coins_amount, cl.coin_used, cc.promotion_coupon_codes_code FROM ".$this->_tableName." o ".
+            "LEFT JOIN ".TABLE_PREFIX."users u ON u.users_id=o.".$this->_fieldPrefix."user_id ".
+            "LEFT JOIN ".TABLE_PREFIX."coins c ON c.coins_user_id=o.".$this->_fieldPrefix."user_id ".
+            "LEFT JOIN (SELECT SUM(coin_logs_outcome) AS coin_used,coin_logs_user_id FROM ".TABLE_PREFIX."coin_logs GROUP BY coin_logs_user_id) cl ON cl.coin_logs_user_id=o.".$this->_fieldPrefix."user_id ".
+            "LEFT JOIN ".TABLE_PREFIX."promotion_coupon_code_logs ccl ON ccl.promotion_coupon_code_logs_order_id=o.".$this->_primaryKey.
+            " LEFT JOIN ".TABLE_PREFIX."promotion_coupon_codes cc ON cc.promotion_coupon_codes_id=ccl.promotion_coupon_code_logs_code_id ".
+            "WHERE o.".$this->_fieldPrefix."created_at >= ".$this->doQuote($dtFrom->format('Y-m-d H:i:s')).
+            " AND o.".$this->_fieldPrefix."created_at <= ".$this->doQuote($dtTo->format('Y-m-d H:i:s'));
+        $data = $this->query($sql);
+
+        foreach($data as $key => $row) {
+            $data[$key]['orders_status'] = VSOrderStatus::STATUS[$data[$key]['orders_status']];
+            $data[$key]['orders_payment_type'] = VSPaymentType::TYPE[$data[$key]['orders_payment_type']];
+        }
+
+        return $data;
+    }
+
     /**
      * Clean all checking out order (unfinised order).
      * @return integer - Deletion result
@@ -112,7 +132,7 @@ class VSOrderModel extends VSModelBackend
 
         $modelTierPrice = VSModel::getInstance()->load($modelProduct,"TierPrice/");
         $modelTierPrice->loadForProduct($product);
-        
+
         return $product;
     }
 

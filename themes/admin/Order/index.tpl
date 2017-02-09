@@ -23,6 +23,7 @@
                 <div class="pull-right">
                     <div class="form-inline dataTables_length">
                         <label>{% lang order_time_to_refresh = "Thời gian cập nhật đơn hàng" %} <input id="refresh" style="width: 70px;" class="form-control" type="number" value="{{ SETTING.s('order_list_refresh_time',60) }}" /> {% lang order_refresh_second = "giây" %}</label>
+                        {% if SETTING.s('order_allow_export',0) %}<a class="btn btn-info" title="{% lang order_export_excel = "Xuất đơn hàng ra file Excel" %}" data-toggle="modal" data-target="#modal-export" href="#"><i class="fa fa-download"></i></a>{% endif %}
                     </div>
                 </div>
             </div>
@@ -62,10 +63,9 @@
         </div>
     </form>
 </div>
-
 {% endblock %}
-
 {% block custom_js %}
+{% if SETTING.s('order_allow_export',0) %}{% include 'Order/export.form.tpl' %}{% endif %}
 {% include 'partials/confirm.tpl' %}
 <script src="{{ VENDOR_THEME_URL }}x-editable/dist/bootstrap3-editable/js/bootstrap-editable.min.js"></script>
 <script type="text/javascript">

@@ -32,6 +32,55 @@ class VSOrderBackendController extends VSControllerBackend
         $this->modelItem = VSModel::getInstance()->load($this->model,"Item");
     }
 
+    public function postExport() {
+        $fromDate = $this->request->post('export_from');
+        $toDate = $this->request->post('export_to');
+
+        try {
+            $dtFrom = VSDatetime::createFromFormat("d/m/Y",$fromDate);
+            $dtTo = VSDatetime::createFromFormat("d/m/Y",$toDate);
+            // Switch date if from is later than to
+            if($dtFrom->isLater($dtTo)) {
+                $dtTmp = $dtFrom;
+                $dtFrom = $dtTo;
+                $dtTo = $dtTmp;
+            }
+
+            $data = $this->model->export($dtFrom, $dtTo);
+            // Rename column name
+            $maps = array(
+                'orders_code' => "Mã ĐH",
+                'orders_name' => "Tên KH",
+                'orders_phone' => "Phone",
+                'orders_email' => "Email",
+                'orders_address' => "Địa chỉ",
+                'orders_total' => "Giá trị đơn hàng",
+                'orders_shipping_fee' => "Phí vận chuyển",
+                'orders_created_at' => "Thời gian đặt hàng",
+                'orders_status' => "Trạng thái",
+                'orders_payment_type' => "Hình thức thanh toán",
+                'users_email' => "Tài khoản sử dụng",
+                'coins_amount' => "Điểm hiện có",
+                'coin_used' => "Đã sử dụng",
+                'promotion_coupon_codes_code' => "Mã khuyến mãi"
+            );
+
+            $fieldNames = VSArray::keys(current($data));
+            $columnNames = array();
+            foreach($fieldNames as $fieldName) {
+                $columnNames[] = isset($maps[$fieldName])?$maps[$fieldName]:$fieldName;
+            }
+
+            VSFile::getInstance()->exportExcel($data,$columnNames);
+        }
+        catch(VSException $e) {
+            $errors[] = $e->message();
+        }
+        catch(InvalidArgumentException $e) {
+            $errors[] = $e->getMessage();
+        }
+    }
+
     /**
      * Get last update of order list
      */

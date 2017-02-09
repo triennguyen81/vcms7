@@ -657,16 +657,18 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     public static function loadExcel($file = "") {
         // Create new PHPExcel object
         $objPHPExcel = new PHPExcel();
-        
+
         return PHPExcel_IOFactory::load($file);
     }
 
-    public static function exportExcel($data = array()) {
+    public static function exportExcel($data = array(),$columns = array()) {
         if(empty($data)) return true;
 
-        // Getting columns
-        $first = current($data);
-        $columns = VSArray::keys($first);
+        if(empty($columns)) {
+            // Getting columns
+            $first = current($data);
+            $columns = VSArray::keys($first);
+        }
 
         // Initialize Excel file
         // Create new PHPExcel object
@@ -686,7 +688,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
 
         $columnRange = range('A','Z');
         $i = 0;
-        foreach($columns as $key => $column) {
+        foreach($columns as $column) {
             $objPHPExcel->setActiveSheetIndex(0)->setCellValue($columnRange[$i]."1",$column);
             $i++;
         }
@@ -694,7 +696,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
         $i = 2;
         foreach($data as $row) {
             $j = 0;
-            foreach($row as $key => $cell) {
+            foreach($row as $cell) {
                 $objPHPExcel->setActiveSheetIndex(0)->setCellValue($columnRange[$j].$i,$cell);
                 $j++;
             }
