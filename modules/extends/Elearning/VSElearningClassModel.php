@@ -32,7 +32,7 @@ class VSElearningClassModel extends VSModelBackend {
          // Add teachers to class
          $this->__addTeachers($classId, $data['teacher_ids']);
          // Add lessons to class
-         $this->__addLessons($classId, $data['lesson_ids']);
+         $this->__addLessons($classId, $data);
 
          $this->end();
      }
@@ -93,19 +93,20 @@ class VSElearningClassModel extends VSModelBackend {
             $arrValues = array_merge(array_values($data), $arrValues);
             $arrBind[] = '(?,?)';
         }
-       
+        
         $insertSql = 'INSERT INTO `' . $this->_tcTableName . '` ' .
         '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
         ' VALUES ' . implode(',', $arrBind);
+
         $result = $this->query($insertSql, $arrValues);
         if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__." - Add groups to user error");
+            throw new VSException(__METHOD__." - Add teachers to class error");
         }
 
         return true;
     }
-    private function __addLessons($classId, $lesson_ids=array()){
+    private function __addLessons($classId, $postData=array()){
 
 
         if(empty($classId)) {
@@ -117,24 +118,29 @@ class VSElearningClassModel extends VSModelBackend {
         $data = array(
             $this->_clPrefix . 'class_id' => $classId,
         );
-
+        
         $arrValues = $arrBind = array();
-        foreach ($teacher_ids as $id) {
+        foreach ($postData['lesson_ids'] as $key => $id) {
             $data[$this->_clPrefix . 'lesson_id']        = $id;
+            $data[$this->_clPrefix . 'start_time']        = $this->__formatDate($postData['start_times'][$key]);
+            $data[$this->_clPrefix . 'end_time']        = $this->__formatDate($postData['end_times'][$key]);
 
             $arrValues = array_merge(array_values($data), $arrValues);
-            $arrBind[] = '(?,?)';
+            $arrBind[] = '(?,?,?,?)';
         }
-
         $insertSql = 'INSERT INTO `' . $this->_clTableName . '` ' .
         '(' . VSDatabase::getColumnString('', array_keys($data)) . ')' .
         ' VALUES ' . implode(',', $arrBind);
         $result = $this->query($insertSql, $arrValues);
         if ($result === false) {
             $this->back();
-            throw new VSException(__METHOD__." - Add groups to user error");
+            throw new VSException(__METHOD__." - Add lessions to class error");
         }
 
         return true;
+    }
+    private function __formatDate($date){
+        $dt = VSDatetime::createFromFormat('d/m/Y',$date); 
+        return $dt->format('Y-m-d');
     }
 }

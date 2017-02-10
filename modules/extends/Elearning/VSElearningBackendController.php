@@ -30,6 +30,7 @@ class VSElearningBackendController extends VSControllerBackend
         parent::__construct();
         $this->model                      = VSModel::getInstance()->load($this);
         $this->modelCategory              = VSModel::getInstance()->load("VSCategoryModel");
+        $this->modelClass              = VSModel::getInstance()->load($this->model,"Class");
         $this->modelCategory->dataSetting = VSSetting::s('elearning_category_data', 0);
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
@@ -51,7 +52,7 @@ class VSElearningBackendController extends VSControllerBackend
             $template = $customTemplate;
         }
 
-        $articleImgs = VSFile::getInstance()->getRepresentative('Article', VSArray::keys($items));
+        $articleImgs = VSFile::getInstance()->getRepresentative('Elearning', VSArray::keys($items));
 
         $this->view->render($template, array(
             'items'       => $items,
@@ -131,6 +132,7 @@ class VSElearningBackendController extends VSControllerBackend
                 else {
                     $data['end_time'] = $data['end_date']." ".$data['register_time'].":00";
                 }
+                // ddd($data);
                 if($class === false) {
                     $modelClass->add($data);
                     $msg = $this->lang->t('elearning_add_class_success', "Lớp học được thêm thành công");
@@ -344,4 +346,45 @@ class VSElearningBackendController extends VSControllerBackend
             VSRedirect::to(VSRequest::vs(0));
         }
     }
+    public function deleteClass(){
+
+        $itemId      = $this->request->vs(2);
+         
+         try{
+            $title = $this->lang->t('global_object', "Đối tượng");
+            $this->modelClass->remove($itemId);
+            $msg = sprintf($this->lang->t('elearning_class_delete_success', "%s (#%d) đã được xoá thành công"),$title, $itemId);
+            $this->setMessage($msg);
+         } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+         VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function statusClass(){
+        $itemId = $this->request->get('item_id');
+        $status = $this->request->get('status');
+        $value=0;
+        if($status=='enable')
+            $value=1;
+        
+        $result = array(
+            'status' => true,
+            'message' => $this->lang->t('global_disable_success',"Chuyển sang trạng thái vô hiệu hóa thành công")
+        );
+
+
+        try {
+            $this->modelClass->setStatus($itemId, $value);
+            if($value == 1) {
+                $result['message'] = $this->lang->t('global_enable_success',"Chuyển sang trạng thái kích hoạt thành công");
+            }
+        } catch (VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
 }

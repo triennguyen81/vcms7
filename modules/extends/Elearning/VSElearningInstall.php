@@ -77,6 +77,7 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('duration_type2')->setTinyInt(2)->unsigned()->addComment("Kiểu thời lượng 2: Ngày, Tuần, Tháng...")
                 ->addColumn('total_duration')->setTinyInt(4)->unsigned()->addComment("Tổng thời lượng")
                 ->addColumn('total_duration_type')->setTinyInt(1)->addComment("Kiểu thời lượng: Tuần, tháng,...")
+                ->addStatus()
         /**
          * Table store classes & lessons relationship.
          * A lessons in relationship with class can be set visible start & end time.
