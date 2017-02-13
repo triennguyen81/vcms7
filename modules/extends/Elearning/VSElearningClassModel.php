@@ -74,6 +74,26 @@ class VSElearningClassModel extends VSModelBackend {
 
          return $classes;
      }
+      /**
+     * get Teacher by class ID
+     * @param idClass
+     * @return array Id teacher
+     */
+     public function getTeacherById($classId){
+        if (empty($classId)) {
+            throw new VSExeption(__METHOD__ . " - Id class is empty");
+        }
+
+        $classId   = intval($classId);
+
+        $sql = "SELECT a.". $this->_tcPrefix . "teacher_id FROM " . $this->_tcTableName . " a " .
+        "WHERE " . $this->_tcPrefix . "class_id=? " .
+        "ORDER BY a." . $this->_tcPrefix . "created_at DESC";
+        
+        $data = $this->query($sql, array($classId));
+        // ddd($data);
+        return $data;
+     }
      private function __addTeachers($classId, $teacher_ids=array()){
 
         if(empty($classId)) {
