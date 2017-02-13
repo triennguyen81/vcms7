@@ -346,6 +346,28 @@ class VSElearningBackendController extends VSControllerBackend
             VSRedirect::to(VSRequest::vs(0));
         }
     }
+
+    public function editClass()
+    {
+        $class = $this->_checkEditId($this->modelClass);
+        $idTeachers=$this->modelClass->getTeacherById($class->getId());
+
+        try {
+            // Get teachers
+            $modelUser = VSModel::getInstance()->load("User");
+            $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
+
+            $arrData = array(
+                'teachers'   => $users,
+                'class'   => $class,
+            );
+
+            $this->view->renderWithFile('Elearning/class.form', $arrData, $class->getId());
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+    }
     public function deleteClass(){
 
         $itemId      = $this->request->vs(2);
