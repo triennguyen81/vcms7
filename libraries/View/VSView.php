@@ -275,20 +275,21 @@ class VSView
             self::$__titleTag = self::$__title;
         }
 
-        if(defined('VS_VCMS') && intval(VSRequest::get('page')) > 1) {
-            self::$__titleTag .= " - ".VSLanguagePublic::getInstance()->t('global_page',"Trang")." ".VSRequest::get('page');
+        if(defined('VS_VCMS')) {
+            if(intval(VSRequest::get('page')) > 1) {
+                self::$__titleTag .= " - ".VSLanguagePublic::getInstance()->t('global_page',"Trang")." ".VSRequest::get('page');
+            }
+
             if(VSSetting::s('seo_title_include_sitename',1)) {
                 self::$__titleTag .= " | ".VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
             }
-        }
 
-        self::addGlobal('TITLETAG', self::$__titleTag);
-
-        if (defined('VS_VCMS')) {
             self::addGlobal('META_DESCRIPTION', self::$__metaDescription);
             self::addGlobal('META_KEYWORD', self::$__metaKeyword);
             self::addGlobal('CANONICAL', self::$__canonical);
         }
+
+        self::addGlobal('TITLETAG', self::$__titleTag);
 
         // Inject final process
         if(!defined('VS_INSTALL')) {

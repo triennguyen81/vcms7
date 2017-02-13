@@ -131,7 +131,7 @@ class VSPath extends VSModelBackend
         $vs = $this->pure();
         // Get page parameter
         $page = intval(VSRequest::get('page'));
-        
+
         // Redirect from real url to alias
         // Check if this request path has real
         if ($this->__hasReal($vs) === true) {
@@ -273,8 +273,8 @@ class VSPath extends VSModelBackend
         $this->checkLanguage();
 
         $where = array(
-            $this->_fieldPrefix . 'real'         => $realPath,
             $this->_fieldPrefix . 'languages_id' => $this->_language->getId(),
+            $this->_fieldPrefix . 'real'         => $realPath,
         );
 
         if (!empty($type)) {
