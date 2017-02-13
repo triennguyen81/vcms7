@@ -86,7 +86,7 @@ class VSView
      * GetInstance
      * @return $__instance
      */
-    public static function getInstance($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH)
+    public static function getInstance($object = null, $path = VS_ADMIN_THEME_PATH, $cache = '')
     {
         if (self::$__instance === null) {
             self::$__instance = new self($object, $path, $cache);
@@ -96,7 +96,7 @@ class VSView
         return self::$__instance;
     }
 
-    public function __construct($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH)
+    public function __construct($object = null, $path = VS_ADMIN_THEME_PATH, $cache = '')
     {
         if (!self::$__loader && !self::$__templateEngine) {
             Twig_Autoloader::register();

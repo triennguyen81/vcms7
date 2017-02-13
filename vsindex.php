@@ -33,8 +33,7 @@ $controllerName = $controllerName ? $controllerName : 'Frontpage';
 $actionName     = $actionName ? $actionName : 'home';
 
 // Check admin login
-VSAdmin::getInstance()->authenticate();
-
+// VSAdmin::getInstance()->authenticate();
 // Check if module is installed
 $moduleName = VSRequest::vs(0);
 // If module name is not empty, check if it's installed
@@ -52,5 +51,8 @@ if(!empty($moduleName)) {
     }
 }
 
+VSCache::init();
+VSCache::load();
 // Add this so the 404 won't do stupid process
 VSController::getInstance()->load($controllerName, $actionName);
+VSCache::save();

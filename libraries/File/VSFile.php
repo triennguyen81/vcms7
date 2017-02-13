@@ -13,6 +13,17 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
     private static $__instance   = null;
     protected $_entityHasParents = true;
 
+    public static function write($path = "", $content = "") {
+        if(empty($path)) return false;
+
+        $fp = fopen($path, 'w');
+        fwrite($fp, $content);
+        fclose($fp);
+        chmod($path, 0644);
+
+        return true;
+    }
+
     /**
      * GetInstance
      * @return $__instance
@@ -540,11 +551,7 @@ class VSFile extends VSModelBackend implements VSInterfaceLibrary
      */
     public static function exists($filePath = '')
     {
-        if (isset($filePath[1]) && file_exists($filePath)) {
-            return true;
-        }
-
-        return false;
+        return file_exists($filePath);
     }
 
     /**

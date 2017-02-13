@@ -331,7 +331,7 @@ class VSPath extends VSModelBackend
         }
 
         try {
-            $path = $this->getByReal($realPath);
+            $path = $this->getByReal($realPath,self::NON_REDIRECT);
 
             if ($path === false) {
                 if ($returnModuleSlug) {
@@ -481,7 +481,7 @@ class VSPath extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-
+        
         $this->_entity     = VSEntity::getInstance()->load($this);
         $this->_actionName = VSSetting::s('path_detail_action', 'detail');
 

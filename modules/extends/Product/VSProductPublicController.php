@@ -244,7 +244,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->setTitle($product->getTitle());
             $this->view->setTitleTag($product->getTitleTag() ? $product->getTitleTag() : $product->getTitle());
             $this->view->setMetaDescription($product->getMetaDescription());
-            $this->view->setMetaKeyword($product->getMetaKeyword() ? $product->getMetaKeyword() : $product->getTitle());
+            $this->view->setMetaKeyword($product->getMetaKeyword());
 
             $this->view->make(array(
                 'product'                 => $product,

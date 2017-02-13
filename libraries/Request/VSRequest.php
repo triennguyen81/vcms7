@@ -8,6 +8,14 @@
  * @version 1.0
  */
 
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'AbstractProvider' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Crawlers' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Exclusions' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'Fixtures' . DS . 'Headers' . PHP_EXT;
+require_once VS_VENDOR_PATH . 'crawler_detect' . DS . 'src' . DS . 'CrawlerDetect' . PHP_EXT;
+
+use Jaybizzle\CrawlerDetect\CrawlerDetect;
+
 class VSRequest implements VSInterfaceLibrary
 {
     private static $__instance = null;
@@ -65,6 +73,10 @@ class VSRequest implements VSInterfaceLibrary
         'rss'  => array('application/rss+xml'),
     );
 
+    public static function isCrawler(array $headers = null, $userAgent = null) {
+        $crawlerDetect = new CrawlerDetect($headers, $userAgent);
+        return $crawlerDetect->isCrawler($userAgent);
+    }
     /**
      * GetInstance
      * @return $__instance
