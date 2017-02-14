@@ -112,7 +112,7 @@
             <h3 class="box-title">{% lang category_list = 'Danh sách Danh mục' %}</h3>
             {% if ADMIN.isRoot %}<div class="pull-right">
                 <button data-toggle="modal" data-target="#modal-reset" data-objurl="{{ MODULE_URL }}reset/{{ REQUEST.vs(2) }}" title="{% lang noedit category_btn_reset = "Thiết lập lại vị trí" %}" class="btn btn-default"><i class="fa fa-retweet"></i></button>
-                <button data-toggle="modal" data-target="#modal-move" class="btn btn-info"><i class="fa fa-code-fork"></i></button>
+                <button data-toggle="modal" data-target="#modal-move" title="{% lang noedit category_move_btn_title = "Chuyển danh mục đến module khác" %}" class="btn btn-info"><i class="fa fa-code-fork"></i></button>
             </div>{% endif %}
         </div>
         <!-- /.box-header -->
