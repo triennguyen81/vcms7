@@ -38,17 +38,22 @@ class VSArticleBackendController extends VSControllerBackend
     }
 
     public function postMigrate() {
-        $moduleName = $this->request->post('to_module');
+        $moduleClass = VSString::toUpper($this->request->post('to_module'));
         $articleIds = $this->request->get('chkId');
 
         try {
-            $module = VSVirtual::getInstance()->getByClass($moduleName);
-            $quantity = $this->model->migrate($moduleName,$articleIds);
+            $moduleName = $this->lang->t('article_module_name',"Bài viết");
+            $module = VSVirtual::getInstance()->getByClass($moduleClass);
+            if(false !== $module) {
+                $moduleName = $module->getName();
+            }
+
+            $quantity = $this->model->migrate($moduleClass,$articleIds);
 
             $msg = sprintf($this->lang->t('article_migrate_success',"Chuyển %d bài viết sang module [%s - %s] thành công"),
-                $quantity, $module->getClass(),$module->getName());
+                $quantity, $moduleClass,$moduleName);
             $this->setMessage($msg);
-            VSRedirect::to($moduleName);
+            VSRedirect::to($moduleClass);
         }
         catch(VSException $e) {
             $this->setErrors($e->message());
