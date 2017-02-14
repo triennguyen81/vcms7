@@ -30,8 +30,11 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
-    public function postMoveModule() {
-        $categoryId = $this->request->post('move_category');
+    /**
+     * Migrate a category and its children to another module.
+     */
+    public function postMigrate() {
+        $categoryId = $this->request->post('migrate_category');
         $parentId = $this->request->post('to_module');
 
         try {
@@ -40,7 +43,7 @@ class VSCategoryBackendController extends VSControllerBackend
 
             $this->model->move($categoryId, $parentId, 0);
 
-            $msg = sprintf($this->lang->t('category_move_to_module_success',"Danh mục [%s] đã được chuyển sang module [%s] thành công!"),
+            $msg = sprintf($this->lang->t('category_migrate_to_module_success',"Danh mục [%s] đã được chuyển sang module [%s] thành công!"),
                 $category->getTitle(),$moduleCategory->getTitle());
             $this->setMessage($msg);
             VSRedirect::to("category/index/".$moduleCategory->getKey());

@@ -24,6 +24,28 @@ class VSArticleModel extends VSModelBackend
     private $__lang;
     protected $_entityHasParents = true;
 
+    public function migrate($moduleName = "", $articleIds = array()) {
+        if(empty($moduleName) || empty($articleIds)) {
+            throw new VSException("Module rỗng hoặc không có danh sách bài viết để di chuyển",'article_migrate_empty');
+        }
+
+        $count = 0;
+        foreach($articleIds as $id) {
+            $result = $this->update(
+                array($this->_fieldPrefix.'virtual' => $moduleName),
+                array($this->_primaryKey => $id)
+            );
+
+            if($result === false) {
+                throw new VSException("Có lỗi xảy ra trong quá trình chuyển bài viết",'article_migrate_error');
+            }
+
+            $count++;
+        }
+
+        return $count;
+    }
+
     /**
      * Get related articles of an object.
      * @param  mixed  $object   - String of object name or instance of object.

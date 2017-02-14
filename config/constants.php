@@ -8,10 +8,10 @@ define('VERSION', '7.0');
 define('VS', 'VS');
 // Debug flags
 define('DEBUG_BAR', true);
-define('ERROR_LOG', false);
-define('SQL_DEBUG', false);
+define('ERROR_LOG', true);
+define('SQL_DEBUG', true);
 define('TEMPLATE_DEBUG', true);
-define('DEBUG_TRACE',false);
+define('DEBUG_TRACE',true);
 //PHP extension constant
 define('PHP_EXT', '.php');
 //Ini extension constant

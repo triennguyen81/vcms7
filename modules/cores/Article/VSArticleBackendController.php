@@ -37,6 +37,58 @@ class VSArticleBackendController extends VSControllerBackend
         $this->view->addGlobal('hasProduct', VSModule::checkInstall('product'));
     }
 
+    public function postMigrate() {
+        $moduleName = $this->request->post('to_module');
+        $articleIds = $this->request->get('chkId');
+
+        try {
+            $module = VSVirtual::getInstance()->getByClass($moduleName);
+            $quantity = $this->model->migrate($moduleName,$articleIds);
+
+            $msg = sprintf($this->lang->t('article_migrate_success',"Chuyển %d bài viết sang module [%s - %s] thành công"),
+                $quantity, $module->getClass(),$module->getName());
+            $this->setMessage($msg);
+            VSRedirect::to($moduleName);
+        }
+        catch(VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to(VSRequest::referrer());
+    }
+
+    public function modules() {
+        $result = array('status' => true);
+
+        try {
+            $virtualModel = VSModel::getInstance()->load("Virtual");
+            $modules = $virtualModel->getByParentClass("Article");
+
+            $data = array();
+            $moduleName = VSString::toLower(VSRequest::vs(0));
+            if($moduleName != 'article') {
+                $data['article'] = $this->lang->t('article_module_name',"Bài viết");
+            }
+
+            foreach($modules as $id => $module) {
+                if($moduleName == VSString::toLower($module->getClass())) continue;
+                $data[$module->getClass()] = $module->getName();
+            }
+
+            $result['data'] = $data;
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postMigrateModule() {
+
+    }
+
     /**
      * Delete a related article from an object.
      */
