@@ -110,7 +110,10 @@
         <div class="box-header">
             <i class="fa fa-bars text-light-blue"></i>
             <h3 class="box-title">{% lang category_list = 'Danh sách Danh mục' %}</h3>
-            {% if ADMIN.isRoot %}<div class="pull-right"><button data-toggle="modal" data-target="#modal-reset" data-objurl="{{ MODULE_URL }}reset/{{ REQUEST.vs(2) }}" title="{% lang noedit category_btn_reset = "Thiết lập lại vị trí" %}" class="btn btn-default"><i class="fa fa-retweet"></i></button></div>{% endif %}
+            {% if ADMIN.isRoot %}<div class="pull-right">
+                <button data-toggle="modal" data-target="#modal-reset" data-objurl="{{ MODULE_URL }}reset/{{ REQUEST.vs(2) }}" title="{% lang noedit category_btn_reset = "Thiết lập lại vị trí" %}" class="btn btn-default"><i class="fa fa-retweet"></i></button>
+                <button data-toggle="modal" data-target="#modal-move" class="btn btn-info"><i class="fa fa-code-fork"></i></button>
+            </div>{% endif %}
         </div>
         <!-- /.box-header -->
         <div class="box-body no-padding">
@@ -133,6 +136,7 @@
 {% include 'partials/confirm.tpl' %}
 {% if ADMIN.isRoot %}
 {% include 'partials/binarytree.reset.tpl' %}
+{% include 'Category/move.modal.tpl' %}
 {% endif %}
 {% include 'Category/item.html.js.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>

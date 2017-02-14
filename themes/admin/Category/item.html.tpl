@@ -2,7 +2,7 @@
 <div class="btn-group btn-group pull-right">
 	{% hasperm 'product/edit' %}
 	<hasperm>
-    <a data-id="{{ item.getId }}" class="btn-edit-open btn btn-info clickable" href="#" onclick="openEdit('{{ MODULE_URL }}edit/{{ module }}/{{ item.getId }}')"><i class="clickable fa fa-pencil"></i></a>
+    <a data-id="{{ item.getId }}" class="btn-edit-open btn btn-info clickable" href="{{ MODULE_URL }}edit/{{ module }}/{{ item.getId }}"><i class="clickable fa fa-pencil"></i></a>
     <a data-id="{{ item.getId }}" class="btn-edit btn btn-info clickable" href="#"><i class="clickable fa fa-edit"></i></a>
     </hasperm>
     {% endperm %}

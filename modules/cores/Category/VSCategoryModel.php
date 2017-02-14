@@ -260,7 +260,6 @@ class VSCategoryModel extends VSCategory
     /**
      * Getting root categories of all modules
      * @return array - root module categories
-     * @author BabyWolf (Tony Nguyen)
      */
     public function getModuleRootCategories()
     {
