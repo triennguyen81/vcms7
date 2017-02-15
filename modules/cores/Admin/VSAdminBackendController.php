@@ -147,7 +147,9 @@ class VSAdminBackendController extends VSControllerBackend
                     ->setMessage($message);
                 $mail->send();
 
-                $msg = $this->lang->t('admin_forgotpass_email_send_success', 'Bạn vui lòng kiểm tra email để phục hồi mật khẩu!');
+                $msg = sprintf($this->lang->t('admin_forgotpass_email_send_success',
+                    'Chúng tôi đã gửi mail đến địa chỉ %s. Vui lòng kiểm tra email để tiến hành các bước tiếp theo cho việc phục hồi mật khẩu của bạn.')
+                    , $data['email']);
                 $this->setMessage($msg);
 
                 VSRedirect::to('admin/login');
