@@ -1,6 +1,6 @@
 {% extends 'layout.tpl' %}
 {% block custom_css %}
-{% include 'Menu/menuitem_css.tpl' %}
+{% include 'Menu/menuitem.css.tpl' %}
 <style type="text/css">
 #article-result, #categories {
     padding: 5px 0;
@@ -113,7 +113,7 @@
 {% include 'partials/binarytree.reset.tpl' %}
 {% endif %}
 {% include 'partials/confirm.tpl' %}
-{% include 'Menu/menuitemhtml_js.tpl' %}
+{% include 'Menu/menuitem.html.js.tpl' %}
 <script type="text/javascript">
 // Drag & drop
 var options = {
@@ -150,20 +150,6 @@ var options = {
 $('#menu-items').sortableLists( options );
 </script>
 <script type="text/javascript">
-$('.menu-content').dblclick(function() {
-    editItem($(this));
-});
-// Get edit item form
-function editItem(obj) {
-    var url = "{{ MODULE_URL }}edititem";
-    var id = obj.attr('data-id');
-    $.get(url,{ item_id: id },function(data) {
-        $('#menu-content-'+id).html(data);
-    })
-    .fail(function( jqXHR, textStatus ) {
-        notie.alert(3, "Request failed: " + textStatus,3 );
-    });
-}
 </script>
 <script type="text/javascript">
 initCheckAll('#frm-articles', '#chkAllArt', '.chkArticle');

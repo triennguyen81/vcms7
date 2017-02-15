@@ -438,10 +438,10 @@ class VSAdminModel extends VSAdmin
         ));
 
         $modelPasswordReset = VSModel::getInstance()->load($this, 'VSPasswordResetModel');
-        $modelPasswordReset->removePasswordReset($email);
+        $modelPasswordReset->removePasswordReset($data['email']);
 
         $this->end();
 
-        return $result;
+        return true;
     }
 }
