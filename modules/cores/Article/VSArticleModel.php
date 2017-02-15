@@ -542,15 +542,6 @@ class VSArticleModel extends VSModelBackend
     public function getItem($itemId = 0, $reload = false)
     {
         $article = parent::getItem($itemId, $reload);
-        $result = $this->get(
-            array(),
-            array($this->_dataFieldPrefix . 'articles_id' => $article->getId()),
-            '', $this->_dataTableName
-        );
-
-        foreach ($result as $v) {
-            $article->addData($v[$this->_dataFieldPrefix . 'key'], $v[$this->_dataFieldPrefix . 'value']);
-        }
 
         if(VSSetting::s(VSRequest::vs(0).'_has_related_product',0)
         && VSModule::checkInstall("Product")) {

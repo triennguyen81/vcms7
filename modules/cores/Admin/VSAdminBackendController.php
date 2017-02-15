@@ -202,7 +202,7 @@ class VSAdminBackendController extends VSControllerBackend
         $errors = array();
         $data = $this->validate->run($this->request->post(), array(
             'password'         => 'required|min_len,6',
-            'confirm_password' => 'equalsfield|password',
+            'confirm_password' => 'equalsfield,password'
         ));
 
         if ($data === false) {
@@ -302,11 +302,11 @@ class VSAdminBackendController extends VSControllerBackend
         // Admin is not VSAdminEntity, mean create new admin form
         if(!$admin instanceof VSAdminEntity) {
             $valid['password'] = 'required|min_len,6';
-            $valid['confirm_password'] = 'equalsfield|password';
+            $valid['confirm_password'] = 'equalsfield,password';
         }
         elseif(!empty($data['password'])) {
             $valid['password'] = 'min_len,6';
-            $valid['confirm_password'] = 'equalsfield|password';
+            $valid['confirm_password'] = 'equalsfield,password';
         }
         elseif(empty($data['password'])) {
             // For edit and not input password
