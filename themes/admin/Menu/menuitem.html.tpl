@@ -10,9 +10,6 @@
       <li role="presentation"><a id="a{{ item.getId }}-3" data-id="{{ item.getId }}" data-type="_parent" class="target clickable" role="menuitem" tabindex="-1" href="#"><i class="fa fa-check i{{ item.getId }}{% if item.getTarget is same as("_parent") %} text-green{% else %} text-white{% endif %}" id="ia{{ item.getId }}-3"></i>_parent</a></li>
       <li role="presentation"><a id="a{{ item.getId }}-4" data-id="{{ item.getId }}" data-type="_top" class="target clickable" role="menuitem" tabindex="-1" href="#"><i class="fa fa-check i{{ item.getId }}{% if item.getTarget is same as("_top") %} text-green{% else %} text-white{% endif %}" id="ia{{ item.getId }}-4"></i>_top</a></li>
     </ul>
-    <a title="{{ LANG.t('menu_item_btn_edit',"Đổi tiêu đề") }}" data-id="{{ item.getId }}" class="clickable btn-edit btn btn-info"><i class="clickable fa fa-edit"></i></a>
+    <a title="{% lang noedit menu_item_btn_edit = "Đổi tiêu đề" %}" data-id="{{ item.getId }}" class="clickable btn-edit-menu btn btn-info"><i class="clickable fa fa-edit"></i></a>
     <a title="{{ LANG.t('menu_item_btn_delete',"Xoá thành phần này") }}" data-objact="delete" data-objname="{{ item.getTitle }}" data-objid="{{ item.getId }}" data-toggle="modal" data-target="#modal-confirm" class="clickable btn btn-danger"><i class="clickable fa fa-remove"></i></a>
 </div>
-{% if ajax %}
-{% include 'Menu/menuitemhtml_js.tpl' %}
-{% endif %}
