@@ -23,7 +23,7 @@
         {% endif %}
         <li class="menu-item" id="{{ item.getId }}"><div>
             <div id="menu-content-{{ item.getId }}" data-id="{{ item.getId }}" class="menu-content">
-                {% include 'Menu/menuitemhtml.tpl' %}
+                {% include 'Menu/menuitem.html.tpl' %}
             </div>
         </div>
         {% set openLi = openLi+1 %}
