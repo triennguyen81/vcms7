@@ -141,7 +141,7 @@
         <div class="box-body">
             {% for teacher in teachers %}
             <div class="col-md-3">
-                <input name="teacher_ids[]" type="checkbox" class="minimal" value="{{ teacher.getId }}" /> {{ teacher.getName }}
+                <input {% if class.hasTeacherId(teacher.getId) %} checked {% endif %}name="teacher_ids[]" type="checkbox" class="minimal" value="{{ teacher.getId }}" /> {{ teacher.getName }}
             </div>
             {% endfor %}
         </div>

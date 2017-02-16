@@ -74,6 +74,31 @@ class VSElearningClassModel extends VSModelBackend {
 
          return $classes;
      }
+     /**
+     * GetItem
+     * @param  integer $itemId
+     * @param boolean $reload reload item (query db) or get it from cache
+     * @return object return Entity object
+     */
+    public function getItem($itemId = 0, $reload = false)
+    {
+        $class = parent::getItem($itemId, $reload);
+        
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_user',0)
+        && VSModule::checkInstall("User")) {
+            $modelUser = VSModel::getInstance()->load("User");
+            $ids=$this->getTeacherById($class->getId());
+            $users = $modelUser->getByIds($ids);
+            $class->addTeachers($users);
+       }
+        if(VSSetting::s(VSRequest::vs(0).'_has_related_lessons',0)) {
+            $modelLesson= VSModel::getInstance()->load('Elearning');
+            $lessons = $modelLesson->getByClassId($class->getId());
+            $class->addLessons($lessons);
+        }
+
+        return $class;
+    }
       /**
      * get Teacher by class ID
      * @param idClass
@@ -89,11 +114,17 @@ class VSElearningClassModel extends VSModelBackend {
         $sql = "SELECT a.". $this->_tcPrefix . "teacher_id FROM " . $this->_tcTableName . " a " .
         "WHERE " . $this->_tcPrefix . "class_id=? " .
         "ORDER BY a." . $this->_tcPrefix . "created_at DESC";
-        
+               
         $data = $this->query($sql, array($classId));
-        // ddd($data);
-        return $data;
+        $teachIds=array();
+        foreach ($data as $key => $value) {
+            foreach ($value as $key => $vl) {
+               $teachIds[]=$vl;
+            }
+        }
+        return $teachIds;
      }
+     
      private function __addTeachers($classId, $teacher_ids=array()){
 
         if(empty($classId)) {

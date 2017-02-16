@@ -349,13 +349,14 @@ class VSElearningBackendController extends VSControllerBackend
 
     public function editClass()
     {
-        $class = $this->_checkEditId($this->modelClass);
-        $idTeachers=$this->modelClass->getTeacherById($class->getId());
+        $id = intval($this->request->vs(2));
+        
 
         try {
+            $class=$this->modelClass->getItem($id);
             // Get teachers
             $modelUser = VSModel::getInstance()->load("User");
-            $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
+            $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));           
 
             $arrData = array(
                 'teachers'   => $users,
