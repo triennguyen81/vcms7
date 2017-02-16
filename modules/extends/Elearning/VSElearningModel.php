@@ -18,8 +18,11 @@ class VSElearningModel extends VSModelBackend {
      protected $_categoryObjectTable = TABLE_PREFIX.'categories_objects';
      protected $_categoryObjectPrefix = 'categories_objects_';
 
-    protected $_clTableName      = TABLE_PREFIX . 'classes_lessons';     
+     protected $_clTableName      = TABLE_PREFIX . 'classes_lessons';     
      protected $_clPrefix    = 'classes_lessons_';
+
+     
+
      /**
       * Get instance of object for Singleton.
       * @return $__instance - Instance of object.
@@ -48,6 +51,8 @@ class VSElearningModel extends VSModelBackend {
      */
     public function getByClassId($classId = 0)
     {
+        require_once 'VSLesson.php';
+        
         if (empty($classId)) {
             throw new VSExeption(__METHOD__ . " - Object or object id is empty");
         }
@@ -55,14 +60,18 @@ class VSElearningModel extends VSModelBackend {
         $moduleName = VSModule::parseModuleName($object);
         $objectId   = intval($objectId);
 
-        $sql = "SELECT a.* FROM " . $this->_tableName . " a " .
+        $sql = "SELECT a.*,o.* FROM " . $this->_tableName . " a " .
         "LEFT JOIN " . $this->_clTableName . " o " .
         "ON a." . $this->_primaryKey . "=o." . $this->_clPrefix . "lesson_id " .
         "WHERE o." . $this->_clPrefix . "class_id=". $classId." ".
         "ORDER BY a." . $this->_fieldPrefix . "created_at DESC," . $this->_primaryKey . " DESC";
         $data = $this->query($sql, array($moduleName, $objectId));
-
-        $lessons = $this->parseEntities($data);
+        $lessons=array();
+        foreach ($data as $row) {
+            $item=$this->parseEntity($row);
+            $lesson=new VSLesson($item,$row);
+            $lessons[$lesson->getId()]=$lesson;
+        }
         return $lessons;
     }
      public function getByCategory($id = 0)

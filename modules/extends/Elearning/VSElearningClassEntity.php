@@ -1,6 +1,6 @@
 <?php
 /**
- * Class VSEmailEntity
+ * Class VSElearningClassEntity
  */
 
 class VSElearningClassEntity extends VSEntity

@@ -105,13 +105,15 @@ class VSElearningBackendController extends VSControllerBackend
     public function postSaveClass() {
         $modelClass = VSModel::getInstance()->load($this->model,"Class");
         $class = $this->_checkEditId($modelClass);
-
+        
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
-            'teacher_ids' => 'required',
-            'lesson_ids' => 'required'
+            // 'teacher_ids' => 'required',
+            // 'lesson_ids' => 'required'
         ), false);
+
         $errors = array();
+        
         if($data === false) $errors = $this->validate->getErrors($this);
 
         if(empty($errors)) {
@@ -357,10 +359,12 @@ class VSElearningBackendController extends VSControllerBackend
             // Get teachers
             $modelUser = VSModel::getInstance()->load("User");
             $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));           
+            $articleImgs = VSFile::getInstance()->getRepresentative('Elearning', VSArray::keys($class->lessons()));
 
             $arrData = array(
-                'teachers'   => $users,
-                'class'   => $class,
+                'teachers'     => $users,
+                'class'        => $class,
+                'articleImgs'  => $articleImgs
             );
 
             $this->view->renderWithFile('Elearning/class.form', $arrData, $class->getId());
@@ -383,7 +387,23 @@ class VSElearningBackendController extends VSControllerBackend
         }
          VSRedirect::to(VSRequest::referrer());
     }
+    public function deleteLesson()
+    {
+        $classId   = $this->request->vs(2);
+        $lessonId  = $this->request->get('item_id');
 
+        $response = array('result' => true, 'message' => '');
+
+        try {
+            $this->modelClass->deleteLesson($classId, $lessonId);
+            $response['message'] = $this->lang->t('elearning_delete_lesson_success', "Xoá bài giảng liên quan thành công!");
+        } catch (VSException $e) {
+            $response['result']  = false;
+            $response['message'] = $e->message();
+        }
+
+        VSJson::response($response);
+    }
     public function statusClass(){
         $itemId = $this->request->get('item_id');
         $status = $this->request->get('status');

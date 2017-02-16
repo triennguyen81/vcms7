@@ -21,7 +21,25 @@ class VSElearningClassModel extends VSModelBackend {
      protected $_clPrefix    = 'classes_lessons_';
 
 
-     //protected $_multipleCategory = true;
+     public function edit($id = 0, $data = array())
+    {
+        // Beginning transaction
+        $this->start();
+        parent::setNoCommit();
+
+        parent::edit($id, $data);
+
+        if($data['teacher_ids']){
+            $this->__deleteTeacher($id);
+            $this->__addTeachers($id,$data['teacher_ids']);
+        }        
+
+        if($data['lesson_ids']) $this->__addLessons($id, $data);
+
+        $this->end();
+
+        return true;
+    }
 
      public function add($data = array()) {
          // Begining the transaction
@@ -30,9 +48,9 @@ class VSElearningClassModel extends VSModelBackend {
          $classId = parent::add($data);
 
          // Add teachers to class
-         $this->__addTeachers($classId, $data['teacher_ids']);
+         if($data['teacher_ids']) $this->__addTeachers($classId, $data['teacher_ids']);
          // Add lessons to class
-         $this->__addLessons($classId, $data);
+         if($data['lesson_ids']) $this->__addLessons($classId, $data);
 
          $this->end();
      }
@@ -116,15 +134,56 @@ class VSElearningClassModel extends VSModelBackend {
         "ORDER BY a." . $this->_tcPrefix . "created_at DESC";
                
         $data = $this->query($sql, array($classId));
+        
         $teachIds=array();
         foreach ($data as $key => $value) {
-            foreach ($value as $key => $vl) {
-               $teachIds[]=$vl;
-            }
+            $teachIds[]=$value['teachers_classes_teacher_id'];            
         }
         return $teachIds;
      }
      
+    public function deleteLesson($classId = 0, $lessonId = 0)
+    {
+        if (empty($classId)) {
+            throw new VSException(__METHOD__ . " - Object or object id is empty");
+        }
+
+        $classId   = intval($classId);
+        $lessonId   = intval($lessonId);
+
+        $sql = "DELETE FROM " . $this->_clTableName . " " .
+        "WHERE " . $this->_clPrefix . "class_id=? " .
+        "AND " . $this->_clPrefix . "lesson_id=? ";
+        
+
+        $result = $this->query($sql, array($classId,$lessonId));
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__ . " - Deleting related products error. Query: " . $sql);
+        }
+
+        return true;
+    }
+    private function __deleteTeacher($classId = 0)
+    {
+        if (empty($classId)) {
+            throw new VSException(__METHOD__ . " - Object or object id is empty");
+        }
+
+        $classId   = intval($classId);
+
+        $sql = "DELETE FROM " . $this->_tcTableName .
+        " WHERE " . $this->_tcPrefix . "class_id=? " .
+        
+
+        $result = $this->query($sql, array($classId));
+        if ($result === false) {
+            $this->back();
+            throw new VSException(__METHOD__ . " - Deleting related products error. Query: " . $sql);
+        }
+
+        return true;
+    }
      private function __addTeachers($classId, $teacher_ids=array()){
 
         if(empty($classId)) {
@@ -173,8 +232,16 @@ class VSElearningClassModel extends VSModelBackend {
         $arrValues = $arrBind = array();
         foreach ($postData['lesson_ids'] as $key => $id) {
             $data[$this->_clPrefix . 'lesson_id']        = $id;
-            $data[$this->_clPrefix . 'start_time']        = $this->__formatDate($postData['start_times'][$key]);
-            $data[$this->_clPrefix . 'end_time']        = $this->__formatDate($postData['end_times'][$key]);
+
+            $date=$postData['start_times'][$key];
+            if(!$date) $date=date('Y-m-d',0)." 00:00:00";
+            else $date=$this->__formatDate($date);
+            $data[$this->_clPrefix . 'start_time']        = $date;
+
+            $date=$postData['end_times'][$key];
+            if(!$date) $date=date('Y-m-d',0)." 00:00:00";
+            else $date=$this->__formatDate($date);
+            $data[$this->_clPrefix . 'end_time']        = $date;
 
             $arrValues = array_merge(array_values($data), $arrValues);
             $arrBind[] = '(?,?,?,?)';

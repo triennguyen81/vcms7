@@ -157,6 +157,41 @@
         <div class="box-body">
             <div class="row">
                 <div class="col-md-12" id="lesson-list">
+                   {% for key,item in class.lessons %}
+                    <div class="col-md-4 article-item">                          
+                        <div class="article-item-border">
+                            <div class="row">
+                                <div class="col-md-5">
+                                    <img src="{{ articleImgs[item.getId].getImageThumbUrl(200,150,2) }}" class="img-thumbnail img-responsive" />
+                                </div>
+                                <div class="col-md-7">
+                                    <div class="row">
+                                    <label class="article-item-title"><a href="{{ ROOT_URL }}article/detail/{{ item.getId }}" target="_blank" title="{% lang noedit article_view_detail="Xem sản phẩm này ngoài public" %}">{{ item.entity.getTitle }}</a></label>
+                                    <div class="pull-right">
+                                        <button data-id="{{ item.getId }}" type="button" class="remove-lesson btn btn-xs btn-danger"><i class="fa fa-trash"></i></button>
+                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="margin-bottom: 10px">
+                            <div class="col-md-6">
+                                <label>Ngày mở: </label>
+                                <div class="input-group">
+                                    <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+                                    <input class="datepicker form-control" type="text" name="start_times[]" value="{{item.getStart  | date('d/m/Y')}}" />                
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label>Ngày đóng: </label>
+                                <div class="input-group">
+                                    <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+                                    <input class="datepicker form-control" type="text" name="end_times[]" value="{{item.getEnd | date('d/m/Y')}}" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
                 </div>
             </div>
         </div><!-- /.box-body -->
