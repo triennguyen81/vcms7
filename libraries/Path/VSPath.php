@@ -481,7 +481,7 @@ class VSPath extends VSModelBackend
     public function __construct()
     {
         parent::__construct();
-        
+
         $this->_entity     = VSEntity::getInstance()->load($this);
         $this->_actionName = VSSetting::s('path_detail_action', 'detail');
 
