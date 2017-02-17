@@ -3,7 +3,7 @@
  * Class VSElearningClassModel
  * @category Module
  * @package Elearning
- * @author BabyWolf (Tony Nguyen) <tuananh@vietsol.net>
+ * @author Spider (Thanh Tung) <tung.lct@vietsol.net>
  * @copyright 2004-2016 VCMS Group
  * @version 1.0
  */

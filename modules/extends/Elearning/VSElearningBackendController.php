@@ -31,10 +31,72 @@ class VSElearningBackendController extends VSControllerBackend
         $this->model                      = VSModel::getInstance()->load($this);
         $this->modelCategory              = VSModel::getInstance()->load("VSCategoryModel");
         $this->modelClass              = VSModel::getInstance()->load($this->model,"Class");
+        $this->modelExercise              = VSModel::getInstance()->load($this->model,"Exercise");
         $this->modelCategory->dataSetting = VSSetting::s('elearning_category_data', 0);
 
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Đào tạo trực tuyến'), $link);
+    }
+    public function postSaveExercise()
+    {
+        $exercise = $this->_checkEditId();
+
+        $data = $this->validate->run($this->request->post(), array(
+            'title' => 'required',
+        ), false);
+
+        $errors = $this->validate->getErrors($this);
+
+        if (empty($errors)) {
+            try {
+                if ($exercise instanceof VSEntity) {
+                    $this->modelExercise->edit($exercise->getId(), $data);
+                    $exerciseId = $exercise->getId();
+                    $msg         = sprintf($this->lang->t('elearning_edit_exercise_success', "Bài tập %s (#%d) được cập nhật thành công!"), $title, $id);
+                } else {
+                    $exerciseId = $this->modelExercise->add($data);
+                    $msg         = $this->lang->t('elearning_add_exercise_success', "Thêm Bài tập mới thành công!");
+                }
+
+                if ($exerciseId) {
+                    if ($fileIds = $this->request->post('hd_file_elearning_ids')) {
+                        VSFile::getInstance()->addData($fileIds, 'elearning', $exerciseId);
+                    }
+                }
+
+                $this->setMessage($msg);
+                VSRedirect::to('elearning' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+            } catch (VSException $e) {
+                $errors[] = $e->message();
+            }
+        }
+
+        if (!empty($errors)) {
+            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
+            $this->setErrors($errors);
+            $this->view->renderWithFile('Elearning/form', array(
+                'exercise'     => $this->model->parseEntity($data),
+                'categories' => $categories,
+            ));
+        }
+    }
+    public function createExercise() {
+        // Get teachers
+        $modelUser = VSModel::getInstance()->load("User");
+        $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));
+
+        $this->view->renderWithFile('Elearning/exercises.form',array(
+            'teachers' => $users
+        ));
+    }
+
+    public function exercises(){
+        $exercises=$this->modelExercise->getAll();
+        $articleImgs = VSFile::getInstance()->getRepresentative('Elearning', VSArray::keys($exercises));
+        $this->view->make(array(
+            'exercises' => $exercises,
+            'listFiles' => $articleImgs,
+        ));
     }
 
     /**
