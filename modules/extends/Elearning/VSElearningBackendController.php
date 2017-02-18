@@ -37,6 +37,47 @@ class VSElearningBackendController extends VSControllerBackend
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Đào tạo trực tuyến'), $link);
     }
+
+    public function deleteExercise(){
+
+        $itemId      = $this->request->vs(2);
+         
+         try{
+            $title = $this->lang->t('global_object', "Đối tượng");
+            $this->modelExercise->remove($itemId);
+            $msg = sprintf($this->lang->t('elearning_class_delete_success', "%s (#%d) đã được xoá thành công"),$title, $itemId);
+            $this->setMessage($msg);
+         } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+         VSRedirect::to(VSRequest::referrer());
+    }
+    
+    public function statusExercise(){
+        $itemId = $this->request->get('item_id');
+        $status = $this->request->get('status');
+        $value=0;
+        if($status=='enable')
+            $value=1;
+        $result = array(
+            'status' => true,
+            'message' => $this->lang->t('global_disable_success',"Chuyển sang trạng thái vô hiệu hóa thành công")
+        );
+
+
+        try {
+            $this->modelExercise->setStatus($itemId, $value);
+            if($value == 1) {
+                $result['message'] = $this->lang->t('global_enable_success',"Chuyển sang trạng thái kích hoạt thành công");
+            }
+        } catch (VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
     public function postSaveExercise()
     {
         $exercise = $this->_checkEditId();

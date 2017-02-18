@@ -84,7 +84,7 @@
                             {% endif %}
                         </td>
                         <td><a title="{% lang lesson_btn_edit_hint = "Sửa bài giảng này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a title="{% lang lesson_btn_delete_hint = "Xoá bài giảng này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        <td><a title="{% lang lesson_btn_delete_hint = "Xoá bài giảng này" %}" data-objact="deleteexercise" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
                 </tbody>
@@ -100,7 +100,6 @@
 {% block custom_js %}
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'partials/filer.tpl' %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
 {% include 'partials/confirm.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
@@ -133,4 +132,35 @@ jQuery(function ($) {
 });
 
 </script>
+
+<script type="text/javascript">
+function setStatus(itemId, status, suffix) {
+    blockPage();
+
+    var url = '{{ MODULE_URL }}statusexercise/' + status;
+    if(typeof suffix !== 'undefined') url += suffix;
+    $.get(url,{ item_id: itemId }).done(function(data) {
+        // data = JSON.parse(data);
+
+        if (data.status == true) {
+            if(status == 'disable') {
+                html = '<a href="javascript:setStatus(' + itemId + ',\'enable\')" title="{{ LANG.t('global_btn_disable',"Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt") }}"><i class="fa fa-2x fa-toggle-off"></i></a>';
+            } else {
+                html = '<a href="javascript:setStatus(' + itemId + ',\'disable\')" title="{{ LANG.t('global_btn_enable',"Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa") }}"><i class="fa fa-2x fa-toggle-on"></i></a>';
+            }
+
+            notie.alert(1,data.message,3);
+            $('#td-'+itemId).html(html);
+        } else {
+            notie.alert(3, data.message, 3);
+        }
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+
+    unBlockPage();
+}
+</script>
+
 {% endblock custom_js %}
