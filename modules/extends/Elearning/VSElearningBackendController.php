@@ -37,7 +37,28 @@ class VSElearningBackendController extends VSControllerBackend
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Đào tạo trực tuyến'), $link);
     }
+    public function editExercises(){
+        $id = intval($this->request->vs(2));
+        
 
+        try {
+            $exercise=$this->modelExercise->getItem($id);
+            // Get teachers
+            $modelUser = VSModel::getInstance()->load("User");
+            $users     = $modelUser->getByGroupId(VSSetting::s('elearning_teacher_group_id', 1));           
+
+            $arrData = array(
+                'teachers'     => $users,
+                'exercise'        => $exercise,
+                'edit'         => true
+            );
+
+            $this->view->renderWithFile('Elearning/exercises.form', $arrData, $exercise->getId());
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+            VSRedirect::to(VSRequest::vs(0));
+        }
+    }
     public function deleteExercise(){
 
         $itemId      = $this->request->vs(2);
@@ -80,12 +101,11 @@ class VSElearningBackendController extends VSControllerBackend
 
     public function postSaveExercise()
     {
-        $exercise = $this->_checkEditId();
+        $exercise = $this->_checkEditId($this->modelExercise);
 
         $data = $this->validate->run($this->request->post(), array(
             'title' => 'required',
         ), false);
-
         $errors = $this->validate->getErrors($this);
 
         if (empty($errors)) {
@@ -101,23 +121,21 @@ class VSElearningBackendController extends VSControllerBackend
 
                 if ($exerciseId) {
                     if ($fileIds = $this->request->post('hd_file_elearning_ids')) {
-                        VSFile::getInstance()->addData($fileIds, 'elearning', $exerciseId);
+                        VSFile::getInstance()->addData($fileIds, 'exercise', $exerciseId);
                     }
                 }
 
                 $this->setMessage($msg);
-                VSRedirect::to('elearning' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
+                VSRedirect::to('elearning/exercises' . (VSRequest::get('page') ? '&page=' . VSRequest::get('page') : ''));
             } catch (VSException $e) {
                 $errors[] = $e->message();
             }
         }
 
         if (!empty($errors)) {
-            $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
             $this->setErrors($errors);
-            $this->view->renderWithFile('Elearning/form', array(
+            $this->view->renderWithFile('Elearning/exercises.form', array(
                 'exercise'     => $this->model->parseEntity($data),
-                'categories' => $categories,
             ));
         }
     }
@@ -133,10 +151,20 @@ class VSElearningBackendController extends VSControllerBackend
 
     public function exercises(){
         $exercises=$this->modelExercise->getAll();
+
+        $teacherIds = array();
+        foreach ($exercises as $lesson) {
+            $teacherIds[] = intval($lesson->getTeacherId());
+        }
+        $teacherIds  = VSArray::unique($teacherIds);
+        $userModel = VSModel::getInstance()->load('User');
+        $teachers    = $userModel->getByIds($teacherIds);
+
         $articleImgs = VSFile::getInstance()->getRepresentative('Elearning', VSArray::keys($exercises));
         $this->view->make(array(
             'exercises' => $exercises,
             'listFiles' => $articleImgs,
+            'teachers' => $teachers,
         ));
     }
 
@@ -443,6 +471,7 @@ class VSElearningBackendController extends VSControllerBackend
                 'lesson'     => $lesson,
                 'teachers'   => $users,
                 'listFiles'  => VSFile::getInstance()->getDataByListIds('elearning', $lesson->getId()),
+                'edit'       => true
             );
 
             $this->view->renderWithFile('Elearning/form', $arrData, $lesson->getId());

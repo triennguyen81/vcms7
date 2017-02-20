@@ -39,6 +39,20 @@ class VSElearningExerciseModel extends VSModelBackend {
          $this->_entity = VSEntity::getInstance()->load($this);
      }
 
+
+     /**
+     * GetItem
+     * @param  integer $itemId
+     * @param boolean $reload reload item (query db) or get it from cache
+     * @return object return Entity object
+     */
+    public function getItem($itemId = 0, $reload = false)
+    {
+        $exercise = parent::getItem($itemId, $reload);        
+        
+        return $exercise;
+    }
+
      public function getAll($active = false)
      {
          $elements = array();
