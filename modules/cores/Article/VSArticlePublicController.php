@@ -64,12 +64,12 @@ class VSArticlePublicController extends VSControllerPublic
                 ->getRecent($limit);
         }
         $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
-        
+
         $this->view->setTitle($this->lang->t($this->request->vs(0) . '_public_title', 'Bài viết'));
         $this->view->setTitleTag($this->lang->t($this->request->vs(0) . '_public_title_tag', 'Bài viết'));
         $this->view->setMetaDescription($this->lang->t($this->request->vs(0) . '_public_meta_description', 'Bài viết'));
         $this->view->setMetaKeyword($this->lang->t($this->request->vs(0) . '_public_meta_keyword', 'bài viết, bai viet'));
-        
+
         $this->view->render('Article/home', array(
             "articles"    => $articles,
             "articleImgs"    => $articleImgs,

@@ -30,6 +30,53 @@ class VSCategoryBackendController extends VSControllerBackend
         $this->model = VSModel::getInstance()->load($this);
     }
 
+    /**
+     * Migrate a category and its children to another module.
+     */
+    public function postMigrate() {
+        $categoryId = $this->request->post('migrate_category');
+        $parentId = $this->request->post('to_module');
+
+        try {
+            $category = $this->model->getItem($categoryId);
+            $moduleCategory = $this->model->getItem($parentId);
+
+            $this->model->move($categoryId, $parentId, 0);
+
+            $msg = sprintf($this->lang->t('category_migrate_to_module_success',"Danh mục [%s] đã được chuyển sang module [%s] thành công!"),
+                $category->getTitle(),$moduleCategory->getTitle());
+            $this->setMessage($msg);
+            VSRedirect::to("category/index/".$moduleCategory->getKey());
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        VSRedirect::to(VSRequest::referrer());
+    }
+
+    /**
+     * Get list of category module.
+     */
+    public function modules() {
+        $result = array('status' => true);
+
+        try {
+            $categories = $this->model->getModuleRootCategories();
+            $modules = array();
+            foreach($categories as $id => $category) {
+                $modules[$id] = $category->getTitle();
+            }
+
+            $result['data'] = $modules;
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
     public function postRemoveObject() {
         $type = $this->request->post('type');
         $categoryId = $this->request->post('categoryId');

@@ -456,28 +456,6 @@ class VSPermissionBackendController extends VSControllerBackend
         VSRedirect::to('permission');
     }
 
-    public function disable()
-    {
-        $this->__setStatus();
-    }
-
-    public function enable()
-    {
-        $this->__setStatus(1);
-    }
-
-    private function __setStatus($status = 0)
-    {
-        $permissionId = $this->request->get('item_id');
-
-        try {
-            $this->model->setStatus($permissionId, $status);
-            echo 'true';
-        } catch (VSException $e) {
-            echo $e->message();
-        }
-    }
-
     public function postEdit()
     {
         if ($this->request->post('cancel')) {

@@ -1920,7 +1920,6 @@ class VSInstallerData
         $this->__primaries[$tableKey] = $primaryFieldName;
 
         $this->addColumn($primaryField);
-        $this->addIndex($primaryField, $primaryField . "_UNIQUE")->unique();
 
         return $this;
     }

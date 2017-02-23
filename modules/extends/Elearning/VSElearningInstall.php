@@ -44,6 +44,7 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
         $this->addMenu('Đào tạo trực tuyến', 'elearning')->setIcon('graduation-cap')
             ->addMenu('Môn học', 'category/index/elearning')->setIcon('folder-o')
             ->addMenu('Bài giảng', 'elearning/index')->setIcon('file-text')
+            ->addMenu('Bài tập', 'elearning/exercises')->setIcon('file-text')
             ->addMenu('Lớp học', 'elearning/classes')->setIcon('institution');
 
         // Adding settings
@@ -63,6 +64,28 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
                 ->addIndex('title')->fullText()
                 ->addForeignKey('teacher_id','id','users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         /**
+        * Table store exercise data. related to class and lesson
+        */
+            ->addTable('exercises')->setPrimaryKey('id')->setInt(11)->unsigned()
+                ->addColumn('teacher_id')->setInt(11)->unsigned()->addComment("Id người giảng viên")
+                ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Bài viết')
+                ->addColumn('intro')->setVarchar(512)->addComment('Intro Bài viết')
+                ->addColumn('content')->setText()->addComment('Nội dung Bài viết')
+                ->addStatus()->addCreatedAt()->addUpdatedAt()
+                ->addIndex('title')->fullText()
+                ->addForeignKey('teacher_id','id','users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
+        /**
+        * Table store list of teacher in a class.
+        */
+            ->addTable('exercises_objects')
+                ->addColumn('exercise_id')->setInt(11)->unsigned()->addComment('Id bài tập')
+                ->addColumn('object_id')->setInt(11)->unsigned()->addComment("Id đối tượng liên kết với bài tập")
+                ->addColumn('object_type')->setVarchar(128)->addComment("Tên đối tượng")
+                ->addColumn('intro')->setText()->addComment('Mô tả riêng về bài tập và đối tượng')
+                ->addColumn('end_time')->setDateTime()->addComment("Thời gian kết thúc")
+                ->addCreatedAt()->addUpdatedAt()
+                ->addForeignKey('exercise_id','id','exercises')->fkDelete('CASCADE')->fkUpdate('CASCADE')
+        /**
          * Table store classes data. A class included lessions and time for lessons visible.
          * @see refererence table classes_lessons table below.
          */
@@ -77,6 +100,7 @@ class VSElearningInstall extends VSInstaller implements VSInstallerInterface
                 ->addColumn('duration_type2')->setTinyInt(2)->unsigned()->addComment("Kiểu thời lượng 2: Ngày, Tuần, Tháng...")
                 ->addColumn('total_duration')->setTinyInt(4)->unsigned()->addComment("Tổng thời lượng")
                 ->addColumn('total_duration_type')->setTinyInt(1)->addComment("Kiểu thời lượng: Tuần, tháng,...")
+                ->addStatus()
         /**
          * Table store classes & lessons relationship.
          * A lessons in relationship with class can be set visible start & end time.

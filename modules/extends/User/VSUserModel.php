@@ -23,6 +23,15 @@ class VSUserModel extends VSModelBackend
         parent::__construct();
         $this->_entity = VSEntity::getInstance()->load($this);
     }
+    public function getByIds($ids=array()){
+        if(empty($ids)) return array();
+
+        $sql = "SELECT u.* FROM ".$this->_tableName." u ".
+               " WHERE ".$this->_fieldPrefix."id in(".VSString::implode(",",$ids).')';
+        $data = $this->query($sql);
+        $users = $this->parseEntities($data);
+        return $users;
+    }
 
     /**
      * Add an user. Override method of parent.

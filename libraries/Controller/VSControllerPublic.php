@@ -50,7 +50,7 @@ class VSControllerPublic extends VSController
 
         $this->admin = VSAdmin::getInstance()->getAuthenticatedAdmin();
         $this->view->addGlobal('ADMIN',$this->admin);
-        
+
         $aliasPath = VSPath::getInstance()->getByReal(VSRequest::vs(), VSPath::NON_REDIRECT);
         if ($aliasPath instanceof VSPathEntity) {
             $aliasPath = $aliasPath->getAlias();

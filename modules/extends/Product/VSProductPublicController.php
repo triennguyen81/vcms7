@@ -165,8 +165,30 @@ class VSProductPublicController extends VSControllerPublic
 
 
         // Set meta information
-        $this->view->setTitleTag($category->getTitleTag());
-        $this->view->setMetaDescription($category->getDescription());
+        // Title tag
+        $titleTag = $category->getTitleTag();
+        if(empty($titleTag)) $titleTag = $category->getTitle();
+        $this->view->setTitleTag($titleTag);
+
+        // Meta description
+        $description = $category->getDescription();
+        if(empty($description)) {
+            $defaultText = $this->lang->t('product_default_category_meta_description',"Sản phẩm %s cao cấp chất lượng");
+            $categoryText = $titleTag;
+            $parentTitles = array();
+            foreach($categoryPath as $pathItem) {
+                $parentTitles[] = $pathItem->getTitle();
+            }
+            $categoryText = $titleTag;
+            if(!empty($parentTitles)) $categoryText .= " (".VSString::implode(" - ", $parentTitles).")";
+
+            $description = sprintf($defaultText,$categoryText);
+        }
+        if(intval($this->request->get('page')) > 1) {
+            $description .= ". ".$this->lang->t('global_page',"Trang")." ".$this->request->get('page');
+        }
+        $this->view->setMetaDescription($description);
+
         $this->view->setMetaKeyword($category->getKeyword());
         // Get products
         $products    = $this->model->getByCategoryIds(array($id), VSSetting::s($this->request->vs(0) . '_category_limit', 24));
@@ -222,7 +244,7 @@ class VSProductPublicController extends VSControllerPublic
             $this->view->setTitle($product->getTitle());
             $this->view->setTitleTag($product->getTitleTag() ? $product->getTitleTag() : $product->getTitle());
             $this->view->setMetaDescription($product->getMetaDescription());
-            $this->view->setMetaKeyword($product->getMetaKeyword() ? $product->getMetaKeyword() : $product->getTitle());
+            $this->view->setMetaKeyword($product->getMetaKeyword());
 
             $this->view->make(array(
                 'product'                 => $product,

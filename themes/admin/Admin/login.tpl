@@ -28,7 +28,7 @@
             </div>
         </form>
         <div class="social-auth-links text-center">
-            <a href="{{ MODULE_URL }}forgotpass" class="text-center">{{ LANG.t('admin_forgotpass','Quên mật khẩu?') }}</a>
+            <a href="{{ MODULE_URL }}forgotpassword" class="text-center">{{ LANG.t('admin_forgotpass','Quên mật khẩu?') }}</a>
         </div>
     </div>
     <!-- /.login-box-body -->

@@ -86,7 +86,7 @@ class VSView
      * GetInstance
      * @return $__instance
      */
-    public static function getInstance($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH)
+    public static function getInstance($object = null, $path = VS_ADMIN_THEME_PATH, $cache = '')
     {
         if (self::$__instance === null) {
             self::$__instance = new self($object, $path, $cache);
@@ -96,7 +96,7 @@ class VSView
         return self::$__instance;
     }
 
-    public function __construct($object = null, $path = VS_ADMIN_THEME_PATH, $cache = VS_VIEWS_CACHE_PATH)
+    public function __construct($object = null, $path = VS_ADMIN_THEME_PATH, $cache = '')
     {
         if (!self::$__loader && !self::$__templateEngine) {
             Twig_Autoloader::register();
@@ -274,13 +274,22 @@ class VSView
         if (empty(self::$__titleTag)) {
             self::$__titleTag = self::$__title;
         }
-        self::addGlobal('TITLETAG', self::$__titleTag);
 
-        if (defined('VS_VCMS')) {
+        if(defined('VS_VCMS')) {
+            if(intval(VSRequest::get('page')) > 1) {
+                self::$__titleTag .= " - ".VSLanguagePublic::getInstance()->t('global_page',"Trang")." ".VSRequest::get('page');
+            }
+
+            if(VSSetting::s('seo_title_include_sitename',1)) {
+                self::$__titleTag .= " | ".VSLanguagePublic::getInstance()->t('global_title', 'Viet Solution');
+            }
+
             self::addGlobal('META_DESCRIPTION', self::$__metaDescription);
             self::addGlobal('META_KEYWORD', self::$__metaKeyword);
             self::addGlobal('CANONICAL', self::$__canonical);
         }
+
+        self::addGlobal('TITLETAG', self::$__titleTag);
 
         // Inject final process
         if(!defined('VS_INSTALL')) {

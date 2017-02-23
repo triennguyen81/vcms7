@@ -24,6 +24,7 @@
                     <button name="action_multi_change_order" class="btn btn-info btn-multi" type="submit" value="1" title="{% lang noedit global_btn_order_title = 'Cập nhật thứ tự' %}"><i class="fa fa-save"></i></button>
                     {% endif %}
                     <button name="action_multi_delete" class="btn btn-danger btn-multi" type="submit" value="1" title="{% lang noedit global_btn_delete_title = 'Xóa hết các mục đã chọn' %}"><i class="fa fa-remove"></i></button>
+                    {% if ADMIN.isRoot %}<button data-toggle="modal" data-target="#modal-migrate" class="btn btn-info" type="button" title="{% lang noedit article_migrate_btn_title = "Chuyển sang module ảo khác" %}"><i class="fa fa-flag"></i></button>{% endif %}
                 </div>
             </div>
             <table id="treetable" class="table dataTable table-responsive table-hover table-striped">
@@ -138,6 +139,7 @@
     </div>
 {% endblock %}
 {% block custom_js %}
+{% if ADMIN.isRoot %}{% include 'Article/migrate.modal.tpl' %}{% endif %}
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'partials/filer.tpl' %}
 {% include 'partials/setStatus.tpl' %}

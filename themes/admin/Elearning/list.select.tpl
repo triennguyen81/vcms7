@@ -37,8 +37,8 @@
                     <td>{{ row.getId }}</td>
                     <td>
                         {% if lessonImgs[key].getImageUrl %}
-                            <a href="{{ articleImgs[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ articleImgs[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
-                                <img src="{{ articleImgs[key].getImageThumbUrl(100, 90) }}" alt="{{ articleImgs[key].getName }}" />
+                            <a href="{{ lessonImgs[key].getImageUrl }}" data-toggle="lightbox" data-gallery="file_images_imgs" data-title="{{ lessonImgs[key].getFileName }}" title="{% lang file_view_image = 'Xem hình đầy đủ' %}">
+                                <img src="{{ lessonImgs[key].getImageThumbUrl(100, 90) }}" alt="{{ lessonImgs[key].getName }}" />
                             </a>
                         {% endif %}
                     </td>

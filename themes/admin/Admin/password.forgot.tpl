@@ -9,7 +9,7 @@
     <!-- /.login-logo -->
     {% include 'partials/messages.tpl' %}
     <div class="login-box-body">
-        <p class="login-box-msg">{% lang admin_forgotpass_info = "Nếu bạn quên mật khẩu, đừng lo lắng: nhập email của bạn dưới đây và chúng tôi sẽ gửi link khởi tạo lại mật khẩu mới." %}</p>
+        <p class="login-box-msg">{% lang admin_forgotpass_info = "Nếu bạn quên mật khẩu, đừng lo lắng! Nhập email của bạn dưới đây và chúng tôi sẽ gửi đường dẫn khởi tạo lại mật khẩu mới." %}</p>
         <form id="frm" name="frm" action="{{ MODULE_URL }}forgotpassword" method="post">
             <div class="form-group has-feedback">
                 <label for="email">{% lang admin_email = "Email" %}</label>

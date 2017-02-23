@@ -19,10 +19,19 @@ class VSCartEntity {
      */
     private $__couponCodeData = array();
 
-    private $__total = 0;
+    private $__total = null;
 
+    /**
+     * Store shipping.
+     * @var VSShippingEntity
+     */
     private $__shipping = null;
-    private $__shippingId = 0;
+
+    /**
+     * Store shipping data loaded from cookie or session.
+     * @var array
+     */
+    private $__shippingData = array();
 
     private $__coinUsing = null;
 
@@ -35,7 +44,7 @@ class VSCartEntity {
         $this->__couponCodeData = array();
         $this->__total = 0;
         $this->__shipping = null;
-        $this->__shippingId = 0;
+        $this->__shippingData = array();
         $this->__coinUsing = null;
     }
 
@@ -47,27 +56,26 @@ class VSCartEntity {
         $this->__coinUsing = $coinUsing;
     }
 
+    /**
+     * Get shipping fee.
+     * @return float
+     */
     public function shippingFee() {
         // Unidentify shipping fee
         if(empty($this->__shipping)) return -1;
         // Free shipping
         if($this->total() >= VSSetting::s('order_free_shipping_amount', 300000)) return 0;
-        $fee = $this->__shipping->sellPrice();
-        foreach($this->__shipping->tierPrices() as $price) {
-            if($this->total() >= $price->getQuantity()) {
-                $fee = $price->getPrice();
-            }
-        }
 
-        return $fee;
+        return $this->__shipping->fee();
     }
 
+    /**
+     * Get shipping entity.
+     * @return VSShippingEntity
+     * @see /modules/extends/Order/Shipping
+     */
     public function shipping() {
         return $this->__shipping;
-    }
-
-    public function shippingId() {
-        return $this->__shippingId;
     }
 
     public function finalTotal() {
@@ -83,11 +91,17 @@ class VSCartEntity {
         return $total;
     }
 
-    public function applyShipping(VSProductEntity $product) {
-        $this->__shipping = $product;
-        $this->__shippingId = $product->getId();
+    /**
+     * Apply shipping to cart.
+     * @param  VSShippingEntity $shipping
+     */
+    public function applyShipping(VSShippingEntityInterface $shipping) {
+        $this->__shipping = $shipping;
     }
 
+    /**
+     * Calculate cart total and saving it to total property for later use.
+     */
     public function calculateTotal() {
         $total = 0;
         foreach($this->__items as $id => $item) {
@@ -104,7 +118,14 @@ class VSCartEntity {
         $this->__total = $total;
     }
 
+    /**
+     * Get cart total (not include shipping fee).
+     * @return float
+     */
     public function total() {
+        // Calculate total if total is null
+        if($this->__total == null) $this->calculateTotal();
+
         return $this->__total;
     }
 
@@ -334,7 +355,7 @@ class VSCartEntity {
             }
         }
 
-        if(!empty($data['shippingId'])) $this->__shippingId = $data['shippingId'];
+        if(!empty($data['shipping'])) $this->__shippingData = $data['shipping'];
 
         return $this;
     }
@@ -363,7 +384,7 @@ class VSCartEntity {
         //     }
         // }
 
-        if(!empty($this->__shipping)) $data['shippingId'] = $this->__shipping->getId();
+        if($this->__shipping instanceof VSShippingEntityInterface) $data['shipping'] = $this->__shipping->mappingData();
 
         return $data;
     }

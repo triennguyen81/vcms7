@@ -14,14 +14,14 @@ class VSCategoryEntity extends VSBinaryTreeEntity
 {
     private static $__instance = null;
     private $__data            = '';
-    private $__childrens = array();
+    private $__children = array();
 
     public function children() {
-        return $this->__childrens;
+        return $this->__children;
     }
 
     public function addChild(VSEntity $child) {
-        $this->__childrens[$child->getId()] = $child;
+        $this->__children[$child->getId()] = $child;
     }
 
     /**

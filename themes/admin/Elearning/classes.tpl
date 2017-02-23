@@ -92,8 +92,8 @@
                             <a href="javascript:setStatus({{ row.getId }},'enable')" title="{% lang noedit global_btn_disable = 'Trạng thái đang tắt, bấm vào đây để BẬT' %}"><i class="fa fa-2x fa-toggle-off"></i></a>
                             {% endif %}
                         </td>
-                        <td><a title="{% lang article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}edit/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
-                        <td><a title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="delete" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
+                        <td><a title="{% lang article_btn_edit_hint = "Sửa nội dung bài này" %}" href="{{ MODULE_URL }}editclass/{{ row.getId }}{{ REQUEST.get('page') ? '&page=' ~ REQUEST.get('page') }}"><i class="fa fa-2x fa-edit">&nbsp;</i></a></td>
+                        <td><a title="{% lang article_btn_delete_hint = "Xoá bài này" %}" data-objact="deleteClass" data-objname="{{ row.getTitle }}" data-objid="{{ row.getId }}" data-toggle="modal" data-target="#modal-confirm" href="#"><i class="text-red fa-2x fa fa-close">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
                 </tbody>
@@ -109,9 +109,7 @@
 {% block custom_js %}
 {% include 'partials/daterange.picker.tpl' %}
 {% include 'partials/filer.tpl' %}
-{% include 'partials/setStatus.tpl' %}
 {% include 'partials/editable.tpl' %}
-{% include 'partials/confirm.tpl' %}
 <script type="text/javascript" src="{{ VENDOR_THEME_URL }}sticky/jquery.sticky.js"></script>
 <script type="text/javascript">
 jQuery(function ($) {
@@ -142,4 +140,71 @@ jQuery(function ($) {
 });
 
 </script>
+<!-- confirm delete Class -->
+<div id="modal-confirm" class="modal fade" tabindex="-1" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title">{{ LANG.t('global_delete_confirm',"Xác nhận xoá:")}} <b id="h4-name"></b></h4>
+      </div>
+      <div class="modal-body">
+        <p>{{ LANG.t('global_delete_confirm_msg',"Bạn có chắc muốn xoá đối tượng này") }}?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">{{ LANG.t('global_confirm_no',"Không") }}</button>
+        <a id="a-confirm" href="" role="button" class="btn btn-primary">{{ LANG.t('global_confirm_yes',"Có") }}</a>
+      </div>
+    </div><!-- /.modal-content -->
+  </div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+<script type="text/javascript">
+$('#modal-confirm').on('show.bs.modal', function (event) {
+    var button = $(event.relatedTarget) // Button that triggered the modal
+    var objid = button.data('objid') // Extract info from data-* attributes
+    var objname = button.data('objname')
+    var objact = button.data('objact')
+    var objurl = button.data('objurl')
+    // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+    // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+    var modal = $(this)
+    modal.find('#h4-name').text(objname)
+    if(objurl == undefined){
+        objurl = '{{ MODULE_URL }}' + objact + '/' + objid + '{{ (REQUEST.get('page') ? '&page=' ~ REQUEST.get('page')) | raw }}' + '{{ (REQUEST.vs(1) != 'index' ? '&back=' ~ REQUEST.vs()) | raw }}';
+    }
+    modal.find('#a-confirm').attr('href',objurl)
+})
+</script>
+
+<!-- Set status class -->
+<script type="text/javascript">
+function setStatus(itemId, status, suffix) {
+    blockPage();
+
+    var url = '{{ MODULE_URL }}statusclass/' + status;
+    if(typeof suffix !== 'undefined') url += suffix;
+    $.get(url,{ status: status, item_id: itemId }).done(function(data) {
+        // data = JSON.parse(data);
+
+        if (data.status == true) {
+            if(status == 'disable') {
+                html = '<a href="javascript:setStatus(' + itemId + ',\'enable\')" title="{{ LANG.t('global_btn_disable',"Đang ở trạng thái vô hiệu hóa, bấm vào đây để kích hoạt") }}"><i class="fa fa-2x fa-toggle-off"></i></a>';
+            } else {
+                html = '<a href="javascript:setStatus(' + itemId + ',\'disable\')" title="{{ LANG.t('global_btn_enable',"Đang ở trạng thái kích hoạt, bấm vào đây để vô hiệu hóa") }}"><i class="fa fa-2x fa-toggle-on"></i></a>';
+            }
+
+            notie.alert(1,data.message,3);
+            $('#td-'+itemId).html(html);
+        } else {
+            notie.alert(3, data.message, 3);
+        }
+    })
+    .fail(function( jqXHR, textStatus ) {
+        notie.alert(3, "Request failed: " + textStatus,3 );
+    });
+
+    unBlockPage();
+}
+</script>
+
 {% endblock custom_js %}

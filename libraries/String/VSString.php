@@ -73,6 +73,10 @@ class VSString implements VSInterfaceLibrary
         return strstr($string,$needle,$beforeNeedle);
     }
 
+    public static function toTitle($string = "") {
+        return ucwords($string);
+    }
+
     public static function toLower($string = "") {
         return strtolower($string);
     }
