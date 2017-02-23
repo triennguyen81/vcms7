@@ -8,9 +8,6 @@
  * @version 1.0
  */
 
-require_once __DIR__ . DS . "Gateway" . DS . "VSGatewayInterface" . PHP_EXT;
-require_once __DIR__ . DS . "Gateway" . DS . "VSPaymentGateway" . PHP_EXT;
-
 class VSOrderPublicController extends VSControllerPublic
 {
     private static $__instance = null;
@@ -53,6 +50,48 @@ class VSOrderPublicController extends VSControllerPublic
         VSRedirect::to('order/info/'.$email);
     }
 
+    public function postCalculateShipping() {
+        $data = $this->request->post();
+        $result = array('status' => true);
+
+        try {
+            $shippingController = $this->__getShippingController();
+            $shippingFee = $shippingController->calculate($data);
+            $result['number'] = $shippingFee;
+            $result['text'] = number_format($shippingFee)." ".$this->lang->t('global_currency',"đ");
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
+    public function postShippingArea() {
+        $areaId = $this->request->post('areaId');
+        $customVar = $this->request->post('customVar');
+        $result = array('status' => true, 'message' => '');
+
+        try {
+            $shippingController = $this->__getShippingController();
+            $areas = $shippingController->getAreas($areaId, $customVar);
+
+            $data = array();
+            foreach($areas as $area) {
+                $data[$area->getId()] = $area->getTitle();
+            }
+
+            $result['areas'] = $data;
+        }
+        catch(VSException $e) {
+            $result['status'] = false;
+            $result['message'] = $e->message();
+        }
+
+        VSJson::response($result);
+    }
+
     public function info()
     {
         $user = $this->checkLogin();
@@ -74,7 +113,9 @@ class VSOrderPublicController extends VSControllerPublic
         }
 
         // Get locations
-        $provinces = $this->modelCategory->getModuleTopLevelCategories("Location");
+        $shippingController = $this->__getShippingController();
+        $provinces = $shippingController->getProvinces();
+
         // Clean all checking out cart
         $this->model->cleanCheckingOut();
 
@@ -148,12 +189,39 @@ class VSOrderPublicController extends VSControllerPublic
         ));
     }
 
-    private function __loadCart($receiverAddress = "")
+    private function __getShippingController() {
+        $shippingName = VSString::toTitle(VSSetting::s('order_shipping_api','Internal'));
+        $shippingClassName = "VS" . $shippingName."Shipping";
+        $shippingControllerPath      = __DIR__ . DS . "Shipping" . DS . $shippingName . DS . $shippingClassName . PHP_EXT;
+
+        if (!VSFile::exists($shippingControllerPath)) {
+            throw new VSException(
+                "Hệ thống không hỗ trợ hình thức shipping mà bạn chọn",
+                'order_shipping_not_supported'
+            );
+        }
+
+        // Require necessary files
+        require_once __DIR__ . DS . "Shipping" . DS . "VSShippingInterface" . PHP_EXT;
+        require_once __DIR__ . DS . "Shipping" . DS . "VSShipping" . PHP_EXT;
+        require_once __DIR__ . DS . "Shipping" . DS . "VSShippingEntity" . PHP_EXT;
+        require_once __DIR__ . DS . "Shipping" . DS . "VSShippingEntityInterface" . PHP_EXT;
+        require_once $shippingControllerPath;
+
+        $shippingController = new $shippingClassName;
+        if (!$shippingController instanceof VSShippingInterface) {
+            throw new VSException("Hình thức shipping không hợp lệ", 'order_invalid_shipping');
+        }
+
+        return $shippingController;
+    }
+
+    private function __loadCart()
     {
         $cart = $this->modelCart->get();
         // Check if cart is empty
         if (empty($cart->items())) {
-            // $this->setErrors($this->lang->t('order_cart_empty', "Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
+            $this->setErrors($this->lang->t('order_cart_empty', "Không có sản phẩm nào trong giỏ hàng để hoàn tất quá trình mua hàng"));
             VSRedirect::to('cart');
         }
 
@@ -161,16 +229,10 @@ class VSOrderPublicController extends VSControllerPublic
         $products = $this->modelProduct->getByIds($cart->productIds());
         $cart->addProducts($products);
         $cart->calculateTotal();
-        // Getting shipping
-        if (!empty($receiverAddress)) {
-            $shipping = $this->model->getShipping($receiverAddress);
-            if ($shipping !== false) {
-                $cart->applyShipping($shipping);
-            }
-        }
-// ddd($cart->shippingFee());
+
         return $cart;
     }
+
     /**
      * Index action.
      */
@@ -299,6 +361,19 @@ class VSOrderPublicController extends VSControllerPublic
         $code .= $areaCode;
 
         return $code;
+    }
+
+    private function __getShippingFee($data = array()) {
+        $shippingController = $this->__getShippingController();
+
+        $shippingData['provinceId'] = $data['receiver']['province'];
+        $shippingData['districtId'] = $data['receiver']['district'];
+        $shippingData['wardId'] = $data['receiver']['ward'];
+        $shippingData['amount'] = $data['total'];
+        $shippingData['weight'] = $data['weight'];
+        $shippingData['boxSize'] = $data['boxsize'];
+        $shipping = $shippingController->calculate($shippingData);
+        ddd($shipping);
     }
 
     /**
@@ -495,7 +570,7 @@ class VSOrderPublicController extends VSControllerPublic
         // Get cart
         if(empty($receiver['address'])) $receiver['address'] = "";
 
-        $cart = $this->__loadCart($receiver['address']);
+        $cart = $this->__loadCart();
         if (empty($errors)) {
             try {
                 // Update address
@@ -509,7 +584,10 @@ class VSOrderPublicController extends VSControllerPublic
                 $data['code']         = $this->__buildCode($data);
                 $data['status']       = VSOrderStatus::CHECKING_OUT;
                 $data['total']        = $cart->total() - $usedCoinValue;
-                $data['shipping_fee'] = $cart->shippingFee();
+                // Shipping fee
+                if(empty($data['receiver'])) $data['receiver'] = $this->request->post('receiver');
+                $data['shipping_fee'] = $this->__getShippingFee($data);
+
                 $data['token']        = VSCookie::system();
                 $orderId              = $this->model->add($data);
 
@@ -547,12 +625,10 @@ class VSOrderPublicController extends VSControllerPublic
                 'captcha'   => $captchaImg
             );
 
-            if(VSSetting::s('order_use_location_module',0)==1) {
-                // Get locations
-                $provinces = $this->modelCategory->getModuleTopLevelCategories("Location");
-                $vars['provinces'] = $provinces;
-            }
-
+            // Get locations
+            $shippingController = $this->__getShippingController();
+            $provinces = $shippingController->getProvinces();
+            $vars['provinces'] = $provinces;
 
             $this->setErrors($errors);
             $this->view->render('Order/info', $vars);
@@ -726,6 +802,8 @@ class VSOrderPublicController extends VSControllerPublic
             );
         }
 
+        require_once __DIR__ . DS . "Gateway" . DS . "VSGatewayInterface" . PHP_EXT;
+        require_once __DIR__ . DS . "Gateway" . DS . "VSPaymentGateway" . PHP_EXT;
         require_once $gatewayPath;
         $gateway = new $gatewayClassName;
         if (!$gateway instanceof VSGatewayInterface) {
