@@ -37,6 +37,57 @@ class VSElearningBackendController extends VSControllerBackend
         $link = (!VSRequest::vs(1) || VSRequest::vs(1) == 'index') ? '' : VSRequest::vs(0);
         $this->view->addNav($this->lang->t(VSRequest::vs(0) . '_header', 'Đào tạo trực tuyến'), $link);
     }
+
+    /**
+     * Action called when select product to add to a bundle option.
+     */
+    public function postSelectListExercise()
+    {
+
+        $itemIds = $this->request->post('chkId');
+        $items   = $this->modelExercise->getByIds($itemIds);
+        
+        $customTemplate = $this->request->post('template');
+        if (empty($customTemplate)) {
+            $template = 'Elearning/list.exercise';
+        } else {
+            $template = $customTemplate;
+        }
+        
+        $articleImgs = VSFile::getInstance()->getRepresentative('exercise', VSArray::keys($items));
+
+        $this->view->render($template, array(
+            'items'       => $items,
+            'articleImgs' => $articleImgs,
+            'ajax'        => true,
+        ));
+    }
+
+    /**
+     * Listing Exercise action to add to somewhere (an HTML container).
+     */
+    public function selectListExercise()
+    {
+        $containerId = $this->request->get('containerId');
+
+        $filters               = $this->request->get();
+
+        try {
+            $exercise   = $this->modelExercise->getAll($filters);           
+        } catch (VSException $e) {
+            $this->setErrors($e->message());
+        }
+
+        $exerciseImgs = VSFile::getInstance()->getRepresentative('exercise', array_keys($exercise));
+
+        $this->view->render('Elearning/list.select', array(
+            'exercise'    => $exercise,
+            'exerciseImgs' => $exerciseImgs,
+            'containerId' => $containerId,
+            'filters'     => $filters,
+        ));
+    }
+
     public function editExercises(){
         $id = intval($this->request->vs(2));
         
@@ -160,7 +211,7 @@ class VSElearningBackendController extends VSControllerBackend
         $userModel = VSModel::getInstance()->load('User');
         $teachers    = $userModel->getByIds($teacherIds);
 
-        $articleImgs = VSFile::getInstance()->getRepresentative('Elearning', VSArray::keys($exercises));
+        $articleImgs = VSFile::getInstance()->getRepresentative('exercise', VSArray::keys($exercises));
         $this->view->make(array(
             'exercises' => $exercises,
             'listFiles' => $articleImgs,
@@ -173,6 +224,7 @@ class VSElearningBackendController extends VSControllerBackend
      */
     public function postSelectList()
     {
+
         $itemIds = $this->request->post('chkId');
         $items   = $this->model->getByIds($itemIds);
 
