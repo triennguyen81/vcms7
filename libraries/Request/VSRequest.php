@@ -1154,4 +1154,15 @@ class VSRequest implements VSInterfaceLibrary
 
         return $response;
     }
+
+    public static function doGet($url, $headers = array(), $options = array()) {
+        try {
+            $response = Requests::get($url,$headers,$options);
+        }
+        catch(Exception $e) {
+            throw new VSException($e->getMessage());
+        }
+
+        return $response;
+    }
 }

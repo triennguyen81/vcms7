@@ -96,46 +96,6 @@ class VSOrderModel extends VSModelBackend
         return $order;
     }
 
-    /**
-     * Get shipping object by address.
-     * @param  mixed $address - String of address or array of partials address.
-     * @return VSProductEntity          - Product instance as shipping object.
-     */
-    public function getShipping($address = null) {
-        // Partialize address string
-        if(is_string($address)) {
-            $areas = VSString::explode($address,",");
-            // Remove the number and street
-            VSArray::shift($areas);
-            krsort($areas);
-        }
-        else {
-            $areas = $address;
-        }
-
-        $areas = VSArray::trim($areas);
-        if(empty($areas)) return false;
-
-        $modelCategory = VSModel::getInstance()->load("Category");
-        $categories = $modelCategory->getByTitle($areas,array('left DESC'));
-
-        if(empty($categories)) return false;
-
-        $modelProduct = VSModel::getInstance()->load("Product");
-        $filters = array(
-            'limit' => 1,
-            'sort' => array('price' => "ASC")
-        );
-
-        $product = current($modelProduct->getByCategoryIds(VSArray::keys($categories), $filters));
-        if(empty($product)) return false;
-
-        $modelTierPrice = VSModel::getInstance()->load($modelProduct,"TierPrice/");
-        $modelTierPrice->loadForProduct($product);
-
-        return $product;
-    }
-
     public function getAll($filters = array())
     {
         $elements = array();
