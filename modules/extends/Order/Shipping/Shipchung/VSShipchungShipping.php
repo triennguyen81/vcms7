@@ -86,4 +86,64 @@ class VSShipchungShipping extends VSShipping implements VSShippingInterface {
     public function getProvinces() {
         return $this->getAreas();
     }
+
+    public function create($data=array()){
+        if(empty($data['cod'])) $data['cod'] = VSSetting::s('shipping_shipchung_cod',2);
+        if(empty($data['service'])) $data['service'] = VSSetting::s('shipping_shipchung_service',2); // 1: slow, 2: fast
+        if(empty($data['protected'])) $data['protected'] = VSSetting::s('shipping_shipchung_protected',2);
+        if(empty($data['checking'])) $data['checking'] = VSSetting::s('shipping_shipchung_checking',1);
+        if(empty($data['fragile'])) $data['fragile'] = VSSetting::s('shipping_shipchung_fragile',1);
+        if(empty($data['payment'])) $data['payment'] = VSSetting::s('shipping_shipchung_payment',2);
+        $productName='';
+        $quantity=0;
+        foreach ($data['items'] as $key => $value) {
+            $productName+=$value['title'].',';
+            $quantity+=$value['quantity'];
+        }
+        $postData = array(
+            'From' => array(
+                'Name'      => $data['name'],
+                'Phone'     => $data['phone'],
+                'Address'   => $data['address'],
+                'City'      => VSSetting::s('shipping_shipchung_from_city_id',52),
+                'Province' => VSSetting::s('shipping_shipchung_from_province_id',569),
+                'Ward' => VSSetting::s('shipping_shipchung_from_ward_id',4312),
+            ),
+            'To' => array(
+                'Name'      => $data['receiver_name'],
+                'Phone'     => $data['receiver_phone'],
+                'Address'   => $data['receiver']['address'],
+                'City' => $data['receiver']['province'],
+                'Province' => $data['receiver']['province'],
+                'Ward' => $data['receiver']['ward'],
+                'Email' => $data['receiver_email']
+            ),
+            'Order' => array(
+                'Amount' => $data['total'],
+                'Weight' => $data['weight'],// chua tinh duoc khoi luong
+                'Code'   => $data['code'] ,//chua tao don hang -> chua co code
+                'Quantity'   => $quantity,
+                'ProductName' =>$productName
+            ),
+            'Config' => array(
+                'Service' => $data['service'], // 1: slow, 2: fast
+                'CoD' => $data['cod'],
+                'Protected' => $data['protected'],
+                'Checking' => $data['checking'],
+                'Fragile' => $data['fragile'],
+                'Payment' => $data['payment']
+            ),
+            'Courier'     => "1", //Id chuyen phat nhanh
+            'Domain'     => ROOT_URL,
+            'MerchantKey' => VSSetting::s('shipping_shipchung_merchant_key',"merchant_key_setting_value")
+        );
+        $url = VSSetting::s('shipping_shipchung_create_url',"http://services.shipchung.vn/api/rest/courier/create");
+        $response = VSRequest::doPost($postData,$url);
+        if($response->status_code != 200) {
+            throw new VSException("Lỗi kết nối API ShipChung: ".$response->status_code,'shipping_shipchung_connection_error');
+        }
+        $body = VSJson::decode($response->body);
+
+        return $body;
+    }
 }
