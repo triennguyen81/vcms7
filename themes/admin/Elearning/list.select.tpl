@@ -1,11 +1,16 @@
 {# Template called when click add lesson to class button #}
+{% if exercise %}{% set lessons=exercise %}{% set lessonImgs=exerciseImgs %}{% endif %}
 {% if lessons %}
 {% include 'partials/paging.tpl' %}
-<form id="frm-add-articles" action="{{ MODULE_URL }}selectlist" method="post">
+<form id="frm-add-articles" action="{% if exercise %}{{ MODULE_URL }}selectlistExercise{% else %}{{ MODULE_URL }}selectlist{% endif %}" method="post">
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
+        {% if exercise %}
+            <button class="btn btn-info" type="submit">{% lang class_add_selected_exercise = "Thêm bài tập đã chọn" %}</button>
+        {% else %}
             <button class="btn btn-info" type="submit">{% lang class_add_selected_lessons = "Thêm bài giảng đã chọn" %}</button>
+        {% endif %}
         </div>
     </div>
 </div>
@@ -62,7 +67,11 @@
 <div class="row">
     <div class="col-md-12 form-group">
         <div class="pull-right">
-            <button class="btn btn-info" type="submit">{% lang class_add_selected_lessons = "Thêm bài giảng đã chọn" %}</button>
+            {% if exercise %}
+                <button class="btn btn-info" type="submit">{% lang class_add_selected_exercise = "Thêm bài tập đã chọn" %}</button>
+            {% else %}
+                <button class="btn btn-info" type="submit">{% lang class_add_selected_lessons = "Thêm bài giảng đã chọn" %}</button>
+            {% endif %}
         </div>
     </div>
 </div>
