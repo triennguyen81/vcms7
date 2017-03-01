@@ -60,4 +60,11 @@ class VSInternalShipping extends VSShipping implements VSShippingInterface {
 
         return $shipping;
     }
+
+    public function calculate($data = array()){
+
+    }
+    public function getAreas($areaId = 0, $customVar = null){
+        
+    }
 }

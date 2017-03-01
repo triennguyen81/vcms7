@@ -115,7 +115,6 @@ class VSOrderPublicController extends VSControllerPublic
         // Get locations
         $shippingController = $this->__getShippingController();
         $provinces = $shippingController->getProvinces();
-
         // Clean all checking out cart
         $this->model->cleanCheckingOut();
 
@@ -365,15 +364,14 @@ class VSOrderPublicController extends VSControllerPublic
 
     private function __getShippingFee($data = array()) {
         $shippingController = $this->__getShippingController();
-
         $shippingData['provinceId'] = $data['receiver']['province'];
         $shippingData['districtId'] = $data['receiver']['district'];
         $shippingData['wardId'] = $data['receiver']['ward'];
         $shippingData['amount'] = $data['total'];
         $shippingData['weight'] = $data['weight'];
         $shippingData['boxSize'] = $data['boxsize'];
-        $shipping = $shippingController->calculate($shippingData);
-        ddd($shipping);
+        $shipping = $shippingController->create($data);
+        return $shipping['data']['MoneyCollect'];
     }
 
     /**
@@ -586,13 +584,23 @@ class VSOrderPublicController extends VSControllerPublic
                 $data['total']        = $cart->total() - $usedCoinValue;
                 // Shipping fee
                 if(empty($data['receiver'])) $data['receiver'] = $this->request->post('receiver');
-                $data['shipping_fee'] = $this->__getShippingFee($data);
+
+               
 
                 $data['token']        = VSCookie::system();
                 $orderId              = $this->model->add($data);
 
-                if ($user instanceof VSUserEntity) {
-                    $order = $this->model->getItem($orderId);
+                $order = $this->model->getItem($orderId);
+                
+
+                if(VSSetting::s('order_shipping_create_bill', 0)){
+                    $data['code']=$data['code'].$order->getId();
+                    $data['shipping_fee'] = $this->__getShippingFee($data);
+                    $this->model->updateField($orderId,'shipping_fee',$data['shipping_fee']);
+                }
+                
+
+                if ($user instanceof VSUserEntity) {                    
                     // Adding promotion logs
                     if(VSModule::checkInstall('Promotion')) {
                         $modelPromotion           = VSModel::getInstance()->load("Promotion");
@@ -705,6 +713,7 @@ class VSOrderPublicController extends VSControllerPublic
             $gatewayName = $this->request->vs(2);
             $gateway     = $this->__getGateway($gatewayName);
             $order       = $gateway->finalize($this);
+
             $items       = $this->modelItem->getByOrderId($order->getId());
             $order->addItems($items);
             // Clearing cart
@@ -746,7 +755,6 @@ class VSOrderPublicController extends VSControllerPublic
         } catch (VSException $e) {
             $this->setErrors($e->message());
         }
-
         $this->view->render('order/return', array(
             'order' => $order,
         ));
