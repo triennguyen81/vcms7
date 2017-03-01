@@ -591,10 +591,14 @@ class VSOrderPublicController extends VSControllerPublic
                 $orderId              = $this->model->add($data);
 
                 $order = $this->model->getItem($orderId);
-                $data['code']=$data['code'].$order->getId();
+                
 
-                $data['shipping_fee'] = $this->__getShippingFee($data);
-                $this->model->updateField($orderId,'shipping_fee',$data['shipping_fee']);
+                if(VSSetting::s('order_shipping_create_bill', 0)){
+                    $data['code']=$data['code'].$order->getId();
+                    $data['shipping_fee'] = $this->__getShippingFee($data);
+                    $this->model->updateField($orderId,'shipping_fee',$data['shipping_fee']);
+                }
+                
 
                 if ($user instanceof VSUserEntity) {                    
                     // Adding promotion logs
