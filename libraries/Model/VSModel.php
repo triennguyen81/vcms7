@@ -197,13 +197,7 @@ class VSModel
             $data = $this->getPagingByCustomSQL($sql, $pageSize);
         }
 
-        $items = array();
-        foreach ($data as $row) {
-            $item                  = $this->parseEntity($row);
-            $items[$item->getId()] = $item;
-        }
-
-        $this->_items += $items;
+        $items = $this->parseEntities($data);
 
         return $items;
     }
