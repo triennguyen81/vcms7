@@ -211,7 +211,7 @@ class VSArticlePublicModel extends VSModelPublic
         return $this;
     }
 
-    public function getRecent($limit = 0, $loadCategory = false, $ignoreIds = array())
+    public function getRecent($limit = 0, $loadCategory = false, $ignoreIds = array(), $paging = true)
     {
         if (empty($limit)) {
             $limit = VSSetting::s('article_recent_limit', 15);
@@ -221,9 +221,9 @@ class VSArticlePublicModel extends VSModelPublic
             'limit' => $limit,
             'load_category' => $loadCategory,
             'ignore_ids' => $ignoreIds,
-            'sort' => array('published_at' => 'DESC')
+            'sort' => array('published_at' => 'DESC'),
+            'paging' => $paging
         );
-
 
         if (!empty($this->__virtualFilters)) {
             $filters['modules'] = $this->__virtualFilters;
@@ -433,7 +433,14 @@ class VSArticlePublicModel extends VSModelPublic
          }
 
         $sql .= "WHERE ".VSString::implode(" AND ", $condition)." ".$order;
-        $data = $this->getPagingByCustomSQL($sql);
+        // Paging flag
+        if(!isset($filters['paging'])) $paging = true;
+        else $paging = $filters['paging'];
+        // Limited
+        $limit = null;
+        if(!empty($filters['limit'])) $limit = $filters['limit'];
+
+        $data = $this->getPagingByCustomSQL($sql, $limit, $paging);
         $articles = $this->parseEntities($data);
 
         if(!empty($filters['load_category'])) {
