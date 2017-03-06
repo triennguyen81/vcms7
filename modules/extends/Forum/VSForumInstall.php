@@ -53,25 +53,20 @@ class VSForumInstall extends VSInstaller implements VSInstallerInterface
          * Table store topic data. topic can be belong to many categories (using categories)
          */
             ->addTable('topics')->setPrimaryKey('id')->setInt(11)->unsigned()
-            	->addColumn('user_id')->setInt(11)->unsigned()->addComment("Id user")
-                ->addColumn('admin_id')->setInt(11)->unsigned()->addComment("Id admin")
+            	->addColumn('user_create')->setInt(11)->unsigned()->addComment("user create topic")
                 ->addColumn('title')->setVarchar(128)->addComment('Tiêu đề Chủ đề')
                 ->addColumn('intro')->setVarchar(512)->addComment('Intro Chủ đề')
                 ->addColumn('content')->setText()->addComment('Nội dung Chủ đề')
                 ->addColumn('like')->setSmallInt(6)->defaultValue(0)->addComment("Total like")
             	->addColumn('comment')->setSmallInt(6)->defaultValue(0)->addComment("Total comment")
                 ->addStatus()->addCreatedAt()->addUpdatedAt()
-                ->addForeignKey('user_id','id','users')->fkDelete('SET NULL')->fkUpdate('CASCADE')
-                ->addForeignKey('admin_id','id','admin')->fkDelete('SET NULL')->fkUpdate('CASCADE')
         /**
         * Table store comment data. related to topic
         */
-            ->addTable('comments')->setPrimaryKey('id')->setInt(11)->unsigned()
+            ->addTable('comment_topics')->setPrimaryKey('id')->setInt(11)->unsigned()
             	->addColumn('topics_id')->setInt(11)->unsigned()->addComment("Id topic")
             	->addColumn('parent_id')->setInt(11)->unsigned()->notNull()->addComment('Id cha của comment')
                 ->addColumn('user_id')->setInt(11)->unsigned()->addComment("Id user")
-                ->addColumn('left')->setInt(11)->unsigned()->notNull()->addComment('comment trái')
-            	->addColumn('right')->setInt(11)->unsigned()->notNull()->addComment('comment phải')
                 ->addColumn('content')->setText()->addComment('Nội dung Bài viết')
                 ->addColumn('like')->setSmallInt(6)->defaultValue(0)->addComment("Total like")
                 ->addColumn('read')->setSmallInt(6)->defaultValue(0)->addComment('trạng thái duyệt')

@@ -9,9 +9,6 @@ class VSForumPublicModel extends VSModelPublic
     protected $_tableCategory = TABLE_PREFIX.'categories_objects';
     protected $_categoryPrefix = 'categories_objects_';
 
-    protected $_coTableName      = TABLE_PREFIX . 'comments';     
-    protected $_coPrefix    = 'comments_';
-
     /**
      * GetInstance
      * @return $__instance

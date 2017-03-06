@@ -9,8 +9,8 @@ class VSForumPublicController extends VSControllerPublic
         $this->model         = VSModel::getInstance()->load($this);
         $this->modelCategory = VSModel::getInstance()->load('Category');
         $this->modelFile     = VSFile::getInstance();
-
-        $this->modelCategory->setDataSetting(VSSetting::s('product_category_data', 1));
+        $this->modelUser = VSModel::getInstance()->load('User');
+        $this->modelComment  = VSModel::getInstance()->load($this->model, 'ForumComment');
     }
    
     public function index()
@@ -69,17 +69,80 @@ class VSForumPublicController extends VSControllerPublic
         // Get products
         
         $products    = $this->model->getByCategoryIds(array($id), VSSetting::s($this->request->vs(0) . '_category_limit', 24));
-        $productImgs = VSFile::getInstance()->getRepresentative('Product', VSArray::keys($products));
-        // Get attribute
-        if (VSModule::checkInstall('Attribute')) {
-            $modelAttribute = VSModel::getInstance()->load("Attribute");
-            $modelAttribute->loadForObjects($products);
-        }
-
         $this->view->make(array(
             'products'        => $products,
             'productCategory' => $category,
-            'productImgs'     => $productImgs,
         ));
+    }
+
+    public function detail(){
+        $topicId = VSRequest::vs(2);
+        $itemTopic = $this->model->getItem($topicId);
+        $commentTopic = $this->modelComment->getCommentTopic($topicId);
+        $userList = $this->modelUser->getAll();
+
+        $this->view->render('Forum/detailtopic', array(
+            'topic'      => $itemTopic,
+            'comment'  => $commentTopic,
+            'user'  => $userList
+        ));
+    }
+
+    public function replycomment(){
+
+        $data['topics_id'] = $this->request->get('id');
+        $data['parent_id'] = 0;
+        $data['user_id'] = VSSession::get('users_id');
+        $data['content'] = $this->request->get('comment');
+        $idComment = $this->modelComment->add($data);
+        if(isset($idComment) && is_numeric($idComment)){
+            $TopicsItem = $this->model->getItem($data['topics_id']);
+            $dataTopic['comment'] = intval($TopicsItem->getComment()) + 1;
+
+            $this->model->edit($data['topics_id'], $dataTopic); 
+            echo $dataTopic['comment'];
+            return;
+        }
+        echo "INSERT_FAIL";
+    }
+
+    public function clickLike(){
+        $data['topics_id'] = $this->request->get('id');
+        $TopicsItem = $this->model->getItem($data['topics_id']);
+        $dataTopic['like'] = intval($TopicsItem->getLike()) + 1;
+        $id = $this->model->edit($data['topics_id'], $dataTopic);
+        if(isset($id) && is_numeric($id->getId())){
+            echo $dataTopic['like'];
+        }else{
+           echo "INSERT_FAIL";
+        }
+        return;
+    }
+
+    public function deleteComment(){
+        $commentId = $this->request->get('id');
+        $commentItem = $this->modelComment->getItem($commentId);
+        $topicId = $commentItem->getTopicsId();
+        if($this->modelComment->remove($commentId)){
+            $TopicsItem = $this->model->getItem($topicId);
+            $dataTopic['comment'] = intval($TopicsItem->getComment()) - 1;
+            $this->model->edit($topicId, $dataTopic);
+            echo $dataTopic['comment'];
+        }else{
+            echo "DEL_FAIL";
+        }
+        return;
+    }
+
+    public function editComment(){
+        $commentId = $this->request->get('id');
+        $data['content'] = $this->request->get('comment');
+        $id = $this->modelComment->edit($commentId, $data);
+        if(isset($id) && !empty($id)){
+            echo "EDIT_SUCCESSFULL";
+        }else{
+            echo "EDIT_FAIL";
+        }
+        return;
     }
 }

@@ -14,9 +14,6 @@ class VSForumModel extends VSModelBackend
     protected $_categoryObjectTable = TABLE_PREFIX.'categories_objects';
     protected $_categoryObjectPrefix = 'categories_objects_';
 
-    protected $_coTableName      = TABLE_PREFIX . 'comments';     
-    protected $_coPrefix    = 'comments_';
-
     /**
       * Get instance of object for Singleton.
       * @return $__instance - Instance of object.
