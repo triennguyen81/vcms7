@@ -51,18 +51,23 @@ class VSArticlePublicController extends VSControllerPublic
         $articles = array();
         $limit = VSSetting::s($this->request->vs(0) . '_public_index_limit', 10);
 
-        if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'category') {
+        if(VSSetting::s($this->request->vs(0).'_public_view_load_categories',0)) {
             $categories = $this->modelCategory->getModuleCategories($this->request->vs(0));
             // Remove root category
             VSArray::shift($categories);
+        }
+
+        if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'category') {
             $articles = $this->model->loadForCategories($categories,$limit);
         }
 
         if (VSSetting::s($this->request->vs(0) . '_public_view_index_by', 'category') == 'recent') {
             // Getting recent articles
+            $loadCategory = VSSetting::s($this->request->vs(0).'_public_view_index_recent_load_category', 0);
             $articles = $this->model->virtualFilters(array($this->request->vs(0)))
-                ->getRecent($limit);
+                ->getRecent($limit, $loadCategory);
         }
+
         $articleImgs = VSFile::getInstance()->getRepresentative('article', array_keys($articles));
 
         $this->view->setTitle($this->lang->t($this->request->vs(0) . '_public_title', 'Bài viết'));
@@ -116,6 +121,11 @@ class VSArticlePublicController extends VSControllerPublic
             // Getting item to view detail
             $article            = $this->model->getItem($id);
             $articleIds      = array($article->getId());
+
+            if(VSModule::checkInstall('Attribute') && VSSetting::s(VSRequest::vs(0).'_allow_select_attribute', 0)) {
+                $modelAttribute = VSModel::getInstance()->load("Attribute");
+                $modelAttribute->loadForObjects(array($article->getId() => $article));
+            }
 
             $limit = VSSetting::s($this->request->vs(0) . '_detail_other_limit', 5);
             // Getting related article

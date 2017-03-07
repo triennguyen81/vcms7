@@ -66,6 +66,12 @@ class VSAdminModel extends VSAdmin
         VSSession::set('admin_login_token', $randomText);
     }
 
+    /**
+     * Login admin.
+     * @param  string $email
+     * @param  string $password - Raw input password. Not encrypted.
+     * @return mixed - Boolean if root login, otherwise instance of VSAdminEntity
+     */
     public function login($email, $password)
     {
         // Root login

@@ -28,7 +28,7 @@ class VSAdminBackendController extends VSControllerBackend
     public function __construct()
     {
         parent::__construct();
-        $this->model               = VSModel::getInstance()->load($this);
+        $this->model = VSModel::getInstance()->load($this);
     }
 
     /**
@@ -44,37 +44,62 @@ class VSAdminBackendController extends VSControllerBackend
         VSRedirect::to($url);
     }
 
+    /**
+     * Admn login action.
+     */
     public function login()
     {
+        // Get current url
         $currentURL = VSSession::get('current_url');
-        $this->view->make(array('current_url' => $currentURL));
+        // Create captcha
+        $captcha = VSCaptcha::create();
+        $this->view->make(array(
+            'current_url' => $currentURL,
+            'captcha'     => $captcha->imageURL(),
+        ));
     }
 
+    /**
+     * Process login after submit login form.
+     */
     public function postLogin()
     {
         $valid = $this->validate->run($this->request->post(), array(
             'email'    => 'required|valid_email',
             'password' => 'required|max_len,100|min_len,6',
+            'captcha'  => 'required',
         ));
-        if ($valid === false) {
-            $this->setErrors($this->validate->getErrors($this));
-            VSRedirect::to('admin/login');
-        }
-        $email    = $this->request->post('email');
-        $password = $this->request->post('password');
 
-        try {
-            // If login successfully
-            $admin = $this->model->login($email, $password);
-            if($admin instanceof VSAdminEntity) {
-                // Set the admin language
-                VSSession::set('admin_language_id',$admin->getLanguagesId());
+        $errors = array();
+        if ($valid === false) {
+            $errors = $this->validate->getErrors($this);
+        }
+
+        if (!VSCaptcha::verify($this->request->post('captcha'))) {
+            $errors[] = $this->lang->t('global_wrong_captcha', "Mã bảo mật bạn nhập vào không đúng");
+        }
+
+        if (empty($errors)) {
+            $email    = $this->request->post('email');
+            $password = $this->request->post('password');
+
+            try {
+                // If login successfully
+                $admin = $this->model->login($email, $password);
+                if ($admin instanceof VSAdminEntity) {
+                    // Set the admin language
+                    VSSession::set('admin_language_id', $admin->getLanguagesId());
+                }
+                // Redirect to url that session time out
+                $currentURL = VSSessionFlash::get('current_url');
+                VSRedirect::to($currentURL);
+            } catch (VSException $e) {
+                $errors = $e->message();
             }
-            // Redirect to url that session time out
-            $currentURL = VSSessionFlash::get('current_url');
-            VSRedirect::to($currentURL);
-        } catch (VSException $e) {
-            $this->setErrors($e->message());
+        }
+
+        if(!empty($errors)) {
+            $this->setErrors($errors);
             VSRedirect::to('admin/login');
         }
     }
@@ -91,8 +116,8 @@ class VSAdminBackendController extends VSControllerBackend
     public function forgotPassword()
     {
         $captcha = VSCaptcha::create();
-        $this->view->render('Admin/password.forgot',array(
-            'captcha' => $captcha->imageURL()
+        $this->view->render('Admin/password.forgot', array(
+            'captcha' => $captcha->imageURL(),
         ));
     }
 
@@ -102,10 +127,13 @@ class VSAdminBackendController extends VSControllerBackend
     public function postExisted()
     {
         $message = "true";
-        $email  = $this->request->post('email');
-        $result = $this->model->existEmail($email);
+        $email   = $this->request->post('email');
+        $result  = $this->model->existEmail($email);
 
-        if($result === false) $message = $this->lang->t('admin_email_not_existed',"Tài khoản với email mà bạn nhập không tồn tại");
+        if ($result === false) {
+            $message = $this->lang->t('admin_email_not_existed', "Tài khoản với email mà bạn nhập không tồn tại");
+        }
+
         VSJson::response($message);
     }
 
@@ -123,11 +151,11 @@ class VSAdminBackendController extends VSControllerBackend
             $errors = $this->validate->getErrors($this);
         }
 
-        if(!VSCaptcha::verify($data['captcha'])) {
-            $errors[] = $this->lang->t('global_wrong_captcha',"Mã bảo mật bạn nhập vào không đúng");
+        if (!VSCaptcha::verify($data['captcha'])) {
+            $errors[] = $this->lang->t('global_wrong_captcha', "Mã bảo mật bạn nhập vào không đúng");
         }
 
-        if(empty($errors)) {
+        if (empty($errors)) {
             try {
                 // Generate token
                 $data['token'] = VSString::random(64);
@@ -137,7 +165,7 @@ class VSAdminBackendController extends VSControllerBackend
 
                 // Email template
                 $message = $this->view->render('Admin/password.forgot.email', array(
-                    'data' => $data
+                    'data' => $data,
                 ), false);
 
                 // Send email
@@ -153,13 +181,12 @@ class VSAdminBackendController extends VSControllerBackend
                 $this->setMessage($msg);
 
                 VSRedirect::to('admin/login');
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 $errors[] = $e->message();
             }
         }
 
-        if(!empty($errors)) {
+        if (!empty($errors)) {
             $this->setErrors($errors);
             VSRedirect::to('admin/forgotpassword');
         }
@@ -170,25 +197,24 @@ class VSAdminBackendController extends VSControllerBackend
      */
     public function resetPassword()
     {
-        $email  = $this->request->vs(3);
-        $token  = $this->request->vs(2);
+        $email = $this->request->vs(3);
+        $token = $this->request->vs(2);
 
         try {
             $modelPasswordReset = VSModel::getInstance()->load($this->model, 'VSPasswordResetModel');
-            $reset = $modelPasswordReset->getByEmail($email);
-            if($reset->getToken() != $token) {
-                throw new VSException("Mã phục hồi mật khẩu không hợp lệ",'admin_forgot_password_invalid_token');
+            $reset              = $modelPasswordReset->getByEmail($email);
+            if ($reset->getToken() != $token) {
+                throw new VSException("Mã phục hồi mật khẩu không hợp lệ", 'admin_forgot_password_invalid_token');
             }
 
             $captcha = VSCaptcha::create();
 
             $this->view->render('Admin/password.reset', array(
-                'email' => $email,
-                'token' => $token,
-                'captcha' => $captcha->imageURL()
+                'email'   => $email,
+                'token'   => $token,
+                'captcha' => $captcha->imageURL(),
             ));
-        }
-        catch(VSException $e) {
+        } catch (VSException $e) {
             $this->setErrors($e->message());
             VSRedirect::to("admin/forgotpassword");
         }
@@ -200,35 +226,34 @@ class VSAdminBackendController extends VSControllerBackend
     public function postChangePassword()
     {
         $errors = array();
-        $data = $this->validate->run($this->request->post(), array(
+        $data   = $this->validate->run($this->request->post(), array(
             'password'         => 'required|min_len,6',
-            'confirm_password' => 'equalsfield,password'
+            'confirm_password' => 'equalsfield,password',
         ));
 
         if ($data === false) {
             $errors = $this->validate->getErrors($this);
         }
 
-        if(!VSCaptcha::verify($data['captcha'])) {
-            $errors[] = $this->lang->t('global_wrong_captcha',"Mã bảo mật bạn nhập vào không đúng");
+        if (!VSCaptcha::verify($data['captcha'])) {
+            $errors[] = $this->lang->t('global_wrong_captcha', "Mã bảo mật bạn nhập vào không đúng");
         }
 
-        if(empty($errors)) {
+        if (empty($errors)) {
             try {
                 $this->model->changePassword($data);
 
                 $msg = $this->lang->t('admin_change_password_success', 'Mật khẩu khôi phục thành công!');
                 $this->setMessage($msg);
                 VSRedirect::to('admin/login');
-            }
-            catch(VSException $e) {
+            } catch (VSException $e) {
                 $errors[] = $e->message();
             }
         }
 
-        if(!empty($errors)) {
+        if (!empty($errors)) {
             $this->setErrors($errors);
-            VSRedirect::to("admin/resetpassword/".$data['token']."/".$data['email']);
+            VSRedirect::to("admin/resetpassword/" . $data['token'] . "/" . $data['email']);
         }
     }
 
@@ -241,10 +266,10 @@ class VSAdminBackendController extends VSControllerBackend
         $languages = $this->__getLanguages();
 
         $this->view->make(array(
-            'list'         => $list,
-            'groups'       => $groups,
-            'roles'        => $roles,
-            'languages'    => $languages
+            'list'      => $list,
+            'groups'    => $groups,
+            'roles'     => $roles,
+            'languages' => $languages,
         ));
     }
 
@@ -293,43 +318,40 @@ class VSAdminBackendController extends VSControllerBackend
     public function postSave()
     {
         $admin = $this->_checkEditId();
-        $data = $this->request->post();
+        $data  = $this->request->post();
 
         $valid = array(
-            'email'            => 'required|valid_email',
-            'first_name'       => 'required',
+            'email'      => 'required|valid_email',
+            'first_name' => 'required',
         );
         // Admin is not VSAdminEntity, mean create new admin form
-        if(!$admin instanceof VSAdminEntity) {
-            $valid['password'] = 'required|min_len,6';
+        if (!$admin instanceof VSAdminEntity) {
+            $valid['password']         = 'required|min_len,6';
             $valid['confirm_password'] = 'equalsfield,password';
-        }
-        elseif(!empty($data['password'])) {
-            $valid['password'] = 'min_len,6';
+        } elseif (!empty($data['password'])) {
+            $valid['password']         = 'min_len,6';
             $valid['confirm_password'] = 'equalsfield,password';
-        }
-        elseif(empty($data['password'])) {
+        } elseif (empty($data['password'])) {
             // For edit and not input password
             unset($data['password']);
         }
 
         $errors = $this->validate->getErrors($this);
 
-        if(empty($errors)) {
+        if (empty($errors)) {
             try {
                 $data['group_ids'] = $this->request->post('group_ids');
                 $data['role_ids']  = $this->request->post('role_ids');
 
-                if($admin instanceof VSAdminEntity) {
-                    $this->model->edit($admin->getId(),$data);
+                if ($admin instanceof VSAdminEntity) {
+                    $this->model->edit($admin->getId(), $data);
                     $msg = sprintf($this->lang->t('admin_edit_success', "Admin %s (#%d) được cập nhật thành công"),
                         $admin->getEmail(), $admin->getId());
-                        $loggedInAdmin = VSAdmin::getInstance()->getAuthenticatedAdmin();
-                        if($admin->getId() == $loggedInAdmin->getId()) {
-                            VSSession::set('admin_language_id',$data['languages_id']);
-                        }
-                }
-                else {
+                    $loggedInAdmin = VSAdmin::getInstance()->getAuthenticatedAdmin();
+                    if ($admin->getId() == $loggedInAdmin->getId()) {
+                        VSSession::set('admin_language_id', $data['languages_id']);
+                    }
+                } else {
                     $this->model->add($data);
                     $msg = $this->lang->t('admin_add_success', "Thêm Admin mới thành công!");
                 }
@@ -341,7 +363,7 @@ class VSAdminBackendController extends VSControllerBackend
             }
         }
 
-        if(!empty($errors)) {
+        if (!empty($errors)) {
             $list   = $this->model->getAll();
             $groups = $this->__getGroups();
             $roles  = $this->__getRoles();
